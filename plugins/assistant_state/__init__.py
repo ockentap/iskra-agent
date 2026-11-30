@@ -15,7 +15,7 @@ import uuid
 from pathlib import Path
 from typing import Optional
 
-ENTRY_MAX_CHARS = 140          # per-entry character limit (Lav: don't overdo it)
+ENTRY_MAX_CHARS = 140          # per-entry character limit (ockentap: don't overdo it)
 SECTION_MAX_CHARS = 2200       # total bounded prompt section
 KINDS = ("goal", "todo", "reminder")
 _BUCKET = {"goal": "goals", "todo": "todos", "reminder": "reminders"}
