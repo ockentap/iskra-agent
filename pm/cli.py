@@ -1,4 +1,4 @@
-"""hermes pm: lock / install / repair / env / doctor / gc / bundle."""
+"""iskra pm: lock / install / repair / env / doctor / gc / bundle."""
 
 from __future__ import annotations
 
@@ -305,7 +305,7 @@ def _install_defaults(names: list[str], *, verify: bool) -> None:
     for name in names:
         if _install_names([name], verify=verify):
             print(f"⚠ optional {name} was not installed; its tools stay unavailable until "
-                  f"`hermes pm install {name}` succeeds", flush=True)
+                  f"`iskra pm install {name}` succeeds", flush=True)
 
 
 def _install_python_environments(extras: list[str], *, sync: bool, test_environment) -> int:
@@ -316,12 +316,15 @@ def _install_python_environments(extras: list[str], *, sync: bool, test_environm
 
         try:
             # Default the venv to the [all] feature set — the same thing
-            # `hermes update` force-syncs on every run (update_cmd.py) and
+            # `iskra update` force-syncs on every run (update_cmd.py) and
             # the installers' old `--extra all` did. sync_venv unions, so
             # any lazy extras already recorded survive this; it only makes
             # a fresh bootstrap match what the first update would do. Before a selection is
             # recorded, sync_venv carries the main-era venv's extras too (pm.carried_extras).
-            sync_venv(extras or ["all"], explicit=True)
+            # A Nix package's variant chose its extras; [all] is a request only when the user names it.
+            from pm.nix_admission import nix_package
+
+            sync_venv(extras or ([] if nix_package() is not None else ["all"]), explicit=True)
             print(f"✓ venv{' +' + ' +'.join(extras) if extras else ''}")
         except InstallError as e:
             print(f"✗ {e}")
@@ -345,7 +348,7 @@ def _install_python_environments(extras: list[str], *, sync: bool, test_environm
 def cmd_install(args) -> int:
     from pm.defaults import canonical_default_name
 
-    # Old install logs print `hermes pm install agent-browser` as the browser opt-back-in.
+    # Old install logs print `iskra pm install agent-browser` as the browser opt-back-in.
     args.names = [canonical_default_name(name) for name in args.names or ()]
     cross_target = getattr(args, "target", None)
     # Source-install launchers require the store interpreter, even though
@@ -359,14 +362,18 @@ def cmd_install(args) -> int:
     if error:
         print(f"✗ {error}")
         return 1
-    names = args.names if args.names or extras else source_install_packages(_lockfile().names())
+    from pm.nix_admission import nix_package
+
+    # A Nix package's wrapper puts its pinned tools on PATH; only what the user names is PM's to fetch.
+    owed = [] if nix_package() is not None else source_install_packages(_lockfile().names())
+    names = args.names if args.names or extras else owed
     without = list(dict.fromkeys(getattr(args, "without", None) or ()))
     if without:
         from pm.defaults import record_declined
         from pm.install import decline_extras
 
         # Persisted before anything installs: later bare installs and
-        # `hermes update` read the same record, so the opt-out sticks. A
+        # `iskra update` read the same record, so the opt-out sticks. A
         # dropped extra leaves the recorded selection at this install's sync.
         declined_packages, declined_extras, _ = _split_without(without)
         record_declined(add=declined_packages)
@@ -431,13 +438,30 @@ def cmd_env(args) -> int:
     return 0
 
 
+def _doctor_staged_tool(package, lockfile, store, target, reason) -> int:
+    from pm.build_operations import verified_tools
+    from pm.package import Package
+
+    name = package.name
+    try:
+        tools = verified_tools([name], source_store=store.root, target=target, lock=lockfile)
+        if problem := Package.verify(package, tools.entries[name].path, target):
+            raise InstallError(name, problem)
+    except InstallError as exc:
+        print(f"✗ {exc}")
+        return 1
+    print(f"- {name}: staged bytes verified; not runnable ({reason})")
+    return 0
+
+
 def cmd_doctor(args) -> int:
-    from pm.install import _identity, _installed_location
+    from pm.install import _identity, _installed_location, sealed
+    from pm.nix_admission import nix_package
     from pm.store import digest_matches
 
+    nix = nix_package() is not None
     lockfile = _lockfile()
-    facts = _facts()
-    store = _store()
+    shipped_facts = _facts() if sealed() else None
     target = current_target()
     bad = 0
     for name in lockfile.names():
@@ -446,9 +470,15 @@ def cmd_doctor(args) -> int:
         if reason is not None:
             print(f"- {name}: n/a on {target} ({reason})")
             continue
+        if shipped_facts is not None and (blocker := package.native_abi_reason(target)):
+            store = _store()
+            version = lockfile.version(name)
+            if shipped_facts.get(name) is not None or (version and store.entry(package.store_entry(version, target)).exists()):
+                bad += _doctor_staged_tool(package, lockfile, store, target, blocker)
+                continue
         facts, store = _installed_location(package, lockfile, target) or (_facts(), _store())
         fact = facts.get(name)
-        soft = package.optional or package.internal
+        soft = package.is_optional(target) or package.internal
         identity = _identity(lockfile, name, target)
         if (
             fact is not None
@@ -457,8 +487,11 @@ def cmd_doctor(args) -> int:
         ):
             # Legacy fact: pre-dates digest-bound identity; installed()
             # treats it as not installed and forces one reinstall.
-            print(f"{'?' if soft else '✗'} {name}: legacy fact: no recorded identity, run `hermes pm install`")
+            print(f"{'?' if soft else '✗'} {name}: legacy fact: no recorded identity, run `iskra pm install`")
             bad += 0 if soft else 1
+            continue
+        if fact is None and nix and not soft:
+            print(f"- {name}: provided by the Nix package")
             continue
         if not facts.installed(name, lockfile.version(name), store.root, identity):
             state = "not installed" if fact is None else "outdated"
@@ -500,7 +533,7 @@ def _doctor_uv_cache(*, repair: bool) -> int:
         return 0
     if not repair:
         print(f"✗ uv cache: corrupt entries for {', '.join(corrupt)} in {cache}; "
-              "run `hermes pm doctor --repair` (installs also remove them when they hit one)")
+              "run `iskra pm doctor --repair` (installs also remove them when they hit one)")
         return 1
     try:
         managed_environment(cache, cache=cache).purge_cached_packages(corrupt)
@@ -513,6 +546,33 @@ def _doctor_uv_cache(*, repair: bool) -> int:
         return 1
     print(f"✓ uv cache: removed corrupt entries for {', '.join(corrupt)}; they are fetched again on next use")
     return 0
+
+
+def _live_pin(store, lockfile):
+    """Whether a tool row in ``store``'s facts is still pinned by some checkout.
+
+    A row with no owners (written before per-install history) proves nothing either way and
+    stays, as does one matching this checkout's own lock. Otherwise a checkout still pins its
+    rows while its dependency state dir exists: the orphan sweep removes that only once it
+    proves the checkout deleted, so one this process cannot see (another mount, a container
+    sharing the data root) keeps its pins."""
+    from pm.environments import installs_root
+    from pm.install import _identity
+
+    roots = {installs_root(), store.root.parent / "installs"}
+
+    def live(name: str, row: dict) -> bool:
+        owners = row.get("owners")
+        if not owners:
+            return True
+        # This checkout's own pin, judged like ``Facts.installed``: an artifact-less pin by version.
+        target = row.get("target")
+        identity = _identity(lockfile, name, target) if isinstance(target, str) else None
+        if row.get("version") == lockfile.version(name) and (
+                identity is None or (target, tuple(row.get("artifacts") or ())) == identity):
+            return True
+        return any((root / owner).is_dir() for owner in owners for root in roots)
+    return live
 
 
 def _gc_store(store, facts) -> tuple[int, int]:
@@ -536,7 +596,7 @@ def _gc_store(store, facts) -> tuple[int, int]:
         from pm.defaults import RETIRED_DEFAULTS
 
         facts.forget(RETIRED_DEFAULTS)
-        facts.reload()
+        facts.drop_dead_pins(_live_pin(store, _lockfile()))
         keep = facts.entries_in_use()
         collect_partials(partials_dir)
         removed += _reclaim_set_aside(store)
@@ -563,6 +623,10 @@ def cmd_gc(args) -> int:
     from pm.store import Store
     store = Store(writable_store_root())
     facts = _facts() if store.root == _store().root else Facts(store.root / "facts.json")
+    from pm.environments import installs_root
+    from pm.install_states import collect_orphan_install_states
+    # Orphans first: a deleted checkout's tool pins are released in this same pass.
+    orphans = collect_orphan_install_states(installs_root())
     removed, kept = _gc_store(store, facts)
     from hermes_cli.runtime_state import collect_generations
     from pm.environments import install_state_dir
@@ -570,9 +634,6 @@ def cmd_gc(args) -> int:
     from pm.runtime import collect_runtime_generations
     generations = collect_generations(repo_root())
     runtimes = collect_runtime_generations(install_state_dir(repo_root()) / "pm-runtime")
-    from pm.environments import installs_root
-    from pm.install_states import collect_orphan_install_states
-    orphans = collect_orphan_install_states(installs_root())
     print(f"gc: removed {removed}, kept {kept}; removed {len(generations)} dependency generations, "
           f"{len(runtimes)} PM runtime generations, {len(orphans)} install state dir(s) of deleted checkouts")
     return 0
@@ -687,7 +748,7 @@ def _apply_pins(changed: list, lockfile) -> int:
     if not failed:
         return rc
     print(f"pm update: pinned {len(pinned)}, failed {len(failed)}: {', '.join(failed)}")
-    # The venv sync above leaves an `ok` sync receipt as latest; `hermes pm
+    # The venv sync above leaves an `ok` sync receipt as latest; `iskra pm
     # status` and the desktop read latest, so the partial run must land last.
     from pm import receipt
 
@@ -715,7 +776,7 @@ def _refresh_pnpm_lock() -> int:
 
     pnpm = installed_package("pnpm")
     if pnpm is None or pnpm.binary is None:
-        print("✗ pnpm: not installed; run `hermes pm install`")
+        print("✗ pnpm: not installed; run `iskra pm install`")
         return 1
     # Every workspace and the root, within the declared ranges: --no-save keeps the manifests'
     # specifiers as written, and the release-age policy applies to every new pick.
@@ -741,7 +802,7 @@ def _refresh_pnpm_lock() -> int:
 
 
 def cmd_update(args) -> int:
-    """`hermes pm update [names...] [--check] [--target T] [--skip-target T] [--uv] [--pnpm] [--termux]`.
+    """`iskra pm update [names...] [--check] [--target T] [--skip-target T] [--uv] [--pnpm] [--termux]`.
 
     Resolve each package's latest via its own latest_versions() hook,
     intersect across targets, and (real mode) re-pin the lockfile + install
@@ -866,8 +927,13 @@ def cmd_status(args) -> int:
 
 def cmd_repair(args) -> int:
     from hermes_cli._early_recovery import recover_if_needed
+    from pm.nix_admission import nix_package
     from pm.paths import repo_root
 
+    if nix_package() is not None:
+        print("✗ this install's dependency environment is part of its Nix package; "
+              "rebuild or reinstall the package to repair it")
+        return 1
     if not recover_if_needed(repo_root(), explicit=True):
         return 1
     print("Restart Hermes to use the repaired dependency environment.")
@@ -918,7 +984,7 @@ def cmd_environment(args) -> int:
     import pm
 
     if bool(args.extra) == bool(args.requirement):
-        print("hermes pm environment: pass --extra or --requirement (not both)", file=sys.stderr)
+        print("iskra pm environment: pass --extra or --requirement (not both)", file=sys.stderr)
         return 2
     # stdout carries only the interpreter path, for PY=$(hermes pm environment ...);
     # progress from PM and its uv children goes to stderr at both levels.
@@ -930,7 +996,7 @@ def cmd_environment(args) -> int:
             requirements = _extra_requirements(repo_root(), args.extra) if args.extra else args.requirement
             python = pm.ensure_environment(args.name, requirements, explicit=True)
     except (InstallError, ValueError) as exc:
-        print(f"hermes pm environment: {exc}", file=sys.stderr)
+        print(f"iskra pm environment: {exc}", file=sys.stderr)
         return 1
     finally:
         sys.stdout.flush()
@@ -956,7 +1022,7 @@ def main(argv=None) -> int:
             stream.reconfigure(errors="replace", line_buffering=True)
         except (AttributeError, OSError):
             pass
-    parser = argparse.ArgumentParser(prog="hermes pm")
+    parser = argparse.ArgumentParser(prog="iskra pm")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     lock_parser = p = sub.add_parser(
@@ -976,7 +1042,7 @@ def main(argv=None) -> int:
     p.add_argument("--without", action="append", default=[], metavar="NAME",
                    help="leave an optional default package (chromium, cua-driver) or a recorded extra outside "
                         "[all] (matrix, ...) out of this and every later default install and update; "
-                        "`hermes pm install NAME` / `--extra NAME` opts back in (repeatable)")
+                        "`iskra pm install NAME` / `--extra NAME` opts back in (repeatable)")
     p.add_argument("--tools-only", action="store_true",
                    help="install the tool closure, put it on PATH, and stop before the venv sync")
     p.add_argument("--trust-recorded", action="store_true",

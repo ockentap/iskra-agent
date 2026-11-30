@@ -276,6 +276,31 @@ REGEX_RULES: list[RegexRule] = [
 ]
 
 
+def _copy_rules(*trees: str) -> list[RegexRule]:
+    """Command-hint copy for a package tree (upstream keeps adding top-level dirs)."""
+    out: list[RegexRule] = []
+    for tree in trees:
+        out.append(RegexRule(f"{tree}/**/*.py", r"`hermes(?=[ `\-])", "`iskra",
+                             name=f"{tree}: command hints"))
+        out.append(RegexRule(f"{tree}/**/*.py", r"""(["'])hermes(?=\s)""", r"\1iskra",
+                             name=f"{tree}: bare commands"))
+    return out
+
+
+# Upstream has moved modules out of agent/tools/ into new top-level packages
+# (browser/, speech/, persistence/, pm/, providers/ …). Any tree that carries
+# user-facing `hermes <cmd>` copy must be listed here or the rebrand silently
+# leaves it Hermes-branded after a merge.
+REGEX_RULES += _copy_rules(
+    "browser", "speech", "persistence", "pm", "providers",
+    "session_rules", "evals", "utils",
+)
+
+# Never rewrite vendored or generated trees.
+SKIP_PARTS = {".git", ".venv", "node_modules", "site-packages", "__pycache__",
+              "build", "dist", ".pytest_cache", ".ruff_cache", ".mypy_cache"}
+
+
 def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
@@ -352,7 +377,8 @@ def run(apply: bool) -> int:
 
     for rule in REGEX_RULES:
         pattern = re.compile(rule.pattern)
-        files = sorted(ROOT.glob(rule.glob))
+        files = sorted(p for p in ROOT.glob(rule.glob)
+                       if not SKIP_PARTS & set(p.relative_to(ROOT).parts))
         hits = 0
         for path in files:
             text = _read(path)
