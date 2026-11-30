@@ -100,19 +100,31 @@ def coerce_message_timestamp(ts_value: Any, tz=None) -> Optional[float]:
 
 
 def format_message_timestamp(ts_value: Any, tz=None, style: str = "human") -> str:
-    """Format a timestamp value as ``[Tue 2026-04-28 13:40:53 CEST]`` — or, with
-    ``style="epoch"``, as bare Unix seconds (the fewest tokens)."""
+    """Format a timestamp value as ``[Tue 2026-04-28 13:40:53 CEST]`` (default) or one
+    of the measured low-token styles: ``epoch`` (bare Unix seconds), ``epoch_bracket``
+    (``[1796122800]``), ``short`` (``Dec 1 12:00``), ``date`` (``Dec 1``), ``iso``
+    (``2026-12-01``) or ``iso_min`` (``2026-12-01 12:00``)."""
     epoch = coerce_message_timestamp(ts_value, tz=tz)
     if epoch is None:
         return ""
     if style == "epoch":
         return str(int(epoch))
+    if style == "epoch_bracket":
+        return f"[{int(epoch)}]"
     try:
         # An early positive epoch can fall in 1969 locally. Starting from aware
         # UTC avoids Windows' negative-time fold probe in naive astimezone().
         dt = datetime.fromtimestamp(epoch, tz=tz) if tz is not None else datetime.fromtimestamp(epoch, tz=UTC).astimezone()
     except (OSError, OverflowError, ValueError):
         return ""
+    if style == "short":
+        return f"{safe_strftime(dt, '%b')} {dt.day} {safe_strftime(dt, '%H:%M')}"
+    if style == "date":
+        return f"{safe_strftime(dt, '%b')} {dt.day}"
+    if style == "iso":
+        return safe_strftime(dt, "%Y-%m-%d")
+    if style == "iso_min":
+        return safe_strftime(dt, "%Y-%m-%d %H:%M")
     return f"[{safe_strftime(dt, '%a %Y-%m-%d %H:%M:%S %Z')}]"
 
 

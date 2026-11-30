@@ -1208,9 +1208,10 @@ def _is_slack_ignored_channel(config: Any, chat_id: Any, adapter: Any = None) ->
 def _message_timestamp_options(user_config: Optional[dict]) -> dict[str, Any]:
     """Resolve ``gateway.message_timestamps`` into ``{enabled, style, position}``.
 
-    ``format: human|epoch`` picks the stamp text (epoch = bare Unix seconds, fewest
-    tokens); ``position: prefix|suffix`` puts it before the message or on its own
-    line under it. Unknown values fall back to the historical human prefix."""
+    ``format: human|epoch|epoch_bracket|short|date|iso|iso_min`` picks the stamp
+    text (epoch = bare Unix seconds, fewest tokens; short = ``Dec 1 12:00``);
+    ``position: prefix|suffix`` puts it before the message or on its own line under
+    it. Unknown values fall back to the historical human prefix."""
     opts = {"enabled": False, "style": "human", "position": "prefix"}
     if not isinstance(user_config, dict):
         return opts
@@ -1221,7 +1222,9 @@ def _message_timestamp_options(user_config: Optional[dict]) -> dict[str, Any]:
     if isinstance(mt, dict):
         opts["enabled"] = bool(mt.get("enabled", False))
         style = mt.get("format")
-        if isinstance(style, str) and style.strip().lower() in {"human", "epoch"}:
+        if isinstance(style, str) and style.strip().lower() in {
+            "human", "epoch", "epoch_bracket", "short", "date", "iso", "iso_min",
+        }:
             opts["style"] = style.strip().lower()
         position = mt.get("position")
         if isinstance(position, str) and position.strip().lower() in {"prefix", "suffix"}:
