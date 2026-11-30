@@ -920,7 +920,7 @@ class TurnRunner(GatewayTurnProgressMixin, GatewaySessionAgentMixin):
 
     def _load_turn_history(self, agent, reused_cached_agent):
         from gateway.run import (
-            _build_gateway_agent_history, _collect_history_media_paths, _message_timestamps_enabled,
+            _build_gateway_agent_history, _collect_history_media_paths, _message_timestamp_options,
             _select_cached_agent_history,
         )
         ctx = self._ctx
@@ -941,8 +941,10 @@ class TurnRunner(GatewayTurnProgressMixin, GatewaySessionAgentMixin):
         # (tool_calls/tool_call_id/reasoning) pass through intact so the API sees valid assistant→tool
         # sequences. Telegram observed=True rows are withheld from replayable history and attached to
         # the current addressed message as API-only context.
+        _ts_opts = _message_timestamp_options(ctx.user_config)
         agent_history, observed_group_context = _build_gateway_agent_history(
-            ctx.history, channel_prompt=ctx.channel_prompt, inject_timestamps=_message_timestamps_enabled(ctx.user_config),
+            ctx.history, channel_prompt=ctx.channel_prompt, inject_timestamps=_ts_opts["enabled"],
+            timestamp_style=_ts_opts["style"], timestamp_position=_ts_opts["position"],
         )
         # FTS write-corruption guard: if persistence failed silently the reloaded transcript is stale
         # while the SAME cached agent still holds the live conversation (same-session amnesia). Only

@@ -1205,18 +1205,36 @@ def _is_slack_ignored_channel(config: Any, chat_id: Any, adapter: Any = None) ->
     return bool(channel_id and ("*" in ignored or channel_id in ignored))
 
 
-def _message_timestamps_enabled(user_config: Optional[dict]) -> bool:
-    """True when gateway.message_timestamps.enabled is opted in (default OFF: changes what the model sees)."""
+def _message_timestamp_options(user_config: Optional[dict]) -> dict[str, Any]:
+    """Resolve ``gateway.message_timestamps`` into ``{enabled, style, position}``.
+
+    ``format: human|epoch`` picks the stamp text (epoch = bare Unix seconds, fewest
+    tokens); ``position: prefix|suffix`` puts it before the message or on its own
+    line under it. Unknown values fall back to the historical human prefix."""
+    opts = {"enabled": False, "style": "human", "position": "prefix"}
     if not isinstance(user_config, dict):
-        return False
+        return opts
     gw = user_config.get("gateway")
     if not isinstance(gw, dict):
-        return False
+        return opts
     mt = gw.get("message_timestamps")
     if isinstance(mt, dict):
-        return bool(mt.get("enabled", False))
-    # Allow a bare ``message_timestamps: true`` shorthand.
-    return bool(mt)
+        opts["enabled"] = bool(mt.get("enabled", False))
+        style = mt.get("format")
+        if isinstance(style, str) and style.strip().lower() in {"human", "epoch"}:
+            opts["style"] = style.strip().lower()
+        position = mt.get("position")
+        if isinstance(position, str) and position.strip().lower() in {"prefix", "suffix"}:
+            opts["position"] = position.strip().lower()
+    else:
+        # Allow a bare ``message_timestamps: true`` shorthand.
+        opts["enabled"] = bool(mt)
+    return opts
+
+
+def _message_timestamps_enabled(user_config: Optional[dict]) -> bool:
+    """True when gateway.message_timestamps.enabled is opted in (default OFF: changes what the model sees)."""
+    return _message_timestamp_options(user_config)["enabled"]
 
 
 def _has_replayable_sidecar(role: Any, content: Any, msg: dict[str, Any]) -> bool:
@@ -1235,7 +1253,8 @@ def _has_replayable_sidecar(role: Any, content: Any, msg: dict[str, Any]) -> boo
 
 def _build_gateway_agent_history(
     history: list[dict[str, Any]], *, channel_prompt: Optional[str] = None,
-    inject_timestamps: bool = False) -> tuple[list[dict[str, Any]], Optional[str]]:
+    inject_timestamps: bool = False, timestamp_style: str = "human",
+    timestamp_position: str = "prefix") -> tuple[list[dict[str, Any]], Optional[str]]:
     """Convert stored gateway transcript rows into agent replay messages.
 
     Observed context stays out of ``conversation_history`` so consecutive-user repair can't merge it in."""
@@ -1259,7 +1278,10 @@ def _build_gateway_agent_history(
         content = msg.get("content")
         if separate_observed_context and msg.get("observed") and role == "user" and content:
             if inject_timestamps and isinstance(content, str):
-                content = _render_msg_ts(content, msg.get("timestamp"), tz=_msg_tz)
+                content = _render_msg_ts(
+                    content, msg.get("timestamp"), tz=_msg_tz,
+                    style=timestamp_style, position=timestamp_position,
+                )
             observed_group_context.append(str(content).strip())
             continue
 
@@ -1284,7 +1306,10 @@ def _build_gateway_agent_history(
             # Keep user timestamps for the stale-dangerous-confirmation stripper in agent/replay_cleanup.py.
             entry = _build_replay_entry(role, content, msg, preserve_timestamp=(role == "user"))
             if inject_timestamps and role == "user" and isinstance(content, str) and not is_compaction_scaffolding(msg):
-                rendered = _render_msg_ts(content, replay_timestamp, tz=_msg_tz)
+                rendered = _render_msg_ts(
+                    content, replay_timestamp, tz=_msg_tz,
+                    style=timestamp_style, position=timestamp_position,
+                )
                 # Preserve only a sidecar matching the complete rendered message,
                 # optionally followed by the normal context separator. Cleanup
                 # above already invalidated sidecars containing stripped content.

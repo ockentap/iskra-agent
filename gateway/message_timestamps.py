@@ -99,11 +99,14 @@ def coerce_message_timestamp(ts_value: Any, tz=None) -> Optional[float]:
         return _parse_iso(text, tz)
 
 
-def format_message_timestamp(ts_value: Any, tz=None) -> str:
-    """Format a timestamp value as ``[Tue 2026-04-28 13:40:53 CEST]``."""
+def format_message_timestamp(ts_value: Any, tz=None, style: str = "human") -> str:
+    """Format a timestamp value as ``[Tue 2026-04-28 13:40:53 CEST]`` — or, with
+    ``style="epoch"``, as bare Unix seconds (the fewest tokens)."""
     epoch = coerce_message_timestamp(ts_value, tz=tz)
     if epoch is None:
         return ""
+    if style == "epoch":
+        return str(int(epoch))
     try:
         # An early positive epoch can fall in 1969 locally. Starting from aware
         # UTC avoids Windows' negative-time fold probe in naive astimezone().
@@ -128,9 +131,21 @@ def strip_leading_message_timestamps(content: str, tz=None) -> tuple[str, Option
     return text, embedded_epoch
 
 
-def render_user_content_with_timestamp(content: str, ts_value: Any = None, tz=None) -> str:
-    """Render a user message for LLM context with exactly one timestamp prefix; an
-    existing prefix is stripped and its parsed time wins over ``ts_value``."""
+def render_user_content_with_timestamp(
+    content: str, ts_value: Any = None, tz=None, *, style: str = "human", position: str = "prefix",
+) -> str:
+    """Render a user message for LLM context with exactly one timestamp; an existing
+    prefix is stripped and its parsed time wins over ``ts_value``. Defaults keep the
+    historical human-readable prefix; ``style="epoch"`` renders Unix seconds and
+    ``position="suffix"`` appends the stamp on its own line under the message."""
     clean_content, embedded_epoch = strip_leading_message_timestamps(content, tz=tz)
-    prefix = format_message_timestamp(ts_value if embedded_epoch is None else embedded_epoch, tz=tz)
-    return f"{prefix} {clean_content}" if prefix and clean_content else (prefix or clean_content)
+    stamp = format_message_timestamp(
+        ts_value if embedded_epoch is None else embedded_epoch, tz=tz, style=style,
+    )
+    if not stamp:
+        return clean_content
+    if not clean_content:
+        return stamp
+    if position == "suffix":
+        return f"{clean_content}\n{stamp}"
+    return f"{stamp} {clean_content}"

@@ -738,7 +738,7 @@ class GatewayTurnPrepareMixin:
         clean — strip any leading timestamp prefix and the Discord triggering-message note (a
         model instruction, not authored text) — regardless of the toggle; only the in-context
         RENDER is gated behind gateway.message_timestamps.enabled (default OFF)."""
-        from gateway.run import _load_gateway_config, _message_timestamps_enabled
+        from gateway.run import _load_gateway_config, _message_timestamp_options
         from gateway.run_inbound import strip_discord_triggering_note
         persist_user_message = None
         persist_user_timestamp = None
@@ -755,8 +755,12 @@ class GatewayTurnPrepareMixin:
                 persist_user_message = strip_discord_triggering_note(event, _clean_message_text)
                 _event_epoch = _coerce_msg_ts(getattr(event, "timestamp", None), tz=_evt_tz)
                 persist_user_timestamp = _event_epoch if _event_epoch is not None else _embedded_ts
-                if _message_timestamps_enabled(_load_gateway_config()):
-                    message_text = _render_msg_ts(_clean_message_text, persist_user_timestamp, tz=_evt_tz)
+                _ts_opts = _message_timestamp_options(_load_gateway_config())
+                if _ts_opts["enabled"]:
+                    message_text = _render_msg_ts(
+                        _clean_message_text, persist_user_timestamp, tz=_evt_tz,
+                        style=_ts_opts["style"], position=_ts_opts["position"],
+                    )
                 else:
                     # Toggle off: the model sees the clean message; timestamp stored for later opt-in.
                     message_text = _clean_message_text
