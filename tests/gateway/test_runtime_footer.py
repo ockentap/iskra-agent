@@ -279,3 +279,154 @@ def test_format_footer_served_model_is_opt_in_and_skips_same_model():
     assert format_runtime_footer(
         model="gpt-5.4", context_tokens=0, context_length=None, cwd="/x",
         served_model=None, fields=["served_model"]) == ""
+
+
+# ---------------------------------------------------------------------------
+# plan_usage — opt-in subscription window, hugging context_pct behind a pipe
+# ---------------------------------------------------------------------------
+
+def test_plan_usage_renders_after_context_pct_with_pipe(monkeypatch):
+    monkeypatch.setattr("gateway.provider_usage.plan_usage_text", lambda provider: "54%")
+    out = format_runtime_footer(
+        model="opencode/opencode-go/deepseek-v4.1-flash", context_tokens=68_000,
+        context_length=100_000, cwd="/x", provider="opencode-go",
+        fields=("model", "context_pct", "plan_usage"))
+    assert out == "deepseek-v4.1-flash · 68% | 54%"
+
+
+def test_plan_usage_without_context_uses_normal_separator(monkeypatch):
+    """No context data must not leave a stranded leading pipe."""
+    monkeypatch.setattr("gateway.provider_usage.plan_usage_text", lambda provider: "54%")
+    out = format_runtime_footer(
+        model="deepseek-v4.1-flash", context_tokens=0, context_length=None,
+        provider="opencode-go", fields=("model", "plan_usage"))
+    assert out == "deepseek-v4.1-flash · 54%"
+
+
+def test_plan_usage_skipped_without_provider():
+    """No provider on the call (e.g. the `/footer` preview) hides the field instead of guessing."""
+    out = format_runtime_footer(
+        model="deepseek-v4.1-flash", context_tokens=10, context_length=100,
+        fields=("model", "context_pct", "plan_usage"))
+    assert out == "deepseek-v4.1-flash · 10%"
+
+
+def test_plan_usage_skipped_when_provider_has_no_window(monkeypatch):
+    monkeypatch.setattr("gateway.provider_usage.plan_usage_text", lambda provider: "")
+    out = format_runtime_footer(
+        model="deepseek-v4.1-flash", context_tokens=10, context_length=100, provider="qwen",
+        fields=("model", "context_pct", "plan_usage"))
+    assert out == "deepseek-v4.1-flash · 10%"
+
+
+def test_build_footer_line_threads_provider(monkeypatch):
+    seen = {}
+
+    def fake(provider):
+        seen["provider"] = provider
+        return "7%"
+
+    monkeypatch.setattr("gateway.provider_usage.plan_usage_text", fake)
+    out = build_footer_line(
+        user_config={"display": {"runtime_footer": {"enabled": True,
+                                                    "fields": ["context_pct", "plan_usage"]}}},
+        platform_key="telegram", model="m", context_tokens=5, context_length=10,
+        provider="opencode-go")
+    assert out == "50% | 7%"
+    assert seen["provider"] == "opencode-go"
+
+
+# ---------------------------------------------------------------------------
+# gateway.provider_usage — cache-first selection of the window to report
+# ---------------------------------------------------------------------------
+
+def _snapshot(monthly=None, weekly=None, rolling=None, age_s=0.0):
+    from datetime import UTC, datetime, timedelta
+    from types import SimpleNamespace
+
+    def window(label, value):
+        return SimpleNamespace(label=label, used_percent=value)
+
+    return SimpleNamespace(
+        fetched_at=datetime.now(UTC) - timedelta(seconds=age_s),
+        windows=tuple(w for w in (
+            window("Rolling window", rolling), window("Weekly", weekly), window("Monthly", monthly),
+        ) if w.used_percent is not None),
+    )
+
+
+def test_plan_usage_prefers_monthly(monkeypatch):
+    from gateway import provider_usage as pu
+
+    monkeypatch.setattr("agent.account_usage_cache.has_account_usage", lambda p: True)
+    monkeypatch.setattr("agent.account_usage_cache.cached_account_usage",
+                        lambda p, **kw: _snapshot(monthly=54, weekly=15, rolling=0))
+    assert pu.plan_usage_text("opencode-go") == "54%"
+
+
+def test_plan_usage_falls_back_to_fullest_window(monkeypatch):
+    from gateway import provider_usage as pu
+
+    monkeypatch.setattr("agent.account_usage_cache.has_account_usage", lambda p: True)
+    monkeypatch.setattr("agent.account_usage_cache.cached_account_usage",
+                        lambda p, **kw: _snapshot(weekly=61.4, rolling=2))
+    assert pu.plan_usage_text("opencode-go") == "61%"
+
+
+def test_plan_usage_renders_stale_value_while_refreshing(monkeypatch):
+    """An old but present snapshot renders (and a refresh is kicked) instead of blanking the footer."""
+    from gateway import provider_usage as pu
+
+    calls = []
+    monkeypatch.setattr("agent.account_usage_cache.has_account_usage", lambda p: True)
+    monkeypatch.setattr("agent.account_usage_cache.cached_account_usage",
+                        lambda p, **kw: _snapshot(monthly=42, age_s=pu._CACHE_TTL_S + 30))
+    monkeypatch.setattr("agent.account_usage_cache.refresh_account_usage_async",
+                        lambda providers: calls.append(tuple(providers)) or [])
+    assert pu.plan_usage_text("opencode-go") == "42%"
+    assert calls == [("opencode-go",)]
+
+
+def test_plan_usage_empty_for_unknown_provider(monkeypatch):
+    """No key for anything: unknown provider falls through to Go, Go answers nothing."""
+    from gateway import provider_usage as pu
+
+    calls = []
+    monkeypatch.setattr("agent.account_usage_cache.has_account_usage", lambda p: False)
+    monkeypatch.setattr("agent.account_usage_cache.cached_account_usage", lambda p, **kw: None)
+    monkeypatch.setattr("agent.account_usage_cache.refresh_account_usage_async",
+                        lambda providers: calls.append(tuple(providers)) or [])
+    assert pu.plan_usage_text("some-random-provider") == ""
+    assert calls == [("opencode-go",)]
+    # No serving provider at all: nothing to fall back from.
+    assert pu.plan_usage_text(None) == ""
+    assert calls == [("opencode-go",)]
+
+
+def test_plan_usage_falls_back_to_go_when_serving_provider_has_no_window(monkeypatch):
+    """A turn on a free/third-party model keeps the Go gauge the owner tracks."""
+    from gateway import provider_usage as pu
+
+    monkeypatch.setattr("agent.account_usage_cache.has_account_usage", lambda p: p == "opencode-go")
+    monkeypatch.setattr("agent.account_usage_cache.cached_account_usage",
+                        lambda p, **kw: _snapshot(monthly=54) if p == "opencode-go" else None)
+    assert pu.plan_usage_text("custom:amd-tokenlab") == "go 54%"
+
+
+def test_plan_usage_serving_provider_window_wins_over_go(monkeypatch):
+    from gateway import provider_usage as pu
+
+    snaps = {"custom:amd-tokenlab": _snapshot(monthly=12), "opencode-go": _snapshot(monthly=54)}
+    monkeypatch.setattr("agent.account_usage_cache.has_account_usage", lambda p: p in snaps)
+    monkeypatch.setattr("agent.account_usage_cache.cached_account_usage", lambda p, **kw: snaps.get(p))
+    assert pu.plan_usage_text("custom:amd-tokenlab") == "12%"
+
+
+def test_plan_usage_never_raises_on_cache_error(monkeypatch):
+    from gateway import provider_usage as pu
+
+    def boom(*a, **kw):
+        raise RuntimeError("cache exploded")
+
+    monkeypatch.setattr("agent.account_usage_cache.has_account_usage", boom)
+    assert pu.plan_usage_text("opencode-go") == ""

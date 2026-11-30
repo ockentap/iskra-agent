@@ -2,7 +2,9 @@
 minimal. Config: ``display.runtime_footer: {enabled: bool, fields: [model, context_pct, cwd]}``
 (order shown; drop any to hide), per-platform override ``display.platforms.<p>.runtime_footer``,
 toggled by ``/footer on|off``. Fields: ``model`` (vendor prefix dropped), ``context_pct`` (last-call
-occupancy), ``latency`` (turn wall-clock, opt-in — NOT in the default set so an unset ``fields``
+occupancy), ``plan_usage`` (opt-in: the serving provider's subscription window in percent consumed,
+right after ``context_pct`` behind a ``" | "`` separator; skipped for a provider with no usage API),
+``latency`` (turn wall-clock, opt-in — NOT in the default set so an unset ``fields``
 renders exactly as before), ``served_model`` (opt-in, ``alias → served``: the deployment a routing
 proxy reported via ``x-litellm-model-id`` / ``x-litellm-model-api-base``, or Hermes' own fallback
 route; skipped when the served model is the requested one), ``cwd`` (home-relative). ``gateway/run.py`` appends the footer to the
@@ -86,6 +88,7 @@ def format_runtime_footer(*, model: Optional[str], context_tokens: int,
                           context_length: Optional[int], cwd: Optional[str] = None,
                           turn_seconds: Optional[float] = None,
                           requested_model: Optional[str] = None, served_model: Optional[str] = None,
+                          provider: Optional[str] = None,
                           fields: Iterable[str] = _DEFAULT_FIELDS) -> str:
     """Render the footer line, or "" if no fields have data. Fields whose data is missing (and
     unknown field names) are skipped silently — a partial footer beats ``?%`` or empty slots."""
@@ -93,6 +96,18 @@ def format_runtime_footer(*, model: Optional[str], context_tokens: int,
         if context_length and context_length > 0 and context_tokens >= 0:
             return f"{max(0, min(100, round((context_tokens / context_length) * 100)))}%"
         return ""
+
+    def plan_usage() -> str:
+        # Cache-first, bounded on the first sighting, and never raises: an unknown or
+        # usage-less provider yields "" and the field simply disappears. Keyed off the provider
+        # that actually served the turn, so a fallback route reports its own window.
+        if not provider:
+            return ""
+        try:
+            from gateway.provider_usage import plan_usage_text
+            return plan_usage_text(provider)
+        except Exception:
+            return ""
 
     def served() -> str:
         requested = requested_model or model
@@ -105,27 +120,45 @@ def format_runtime_footer(*, model: Optional[str], context_tokens: int,
         "model": lambda: _model_short(model),
         "served_model": served,
         "context_pct": context_pct,
+        "plan_usage": plan_usage,
         # Skipped when the caller did not measure (None) or the value is negative.
         "latency": lambda: _format_latency(turn_seconds) if turn_seconds is not None and turn_seconds >= 0 else "",
         "cwd": lambda: _home_relative_cwd(cwd or _env_cwd()),
     }
-    return _SEP.join(v for field in fields if (render := renderers.get(field)) and (v := render()))
+    parts: list[tuple[str, str]] = []
+    for field in fields:
+        render = renderers.get(field)
+        value = render() if render else ""
+        if value:
+            parts.append((field, value))
+    # ``plan_usage`` is a second gauge of the same kind, so it hugs ``context_pct`` behind a pipe:
+    # ``model · 12% | 54%``. Without context data it keeps the normal separator (no stranded pipe).
+    out = ""
+    for index, (field, value) in enumerate(parts):
+        if not out:
+            out = value
+            continue
+        previous = parts[index - 1][0]
+        out += (" | " if field == "plan_usage" and previous == "context_pct" else _SEP) + value
+    return out
 
 
 def build_footer_line(*, user_config: dict[str, Any] | None, platform_key: str | None,
                       model: Optional[str], context_tokens: int, context_length: Optional[int],
                       cwd: Optional[str] = None, turn_seconds: Optional[float] = None,
-                      requested_model: Optional[str] = None, served_model: Optional[str] = None) -> str:
+                      requested_model: Optional[str] = None, served_model: Optional[str] = None,
+                      provider: Optional[str] = None) -> str:
     """Entry point for gateway/run.py: footer text, or "" when disabled / no data. Callers append it
     to the final response themselves, preserving a single blank line of separation.
     ``turn_seconds`` is the caller-measured (``time.monotonic()``) run duration; ``None`` skips the
-    ``latency`` field."""
+    ``latency`` field. ``provider`` (the provider that served the turn) feeds ``plan_usage``."""
     cfg = resolve_footer_config(user_config, platform_key)
     if not cfg.get("enabled"):
         return ""
     return format_runtime_footer(model=model, context_tokens=context_tokens,
                                  context_length=context_length, cwd=cwd, turn_seconds=turn_seconds,
                                  requested_model=requested_model, served_model=served_model,
+                                 provider=provider,
                                  fields=cfg.get("fields") or _DEFAULT_FIELDS)
 
 
