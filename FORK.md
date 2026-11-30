@@ -56,6 +56,23 @@ deployed by `.github/workflows/pages.yml` on pushes to `iskra-rebrand`).
 - Every `hermes-agent.nousresearch.com` documentation link across the repo now points
   at the Iskra site (docs, installers, model catalog, llms.txt).
 
+## Divergence carried over from the Hermes install
+
+These are not rebrand — they are local Hermes features the fork must keep. They
+live as ordinary commits on top of the upstream merge (exported in the Hermes
+install as `patches/0001–0004`), so `iskra_update.py` replays them like any
+other local commit:
+
+| Feature | Files |
+|---|---|
+| `skills.index_file` / `index_file_by_platform` routing table in the `## Skills` slot | `agent/prompt_builder.py`, `agent/system_prompt.py`, `hermes_cli/config_defaults.py` |
+| Runtime footer `plan_usage` (provider subscription window) | `gateway/runtime_footer.py`, `gateway/provider_usage.py`, `gateway/run_turn_persistence.py`, `tests/gateway/test_runtime_footer.py` |
+| `gateway.message_timestamps` format/position options (epoch, suffix, bracket) | `gateway/message_timestamps.py`, `gateway/run.py`, `gateway/run_turn_prepare.py`, `gateway/run_turn_runner.py`, `hermes_cli/config_defaults.py` |
+| Low-token timestamp styles (`short`/`date`/`iso`/`epoch_bracket`) | `gateway/message_timestamps.py`, `hermes_cli/config_defaults.py` |
+
+Behavioural proof after a merge: `python scripts/verify_iskra_divergences.py`
+(reads a temp `HERMES_HOME`, does not touch the live profile).
+
 ## Not done yet (deliberately out of scope for the base pass)
 
 - The community **plugin catalog** pages (`website/plugins/plugin-catalog-pages`,
