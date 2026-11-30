@@ -35,7 +35,7 @@ REBRAND_PATHS: set[str] = {rule.path for rule in LITERAL_RULES} | {
 # reconstructs the fork exactly. Nothing hand-written lives there.
 REBRAND_DIRS: tuple[str, ...] = (
     "agent", "hermes_cli", "gateway", "tools", "cron",
-    "tui_gateway", "acp_adapter", "plugins",
+    "tui_gateway", "acp_adapter", "plugins", "tests",
 )
 
 
