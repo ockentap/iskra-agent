@@ -1396,8 +1396,17 @@ DEFAULT_CONFIG = {
     "skills": {
         "external_dirs": [],   # e.g. ["~/.agents/skills", "/shared/team-skills"]
         "index_desc_limit": 60,  # skill-index description chars (60..1024); wider routes better, costs tokens
-        # Where skill_manage-created skills go (empty = profile-local dir). When set, new skills land here
-        # AND agent-facing instructions name this path; expanded (~, ${VAR}), relative to HERMES_HOME.
+        # Render a routing table file verbatim in the `## Skills` slot instead of the
+        # generated per-skill index (name: prose description for every skill). The file
+        # owns its heading and guidance; ~ expands, {platform}/{skills_dir} substitute.
+        # Unreadable/empty falls back to the generated index. Profile-local dynskills
+        # builds it: ~/.hermes/profiles/<p>/scripts/dynskills.sh build
+        "index_file": "",
+        # Per-platform override of index_file, e.g. {"telegram": "~/skills-tg.md"}.
+        "index_file_by_platform": {},
+        # Where skill_manage-created skills go (empty = profile-local dir). When set, new skills
+        # land here AND agent-facing instructions name this path; expanded (~, ${VAR}), relative to
+        # HERMES_HOME, scanned alongside the local dir.
         "create_dir": "",
         # In a git checkout, <root>/.hermes/skills/ and <root>/.agents/skills/ load as the highest-precedence
         # tier — ONLY if the root is in trusted_project_dirs. false = no scan, no untrusted-skills notice.

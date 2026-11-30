@@ -1374,12 +1374,51 @@ def _oneshot_prompt_variant() -> bool:
     return is_single_query_session()
 
 
+_ROUTING_TEXT_CACHE: dict[str, tuple[int, str]] = {}
+
+
+def _routing_index_text(platform: str | None = None) -> str | None:
+    """``skills.index_file``: a routing table that replaces the generated per-skill index.
+
+    ``skills.index_file_by_platform.<platform>`` wins over ``skills.index_file`` so
+    one platform can route differently. The file is rendered verbatim in the
+    ``## Skills`` slot (it owns its heading and guidance); ``~`` expands and
+    ``{platform}`` / ``{skills_dir}`` are substituted. An unreadable or empty file
+    falls back to the generated index — a typo in the path must never blank the block.
+    """
+    try:
+        cfg = _config_readonly("skills.index_file").get("skills") or {}
+        by_platform = cfg.get("index_file_by_platform") or {}
+        index_file = (by_platform.get(platform or "") or cfg.get("index_file") or "").strip()
+    except Exception:
+        return None
+    if not index_file:
+        return None
+    try:
+        path = Path(os.path.expanduser(index_file))
+        stamp = path.stat().st_mtime_ns
+        cached = _ROUTING_TEXT_CACHE.get(index_file)
+        if cached and cached[0] == stamp:
+            return cached[1]
+        text = path.read_text(encoding="utf-8-sig").strip()
+    except OSError as e:
+        logger.warning("skills.index_file unreadable (%s): %s — using the generated index", index_file, e)
+        return None
+    if not text:
+        return None
+    text = text.replace("{platform}", platform or "").replace("{skills_dir}", str(get_skills_dir()))
+    _ROUTING_TEXT_CACHE[index_file] = (stamp, text)
+    return text
+
+
 def _build_skills_system_prompt_inner(
     skills_dir: Path, extra_roots: list[tuple[int, Path]], available_tools: set[str] | None,
     available_toolsets: set[str] | None, compact_categories: frozenset[str] | None,
 ) -> str:
     # The resolved platform is part of the key: per-platform disabled-skill lists need distinct cache entries.
     _platform_hint = _current_session_platform_hint()
+    if (routing := _routing_index_text(_platform_hint or None)) is not None:
+        return routing
     disabled = get_disabled_skill_names(_platform_hint or None)
     # Plugin-registered skills (ctx.register_skill) are registry state, not files under any scanned
     # root — the snapshot manifest can't see them change, so they participate in the cache key.
