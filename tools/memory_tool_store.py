@@ -52,9 +52,9 @@ def _drift_error(path: Path, bak_path: str) -> dict[str, Any]:
     """External drift: the file wouldn't round-trip, so flushing would discard content."""
     return _error((
         f"Refusing to write {path.name}: it holds an entry larger than the whole store's char limit, "
-        f"i.e. free-form text written without § delimiters (the patch tool, a shell append, a manual "
-        f"edit). Rewriting it would lose that text. A snapshot was saved to {bak_path}. Resolve the drift first — "
-        f"either rewrite the file as a clean §-delimited list of entries, or move the extra "
+        f"i.e. free-form text the store could not split into entries (a hand-written blob, a truncated "
+        f"write). Rewriting it would lose that text. A snapshot was saved to {bak_path}. Resolve the drift first — "
+        f"either rewrite the file as a clean one-entry-per-line list, or move the extra "
         f"content out — then retry. This guard exists to prevent silent data loss (issue #26045)."
     ), "drift", drift_backup=bak_path, remediation=(
         "Open the .bak file, integrate the missing entries into the memory tool with one add op per entry via "
@@ -156,6 +156,28 @@ def _patch_entry(entry: str, old_text: str, new_text: str) -> tuple[Optional[str
     if scan_error := _scan_memory_content(patched):
         return None, scan_error, "scan_blocked"
     return patched, "", "none"
+
+
+def _is_preamble(entry: str) -> bool:
+    """The index header: a multi-line entry carrying the structural template line.
+
+    It is one store entry by design (the preamble up to 'keyword,keyword,keyword →
+    file.md'), so a replace/remove on text anywhere inside it rewrites or deletes
+    every header line at once. Span edits belong to ``patch``; a full rebuild goes
+    through the approved-rewrite path.
+    """
+    return "\n" in entry and bool(
+        re.search(r"^keyword[,\s]+keyword[,\s]+keyword\b", entry, re.IGNORECASE | re.MULTILINE))
+
+
+def _preamble_error(entry: str, act: str, pos: str = "") -> Optional[str]:
+    if not _is_preamble(entry):
+        return None
+    prefix = f"{pos}: " if pos else ""
+    return (f"{prefix}refusing to {act} the index header block — it is ONE multi-line entry, so this "
+            f"write rewrites or deletes all {entry.count(chr(10)) + 1} header lines at once. "
+            f"Edit a single line with action='patch', or rebuild the file through the approved "
+            f"rewrite path (DYNMEM_ALLOW_REWRITE=1 / state/.dynmem_rewrite_approved).")
 
 
 def _pinned_index(entries: list[str], matched_entry: str) -> Optional[int]:
@@ -312,7 +334,8 @@ class MemoryStore:
         setattr(self, "user_entries" if target == "user" else "memory_entries", entries)
 
     def _char_count(self, target: str) -> int:
-        return len(ENTRY_DELIMITER.join(self._entries_for(target)))
+        # Serialize the same way _write_file does, so usage matches the file on disk.
+        return len(self._join_entries(self._entries_for(target)))
 
     def _char_limit(self, target: str) -> int:
         return self.user_char_limit if target == "user" else self.memory_char_limit
@@ -332,7 +355,7 @@ class MemoryStore:
     def _add_overflow(self, target: str, content: str, limit: int) -> dict[str, Any]:
         """A lone add over budget, legacy or one-item batch: the model has not consolidated yet,
         so the live entries come back (its prompt snapshot may predate other sessions' writes)."""
-        over = len(ENTRY_DELIMITER.join(self._entries_for(target) + [content])) - limit
+        over = len(self._join_entries(self._entries_for(target) + [content])) - limit
         return self._failure_with_entries(target, (
             f"Memory at {self._char_count(target):,}/{limit:,} chars; adding this entry ({len(content)} chars) "
             f"would exceed the limit by {over:,} chars. Retry as ONE 'operations' batch that "
@@ -505,10 +528,12 @@ class MemoryStore:
             idx = self._locate(entries, old_text, "replace" if new_content else "remove", matched_entry)
             if isinstance(idx, dict):
                 return idx
+            if (refusal := _preamble_error(entries[idx], "replace" if new_content is not None else "remove")):
+                return _error(refusal, "invalid_args")
             replaced = entries[:idx] + ([] if new_content is None else [new_content]) + entries[idx + 1:]
             if new_content is None:
                 return replaced, "Entry removed.", {"removed_entry": entries[idx]}
-            new_total = len(ENTRY_DELIMITER.join(replaced))
+            new_total = len(self._join_entries(replaced))
             if new_total > limit:
                 return self._failure_with_entries(target, (
                     f"Replacement {_over_limit(new_total, limit)}. Shorten the new content, or retry as ONE "
@@ -557,6 +582,8 @@ class MemoryStore:
                 return f"{pos}: {miss['error']}", miss.get("closest_entries"), "no_match", None
         previous_content = working[idx]
         if act != "patch":
+            if (refusal := _preamble_error(previous_content, act, pos)):
+                return refusal, None, "invalid_args", None
             working[idx:idx + 1] = [content] if act == "replace" else []
             return None, previous_content, "none", None
         patched, message, failure_class = _patch_entry(previous_content, old_text, content)
@@ -699,9 +726,70 @@ class MemoryStore:
             return "", False
 
     @staticmethod
+    def _is_index_line(text: str) -> bool:
+        """A ``keywords → file.md`` line (the dynmem index format), not header prose."""
+        line = (text or "").strip()
+        if "\u2192" not in line:
+            return False
+        keywords, _, target = line.rpartition("\u2192")
+        target = target.strip()
+        return (bool(keywords.strip()) and target.endswith(".md")
+                and not any(c.isspace() for c in target))
+
+    @staticmethod
+    def _split_flat_block(block: str) -> list[str]:
+        """Re-split one chunk that holds several newline-delimited index entries.
+
+        A write whose content is a whole flat index (a restore script, a patch, a
+        hand edit) lands as ONE entry: the next replace on any line of it then
+        rewrites the entire block — the 2026-09-17 wipe class. The index format's
+        real entry boundary is the arrow line, so split there. The preamble (up to
+        and including the structural template line) stays one entry, which is how
+        the dynmem plugin and the validator already define the header.
+        """
+        text = block.strip()
+        if not text:
+            return []
+        lines = text.splitlines()
+        while lines and not lines[0].strip("\u00a7 \t"):
+            lines.pop(0)
+        while lines and not lines[-1].strip("\u00a7 \t"):
+            lines.pop()
+        if len(lines) <= 1:
+            return [ln.strip() for ln in lines if ln.strip()]
+        first = next((i for i, ln in enumerate(lines)
+                      if MemoryStore._is_index_line(ln)
+                      and not re.match(r"^keyword[,\s]+keyword[,\s]+keyword\b", ln.strip(), re.IGNORECASE)), None)
+        if first is None:
+            # No arrow line: this is one multi-line entry. Keep its blank lines.
+            return ["\n".join(lines)]
+        entries = ["\n".join(lines[:first]).strip()] if first else []
+        entries += [ln.strip() for ln in lines[first:] if ln.strip()]
+        return [e for e in entries if e]
+
+    @staticmethod
     def _parse_entries(raw: str) -> list[str]:
-        """Stripped, non-empty entries; splits on the FULL delimiter so a bare "§" survives."""
-        return [e for e in (x.strip() for x in raw.split(ENTRY_DELIMITER)) if e]
+        """Stripped, non-empty entries. Splits on the full delimiter when present, and
+        re-splits any chunk that carries several newline-delimited index lines, so a
+        flat index can never collapse into one whole-file entry."""
+        entries: list[str] = []
+        for block in raw.split(ENTRY_DELIMITER):
+            entries.extend(MemoryStore._split_flat_block(block))
+        return [e for e in entries if e]
+
+    @staticmethod
+    def _join_entries(entries: list[str]) -> str:
+        """Serialize entries: newline-delimited when that round-trips exactly.
+
+        The dynmem index is newline-delimited, so no separator token is written.
+        The ``§`` delimiter is kept as the fallback for a store that genuinely
+        holds multi-line entries — there a newline no longer marks a boundary.
+        Verifying the round-trip chooses between the two from the data itself.
+        """
+        flat = "\n".join(entries)
+        if MemoryStore._parse_entries(flat) == entries:
+            return flat
+        return ENTRY_DELIMITER.join(entries)
 
     @staticmethod
     def _read_file(path: Path) -> list[str]:
@@ -715,7 +803,7 @@ class MemoryStore:
         hold ``_file_lock`` (via ``_mutate``): a bare write from an earlier snapshot
         drops concurrent entries (#119668)."""
         try:
-            atomic_write_text(path, ENTRY_DELIMITER.join(entries), tmp_prefix=".mem_")
+            atomic_write_text(path, MemoryStore._join_entries(entries), tmp_prefix=".mem_")
         except OSError as e:
             raise RuntimeError(f"Failed to write memory file {path}: {e}")
 
