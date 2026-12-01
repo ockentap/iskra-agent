@@ -418,7 +418,10 @@ class PluginDispatchMixin:
                 "Hook '%s' callback %s worker failed to start: %s — skipping",
                 hook_name, callback_name, exc)
             return _HOOK_SKIPPED
-        if not done.wait(timeout=timeout):  # do not join — that would reintroduce the hang
+        started = time.monotonic()
+        finished = done.wait(timeout=timeout)  # do not join — that would reintroduce the hang
+        elapsed = time.monotonic() - started
+        if not finished:
             with self._hook_timeout_lock:
                 # See #6622.
                 self._hook_timeout_suppressed_until[suppression_key] = (
@@ -429,8 +432,16 @@ class PluginDispatchMixin:
                 if self._hook_running_callbacks.get(gate_key) is token:
                     self._hook_abandoned.setdefault(suppression_key, set()).add(gate_key)
             logger.warning(
-                "Hook '%s' callback %s timed out after %gs — skipping", hook_name, callback_name, timeout)
+                "Hook '%s' callback %s (%s) timed out after %gs — skipping",
+                hook_name, callback_name, getattr(cb, "__module__", "unknown plugin"), timeout)
             return _HOOK_SKIPPED
+        # Slow-but-successful callbacks must name the plugin too: the bare function name is
+        # shared by every plugin that implements the hook (four of them define
+        # handle_pre_tool_call, which made a 30 s stall unattributable).
+        if elapsed >= 2.0:
+            logger.warning(
+                "Hook '%s' callback %s (%s) took %.1fs (limit %gs)",
+                hook_name, callback_name, getattr(cb, "__module__", "unknown plugin"), elapsed, timeout)
         if "exc" in failure:
             raise failure["exc"]
         return outcome.get("value")

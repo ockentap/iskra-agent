@@ -175,6 +175,21 @@ LITERAL_RULES: list[Rule] = [
     Rule("tui_gateway/methods_slash.py", '"assistant": "Hermes"',
          '"assistant": "Iskra"', name="tui gateway: assistant label"),
 
+    # --- gateway startup banner ------------------------------------------
+    Rule("hermes_cli/gateway.py",
+         '│           ☤ Hermes Gateway Starting...                 │',
+         '│           ☤ Iskra Gateway Starting...                  │',
+         name="gateway: startup box title"),
+    Rule("gateway/run.py", 'description="Hermes Gateway - Multi-platform messaging"',
+         'description="Iskra Gateway - Multi-platform messaging"',
+         name="gateway: argparse description"),
+    Rule("gateway/run_startup.py", 'logger.info("Starting Hermes Gateway...")',
+         'logger.info("Starting Iskra Gateway...")',
+         name="gateway: startup log line"),
+    Rule("gateway/run_shutdown.py", 'watchdog.ready("Hermes Gateway running")',
+         'watchdog.ready("Iskra Gateway running")',
+         name="gateway: watchdog readiness"),
+
     # --- vendor / attribution strings ------------------------------------
     Rule("hermes_cli/banner.py", 'nous_str = _dim_sep("Nous Research")',
          'nous_str = _dim_sep("Ockentap")', name="banner: model-line vendor"),
