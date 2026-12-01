@@ -345,7 +345,8 @@ export default function Home(): React.ReactElement {
             <Reveal>
               <p className={styles.kicker}>Why “iskra”</p>
               <h2 className={styles.h2}>
-                <em>Iskra</em> is Bosnian for <span className={styles.ember}>spark</span>.
+                <em>Iskra</em> is the <span className={styles.ember}>spark of brilliance</span> you
+                need in your daily life.
               </h2>
               <p className={styles.body}>
                 Not a copilot tethered to an IDE, not a wrapper around one API. An autonomous agent
