@@ -181,12 +181,12 @@ const FEATURES = [
   {
     icon: 'server',
     title: 'Runs anywhere',
-    desc: 'Six terminal backends — local, Docker, SSH, Daytona, Modal, Vercel Sandbox. A $5 VPS or a GPU cluster; it is not tied to your laptop.',
+    desc: 'Local, Docker, SSH and cloud sandboxes — it is not tied to your laptop.',
   },
   {
     icon: 'chat',
     title: 'Lives where you do',
-    desc: 'CLI, Telegram, Discord, Slack, WhatsApp, Signal, Matrix, Email and more — 20+ platforms from one gateway.',
+    desc: 'CLI, Telegram, Discord, Slack, WhatsApp, Signal, Matrix, Email and more — one gateway for all of them.',
   },
   {
     icon: 'brain',
@@ -196,7 +196,7 @@ const FEATURES = [
   {
     icon: 'plug',
     title: 'Tools & MCP',
-    desc: '60+ built-in tools and any MCP server. Search, browse, vision, image generation and TTS from one place.',
+    desc: 'Built-in tools for search, browsing, vision, image generation and TTS — plus any MCP server.',
   },
   {
     icon: 'mic',
@@ -218,7 +218,7 @@ const FEATURES = [
 
 const DOCS = [
   {to: '/docs/getting-started/quickstart', title: 'Quickstart', desc: 'Your first conversation and the features to try first.'},
-  {to: '/docs/getting-started/installation', title: 'Installation', desc: 'Linux, macOS, WSL2, Windows, Nix and Android in 60 seconds.'},
+  {to: '/docs/getting-started/installation', title: 'Installation', desc: 'Linux, macOS, WSL2, Windows, Nix and Android with one command.'},
   {to: '/docs/user-guide/cli', title: 'User Guide', desc: 'The CLI, TUI, desktop, configuration and the messaging gateway.'},
   {to: '/docs/developer-guide/architecture', title: 'Developer Guide', desc: 'Architecture, plugins, skills and extending the agent.'},
   {to: '/docs/reference/cli-commands', title: 'Reference', desc: 'Every command, environment variable and config key.'},
@@ -351,8 +351,7 @@ export default function Home(): React.ReactElement {
               <p className={styles.body}>
                 Not a copilot tethered to an IDE, not a wrapper around one API. An autonomous agent
                 that gets more capable the longer it runs — a small spark that catches, spreads, and
-                keeps burning. It lives on a $5 VPS or a GPU cluster, and you talk to it from Telegram
-                while it works away on its own.
+                keeps burning. You talk to it from Telegram while it works away on its own.
               </p>
             </Reveal>
             <div className={styles.loop}>
@@ -400,7 +399,7 @@ export default function Home(): React.ReactElement {
               <p className={styles.kicker}>Get it running</p>
               <h2 className={styles.h2}>One command to a working agent.</h2>
               <p className={styles.body}>
-                Iskra installs from the fork in about a minute. Pick your platform, copy the command,
+                Iskra installs from the fork with one command. Pick your platform, copy the command,
                 and run <code>iskra setup</code> to choose a model.
               </p>
             </Reveal>
