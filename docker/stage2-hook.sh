@@ -680,6 +680,17 @@ else
         || echo "[stage2] Warning: default plugins not settled; continuing"
 fi
 
+# --- Fork defaults: product plugins the image installs at first boot ---
+# dynmem (catalog entry `memory-shaper`) is a community-tier entry, so Hermes' own
+# default set never picks it up — that flag is reserved for official/verified tiers.
+# Install it at the catalog pin and enable it, once per home; a settled name is
+# recorded under $HERMES_HOME/state/fork-defaults.json so a later remove/disable
+# sticks. Failures warn and retry on the next boot; boot never stalls.
+if [ "$_config_backend" != "remote" ] && [ "${HERMES_FORK_DEFAULTS:-1}" != "0" ]; then
+    s6-setuidgid hermes "$INSTALL_DIR/.venv/bin/python" -m hermes_cli.fork_defaults ensure \
+        || echo "[stage2] Warning: fork default plugins not settled; continuing"
+fi
+
 # auth.json: bootstrap from env on first boot only. Same semantics as the
 # pre-s6 entrypoint — the [ ! -f ] guard is critical to avoid clobbering
 # rotated refresh tokens on container restart.
