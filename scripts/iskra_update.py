@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Pull upstream Hermes into the Iskra fork and reapply the rebrand.
+"""Pull upstream Hermes into the Iskra fork.
 
-    python scripts/iskra_update.py            # fetch + merge + rebrand + commit
+    python scripts/iskra_update.py            # shape-preserving merge (iskra_merge.py)
     python scripts/iskra_update.py --dry-run  # fetch and report only
+    python scripts/iskra_update.py --legacy   # old in-place merge + rebrand
 
-Conflict policy: the only files this fork ever edits are the ones listed in
-``iskra_rebrand``.  If the merge conflicts in those files, upstream wins and
-the rebrand script rewrites our side afterwards — that is the whole point of
-keeping the rename rule-driven.  Conflicts anywhere else abort the merge and
-are left for a human.
+The default path is ``scripts/iskra_merge.py``: it inverts the rebrand before
+merging so renamed lines stop colliding with upstream's own edits, then
+restores the fork's wording and builds one merge commit. ``--legacy`` keeps the
+old behaviour (merge into the rebranded tree, take upstream on conflicts) for
+when the shape pass itself is suspect.
 """
 
 from __future__ import annotations
@@ -59,7 +60,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--remote", default="upstream")
     ap.add_argument("--branch", default="main")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--legacy", action="store_true",
+                    help="merge in place and re-run the rebrand (conflict-prone)")
     args = ap.parse_args(argv)
+
+    if not args.legacy:
+        import iskra_merge
+        forwarded = ["--remote", args.remote, "--branch", args.branch]
+        forwarded += ["--dry-run"] if args.dry_run else ["--apply"]
+        return iskra_merge.main(forwarded)
 
     dirty = [p for p in out("status", "--porcelain").splitlines() if not p.startswith("??")]
     if dirty:

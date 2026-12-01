@@ -342,3 +342,22 @@ infografico/
 /pm/.lock.json.lock
 
 apps/desktop/.dist-build*
+
+# --- private / local files: never commit -------------------------------------
+# Anything that can carry a credential, a session, or machine-local state.
+# Ignoring is not enough on its own — check `git status` before every push.
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+cookies*.json
+credentials*.json
+*.local.json
+*.local.yaml
+.secrets
+.secrets.*
+*.bak
+*.orig
+*.tar.gz
+*.tar.zst
