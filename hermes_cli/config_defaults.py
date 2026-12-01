@@ -812,7 +812,7 @@ DEFAULT_CONFIG = {
         # Skip tool-call-only assistant entries in the recap so it isn't dominated by `[2 tool
         # calls: ...]` lines; False shows them inline.
         "resume_skip_tool_only": True,
-        "busy_input_mode": "interrupt",  # interrupt | queue | steer
+        "busy_input_mode": "queue",  # interrupt | queue | steer
         # steer mode: false hides only the "Steered into current run" bubble; steering itself still
         # happens.
         "busy_steer_ack_enabled": True,
@@ -942,17 +942,17 @@ DEFAULT_CONFIG = {
         # flickers (off). Gap-fillers only: explicit user values win, and the global
         # streaming.enabled master switch still gates everything.
         "platforms": {
-            "telegram": {"streaming": True},
+            "telegram": {"streaming": True, "tool_progress": "all", "tool_preview_length": 80, "busy_ack_detail": True},
             "discord": {"streaming": False},
             "slack": {"streaming": False},
         },
         # Gateway runtime footer on the FINAL message, e.g. `model · 68% · ~/projects/hermes`.
         # Per-platform: display.platforms.<platform>.runtime_footer.
         "runtime_footer": {
-            "enabled": False,
+            "enabled": True,
             # order shown; drop any to hide. Opt-in extras: latency, served_model (alias → the
             # deployment a routing proxy reported / Hermes' fallback route).
-            "fields": ["model", "context_pct", "cwd"],
+            "fields": ["model", "context_pct", "plan_usage"],
         },
         # CLI/TUI status bar fields. Non-empty = only listed fields show (built-in order kept,
         # config controls visibility not ordering); empty = default set. Available: model,
@@ -1264,8 +1264,8 @@ DEFAULT_CONFIG = {
         # true = foreground writes prompt inline; background writes are staged (/memory
         # pending|approve <id>|reject <id>). To disable memory: memory_enabled.
         "write_approval": False,
-        "memory_char_limit": 2200,   # ~800 tokens at 2.75 chars/token
-        "user_char_limit": 1375,     # ~500 tokens at 2.75 chars/token
+        "memory_char_limit": 30000,  # a dynmem index plus topic files stay resident-cheap
+        "user_char_limit": 2750,     # profile facts, still small next to the index
         # Periodic built-in memory review; 0 when an external provider auto-extracts.
         "nudge_interval": 10,
         # One catalog-installed external provider (honcho, hindsight, supermemory, mem0,
@@ -2158,7 +2158,7 @@ DEFAULT_CONFIG = {
         # Prefix user messages IN THE MODEL'S CONTEXT with a timestamp (e.g. "[Tue 2026-04-28
         # 13:40:53 CEST]") for temporal awareness. Persisted transcripts stay clean (timestamp is
         # message metadata regardless), so enabling later surfaces past send-times too.
-        "message_timestamps": {"enabled": False},
+        "message_timestamps": {"enabled": True, "format": "short", "position": "suffix"},
         # Max bytes of inbound image/audio/video the gateway buffers into RAM and caches to disk.
         # Media is read fully into memory first, so unbounded uploads (Discord Nitro: 500 MB) or
         # huge remote URLs (incl. image URLs in agent replies) can OOM-kill constrained deployments.
@@ -2205,7 +2205,7 @@ DEFAULT_CONFIG = {
     # Real-time token streaming to messaging platforms (gateway; restart after enabling). Off by
     # default: costs extra edit/draft API calls per response.
     "streaming": {
-        "enabled": False,  # When false, each response is delivered as one final message.
+        "enabled": True,  # When false, each response is delivered as one final message.
         # auto = native drafts where supported (Telegram DMs, Bot API 9.5+), edits elsewhere
         # (Discord, Slack, Matrix, Telegram groups); draft = drafts with edit fallback; edit =
         # progressive editMessageText only; off = disabled.

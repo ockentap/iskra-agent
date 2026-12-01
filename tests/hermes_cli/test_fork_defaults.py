@@ -17,6 +17,7 @@ def layout(tmp_path, monkeypatch):
     (catalog / fork_defaults.DEFAULTS_FILE).write_text(
         "# comment\n\n  memory-shaper  # trailing note\nother-plugin\n", encoding="utf-8")
     monkeypatch.setattr(fork_defaults, "catalog_dir", lambda: catalog)
+    monkeypatch.setattr(fork_defaults, "template_dir", lambda: tmp_path / "templates")
     entry = SimpleNamespace(name="memory-shaper", sha="a" * 40, subdir="plugin/dynmem")
     other = SimpleNamespace(name="other-plugin", sha="b" * 40, subdir="")
     import hermes_cli.plugin_catalog as pc
@@ -40,16 +41,22 @@ def test_installs_once_then_records(layout):
         return SimpleNamespace(returncode=0, stdout="ok")
 
     assert fork_defaults.ensure([home], runner=runner) == 0
-    assert [c[0][3] for c in calls] == ["memory-shaper", "other-plugin"]
-    assert calls[0][0][4:] == ["--ref", "a" * 40, "--yes-deps", "--enable"]
-    assert calls[0][1]["env"]["HERMES_HOME"] == str(home)
+    installs = [c for c in calls if c[0][1:3] == ["plugins", "install"]]
+    assert [c[0][3] for c in installs] == ["memory-shaper", "other-plugin"]
+    assert installs[0][0][4:] == ["--ref", "a" * 40, "--yes-deps", "--enable"]
+    assert installs[0][1]["env"]["HERMES_HOME"] == str(home)
+    # dynmem starts on the tiered profile with memcheck on.
+    settings = [(c[0][-2], c[0][-1]) for c in calls if c[0][1:3] == ["config", "set"]]
+    assert ("plugins.entries.dynmem.settings.profile", "tokens") in settings
+    assert ("plugins.entries.dynmem.settings.memcheck.enabled", "true") in settings
     recorded = fork_defaults.settled(home)
-    assert set(recorded) == {"memory-shaper", "other-plugin"}
+    assert set(recorded) >= {"memory-shaper", "other-plugin"}
     assert recorded["memory-shaper"]["how"] == "installed"
 
-    # Second pass: both names are settled, nothing runs.
+    # Second pass: both names are settled, nothing installs again.
+    calls.clear()
     assert fork_defaults.ensure([home], runner=runner) == 0
-    assert len(calls) == 2
+    assert [c for c in calls if c[0][1:3] == ["plugins", "install"]] == []
 
 
 def test_present_plugin_is_recorded_without_reinstalling(layout):
@@ -57,8 +64,8 @@ def test_present_plugin_is_recorded_without_reinstalling(layout):
     (home / "plugins" / "dynmem").mkdir(parents=True)
     (home / "plugins" / "other-plugin").mkdir(parents=True)
     calls = []
-    fork_defaults.ensure([home], runner=lambda *a, **k: calls.append(a))
-    assert calls == []
+    fork_defaults.ensure([home], runner=lambda *a, **k: (calls.append(a), SimpleNamespace(returncode=0, stdout=""))[1])
+    assert [c for c in calls if c[1:3] == ["plugins", "install"]] == []
     assert fork_defaults.settled(home)["memory-shaper"]["how"] == "present"
 
 
@@ -73,7 +80,7 @@ def test_failed_install_is_retried_next_boot(layout):
 
     calls = []
     assert fork_defaults.ensure([home], runner=lambda c, **k: (calls.append(c), SimpleNamespace(returncode=0, stdout=""))[1]) == 0
-    assert len(calls) == 2
+    assert len([c for c in calls if c[1:3] == ["plugins", "install"]]) == 2
 
 
 def test_kill_switch(layout, monkeypatch):
@@ -82,3 +89,53 @@ def test_kill_switch(layout, monkeypatch):
     calls = []
     assert fork_defaults.ensure([home], runner=lambda *a, **k: calls.append(a)) == 0
     assert calls == []
+
+
+def test_template_plugins_are_copied_and_enabled(tmp_path, monkeypatch):
+    catalog = tmp_path / "catalog"
+    catalog.mkdir()
+    (catalog / fork_defaults.DEFAULTS_FILE).write_text("", encoding="utf-8")
+    source = tmp_path / "templates" / "command-gate"
+    source.mkdir(parents=True)
+    (source / "plugin.yaml").write_text("name: command-gate\n", encoding="utf-8")
+    (source / "__init__.py").write_text("", encoding="utf-8")
+    monkeypatch.setattr(fork_defaults, "catalog_dir", lambda: catalog)
+    monkeypatch.setattr(fork_defaults, "template_dir", lambda: tmp_path / "templates")
+
+    home = tmp_path / "home"
+    home.mkdir()
+    calls = []
+
+    def runner(cmd, **kwargs):
+        calls.append(cmd)
+        return SimpleNamespace(returncode=0, stdout="")
+
+    assert fork_defaults.ensure([home], runner=runner) == 0
+    assert (home / "plugins" / "command-gate" / "plugin.yaml").is_file()
+    assert calls and calls[0][1:3] == ["plugins", "enable"]
+    assert fork_defaults.settled(home)["command-gate"]["how"] == "copied"
+
+    calls.clear()
+    assert fork_defaults.ensure([home], runner=runner) == 0
+    assert [c for c in calls if c[1:3] in (["plugins", "install"],)] == []
+
+
+def test_template_copy_failure_is_retried(tmp_path, monkeypatch):
+    catalog = tmp_path / "catalog"
+    catalog.mkdir()
+    (catalog / fork_defaults.DEFAULTS_FILE).write_text("", encoding="utf-8")
+    source = tmp_path / "templates" / "todos"
+    source.mkdir(parents=True)
+    (source / "plugin.yaml").write_text("name: todos\n", encoding="utf-8")
+    monkeypatch.setattr(fork_defaults, "catalog_dir", lambda: catalog)
+    monkeypatch.setattr(fork_defaults, "template_dir", lambda: tmp_path / "templates")
+
+    home = tmp_path / "home"
+    home.mkdir()
+
+    def failing(cmd, **kwargs):
+        return SimpleNamespace(returncode=1, stdout="enable refused")
+
+    assert fork_defaults.ensure([home], runner=failing) == 1
+    assert not (home / "plugins" / "todos").exists(), "a failed enable must not leave a disabled copy"
+    assert fork_defaults.settled(home) == {}

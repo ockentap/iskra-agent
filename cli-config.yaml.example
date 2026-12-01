@@ -1049,8 +1049,8 @@ memory:
   prefetch_spill_enabled: false
   
   # Character limits (~2.75 chars per token, model-independent)
-  memory_char_limit: 2200   # ~800 tokens
-  user_char_limit: 1375     # ~500 tokens
+  memory_char_limit: 30000  # index + synapses stay resident-cheap
+  user_char_limit: 2750     # profile facts, still small next to the index
 
   # Periodic memory nudge: remind the agent to consider saving memories
   # every N user turns. Set to 0 to disable. Only active when memory is enabled.
@@ -1204,7 +1204,7 @@ hosted_rooms:
 # Disabled by default — enable to try the streaming UX on Telegram/Discord/Slack.
 # For Telegram, partial edits are sent as plain text and only the final edit uses MarkdownV2.
 streaming:
-  enabled: false
+  enabled: true
   # transport: edit           # "edit" = progressive editMessageText
   # edit_interval: 0.3        # seconds between message edits
   # buffer_threshold: 40      # chars before forcing an edit flush
@@ -1491,12 +1491,12 @@ gateway:
 #   google_chat:      hermes-google_chat      (same as telegram)
 #
 platform_toolsets:
-  cli: [hermes-cli]
-  telegram: [hermes-telegram]
-  discord: [hermes-discord]
-  whatsapp: [hermes-whatsapp]
-  slack: [hermes-slack]
-  signal: [hermes-signal]
+  cli: [hermes-cli, memory, todo]
+  telegram: [hermes-telegram, memory, todo]
+  discord: [hermes-discord, memory, todo]
+  whatsapp: [hermes-whatsapp, memory, todo]
+  slack: [hermes-slack, memory, todo]
+  signal: [hermes-signal, memory, todo]
   # Plugin platforms (teams, google_chat, ...) need no row: they default to hermes-<platform> once loaded.
 
 # =============================================================================
@@ -2062,7 +2062,7 @@ display:
   #              images are attached (steer only carries text).
   # Ctrl+C (or /stop in gateway) always interrupts regardless of this setting.
   # Toggle at runtime with /busy <interrupt|queue|steer>.
-  busy_input_mode: interrupt
+  busy_input_mode: queue
 
   # Background process notifications (gateway/messaging only).
   # Controls how chatty the process watcher is when you use

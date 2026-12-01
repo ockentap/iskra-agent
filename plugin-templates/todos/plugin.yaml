@@ -1,0 +1,36 @@
+---
+name: todos
+version: 1.1.0
+description: "Global + per-topic todo list with reminders. /todo reads and writes <profile>/todos/todos.json with no model call; a pre_llm_call detector files commitments the user states and injects one compact line of open items, transform_llm_output files work the agent deferred, and due dates drive a no_agent reminder dispatcher."
+author: ockentap
+requires_hermes: ">=0.23.0"
+hooks:
+  - pre_llm_call
+  - transform_llm_output
+provides_hooks:
+  - pre_llm_call
+  - transform_llm_output
+provides_tools:
+  - todo_add
+  - todo_update
+commands:
+  - name: todo
+    description: "Global + per-topic todo list (add, ls, done, rm, scopes, due)"
+    args_hint: "[add <text> [--due <when>]|ls|all|due|done <id>|snooze <id> <when>|rm <id>|help]"
+config_schema:
+  inject:
+    type: bool
+    default: true
+    description: "Inject one compact line of open items into each turn. /todo config inject off disables it."
+  autofile:
+    type: bool
+    default: true
+    description: "File commitments automatically from the user message and the agent's own reply."
+  footer:
+    type: bool
+    default: false
+    description: "Append an [auto-filed] line to replies when the assistant's own deferral was filed."
+  rules:
+    type: bool
+    default: true
+    description: "Inject the standing one-line todo rule with the open-items line each turn."

@@ -28,6 +28,16 @@ from typing import Callable, Iterable, Optional
 DEFAULTS_FILE = "fork-defaults.txt"
 MARKER_NAME = "fork-defaults.json"
 INSTALL_TIMEOUT = 300
+TEMPLATE_DIR_NAME = "plugin-templates"
+
+# Settings each fork default starts with, applied right after its install. Keys are catalog
+# entry names; values are (config key, value) pairs handed to `iskra config set`.
+ENTRY_SETTINGS: dict[str, tuple[tuple[str, str], ...]] = {
+    "memory-shaper": (
+        ("plugins.entries.dynmem.settings.profile", "tokens"),
+        ("plugins.entries.dynmem.settings.memcheck.enabled", "true"),
+    ),
+}
 
 
 def catalog_dir() -> Path:
@@ -81,6 +91,116 @@ def _plugin_dirname(entry) -> str:
     return Path(subdir).name if subdir else entry.name
 
 
+def template_dir() -> Path:
+    from hermes_cli._startup_fast import project_root_str
+    return Path(project_root_str()) / TEMPLATE_DIR_NAME
+
+
+def template_plugins() -> list[Path]:
+    """Plugin directories shipped in ``plugin-templates/`` that a fresh home should get."""
+    root = template_dir()
+    if not root.is_dir():
+        return []
+    return sorted(p for p in root.iterdir() if p.is_dir() and (p / "plugin.yaml").is_file())
+
+
+def _plugins_command(args: list[str]) -> list[str]:
+    exe = Path(sys.executable).with_name("iskra")
+    return [str(exe) if exe.exists() else "iskra", *args]
+
+
+def _run_iskra(home: Path, args: list[str], runner, timeout: int = INSTALL_TIMEOUT) -> bool:
+    env = dict(os.environ)
+    env["HERMES_HOME"] = str(home)
+    env.setdefault("HOME", str(home))
+    try:
+        proc = runner(_plugins_command(args), cwd=str(home), env=env, timeout=timeout,
+                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"[fork-defaults] {' '.join(args[:2])}: failed: {exc}", file=sys.stderr)
+        return False
+    if proc.returncode != 0:
+        tail = (proc.stdout or "").strip().splitlines()[-3:]
+        print(f"[fork-defaults] {' '.join(args[:2])}: exited {proc.returncode}: {' / '.join(tail)}",
+              file=sys.stderr)
+        return False
+    return True
+
+
+def _apply_entry_settings(home: Path, name: str, runner) -> None:
+    for key, value in ENTRY_SETTINGS.get(name, ()):
+        _run_iskra(home, ["config", "set", key, value], runner, timeout=120)
+
+
+def _plugins_lists(home: Path) -> tuple[set[str], set[str]]:
+    """(enabled, disabled) plugin names from the home's config.yaml; empty on any read error."""
+    try:
+        from ruamel.yaml import YAML
+        cfg = YAML(typ="safe").load((home / "config.yaml").read_text(encoding="utf-8")) or {}
+        plugins = cfg.get("plugins") or {}
+        enabled = {n for n in (plugins.get("enabled") or []) if isinstance(n, str)}
+        disabled = {n for n in (plugins.get("disabled") or []) if isinstance(n, str)}
+        return enabled, disabled
+    except Exception:
+        return set(), set()
+
+
+def _repair_enablement(home: Path, pairs: list[tuple[str, str]], runner,
+                       say: Callable[[str], None]) -> None:
+    """Re-enable a fork default that sits on disk but fell out of plugins.enabled.
+
+    The stock default-plugin installer child can write the config from a snapshot taken
+    before our writes, dropping a name we just enabled. A name in ``plugins.disabled`` is
+    the user's choice and is left alone.
+    """
+    enabled, disabled = _plugins_lists(home)
+    for name, dirname in pairs:
+        if name in enabled or name in disabled:
+            continue
+        if not (home / "plugins" / dirname).is_dir():
+            continue
+        if _run_iskra(home, ["plugins", "enable", name, "--no-allow-tool-override"], runner, timeout=120):
+            say(f"[fork-defaults] {name}: re-enabled (was missing from plugins.enabled)")
+
+
+def _settle_templates(home: Path, done: dict, runner, say: Callable[[str], None]) -> int:
+    """Copy the shipped plugin templates into one home and enable them. Returns pending count.
+
+    Copy every template first, then enable: one template can import another's module
+    (todo_autofile reads todos/todo_store.py), so enabling during the copy loop would load
+    a plugin whose sibling has not landed yet.
+    """
+    import shutil
+    pending = 0
+    copied: list[tuple[str, Path]] = []
+    for source in template_plugins():
+        name = source.name
+        if name in done:
+            continue
+        dest = home / "plugins" / name
+        if dest.is_dir():
+            _record(home, name, "template", "present")
+            say(f"[fork-defaults] {name}: plugin template already present in {home}; recorded")
+            continue
+        say(f"[fork-defaults] {name}: copying shipped plugin template into {home}")
+        try:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(source, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        except OSError as exc:
+            say(f"[fork-defaults] {name}: copy failed: {exc}")
+            pending += 1
+            continue
+        copied.append((name, dest))
+    for name, dest in copied:
+        if _run_iskra(home, ["plugins", "enable", name, "--no-allow-tool-override"], runner, timeout=120):
+            _record(home, name, "template", "copied")
+            say(f"[fork-defaults] {name}: copied and enabled in {home}")
+        else:
+            shutil.rmtree(dest, ignore_errors=True)
+            pending += 1
+    return pending
+
+
 def _installer_command(entry) -> list[str]:
     exe = Path(sys.executable).with_name("iskra")
     launcher = str(exe) if exe.exists() else "iskra"
@@ -116,8 +236,6 @@ def ensure(homes: Optional[Iterable[Path]] = None, *, runner=None, say: Callable
         say("[fork-defaults] disabled by HERMES_FORK_DEFAULTS=0")
         return 0
     wanted = names()
-    if not wanted:
-        return 0
     if homes is None:
         root = Path(os.environ.get("HERMES_HOME", "/opt/data"))
         homes = [root] + sorted(p.parent for p in root.glob("profiles/*/config.yaml"))
@@ -129,12 +247,14 @@ def ensure(homes: Optional[Iterable[Path]] = None, *, runner=None, say: Callable
         if not home.is_dir():
             continue
         done = settled(home)
+        pairs: list[tuple[str, str]] = [(p.name, p.name) for p in template_plugins()]
         for name in wanted:
-            if name in done:
-                continue
             entry = find_catalog_entry_for_user(name)
             if entry is None:
                 say(f"[fork-defaults] {name}: not in the plugin catalog; skipped")
+                continue
+            pairs.append((name, _plugin_dirname(entry)))
+            if name in done:
                 continue
             if (home / "plugins" / _plugin_dirname(entry)).is_dir():
                 # Already present: keep whatever enabled/disabled state the user chose.
@@ -143,10 +263,13 @@ def ensure(homes: Optional[Iterable[Path]] = None, *, runner=None, say: Callable
                 continue
             say(f"[fork-defaults] {name}: installing at {entry.sha[:12]} into {home}")
             if _install(home, entry, runner):
+                _apply_entry_settings(home, name, runner)
                 _record(home, name, entry.sha, "installed")
                 say(f"[fork-defaults] {name}: installed and enabled in {home}")
             else:
                 pending += 1
+        pending += _settle_templates(home, done, runner, say)
+        _repair_enablement(home, pairs, runner, say)
     return pending
 
 

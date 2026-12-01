@@ -1,0 +1,8 @@
+name: command-gate
+version: 1.0.0
+description: "Ask the user for explicit approval before gated shell commands (gh, git push, ...). Blocks the call, then arms a time-boxed grant when he replies go."
+author: ockentap
+requires_hermes: ">=0.23.0"
+provides_hooks:
+  - pre_tool_call
+  - pre_llm_call
