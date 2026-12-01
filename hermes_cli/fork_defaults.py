@@ -29,6 +29,8 @@ DEFAULTS_FILE = "fork-defaults.txt"
 MARKER_NAME = "fork-defaults.json"
 INSTALL_TIMEOUT = 300
 TEMPLATE_DIR_NAME = "plugin-templates"
+TEMPLATE_SCRIPTS_DIR = "template-scripts"
+TEMPLATE_CRON_FILE = "template-cron/jobs.json"
 
 # Settings each fork default starts with, applied right after its install. Keys are catalog
 # entry names; values are (config key, value) pairs handed to `iskra config set`.
@@ -163,6 +165,88 @@ def _repair_enablement(home: Path, pairs: list[tuple[str, str]], runner,
             say(f"[fork-defaults] {name}: re-enabled (was missing from plugins.enabled)")
 
 
+def template_scripts() -> list[Path]:
+    """Cron helper scripts shipped in ``template-scripts/`` (copied into ``<home>/scripts``)."""
+    from hermes_cli._startup_fast import project_root_str
+    root = Path(project_root_str()) / TEMPLATE_SCRIPTS_DIR
+    if not root.is_dir():
+        return []
+    return sorted(p for p in root.iterdir() if p.is_file() and p.suffix in (".py", ".sh"))
+
+
+def _settle_scripts(home: Path, done: dict, runner, say: Callable[[str], None]) -> None:
+    import shutil
+    for source in template_scripts():
+        key = f"script:{source.name}"
+        if key in done:
+            continue
+        dest = home / "scripts" / source.name
+        if dest.exists():
+            _record(home, key, "template", "present")
+            continue
+        try:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, dest)
+            dest.chmod(0o755)
+        except OSError as exc:
+            say(f"[fork-defaults] script {source.name}: copy failed: {exc}")
+            continue
+        _record(home, key, "template", "copied")
+        say(f"[fork-defaults] script {source.name}: copied to {dest}")
+
+
+def template_cron_jobs() -> list[dict]:
+    """Cron jobs a fresh home starts with, from ``template-cron/jobs.json``."""
+    from hermes_cli._startup_fast import project_root_str
+    path = Path(project_root_str()) / TEMPLATE_CRON_FILE
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    if not isinstance(data, list):
+        return []
+    return [job for job in data if isinstance(job, dict) and job.get("name") and job.get("schedule")]
+
+
+def _cron_job_names(home: Path) -> set[str]:
+    try:
+        data = json.loads((home / "cron" / "jobs.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    jobs = data if isinstance(data, list) else data.get("jobs") or []
+    return {str(j.get("name")) for j in jobs if isinstance(j, dict) and j.get("name")}
+
+
+def _settle_cron(home: Path, done: dict, runner, say: Callable[[str], None]) -> int:
+    """Create the template cron jobs in one home, once per job. Returns pending count."""
+    pending = 0
+    existing = _cron_job_names(home)
+    for job in template_cron_jobs():
+        name = str(job["name"])
+        key = f"cron:{name}"
+        if key in done:
+            continue
+        if name in existing:
+            _record(home, key, "template", "present")
+            say(f"[fork-defaults] cron {name}: already present in {home}; recorded")
+            continue
+        cmd = ["cron", "create", str(job["schedule"]), str(job.get("prompt") or ""),
+               "--name", name, "--deliver", str(job.get("deliver") or "local"), "--no-wrap-response"]
+        if job.get("script"):
+            cmd += ["--script", str(job["script"])]
+        if job.get("no_agent"):
+            cmd.append("--no-agent")
+        for skill in job.get("skills") or []:
+            cmd += ["--skill", str(skill)]
+        say(f"[fork-defaults] cron {name}: creating in {home}")
+        if _run_iskra(home, cmd, runner, timeout=120):
+            _record(home, key, "template", "created")
+            say(f"[fork-defaults] cron {name}: created")
+        else:
+            pending += 1
+    return pending
+
+
 def _settle_templates(home: Path, done: dict, runner, say: Callable[[str], None]) -> int:
     """Copy the shipped plugin templates into one home and enable them. Returns pending count.
 
@@ -269,6 +353,8 @@ def ensure(homes: Optional[Iterable[Path]] = None, *, runner=None, say: Callable
             else:
                 pending += 1
         pending += _settle_templates(home, done, runner, say)
+        _settle_scripts(home, done, runner, say)
+        pending += _settle_cron(home, done, runner, say)
         _repair_enablement(home, pairs, runner, say)
     return pending
 

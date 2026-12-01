@@ -18,6 +18,8 @@ def layout(tmp_path, monkeypatch):
         "# comment\n\n  memory-shaper  # trailing note\nother-plugin\n", encoding="utf-8")
     monkeypatch.setattr(fork_defaults, "catalog_dir", lambda: catalog)
     monkeypatch.setattr(fork_defaults, "template_dir", lambda: tmp_path / "templates")
+    monkeypatch.setattr(fork_defaults, "template_cron_jobs", list)
+    monkeypatch.setattr(fork_defaults, "template_scripts", list)
     entry = SimpleNamespace(name="memory-shaper", sha="a" * 40, subdir="plugin/dynmem")
     other = SimpleNamespace(name="other-plugin", sha="b" * 40, subdir="")
     import hermes_cli.plugin_catalog as pc
@@ -92,6 +94,8 @@ def test_kill_switch(layout, monkeypatch):
 
 
 def test_template_plugins_are_copied_and_enabled(tmp_path, monkeypatch):
+    monkeypatch.setattr(fork_defaults, "template_cron_jobs", list)
+    monkeypatch.setattr(fork_defaults, "template_scripts", list)
     catalog = tmp_path / "catalog"
     catalog.mkdir()
     (catalog / fork_defaults.DEFAULTS_FILE).write_text("", encoding="utf-8")
@@ -121,6 +125,8 @@ def test_template_plugins_are_copied_and_enabled(tmp_path, monkeypatch):
 
 
 def test_template_copy_failure_is_retried(tmp_path, monkeypatch):
+    monkeypatch.setattr(fork_defaults, "template_cron_jobs", list)
+    monkeypatch.setattr(fork_defaults, "template_scripts", list)
     catalog = tmp_path / "catalog"
     catalog.mkdir()
     (catalog / fork_defaults.DEFAULTS_FILE).write_text("", encoding="utf-8")
@@ -139,3 +145,31 @@ def test_template_copy_failure_is_retried(tmp_path, monkeypatch):
     assert fork_defaults.ensure([home], runner=failing) == 1
     assert not (home / "plugins" / "todos").exists(), "a failed enable must not leave a disabled copy"
     assert fork_defaults.settled(home) == {}
+
+
+def test_template_cron_jobs_are_created(tmp_path, monkeypatch):
+    monkeypatch.setattr(fork_defaults, "template_dir", lambda: tmp_path / "templates")
+    monkeypatch.setattr(fork_defaults, "template_scripts", list)
+    monkeypatch.setattr(fork_defaults, "template_cron_jobs", lambda: [{
+        "name": "memory-integrity-nightly",
+        "schedule": "0 3 * * *",
+        "prompt": "run the checker",
+        "skills": ["memory-integrity-checker"],
+    }])
+    home = tmp_path / "home"
+    home.mkdir()
+    calls = []
+
+    def runner(cmd, **kwargs):
+        calls.append(cmd)
+        return SimpleNamespace(returncode=0, stdout="")
+
+    assert fork_defaults.ensure([home], runner=runner) == 0
+    cron_calls = [c for c in calls if c[1:3] == ["cron", "create"]]
+    assert len(cron_calls) == 1
+    assert cron_calls[0][3] == "0 3 * * *" and "--name" in cron_calls[0]
+    assert fork_defaults.settled(home)["cron:memory-integrity-nightly"]["how"] == "created"
+
+    calls.clear()
+    assert fork_defaults.ensure([home], runner=runner) == 0
+    assert [c for c in calls if c[1:3] == ["cron", "create"]] == []

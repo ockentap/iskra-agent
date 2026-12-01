@@ -1,0 +1,23 @@
+[
+  {
+    "name": "memory-integrity-nightly",
+    "schedule": "0 3 * * *",
+    "skills": ["memory-integrity-checker"],
+    "prompt": "Run the memory-integrity-checker skill against this profile's memory store: python3 the skill's scripts/check_memory.py. Only ERRORs matter — warnings about unindexed topic files are expected and non-blocking. Fix real errors through the memory tool, never by editing MEMORY.md with shell or file tools. If the store is clean, reply nothing."
+  },
+  {
+    "name": "memory-consolidate-monthly",
+    "schedule": "0 4 1 * *",
+    "skills": [],
+    "prompt": "Monthly consolidation of the dynmem memory index. Work within memory.memory_char_limit: merge duplicate or overlapping keywords, move stale detail out of the index into topic files, and keep the header block intact. Use the memory tool for every index edit — never rewrite MEMORY.md with shell or file tools. If nothing needs changing, reply nothing."
+  },
+  {
+    "name": "dynmem-watchdog",
+    "schedule": "17 5 * * *",
+    "script": "dynmem-watchdog.py",
+    "no_agent": true,
+    "deliver": "local",
+    "prompt": "",
+    "skills": []
+  }
+]
