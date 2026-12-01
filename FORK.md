@@ -44,7 +44,7 @@ fork can still merge upstream and can still load existing Hermes skills and plug
 
 The docs site is rebranded and published to GitHub Pages at
 **https://ockentap.github.io/iskra-agent/** (project Pages, source = GitHub Actions,
-deployed by `.github/workflows/pages.yml` on pushes to `iskra-rebrand`).
+deployed by `.github/workflows/pages.yml` on pushes to `iskra-agent`).
 
 - `website/docusaurus.config.ts`: title/tagline → Iskra, `url`/`baseUrl` →
   `ockentap.github.io/iskra-agent/`, org/project → `ockentap/iskra-agent`, docs under

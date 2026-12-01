@@ -2,7 +2,7 @@ name: Deploy Iskra site to Pages
 
 on:
   push:
-    branches: [iskra-rebrand]
+    branches: [iskra-agent]
     paths:
       - 'website/**'
       - 'skills/**'

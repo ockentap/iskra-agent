@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://ockentap.github.io/iskra-agent/docs/"><img src="https://img.shields.io/badge/Docs-Iskra-FF9E2C?style=for-the-badge" alt="Documentation"></a>
-  <a href="https://github.com/ockentap/iskra-agent/blob/iskra-rebrand/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License: MIT"></a>
+  <a href="https://github.com/ockentap/iskra-agent/blob/iskra-agent/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License: MIT"></a>
   <a href="https://github.com/ockentap/iskra-agent"><img src="https://img.shields.io/badge/Repo-ockentap%2Fiskra--agent-E8452A?style=for-the-badge" alt="Repository"></a>
 </p>
 

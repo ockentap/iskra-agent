@@ -79,7 +79,7 @@ const config: Config = {
         docs: {
           routeBasePath: 'docs',
           sidebarPath: './sidebars.ts',
-          editUrl: 'https://github.com/ockentap/iskra-agent/edit/iskra-rebrand/website/',
+          editUrl: 'https://github.com/ockentap/iskra-agent/edit/iskra-agent/website/',
           beforeDefaultRemarkPlugins: [[relativeDocLinks, {siteDir: __dirname}]],
         },
         blog: false,
