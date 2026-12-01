@@ -218,7 +218,7 @@ class TestIterBackupFiles:
 
         Before the walks were unified, the automatic pre-update path pruned
         ``iskra-agent`` at ANY depth, silently dropping nested skill dirs
-        like ``skills/autonomous-ai-agents/hermes-agent/`` that the manual
+        like ``skills/autonomous-ai-agents/iskra-agent/`` that the manual
         path preserved. One shared iterator makes that drift impossible;
         this test pins the contract."""
         from hermes_cli.backup import _iter_backup_files
@@ -228,8 +228,8 @@ class TestIterBackupFiles:
         _make_hermes_tree(root)
 
         # The case the old automatic walk got wrong: a nested dir named
-        # hermes-agent holding real skill content.
-        nested = root / "skills" / "autonomous-ai-agents" / "hermes-agent"
+        # iskra-agent holding real skill content.
+        nested = root / "skills" / "autonomous-ai-agents" / "iskra-agent"
         nested.mkdir(parents=True)
         (nested / "SKILL.md").write_text("# nested skill\n")
 
@@ -240,7 +240,7 @@ class TestIterBackupFiles:
         out_path = tmp_path / "out.zip"
         selected = {str(rel) for _, rel in _iter_backup_files(root, out_path)}
 
-        rel_nested = str(Path("skills/autonomous-ai-agents/hermes-agent/SKILL.md"))
+        rel_nested = str(Path("skills/autonomous-ai-agents/iskra-agent/SKILL.md"))
         assert rel_nested in selected
         assert str(Path("models/big.gguf")) not in selected
         assert not any(s.startswith("hermes-agent") for s in selected)

@@ -39,7 +39,7 @@ const config: Config = {
       attributes: {
         name: 'description',
         content:
-          'Iskra — the self-improving AI agent. A spark of a fork of Hermes Agent: a built-in learning loop that creates skills from experience and remembers across sessions.',
+          'Iskra — the self-improving AI agent: a built-in learning loop that creates skills from experience and remembers across sessions.',
       },
     },
   ],
@@ -137,11 +137,11 @@ const config: Config = {
           title: 'More',
           items: [
             {label: 'Install', to: '/docs/getting-started/installation'},
-            {label: 'Upstream Hermes', href: 'https://github.com/NousResearch/hermes-agent'},
+            {label: 'GitHub', href: 'https://github.com/ockentap/iskra-agent'},
           ],
         },
       ],
-      copyright: `Iskra — a fork of <a href="https://github.com/NousResearch/hermes-agent">Hermes Agent</a> by Nous Research · MIT License · ${new Date().getFullYear()}`,
+      copyright: `Iskra · MIT License · ${new Date().getFullYear()}`,
     },
     prism: {
       theme: prismThemes.github,

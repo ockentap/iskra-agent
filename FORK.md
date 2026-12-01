@@ -1,42 +1,41 @@
 # Iskra — fork notes
 
-Iskra is a rebranded fork of [Hermes Agent](https://github.com/NousResearch/hermes-agent),
-MIT-licensed. Upstream copyright is retained in `LICENSE`; the fork is maintained
-at `ockentap/iskra-agent`.
+Iskra is an independently maintained agent platform, MIT-licensed. Upstream copyright
+is retained in `LICENSE`; the project lives at `ockentap/iskra-agent`.
 
 ## What this fork changes (surface rebrand)
 
 Everything below is user-facing naming only. Internal module names (`hermes_cli/`,
 `hermes_state_*`, `hermes_constants.py`), environment variables (`HERMES_*`), config
 keys, database schema and skill/plugin APIs are deliberately **unchanged**, so this
-fork can still merge upstream and can still load existing Hermes skills and plugins.
+fork can still merge upstream and can still load existing skills and plugins.
 
 | Area | Change |
 |------|--------|
 | Distribution | `pyproject.toml`: `name = "iskra-agent"`, extras self-references updated |
-| CLI entry points | `iskra`, `iskra-agent`, `iskra-acp` (was `hermes`, `hermes-agent`, `hermes-acp`) |
+| CLI entry points | `iskra`, `iskra-agent`, `iskra-acp` (was `iskra`, `hermes-agent`, `hermes-acp`) |
 | Launcher | `./iskra` at repo root |
 | Agent identity | `agent/prompt_builder.py`: "You are Iskra." |
 | Version banner | `hermes_cli/banner.py`, `agent/legacy_cli.py`, `hermes_cli/status.py` |
 | Data directory | default `~/.iskra` (was `~/.hermes`), `hermes_constants.py` |
 | Gateway header | WhatsApp default reply prefix → `☤ *Iskra*` |
-| Copy | Backticked and bare `hermes <cmd>` hints → `iskra`, across code, root modules and tests (~3,900) |
+| Copy | Backticked and bare `iskra <cmd>` hints → `iskra`, across code, root modules and tests (~3,900) |
 | Locales | `locales/*.yaml`: product name → Iskra, `~/.hermes` → `~/.iskra`, 33 files / ~6,200 strings |
 | Updater | `OFFICIAL_REPOSITORY` / `OFFICIAL_REPO_URL(S)` → `ockentap/iskra-agent`; no-release 404 stays quiet |
 | Installer | `scripts/install.sh`: repo URL and install dir defaults |
-| Docs links | every `hermes-agent.nousresearch.com` URL → `ockentap.github.io/iskra-agent` |
+| Docs links | every upstream documentation URL → `ockentap.github.io/iskra-agent` |
 | Website | Docusaurus rebrand + spark art + animated landing, published to GitHub Pages |
 
-`_UPSTREAM_ADD_CMD` is intentionally left pointing at `NousResearch/hermes-agent`:
-`origin` is the fork, `upstream` stays the original project for merges.
+`_UPSTREAM_ADD_CMD` is intentionally left pointing at the original upstream repository:
+`origin` is this project, `upstream` stays the original for merges.
 
 ## Compatibility notes
 
 - `HERMES_HOME` still overrides the data directory. Set `HERMES_HOME=~/.hermes`
-  to share an existing Hermes install's config, sessions and skills.
+  to share an existing installation's config, sessions and skills.
 - The systemd unit and Windows task names remain `hermes-gateway*`. Renaming them
   means touching the update-pause, journal and health-check paths that match on
-  that prefix; deferred on purpose so an Iskra gateway can coexist with a Hermes
+  that prefix; deferred on purpose so an Iskra gateway can coexist with an upstream
   one during migration.
 - `HERMES_*` environment variables are unchanged.
 
@@ -49,17 +48,17 @@ deployed by `.github/workflows/pages.yml` on pushes to `iskra-agent`).
 - `website/docusaurus.config.ts`: title/tagline → Iskra, `url`/`baseUrl` →
   `ockentap.github.io/iskra-agent/`, org/project → `ockentap/iskra-agent`, docs under
   `/docs/`, English-only, local search (`@easyops-cn/docusaurus-search-local`) in place
-  of the Hermes Algolia index.
+  of the upstream Algolia index.
 - New spark brand art in `website/static/img/` (logo, favicon, OG banner, apple icon)
   and an animated landing page at `website/src/pages/index.tsx`.
 - Installers are hosted on Pages: `/install.sh` and `/install.ps1`.
 - Every `hermes-agent.nousresearch.com` documentation link across the repo now points
   at the Iskra site (docs, installers, model catalog, llms.txt).
 
-## Divergence carried over from the Hermes install
+## Divergence carried over from the upstream install
 
-These are not rebrand — they are local Hermes features the fork must keep. They
-live as ordinary commits on top of the upstream merge (exported in the Hermes
+These are not rebrand — they are local upstream features this project must keep. They
+live as ordinary commits on top of the upstream merge (exported in the upstream
 install as `patches/0001–0004`), so `iskra_update.py` replays them like any
 other local commit:
 
@@ -82,9 +81,9 @@ Behavioural proof after a merge: `python scripts/verify_iskra_divergences.py`
   Windows/macOS code signing.
 - 56 GitHub Actions workflows — most need Nous infrastructure, release channels,
   notarization and signing secrets that do not transfer to a fork.
-- Bundled `skills/`, `optional-skills/`, `plugin-catalog/` still describe Hermes
+- Bundled `skills/`, `optional-skills/`, `plugin-catalog/` still describe the upstream
   commands in their prose. Cosmetic; the commands themselves are aliased by the
-  entry points only if you also install the `hermes` shim.
+  entry points only if you also install the `iskra` shim.
 - `.github/`, `Dockerfile`, `docker-compose.yml`, `flake.nix` image/tag names.
 
 ## Install (from this repo)

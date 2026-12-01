@@ -41,7 +41,7 @@ When a user says "delegate is capped at N":
 
 ```bash
 # 1. What does the loaded config actually say?
-hermes config get delegation.max_concurrent_children
+iskra config get delegation.max_concurrent_children
 
 # 2. Did Hermes' truncator or rejector actually fire?
 #    search_files(pattern="Truncated.*delegate_task|Too many tasks", path="~/.hermes/logs/agent.log")
@@ -49,7 +49,7 @@ hermes config get delegation.max_concurrent_children
 #    until a call returns fewer than 50 (or read_file the log's last page).
 #    If neither line appears, neither cap path executed.
 
-# 3. Confirm the resolver returns what config says (in venv with hermes on path)
+# 3. Confirm the resolver returns what config says (in venv with iskra on path)
 python -c "from agent.subagents.spawn import _get_max_concurrent_children; \
            print(_get_max_concurrent_children())"
 ```

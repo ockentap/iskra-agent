@@ -1,24 +1,24 @@
 ---
 sidebar_position: 8
 title: "Memory Provider Plugins"
-description: "How to build a memory provider plugin for Hermes Agent"
+description: "How to build a memory provider plugin for Iskra"
 ---
 
 # Building a Memory Provider Plugin
 
-Memory provider plugins give Hermes Agent persistent, cross-session knowledge beyond the built-in MEMORY.md and USER.md. This guide covers how to build one.
+Memory provider plugins give Iskra persistent, cross-session knowledge beyond the built-in MEMORY.md and USER.md. This guide covers how to build one.
 
 :::tip
-Memory providers are one of two **provider plugin** types. The other is [Context Engine Plugins](./context-engine-plugin.md), which replace the built-in context compressor. Both follow the same pattern: single-select, config-driven, managed via `hermes plugins`.
+Memory providers are one of two **provider plugin** types. The other is [Context Engine Plugins](./context-engine-plugin.md), which replace the built-in context compressor. Both follow the same pattern: single-select, config-driven, managed via `iskra plugins`.
 :::
 
 ## Installation Layouts
 
-Hermes discovers memory providers from four sources, in this precedence order:
+Iskra discovers memory providers from four sources, in this precedence order:
 
 | Source | Location | Notes |
 |---|---|---|
-| Bundled | `plugins/memory/<name>/` | Ships with Hermes. Closed to new providers — see [CONTRIBUTING](https://github.com/NousResearch/hermes-agent/blob/main/CONTRIBUTING.md). |
+| Bundled | `plugins/memory/<name>/` | Ships with Iskra. Closed to new providers — see [CONTRIBUTING](https://github.com/ockentap/iskra-agent/blob/main/CONTRIBUTING.md). |
 | User | `$HERMES_HOME/plugins/<name>/` | Dropped in by the user, per profile. |
 | Project | `./.hermes/plugins/<name>/` | Opt-in via `HERMES_ENABLE_PROJECT_PLUGINS=1`. |
 | Package | `hermes_agent.memory_providers` entry point | Distribution supplied by the installation owner; nothing to copy. |
@@ -36,23 +36,23 @@ Discovery only *enumerates* — it never imports a provider. Nothing runs until
 `memory.provider` names it.
 
 Entry-point discovery does not install packages. Do not inject a provider into
-Hermes's selected environment with pip. On PM-managed installations, ship a
+Iskra's selected environment with pip. On PM-managed installations, ship a
 directory provider with declared Python dependencies; plugin admission and
-`hermes memory setup` prepare them through PM before use. Owner-managed builds
+`iskra memory setup` prepare them through PM before use. Owner-managed builds
 (such as Nix) can include an entry-point distribution declaratively.
 
 CLI and dashboard setup share candidate preparation. PM includes the provider's
 `pyproject.toml` or legacy `pip_dependencies` / `python_dependencies` alongside
 the active plugin union; an importable module does not bypass declared version
 constraints. Dashboard readiness checks the same inputs without installing
-anything. A successful preparation may require restarting Hermes before the
+anything. A successful preparation may require restarting Iskra before the
 running process can use the selected dependency generation. External sidecar
 checks and setup commands remain separate from the Python union.
 
 ### Directory Provider
 
 A directory provider lives in `plugins/memory/<name>/` when bundled with
-Hermes, in `$HERMES_HOME/plugins/<name>/` when installed by a user, or in
+Iskra, in `$HERMES_HOME/plugins/<name>/` when installed by a user, or in
 `./.hermes/plugins/<name>/` for a project-local one:
 
 ```
@@ -79,8 +79,8 @@ keep your implementation, skills, and other resources in the normal Python
 package layout. No copy under `$HERMES_HOME/plugins/` is required.
 
 A package entry point gets everything a directory install does, including the
-two files Hermes reads from disk rather than importing — `config_schema.py`
-(the dashboard config panel) and `cli.py` (your `hermes <provider>`
+two files Iskra reads from disk rather than importing — `config_schema.py`
+(the dashboard config panel) and `cli.py` (your `iskra <provider>`
 subcommands). Both are found next to your package's `__init__.py`, so point the
 entry point at a package rather than a single module if you ship either.
 
@@ -131,9 +131,9 @@ fields; callers may initialize a provider without an agent or a session database
 | `agent_identity` | Active profile name, when available. |
 | `resumed` | `True` when an earlier turn of this session id ran (the agent continues a stored transcript: `--resume`, a gateway chat after a restart, a reopened Desktop/TUI session). `False` for a new session id: a subagent, a cron run, a fresh chat. A `/branch` child seeded with copied history is `True`. A mid-process `/resume` arrives through `on_session_switch()` instead. |
 | `message_count` | Messages already stored for this session id. On TUI/Desktop it can include the prompt being submitted, so a fresh chat may report `1` with `resumed` `False`. |
-| `agent_workspace`, `agent_context` | Runtime agent scope. `agent_workspace` is `hermes`; `agent_context` is `cron` for scheduler runs, `subagent` for `delegate_task` children, else `primary` — skip automatic writes for the non-primary values. |
+| `agent_workspace`, `agent_context` | Runtime agent scope. `agent_workspace` is `iskra`; `agent_context` is `cron` for scheduler runs, `subagent` for `delegate_task` children, else `primary` — skip automatic writes for the non-primary values. |
 
-Read optional keys with `kwargs.get(...)`; older Hermes versions omit the newer ones (`resumed`,
+Read optional keys with `kwargs.get(...)`; older Iskra versions omit the newer ones (`resumed`,
 `message_count`).
 
 `on_turn_start(turn_number, message, **kwargs)` receives `model` (the turn's primary model id at
@@ -142,19 +142,19 @@ turn start; `""` when unset, a preset name under mixture-of-agents) and the turn
 a provider only the ones its signature accepts.
 
 It also receives `previous_message`: the text of the person's last message before this turn, taken
-from the transcript Hermes holds (`""` on a first turn, or when that message was image-only). Known
+from the transcript Iskra holds (`""` on a first turn, or when that message was image-only). Known
 runtime rows in the user role are skipped (continue nudges, task-list snapshots, single
 background-process completion and watch-match notices, compaction summaries, mid-turn `/steer`
 messages), a gateway timestamp prefix is removed, and the value is secret-scrubbed like `message`.
-On a turn with an image, Hermes appends recalled memory and plugin or gateway notes to the message as
+On a turn with an image, Iskra appends recalled memory and plugin or gateway notes to the message as
 text; `previous_message` is the turn's own text, without them. It
-is best-effort: an image turn stored by an older Hermes, or one that repair or compaction later merged
+is best-effort: an image turn stored by an older Iskra, or one that repair or compaction later merged
 with another turn, still carries its plugin and gateway notes, and
 other runtime notices a gateway replays after a restart (a cron delivery, a process
 heartbeat, a watch-disabled or batched-completion notice) can still come through. A process
-that resumed a session (`hermes chat --resume`, a gateway after a restart) never ran the previous
+that resumed a session (`iskra chat --resume`, a gateway after a restart) never ran the previous
 turn's end, so a provider that prepares recall in `queue_prefetch()` can redo that work from it, even
-when it stores no transcript of its own. Older Hermes omits it: read it with `kwargs.get`.
+when it stores no transcript of its own. Older Iskra omits it: read it with `kwargs.get`.
 
 Do not assume `os.getcwd()` identifies the conversation's workspace: one Desktop
 or gateway backend can serve several sessions. If `cwd` is absent and directory
@@ -188,7 +188,7 @@ workspace; absent or empty cwd remains unpinned.
 
 | Method | Purpose | Must Implement? |
 |--------|---------|-----------------|
-| `get_config_schema()` | Declare config fields for `hermes memory setup` | **Yes** |
+| `get_config_schema()` | Declare config fields for `iskra memory setup` | **Yes** |
 | `save_config(values, hermes_home)` | Write non-secret config to native location | **Yes** (unless env-var-only) |
 
 ### Optional Hooks
@@ -218,7 +218,7 @@ entry selected under the native-store lock. Notifications are emitted only after
 the complete write or batch succeeds. Batch notifications preserve operation order;
 each operation's previous content reflects earlier operations in that batch.
 `old_text` is the caller's search text, not the identity of the changed entry.
-Older Hermes versions can omit `previous_content`. Providers that require exact
+Older Iskra versions can omit `previous_content`. Providers that require exact
 identity should skip destructive mirroring when it is absent.
 
 ### Oversized prefetch results
@@ -243,7 +243,7 @@ the middle. Results at or below the threshold remain unchanged.
 The shared `hooks.output_spill` preview lengths and directory still apply, and
 `hooks.output_spill.enabled: false` disables spilling even with memory opt-in.
 Both settings are snapshotted when the external provider is registered; restart
-Hermes to apply changes to existing sessions. Built-in memory and normal
+Iskra to apply changes to existing sessions. Built-in memory and normal
 plugin-hook spilling are unaffected. See
 [Plugins — oversized-context spill](./plugins/index.md#oversized-context-spill).
 
@@ -285,14 +285,14 @@ uncompressed transcript is preserved, the compaction attempt errors with
 `BLOCKED_MISSING_PREREQUISITE`, and it can be retried once your store
 recovers. With the gate off (default), nothing changes for existing providers.
 
-None of the providers bundled with Hermes advertise checkpoint API v2 — the
+None of the providers bundled with Iskra advertise checkpoint API v2 — the
 contract is opt-in and exists for third-party archiving providers. Enabling
 `checkpoint_required` without one therefore blocks every compression attempt
 (manual and automatic): agent init logs a warning naming the active provider,
 and each refusal names `compression.checkpoint_required` as the key to disable.
 
 The gate binds to every compaction authority the host runs, not just the
-Hermes summarizer: server-side native compaction (`compression.codex_responses_native`)
+Iskra summarizer: server-side native compaction (`compression.codex_responses_native`)
 is suppressed while the gate is armed, post-turn micro-compaction
 (`compression.micro_compact`) is forced off at agent init (it absorbs old
 exchanges into a rolling summary with no checkpoint hook in its path), the
@@ -309,7 +309,7 @@ refuse such an engine yet.
 
 ### Forks under an armed gate
 
-Hermes runs a second agent without a provider in four places (delegated
+Iskra runs a second agent without a provider in four places (delegated
 subagents, the curator pass, the batch runner, the Feishu comment responder). With the gate off they stay provider-less. With
 `checkpoint_required` armed such a fork arms the same gate and would fail its
 first compaction with `BLOCKED_MISSING_PREREQUISITE`, so it loads the
@@ -337,7 +337,7 @@ contract (success without a save) or kills the fork at its first compaction.
 
 What your provider receives depends on its declared API version. Version 1
 providers (the implicit default — every pre-existing provider) keep the
-historical raw-message contract, after Hermes removes host-only display data
+historical raw-message contract, after Iskra removes host-only display data
 such as a withheld prompt and a plugin card's text/directive. Version 2
 checkpoint providers receive normalized direct evidence instead, with the
 same host-only display data removed:
@@ -359,24 +359,24 @@ Contract tests: `tests/agent/test_pre_compress_checkpoint_contract.py`.
 
 ## Setup UX — what a standalone provider keeps
 
-Every setup surface Hermes gives a bundled provider is driven by files in the provider's
+Every setup surface Iskra gives a bundled provider is driven by files in the provider's
 own directory, so a provider installed from the plugin catalog keeps all of them:
 
 | Surface | What the provider ships |
 |---|---|
 | Desktop → Capabilities → Tools → Memory (config panel) | `config_schema.py` (below) |
-| `hermes memory setup` wizard | `get_config_schema()` declares the fields the wizard prompts for, `save_config(config, hermes_home)` persists them, `post_setup(hermes_home, config)` runs afterwards for anything interactive (OAuth, first sync); `get_status_config()` feeds `hermes memory status` |
-| `hermes <provider> …` subcommands | `cli.py` with `register_cli(subparser)` ([Adding CLI Commands](#adding-cli-commands)) |
-| Python dependencies | `pyproject.toml` `[project] dependencies` (or `python_dependencies` in `plugin.yaml`); installed under Hermes' own pins at install time and re-applied across `hermes update` |
+| `iskra memory setup` wizard | `get_config_schema()` declares the fields the wizard prompts for, `save_config(config, hermes_home)` persists them, `post_setup(hermes_home, config)` runs afterwards for anything interactive (OAuth, first sync); `get_status_config()` feeds `iskra memory status` |
+| `iskra <provider> …` subcommands | `cli.py` with `register_cli(subparser)` ([Adding CLI Commands](#adding-cli-commands)) |
+| Python dependencies | `pyproject.toml` `[project] dependencies` (or `python_dependencies` in `plugin.yaml`); installed under Iskra' own pins at install time and re-applied across `iskra update` |
 
 Your provider's name, `memory.<name>` config section, data directory and tool names are the
-contract with existing users. A provider that moves out of core keeps all four; Hermes then
+contract with existing users. A provider that moves out of core keeps all four; Iskra then
 installs the catalog plugin automatically for anyone whose `memory.provider` still names it
-(on `hermes update`, and once at agent start when `security.allow_lazy_installs` is on).
+(on `iskra update`, and once at agent start when `security.allow_lazy_installs` is on).
 
 ## Config Schema
 
-`get_config_schema()` returns a list of field descriptors used by `hermes memory setup`:
+`get_config_schema()` returns a list of field descriptors used by `iskra memory setup`:
 
 ```python
 def get_config_schema(self):
@@ -398,7 +398,7 @@ def get_config_schema(self):
         {
             "key": "project",
             "description": "Project identifier",
-            "default": "hermes",
+            "default": "iskra",
         },
     ]
 ```
@@ -406,7 +406,7 @@ def get_config_schema(self):
 Fields with `secret: True` and `env_var` go to `.env`. Non-secret fields are passed to `save_config()`.
 
 :::tip Minimal vs Full Schema
-Every field in `get_config_schema()` is prompted during `hermes memory setup`. Providers with many options should keep the schema minimal — only include fields the user **must** configure (API key, required credentials). Document optional settings in a config file reference (e.g. `$HERMES_HOME/myprovider.json`) rather than prompting for them all during setup. This keeps the setup wizard fast while still supporting advanced configuration. See the [Supermemory provider](https://github.com/supermemoryai/hermes-supermemory) (a plugin catalog entry) for an example — it only prompts for the API key; all other options live in `supermemory.json`.
+Every field in `get_config_schema()` is prompted during `iskra memory setup`. Providers with many options should keep the schema minimal — only include fields the user **must** configure (API key, required credentials). Document optional settings in a config file reference (e.g. `$HERMES_HOME/myprovider.json`) rather than prompting for them all during setup. This keeps the setup wizard fast while still supporting advanced configuration. See the [Supermemory provider](https://github.com/supermemoryai/hermes-supermemory) (a plugin catalog entry) for an example — it only prompts for the API key; all other options live in `supermemory.json`.
 :::
 
 ### Provider-owned storage
@@ -508,7 +508,7 @@ The same applies to prefetch and writer threads. Small JSON config sidecars (`$H
 `messages` is optional OpenAI-style conversation context as of the completed
 turn. When present, it includes user/assistant messages, assistant tool calls,
 and tool result messages. Providers that do not need raw turn context can omit
-the `messages` parameter; Hermes will continue calling them with the legacy
+the `messages` parameter; Iskra will continue calling them with the legacy
 signature.
 
 Cloud providers should document what parts of `messages` are sent off-device.
@@ -536,9 +536,9 @@ One gateway process can serve several profiles at once, and their turns run conc
 - **Bind from `initialize()`.** Derive every store, path, client, bank and tenant from the `hermes_home` keyword (and secrets read through `get_secret()` during `initialize`), and keep that binding on `self`.
 - **Keep nothing profile-specific at module or class level.** No global "current store", and no rebinding a shared binding on each call. Two profiles' calls interleave, so a per-call rebind races.
 
-The manager enforces the other half. It runs tool calls and every lifecycle hook (`prefetch`, `queue_prefetch`, `sync_turn`, `on_memory_write`, `on_session_end`, …) only from the profile the instance was initialized for. On a multiplexed gateway a caller that names no profile is refused, and the refusal is logged as `memory_caller_profile_unresolved` in the profile's `errors.log` (`hermes logs errors`) and in `gateway.log`. Background hooks run under the owning profile's `HERMES_HOME`. `handle_tool_call(..., **kwargs)` also receives `hermes_home`, `agent_identity` and `caller_gsk`. They name the profile your instance is already bound to, so you can assert on them, but don't rebind from them.
+The manager enforces the other half. It runs tool calls and every lifecycle hook (`prefetch`, `queue_prefetch`, `sync_turn`, `on_memory_write`, `on_session_end`, …) only from the profile the instance was initialized for. On a multiplexed gateway a caller that names no profile is refused, and the refusal is logged as `memory_caller_profile_unresolved` in the profile's `errors.log` (`iskra logs errors`) and in `gateway.log`. Background hooks run under the owning profile's `HERMES_HOME`. `handle_tool_call(..., **kwargs)` also receives `hermes_home`, `agent_identity` and `caller_gsk`. They name the profile your instance is already bound to, so you can assert on them, but don't rebind from them.
 
-Hermes can't verify a provider's internals. A provider that keeps a process-wide binding still mixes profiles' memories, even with these checks in place.
+Iskra can't verify a provider's internals. A provider that keeps a process-wide binding still mixes profiles' memories, even with these checks in place.
 
 ## Testing
 
@@ -562,16 +562,16 @@ mgr.shutdown_all()
 
 ## Adding CLI Commands
 
-Memory provider plugins can register their own CLI subcommand tree (e.g. `hermes my-provider status`, `hermes my-provider config`). This uses a convention-based discovery system — no changes to core files needed.
+Memory provider plugins can register their own CLI subcommand tree (e.g. `iskra my-provider status`, `iskra my-provider config`). This uses a convention-based discovery system — no changes to core files needed.
 
 ### How it works
 
 1. Add a `cli.py` file to your plugin directory
 2. Define a `register_cli(subparser)` function that builds the argparse tree
 3. The memory plugin system discovers it at startup via `discover_plugin_cli_commands()`
-4. Your commands appear under `hermes <provider-name> <subcommand>`
+4. Your commands appear under `iskra <provider-name> <subcommand>`
 
-**Active-provider gating:** Your CLI commands only appear when your provider is the active `memory.provider` in config. If a user hasn't configured your provider, your commands won't show in `hermes --help`.
+**Active-provider gating:** Your CLI commands only appear when your provider is the active `memory.provider` in config. If a user hasn't configured your provider, your commands won't show in `iskra --help`.
 
 ### Example
 
@@ -586,10 +586,10 @@ def my_command(args):
     elif sub == "config":
         print("Showing config...")
     else:
-        print("Usage: hermes my-provider <status|config>")
+        print("Usage: iskra my-provider <status|config>")
 
 def register_cli(subparser) -> None:
-    """Build the hermes my-provider argparse tree.
+    """Build the iskra my-provider argparse tree.
 
     Called by discover_plugin_cli_commands() at argparse setup time.
     """
@@ -619,10 +619,10 @@ Only **one** external memory provider can be active at a time. If a user tries t
 
 ## `HERMES_HOME` survival contract (what wrappers can rely on)
 
-For wrapper-style providers that keep their runtime in a sidecar venv outside Hermes-managed Python (no dependency surface — no `pyproject.toml`, `pip_dependencies`, or `python_dependencies` — at the scanned plugin root; a `pyproject.toml` belonging solely to an external or nested sidecar is not scanned):
+For wrapper-style providers that keep their runtime in a sidecar venv outside Iskra-managed Python (no dependency surface — no `pyproject.toml`, `pip_dependencies`, or `python_dependencies` — at the scanned plugin root; a `pyproject.toml` belonging solely to an external or nested sidecar is not scanned):
 
 - **Location.** `$HERMES_HOME/plugins/<name>/` is the profile-scoped plugin location, and `HERMES_HOME` follows the active context override, then `$HERMES_HOME`, then the platform default. Propagate `HERMES_HOME` when launching the wrapper or sidecar so profile isolation holds; `MemoryManager.initialize_all` injects the active `hermes_home` into every provider.
-- **Survival.** Ordinary Hermes updates — including managed-venv rebuild/replacement by pm — do not delete or rewrite `$HERMES_HOME/plugins/**`. An installed wrapper directory and its marker file (e.g. `mnemosyne-wrapper.json`) survive. Explicit plugin updates and deletion flows (`hermes uninstall`, `hermes plugins remove`, profile deletion, user deletion) are excluded from this guarantee.
+- **Survival.** Ordinary Iskra updates — including managed-venv rebuild/replacement by pm — do not delete or rewrite `$HERMES_HOME/plugins/**`. An installed wrapper directory and its marker file (e.g. `mnemosyne-wrapper.json`) survive. Explicit plugin updates and deletion flows (`iskra uninstall`, `iskra plugins remove`, profile deletion, user deletion) are excluded from this guarantee.
 - **Sidecar isolation.** A plugin root with no dependency surface never joins the pm workspace dependency union; a resync or venv rebuild neither provisions deps for it nor touches its tree.
 - **Conflicts.** For native shared-venv plugins, an unsatisfiable dependency union fails loudly: the candidate plugin stays unenabled and unimported (the admission authority refuses before publishing config, reporting the plugin identity plus the resolver's reason, with a re-enable/retry path and a machine-readable pm receipt). Dependency resolution does not automatically disable other plugins or run a bisect. Explicit plugin updates, removal, and independent security gates are separate operations.
 

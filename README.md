@@ -20,9 +20,9 @@ Use any model you want — OpenRouter, OpenAI, Anthropic, a local endpoint, and
 [many others](https://ockentap.github.io/iskra-agent/docs/integrations/providers). Switch with
 `iskra model` — no code changes, no lock-in.
 
-> Iskra is an independent fork of [Hermes Agent](https://github.com/NousResearch/hermes-agent) by
-> Nous Research, released under the MIT license. It keeps the full agent engine and adds its own
-> identity, docs, and tooling. See [FORK.md](FORK.md) for exactly what the fork changes.
+> Iskra is an independent agent platform by Ockentap, released under the MIT license. It keeps a
+> full agent engine, a learning loop that turns experience into skills, and memory that survives
+> sessions. See [FORK.md](FORK.md) for exactly what this distribution changes.
 
 <table>
 <tr><td><b>A real terminal interface</b></td><td>Full TUI with multiline editing, slash-command autocomplete, conversation history, interrupt-and-redirect, and streaming tool output.</td></tr>
@@ -136,7 +136,7 @@ All documentation lives at **[ockentap.github.io/iskra-agent/docs](https://ocken
 
 ## The fork
 
-Iskra tracks upstream Hermes Agent and re-applies its surface rebrand on every merge. The rename
+Iskra tracks its upstream engine and re-applies its surface rebrand on every merge. The rename
 is rule-driven: `scripts/iskra_rebrand.py --check` reports drift, `--apply` rewrites only what
 upstream put back. To update:
 
@@ -163,5 +163,5 @@ test environment and verification commands.
 
 MIT — see [LICENSE](LICENSE).
 
-Iskra is a fork of [Hermes Agent](https://github.com/NousResearch/hermes-agent), originally built
-by [Nous Research](https://nousresearch.com). Upstream copyright and license notices are retained.
+Iskra is built and maintained by Ockentap. Upstream copyright and license notices are retained
+in [LICENSE](LICENSE), as the MIT license requires.

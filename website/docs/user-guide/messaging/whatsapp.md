@@ -1,14 +1,14 @@
 ---
 sidebar_position: 5
 title: "WhatsApp"
-description: "Set up Hermes Agent as a WhatsApp bot via the built-in Baileys bridge"
+description: "Set up Iskra as a WhatsApp bot via the built-in Baileys bridge"
 ---
 
 # WhatsApp Setup
 
-Hermes connects to WhatsApp through a built-in bridge based on **Baileys**. This works by emulating a WhatsApp Web session — **not** through the official WhatsApp Business API. No Meta developer account or Business verification is required.
+Iskra connects to WhatsApp through a built-in bridge based on **Baileys**. This works by emulating a WhatsApp Web session — **not** through the official WhatsApp Business API. No Meta developer account or Business verification is required.
 
-> Run `hermes gateway setup` and pick **WhatsApp** for a guided walk-through.
+> Run `iskra gateway setup` and pick **WhatsApp** for a guided walk-through.
 
 :::tip Two WhatsApp integrations
 This page is for the **Baileys bridge** — quick to set up, personal accounts, no public URL needed, ban risk.
@@ -27,14 +27,14 @@ WhatsApp does **not** officially support third-party bots outside the Business A
 
 :::warning WhatsApp Web Protocol Updates
 WhatsApp periodically updates their Web protocol, which can temporarily break compatibility
-with third-party bridges. When this happens, Hermes will update the bridge dependency. If the
-bot stops working after a WhatsApp update, pull the latest Hermes version and re-pair.
+with third-party bridges. When this happens, Iskra will update the bridge dependency. If the
+bot stops working after a WhatsApp update, pull the latest Iskra version and re-pair.
 :::
 
 ## Multiple profiles
 
 The host multiplexer can serve a separate paired WhatsApp session for each profile.
-Run `hermes -p work whatsapp` to pair a secondary profile, then enable WhatsApp
+Run `iskra -p work whatsapp` to pair a secondary profile, then enable WhatsApp
 for that profile. An enabled profile without `creds.json` is skipped with the
 `whatsapp_unpaired` status and its pairing command.
 
@@ -44,7 +44,7 @@ record claims, and saves it in its own `platforms/whatsapp/bridge_port` file for
 subsequent starts. Operators can pre-create that file with a port number; delete
 it to have a new port allocated. The launch profile uses port 3000 unless it
 already has that file (from serving as a secondary), in which case its gateway
-and `hermes send --to whatsapp:<chat_id>` both keep using the recorded port.
+and `iskra send --to whatsapp:<chat_id>` both keep using the recorded port.
 
 A secondary adopts a bridge already running on its port only when its own
 session pidfile identifies that process (pid, kernel start time, and the port it
@@ -53,7 +53,7 @@ what a gateway crash leaves behind. An unhealthy one is reaped by that same
 identity and restarted. Any other process bound on the port is a fatal error
 for that profile only. Set `platforms.whatsapp.extra.bridge_port` to a
 distinct free port, or stop the process holding it. Other
-profiles continue running. `hermes gateway status --profile work` reports the
+profiles continue running. `iskra gateway status --profile work` reports the
 profile's own WhatsApp adapter rather than shared ingress.
 
 Profiles that each run their own gateway, rather than one multiplexed gateway,
@@ -73,18 +73,18 @@ adopted and never stopped: the second profile's WhatsApp fails to start with
 `whatsapp_bridge_foreign_session`, naming the port and the other session. A
 process that holds the port but does not answer `/health` in time is left
 running too, and WhatsApp fails with the retryable
-`whatsapp_bridge_unresponsive`. `hermes send --to whatsapp:<chat_id>` and cron
+`whatsapp_bridge_unresponsive`. `iskra send --to whatsapp:<chat_id>` and cron
 delivery check the same field and send nothing through another profile's bridge
 or through one whose `/health` fails. If you
 override `session_path`, keep it distinct per profile, or the profiles share one
-WhatsApp login. Bridges started by an older Hermes report no session directory
+WhatsApp login. Bridges started by an older Iskra report no session directory
 and are restarted once, as after a bridge update.
 
 A bridge left running by a crashed gateway is adopted only when it was started
 with the settings this gateway would start one with: DM and group policy,
 allowlists, mode, reply prefix, read receipts and the other bridge settings,
 plus the bridge's `package.json`. Otherwise it is restarted, without
-re-pairing. A bridge with no such record (one started by an older Hermes) is
+re-pairing. A bridge with no such record (one started by an older Iskra) is
 restarted once.
 
 ### Bridge API authentication
@@ -101,7 +101,7 @@ token. A listener that fails the proof (another profile's bridge, which holds
 its own token, or an impostor) is never stopped by port: once this session's
 own bridge has been stopped by its pidfile, a listener still holding the port
 fails WhatsApp with `whatsapp_bridge_foreign_session`. Every newly spawned
-bridge gets a fresh secret. Cron and `hermes send` deliveries read the same
+bridge gets a fresh secret. Cron and `iskra send` deliveries read the same
 file; they never create it, and a session that has not yet been started by the
 gateway reports `No WhatsApp bridge token`. A bridge launched by hand without
 `HERMES_WHATSAPP_BRIDGE_TOKEN` refuses to serve.
@@ -128,7 +128,7 @@ also need an installed Chrome or Edge browser with access to that account's pass
 ## Step 1: Run the Setup Wizard
 
 ```bash
-hermes whatsapp
+iskra whatsapp
 ```
 
 The wizard will:
@@ -153,7 +153,7 @@ If WhatsApp requests a passkey after the QR scan, run the interactive setup with
 the path to your installed Chrome or Edge executable:
 
 ```text
-hermes whatsapp --passkey-browser "/absolute/path/to/browser"
+iskra whatsapp --passkey-browser "/absolute/path/to/browser"
 ```
 
 The path above is a placeholder; replace it with the actual browser executable
@@ -161,7 +161,7 @@ on your machine. Setup opens WhatsApp Web in a temporary browser window to
 complete its passkey request. Approve the request using your account's passkey.
 If setup displays a confirmation code, compare it with your phone and confirm
 only if the codes match. The browser closes when the request completes or is
-cancelled. Hermes enables WhatsApp only after pairing succeeds.
+cancelled. Iskra enables WhatsApp only after pairing succeeds.
 
 The temporary window does not inherit your regular Chrome or Edge profile or
 its signed-in password manager. Your passkey must be available through the
@@ -194,11 +194,11 @@ After getting the number:
 
 1. Install WhatsApp on a phone (or use WhatsApp Business app with dual-SIM)
 2. Register the new number with WhatsApp
-3. Run `hermes whatsapp` and scan the QR code from that WhatsApp account
+3. Run `iskra whatsapp` and scan the QR code from that WhatsApp account
 
 ---
 
-## Step 3: Configure Hermes
+## Step 3: Configure Iskra
 
 Add the following to your `~/.hermes/.env` file:
 
@@ -252,9 +252,9 @@ turn reuses that transcript).
 Then start the gateway:
 
 ```bash
-hermes gateway              # Foreground
-hermes gateway install      # Install as a user service
-sudo hermes gateway install --system   # Linux only: boot-time system service
+iskra gateway              # Foreground
+iskra gateway install      # Install as a user service
+sudo iskra gateway install --system   # Linux only: boot-time system service
 ```
 
 The gateway starts the WhatsApp bridge automatically using the saved session.
@@ -268,7 +268,7 @@ The Baileys bridge saves its session under `~/.hermes/platforms/whatsapp/session
 - **Sessions survive restarts** — you don't need to re-scan the QR code every time
 - The session data includes encryption keys and device credentials
 - **Do not share or commit this session directory** — it grants full access to the WhatsApp account
-- Hermes keeps the directory owner-only (`0700`) and has the bridge write its key files and `bridge.log` (which carries the QR pairing payloads) as `0600`. Managed (NixOS/systemd) installs and containers keep the modes their service umask or mount sets, so restrict those yourself
+- Iskra keeps the directory owner-only (`0700`) and has the bridge write its key files and `bridge.log` (which carries the QR pairing payloads) as `0600`. Managed (NixOS/systemd) installs and containers keep the modes their service umask or mount sets, so restrict those yourself
 
 ---
 
@@ -278,7 +278,7 @@ If the session breaks (phone reset, WhatsApp update, manually unlinked), you'll 
 errors in the gateway logs. To fix it:
 
 ```bash
-hermes whatsapp
+iskra whatsapp
 ```
 
 This generates a fresh QR code. Scan it again and the session is re-established. The gateway
@@ -289,11 +289,11 @@ with reconnection logic.
 
 ## Voice Messages
 
-Hermes supports voice on WhatsApp:
+Iskra supports voice on WhatsApp:
 
 - **Incoming:** Voice messages (`.ogg` opus) are automatically transcribed using the configured STT provider: local `faster-whisper`, Groq Whisper (`GROQ_API_KEY`), or OpenAI Whisper (`VOICE_TOOLS_OPENAI_KEY`)
 - **Outgoing:** TTS responses are sent as MP3 audio file attachments
-- Agent responses are prefixed with "☤ **Hermes Agent**" by default. You can customize or disable this in `config.yaml`:
+- Agent responses are prefixed with "☤ **Iskra**" by default. You can customize or disable this in `config.yaml`:
 
 ```yaml
 # ~/.hermes/config.yaml
@@ -305,7 +305,7 @@ whatsapp:
 
 When `send_read_receipts` is `true`, the adapter marks policy-accepted inbound messages as read after DM/group/mention filtering passes. Rejected messages (e.g., from non-allowlisted senders) are not marked read. Disabled by default for privacy. Changing this setting, like any other bridge setting (DM and group policy, allowlists, mention settings, mode, `reply_prefix`, debug, owner-message forwarding, message length, chunk delay, send timeout, the media cache directories) or the bridge's `package.json`, restarts the bridge subprocess on the next connection, without re-pairing.
 
-Delivery and read status of the messages Hermes sends is logged to `gateway.log`, one line per status change (`server_ack`, `delivered`, `read`, `played`, or `error` with WhatsApp's error code). In groups, each recipient's receipt is its own line with `recipient=`. Messages typed by a person on the linked phone are not logged.
+Delivery and read status of the messages Iskra sends is logged to `gateway.log`, one line per status change (`server_ack`, `delivered`, `read`, `played`, or `error` with WhatsApp's error code). In groups, each recipient's receipt is its own line with `recipient=`. Messages typed by a person on the linked phone are not logged.
 
 ```
 [WhatsApp] WhatsApp delivery status: message=3EB0A1 chat=15551234567@s.whatsapp.net status=read at=1760000000
@@ -409,7 +409,7 @@ platforms:
   `/sethome`, and never get the `/sethome` prompt. Send `/whoami` from your own phone to get the
   exact ID to list.
 
-`hermes whatsapp` prints a warning pointing here when bot mode allows everyone and no home channel is set.
+`iskra whatsapp` prints a warning pointing here when bot mode allows everyone and no home channel is set.
 
 ---
 
@@ -418,12 +418,12 @@ platforms:
 | Problem | Solution |
 |---------|----------|
 | **QR code not scanning** | Ensure terminal is wide enough (60+ columns). Try a different terminal. Make sure you're scanning from the correct WhatsApp account (bot number, not personal). |
-| **QR code expires** | QR codes refresh every ~20 seconds. If it times out, restart `hermes whatsapp`. |
+| **QR code expires** | QR codes refresh every ~20 seconds. If it times out, restart `iskra whatsapp`. |
 | **Session not persisting** | Check that `~/.hermes/platforms/whatsapp/session` exists and is writable. If containerized, mount it as a persistent volume. |
-| **Logged out unexpectedly** | WhatsApp unlinks devices after long inactivity. Keep the phone on and connected to the network, then re-pair with `hermes whatsapp` if needed. |
-| **Bridge crashes or reconnect loops** | Restart the gateway, update Hermes, and re-pair if the session was invalidated by a WhatsApp protocol change. |
-| **Bot stops working after WhatsApp update** | Update Hermes to get the latest bridge version, then re-pair. |
-| **macOS: "Node.js not installed" but node works in terminal** | launchd services don't inherit your shell PATH. Run `hermes gateway install` to re-snapshot your current PATH into the plist, then `hermes gateway start`. See the [Gateway Service docs](./index.md#macos-launchd) for details. |
+| **Logged out unexpectedly** | WhatsApp unlinks devices after long inactivity. Keep the phone on and connected to the network, then re-pair with `iskra whatsapp` if needed. |
+| **Bridge crashes or reconnect loops** | Restart the gateway, update Iskra, and re-pair if the session was invalidated by a WhatsApp protocol change. |
+| **Bot stops working after WhatsApp update** | Update Iskra to get the latest bridge version, then re-pair. |
+| **macOS: "Node.js not installed" but node works in terminal** | launchd services don't inherit your shell PATH. Run `iskra gateway install` to re-snapshot your current PATH into the plist, then `iskra gateway start`. See the [Gateway Service docs](./index.md#macos-launchd) for details. |
 | **Messages not being received** | Verify `WHATSAPP_ALLOWED_USERS` includes the sender's number (with country code, no `+` or spaces), or set it to `*` to allow everyone. Set `WHATSAPP_DEBUG=true` in `.env` and restart the gateway to see raw message events in `bridge.log`. |
 | **Bot replies to strangers with a pairing code** | Set `whatsapp.unauthorized_dm_behavior: ignore` in `~/.hermes/config.yaml` if you want unauthorized DMs to be silently ignored instead. |
 

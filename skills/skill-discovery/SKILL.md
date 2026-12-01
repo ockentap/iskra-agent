@@ -6,7 +6,7 @@ author: Hermes Agent (for Iskra)
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  iskra:
     tags: [meta, skills, discovery, search, clawhub, openclaw, hermes-agent, before-create]
     category: system-administration
     related_skills: [hermes-agent, dynamic-memory]

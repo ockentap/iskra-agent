@@ -11,7 +11,7 @@ required_credential_files:
   - path: google_client_secret.json
     description: Google OAuth2 client credentials (downloaded from Google Cloud Console)
 metadata:
-  hermes:
+  iskra:
     tags: [Google, Gmail, Calendar, Drive, Sheets, Docs, Contacts, Email, OAuth]
     homepage: https://github.com/NousResearch/hermes-agent
     related_skills: [himalaya]
@@ -39,7 +39,7 @@ on CLI, Telegram, Discord, or any platform.
 Run the setup script with Python from the Hermes environment, not an unrelated
 system Python. `--install-deps` syncs Hermes' declared Google extra through PM;
 after syncing, restart Hermes and rerun the OAuth command. If Hermes is not
-importable, use `hermes setup` first rather than installing packages with pip.
+importable, use `iskra setup` first rather than installing packages with pip.
 
 Define a shorthand first:
 

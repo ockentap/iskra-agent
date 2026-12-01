@@ -299,7 +299,7 @@ export default function Home(): React.ReactElement {
   return (
     <Layout
       title="Iskra — the self-improving AI agent"
-      description="Iskra is a spark of a fork of Hermes Agent: an autonomous agent with a built-in learning loop that creates skills from experience and remembers across sessions.">
+      description="Iskra is the spark of brilliance you need in your daily life: an autonomous agent with a built-in learning loop that creates skills from experience and remembers across sessions.">
       <div className={styles.page}>
         <ScrollProgress />
 
@@ -434,7 +434,7 @@ export default function Home(): React.ReactElement {
                 <img src={logo} alt="" className={styles.ctaEmblem} />
                 <h2 className={styles.ctaTitle}>Strike the spark.</h2>
                 <p className={styles.body}>
-                  Free, MIT-licensed, and a fork of Hermes Agent by Nous Research. Bring your own
+                  Free, MIT-licensed, and built by Ockentap. Bring your own
                   model endpoint and let it learn.
                 </p>
                 <div className={styles.ctaRow}>

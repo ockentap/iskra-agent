@@ -6,7 +6,7 @@ author: Hermes Agent
 license: MIT
 platforms: [macos]
 metadata:
-  hermes:
+  iskra:
     tags: [FindMy, AirTag, location, tracking, macOS, Apple]
 ---
 

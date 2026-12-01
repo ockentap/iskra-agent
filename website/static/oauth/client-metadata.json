@@ -1,6 +1,6 @@
 {
   "client_id": "https://nousresearch.github.io/hermes-agent/docs/oauth/client-metadata.json",
-  "client_name": "Hermes Agent",
+  "client_name": "Iskra",
   "client_uri": "https://ockentap.github.io/iskra-agent",
   "logo_uri": "https://nousresearch.github.io/hermes-agent/docs/img/logo.png",
   "application_type": "native",

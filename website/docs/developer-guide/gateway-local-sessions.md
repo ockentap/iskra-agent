@@ -44,7 +44,7 @@ and survives a restart. `session.info` returns it as `client` (absent when none 
 plugins read it through `hermes_cli.plugin_session.session_client()` and the `client` /
 `client_version` keys of prompt-section session info. It is attribution only: `source` still
 picks the session policy (send `source: "tui"` for terminal-client behaviour), and no toolset,
-approval, permission, prompt text or telemetry reads `client`. Hermes does not verify the name,
+approval, permission, prompt text or telemetry reads `client`. Iskra does not verify the name,
 so any client can claim any name: never grant anything based on it.
 
 The same label also names the connection, not just one session: after its
@@ -61,7 +61,7 @@ on a connection that keeps presence (a WebSocket; stdio answers `false`), and on
 client send `client.activity {sessions, idle_seconds, basis, can_alert?,
 away?}`: the sessions it has in view (at most 16 ids, each at most 256 characters), how long
 ago the user's last input was,
-whether that comes from the OS idle clock (`basis: "system"`) or from input inside the Hermes
+whether that comes from the OS idle clock (`basis: "system"`) or from input inside the Iskra
 window (`"page"`), whether it can get the user's attention for those sessions itself, and
 `away: true` when the screen locks. The owner keeps, per connection and session, the newest of
 that report and the input it sees itself (prompts, answers to its requests, interrupts, steers), in
@@ -77,7 +77,7 @@ nothing.
 
 Each turn a connection submits is stamped with its label (`surface_v1.client` on the admission,
 never a `prompt.submit` field; a retry from another or no label is the same request). Plugins read
-the turn's label with `hermes_cli.plugin_session.turn_client()`, the Hermes producer of a turn no
+the turn's label with `hermes_cli.plugin_session.turn_client()`, the Iskra producer of a turn no
 connection submitted (a process notification or a delegation result) with `turn_origin()`, and the
 attached connections with their idle data with `session_viewers()`.
 
@@ -105,7 +105,7 @@ The server issues `session:operator` only at these existing trusted boundaries:
   legacy session token when that authentication path is enabled. With `webapp.enabled`, that
   session token is the browser-hosted Desktop's credential: the gateway keeps it in its home so
   Webapp tabs survive a restart, hands it out only through a one-use link minted for a same-user
-  control-socket peer, and replaces it on `hermes webapp --sign-out` and whenever the Webapp's
+  control-socket peer, and replaces it on `iskra webapp --sign-out` and whenever the Webapp's
   listener fails to start, since its port then belongs to someone else. Behind the sign-in gate a
   Webapp login is bound to that token by the `hermes_webapp_signin_<gateway>` cookie (HMAC-SHA256 of
   `webapp-sign-in` keyed with the token), so replacing it ends those logins too; sign-out closes
@@ -185,7 +185,7 @@ listener keeps working.
   excludes hidden/archived/internal and foreign-owned rows, and never adopts a session merely
   by listing it. Explicit resume performs adoption; the default live feed is unchanged.
   Both scopes take `workspace`: only conversations whose first row is in that folder, by
-  `hermes -c`'s rule (`persistence.conversation.sessions.workspace_key`): the row's git repo root equals it, or
+  `iskra -c`'s rule (`persistence.conversation.sessions.workspace_key`): the row's git repo root equals it, or
   (no root recorded) its cwd is the folder or under it. Pass the caller's repo root (else its cwd).
   With `picker: true` each row also carries what a picker shows (`gateway/session_picker_fields.py`):
   `cwd` and `workspace` from the same first row the filter reads, and from the conversation's current
@@ -197,7 +197,7 @@ listener keeps working.
   advertise `session-list-cursor-v1` in `runtime.describe.capabilities`:
   - `query`: only conversations whose title or id contains this text (case-insensitive; a title
     also matches with `-`, `_`, `.` and spaces removed, and every segment of a compression chain
-    counts). The same rule as `hermes sessions list --search`. It must be 1 to 200 characters and
+    counts). The same rule as `iskra sessions list --search`. It must be 1 to 200 characters and
     not only spaces.
   - Each stored result carries `next_cursor`: an opaque string when more rows may follow, `null` when
     the listing is exhausted. A last page may be empty. Send it back as `cursor` to read the next
