@@ -86,7 +86,7 @@ def _module_isolation():
 
 
 def _fresh_modules():
-    """Drop cached hermes modules so each test reloads against current env."""
+    """Drop cached iskra modules so each test reloads against current env."""
     _drop_reload_targets()
 
 

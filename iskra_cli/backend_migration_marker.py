@@ -26,7 +26,7 @@ def backend_retired_by_migration(home: Optional[Path] = None) -> bool:
     migration. A manifest that exists but cannot be read, or is corrupt or incomplete, is True: a
     migration may have stopped half-way, so nothing starts the old backend on a guess."""
     if home is None:
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         home = get_hermes_home()
     path = Path(home) / MANIFEST_NAME
     try:

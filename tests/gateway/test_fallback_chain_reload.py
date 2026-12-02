@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from hermes_time import deadline_clock
+from iskra_time import deadline_clock
 
 
 def test_refresh_fallback_model_rereads_config(tmp_path, monkeypatch):

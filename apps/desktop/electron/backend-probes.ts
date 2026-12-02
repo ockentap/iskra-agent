@@ -117,7 +117,7 @@ async function canImportHermesCli(
     // Bootstrap selects the committed generation before any dependency import.
     await execProbe(
       pythonPath,
-      ['-c', 'import hermes_bootstrap; import hermes_yaml; import dotenv; import iskra_cli.config'],
+      ['-c', 'import iskra_bootstrap; import iskra_yaml; import dotenv; import iskra_cli.config'],
       {
         cwd: opts.cwd,
         env: { ...env, ...buildDesktopBackendEnv({ currentEnv: env }) },

@@ -19,7 +19,7 @@ from iskra_cli.plugin_capabilities import parse_declared_capabilities as _parse_
 from iskra_cli.plugin_identity import tree_key
 
 try:
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
 except ImportError:  # pragma: no cover – yaml is optional at import time
     yaml = None  # type: ignore[assignment]
 

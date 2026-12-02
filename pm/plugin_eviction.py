@@ -227,7 +227,7 @@ class PluginEviction:
 
     def _render(self, home: Path) -> tuple[Path, bytes | None, bytes]:
         """*home*'s config.yaml as it is now, with this update's edits to its ``plugins`` section."""
-        from hermes_yaml import roundtrip_yaml
+        from iskra_yaml import roundtrip_yaml
 
         path = home / "config.yaml"
         previous = read_bytes_or_none(path)  # config-reader: ok — pm publication: byte-level compare-and-swap rewrite of the local file

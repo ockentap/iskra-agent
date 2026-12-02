@@ -158,7 +158,7 @@ class HomeIOGuard:
     @staticmethod
     def refuse(value):
         raise AssertionError(
-            f"TEST BUG: file I/O against the REAL hermes home: {value}\n"
+            f"TEST BUG: file I/O against the REAL iskra home: {value}\n"
             "Use the isolated ISKRA_HOME or a temporary fixture instead."
         )
 

@@ -3,7 +3,7 @@
 Build the real image and verify the actual runtime behavior:
 
   1. Root-owned top-level state files (auth.json, state.db, gateway.lock,
-     gateway_state.json) are chowned to hermes on boot
+     gateway_state.json) are chowned to iskra on boot
   2. Non-allowlisted host-owned files are NOT touched (targeted, not
      blanket find -user root sweep)
   3. Symlinked allowlisted files are NOT chowned through the symlink
@@ -33,7 +33,7 @@ ALLOWLISTED_FILES = ("auth.json", "state.db", "gateway.lock", "gateway_state.jso
 def test_root_owned_state_files_repaired_on_boot(
     built_image: str, container_name: str,
 ) -> None:
-    """Root-owned top-level state files must be chowned to hermes on boot."""
+    """Root-owned top-level state files must be chowned to iskra on boot."""
     start_container(built_image, container_name)
 
     # Create root-owned state files to simulate docker exec (root) writes
@@ -98,7 +98,7 @@ def test_root_written_install_state_repaired_on_boot(
 def test_root_written_uv_cache_repaired_on_boot(
     built_image: str, container_name: str,
 ) -> None:
-    """A root dependency build leaves PM's uv cache root-owned; uv run as hermes must still be
+    """A root dependency build leaves PM's uv cache root-owned; uv run as iskra must still be
     able to create its lock and temporary files there after the next boot."""
     start_container(built_image, container_name)
     r = docker_exec_sh(container_name, "mkdir -p /opt/data/cache/uv/wheels-v5 && "

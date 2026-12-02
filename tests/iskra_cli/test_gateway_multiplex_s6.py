@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-import hermes_constants
+import iskra_constants
 from iskra_cli import gateway as gw
 from iskra_cli import gateway_migrate as gm
 from iskra_cli import gateway_multiplex_mode as mode
@@ -50,7 +50,7 @@ def s6_host(tmp_path, monkeypatch):
     monkeypatch.setenv("ISKRA_HOME", str(root))
     for name in ("GATEWAY_MULTIPLEX_PROFILES", "TELEGRAM_BOT_TOKEN", "DISCORD_BOT_TOKEN", "API_SERVER_KEY"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None)
     scandir = tmp_path / "run-service"
     fake = _FakeS6(scandir, up=set())
     monkeypatch.setattr(gw, "_running_under_s6", lambda: True)

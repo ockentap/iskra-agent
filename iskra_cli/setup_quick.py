@@ -20,8 +20,8 @@ def _blank_slate_done(config: dict, hermes_home, tools_line: str, *extra: str, i
     from iskra_cli.setup import _info, _print_setup_summary, print_success
     print()
     print_success("Blank Slate setup complete — minimal agent ready.")
-    _info(*([intro] if intro else []), tools_line, "  Seed skills:         hermes skills opt-in --sync",
-          "  Add MCP servers:     hermes mcp add", *extra, "  Tune agent settings: hermes setup agent", None)
+    _info(*([intro] if intro else []), tools_line, "  Seed skills:         iskra skills opt-in --sync",
+          "  Add MCP servers:     iskra mcp add", *extra, "  Tune agent settings: iskra setup agent", None)
     _print_setup_summary(config, hermes_home)
 
 
@@ -204,7 +204,7 @@ def _print_first_run_primer(config: dict) -> None:
         free = " (free)" if name == anon_auth.GUEST_MODEL else ""
         print_success(f"Hermes is ready. Model: {name}{free}" if name else "Hermes is ready.")
     except AuthError:
-        print_warning("No model is set up yet, so Hermes cannot chat. Pick one with: hermes model")
+        print_warning("No model is set up yet, so Hermes cannot chat. Pick one with: iskra model")
     print()
     print(color("  When you want more:", Colors.CYAN, Colors.BOLD))
     width = max(len(cmd) for cmd, _ in _PRIMER_ROWS) + 4
@@ -366,7 +366,7 @@ def _run_blank_slate_setup(config: dict, hermes_home, is_existing: bool):
     # Blank Slate means no bundled skills; record the opt-out so future `iskra update` runs
     # don't re-inject them.
     _set_bundled_skills_opt_out(True, "skill opt-out")
-    _blank_slate_done(config, hermes_home, "  Enable tools:        hermes tools", "  Enable plugins:      hermes plugins",
+    _blank_slate_done(config, hermes_home, "  Enable tools:        iskra tools", "  Enable plugins:      iskra plugins",
                       intro="Enable anything later, on demand:")
 
 
@@ -428,7 +428,7 @@ def _blank_slate_walkthrough(config: dict, hermes_home):
     if prompt_yes_no("Connect a messaging platform (Telegram, Discord, …)?", default=False):
         setup_gateway(config)
     save_config(config)
-    _blank_slate_done(config, hermes_home, "  Enable more tools:   hermes tools")
+    _blank_slate_done(config, hermes_home, "  Enable more tools:   iskra tools")
 
 
 def _run_quick_setup(config: dict, hermes_home):

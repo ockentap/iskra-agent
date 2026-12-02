@@ -39,7 +39,7 @@ def test_details_line_is_flattened_and_bounded():
 def test_action_command_is_pinned_to_the_failing_profile(monkeypatch, tmp_path):
     """The action names the profile whose store failed (multi-profile backends serve sessions
     whose state.db is not the process default; a bare ``iskra`` follows active_profile)."""
-    from hermes_constants import profile_cli_selector
+    from iskra_constants import profile_cli_selector
 
     monkeypatch.setenv("ISKRA_HOME", str(tmp_path / ".hermes" / "profiles" / "research"))
     selector = profile_cli_selector()

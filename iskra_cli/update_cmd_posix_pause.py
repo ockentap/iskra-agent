@@ -197,7 +197,7 @@ def _home_of(pid: int) -> str | None:
 
 
 def _supervisor_markers(pid: int) -> str | None:
-    """Why *pid* answers to a supervisor other than a hermes unit/job (it would respawn it on old
+    """Why *pid* answers to a supervisor other than a iskra unit/job (it would respawn it on old
     code), or ``None``."""
     from iskra_cli.gateway import _capture_gateway_argv
     if "--external-supervisor" in (_capture_gateway_argv(pid) or []):
@@ -578,7 +578,7 @@ def _replay_env(home: str) -> dict:
     own secrets and none of the launcher's (``served_profile_child_env``)."""
     if (prepared := _REPLAY_ENVS.get(home)) is not None:
         return dict(prepared)
-    from hermes_constants import get_default_hermes_root, get_routing_process_hermes_home
+    from iskra_constants import get_default_hermes_root, get_routing_process_hermes_home
     from tools.environments.local import build_subprocess_env, gateway_child_env
     target = Path(home).resolve()
     if target != get_default_hermes_root().resolve() and target == get_routing_process_hermes_home().resolve():

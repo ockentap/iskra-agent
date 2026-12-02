@@ -122,7 +122,7 @@ try {
     try { $paths = $r.Stdout | ConvertFrom-Json } catch { $paths = $null }
     Assert-True ($null -ne $paths) 'accepted run prints the resolved-path JSON'
     if ($paths) {
-        Assert-True ("$($paths.hermes_home)" -eq $home1) 'hermes_home echoes the requested -HermesHome'
+        Assert-True ("$($paths.iskra_home)" -eq $home1) 'iskra_home echoes the requested -HermesHome'
         Assert-True ("$($paths.install_dir)" -eq $dir1) 'install_dir echoes the requested -InstallDir'
     }
 
@@ -149,7 +149,7 @@ try {
     $paths = $null
     try { $paths = $r.Stdout | ConvertFrom-Json } catch { $paths = $null }
     if ($paths) {
-        Assert-True ("$($paths.install_dir)" -eq (Join-Path $home1 'hermes-agent')) 'default install_dir derives under hermes_home'
+        Assert-True ("$($paths.install_dir)" -eq (Join-Path $home1 'hermes-agent')) 'default install_dir derives under iskra_home'
     }
 } finally {
     Remove-Item -LiteralPath $base -Recurse -Force -ErrorAction SilentlyContinue

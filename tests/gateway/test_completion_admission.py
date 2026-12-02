@@ -9,7 +9,7 @@ from gateway.config import GatewayConfig, Platform, PlatformConfig
 from gateway.platforms.event import MessageEvent
 from gateway.run import GatewayRunner
 from gateway.session import SessionSource, build_session_key
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from persistence_assembly import open_persistence, profile_scope
 from plugins.platforms.discord.adapter import DiscordAdapter
 from tests.fixtures.storage_read import transcript_rows

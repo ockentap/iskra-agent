@@ -451,7 +451,7 @@ class _DiscordNonConversationalMessageTracker:
         self._persist_lock = asyncio.Lock()
 
     def _state_path(self) -> _Path:
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         return (
             get_hermes_home()
             / _DISCORD_COMMAND_SYNC_STATE_SUBDIR
@@ -1289,7 +1289,7 @@ class DiscordAdapter(DiscordLiveGatesMixin, DiscordCommandSyncMixin, DiscordAuth
         # connection, which is not silence.
         self._last_dispatched_event_monotonic: Optional[float] = None
         self._missed_message_backfill_task: Optional[asyncio.Task] = None
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         from plugins.platforms.discord.recovery import DiscordRecoveryStore
         self._discord_recovery_store = DiscordRecoveryStore(get_hermes_home())
         # Dedup cache: Discord RESUME replays events after reconnects.
@@ -2151,7 +2151,7 @@ class DiscordAdapter(DiscordLiveGatesMixin, DiscordCommandSyncMixin, DiscordAuth
     def _command_sync_state_path(self) -> _Path:
         # No mkdir here: reads run before every sync, and the write's atomic_json_write creates the dir
         # through mkdir_under_hermes_home, so a deleted or renamed profile home is never recreated.
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         return get_hermes_home() / _DISCORD_COMMAND_SYNC_STATE_SUBDIR / _DISCORD_COMMAND_SYNC_STATE_FILENAME
 
     def _read_command_sync_state(self) -> dict:
@@ -6265,7 +6265,7 @@ def _define_discord_view_classes() -> None:
                 interaction, color,
                 t("platform.discord.approval.by_user", label=t(label_key), user=interaction.user.display_name))
             try:
-                from hermes_constants import get_hermes_home
+                from iskra_constants import get_hermes_home
                 response_path = get_hermes_home() / ".update_response"
                 tmp = response_path.with_suffix(".tmp")
                 tmp.write_text(answer, encoding="utf-8")

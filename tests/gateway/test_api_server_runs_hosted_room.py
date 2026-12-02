@@ -12,7 +12,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from aiohttp.test_utils import TestClient, TestServer
 
 from gateway.platforms.api_server_runs import _RunStream

@@ -7,7 +7,7 @@ its own manifest on the Channels card, not shown as raw env names in plain text.
 import pytest
 
 from gateway.platform_registry import PlatformEntry, platform_registry
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 
 LABS = "https://github.com/NousResearch/hermes-labs-plugins"

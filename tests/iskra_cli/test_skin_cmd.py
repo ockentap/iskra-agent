@@ -7,10 +7,10 @@ The whole point is that changing one token never disturbs the rest of the look
 import os
 
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli import skin_cmd
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 
 def _skins():

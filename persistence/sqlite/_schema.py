@@ -22,7 +22,7 @@ import uuid
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Optional, Sequence
 
-from hermes_startup_watchdog import report_startup_progress
+from iskra_startup_watchdog import report_startup_progress
 from utils import safe_json_loads
 from persistence.sqlite._state.common import (
     TITLE_SOURCE_DERIVED as _TITLE_SOURCE_DERIVED, TITLE_SOURCE_LLM as _TITLE_SOURCE_LLM,
@@ -49,7 +49,7 @@ except ImportError:  # pragma: no cover - stripped/scaffold installs only
     psutil = None  # type: ignore[assignment]
 
 # Pre-split logger identity so log filtering/capture is unchanged.
-logger = logging.getLogger("hermes_state")
+logger = logging.getLogger("iskra_state")
 
 
 def _meta_row(conn, key: str) -> Optional[sqlite3.Row]:

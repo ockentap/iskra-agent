@@ -111,7 +111,7 @@ class TestAccountingQueueAcrossClose:
         holder.close()
         assert holder._conn is None
 
-        with caplog.at_level(logging.WARNING, logger="hermes_state"):
+        with caplog.at_level(logging.WARNING, logger="iskra_state"):
             _queue(holder, 1)
 
         assert not holder._token_queue, "a delta queued after close() must not park on a stopped queue"

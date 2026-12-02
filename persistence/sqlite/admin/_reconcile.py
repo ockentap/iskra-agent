@@ -16,7 +16,7 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any, Optional
 
-import hermes_constants
+import iskra_constants
 
 from persistence.sqlite._state.dbfile import _connect_tracked_db
 from persistence.core.admin import BROWSE_RECONCILE_BUDGET_S, BROWSE_RECONCILE_PURPOSE
@@ -142,7 +142,7 @@ def _profile_label_for_home(home: Path | str) -> Optional[str]:
         return None
     if canonical.parent.name == "profiles" and _PROFILE_LABEL_RE.match(canonical.name):
         return canonical.name
-    default_homes = (hermes_constants.get_default_hermes_root, hermes_constants._get_platform_default_hermes_home)
+    default_homes = (iskra_constants.get_default_hermes_root, iskra_constants._get_platform_default_hermes_home)
     for default_home in default_homes:
         with contextlib.suppress(Exception):
             if _same_hermes_home(canonical, default_home()):
@@ -181,7 +181,7 @@ def _repair_command(home: Path) -> str:
         return 'iskra sessions repair'
     if label:
         return f'iskra -p {label} sessions repair'
-    return f'ISKRA_HOME={home} hermes sessions repair'
+    return f'ISKRA_HOME={home} iskra sessions repair'
 
 
 def _owner_remedy(home: Path) -> tuple[str, str]:

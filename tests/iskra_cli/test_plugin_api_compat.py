@@ -3,7 +3,7 @@
 from pathlib import Path
 import shutil
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli.plugins import PluginManager
 

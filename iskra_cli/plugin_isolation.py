@@ -153,7 +153,7 @@ def is_launch_home(home: Path) -> bool:
     by the key the process remembered for its own path, as ``serves_routed_profile`` asks, not by where that
     path leads now. After that link is renamed *home* is the new name and the old one leads to no files; after
     it is repointed at another profile's directory, that profile is still another's."""
-    from hermes_constants import get_routing_process_hermes_home, hermes_home_key
+    from iskra_constants import get_routing_process_hermes_home, hermes_home_key
     return hermes_home_key(home) == hermes_home_key(get_routing_process_hermes_home())
 
 
@@ -161,7 +161,7 @@ def home_moved_refusal(home: Path) -> Optional[str]:
     """Why plugin code must not start for *home* now, or None: its name leads to another directory than the one
     this process remembered it by (``hermes_home_key``), so ``is_launch_home`` and the launcher it picks would
     apply that directory's settings, and the remembered profile's values, to another directory's files."""
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
     if os.path.normcase(os.path.realpath(home)) == hermes_home_key(home):
         return None
     return f"{home} leads to another directory than the one this process opened it as: restart Hermes"
@@ -192,7 +192,7 @@ def launcher_for(home: Path, own: bool) -> tuple[list, Optional[dict[str, str]]]
     is only read here."""
     from agent.secret_scope import (current_secret_scope, current_secret_scope_home, is_multiplex_active,
                                     set_multiplex_context)
-    from hermes_constants import get_routing_process_hermes_home, hermes_home_key
+    from iskra_constants import get_routing_process_hermes_home, hermes_home_key
     launch_key = hermes_home_key(get_routing_process_hermes_home())
     stamp = current_secret_scope_home()
     launch_body = current_secret_scope() is not None and (stamp is None or hermes_home_key(stamp) == launch_key)
@@ -294,7 +294,7 @@ def requested_plugin_host() -> Any:
     """The active profile's shared plugin host, for a caller that hands it plugin paths read through the active
     home's name (:func:`refuse_moved_home`)."""
     from iskra_cli.plugins import get_plugin_manager
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     refuse_moved_home(get_hermes_home())
     return get_plugin_manager()._plugin_host()
 
@@ -326,7 +326,7 @@ def transient_plugin_host() -> Iterator[Any]:
     if isolation_mode() != ISOLATION_HOST:
         yield None
         return
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     refuse_moved_home(get_hermes_home())  # its manager keys the remembered directory too
     import uuid
 

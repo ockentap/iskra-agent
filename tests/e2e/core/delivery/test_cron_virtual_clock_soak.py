@@ -577,9 +577,9 @@ def soak_env(tmp_path, monkeypatch):
     else:
         os.environ["TZ"] = original_tz
     time.tzset()
-    import hermes_time
+    import iskra_time
 
-    hermes_time.reset_cache()
+    iskra_time.reset_cache()
 
 
 def _run_scenario(sc: Scenario, soak_env) -> dict[str, int]:

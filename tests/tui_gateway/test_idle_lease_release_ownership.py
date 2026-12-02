@@ -29,7 +29,7 @@ class _LiveSocket:
 
 @pytest.fixture
 def resident(monkeypatch):
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     monkeypatch.setattr(server, "_emit", lambda *a, **k: None)
     db = open_persistence(profile_scope(home=get_hermes_home()))

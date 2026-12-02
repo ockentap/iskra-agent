@@ -510,7 +510,7 @@ class GatewayPlatformReconcileMixin:
         return {*(self._profile_adapters.get(profile_name) or {}), *queued}
 
     def _primary_platform_home(self) -> Path:
-        from hermes_constants import get_default_hermes_root, get_process_hermes_home
+        from iskra_constants import get_default_hermes_root, get_process_hermes_home
         return Path(get_default_hermes_root() if self._multiplex_on() else get_process_hermes_home())
 
     def _primary_platform_wanted(self, platform, platform_config) -> bool:
@@ -558,7 +558,7 @@ class GatewayPlatformReconcileMixin:
         plugin recovery for it (a platform whose credentials just arrived gets its catalog plugin, loaded
         in this process), so the reconcile below starts it. Returns the installed plugin names."""
         from gateway.run_startup import recover_left_core_in
-        from hermes_constants import get_process_hermes_home, hermes_home_key
+        from iskra_constants import get_process_hermes_home, hermes_home_key
         credentials = _credential_print(home)
         if credentials == self._primary_credential_print:
             return []
@@ -621,7 +621,7 @@ class GatewayPlatformReconcileMixin:
         ``.env`` never named is not the ``.env``'s to remove. Returns the undo for a reconcile that
         cannot go on (its config is unreadable): the environment and the last read, as they were."""
         import os
-        from hermes_constants import is_launch_only_env_key
+        from iskra_constants import is_launch_only_env_key
         current = _read_dotenv(home)
         previous = self._primary_dotenv
         before = {}
@@ -871,7 +871,7 @@ def reconcile_platforms_verb(runner: Any, loop: asyncio.AbstractEventLoop):
         return answer
 
     def _handler(params: Optional[dict] = None) -> dict:
-        from hermes_constants import get_process_hermes_home, hermes_home_key
+        from iskra_constants import get_process_hermes_home, hermes_home_key
         requested = Path(str((params or {}).get("home") or get_process_hermes_home())).expanduser()
         key = hermes_home_key(requested)
         primary_home = runner._primary_platform_home()

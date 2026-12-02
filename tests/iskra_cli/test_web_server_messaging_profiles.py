@@ -8,7 +8,7 @@ These tests pin the new behavior: reads and writes land in the REQUESTED
 profile's ISKRA_HOME, and the dashboard's own profile stays untouched.
 """
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import gateway.status as _gw_status
 
 
@@ -19,7 +19,7 @@ _VALID_BODY_BOT_TOKEN = "987654321:ZYXWVUTSRQPONMLKJIHGFEDCBA_4321"
 @pytest.fixture
 def isolated_profiles(tmp_path, monkeypatch, _isolate_hermes_home):
     """Isolated default home + one named profile, each with its own .env."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from iskra_cli import profiles
 
     default_home = get_hermes_home()
@@ -400,7 +400,7 @@ class TestMultiplexPortBindingGuard:
 
 def test_named_current_home_matches_unscoped(client, isolated_profiles, monkeypatch):
     from iskra_cli.web_server_profiles import _config_profile_scope, _hermes_home_scope
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "root-token")
     for scope in (None, "current", "default"):

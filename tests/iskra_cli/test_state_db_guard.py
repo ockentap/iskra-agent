@@ -105,7 +105,7 @@ class TestPreUpdateBackupIntegrityGuard:
         monkeypatch.setenv("ISKRA_HOME", str(root))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         for mod in list(sys.modules.keys()):
-            if mod.startswith("iskra_cli.config") or mod == "hermes_constants":
+            if mod.startswith("iskra_cli.config") or mod == "iskra_constants":
                 del sys.modules[mod]
         return root
 

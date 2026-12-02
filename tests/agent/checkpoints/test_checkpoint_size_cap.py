@@ -7,7 +7,7 @@ import pytest
 
 import agent.checkpoints.manager as checkpoints
 from agent.checkpoints import maintenance as checkpoint_maintenance
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 
 @pytest.fixture

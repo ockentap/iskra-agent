@@ -5,14 +5,14 @@ unseen and its own launcher would run."""
 import contextlib
 from pathlib import Path
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 from iskra_cli import plugins as plugins_mod
 from tests.iskra_cli.plugin_host_support import _home_with_plugins
 
 UNLOAD_PROBE = (
-    "import os\nfrom pathlib import Path\nfrom hermes_constants import get_hermes_home\n"
+    "import os\nfrom pathlib import Path\nfrom iskra_constants import get_hermes_home\n"
     "def register(ctx):\n"
     "    ctx.on_unload(lambda: Path(os.environ['UNLOADPROBE_OUT']).write_text(str(get_hermes_home())))\n")
 
@@ -39,7 +39,7 @@ def test_a_marked_profile_link_repointed_after_its_key_was_remembered_runs_no_pl
     profile's own launcher never runs, until a restart opens the profile again."""
     from iskra_cli import profiles_run_elsewhere as pre
     from iskra_cli.plugins_loader import PluginHomeMoved
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
 
     ran, runner = tmp_path / "launcher.ran", tmp_path / "runner"
     runner.write_text(f'#!/bin/sh\necho ran >> "{ran}"\nexec "$@"\n', encoding="utf-8")
@@ -76,7 +76,7 @@ def test_a_link_repointed_at_another_homes_directory_is_refused_and_leaves_that_
     """A request through a profile link repointed while the process runs is refused, whether the directory it now
     leads to was opened as its own home before the repoint or after it, and that home's plugins still load."""
     from iskra_cli.plugins_loader import PluginHomeMoved
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
 
     old = _home_with_plugins(tmp_path / "old", monkeypatch, {})
     other = _home_with_plugins(tmp_path / "other", monkeypatch, {"tiny": "def register(ctx):\n    pass\n"},
@@ -208,7 +208,7 @@ def test_a_reused_profile_name_reaches_no_host_of_the_renamed_profile(tmp_path, 
     through its own name, the other directory's, so the request gets no host; the renamed profile still does."""
     from iskra_cli.plugin_isolation import transient_plugin_host, user_plugin_host
     from iskra_cli.plugins_loader import PluginHomeMoved
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
 
     home = _home_with_plugins(tmp_path / "home", monkeypatch, {})
     other = _home_with_plugins(tmp_path / "other", monkeypatch, {})
@@ -293,7 +293,7 @@ def test_a_launch_home_name_that_moves_forwards_no_dashboard_plugin(moved, tmp_p
     code would run in the launch profile's host."""
     from iskra_cli import web_server, web_server_dashboard
     from iskra_cli.plugins_loader import PluginHomeMoved
-    from hermes_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
 
     with _launch_dashboard_profiles(tmp_path, monkeypatch, "ops") as (home, other, profiles):
         if moved == "before_the_first_lookup":
@@ -334,7 +334,7 @@ def test_a_dashboard_plugin_whose_home_name_moves_after_its_lookup_is_not_loaded
     from iskra_cli import web_server_dashboard
     from iskra_cli.plugin_host import PluginHost
     from iskra_cli.plugins_loader import PluginHomeMoved
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     loaded, starts = [], []
     with _launch_dashboard_profiles(tmp_path, monkeypatch, "ops", "ops2") as (_, other, profiles):
@@ -377,7 +377,7 @@ def test_a_plugin_in_the_hermes_root_still_serves_the_renamed_launch_profile(tmp
     Hermes root. Its path never went through ops, so the moved launch name doesn't refuse it; a copy read through
     ops is refused (test_a_launch_home_name_that_moves_forwards_no_dashboard_plugin)."""
     from iskra_cli import web_server_dashboard
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     with _launch_dashboard_profiles(tmp_path, monkeypatch, "ops", plugin_in_root=True) as (_, _, profiles):
         shared = (profiles.parent / "plugins" / "dash" / "dashboard").resolve()
@@ -396,7 +396,7 @@ def test_a_sibling_name_the_process_served_elsewhere_is_not_taken_over_when_repo
     process already serves another directory under: that name keys the other directory, so plugin code bound to it
     would register there. With no other name, the manager refuses."""
     from iskra_cli.plugins_loader import PluginHomeMoved
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
 
     home = _home_with_plugins(tmp_path / "home", monkeypatch, {}, isolation="in_process")
     elsewhere = _home_with_plugins(tmp_path / "elsewhere", monkeypatch, {}, isolation="in_process")
@@ -457,7 +457,7 @@ def test_a_provider_extraction_for_a_home_whose_link_was_repointed_runs_no_launc
     runs with the remembered profile's values."""
     from iskra_cli.plugin_host_profiles import load_hosted_profiles
     from iskra_cli.plugin_host_wire import PluginHostUnavailable
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
 
     old = _home_with_plugins(tmp_path / "old", monkeypatch, {})
     new = _home_with_plugins(tmp_path / "new", monkeypatch, {})
@@ -481,7 +481,7 @@ def test_a_provider_extraction_whose_link_is_repointed_while_it_picks_its_launch
     from iskra_cli import plugin_isolation
     from iskra_cli.plugin_host_profiles import load_hosted_profiles
     from iskra_cli.plugin_host_wire import PluginHostUnavailable
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
 
     home = _home_with_plugins(tmp_path / "home", monkeypatch, {})
     other = _home_with_plugins(tmp_path / "other", monkeypatch, {})
@@ -574,7 +574,7 @@ def test_a_host_start_from_a_caller_bound_to_a_moved_name_reads_providers_throug
     from iskra_cli.auth import PROVIDER_REGISTRY
     from iskra_cli.plugin_host import PluginHost
     from iskra_cli.plugin_isolation import ISOLATION_IN_PROCESS
-    from hermes_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
 
     for module in ("tools.environments.local", "tools.environments.local_env_policy"):
         monkeypatch.delitem(sys.modules, module, raising=False)
@@ -669,7 +669,7 @@ def test_a_relative_home_looked_up_from_another_working_directory_gets_the_direc
         tmp_path, monkeypatch):
     """A symbolic profile id bound as a home is a relative path. A lookup from another working directory gets the
     manager of the directory the name means there, not the one opened from the first."""
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     first = _home_with_plugins(tmp_path / "first", monkeypatch, {"one": "def register(ctx):\n    pass\n"},
                                isolation="in_process")

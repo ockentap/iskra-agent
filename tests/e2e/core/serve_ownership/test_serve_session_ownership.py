@@ -49,7 +49,7 @@ pytestmark = [pytest.mark.platforms("linux"),  # caller attribution reads /proc/
 BOOT_S = 180.0
 TURN_S = 90.0
 REPLY = "serve-ownership-reply"
-REASON = "serve-cutover: hermes serve still runs turns in-process beside the gateway (#145171 EP-3)"
+REASON = "serve-cutover: iskra serve still runs turns in-process beside the gateway (#145171 EP-3)"
 
 
 class _Model(FakeLLMServer):

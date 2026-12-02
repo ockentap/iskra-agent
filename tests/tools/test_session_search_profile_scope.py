@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from gateway.session_policy import _ACTIVE_POLICY, SURFACES, LocalSessionPolicy
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_messages, seed_session
 from tools.session_search_tool import session_search

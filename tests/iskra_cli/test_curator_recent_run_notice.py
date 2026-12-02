@@ -27,8 +27,8 @@ def curator_env(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
-    import hermes_constants
-    importlib.reload(hermes_constants)
+    import iskra_constants
+    importlib.reload(iskra_constants)
     from agent import curator
     importlib.reload(curator)
     from iskra_cli import update_cmd_maint

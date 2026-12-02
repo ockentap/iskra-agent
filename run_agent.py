@@ -6,11 +6,11 @@
     response = agent.run_conversation("Tell me about the latest Python updates")
 """
 
-# hermes_bootstrap must be the very first import (UTF-8 stdio on Windows; no-op on POSIX).
+# iskra_bootstrap must be the very first import (UTF-8 stdio on Windows; no-op on POSIX).
 try:
-    import hermes_bootstrap
+    import iskra_bootstrap
 except ModuleNotFoundError as exc:  # partial `iskra update` left the bootstrap unregistered
-    if exc.name != "hermes_bootstrap" and not "hermes_bootstrap".startswith(f"{exc.name}."):
+    if exc.name != "iskra_bootstrap" and not "iskra_bootstrap".startswith(f"{exc.name}."):
         raise  # the bootstrap exists but cannot load: skipping it would skip PM activation
 
 import sys
@@ -37,7 +37,7 @@ from datetime import datetime
 from pathlib import Path
 
 from agent.session_source import CLI_FAMILY_SOURCES, session_source_for
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from iskra_cli._startup_fast import project_root_str
 
 

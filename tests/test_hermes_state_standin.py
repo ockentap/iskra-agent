@@ -1,4 +1,4 @@
-"""``hermes_state`` stand-in for outside plugins: each name through the stand-in and through its replacement gives the
+"""``iskra_state`` stand-in for outside plugins: each name through the stand-in and through its replacement gives the
 same result on one seeded store; the deprecation warning fires once per process; a writable ``SessionDB`` for a file
 not named ``state.db`` and a name outside the plugin guide's list are refused; a writable ``SessionDB`` used after
 ``close()`` opens its store again with a warning, unless the store is quarantined or its file was replaced, and a
@@ -18,9 +18,9 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-import hermes_constants
-import hermes_dir_acl
-import hermes_state
+import iskra_constants
+import iskra_dir_acl
+import iskra_state
 import persistence
 import process_identity
 import sqlite_support
@@ -47,7 +47,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture
 def quiet(monkeypatch):
     """The stand-in's once-per-process warning, consumed so a test's own accesses stay silent."""
-    monkeypatch.setattr(hermes_state, "_warned", True)
+    monkeypatch.setattr(iskra_state, "_warned", True)
 
 
 @pytest.fixture
@@ -65,7 +65,7 @@ def store():
 
 @pytest.fixture
 def legacy(quiet, store):
-    db = hermes_state.SessionDB()
+    db = iskra_state.SessionDB()
     yield db
     db.close()
 
@@ -156,7 +156,7 @@ def test_writes_land_as_their_replacements_read_them(store, legacy):
 def test_the_plugin_guides_resume_lookup_resolves_a_short_id_as_written(quiet, store):
     # website/docs/user-guide/features/plugins.md, _session_to_resume
     seed_session(store, "abc123", "cli")
-    db = hermes_state.SessionDB(db_path=hermes_constants.get_hermes_home() / "state.db", read_only=True)
+    db = iskra_state.SessionDB(db_path=iskra_constants.get_hermes_home() / "state.db", read_only=True)
     try:
         assert db.resolve_session_id("abc") == store.sessions.resolve_id("abc") == "abc123"
         assert db.resolve_session_id("s1") == "s1"
@@ -195,7 +195,7 @@ def test_the_plugin_guides_lineage_read_gives_the_root_first_on_a_read_only_hand
         assert reader.lineage.lineage("fork-child") == ("fork-child",)  # a branch fork starts its own lineage
         assert reader.lineage.lineage("mid-sibling") == ("mid-sibling",)  # off the oldest-continuation chain
         assert reader.lineage.lineage("tool-tip") == ("tool-tip",)  # a tool run is read as a fork
-    with pytest.raises(AttributeError, match="hermes_state-deprecated-use-the-storage-interface"):
+    with pytest.raises(AttributeError, match="iskra_state-deprecated-use-the-storage-interface"):
         legacy.get_compression_lineage("tip")
 
 
@@ -235,12 +235,12 @@ def test_delete_and_prune_remove_what_their_replacements_select(store, legacy):
 
 
 def test_read_only_and_async_doors_read_the_same_rows(store, legacy):
-    with hermes_state.SessionDB(read_only=True) as reader:
+    with iskra_state.SessionDB(read_only=True) as reader:
         assert reader.get_session("s1") == legacy.get_session("s1")
         assert reader.get_messages("s1") == legacy.get_messages("s1")
-    with hermes_state.SessionDB(db_path=store_location(profile_scope()), read_only=True) as reader:
+    with iskra_state.SessionDB(db_path=store_location(profile_scope()), read_only=True) as reader:
         assert reader.session_count() == 3
-    door = hermes_state.AsyncSessionDB(legacy)
+    door = iskra_state.AsyncSessionDB(legacy)
     assert asyncio.run(door.get_session("s1")) == legacy.get_session("s1")
     assert asyncio.run(door.get_messages_as_conversation("s1")) == legacy.get_messages_as_conversation("s1")
 
@@ -248,34 +248,34 @@ def test_read_only_and_async_doors_read_the_same_rows(store, legacy):
 def test_a_named_state_db_opens_that_profile_folder(quiet, tmp_path):
     home = tmp_path / "elsewhere"
     home.mkdir()
-    with hermes_state.SessionDB(db_path=home / "state.db") as db:
+    with iskra_state.SessionDB(db_path=home / "state.db") as db:
         db.create_session("x", "cli")
     with open_persistence(profile_scope(home=home)) as other:
         assert other.sessions.get("x").source == "cli"
 
 
 def test_module_names_are_their_replacements(quiet, store):
-    assert hermes_state.StateDbCorruptError is persistence.StoreQuarantined
-    assert hermes_state.StateDbReplacedError is persistence.StoreReplaced
-    assert hermes_state.SessionCompressionInProgressError is persistence.CompressionInProgress
-    assert hermes_state.DeletedWalGenerationError is persistence.DeletedWalGeneration
-    assert hermes_state.SessionResumeTooLargeError is ResumeTooLarge
-    assert hermes_state.SessionExportTooLargeError is persistence.ExportTooLarge
+    assert iskra_state.StateDbCorruptError is persistence.StoreQuarantined
+    assert iskra_state.StateDbReplacedError is persistence.StoreReplaced
+    assert iskra_state.SessionCompressionInProgressError is persistence.CompressionInProgress
+    assert iskra_state.DeletedWalGenerationError is persistence.DeletedWalGeneration
+    assert iskra_state.SessionResumeTooLargeError is ResumeTooLarge
+    assert iskra_state.SessionExportTooLargeError is persistence.ExportTooLarge
     for name in ("classify_persistence_error", "is_sqlite_lock_error", "is_malformed_db_error"):
-        assert getattr(hermes_state, name) is getattr(storage_errors, name)
+        assert getattr(iskra_state, name) is getattr(storage_errors, name)
     for name in ("apply_wal_with_fallback", "apply_database_pragmas"):
-        assert getattr(hermes_state, name) is getattr(sqlite_support, name)
+        assert getattr(iskra_state, name) is getattr(sqlite_support, name)
     for name in ("get_hermes_home", "mkdir_under_hermes_home"):
-        assert getattr(hermes_state, name) is getattr(hermes_constants, name)
+        assert getattr(iskra_state, name) is getattr(iskra_constants, name)
     db_path = store_location(profile_scope())
-    assert hermes_state.DEFAULT_DB_PATH == db_path
-    assert hermes_state.storage_state(db_path) == storage_health(profile_scope()).storage_state().value == "ok"
-    assert hermes_state.storage_corrupt_reason(db_path) is None
+    assert iskra_state.DEFAULT_DB_PATH == db_path
+    assert iskra_state.storage_state(db_path) == storage_health(profile_scope()).storage_state().value == "ok"
+    assert iskra_state.storage_corrupt_reason(db_path) is None
 
 
 _MOVED = {
     "format_session_db_unavailable": storage_user_copy, "get_last_init_error": storage_user_copy,
-    "holder_pid_checkable": process_identity, "make_user_dir": hermes_dir_acl,
+    "holder_pid_checkable": process_identity, "make_user_dir": iskra_dir_acl,
     "preflight_db_writability": sqlite_support, "read_only_db_uri": sqlite_support,
     "resolved_max_export_messages": storage_limits, "resolved_max_resume_messages": storage_limits,
 }
@@ -283,33 +283,33 @@ _MOVED = {
 
 def test_the_moved_helpers_are_their_replacements(quiet):
     for name, module in _MOVED.items():
-        assert getattr(hermes_state, name) is getattr(module, name), name
+        assert getattr(iskra_state, name) is getattr(module, name), name
 
 
 def test_the_backend_writer_and_read_pool_helpers_are_their_homes_objects(quiet):
     from persistence.sqlite._state import readpool, write
 
     for name in ("WriterMutexTimeout", "maintain_after_commit", "write_site", "writer_mutex_until"):
-        assert getattr(hermes_state, name) is getattr(write, name), name
-    from hermes_state import note_read_pool_exhausted
+        assert getattr(iskra_state, name) is getattr(write, name), name
+    from iskra_state import note_read_pool_exhausted
 
     assert note_read_pool_exhausted is readpool.note_read_pool_exhausted
 
 
 def test_a_diverted_transcript_lands_in_the_profiles_sessions_folder(quiet):
-    path = hermes_state.divert_session_transcript_jsonl("s9", [{"role": "user", "content": "kept"}, None, "plain"])
-    assert path == hermes_constants.get_hermes_home() / "sessions" / "s9.jsonl"
+    path = iskra_state.divert_session_transcript_jsonl("s9", [{"role": "user", "content": "kept"}, None, "plain"])
+    assert path == iskra_constants.get_hermes_home() / "sessions" / "s9.jsonl"
     assert [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] == [
         {"role": "user", "content": "kept"}, {"content": "plain"}]
-    assert hermes_state.divert_session_transcript_jsonl("s9", []) is None
+    assert iskra_state.divert_session_transcript_jsonl("s9", []) is None
 
 
 def test_the_plugin_api_lists_each_carried_name_and_not_the_whole_module():
     data = json.loads((REPO_ROOT / "iskra_cli" / "data" / "plugin_api.json").read_text(encoding="utf-8-sig"))
     entries = {entry for group in data["groups"] for entry in group["entries"]}
-    assert "hermes_state" not in entries
-    assert {entry.partition(":")[2] for entry in entries if entry.startswith("hermes_state:")} == set(
-        hermes_state.__all__)
+    assert "iskra_state" not in entries
+    assert {entry.partition(":")[2] for entry in entries if entry.startswith("iskra_state:")} == set(
+        iskra_state.__all__)
 
 
 def test_validate_flags_a_name_the_stand_in_does_not_carry(tmp_path):
@@ -317,26 +317,26 @@ def test_validate_flags_a_name_the_stand_in_does_not_carry(tmp_path):
 
     plugin = tmp_path / "legacy"
     plugin.mkdir()
-    (plugin / "__init__.py").write_text("from hermes_state import SessionDB, resolved_max_resume_messages\n"
-                                        "from hermes_state import SessionMessagesMixin\n", encoding="utf-8")
-    assert private_import_findings(plugin) == ["__init__.py:2 hermes_state.SessionMessagesMixin"]
+    (plugin / "__init__.py").write_text("from iskra_state import SessionDB, resolved_max_resume_messages\n"
+                                        "from iskra_state import SessionMessagesMixin\n", encoding="utf-8")
+    assert private_import_findings(plugin) == ["__init__.py:2 iskra_state.SessionMessagesMixin"]
 
 
 def test_the_registry_stand_in_lends_a_session_db_that_reads_gateway_sessions(monkeypatch, store):
-    import hermes_state_registry
+    import iskra_state_registry
 
     seed_session(store, "g1", "telegram", session_key="agent:main:telegram:dm:42", chat_id="42", chat_type="dm")
     seed_messages(store, "g1", {"role": "user", "content": "hello from telegram"})
     seed_session(store, "g2", "discord", session_key="agent:main:discord:dm:7", end_reason="user_exit")
-    monkeypatch.setattr(hermes_state, "_warned", False)
+    monkeypatch.setattr(iskra_state, "_warned", False)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        db = hermes_state_registry.acquire()
+        db = iskra_state_registry.acquire()
     assert [w.category for w in caught] == [DeprecationWarning]
     text = str(caught[0].message)
-    assert "hermes_state_registry.acquire" in text and "persistence_assembly.open_persistence" in text
+    assert "iskra_state_registry.acquire" in text and "persistence_assembly.open_persistence" in text
     assert "v0.27.0" in text and caught[0].filename == __file__
-    assert isinstance(db, hermes_state.SessionDB)
+    assert isinstance(db, iskra_state.SessionDB)
     assert [row["content"] for row in db.get_messages("g1")] == ["hello from telegram"]
     rows = db.list_gateway_sessions()
     assert rows == [{**e.session.as_session_row(), "last_active": e.last_active}
@@ -346,37 +346,37 @@ def test_the_registry_stand_in_lends_a_session_db_that_reads_gateway_sessions(mo
     assert {row["id"] for row in db.list_gateway_sessions(active_only=False)} == {"g1", "g2"}
     closes = []
     monkeypatch.setattr(db, "close", lambda: closes.append("close"))
-    assert hermes_state_registry.release(db) is True
-    hermes_state_registry.release_or_close(db)
+    assert iskra_state_registry.release(db) is True
+    iskra_state_registry.release_or_close(db)
     assert closes == ["close", "close"]
 
 
 def test_the_plugin_api_lists_the_registry_stand_ins_names():
     data = json.loads((REPO_ROOT / "iskra_cli" / "data" / "plugin_api.json").read_text(encoding="utf-8-sig"))
     entries = {entry for group in data["groups"] for entry in group["entries"]}
-    assert {entry for entry in entries if entry.startswith("hermes_state_registry")} == {
-        "hermes_state_registry:acquire", "hermes_state_registry:release", "hermes_state_registry:release_or_close"}
+    assert {entry for entry in entries if entry.startswith("iskra_state_registry")} == {
+        "iskra_state_registry:acquire", "iskra_state_registry:release", "iskra_state_registry:release_or_close"}
 
 
 def test_the_registry_stand_in_is_silent_once_the_stand_in_has_warned(quiet, tmp_path):
-    import hermes_state_registry
+    import iskra_state_registry
 
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        db = hermes_state_registry.acquire(tmp_path / "state.db")
-        hermes_state_registry.release_or_close(db)
+        db = iskra_state_registry.acquire(tmp_path / "state.db")
+        iskra_state_registry.release_or_close(db)
     assert caught == []
 
 
 def test_the_first_name_used_warns_once_naming_its_replacement_and_the_removal_release(monkeypatch):
-    monkeypatch.setattr(hermes_state, "_warned", False)
+    monkeypatch.setattr(iskra_state, "_warned", False)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        _ = hermes_state.DEFAULT_DB_PATH, hermes_state.SessionDB, hermes_state.is_sqlite_lock_error
+        _ = iskra_state.DEFAULT_DB_PATH, iskra_state.SessionDB, iskra_state.is_sqlite_lock_error
     assert [w.category for w in caught] == [DeprecationWarning]
     text = str(caught[0].message)
-    assert "hermes_state.DEFAULT_DB_PATH" in text and "persistence_assembly.store_location" in text
-    assert "v0.27.0" in text and hermes_state._MIGRATION_GUIDE in text
+    assert "iskra_state.DEFAULT_DB_PATH" in text and "persistence_assembly.store_location" in text
+    assert "v0.27.0" in text and iskra_state._MIGRATION_GUIDE in text
     assert caught[0].filename == __file__
 
 
@@ -388,14 +388,14 @@ def test_the_stand_in_is_removed_before_its_removal_release_ships(monkeypatch):
     running = running_hermes_version()
     if running == "unknown":
         pytest.skip("no install stamp or release tag names the running release")
-    assert not version_satisfies(f">={hermes_state._REMOVAL_RELEASE}", running), (
-        f"Hermes {running} has reached {hermes_state._REMOVAL_RELEASE}, the release that removes the hermes_state "
-        "stand-in. Remove together: hermes_state.py, hermes_state_registry.py and tests/test_hermes_state_standin.py; "
+    assert not version_satisfies(f">={iskra_state._REMOVAL_RELEASE}", running), (
+        f"Hermes {running} has reached {iskra_state._REMOVAL_RELEASE}, the release that removes the iskra_state "
+        "stand-in. Remove together: iskra_state.py, iskra_state_registry.py and tests/test_hermes_state_standin.py; "
         "the session_db= argument "
         "plugin context engines get (context_engine_session_db and close_context_engine_session_db in "
         "agent/conversation_compression.py, and their callers); _REMOVED_STORE_PRIVATE_METHODS in "
-        "iskra_cli/plugin_validate_private_imports.py; the hermes_state entries in iskra_cli/data/plugin_api.json "
-        "and website/docs/developer-guide/plugins/public-api.md; the section \"hermes_state deprecated: use the "
+        "iskra_cli/plugin_validate_private_imports.py; the iskra_state entries in iskra_cli/data/plugin_api.json "
+        "and website/docs/developer-guide/plugins/public-api.md; the section \"iskra_state deprecated: use the "
         "storage interface\" in website/docs/developer-guide/plugins/index.md and session_db in "
         "website/docs/developer-guide/context-engine-plugin.md.")
 
@@ -404,9 +404,9 @@ def test_a_fresh_process_warns_once_for_its_imports():
     script = ("import warnings\n"
               "with warnings.catch_warnings(record=True) as caught:\n"
               "    warnings.simplefilter('always')\n"
-              "    from hermes_state import SessionDB, StateDbCorruptError\n"
-              "    from hermes_state import AsyncSessionDB\n"
-              "print(len(caught), caught[0].category.__name__, 'hermes_state.SessionDB' in str(caught[0].message))\n")
+              "    from iskra_state import SessionDB, StateDbCorruptError\n"
+              "    from iskra_state import AsyncSessionDB\n"
+              "print(len(caught), caught[0].category.__name__, 'iskra_state.SessionDB' in str(caught[0].message))\n")
     out = subprocess.run([sys.executable, "-c", script], cwd=REPO_ROOT, capture_output=True, text=True, timeout=120,
                          check=False)
     assert out.returncode == 0, out.stderr
@@ -416,24 +416,24 @@ def test_a_fresh_process_warns_once_for_its_imports():
 def test_a_writable_store_for_a_file_not_named_state_db_is_refused(quiet, tmp_path):
     target = tmp_path / "backup.db"
     with pytest.raises(ValueError, match=r"open_persistence\(profile_scope\(home=\.\.\.\)\)"):
-        hermes_state.SessionDB(db_path=target)
+        iskra_state.SessionDB(db_path=target)
     assert not target.exists() and not (tmp_path / "state.db").exists()
 
 
 def test_a_name_outside_the_list_points_at_the_migration_guide(quiet, store, legacy):
-    with pytest.raises(AttributeError, match="hermes_state-deprecated-use-the-storage-interface"):
-        _ = hermes_state.load_fts5_cjk_extension
+    with pytest.raises(AttributeError, match="iskra_state-deprecated-use-the-storage-interface"):
+        _ = iskra_state.load_fts5_cjk_extension
     with pytest.raises(ImportError):
-        from hermes_state import SessionSessionsMixin
-    with pytest.raises(AttributeError, match="hermes_state-deprecated-use-the-storage-interface"):
+        from iskra_state import SessionSessionsMixin
+    with pytest.raises(AttributeError, match="iskra_state-deprecated-use-the-storage-interface"):
         legacy.get_session_title("s1")
-    assert not [name for name in dir(hermes_state) if not name.startswith("_") and name not in hermes_state.__all__]
+    assert not [name for name in dir(iskra_state) if not name.startswith("_") and name not in iskra_state.__all__]
 
 
 @pytest.fixture
 def sole(quiet, tmp_path):
     """A writable stand-in holding the only handle on its store, so its ``close()`` releases the store."""
-    db = hermes_state.SessionDB(db_path=tmp_path / "state.db")
+    db = iskra_state.SessionDB(db_path=tmp_path / "state.db")
     db.create_session("s1", "cli")
     yield db
     db.close()
@@ -442,7 +442,7 @@ def sole(quiet, tmp_path):
 def test_a_write_after_close_opens_the_store_again_with_a_warning(sole, caplog):
     sole.append_message("s1", "user", content="hello")
     sole.close()
-    with caplog.at_level(logging.WARNING, logger="hermes_state"):
+    with caplog.at_level(logging.WARNING, logger="iskra_state"):
         message_id = sole.append_message("s1", "assistant", content="flushed after teardown")
     assert isinstance(message_id, int) and message_id > 0
     rows = sole.get_messages("s1")
@@ -494,7 +494,7 @@ def test_a_close_while_a_write_is_inside_releases_the_store_once_the_write_retur
 
 
 def test_a_read_only_door_refuses_after_close(sole, tmp_path):
-    reader = hermes_state.SessionDB(db_path=tmp_path / "state.db", read_only=True)
+    reader = iskra_state.SessionDB(db_path=tmp_path / "state.db", read_only=True)
     reader.close()
     with pytest.raises(Exception, match="closed"):
         reader.get_messages("s1")
@@ -560,7 +560,7 @@ def test_a_child_delegated_from_a_stand_in_agent_on_another_home_opens_that_home
 
     home = tmp_path / "other"
     home.mkdir()
-    db = hermes_state.SessionDB(db_path=home / "state.db")
+    db = iskra_state.SessionDB(db_path=home / "state.db")
     try:
         agent = _agent_on(db)
         assert Path(profile_scope().profile_dir).resolve() != home.resolve()

@@ -29,11 +29,11 @@ _MULTI = "top = 1\nx = 0\ny = 0\nz = 0\nend = 1\n"
 
 
 # Runs an entry module with the repair replaced by a probe that lists the checkout modules imported so
-# far (the entry module, its package's __init__ and what hermes_bootstrap needs excluded: those run
+# far (the entry module, its package's __init__ and what iskra_bootstrap needs excluded: those run
 # before any code in the entry can), then stops.
 _ENTRY_SPY = """
 import importlib, json, os, sys
-import hermes_bootstrap
+import iskra_bootstrap
 from iskra_cli import _early_recovery as er
 
 venv, entry = os.path.realpath(sys.prefix), sys.argv[1]
@@ -186,7 +186,7 @@ def test_restore_runs_the_installers_store_git_when_path_has_none(checkout, monk
     assert _git(root, "rev-parse", "HEAD") == b
 
     # Every console script (`iskra`, `iskra-agent`, `iskra-acp`) repairs before its entry module imports
-    # any other checkout module past hermes_bootstrap: any of them may be a half-written file.
+    # any other checkout module past iskra_bootstrap: any of them may be a half-written file.
     repo = os.path.realpath(Path(er.__file__).parent.parent)
     for entry in ("iskra_cli.main", "agent.legacy_cli", "run_agent", "acp_adapter.entry"):
         run = subprocess.run([sys.executable, "-c", _ENTRY_SPY, entry], cwd=repo, capture_output=True, text=True,

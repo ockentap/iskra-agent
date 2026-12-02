@@ -94,7 +94,7 @@ def _store_target(db_path: Optional[Path] = None) -> Optional[Path]:
     its store; None when that store does not exist."""
     if db_path:
         return Path(db_path) if Path(db_path).exists() else None
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from persistence_assembly import profile_scope, store_exists
     scope = profile_scope(home=get_hermes_home())
     return scope.profile_dir if store_exists(scope) else None
@@ -104,7 +104,7 @@ def _shown_store(db_path: Optional[Path] = None) -> Path:
     """The store file the output names: the ``db_path`` given, else the file that holds the current profile's store."""
     if db_path:
         return Path(db_path)
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from persistence_assembly import profile_scope, store_location
     scope = profile_scope(home=get_hermes_home())
     return store_location(scope) or scope.profile_dir
@@ -320,7 +320,7 @@ def _render_text(proposals: list[Proposal], days: int) -> None:
             print(f"       e.g. {ex}")
     print(
         "\nNothing has been changed. Apply selected entries with:\n"
-        "  hermes approvals suggest --apply 1,3\n"
+        "  iskra approvals suggest --apply 1,3\n"
         "Entries are merged into command_allowlist in ~/.hermes/config.yaml."
     )
 
@@ -388,7 +388,7 @@ def approvals_command(args) -> int:
         from iskra_cli.approvals_test import approvals_test_command
         return approvals_test_command(args)
     print(
-        "usage: hermes approvals <subcommand>\n"
+        "usage: iskra approvals <subcommand>\n"
         "\n"
         "subcommands:\n"
         "  suggest    Mine past approval decisions into a proposed\n"

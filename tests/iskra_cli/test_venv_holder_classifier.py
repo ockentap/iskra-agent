@@ -33,7 +33,7 @@ class TestHolderSubcommand:
             (r"C:\bin\hermes.exe -p work dashboard password", "dashboard-password"),
             (r"C:\bin\hermes.exe dashboard --host password", "dashboard"),
             (r"/usr/local/bin/hermes serve", "serve"),
-            # no hermes entry at all
+            # no iskra entry at all
             (r"python -c import time; time.sleep(3)", None),
             # entry but no subcommand
             (r"python -m iskra_cli.main", None),

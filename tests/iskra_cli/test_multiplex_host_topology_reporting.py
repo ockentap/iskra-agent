@@ -28,7 +28,7 @@ def served_host(tmp_path, monkeypatch):
     monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.setenv("ISKRA_PROFILE", "served")
     monkeypatch.setenv("ISKRA_GATEWAY_LOCK_DIR", str(locks))
-    monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
+    monkeypatch.setattr("iskra_constants.get_default_hermes_root", lambda: root)
     monkeypatch.setattr("iskra_cli.gateway.find_gateway_pids", list)
     monkeypatch.setattr("gateway.status.is_gateway_runtime_lock_active", lambda lock_path=None: False)
     # A live owner holds the host lock for its lifetime (run.py claims before it publishes).
@@ -51,7 +51,7 @@ def test_cron_status_names_the_host_gateway_for_a_served_profile(served_host, ca
     assert "not running" not in out.lower()
     # Never route the user to a SECOND host process: per-profile install is legacy-only remediation.
     assert "iskra gateway install" not in out
-    assert "sudo hermes gateway install --system" not in out
+    assert "sudo iskra gateway install --system" not in out
 
 
 def test_doctor_reports_the_single_host_gateway_not_per_profile_slots(served_host, capsys, monkeypatch):

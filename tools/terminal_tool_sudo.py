@@ -99,7 +99,7 @@ def _handle_sudo_failure(output: str, env_type: str) -> str:
     no_user = _no_sudo_user()
     if not (is_gateway or no_user) or not any(f in output for f in _SUDO_HEADLESS_FAILURES):
         return output
-    from hermes_constants import display_hermes_home as _dhh
+    from iskra_constants import display_hermes_home as _dhh
     if no_user:
         return output + (
             "\n\n💡 Tip: This session cannot prompt for a sudo password. "

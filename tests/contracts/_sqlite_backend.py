@@ -27,7 +27,7 @@ def _sqlite_backend_available() -> bool:
 @contextmanager
 def _open_sqlite_backend(scopes: Sequence[ProfileScope]) -> Iterator[ContractSQLiteBackend]:
     """The SQLite backend over the test scopes, each a profile home under a folder of its own inside the test's ISKRA_HOME, so every factory call starts from empty stores; that folder is ISKRA_HOME while the backend is open; a profile a suite names beyond the two is served on first open under the same folder, and every handle carries the seeding seams of ``tests/contracts/_sqlite_seams.py``."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from persistence.sqlite import _registry
     from tests.contracts._sqlite_seams import ContractSQLiteBackend
 

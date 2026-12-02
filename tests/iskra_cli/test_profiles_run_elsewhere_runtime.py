@@ -65,7 +65,7 @@ class _OneCycle(threading.Event):
 
 def _record_ticks(monkeypatch) -> list[Path]:
     """Homes whose store a tick was admitted for (the lock, the due scan and the jobs come after)."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     ticked: list[Path] = []
     monkeypatch.setattr("cron.scheduler_tick._tick_admitted",
@@ -200,7 +200,7 @@ def test_a_built_agent_runs_no_turn_once_its_profile_is_marked(root, monkeypatch
 
 
 def test_a_multi_profile_host_refuses_only_the_marked_siblings_turns(root, monkeypatch):
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     agent = _built_agent(monkeypatch)
     pre.mark_profile_run_elsewhere("ops", PLUGIN, root=root)
@@ -268,7 +268,7 @@ def test_dashboard_build_of_an_unmarked_profile_starts_discovery_and_builds(root
     assert discovered == [True] and len(built) == 1 and errors == []
 
 
-# ── hermes gateway run ─────────────────────────────────────────────────────────────────────────
+# ── iskra gateway run ─────────────────────────────────────────────────────────────────────────
 
 
 def _gateway_run_args():

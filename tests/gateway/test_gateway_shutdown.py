@@ -546,7 +546,7 @@ async def test_start_gateway_turns_a_failed_stop_into_an_exit_verdict(monkeypatc
 
     from gateway import run_bootstrap, run_runtime, run_shutdown
     from gateway.config import GatewayConfig
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     get_hermes_home().chmod(0o700)
     stopped, threads = threading.Event(), []

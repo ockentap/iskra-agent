@@ -33,7 +33,7 @@ class TestPluginAPISecretScopeProductionMount:
         except ImportError:
             pytest.skip("fastapi/starlette not installed")
 
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         from iskra_cli import profiles
         from iskra_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
 

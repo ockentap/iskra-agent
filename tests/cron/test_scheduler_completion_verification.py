@@ -78,7 +78,7 @@ def _run_booked_job(monkeypatch, tmp_path):
     monkeypatch.setattr("persistence_assembly.open_persistence", lambda _scope, eager=False: db)
     monkeypatch.setattr(run_agent, "AIAgent", _FakeCronAgent)
     monkeypatch.setattr(
-        "hermes_constants.resolve_reasoning_config", lambda *_a, **_k: None
+        "iskra_constants.resolve_reasoning_config", lambda *_a, **_k: None
     )
     # The runtime key is read from the environment (never a literal here);
     # AIAgent and the store are fakes above, so the value is never used.

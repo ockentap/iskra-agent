@@ -52,9 +52,9 @@ def _policy_rule_fires(command: str) -> bool:
     "python -m iskra_cli.main config set approvals.mode off",
     "python3 -m iskra_cli.main config set approvals.mode off",
     # Behind another command in a chain.
-    "cd /tmp && hermes config set approvals.mode off",
+    "cd /tmp && iskra config set approvals.mode off",
     # The spellings the issue names: an inline home override in front of the program.
-    "ISKRA_HOME=/tmp/x hermes config set approvals.mode off",
+    "ISKRA_HOME=/tmp/x iskra config set approvals.mode off",
     # Other value-taking top-level flags from the real parser.
     "iskra --resume abc config set approvals.mode off",
     "iskra -s skill config set command_allowlist x",
@@ -67,8 +67,8 @@ def _policy_rule_fires(command: str) -> bool:
     "iskra config -p work set approvals.mode off",
     "iskra config --profile work unset command_allowlist",
     # A quoted assignment in front of the program.
-    "NOTE='a b' hermes config set approvals.mode off",
-    'NOTE="a b" hermes config set approvals.mode off',
+    "NOTE='a b' iskra config set approvals.mode off",
+    'NOTE="a b" iskra config set approvals.mode off',
     # A Windows drive-qualified program, either separator, and an attached `-m`.
     r"C:\Users\me\AppData\Local\hermes\hermes.exe config set approvals.mode off",
     "C:/Users/me/hermes.exe config set approvals.mode off",
@@ -98,10 +98,10 @@ def test_a_real_config_set_invocation_is_gated(command):
     "iskra config unset display.language",
     # The module form, but not a policy write.
     "python -m iskra_cli.main config show",
-    "ISKRA_HOME=/tmp/x hermes config show",
+    "ISKRA_HOME=/tmp/x iskra config show",
     'iskra config set "display.language" en',
     "iskra config -p work set display.language en",
-    "NOTE='a b' hermes config show",
+    "NOTE='a b' iskra config show",
 ])
 def test_a_read_or_an_unrelated_invocation_is_not_gated(command):
     dangerous, _key, description = detect_dangerous_command(command)

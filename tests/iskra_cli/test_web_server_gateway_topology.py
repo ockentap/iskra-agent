@@ -637,7 +637,7 @@ class TestStatusEndpointTopology:
         from gateway import host_topology
         from gateway.status import GatewayLiveness
         import iskra_cli.web_routers.status as status_router
-        from hermes_constants import get_process_hermes_home
+        from iskra_constants import get_process_hermes_home
 
         monkeypatch.setattr(_gw_status, "read_runtime_status", lambda path=None: record)
         monkeypatch.setattr(_gw_status, "get_runtime_status_running_pid",

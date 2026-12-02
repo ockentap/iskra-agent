@@ -174,7 +174,7 @@ def _launchd_plists() -> dict[str, tuple[str, Optional[str], list[str]]]:
 
 def _nix_launcher_jobs(plists) -> list[tuple[str, str, list[str], Optional[int]]]:
     """Loaded jobs running the Nix ``backend.waitFor`` launcher (``nix/moduleCommon.nix``
-    ``backendLauncher``), which ``exec``s hermes but names no hermes command, so
+    ``backendLauncher``), which ``exec``s iskra but names no iskra command, so
     ``_loaded_launchd_backend_jobs`` skips it."""
     from iskra_cli.gateway import _launchd_print_service_pid
     from iskra_cli.main_dashboard import _SYSTEMCTL_ERRORS
@@ -355,7 +355,7 @@ def collect_backends() -> list[BackendItem]:
     """Every serve/dashboard backend on this machine (running, or installed and enabled). Read-only."""
     from iskra_cli.dashboard_procs import _exclude_pids_from_env, _lock_owned_serve_pids
     from iskra_cli.main_dashboard import _loaded_launchd_backend_jobs
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     if os_family().startswith("linux"):
         # Without the user bus env (a headless shell) `systemctl --user` cannot prove a user unit owns
         # its dashboard, which is then reported a second time as a manual backend.
@@ -404,7 +404,7 @@ def _display_argv(argv: list[str]) -> str:
 def format_report(items: list[BackendItem]) -> list[str]:
     lines = ["Serve/dashboard background services (report only; nothing was changed)", ""]
     if not items:
-        return lines + ["  No running or enabled hermes serve / hermes dashboard backend found."]
+        return lines + ["  No running or enabled iskra serve / iskra dashboard backend found."]
     for item in items:
         head = f"PID {item.pid}" if item.pid else "not running"
         where = f" {item.unit}" if item.unit else ""
@@ -426,7 +426,7 @@ def format_report(items: list[BackendItem]) -> list[str]:
     if any(i.this_home and i.supervisor not in ("desktop-ssh", "desktop-local") for i in items):
         from iskra_cli.gateway_migrate_backends_plan import hermes_command
         from iskra_cli.profiles_run_elsewhere import run_elsewhere_for_home
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         home = str(get_hermes_home())
         if run_elsewhere_for_home(home) is None:  # a plugin runs this profile elsewhere: no move to offer
             lines += ["", NEXT_STEP.format(hermes=hermes_command(home, powershell=os.name == "nt"))]

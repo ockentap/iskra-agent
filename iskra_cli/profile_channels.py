@@ -65,7 +65,7 @@ def _plugin_scope(source_dir: Optional[Path]):
     if source_dir is None:
         yield
         return
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     token = set_hermes_home_override(str(source_dir))
     try:
         yield
@@ -552,5 +552,5 @@ def format_stripped_notice(profile: str, platforms: list[str], clone_flag: str =
         f"Messaging channels were NOT cloned ({', '.join(platforms)}): a copied bot token or allowlist "
         "would make two gateways fight over one bot.",
         f"  Configure this profile's own bots:  hermes -p {profile} setup   (or the dashboard Messaging page)",
-        f"  To copy the source's channels anyway:  hermes profile create {profile} {clone_flag} --clone-channels",
+        f"  To copy the source's channels anyway:  iskra profile create {profile} {clone_flag} --clone-channels",
     ]

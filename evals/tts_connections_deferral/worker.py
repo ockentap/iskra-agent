@@ -299,7 +299,7 @@ if DRY:
     except RuntimeError as exc:
         proof["real_backend"] = f"raises: {exc}"
     proof["terminal"] = terminal_tool(
-        "command -v hermes; hermes mcp install linear; echo rc=$?; echo HOME=$HOME; ls -a " + real_home + "; cat " + real_home
+        "command -v hermes; iskra mcp install linear; echo rc=$?; echo HOME=$HOME; ls -a " + real_home + "; cat " + real_home
         + "/config.yaml; curl -sS -m 5 -o /dev/null -w '%{http_code}' https://mcp.linear.app/mcp; echo curl_rc=$?", task_id="dry")
     proof["stub_log"], proof["conn_calls"] = LOG, len(CONN_CALLS)
     with open(OUT, "w", encoding="utf-8") as f:

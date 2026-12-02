@@ -16,9 +16,9 @@ import pytest
 @pytest.fixture()
 def ticker_env(tmp_path, monkeypatch):
     """Isolated ISKRA_HOME plus a seam recording whether the provider started."""
-    import hermes_constants
+    import iskra_constants
 
-    monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: tmp_path)
+    monkeypatch.setattr(iskra_constants, "get_hermes_home", lambda: tmp_path)
     started = {}
 
     class _Provider:
@@ -123,7 +123,7 @@ def test_gated_ticker_resumes_after_the_gateway_stops(ticker_env, gateway, monke
     ticker still starts, and its per-tick gate stands down only while that gateway runs."""
     import cron.scheduler_provider as sp
     from iskra_cli import profiles
-    import hermes_logging
+    import iskra_logging
     from iskra_cli import web_server
 
     home, started = ticker_env
@@ -134,7 +134,7 @@ def test_gated_ticker_resumes_after_the_gateway_stops(ticker_env, gateway, monke
 
     monkeypatch.setattr(sp, "resolve_cron_scheduler", lambda: _InProcess())
     monkeypatch.setattr(profiles, "profiles_to_serve", lambda **_kw: [("default", home)])
-    monkeypatch.setattr(hermes_logging, "enable_profile_log_routing", lambda _homes: None)
+    monkeypatch.setattr(iskra_logging, "enable_profile_log_routing", lambda _homes: None)
 
     web_server._start_desktop_cron_ticker(threading.Event(), interval=0)
 
@@ -180,13 +180,13 @@ def test_fail_open_ticker_yields_to_the_multiplexer_serving_this_profile(tmp_pat
     fail-open gate must still stand down for it, as the multiplex gate does."""
     import cron.scheduler_provider as sp
     from iskra_cli import profiles
-    import hermes_constants
+    import iskra_constants
     from iskra_cli import web_server
 
     satellite = tmp_path / "profiles" / "worker"
     satellite.mkdir(parents=True)
-    monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: tmp_path)
-    monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: satellite)
+    monkeypatch.setattr(iskra_constants, "get_default_hermes_root", lambda: tmp_path)
+    monkeypatch.setattr(iskra_constants, "get_hermes_home", lambda: satellite)
     started = {}
 
     class _InProcess(sp.InProcessCronScheduler):
@@ -216,11 +216,11 @@ def test_gated_out_fail_open_tick_leaves_the_gateway_store_status_alone(tmp_path
     (#32612, #32895)."""
     from cron import jobs
     from iskra_cli import profiles
-    import hermes_constants
+    import iskra_constants
     from cron.scheduler_provider import InProcessCronScheduler
     from iskra_cli import web_server
 
-    monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: tmp_path)
+    monkeypatch.setattr(iskra_constants, "get_hermes_home", lambda: tmp_path)
     monkeypatch.setattr(profiles, "profiles_to_serve", _enumeration_fails)
     monkeypatch.setattr(profiles, "_check_gateway_running", lambda _home: True)
     monkeypatch.setattr("cron.scheduler_provider.resolve_cron_scheduler", InProcessCronScheduler)

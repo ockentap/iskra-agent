@@ -497,7 +497,7 @@ def test_file_tool_stales_evidence_by_session_id_for_absolute_edit(tmp_path, mon
 
 
 def test_workspace_verify_clears_stale_on_other_session(tmp_path, monkeypatch):
-    """A hermes verify pass is a property of the workspace, not the session
+    """A iskra verify pass is a property of the workspace, not the session
     that ran the CLI (#103271)."""
     monkeypatch.setenv("ISKRA_HOME", str(tmp_path / ".hermes"))
     _python_project(tmp_path)

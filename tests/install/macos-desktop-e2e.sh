@@ -453,11 +453,11 @@ PYEOF
 # known-failures.cjs matches the exact start commit, method pair, assertion
 # and fresh bootstrap-installer.log signatures (tests/install/KNOWN_FAILURES.md).
 phase_checked_update() {
-  local hermes_logs="$HOME_SANDBOX/.hermes/logs" rc=0 error receipt
+  local iskra_logs="$HOME_SANDBOX/.hermes/logs" rc=0 error receipt
   rm -f "$WORK_ROOT/known-failure.json" "$LOG_DIR/known-failure.json" "$WORK_ROOT/update-failure.txt"
   # Only evidence produced by this update attempt can match an exception.
-  if [ -f "$hermes_logs/bootstrap-installer.log" ]; then
-    mv -f "$hermes_logs/bootstrap-installer.log" "$hermes_logs/bootstrap-installer.log.before-update"
+  if [ -f "$iskra_logs/bootstrap-installer.log" ]; then
+    mv -f "$iskra_logs/bootstrap-installer.log" "$iskra_logs/bootstrap-installer.log.before-update"
   fi
   set +e
   (set -e; FAILURE_FILE="$WORK_ROOT/update-failure.txt"; phase_update)
@@ -466,7 +466,7 @@ phase_checked_update() {
   [ "$rc" -ne 0 ] || return 0
   # phase_update snapshots ISKRA_HOME/logs only once the checkout lands.
   mkdir -p "$LOG_DIR/install-logs"
-  cp -R "$hermes_logs" "$LOG_DIR/install-logs/hermes-logs" 2>/dev/null || true
+  cp -R "$iskra_logs" "$LOG_DIR/install-logs/hermes-logs" 2>/dev/null || true
   error="$(cat "$WORK_ROOT/update-failure.txt" 2>/dev/null || true)"
   receipt="$("$ISKRA_E2E_NODE" "$ASSETS/known-failures.cjs" "$WORK_ROOT" desktop-installer@latest "$UPDATE_METHOD" "$error" macos)" \
     || exit "$rc"

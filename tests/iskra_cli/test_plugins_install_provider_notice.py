@@ -106,7 +106,7 @@ def test_an_ordinary_plugin_left_unenabled_prints_the_same_line_as_before(world,
 
 
 def test_a_provider_plugin_listed_in_plugins_disabled_keeps_the_not_enabled_line(world, tmp_path, capsys):
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     config = yaml.safe_load((world / "config.yaml").read_text(encoding="utf-8")) or {}
     config.setdefault("plugins", {})["disabled"] = ["noticeprov"]
     (world / "config.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")

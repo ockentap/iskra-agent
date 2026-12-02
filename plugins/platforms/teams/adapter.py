@@ -456,7 +456,7 @@ class TeamsAdapter(BasePlatformAdapter):
         """Bot Framework bearer token (client credentials), cached until ~5 min before expiry; connector
         attachments are NOT pre-authenticated, unlike SharePoint downloadUrls. The lock is created lazily
         because ``asyncio.Lock()`` in __init__ may bind the wrong loop."""
-        from hermes_time import deadline_clock
+        from iskra_time import deadline_clock
         import httpx
         if self._bf_token_lock is None:
             self._bf_token_lock = asyncio.Lock()
@@ -859,7 +859,7 @@ def interactive_setup() -> None:
     print()
     print_success("Teams configuration saved to ~/.hermes/.env")
     print_info("Install the app in Teams:  teams app install --id <teamsAppId>")
-    print_info("Restart the gateway:       hermes gateway restart")
+    print_info("Restart the gateway:       iskra gateway restart")
 
 
 def _install_hint() -> str:

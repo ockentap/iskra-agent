@@ -3,9 +3,9 @@
 What is virtual and what stays real:
 
 * ``VirtualClock`` is ONE epoch value in a file shared by every process of a scenario. It is
-  installed at the single wall-clock seam — ``hermes_time.datetime`` (every ``_hermes_now``
+  installed at the single wall-clock seam — ``iskra_time.datetime`` (every ``_hermes_now``
   binding in cron/jobs.py, scheduler.py, executions.py, occurrences via jobs, ... resolves
-  ``hermes_time.now()`` -> ``datetime.now(tz)`` at call time) — plus the ``time.time()`` reads of
+  ``iskra_time.now()`` -> ``datetime.now(tz)`` at call time) — plus the ``time.time()`` reads of
   cron.jobs / cron.scheduler / cron.executions (in-flight ages, ledger handoff grace, ticker
   heartbeat marker). ``time.monotonic`` stays real on purpose: it only paces REAL waits (lock
   deadlines, heartbeat thread cadence, reap/GC throttles).
@@ -244,10 +244,10 @@ def install(clock: VirtualClock, control: Control, setattr_fn=setattr) -> None:
     from cron import executions
     from cron import jobs
     from cron import scheduler
-    import hermes_time
+    import iskra_time
     from gateway.outbound import send as send_message_tool
 
-    setattr_fn(hermes_time, "datetime", _virtual_datetime_class(clock))
+    setattr_fn(iskra_time, "datetime", _virtual_datetime_class(clock))
     proxy = _TimeProxy(clock)
     for module in (jobs, scheduler, executions):
         setattr_fn(module, "time", proxy)
@@ -282,7 +282,7 @@ def install(clock: VirtualClock, control: Control, setattr_fn=setattr) -> None:
     setattr_fn(sqlite_util, "open_db", open_db_no_full_sync)
     # Worktree GC prunes the REAL git checkout the test runs from; hygiene, not scheduling.
     setattr_fn(scheduler, "_maybe_run_worktree_maintenance", lambda: None)
-    hermes_time.reset_cache()
+    iskra_time.reset_cache()
 
 
 # --- stepping ticker hosts -------------------------------------------------------------------

@@ -3,7 +3,7 @@
 Multiplexed surfaces (gateway, dashboard/TUI, cron) serve several profiles from one process;
 mirroring terminal settings into ``os.environ`` let the first profile pin its backend onto
 everyone else (sandbox escape). The ``terminal`` field of the runtime scope state
-(``hermes_scope``) holds the active profile's COMPLETE ``TERMINAL_*`` policy; while bound, ``terminal_env`` resolves ONLY from it
+(``iskra_scope``) holds the active profile's COMPLETE ``TERMINAL_*`` policy; while bound, ``terminal_env`` resolves ONLY from it
 (omitted keys -> defined default, never ambient env). If the policy cannot be resolved a
 *refusal* scope is installed and terminal execution raises :class:`TerminalPolicyUnavailable`.
 """
@@ -19,7 +19,7 @@ from typing import Any, Callable, Dict, Iterator, Optional
 
 logger = logging.getLogger(__name__)
 
-# The policy is the ``terminal`` field of the runtime scope state (``hermes_scope``):
+# The policy is the ``terminal`` field of the runtime scope state (``iskra_scope``):
 # None = no scope bound (process-env behavior); dict = complete policy; Refusal = resolution failed.
 
 # Keys whose default lives in terminal_tool.py, not DEFAULT_CONFIG (which wins on overlap);
@@ -54,7 +54,7 @@ def set_terminal_scope(mapping: Optional[dict[str, str]], *, profile_home: Any =
     including clearing the policy, raises ``ScopeSwitchRefused``, since the scope's home and secrets
     would stay with a policy that is not theirs. To run under another profile's policy, bind that
     profile (``agent.runtime_scope.bind_profile_scope``)."""
-    from hermes_scope import ScopeSwitchRefused, current_scope, push_state
+    from iskra_scope import ScopeSwitchRefused, current_scope, push_state
     scope = current_scope()
     if scope is not None:
         from agent.runtime_scope import owns_bound_scope
@@ -95,7 +95,7 @@ class DeferredTerminalPolicy:
 
 def get_terminal_scope() -> Optional[dict[str, str]]:
     """The active scope mapping/refusal, or ``None`` when no scope is bound."""
-    from hermes_scope import current_state
+    from iskra_scope import current_state
     policy = current_state().terminal
     return policy.resolve() if isinstance(policy, DeferredTerminalPolicy) else policy
 
@@ -290,7 +290,7 @@ def install_profile_terminal_scope(hermes_home: Any, *, env_overlay: Optional[di
     Legacy setter: new code binds a scope (``agent.runtime_scope.bind_profile_scope``). With a
     scope bound, a call for another profile moves the whole scope to it (local) or raises
     ``ScopeSwitchRefused`` (hosted)."""
-    from hermes_scope import current_scope, push_state
+    from iskra_scope import current_scope, push_state
     if current_scope() is not None:
         from agent.runtime_scope import legacy_switch
         switched = legacy_switch(hermes_home, env_overlay=env_overlay)

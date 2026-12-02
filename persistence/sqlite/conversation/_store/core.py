@@ -10,7 +10,7 @@ from persistence.sqlite.conversation._store.sql_common import escape_like as _es
 from persistence.sqlite._holder import StoreHolder
 
 
-logger = logging.getLogger("hermes_state")
+logger = logging.getLogger("iskra_state")
 
 
 _MAX_SAFE_MESSAGES = 20_000  # resume/export guard default

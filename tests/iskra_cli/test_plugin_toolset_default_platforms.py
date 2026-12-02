@@ -2,7 +2,7 @@
 
 import pytest
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli.plugins import discover_plugins, get_plugin_toolset_default_platforms, get_plugin_toolsets
 from iskra_cli.tools_config import _get_platform_tools

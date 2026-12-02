@@ -500,7 +500,7 @@ class TestFallbackExtraBodyReResolution:
 
 def _write_moa_home(tmp_path, monkeypatch):
     """Real config.yaml with a MoA preset under a temp ISKRA_HOME (genuine preset resolution)."""
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
 
     home = tmp_path / ".hermes"
     home.mkdir(exist_ok=True)

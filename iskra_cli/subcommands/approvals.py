@@ -52,7 +52,7 @@ def build_approvals_parser(subparsers, *, cmd_approvals: Callable) -> None:
             "executing the command, prompting anyone, or persisting anything. "
             "Exit codes: 0 allow, 2 ask-approval, 3 deny (hardline, user "
             "deny rule, or a command too complex to scan under yolo/off). Tip: use `--` before the command so its own flags "
-            "aren't parsed: hermes approvals test -- rm -rf ./build")
+            "aren't parsed: iskra approvals test -- rm -rf ./build")
     test_parser.add_argument(
         "--env-type", dest="env_type", default="local",
         help="Terminal backend type to evaluate against (default: local; "

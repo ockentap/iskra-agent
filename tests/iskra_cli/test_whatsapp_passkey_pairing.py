@@ -13,7 +13,7 @@ def test_pairing_exit_controls_enablement_and_forwards_browser(tmp_path, monkeyp
     from gateway.platforms import whatsapp_common
     from iskra_cli import config, main, main_platform_setup as setup
     from iskra_cli.subcommands.whatsapp import build_whatsapp_parser
-    import hermes_constants
+    import iskra_constants
 
     parser = argparse.ArgumentParser()
     build_whatsapp_parser(parser.add_subparsers(), cmd_whatsapp=setup.cmd_whatsapp)
@@ -31,8 +31,8 @@ def test_pairing_exit_controls_enablement_and_forwards_browser(tmp_path, monkeyp
     monkeypatch.setattr(config, "get_env_value", lambda key: saved.get(key))
     monkeypatch.setattr(config, "save_env_value", lambda key, value: saved.update({key: value}))
     monkeypatch.setattr(whatsapp_common, "resolve_whatsapp_bridge_dir", lambda: bridge)
-    monkeypatch.setattr(hermes_constants, "find_node_executable", lambda name: "isolated-node")
-    monkeypatch.setattr(hermes_constants, "with_hermes_node_path", dict)
+    monkeypatch.setattr(iskra_constants, "find_node_executable", lambda name: "isolated-node")
+    monkeypatch.setattr(iskra_constants, "with_hermes_node_path", dict)
 
     def pair(command, **kwargs):
         assert command[-2:] == ["--passkey-browser", browser]

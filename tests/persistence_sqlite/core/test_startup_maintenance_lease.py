@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import time
 
-import hermes_startup_watchdog as sw
+import iskra_startup_watchdog as sw
 from persistence.housekeeping.maintenance import PruneResult
 from persistence.sqlite import _registry
 from persistence.sqlite.admin import SQLiteStoreAdmin

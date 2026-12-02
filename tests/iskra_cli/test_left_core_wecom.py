@@ -97,7 +97,7 @@ _ENABLED_ONLY = "platforms:\n  wecom:\n    enabled: true\n"
 
 def _migrate_config(home: Path) -> None:
     from iskra_cli.config import migrate_config
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     token = set_hermes_home_override(home)
     try:
         migrate_config(interactive=False, quiet=True)
@@ -113,7 +113,7 @@ def test_an_upgrade_crossing_v55_still_installs_the_plugin(tmp_path, monkeypatch
     monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "launch"))
     home = _home(tmp_path, env=env, config=_CORE_ERA + config)
     _migrate_config(home)
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     stamped = yaml.safe_load((home / "config.yaml").read_text(encoding="utf-8"))
     assert stamped["_config_version"] >= 55 and stamped["_left_core_used"] == ["wecom"]
     installed = lcm.migrate_home(home, install=lambda name: (home / "plugins" / name).mkdir(parents=True)
@@ -141,7 +141,7 @@ def test_a_home_that_cannot_prove_it_ran_core_wecom_is_told_the_install_command(
     """A missing or unstamped config.yaml is not proof of core-era use (a new home whose setup wrote only
     .env, both modes here, looks the same): it gets the one install command, also after its first stamp."""
     from iskra_cli.config import save_config
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     home = _home(tmp_path, env=_BOT_ENV + _CALLBACK_ENV, config=config)
     for _ in range(2):
         said = []
@@ -178,7 +178,7 @@ def test_no_channels_install_takes_the_labs_plugin_for_a_set_up_wecom_home(monke
     from iskra_cli import plugin_catalog
     from iskra_cli.catalog_platform_listing import install_catalog_platform
     from iskra_cli.plugin_catalog import PluginCatalogEntry
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     entry = PluginCatalogEntry(name="wecom", repo="https://github.com/NousResearch/hermes-labs-plugins",
                                sha="1" * 40, description="WeCom.", maintainer="Nous Research", tier="community",
@@ -254,7 +254,7 @@ def test_listen_port_is_read_in_the_owning_profiles_plugin_scope(_plugin_platfor
     # A multiplexed secondary's plugin registers in that profile's scope only.
     from gateway import config as gw_config
     from gateway.platform_registry import platform_registry
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     secondary = tmp_path / "secondary"
     secondary.mkdir()
     seen = []

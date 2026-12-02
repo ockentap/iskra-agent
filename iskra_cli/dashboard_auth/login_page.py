@@ -387,11 +387,11 @@ _TOKEN_MODE_HTML = _render_notice_html(
 # via a ``iskra webapp`` private launch link rather than browser sign-in cookies.
 _PRIVATE_LAUNCH_HTML = _render_notice_html(
     title="Launch-link sign-in — Hermes Agent",
-    heading="Open with hermes webapp",
+    heading="Open with iskra webapp",
     body=(
         "<p>This local loopback Webapp opens through a private launch link,\n"
         "not browser sign-in cookies.</p>\n"
-        "<p>Run <code>hermes webapp</code> on this computer to open and sign\n"
+        "<p>Run <code>iskra webapp</code> on this computer to open and sign\n"
         "this browser in.</p>\n"
         "<p>To use browser sign-in over the network, bind the Webapp to a\n"
         "non-loopback address or set <code>webapp.public_url</code>.</p>"

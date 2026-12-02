@@ -14,7 +14,7 @@ _OPERATOR_SECRETS = {
 
 @pytest.fixture
 def bridge_dir(tmp_path, monkeypatch):
-    import hermes_constants
+    import iskra_constants
     from gateway.platforms import whatsapp_common
 
     for key, value in _OPERATOR_SECRETS.items():
@@ -23,7 +23,7 @@ def bridge_dir(tmp_path, monkeypatch):
     bridge.mkdir()
     (bridge / "bridge.js").write_text("", encoding="utf-8")
     monkeypatch.setattr(whatsapp_common, "resolve_whatsapp_bridge_dir", lambda: bridge)
-    monkeypatch.setattr(hermes_constants, "find_node_executable", lambda name: "/usr/bin/node")
+    monkeypatch.setattr(iskra_constants, "find_node_executable", lambda name: "/usr/bin/node")
     return bridge
 
 

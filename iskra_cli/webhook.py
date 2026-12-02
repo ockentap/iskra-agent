@@ -13,7 +13,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Callable, Dict
 
-from hermes_constants import display_hermes_home
+from iskra_constants import display_hermes_home
 from utils import atomic_json_write
 from iskra_cli.config import cfg_get
 
@@ -30,7 +30,7 @@ class SubscriptionMutationConflict(RuntimeError):
 
 
 def _subscriptions_path() -> Path:
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     return get_hermes_home() / _SUBSCRIPTIONS_FILENAME
 
 
@@ -142,7 +142,7 @@ def _setup_hint() -> str:
   Webhook platform is not enabled. To set it up:
 
   1. Run the gateway setup wizard:
-     hermes gateway setup
+     iskra gateway setup
 
   2. Or manually add to {_dhh}/config.yaml:
      platforms:
@@ -157,7 +157,7 @@ def _setup_hint() -> str:
      WEBHOOK_PORT=8644
      WEBHOOK_SECRET=your-global-secret
 
-  Then start the gateway: hermes gateway run
+  Then start the gateway: iskra gateway run
 """
 
 
@@ -165,7 +165,7 @@ def webhook_command(args):
     """Entry point for 'iskra webhook' subcommand."""
     sub = getattr(args, "webhook_action", None)
     if not sub:
-        print("Usage: hermes webhook {subscribe|list|remove|test}")
+        print("Usage: iskra webhook {subscribe|list|remove|test}")
         print("Run 'iskra webhook --help' for details.")
         return
     if not _is_webhook_enabled():
@@ -302,7 +302,7 @@ def _cmd_subscribe(args):
             print(f"Error: {e}")
             return 1
         if job is None:
-            print(f"Error: no cron job matches '{cron_job}'. List jobs with: hermes cron list")
+            print(f"Error: no cron job matches '{cron_job}'. List jobs with: iskra cron list")
             return 1
         route["cron_job"] = job["id"]
     script = (getattr(args, "script", "") or "").strip()
@@ -321,7 +321,7 @@ def _cmd_subscribe(args):
     print(f"  Profile: {profile}")
     # Masked: the full secret would otherwise land in scrollback, agent transcripts and CI logs.
     from agent.redact import mask_secret
-    from hermes_constants import display_hermes_home
+    from iskra_constants import display_hermes_home
     print(f"  Secret: {mask_secret(secret)} (full value in {display_hermes_home()}/{_SUBSCRIPTIONS_FILENAME})")
     print(f"  Events: {', '.join(events) or '(all)'}")
     print(f"  Signature: {route.get('signature', 'any supported scheme (unpinned)')!s}")
@@ -339,7 +339,7 @@ def _cmd_subscribe(args):
         print(f"  Script: {route['script']}")
     print("\n  Configure your service to POST to the URL above.")
     print("  Use the route's stored secret for HMAC-SHA256 signature validation.")
-    print("  The gateway must be running to receive events (hermes gateway run).\n")
+    print("  The gateway must be running to receive events (iskra gateway run).\n")
 
 
 def _resolve_route_cron_job(profile: str, reference: str):
@@ -358,7 +358,7 @@ def _cmd_list(args):
     subs = _load_subscriptions()
     if not subs:
         print("  No dynamic webhook subscriptions.")
-        print("  Create one with: hermes webhook subscribe <name>")
+        print("  Create one with: iskra webhook subscribe <name>")
         return
 
     print(f"\n  {len(subs)} webhook subscription(s):\n")
@@ -415,7 +415,7 @@ def _cmd_test(args):
         return
     secret = subs[name].get("secret", "")
     url = _route_url(name, subs[name])
-    payload = args.payload or '{"test": true, "event_type": "test", "message": "Hello from hermes webhook test"}'
+    payload = args.payload or '{"test": true, "event_type": "test", "message": "Hello from iskra webhook test"}'
     headers = {"Content-Type": "application/json",
                **_test_signature_headers(subs[name].get("signature"), secret, payload.encode())}
     print(f"  Sending test POST to {url}")
@@ -426,7 +426,7 @@ def _cmd_test(args):
             print(f"  Response ({resp.status}): {body}")
     except Exception as e:
         print(f"  Error: {e}")
-        print("  Is the gateway running? (hermes gateway run)")
+        print("  Is the gateway running? (iskra gateway run)")
 
 
 def _test_signature_headers(scheme, secret: str, body: bytes) -> dict[str, str]:

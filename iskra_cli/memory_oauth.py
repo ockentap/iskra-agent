@@ -32,7 +32,7 @@ def _scope_to_profile(profile: Optional[str]):
         return
 
     from iskra_cli import profiles as profiles_mod
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     try:
         profiles_mod.validate_profile_name(requested)

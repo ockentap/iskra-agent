@@ -47,7 +47,7 @@ def _generation(project):
 def _pm_source(project, home):
     root = Path(__file__).resolve().parents[2]
     for relative in (
-        "hermes", "hermes_bootstrap.py", "hermes_constants.py", "iskra_cli/__init__.py",
+        "hermes", "iskra_bootstrap.py", "iskra_constants.py", "iskra_cli/__init__.py",
         "hermes_agent/__init__.py", "hermes_agent/compat/__init__.py", "hermes_agent/compat/finder.py",
         "hermes_agent/compat/moves.py",
         "pm/environments.py", "pm/filesystem.py", "iskra_cli/runtime_state.py",
@@ -425,7 +425,7 @@ def _doctor_after_startup(project: Path, inherited: str, tools: Path) -> subproc
 @pytest.mark.parametrize("inherited, rc", [
     ("system", 1),  # startup's own <payload>/bin must not hide the missing ~/.local/bin
     ("payload_bin", 0),  # the user put the bundle's bin dir on PATH themselves
-    ("other_link", 0),  # another PATH dir links to the launcher; the venv's own hermes must not shadow it
+    ("other_link", 0),  # another PATH dir links to the launcher; the venv's own iskra must not shadow it
 ])
 def test_path_check_judges_the_path_doctor_inherited(tmp_path, monkeypatch, inherited, rc):
     project, launcher, link_dir = _bundled_tree(tmp_path, monkeypatch, on_path=False)

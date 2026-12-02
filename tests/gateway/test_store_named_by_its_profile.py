@@ -17,7 +17,7 @@ def test_the_session_store_keeps_one_handle_per_profile_however_its_folder_is_sp
                                                                                        store_elsewhere):
     from gateway.config import GatewayConfig
     from gateway.session import SessionStore
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     real = tmp_path / "home"
     real.mkdir()
     link = tmp_path / "link"
@@ -36,7 +36,7 @@ def test_the_session_store_keeps_one_handle_per_profile_however_its_folder_is_sp
 
 
 def _home():
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     home = get_hermes_home()
     home.mkdir(parents=True, exist_ok=True)
     return home

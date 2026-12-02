@@ -54,7 +54,7 @@ to `http://127.0.0.1:P/callback?code=...`, which resolves to the user's own
 laptop and fails to connect. The callback never reaches the Hermes process, the
 flow times out, and `/reload mcp` returns "No MCP tools available" with no detail.
 
-Symptoms to recognize: `[xdg-open] <defunct>` processes under the hermes user, an
+Symptoms to recognize: `[xdg-open] <defunct>` processes under the iskra user, an
 empty or missing tokens directory (`$ISKRA_HOME/mcp-tokens/`), and a reload that
 responds without any "Added/Reconnected: X" line in `change_detail`.
 
@@ -78,8 +78,8 @@ gateway/bot where `/reload mcp` triggers the flow with nobody at a prompt.
 ## Preferred Front Door: the Hermes Dashboard (try this BEFORE manual token surgery)
 
 A remote Hermes gateway often also runs the **dashboard** web UI as a SEPARATE
-process (e.g. `hermes dashboard --host 0.0.0.0 --port <port>`; check with
-`ps aux | grep 'hermes dashboard'`). It exposes a connector/MCP console —
+process (e.g. `iskra dashboard --host 0.0.0.0 --port <port>`; check with
+`ps aux | grep 'iskra dashboard'`). It exposes a connector/MCP console —
 endpoints like `/api/mcp/servers`, `/api/mcp/status`, and `/connectors` (all
 login-gated; a cookieless curl returning 401/302 confirms they exist).
 
@@ -139,7 +139,7 @@ built-in flow won't work.
 ### 2. Find ISKRA_HOME and the config path
 
 ```bash
-ISKRA_HOME=$(python3 -c 'from hermes_constants import get_hermes_home; print(get_hermes_home())')
+ISKRA_HOME=$(python3 -c 'from iskra_constants import get_hermes_home; print(get_hermes_home())')
 echo "config: $ISKRA_HOME/config.yaml"
 echo "tokens: $ISKRA_HOME/mcp-tokens/"
 ```

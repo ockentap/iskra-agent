@@ -14,7 +14,7 @@ from iskra_cli import main, update_cmd, update_cmd_fleet as fleet, update_cmd_ma
 from iskra_cli import update_cmd_fleet_verify as fleet_verify, update_cmd_zip, update_receipt
 from iskra_cli.config_defaults import DEFAULT_CONFIG
 from iskra_cli.update_inventory import RuntimeRecord, UpdatePlan
-import hermes_yaml
+import iskra_yaml
 
 
 def _swap_leftovers(root):
@@ -140,7 +140,7 @@ def test_zip_command_migrates_profiles_recovers_snapshot_and_verifies_fleet(
     update_cmd._cmd_update_impl(SimpleNamespace(branch="main", yes=True), gateway_mode)
 
     for profile in (state.active, state.sibling):
-        config = hermes_yaml.safe_load((profile / "config.yaml").read_text())
+        config = iskra_yaml.safe_load((profile / "config.yaml").read_text())
         assert config["_config_version"] == DEFAULT_CONFIG["_config_version"]
         assert config["model"]["default"] == "retained-model"
     # The backfill seeds the placeholder, never a copy of the default's secrets.
@@ -431,7 +431,7 @@ def test_installed_app_without_a_checkout_build_is_still_rebuilt(zip_update, mon
     # The checkout under the default Hermes home is the one an installed app runs.
     (tmp_path / "default-home").mkdir()
     (tmp_path / "default-home" / "hermes-agent").symlink_to(zip_update.root)
-    monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda **kw: tmp_path / "default-home")
+    monkeypatch.setattr("iskra_constants.get_default_hermes_root", lambda **kw: tmp_path / "default-home")
     built = []
     monkeypatch.setattr("iskra_cli.source_build.build_update_products",
                         lambda selected, *, desktop, after_dependencies=None: built.append(desktop))

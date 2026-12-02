@@ -9,9 +9,9 @@ here too, so the installer's PATH launcher behaves the same way.
 
 from __future__ import annotations
 
-# hermes_bootstrap first (UTF-8 stdio on Windows; no-op on POSIX), like every other entry point.
+# iskra_bootstrap first (UTF-8 stdio on Windows; no-op on POSIX), like every other entry point.
 try:
-    import hermes_bootstrap
+    import iskra_bootstrap
 except ModuleNotFoundError:
     pass  # partial `iskra update` — only skips the Windows UTF-8 stdio setup
 

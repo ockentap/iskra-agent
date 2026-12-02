@@ -85,8 +85,8 @@ def _pin_environment() -> None:
     import psutil
     sys.platform = "linux"  # skills index ``platforms:`` gate
 
-    import hermes_time
-    hermes_time.now = lambda: FIXED_NOW  # type: ignore[assignment]
+    import iskra_time
+    iskra_time.now = lambda: FIXED_NOW  # type: ignore[assignment]
     # Every registered tool counts as available, as on a fully configured install: check_fns
     # read credentials, binaries and the tool store, which vary by host and would hide schemas.
     import tools.registry as registry_module

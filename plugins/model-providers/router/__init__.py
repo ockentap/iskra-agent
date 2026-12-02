@@ -55,7 +55,7 @@ _state_by_home: dict[str, _CacheState] = {}
 def _state() -> Any:
     """Holder of ``_efforts_cache``/``_warm_started``/``_disk_checked``: this module when unscoped
     (tests monkeypatch those slots), else the active home's ``_CacheState``."""
-    from hermes_constants import get_hermes_home_override, hermes_home_key
+    from iskra_constants import get_hermes_home_override, hermes_home_key
 
     if get_hermes_home_override() is None:
         return sys.modules[__name__]
@@ -138,7 +138,7 @@ def _parse_efforts(items: Any) -> Optional[dict[str, list[str]]]:
 
 def _disk_path() -> Optional[Path]:
     try:
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         return get_hermes_home() / "cache" / "router_catalog.json"
     except Exception:
         return None
@@ -149,7 +149,7 @@ def _save_disk(efforts_by_id: dict[str, list[str]]) -> None:
     if path is None:
         return
     try:
-        from hermes_constants import mkdir_under_hermes_home
+        from iskra_constants import mkdir_under_hermes_home
         mkdir_under_hermes_home(path.parent)  # a dead profile home: skipped, not recreated
         tmp = path.with_suffix(".tmp")  # write-then-rename keeps readers from seeing a torn file
         tmp.write_text(json.dumps({"ts": time.time(), "efforts": efforts_by_id}), encoding="utf-8")

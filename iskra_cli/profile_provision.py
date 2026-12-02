@@ -129,7 +129,7 @@ class ProfileCreateReceipt:
         """Every read is best-effort: the profile exists whatever a read says, so this never raises."""
         from iskra_cli import profiles
         from iskra_cli.gateway_multiplex_served import recorded_served_profiles
-        from hermes_constants import display_hermes_home
+        from iskra_constants import display_hermes_home
         path = result.path
         launch = _try("launch label", profiles.get_active_profile_name, "default")
         source = request.clone_from or launch
@@ -276,7 +276,7 @@ def provision_profile(request: ProfileCreateRequest) -> ProvisionResult:
             None if request.fresh else profiles._resolve_clone_source(request.clone_from)))
         share_auth = request.share_auth or auth_home is None
         if auth_home is None:
-            from hermes_constants import get_default_hermes_root
+            from iskra_constants import get_default_hermes_root
             auth_home = get_default_hermes_root()
         kept_root = step("launch credentials", lambda: mirror_launch_credentials(
             path, result.mirrored, share_auth=share_auth, clone_channels=request.clone_channels,
@@ -362,7 +362,7 @@ def write_profile_model(profile_dir: Path, provider: str, model: str, validate_i
     )
     from agent.secret_scope import reset_multiplex_context, set_multiplex_context
     from iskra_cli.env_loader import hydrate_profile_secret_sources
-    from hermes_constants import get_process_hermes_home
+    from iskra_constants import get_process_hermes_home
     from tui_gateway.launch_profile_policy import profile_config_scope
     validate_home = validate_in or profile_dir
     foreign = validate_home.resolve() != get_process_hermes_home().resolve()
@@ -405,7 +405,7 @@ def write_profile_mcp_servers(profile_dir: Path, servers: list) -> int:
                 name, entry, bearer_token = normalize_mcp_server_create(server)
             except ValueError as exc:
                 display_name = (server.name or "").strip() or "<unnamed>"
-                # The dashboard's logger: hermes_logging routes it to gui.log / `iskra logs --component gui`.
+                # The dashboard's logger: iskra_logging routes it to gui.log / `iskra logs --component gui`.
                 logging.getLogger("iskra_cli.web_server").warning(
                     "Profile-create: skipping MCP server '%s': %s", display_name, exc)
                 continue
@@ -505,14 +505,14 @@ def inherit_launch_model(path: Path) -> bool:
 def _is_root(home: Optional[Path]) -> bool:
     """Whether *home* (default: the launch profile) is the default root, the auth fallback's store."""
     from iskra_cli.auth import _same_path
-    from hermes_constants import get_default_hermes_root, get_hermes_home
+    from iskra_constants import get_default_hermes_root, get_hermes_home
     return _same_path(home or get_hermes_home(), get_default_hermes_root())
 
 
 def _logins_home(home: Optional[Path]) -> Path:
     """The home whose auth.json *home* (default: the launch profile) signs in with: its own, else the
     root's through the auth fallback, so ``--isolated-auth`` copies the logins the source actually uses."""
-    from hermes_constants import get_default_hermes_root, get_hermes_home
+    from iskra_constants import get_default_hermes_root, get_hermes_home
     home = home or get_hermes_home()
     return home if (home / "auth.json").exists() else get_default_hermes_root()
 
@@ -526,7 +526,7 @@ def mirror_launch_credentials(path: Path, mirrored: dict[str, Any], *, share_aut
     its own auth.json (a ``--clone-all`` copies the source's, if it has one) reads the root's; a named source's own
     auth.json is copied instead, so its keys stay paired with its logins.
     Returns the providers whose single-use logins were left out of a copy (read from the root instead)."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     launch_home = get_hermes_home()
     auth_home = auth_home or launch_home
     # Same test as the auth fallback that makes sharing work: share only when it reads the source's store.

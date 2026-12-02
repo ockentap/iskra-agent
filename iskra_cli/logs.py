@@ -6,19 +6,19 @@ under ``~/.hermes/logs/``.
 
 Usage examples::
 
-    hermes logs                    # last 50 lines of agent.log
-    hermes logs -f                 # follow agent.log in real time
-    hermes logs errors             # last 50 lines of errors.log
-    hermes logs gateway -n 100    # last 100 lines of gateway.log
-    hermes logs gui -f            # follow gui.log (dashboard/pty/ws)
-    hermes logs desktop -f        # follow desktop.log (Electron app boot/backend)
-    hermes logs update            # last 50 lines of update.log (hermes update mirror)
-    hermes logs handoff           # last 50 lines of desktop-update-handoff.log
-    hermes logs --level WARNING    # only WARNING+ lines
-    hermes logs --session abc123   # filter by session ID substring
-    hermes logs --component tools  # only tool-related lines
-    hermes logs --since 1h         # lines from the last hour
-    hermes logs --since 30m -f     # follow, starting 30 min ago
+    iskra logs                    # last 50 lines of agent.log
+    iskra logs -f                 # follow agent.log in real time
+    iskra logs errors             # last 50 lines of errors.log
+    iskra logs gateway -n 100    # last 100 lines of gateway.log
+    iskra logs gui -f            # follow gui.log (dashboard/pty/ws)
+    iskra logs desktop -f        # follow desktop.log (Electron app boot/backend)
+    iskra logs update            # last 50 lines of update.log (iskra update mirror)
+    iskra logs handoff           # last 50 lines of desktop-update-handoff.log
+    iskra logs --level WARNING    # only WARNING+ lines
+    iskra logs --session abc123   # filter by session ID substring
+    iskra logs --component tools  # only tool-related lines
+    iskra logs --since 1h         # lines from the last hour
+    iskra logs --since 30m -f     # follow, starting 30 min ago
 """
 
 import re
@@ -28,8 +28,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
-from hermes_constants import display_hermes_home, get_default_hermes_root, get_hermes_home
-from hermes_logging import canonical_logger_name
+from iskra_constants import display_hermes_home, get_default_hermes_root, get_hermes_home
+from iskra_logging import canonical_logger_name
 
 # Known log files (name → filename)
 LOG_FILES = {
@@ -70,7 +70,7 @@ def log_file_path(log_name: str) -> Optional[Path]:
 
 # "2026-04-05 22:35:00[,123]" at the start of a line; update.log /
 # desktop-update-handoff.log stamp with the shell's ISO-8601 "T" shape
-# ("2026-09-29T21:36:18+08:00", "=== hermes update started 2026-09-29T21:36:18 ===").
+# ("2026-09-29T21:36:18+08:00", "=== iskra update started 2026-09-29T21:36:18 ===").
 _TS_RE = re.compile(r"(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2})")
 _LEVEL_RE = re.compile(r"\s(DEBUG|INFO|WARNING|ERROR|CRITICAL)\s")
 # Logger name: the token before ":" after the level and optional "[session]" tag,
@@ -209,7 +209,7 @@ def tail_log(
 
     component_prefixes = None
     if component:
-        from hermes_logging import COMPONENT_PREFIXES
+        from iskra_logging import COMPONENT_PREFIXES
         component_lower = component.lower()
         if component_lower not in COMPONENT_PREFIXES:
             available = ", ".join(sorted(COMPONENT_PREFIXES))

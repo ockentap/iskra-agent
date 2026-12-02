@@ -2,7 +2,7 @@
 # Live A/B for the post-swap hand-off (iskra_cli/update_handoff.py).
 #
 # Installs a real clone at <installed-sha>, publishes a target commit on its origin that
-# (a) adds a symbol to hermes_logging (purge-protected on the old updater),
+# (a) adds a symbol to iskra_logging (purge-protected on the old updater),
 # (b) imports it at module level from iskra_cli/config.py (re-imported by the old updater's
 #     config-migration step → stale-symbol ImportError class, #111271/#112604), and
 # (c) tags the completion line from update_cmd_maint.py with which code printed it,
@@ -26,19 +26,19 @@ git clone -q --shared -b main "$ROOT/origin.git" "$ROOT/install"
 git clone -q --shared -b main "$ROOT/origin.git" "$ROOT/author"
 (
   cd "$ROOT/author"
-  printf '\n\ndef post_swap_probe() -> str:\n    """Added by the update under test."""\n    return "pulled-code"\n' >> hermes_logging.py
+  printf '\n\ndef post_swap_probe() -> str:\n    """Added by the update under test."""\n    return "pulled-code"\n' >> iskra_logging.py
   python3 - <<'PY'
 import re
 p = "iskra_cli/config.py"; s = open(p).read()
-s = s.replace("import logging\n", "import logging\nfrom hermes_logging import post_swap_probe  # noqa: F401  (A/B probe: new symbol on a cached module)\n", 1)
+s = s.replace("import logging\n", "import logging\nfrom iskra_logging import post_swap_probe  # noqa: F401  (A/B probe: new symbol on a cached module)\n", 1)
 open(p, "w").write(s)
 p = "iskra_cli/update_cmd_maint.py"; s = open(p).read()
 needle = 'def _update_complete_message('
 i = s.index(needle); j = s.index('\n', s.index('"""', s.index('"""', i) + 3)) + 1  # end of docstring
-s = s[:j] + '    from hermes_logging import post_swap_probe\n    print(f"  [completion printed by: {post_swap_probe()}]")\n' + s[j:]
+s = s[:j] + '    from iskra_logging import post_swap_probe\n    print(f"  [completion printed by: {post_swap_probe()}]")\n' + s[j:]
 open(p, "w").write(s)
 PY
-  git -c user.name=ab -c user.email=ab@example.invalid commit -qam "probe: new hermes_logging symbol used by config.py and the completion line"
+  git -c user.name=ab -c user.email=ab@example.invalid commit -qam "probe: new iskra_logging symbol used by config.py and the completion line"
   git push -q origin main
 )
 

@@ -208,7 +208,7 @@ def _explicit_port(raw: Any) -> Optional[int]:
 
 
 def normalize_ssh_config(entry: Any) -> Optional[dict]:
-    from hermes_constants import PROFILE_ID_RE
+    from iskra_constants import PROFILE_ID_RE
 
     if not isinstance(entry, dict) or entry.get("mode") != "ssh":
         return None

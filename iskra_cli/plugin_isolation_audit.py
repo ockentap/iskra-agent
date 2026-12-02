@@ -34,8 +34,8 @@ VERDICT_PORTABLE = "portable"
 # Top-level packages that are Hermes's own process state when imported by a plugin.
 ISKRA_PACKAGES: frozenset = frozenset({
     "agent", "tools", "browser", "speech", "iskra_cli", "gateway", "cron", "providers", "plugins", "tui_gateway",
-    "acp_adapter", "run_agent", "cli", "model_tools", "toolsets", "hermes_state", "hermes_constants",
-    "hermes_logging", "hermes_time", "utils", "registration_lifecycle", "hermes_platform", "hermes_agent",
+    "acp_adapter", "run_agent", "cli", "model_tools", "toolsets", "iskra_state", "iskra_constants",
+    "iskra_logging", "iskra_time", "utils", "registration_lifecycle", "hermes_platform", "hermes_agent",
 })
 # ``<module>.<callable>`` that mutate a Hermes-process registry when called from plugin code.
 _DIRECT_REGISTRY_CALLS: frozenset = frozenset({
@@ -98,7 +98,7 @@ class _SourceVisitor(ast.NodeVisitor):
         self.rel = rel
         # A model-provider plugin's register_provider() call is its contract; the host captures it.
         self.model_provider = model_provider
-        self.aliases: dict[str, str] = {}  # local name -> hermes module path (or module.attr)
+        self.aliases: dict[str, str] = {}  # local name -> iskra module path (or module.attr)
         self.reasons: list[str] = []
         self.notes: list[str] = []
         self.ctx_methods: set[str] = set()
@@ -229,7 +229,7 @@ def _read_manifest(plugin_dir: Path) -> dict[str, Any]:
         path = plugin_dir / name
         if path.is_file():
             try:
-                import hermes_yaml as yaml
+                import iskra_yaml as yaml
                 data = yaml.safe_load(path.read_text(encoding="utf-8-sig"))
                 return data if isinstance(data, dict) else {}
             except Exception:

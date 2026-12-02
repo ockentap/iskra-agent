@@ -27,7 +27,7 @@ from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Any, Callable, Iterator, Optional, TypeVar, cast
 
-from hermes_constants import mkdir_under_hermes_home
+from iskra_constants import mkdir_under_hermes_home
 from persistence.sqlite._state.common import escape_like as _escape_like, stat_db_file_identity as _stat_db_file_identity
 from persistence.sqlite._state.holders import read_only_db_uri
 from persistence.sqlite._state.health import (
@@ -69,7 +69,7 @@ from ._schema import (
 )
 
 # Pre-split logger identity so log filtering/capture is unchanged.
-logger = logging.getLogger("hermes_state")
+logger = logging.getLogger("iskra_state")
 
 T = TypeVar("T")
 
@@ -234,7 +234,7 @@ class StoreHolder:
     """SQLite-backed store for one ``state.db``: many reader threads, one writer (WAL)."""
 
     # ── Write-contention tuning ──
-    # SQLite's deterministic busy handler convoys under many hermes processes: keep its
+    # SQLite's deterministic busy handler convoys under many iskra processes: keep its
     # timeout short (1s) and retry with random jitter. Patience is TIME-based (a sibling
     # legitimately holds the lock for seconds: checkpoint at close, VACUUM, recovery, FTS
     # optimize); attempt-counted budgets destroyed turns on a healthy store. Transcript

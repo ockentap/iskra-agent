@@ -11,7 +11,7 @@ from agent.tool_executor import _ToolCallRef, _begin_tool_execution, _ensure_fil
 from agent.turn_explainers import TurnExplainersMixin
 from agent.checkpoints.manager import CheckpointManager
 from tools.terminal_tool import _active_environments, _env_lock
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 
 @pytest.fixture

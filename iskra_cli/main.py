@@ -3,19 +3,19 @@
 
 Usage:
     hermes                     # Interactive chat (default)
-    hermes chat / gateway / setup / status / cron / doctor / update / ...
+    iskra chat / gateway / setup / status / cron / doctor / update / ...
     hermes --version           # Show version and update status
     hermes <cmd> --help        # Per-command help
 """
 
-# hermes_bootstrap must be the very first import — it sets up UTF-8 stdio on
+# iskra_bootstrap must be the very first import — it sets up UTF-8 stdio on
 # Windows (no-op on POSIX). Guarded: after a ``git pull`` / interrupted
 # ``iskra update`` the editable install's ``.pth`` may not list it yet; crashing
 # here would block ``iskra update``.
 try:
-    import hermes_bootstrap
+    import iskra_bootstrap
 except ModuleNotFoundError as exc:
-    if exc.name != "hermes_bootstrap" and not "hermes_bootstrap".startswith(f"{exc.name}."):
+    if exc.name != "iskra_bootstrap" and not "iskra_bootstrap".startswith(f"{exc.name}."):
         raise  # the bootstrap exists but cannot load: skipping it would skip PM activation
 
 # A `iskra update` killed while git was writing the new tree leaves a mix of old and new files that
@@ -54,7 +54,7 @@ _startup_fast.normalize_hermes_home_env()
 # Startup-liveness watchdog: for gateway runs, arm BEFORE the heavy import
 # graph below — an import-time deadlock (native-extension init, contended
 # import lock) is exactly the "wedged before the event loop, no logs, live
-# PID" class it exists for. ``hermes_startup_watchdog`` is stdlib-only so it
+# PID" class it exists for. ``iskra_startup_watchdog`` is stdlib-only so it
 # cannot itself wedge. The match requires the ADJACENT pair ``gateway run``
 # (wherever global flags like ``-p <profile>`` put it) so unrelated commands
 # mentioning both words never arm a 300s hard-exit timer. Foreground runs arm
@@ -66,7 +66,7 @@ def _argv_is_gateway_run(argv: list) -> bool:
 
 if _argv_is_gateway_run(sys.argv[1:]):
     try:
-        from hermes_startup_watchdog import arm_startup_watchdog as _arm_sw
+        from iskra_startup_watchdog import arm_startup_watchdog as _arm_sw
 
         _arm_sw()
         del _arm_sw
@@ -105,8 +105,8 @@ def _warn_if_unsupervised_pid1(pid: int | None = None) -> None:
 
     The official image's ENTRYPOINT (``docker/entrypoint-dispatch.sh`` -> s6-overlay's
     ``/init``) is the reaper for orphaned grandchildren (browser tooling, MCP servers, shell
-    children). A Compose service that overrides ``entrypoint:`` to invoke hermes directly makes
-    hermes itself PID 1 — nothing then ``wait()``s on those orphans and they accumulate as
+    children). A Compose service that overrides ``entrypoint:`` to invoke iskra directly makes
+    iskra itself PID 1 — nothing then ``wait()``s on those orphans and they accumulate as
     zombies without bound (#111577). Outside a container a user process is never PID 1, so
     this is quiet everywhere else; it mirrors the dispatcher's own non-PID-1 warning.
     """
@@ -340,7 +340,7 @@ PROJECT_ROOT = Path(_startup_fast.project_root_str())
 _startup_fast.ensure_project_root_on_path()
 
 
-# Profile override — MUST happen before any hermes module import: many modules
+# Profile override — MUST happen before any iskra module import: many modules
 # cache ISKRA_HOME at import time. --profile/-p is pre-parsed from sys.argv,
 # ISKRA_HOME set, and the flag stripped so argparse never sees it. Falls back
 # to ~/.hermes/active_profile for the sticky default.
@@ -358,7 +358,7 @@ def _resolve_sudo_user_profile_env(name: str) -> str | None:
     """
     if name == "default":
         return None
-    from hermes_constants import named_profile_is_live, sudo_invoker_default_home
+    from iskra_constants import named_profile_is_live, sudo_invoker_default_home
 
     sudo_home = sudo_invoker_default_home()
     if sudo_home is None:
@@ -440,7 +440,7 @@ def _apply_profile_override() -> None:
 
     # ISKRA_HOME already set with no explicit flag: trust it only when it
     # points at a specific profile dir ("profiles" as immediate parent). If it
-    # points at the hermes root (systemd hardcodes ISKRA_HOME=/root/.hermes)
+    # points at the iskra root (systemd hardcodes ISKRA_HOME=/root/.hermes)
     # we must still read active_profile — the user may have run
     # `iskra profile use` and the gateway should honour it (#22502).
     hermes_home_env = os.environ.get("ISKRA_HOME", "")
@@ -451,7 +451,7 @@ def _apply_profile_override() -> None:
             and not _startup_fast.is_desktop_ssh_backend_argv(argv)
             and not _s6_supervised_gateway_run(argv)):
         try:
-            from hermes_constants import get_default_hermes_root
+            from iskra_constants import get_default_hermes_root
 
             active_path = get_default_hermes_root() / "active_profile"
             if active_path.exists():
@@ -482,7 +482,7 @@ def _apply_profile_override() -> None:
                     file=sys.stderr,
                 )
             else:
-                error = f"Saved profile '{profile_name}' no longer exists. Switch back with: hermes profile use default"
+                error = f"Saved profile '{profile_name}' no longer exists. Switch back with: iskra profile use default"
         if not hermes_home:
             print(f"Error: {error}", file=sys.stderr)
             sys.exit(1)
@@ -507,10 +507,10 @@ if __name__ == "__main__" and getattr(sys.modules.get("__main__"), "__file__", N
     # override on the stripped argv, and `--profile default` would fall to the sticky profile.
     sys.modules.setdefault("iskra_cli.main", sys.modules["__main__"])
 _apply_profile_override()
-# ``-p``/active_profile re-homed the process after hermes_bootstrap ran: re-point the temp vars
+# ``-p``/active_profile re-homed the process after iskra_bootstrap ran: re-point the temp vars
 # at THIS home's scratch dir (a user-set TMPDIR is still left alone).
 try:
-    from hermes_constants import export_scratch_tmp_env as _export_scratch_tmp_env
+    from iskra_constants import export_scratch_tmp_env as _export_scratch_tmp_env
 
     _export_scratch_tmp_env()
 except Exception:
@@ -528,7 +528,7 @@ if sys.argv[1:2] == ["pm"]:
 # ``--keep-stash`` never restored them, and ``iskra`` stopped resolving (venv\Scripts must stay off
 # PATH: it shadows the user's ``python``, #83797). Re-staging at process start reaches already-broken
 # installs via the desktop app's ``python -m iskra_cli.main`` spawn. Sits AFTER the profile override
-# on purpose (no hermes module may import before profiles resolve); the helper anchors on the DEFAULT
+# on purpose (no iskra module may import before profiles resolve); the helper anchors on the DEFAULT
 # root, so profile sessions heal the same shared dir. A few stat calls when healthy; gates fail toward
 # inaction so source checkouts are untouched.
 if sys.platform == "win32":
@@ -549,7 +549,7 @@ from iskra_cli.env_loader import load_hermes_dotenv
 # owns that argv check for every dotenv load in the process. See #73381.
 load_hermes_dotenv(project_env=PROJECT_ROOT / ".env")
 
-# Bridge security.redact_secrets → ISKRA_REDACT_SECRETS BEFORE hermes_logging
+# Bridge security.redact_secrets → ISKRA_REDACT_SECRETS BEFORE iskra_logging
 # imports agent.redact, which snapshots the flag exactly once at import. A
 # .env value still wins — this is config.yaml fallback only. network.force_ipv4
 # is read from the same parse to avoid a second full load_config() (~17ms).
@@ -557,7 +557,7 @@ _FORCE_IPV4_EARLY = False
 from iskra_cli.config_backend import config_exists
 try:
     # The effective-config cache (shared raw parse with read_raw_config()) means this SAME parse
-    # serves hermes_logging, hermes_time and later raw reads: 3-4 config.yaml parses become one.
+    # serves iskra_logging, iskra_time and later raw reads: 3-4 config.yaml parses become one.
     # Managed overlay included: administrator-pinned redact_secrets / force_ipv4 win here too.
     from iskra_cli.config_effective import load_user_config_effective as _load_effective_early
 
@@ -586,7 +586,7 @@ if server_process_argv(sys.argv[1:]):
 # Centralized file logging for every subcommand (agent.log + errors.log).
 # Dashboard entrypoints use GUI mode so gui.log captures pre-dispatch failures.
 try:
-    from hermes_logging import setup_logging as _setup_logging
+    from iskra_logging import setup_logging as _setup_logging
 
     _setup_logging(
         mode=(
@@ -602,11 +602,11 @@ except Exception:
 # Apply IPv4 preference before any HTTP client is created.
 if _FORCE_IPV4_EARLY:
     try:
-        from hermes_constants import apply_ipv4_preference as _apply_ipv4
+        from iskra_constants import apply_ipv4_preference as _apply_ipv4
 
         _apply_ipv4(force=True)
     except Exception:
-        pass  # best-effort — don't crash if hermes_constants not importable yet
+        pass  # best-effort — don't crash if iskra_constants not importable yet
 
 import logging
 import threading
@@ -1448,7 +1448,7 @@ def _first_run_setup_guard(args) -> None:
         "It looks like Hermes isn't configured yet -- no API keys or providers found."
     )
     print()
-    print("  Run:  hermes setup")
+    print("  Run:  iskra setup")
     print()
 
     from iskra_cli.setup import (
@@ -1582,7 +1582,7 @@ def cmd_chat(args):
         # (#96900). The agent-setup mixin prints this hint too late: HermesCLI
         # construction already failed. Fast-chat launch also goes through
         # cmd_chat, so this one catch covers `iskra` / `iskra chat`.
-        from hermes_constants import emit_partial_update_hint
+        from iskra_constants import emit_partial_update_hint
 
         if emit_partial_update_hint(e):
             sys.exit(1)
@@ -2280,11 +2280,11 @@ def _dashboard_lifecycle_flags(args, token_file) -> None:
     if getattr(args, "stop", False):
         # Scoped to the invoking home (`-p` applied by _apply_profile_override): another
         # install's or profile's backend on this machine is never a target (#113978).
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         own_home = str(get_hermes_home())
         if not _find_stale_dashboard_pids(scope_home=own_home):
-            print("No hermes dashboard processes running for this profile.")
+            print("No iskra dashboard processes running for this profile.")
             sys.exit(0)
         # Reuse the same SIGTERM-grace-SIGKILL path used after `iskra update`;
         # it prints outcomes itself. Exit 1 only if a pid was unkillable — judged
@@ -2356,7 +2356,7 @@ def _dashboard_prepare_runtime(args, headless_backend) -> bool:
     # Attach gui.log early so dashboard startup/build failures are captured in
     # the same logs directory as every other Hermes surface.
     try:
-        from hermes_logging import setup_logging as _setup_logging_gui
+        from iskra_logging import setup_logging as _setup_logging_gui
         _setup_logging_gui(mode="gui")
     except Exception:
         pass

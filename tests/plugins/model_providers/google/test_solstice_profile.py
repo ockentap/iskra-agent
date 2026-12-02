@@ -146,7 +146,7 @@ def test_setup_effort_picker_offers_exactly_each_models_levels(model, efforts):
 
 def test_setup_effort_picker_keeps_the_generic_ladder_for_an_unlisted_model(monkeypatch):
     from iskra_cli.main_provider_setup import _main_model_reasoning_efforts
-    from hermes_constants import VALID_REASONING_EFFORTS
+    from iskra_constants import VALID_REASONING_EFFORTS
 
     monkeypatch.setattr("agent.models_dev.get_model_capabilities", lambda *a, **k: None)
     assert _main_model_reasoning_efforts("gemini-4-xenon", "solstice") == list(VALID_REASONING_EFFORTS)

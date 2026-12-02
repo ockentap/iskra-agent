@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Dict, FrozenSet, List, Optional, Set, Tuple
 
-from hermes_constants import named_profile_home, named_profile_is_live
+from iskra_constants import named_profile_home, named_profile_is_live
 
 from . import disk_cleanup as dg
 

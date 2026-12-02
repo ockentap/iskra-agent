@@ -13,7 +13,7 @@ import threading
 from typing import Any, Callable, Optional
 
 from agent.browser_provider import BrowserProvider
-from hermes_constants import get_hermes_home_override, hermes_home_key
+from iskra_constants import get_hermes_home_override, hermes_home_key
 from tools.tool_backend_helpers import normalize_browser_cloud_provider
 from utils import is_truthy_value
 
@@ -119,7 +119,7 @@ def user_data_dir() -> str:
     raw = os.path.expanduser(raw)
     if os.path.isabs(raw):
         return raw
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     return str(get_hermes_home() / raw)
 
 

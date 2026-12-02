@@ -13,7 +13,7 @@ import re
 from pathlib import Path
 
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from agent.skill_utils import SKILL_PROMPT_DESC_LIMIT
 

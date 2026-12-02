@@ -56,7 +56,7 @@ _lock = threading.Lock()
 
 
 def _path() -> Path:
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     return get_hermes_home() / "cache" / "prompt_cache_routes.json"
 

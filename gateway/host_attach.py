@@ -110,7 +110,7 @@ class HostGateway:
 def record_home(record) -> Path:
     """Home the owner was launched from. Records written before the field existed fall back to the
     default root — the home every pre-record multiplexer ran under."""
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
 
     return Path(record.home) if getattr(record, "home", "") else Path(get_default_hermes_root())
 
@@ -126,7 +126,7 @@ def launched_by_other_tenant(owner_home: Path | str, our_home: Path | str) -> bo
     if not str(owner_home or ""):
         return False
     from gateway.status import _same_hermes_home
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
 
     return not _same_hermes_home(get_default_hermes_root(home=owner_home),
                                  get_default_hermes_root(home=our_home))
@@ -291,8 +291,8 @@ def _unknown_served_message(gateway: HostGateway, profile: str) -> str:
         f"   Whether it will serve profile '{profile}' is unknown, so starting a second gateway\n"
         f"   now could double-bind this profile's platforms. Nothing was started; this is a\n"
         f"   transient state and a service supervisor will retry.\n"
-        f"   Take the host over (only from the home that launched it):  hermes gateway run --replace\n"
-        f"   Start anyway:  hermes gateway run --force")
+        f"   Take the host over (only from the home that launched it):  iskra gateway run --replace\n"
+        f"   Start anyway:  iskra gateway run --force")
 
 
 def _refuse_message(gateway: HostGateway, profile: str) -> str:
@@ -304,7 +304,7 @@ def _refuse_message(gateway: HostGateway, profile: str) -> str:
         f"   Exactly one gateway per host serves every profile, so starting a second one\n"
         f"   would double-bind this profile's platforms.\n"
         f"   Fold this profile into it:   {MIGRATE_COMMAND}\n"
-        f"   Or start one anyway:         hermes gateway run --force\n"
+        f"   Or start one anyway:         iskra gateway run --force\n"
         f"   (--replace only replaces an owner that serves this profile, so it would not take this one over.)")
 
 

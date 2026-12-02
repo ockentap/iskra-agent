@@ -29,4 +29,4 @@ known_issues:
   - "The phone notice is a line injected into your phone chat, so the agent there relays it; the wording you see on the phone is the agent's, not a fixed template."
   - "Standing watches are only evaluated at a check, so a breach that happens just after a check is reported at the next one, up to check_every_hours later. Board events and job errors are not delayed this way."
   - "Digests and triage timeouts run on Kanban dispatcher ticks and turns; with no dispatcher and no activity, a digest is sent at the next tick or turn after its time."
-  - "Uses private Hermes imports (iskra_cli.plugin_session, iskra_cli.kanban_db, iskra_cli.kanban_db_connect, hermes_constants, plugins.plugin_storage) because no public seam returns the same data; each fails open, and watch cards switch off if the Kanban write functions change."
+  - "Uses private Hermes imports (iskra_cli.plugin_session, iskra_cli.kanban_db, iskra_cli.kanban_db_connect, iskra_constants, plugins.plugin_storage) because no public seam returns the same data; each fails open, and watch cards switch off if the Kanban write functions change."

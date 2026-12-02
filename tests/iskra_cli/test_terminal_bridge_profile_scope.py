@@ -20,7 +20,7 @@ import os
 import pytest
 
 from iskra_cli import env_loader
-from hermes_constants import (
+from iskra_constants import (
     set_hermes_home_override,
     reset_hermes_home_override,
 )

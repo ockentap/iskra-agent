@@ -2,7 +2,7 @@
 
 import os
 from pathlib import Path
-from hermes_constants import mkdir_under_hermes_home
+from iskra_constants import mkdir_under_hermes_home
 
 
 class HomeInitializationError(RuntimeError):

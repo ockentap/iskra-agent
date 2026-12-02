@@ -16,7 +16,7 @@ import pytest
 
 @pytest.fixture
 def isolated_profiles(tmp_path, monkeypatch, _isolate_hermes_home):
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from iskra_cli import profiles
 
     default_home = get_hermes_home()

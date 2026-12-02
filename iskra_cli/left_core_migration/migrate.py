@@ -33,7 +33,7 @@ def recover_for_provider(name: Optional[str]) -> None:
     (whose start runs the migration) exists, so they would otherwise stop at "unknown provider" on a home no
     ``iskra update`` migrated. Outcomes print in a declared terminal front end (:func:`serve_notices_on_stderr`),
     else wait for the home's next turn someone sees."""
-    from hermes_constants import get_hermes_home, hermes_home_key
+    from iskra_constants import get_hermes_home, hermes_home_key
     from providers import get_provider_profile
     home = Path(get_hermes_home())
     name = str(name or "").strip().lower()
@@ -369,7 +369,7 @@ def _install_into(home: Path, *, consent: Optional[bool] = None) -> Callable[[st
     def _install(name: str, discard: Optional[Path] = None,
                  on_step: Optional[Callable[[object], None]] = None) -> dict:
         from iskra_cli.plugins_cmd import dashboard_install_plugin
-        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from iskra_constants import reset_hermes_home_override, set_hermes_home_override
         token = set_hermes_home_override(home)
         try:
             if discard is not None:  # the caller's own leftover tree, removed under this same binding
@@ -502,7 +502,7 @@ def migrate_all_homes(*, say: Callable[[str], None] = print) -> list[str]:
     unattended consent like the memory migration: homes of one group share dependency answers, and a
     failure names the rest of its group in one line instead of failing them one by one."""
     from iskra_cli.plugins_cmd_install import shared_dependency_answers
-    from hermes_constants import get_routing_process_hermes_home, hermes_home_key
+    from iskra_constants import get_routing_process_hermes_home, hermes_home_key
     from pm.plugins_state import dependency_homes
 
     def labelled(home: Path) -> Callable[[str], None]:
@@ -578,7 +578,7 @@ def _running_gateway_serves(home: Path, platform: str, *, wait: float = 10.0) ->
     import time
     from gateway.status import multiplexer_liveness_for_profile, profile_platforms_from_multiplexer, read_runtime_status
     from iskra_cli.plugins_activation import reload_running_gateway
-    from hermes_constants import profile_name_for_home
+    from iskra_constants import profile_name_for_home
     reload_running_gateway()
     deadline = time.monotonic() + wait
     while True:
@@ -607,7 +607,7 @@ def recover_at_startup(*, say: Optional[Callable[[str], None]] = None, gateway_s
         # A frozen safe/ignore-user-config worker never reads the profile's config.yaml and never
         # installs customizations; the owner process runs this migration for the home.
         return []
-    from hermes_constants import get_hermes_home, hermes_home_key
+    from iskra_constants import get_hermes_home, hermes_home_key
 
     home = Path(get_hermes_home())
     key = hermes_home_key(home)
@@ -696,7 +696,7 @@ def recover_for_platform(name: Optional[str]) -> None:
     only: never over a removal) is installed through :func:`_install_one`, which takes the same lock and
     rechecks under it. Starts no adapter (the send resolves its config as before). Outcomes print to stderr,
     an unreadable installer lock included, so ``iskra send --json`` still prints the send's own JSON result."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     feature = _platform_feature(str(name or "").strip().lower())
     home = Path(get_hermes_home())
     if feature is None or _installs_held.get() or not feature_in_use(feature, home, process_env=True):
@@ -741,7 +741,7 @@ def recover_for_command(name: Optional[str]) -> None:
     discovered, so the command it installs runs in this same invocation. A home nothing migrated yet
     (a Docker image swap runs no ``iskra update``) whose only Hermes process is a scheduled
     ``iskra import-agent --sync`` never starts an agent or a gateway to do it."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     home = Path(get_hermes_home())
     if any(name and name in (f.cli, f.command, *f.old_cli) and not plugin_present(f.plugin, home)
            and feature_in_use(f, home) for f in table.LEFT_CORE):

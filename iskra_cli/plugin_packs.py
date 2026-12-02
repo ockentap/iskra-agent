@@ -140,7 +140,7 @@ def validate_config_seed(plugin_id: str, seed: Any) -> dict[str, Any]:
 
 def parse_pack(text: str, *, source: str = "<pack>") -> PluginPack:
     """Parse and validate a pack YAML document."""
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     try:
         raw = yaml.safe_load(text)
     except yaml.YAMLError as exc:
@@ -456,7 +456,7 @@ def _sanitized_entry_config(plugin_id: str) -> dict[str, Any]:
 def export_pack(*, enabled_only: bool = False, pack_name: str = "my-hermes-pack") -> tuple[str, list[str]]:
     """Build pack YAML from the current install; returns ``(yaml_text, warnings)``. Plugins with
     unknown Git provenance (no install metadata) become warnings + YAML comments, never entries."""
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     from iskra_cli.plugins_cmd import _get_enabled_set, _plugins_dir, _read_install_metadata
     metadata = _read_install_metadata()
     enabled = _get_enabled_set()
@@ -550,7 +550,7 @@ def cmd_pack_install(source: str, *, force: bool = False) -> None:
         console.print(f"  [red]✗[/red] {r.display}: {r.error}")
     if ok:
         console.print("[dim]Restart the gateway for the plugins to take effect:[/dim]")
-        console.print("[dim]  hermes gateway restart[/dim]")
+        console.print("[dim]  iskra gateway restart[/dim]")
     if failed:
         sys.exit(1)
 
@@ -574,7 +574,7 @@ def pack_command(args) -> None:
     handler = _PACK_ACTIONS.get(getattr(args, "pack_action", None))
     if handler is None:
         from iskra_cli.plugins_cmd import _console, _fail
-        _fail(_console(), "[red]Error:[/red] Usage: hermes plugins pack {install|export|show}")
+        _fail(_console(), "[red]Error:[/red] Usage: iskra plugins pack {install|export|show}")
     handler(args)
 
 

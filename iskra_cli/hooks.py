@@ -11,7 +11,7 @@ def hooks_command(args) -> None:
     """Entry point for ``iskra hooks`` — dispatches to the requested action."""
     sub = getattr(args, "hooks_action", None)
     if not sub:
-        print("Usage: hermes hooks {list|test|revoke|doctor}")
+        print("Usage: iskra hooks {list|test|revoke|doctor}")
         print("Run 'iskra hooks --help' for details.")
         return
     handler = _ACTIONS.get(sub)

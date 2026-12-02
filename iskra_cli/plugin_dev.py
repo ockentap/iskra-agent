@@ -17,7 +17,7 @@ from types import SimpleNamespace
 from typing import Any, Literal
 from unittest.mock import patch
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 
 class _DoctorLoadError(RuntimeError):
@@ -385,8 +385,8 @@ def _check_manifest_v2(report: DoctorReport, manifest: Any) -> None:
     if missing:
         report.warning(
             "declared python_dependencies not installed: " + ", ".join(missing)
-            + " — install and enable the plugin with hermes plugins. "
-            "For an enabled plugin, run hermes pm repair, then restart Hermes.")
+            + " — install and enable the plugin with iskra plugins. "
+            "For an enabled plugin, run iskra pm repair, then restart Hermes.")
 
     schema = getattr(manifest, "config_schema", {}) or {}
     if schema:
@@ -411,7 +411,7 @@ def _check_desktop_half_copy(report: DoctorReport, path: Path) -> None:
         return
     source = source_dir / "plugin.js"
     shown = source.relative_to(path).as_posix()
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
 
     app_root = get_default_hermes_root() / "desktop-plugins"
     try:

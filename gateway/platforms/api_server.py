@@ -866,7 +866,7 @@ def _names_launch_profile(profile: str) -> bool:
     un-prefixed and prefixed requests are one profile and must key one session."""
     try:
         from iskra_cli.profiles import profile_matches_home
-        from hermes_constants import get_routing_process_hermes_home
+        from iskra_constants import get_routing_process_hermes_home
         return profile_matches_home(profile, home=get_routing_process_hermes_home())
     except Exception:
         return False
@@ -1075,7 +1075,7 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
         self._app: Optional[web.Application] = None
         self._runner: Optional[web.AppRunner] = None
         self._site: Optional[web.TCPSite] = None
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         self._response_store = ResponseStore()  # this home's; a /p/<profile>/ route gets its own
         self._response_store_home = str(get_hermes_home())
         self._response_stores: dict[str, ResponseStore] = {}
@@ -1510,7 +1510,7 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
                 from agent.secret_scope import is_multiplex_active
                 if is_multiplex_active():
                     from gateway.run import _profile_runtime_scope
-                    from hermes_constants import get_hermes_home
+                    from iskra_constants import get_hermes_home
                     return _profile_runtime_scope(get_hermes_home())
             return nullcontext()
         from gateway.run import _profile_runtime_scope
@@ -1673,7 +1673,7 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
     def _current_response_store(self) -> ResponseStore:
         """Responses state of the routed profile's home. Conversation names are client-chosen, so one
         shared store let any profile's key read, chain onto and overwrite another's (#84253)."""
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         home = get_hermes_home()
         if str(home) == self._response_store_home:
             return self._response_store
@@ -1715,13 +1715,13 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
         reserving authority's storage interface handle under a runtime, else the explicit override or the cached handle.
         Sync, for ``_create_agent``; handlers use ``_ensure_store_async``."""
         if self.gateway_runner is not None:
-            from hermes_constants import get_hermes_home
+            from iskra_constants import get_hermes_home
             from gateway.platforms.api_server_store import selected_session_db
             return selected_session_db(self, get_hermes_home())
         if self._session_db is not None:
             return self._session_db
         try:
-            from hermes_constants import get_hermes_home
+            from iskra_constants import get_hermes_home
             return self._open_and_cache_session_db(get_hermes_home())
         except Exception as e:
             logger.debug("Session store unavailable for API server: %s", e, exc_info=True)
@@ -1731,13 +1731,13 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
         """Async variant: the profile home is captured on the loop thread (its scope is invisible
         inside ``to_thread``), only the blocking open runs in the worker, single-flight locked."""
         if self.gateway_runner is not None:
-            from hermes_constants import get_hermes_home
+            from iskra_constants import get_hermes_home
             from gateway.platforms.api_server_store import selected_session_db
             return selected_session_db(self, get_hermes_home())
         if self._session_db is not None:
             return self._session_db
         try:
-            from hermes_constants import get_hermes_home
+            from iskra_constants import get_hermes_home
             home = get_hermes_home()
             key = str(home)
             with self._session_db_cache_lock:
@@ -2684,7 +2684,7 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
         # get_hermes_home() for this request) — without it the transcript/dump scrub is skipped.
         sessions_dir = None
         try:
-            from hermes_constants import get_hermes_home
+            from iskra_constants import get_hermes_home
             sessions_dir = Path(get_hermes_home()) / "sessions"
         except Exception:
             logger.debug("sessions dir unavailable for delete of %s", session_id, exc_info=True)

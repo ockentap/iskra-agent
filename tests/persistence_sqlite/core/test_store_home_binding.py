@@ -9,8 +9,8 @@ import pytest
 
 import session_retention
 from agent.runtime_scope import bind_state, scope_for_profile
-from hermes_constants import get_hermes_home
-from hermes_scope import current_scope
+from iskra_constants import get_hermes_home
+from iskra_scope import current_scope
 from persistence.sqlite._backend import _home_bound
 
 

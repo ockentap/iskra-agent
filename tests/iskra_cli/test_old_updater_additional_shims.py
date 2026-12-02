@@ -38,19 +38,19 @@ def test_retired_code_identity_is_unknown(refresh, no_external_work, monkeypatch
 
 
 def test_retired_constants_reload_handoffs_old_gateway_recovery(fresh_child, monkeypatch):
-    import hermes_constants
+    import iskra_constants
 
     # Shipped get_python_path uses this fallback when its constants module is stale.
-    monkeypatch.delattr(hermes_constants, "venv_python_path")
-    before = dict(vars(hermes_constants))
+    monkeypatch.delattr(iskra_constants, "venv_python_path")
+    before = dict(vars(iskra_constants))
     with fresh_child.exits():
         try:
-            from hermes_constants import venv_python_path
+            from iskra_constants import venv_python_path
         except ImportError:
             from iskra_cli.managed_uv import _reload_hermes_constants
             venv_python_path = _reload_hermes_constants().venv_python_path
         pytest.fail(f"old recovery continued with {venv_python_path}")
-    assert vars(hermes_constants) == before
+    assert vars(iskra_constants) == before
 
 
 @pytest.mark.parametrize("prompt", [True, False])

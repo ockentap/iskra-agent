@@ -471,7 +471,7 @@ class TestChromiumPostSetup:
         with patch("pm.ensure", side_effect=error), patch(
             "iskra_cli.browser_runtime.chromium_executable", return_value=None
         ), patch("iskra_cli.browser_runtime.BAKED_EXECUTABLE_FILE", tmp_path / "absent"), patch(
-            "hermes_constants.is_termux", return_value=False
+            "iskra_constants.is_termux", return_value=False
         ), patch("iskra_cli.tools_config_post_setup._print_warning") as warn, patch(
             "iskra_cli.tools_config_post_setup._print_info"
         ) as info:

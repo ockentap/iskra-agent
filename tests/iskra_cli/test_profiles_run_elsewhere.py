@@ -268,7 +268,7 @@ def test_desktop_cron_ticker_never_ticks_a_marked_profile(root, monkeypatch):
 
     monkeypatch.setattr("iskra_cli.profiles._check_gateway_running", lambda home: False)
     monkeypatch.setattr("iskra_cli.profiles._served_by_running_multiplexer", lambda name: False)
-    monkeypatch.setattr("hermes_logging.enable_profile_log_routing", lambda homes: None)
+    monkeypatch.setattr("iskra_logging.enable_profile_log_routing", lambda homes: None)
     captured = {}
 
     class _Provider:
@@ -349,7 +349,7 @@ def test_denied_profiles_folder_still_raises_for_a_default_profile_process(root,
 
 def test_denied_profiles_folder_still_lists_the_backends_own_profile(root, monkeypatch):
     """A named profile's backend sees its own profile, even with the tombstone folder denied too."""
-    import hermes_constants
+    import iskra_constants
     from agent import secret_scope
     from iskra_cli import profiles
     from tui_gateway import launch_profile_policy
@@ -360,14 +360,14 @@ def test_denied_profiles_folder_still_lists_the_backends_own_profile(root, monke
     def tombstone_denied(home):
         raise PermissionError(errno.EACCES, "Access is denied")
 
-    monkeypatch.setattr(hermes_constants, "named_profile_is_deleted", tombstone_denied)
+    monkeypatch.setattr(iskra_constants, "named_profile_is_deleted", tombstone_denied)
     assert [p.name for p in profiles._iter_named_profile_dirs()] == ["ops"]
     assert [p.name for p in profiles.list_profiles(lazy_skill_count=True)] == ["default", "ops"]
 
     # Two homes (the root's default and its own), so that backend arms the credential guard too.
     monkeypatch.setattr(secret_scope, "_MULTIPLEX_ACTIVE", False)
     monkeypatch.setattr(launch_profile_policy, "_snapshot", None)
-    monkeypatch.setattr("hermes_logging.enable_profile_log_routing", lambda homes: None)
+    monkeypatch.setattr("iskra_logging.enable_profile_log_routing", lambda homes: None)
     assert launch_profile_policy.activate_multi_profile_hosting_eagerly() is True
 
 

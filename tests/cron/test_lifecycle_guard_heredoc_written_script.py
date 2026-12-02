@@ -42,7 +42,7 @@ def test_written_but_not_executed_runbook_stays_allowed(tmp_path):
     """#88336: a cat body that is only written (or only read back) is documentation."""
     runbook = tmp_path / "runbook.md"
     command = (
-        f"cat > {runbook} <<'EOF'\na human can run: hermes gateway restart\nEOF\n"
+        f"cat > {runbook} <<'EOF'\na human can run: iskra gateway restart\nEOF\n"
         f"cat {runbook}"
     )
     assert guard(command, cwd=str(tmp_path)) is False

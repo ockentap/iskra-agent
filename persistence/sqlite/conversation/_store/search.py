@@ -22,7 +22,7 @@ from persistence.sqlite.conversation._store.sessions import list_sessions_rich
 from persistence.sqlite.conversation._store.sql_common import MAX_FTS5_QUERY_CHARS, _in_one_read, escape_like as _escape_like
 
 
-logger = logging.getLogger("hermes_state")
+logger = logging.getLogger("iskra_state")
 
 
 @dataclass

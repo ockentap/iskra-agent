@@ -40,7 +40,7 @@ def test_an_unrelated_key_written_meanwhile_neither_refuses_nor_is_lost(prepared
     """The default install of a platform plugin enabled it while the user answered the dashboard's metrics
     prompt: the whole-file compare refused the enable, leaving the plugin installed but disabled."""
     from iskra_cli.runtime_state import finish_publication, runtime_lock
-    from hermes_yaml import safe_load
+    from iskra_yaml import safe_load
     from pm.publication import PluginSelection
 
     home, repo = prepared

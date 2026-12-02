@@ -8,12 +8,12 @@ from __future__ import annotations
 import sys
 
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli import auth as auth_mod
 from iskra_cli.model_switch import switch_model
 from iskra_cli.providers import resolve_provider_full
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 KEY = "test-profile-credential"
 ACCEPT = {"accepted": True, "persist": True, "recognized": True, "message": None}

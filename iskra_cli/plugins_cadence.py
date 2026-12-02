@@ -25,7 +25,7 @@ def _marker_path() -> Path:
     """The last-run marker, resolved per call (tests monkeypatch
     get_hermes_home). Derivation only — NO mkdir: a due-check or any
     read path must not create user state."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     return get_hermes_home() / _MARKERS_DIR / "last-run"
 
@@ -92,7 +92,7 @@ def cached_git_updates(install_metadata: dict) -> dict[str, str]:
 
 def _markers_dir() -> Path:
     """The markers dir, created on demand — WRITE paths only."""
-    from hermes_constants import mkdir_under_hermes_home
+    from iskra_constants import mkdir_under_hermes_home
 
     return mkdir_under_hermes_home(_marker_path().parent)
 

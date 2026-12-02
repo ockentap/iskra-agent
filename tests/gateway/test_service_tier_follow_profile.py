@@ -6,7 +6,7 @@ import pytest
 
 from gateway.session_contract import SessionRef
 from gateway.session_policy import policy_for_source
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from persistence_assembly import store_location
 from tests.gateway.test_session_create_tier_cwd import _owner
 

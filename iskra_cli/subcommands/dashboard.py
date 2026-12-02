@@ -115,7 +115,7 @@ def build_dashboard_parser(
         description="Register this install as a self-hosted dashboard with your Nous "
             "Portal account. Creates an OAuth client, writes "
             "ISKRA_DASHBOARD_OAUTH_CLIENT_ID into ~/.hermes/.env, and prints "
-            "how to engage the login gate. Requires being logged in (hermes setup).")
+            "how to engage the login gate. Requires being logged in (iskra setup).")
     dashboard_register_parser.add_argument(
         "--name", default=None,
         help="Human-readable label for the dashboard (default: an auto-generated name)")
@@ -135,7 +135,7 @@ def build_dashboard_parser(
         "password",
         help="Set or change the dashboard username and password (also the gateway Webapp's sign-in)",
         description="Set or change the username and password the dashboard sign-in asks for, on "
-            "iskra dashboard / hermes serve and on the gateway's Webapp. Stores only a password hash "
+            "iskra dashboard / iskra serve and on the gateway's Webapp. Stores only a password hash "
             "(config.yaml, dashboard.basic_auth) and creates the signing secret when missing. Reads the "
             "password from a hidden prompt, or from standard input with --password-stdin; never from "
             "the command line. A running gateway or backend must be restarted to use it.")

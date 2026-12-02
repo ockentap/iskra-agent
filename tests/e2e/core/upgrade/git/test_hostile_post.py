@@ -22,7 +22,7 @@ release and breaks something that runs AFTER the checkout moved, for real:
     update was spawned is SIGSTOPped then SIGKILLed (that is the whole update tree, including a
     completion child in its own session or reparented to the namespace init).
 (d) a sticky profile (``iskra profile use e2epost``) must not move update.log / update receipts off
-    the root hermes home, and ``iskra logs update`` under that profile reads the root's update.log;
+    the root iskra home, and ``iskra logs update`` under that profile reads the root's update.log;
     pm's own sync receipts stay where pm writes them and ``iskra pm status`` there still shows them.
 (e) the dependency sync fails after the tree moved (contract amendment A6): the release's
     ``pm.client.ensure_tools_for_sync`` raises while ``$HOME/.e2e-break-deps-sync`` exists; it runs in
@@ -54,7 +54,7 @@ from typing import Iterator
 
 import pytest
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 from tests.e2e.core.upgrade import _helpers as H
 from tests.e2e.core.upgrade import _install_helpers as I
 from tests.e2e.core.upgrade.git import _git_world as G
@@ -419,7 +419,7 @@ def test_gateway_that_cannot_reboot_is_an_owed_restart_not_a_failed_update(w):
             facts = _facts(w, cp, gateway_before=f"pid {ident.get('pid')} sha {before_sha[:12]} (spawned {gw})",
                            identify_after=_identify(w), obligation_after_update=obligation_after_update)
             diag = (facts + w.diag(cp) + "\n--- gateway logs ---\n" + _gateway_logs(w)[-6000:]
-                    + "\n--- sandbox ---\n" + host.ps_text() + "\n--- hermes status ---\n" + G.output(status)[-3000:])
+                    + "\n--- sandbox ---\n" + host.ps_text() + "\n--- iskra status ---\n" + G.output(status)[-3000:])
 
             assert w.head() == target, f"premise: the release never committed:\n{diag}"
             assert not _serving(w, target), f"premise: a gateway serves the new commit; the restart fault never fired:\n{diag}"
@@ -443,7 +443,7 @@ def test_gateway_that_cannot_reboot_is_an_owed_restart_not_a_failed_update(w):
             status = _ns_cli(host, w, "status", timeout=300)
             diag = (_facts(w, cp, identify_after=_identify(w)) + w.diag(cp) + "\n--- gateway logs ---\n"
                     + _gateway_logs(w)[-6000:] + "\n--- sandbox ---\n" + host.ps_text()
-                    + "\n--- hermes status ---\n" + G.output(status)[-3000:])
+                    + "\n--- iskra status ---\n" + G.output(status)[-3000:])
             assert cp.returncode == 0, f"the retrying update failed:\n{diag}"
             assert served, f"the retry did not relaunch the paused gateway on {target[:12]}:\n{diag}"
             assert OWED_RESTART not in G.output(status), \

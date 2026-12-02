@@ -477,7 +477,7 @@ def _pass_record(homes: list[Path], entries: list):
     """While a pass holds :func:`installer_lock`: which defaults it owes in which home, so a start that timed
     out on the lock can tell this pass (whose platforms the running gateway serves as they land) from an
     installer that will not install them (:func:`installing_in_background`)."""
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
     from pm.environments import dependency_home_root
     from utils import atomic_write_text
     path = _state(Path(dependency_home_root()), "pass")
@@ -496,7 +496,7 @@ def installing_in_background(home: Path, name: str) -> bool:
     the plugin lands without this caller, and a running gateway starts its platform then (no restart)."""
     from iskra_cli._subprocess_compat import pid_exists_stdlib
     from iskra_cli.memory_provider_migration import _failure_stamp
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
     from pm.environments import dependency_home_root
     try:
         record = json.loads(_state(Path(dependency_home_root()), "pass").read_text(encoding="utf-8-sig"))

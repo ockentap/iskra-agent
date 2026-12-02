@@ -82,7 +82,7 @@ def register_synthetic_package(name: str, search_locations: list[str]) -> None:
 def user_plugins_dir() -> Optional[Path]:
     """Return ``$ISKRA_HOME/plugins/`` or None if unavailable."""
     try:
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         d = get_hermes_home() / "plugins"
         return d if d.is_dir() else None
     except Exception:
@@ -200,7 +200,7 @@ def enable_command(name: str) -> str:
     profile-shaped ISKRA_HOME already beats the sticky profile; any other home needs ``-p default``,
     which resolves to ISKRA_HOME itself (:func:`iskra_cli.profiles.profile_root_for_env_home`)."""
     from iskra_cli.profiles import profile_root_for_env_home
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     home = get_hermes_home()
     selector = "" if profile_root_for_env_home(str(home), home) != home else "-p default "
     return f"`iskra {selector}plugins enable {name}` with ISKRA_HOME set to {home}"

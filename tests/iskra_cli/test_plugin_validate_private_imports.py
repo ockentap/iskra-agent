@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli.plugin_validate import validate_plugin_dir
 
@@ -71,7 +71,7 @@ def test_documented_public_stdlib_and_own_package_imports_are_not_flagged(tmp_pa
 
 
 _PLATFORM_PLUGIN_SEAMS = (
-    ("hermes_time", "deadline_clock"),
+    ("iskra_time", "deadline_clock"),
     ("gateway.platforms.access_policy_mixin", "OwnAccessPolicyMixin"),
     ("tools.approval", "resolve_gateway_approval"),
     ("tools.clarify_gateway", "get_pending"),
@@ -300,17 +300,17 @@ def test_public_api_docs_page_is_generated_from_the_data_file():
 
 
 def test_a_published_module_moved_under_hermes_agent_is_public_in_every_spelling(tmp_path, monkeypatch):
-    """Once ``hermes_constants`` moves, ``from hermes_agent import hermes_constants`` names the same
-    published module as ``import hermes_constants`` and must not warn."""
+    """Once ``iskra_constants`` moves, ``from hermes_agent import iskra_constants`` names the same
+    published module as ``import iskra_constants`` and must not warn."""
     from hermes_agent.compat.paths import PathMoves
     from iskra_cli import plugin_validate_private_imports as private_imports
 
     monkeypatch.setattr(private_imports, "original_module",
-                        PathMoves({"hermes_constants": "hermes_agent.hermes_constants"}).original_module)
+                        PathMoves({"iskra_constants": "hermes_agent.iskra_constants"}).original_module)
     plugin = _plugin(tmp_path / "moved", {"uses_moved.py": (
-        "from hermes_agent import hermes_constants\n"
-        "from hermes_agent.hermes_constants import get_hermes_home\n"
-        "import hermes_agent.hermes_constants\n"
+        "from hermes_agent import iskra_constants\n"
+        "from hermes_agent.iskra_constants import get_hermes_home\n"
+        "import hermes_agent.iskra_constants\n"
     )})
 
     assert _private_warnings(validate_plugin_dir(plugin)) == []

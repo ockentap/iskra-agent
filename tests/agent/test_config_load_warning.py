@@ -6,12 +6,12 @@ from unittest.mock import patch
 
 import pytest
 
-import hermes_logging
+import iskra_logging
 
 
 @pytest.fixture
 def make_agent(monkeypatch):
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     import run_agent
 
     home = get_hermes_home()
@@ -62,7 +62,7 @@ def test_config_failure_warns_without_exposing_values_and_preserves_defaults(
     make_agent, monkeypatch, caplog, failure_at, reader,
 ):
     from iskra_cli import config
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     import sys
 
     home = get_hermes_home()
@@ -138,7 +138,7 @@ def test_config_failure_warns_without_exposing_values_and_preserves_defaults(
     }
     messages = [record.getMessage() for record in warnings]
     # errors.log is written by the logging QueueListener thread: drain it before reading the file.
-    hermes_logging.flush_log_queue()
+    iskra_logging.flush_log_queue()
     persisted = (home / "logs" / "errors.log").read_text(encoding="utf-8-sig")
     for scope in affected:
         assert any(expected_sections[scope] in message for message in messages)
@@ -186,7 +186,7 @@ def test_config_failure_warns_without_exposing_values_and_preserves_defaults(
 
 
 def test_empty_config_initializes_memory_without_a_load_warning(make_agent, caplog):
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     with caplog.at_level(logging.WARNING, logger="run_agent"):
         agent = make_agent()

@@ -23,7 +23,7 @@ def _owners(store):
 
 
 def test_default_store_stamps_only_unowned_rows(_isolate_hermes_home):
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
     store = storage_handle(get_default_hermes_root())
     _legacy(store, 'null-row')
     _legacy(store, 'blank-row', '  ')
@@ -35,7 +35,7 @@ def test_default_store_stamps_only_unowned_rows(_isolate_hermes_home):
 
 
 def test_named_profile_store_stamps_its_own_name(_isolate_hermes_home):
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
     home = get_default_hermes_root() / 'profiles' / 'work'
     home.mkdir(parents=True)
     store = storage_handle(home)
@@ -54,7 +54,7 @@ def test_store_outside_the_profile_tree_keeps_null(tmp_path, _isolate_hermes_hom
 
 
 def test_the_stamp_is_logged_with_the_owner_profile(_isolate_hermes_home, caplog):
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
     home = get_default_hermes_root() / 'profiles' / 'work'
     home.mkdir(parents=True)
     store = storage_handle(home)

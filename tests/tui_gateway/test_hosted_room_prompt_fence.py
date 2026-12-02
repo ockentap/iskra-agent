@@ -7,7 +7,7 @@ import time
 
 import pytest
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 from gateway import hosted_rooms
 from tui_gateway import server

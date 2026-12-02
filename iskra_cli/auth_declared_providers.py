@@ -70,7 +70,7 @@ def resolve_declared_api_key_provider(provider_id: str) -> dict[str, Any]:
     key_cmd = str(entry.get("key_cmd") or "").strip()
     if key_cmd:
         from agent.command_token_source import build_command_token_provider, materialize_probe_api_key
-        from hermes_constants import hermes_home_key
+        from iskra_constants import hermes_home_key
         token_source = _KEY_CMD_SOURCES.setdefault(
             (hermes_home_key(), key_cmd), build_command_token_provider(key_cmd, str(entry.get("name") or provider_id)))
         api_key = materialize_probe_api_key(token_source)

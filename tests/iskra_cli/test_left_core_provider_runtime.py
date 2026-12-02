@@ -199,7 +199,7 @@ def installs_ok(monkeypatch):
     calls = []
 
     def fake_install(identifier, *, force, enable, catalog_name=None, assume_deps_consent=None, **kw):
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         calls.append(catalog_name)
         (Path(get_hermes_home()) / "plugins" / catalog_name).mkdir(parents=True)
         return {"ok": True}
@@ -278,7 +278,7 @@ register_provider(ProviderProfile(name="copilot", display_name="Stand-in", auth_
 
 def test_a_provider_installed_during_resolution_resolves_in_that_same_call(tmp_path, monkeypatch):
     """A fast (cached) install lands inside the plugin-dir stamp TTL: the resolution that triggered it must
-    see the new profile, not answer "installed but not loaded: run hermes plugins enable"."""
+    see the new profile, not answer "installed but not loaded: run iskra plugins enable"."""
     import sys
 
     import providers

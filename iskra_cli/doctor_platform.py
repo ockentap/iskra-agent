@@ -1,4 +1,4 @@
-"""Host-platform checks for hermes doctor: interpreter, SQLite, certificates, macOS TCC, gateway supervision, command install.
+"""Host-platform checks for iskra doctor: interpreter, SQLite, certificates, macOS TCC, gateway supervision, command install.
 Split out of ``iskra_cli/doctor.py``, which re-exports every name so ``iskra_cli.doctor.<name>`` keeps resolving (and monkeypatching)."""
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from iskra_cli.doctor_report import (
     Finding, _fail_and_issue, _section, check_bool, check_fail, check_info, check_ok, check_warn, doctor_check,
     warn_on_error,
 )
-from hermes_constants import is_termux as _is_termux
+from iskra_constants import is_termux as _is_termux
 from iskra_cli._startup_fast import project_root_str
 from iskra_cli.steward import is_bundled_payload, read_install_stamp
 from hermes_platform.resolver import LookupContext, locate_command
@@ -531,7 +531,7 @@ def _check_windows_gateway_autostart(should_fix: bool, f: Finding) -> None:
     if not should_fix:
         for path in redundant:
             check_warn("Redundant gateway login item", f"({path})")
-        f.issues.append("Remove duplicate Windows gateway autostart entries: hermes doctor --fix")
+        f.issues.append("Remove duplicate Windows gateway autostart entries: iskra doctor --fix")
         return
     done, warnings = gateway_windows.reconcile_autostart_launchers()
     for message in done:
@@ -1030,7 +1030,7 @@ def _check_command_installation(should_fix: bool, f: Finding) -> None:
     elif link.exists():
         check_ok(f"{display}/{cmd_name} exists (non-symlink)")
     else:
-        detail = f"({cmd_name} command may not work in a terminal)" if bundled else "(hermes command may not work outside the venv)"
+        detail = f"({cmd_name} command may not work in a terminal)" if bundled else "(iskra command may not work outside the venv)"
         check_fail(f"{display}/{cmd_name} not found", detail)
         if not should_fix:
             f.issues.append(f"Missing {display}/{cmd_name} symlink — run '{cmd_name} doctor --fix'")

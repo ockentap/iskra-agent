@@ -24,13 +24,13 @@ def isolated_kanban_home(monkeypatch):
     os.makedirs(os.path.join(test_home, "profiles", "default"), exist_ok=True)
     monkeypatch.setenv("ISKRA_HOME", test_home)
     for mod in list(sys.modules.keys()):
-        if mod.startswith("iskra_cli") or mod.startswith("hermes_state") or mod == "hermes_constants":
+        if mod.startswith("iskra_cli") or mod.startswith("iskra_state") or mod == "iskra_constants":
             del sys.modules[mod]
     yield test_home
 
 
 def test_cli_dispatch_passes_max_in_progress_from_config(isolated_kanban_home, monkeypatch):
-    """#33488: hermes kanban dispatch must pass kanban.max_in_progress from
+    """#33488: iskra kanban dispatch must pass kanban.max_in_progress from
     config to dispatch_once. Without this, the global concurrency cap is
     unreachable from the CLI even though it works from the gateway."""
     from iskra_cli import kanban as kb_cli

@@ -63,13 +63,13 @@ def test_chat_error_response_returns_site_copy_verbatim_instead_of_double_wrappi
 
 
 
-# ── cli-30: hermes sessions with a bad id / unopenable DB ──────────────────
+# ── cli-30: iskra sessions with a bad id / unopenable DB ──────────────────
 
 
 
 def test_sessions_db_open_failure_points_to_repair(monkeypatch, capsys):
     from iskra_cli import sessions_cmd
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     # `list` is read-only: a missing store prints "empty" instead; make the file exist so the
     # open failure is the real corrupt-database case this copy is for.

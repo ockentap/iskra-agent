@@ -5,20 +5,20 @@ JSON-RPC), and starts the ACP agent server.
 
 Usage::
 
-    python -m acp_adapter.entry   # or: hermes acp / hermes-acp
+    python -m acp_adapter.entry   # or: iskra acp / hermes-acp
 """
 
-# IMPORTANT: hermes_bootstrap must be the very first import — UTF-8 stdio
-# on Windows.  No-op on POSIX.  See hermes_bootstrap.py for full rationale.
+# IMPORTANT: iskra_bootstrap must be the very first import — UTF-8 stdio
+# on Windows.  No-op on POSIX.  See iskra_bootstrap.py for full rationale.
 try:
-    import hermes_bootstrap
+    import iskra_bootstrap
 except ModuleNotFoundError as exc:
     # Partial ``iskra update`` (git-reset landed, ``uv pip install -e .`` did not).
-    if exc.name != "hermes_bootstrap" and not "hermes_bootstrap".startswith(f"{exc.name}."):
+    if exc.name != "iskra_bootstrap" and not "iskra_bootstrap".startswith(f"{exc.name}."):
         raise  # the bootstrap exists but cannot load: skipping it would skip PM activation
 else:
     # Stop a ``utils/``/``proxy/``/``ui/`` package in the launch cwd from shadowing Hermes modules.
-    hermes_bootstrap.harden_import_path()
+    iskra_bootstrap.harden_import_path()
 
 # `iskra-acp` runs without iskra_cli.main: repair a `iskra update` killed mid-pull here, before
 # importing anything else from the checkout (a no-op under `iskra acp`, which already did).
@@ -32,7 +32,7 @@ import asyncio
 import logging
 import os
 import sys
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from iskra_cli._startup_fast import project_root_str
 
 

@@ -1,4 +1,4 @@
-"""Profile-ID gates take their grammar from ``hermes_constants.PROFILE_ID_RE`` (state-24, #155595).
+"""Profile-ID gates take their grammar from ``iskra_constants.PROFILE_ID_RE`` (state-24, #155595).
 
 Each gate below once held its own copy of ``^[a-z0-9][a-z0-9_-]{0,63}$``. Copies drift silently: the
 owner is changed and one gate keeps accepting or refusing the old set. Swapping the owner for a
@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-import hermes_constants
+import iskra_constants
 
 # Accepted by the real grammar, refused by the swapped one; then the reverse.
 OLD_ONLY = "work"
@@ -89,7 +89,7 @@ def test_gate_accepts_exactly_what_the_owner_accepts(gate, monkeypatch):
     assert check(OLD_ONLY) == OLD_ONLY
     assert check(NEW_ONLY) is None
 
-    monkeypatch.setattr(hermes_constants, "PROFILE_ID_RE", SWAPPED)
+    monkeypatch.setattr(iskra_constants, "PROFILE_ID_RE", SWAPPED)
 
     assert check(NEW_ONLY) == NEW_ONLY
     assert check(OLD_ONLY) is None
@@ -106,7 +106,7 @@ def test_launchd_fleet_labels_follow_the_owner(monkeypatch):
     monkeypatch.setattr(iskra_cli.profiles, "list_profiles", lambda: profiles)
 
     assert launchd_gateway_labels_for_install() == ["ai.hermes.gateway", "ai.hermes.gateway-work"]
-    monkeypatch.setattr(hermes_constants, "PROFILE_ID_RE", SWAPPED)
+    monkeypatch.setattr(iskra_constants, "PROFILE_ID_RE", SWAPPED)
     assert launchd_gateway_labels_for_install() == [
         "ai.hermes.gateway", "ai.hermes.gateway-zz.alpha", "ai.hermes.gateway-zz.custom",
     ]
@@ -118,7 +118,7 @@ def test_session_store_owner_follows_the_owner(tmp_path, monkeypatch):
     from persistence.sqlite.conversation._store.sessions import _own_profile_name
 
     root = tmp_path / ".hermes"
-    monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: root)
+    monkeypatch.setattr(iskra_constants, "get_default_hermes_root", lambda: root)
 
     def owner(name: str):
         home = root / "profiles" / name
@@ -127,6 +127,6 @@ def test_session_store_owner_follows_the_owner(tmp_path, monkeypatch):
 
     assert owner(OLD_ONLY) == OLD_ONLY
     assert owner(NEW_ONLY) is None
-    monkeypatch.setattr(hermes_constants, "PROFILE_ID_RE", SWAPPED)
+    monkeypatch.setattr(iskra_constants, "PROFILE_ID_RE", SWAPPED)
     assert owner(NEW_ONLY) == NEW_ONLY
     assert owner(OLD_ONLY) is None

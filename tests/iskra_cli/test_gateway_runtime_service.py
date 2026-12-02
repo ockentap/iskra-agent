@@ -195,7 +195,7 @@ def test_launchd_verifies_the_osascript_wrapped_command_the_installer_writes(cas
     if case == "osascript_non_gateway":
         command = ["/bin/sh", "-c", "id"]
     if case == "tampered_bootstrap":
-        tampered = command[3].replace("import hermes_bootstrap; ", "import hermes_bootstrap; print('injected'); ")
+        tampered = command[3].replace("import iskra_bootstrap; ", "import iskra_bootstrap; print('injected'); ")
         assert tampered != command[3]
         command[3] = tampered
     if case == "arbitrary_inline":

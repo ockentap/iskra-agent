@@ -19,7 +19,7 @@ description: |
   - No file access: stack files are passed in and returned as text; writing goes through Hermes' write_file and its approvals.
   - No credentials, no shell commands, no background processes; 6-hour in-memory cache only.
   - The pre_llm_call hook only reads the current user message, matches keywords locally and appends a fixed note; it sends nothing anywhere.
-  - Stdlib only, no Python dependencies (YAML via Hermes' public hermes_yaml helper).
+  - Stdlib only, no Python dependencies (YAML via Hermes' public iskra_yaml helper).
 maintainer: adriens
 tier: community
 category: tools

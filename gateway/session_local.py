@@ -514,7 +514,7 @@ def _resolve_session_effort_fields(
         api_mode = getattr(view, 'api_mode', None)
     elif policy is not None:
         from agent.fast_mode import parse_service_tier
-        from hermes_constants import resolve_reasoning_config
+        from iskra_constants import resolve_reasoning_config
         effective, next_model = policy.effective(authority, secrets=False)
         route = effective.get('model') or {}
         config = (None if tier_override is not None

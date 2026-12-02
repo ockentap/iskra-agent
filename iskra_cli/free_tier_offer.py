@@ -37,7 +37,7 @@ _clock = time.time  # tests swap this for a fake clock
 
 
 def _path(kind: str):
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
     return get_default_hermes_root() / "free_tier" / _RECORDS[kind]
 
 

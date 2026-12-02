@@ -49,7 +49,7 @@ def _profile_args() -> list[str] | None:
     import os
 
     from iskra_cli.profiles import get_active_profile_name, profile_matches_home
-    from hermes_constants import get_default_hermes_root, hermes_root_for_environment
+    from iskra_constants import get_default_hermes_root, hermes_root_for_environment
 
     root_vars = {"ISKRA_HOME", "ISKRA_DATA_DIR_SUFFIX"}  # the resumed command carries neither
     fresh_root = hermes_root_for_environment({k: v for k, v in os.environ.items() if k.upper() not in root_vars})
@@ -91,7 +91,7 @@ def resume_argv_prefix(surface: str = "cli", *flags: str) -> tuple[str, ...] | N
     can bring this session back (report nothing)."""
     import os
 
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     if os.environ.get("ISKRA_TUI_GATEWAY_URL", "").strip():
         return None  # attached to a named gateway: a fresh launch would open this machine's store instead

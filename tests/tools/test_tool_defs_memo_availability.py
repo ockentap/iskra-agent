@@ -345,7 +345,7 @@ def test_selection_widened_by_a_late_connection_appends_with_the_generation_unch
     """``adopt_late_connections`` widens the selection to a server another session already
     connected in this process: nothing registers, the generation stays put, and the server's
     tools must still append between turns, as on main."""
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
     from tools.connectors import mcp as connectors_mcp
     from tools.mcp_tool_agent import refresh_agent_mcp_tools
 

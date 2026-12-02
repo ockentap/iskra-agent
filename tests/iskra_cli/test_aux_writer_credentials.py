@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 import pytest
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 OLD_SECRET = "old-endpoint-secret"
 

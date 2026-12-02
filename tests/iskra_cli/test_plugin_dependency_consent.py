@@ -4,7 +4,7 @@ import os
 import subprocess
 
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli import plugins_cmd
 from tests.pm.test_plugin_survival_contract import admission_env

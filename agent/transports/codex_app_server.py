@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from typing import Any, Optional
 
 from agent.deadline import kill_process_tree
-from agent.transports.hermes_tools_mcp_server import ISKRA_TOOLS_MCP_SERVER_NAME
+from agent.transports.iskra_tools_mcp_server import ISKRA_TOOLS_MCP_SERVER_NAME
 from tools.environments.local import hermes_subprocess_env
 
 MIN_CODEX_VERSION = (0, 125, 0)

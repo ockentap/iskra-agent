@@ -263,7 +263,7 @@ def test_named_profile_reroute_defers_limit_to_final_process(monkeypatch, tmp_pa
     """The launcher profile must not leak its limit across machine re-exec."""
     from iskra_cli import main as cli_main
     import iskra_cli.profiles
-    import hermes_constants
+    import iskra_constants
     from tools.environments import local as local_environment
 
     calls: list[str] = []
@@ -287,7 +287,7 @@ def test_named_profile_reroute_defers_limit_to_final_process(monkeypatch, tmp_pa
         lambda **kwargs: {},
     )
     monkeypatch.setattr(
-        hermes_constants,
+        iskra_constants,
         "get_default_hermes_root",
         lambda: tmp_path,
     )

@@ -10,7 +10,7 @@ from iskra_cli import sessions_cmd
 
 def test_sessions_observational_commands_on_missing_store_stay_empty(monkeypatch, tmp_path, capsys):
     """Fresh profile: list/stats/pinned report empty without creating a writable store."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     db_path = get_hermes_home() / "state.db"
 

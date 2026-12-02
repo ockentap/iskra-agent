@@ -24,7 +24,7 @@ from agent.checkpoints.manager import (
 from agent.checkpoints.maintenance import (
     clear_all, clear_legacy, maybe_auto_prune_checkpoints, prune_checkpoints, store_status,
 )
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 
 # =========================================================================

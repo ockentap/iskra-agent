@@ -15,7 +15,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from iskra_cli.debug_redaction import redact_debug_support_text
 from utils import atomic_json_write
 
@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 # Prepended to upload-bound content when redaction is enabled so paste reviewers know.
 _REDACTION_BANNER = (
-    "[hermes debug share: log content redacted at upload time. "
+    "[iskra debug share: log content redacted at upload time. "
     "run with --no-redact to disable]\n")
 _PASTE_RS_URL = "https://paste.rs/"  # primary; dpaste.com is the fallback
 _DPASTE_COM_URL = "https://dpaste.com/api/"
@@ -564,7 +564,7 @@ def run_debug_share(args):
         print(_FULL_LOGS_HINT)
     else:
         print(f"\n⏱  Pastes will auto-delete in {result.auto_delete_seconds // 3600} hours.\n"
-              "To delete now:  hermes debug delete <url>\n"
+              "To delete now:  iskra debug delete <url>\n"
               "\nShare these links with the Hermes team for support.")
         print(_FULL_LOGS_HINT)
 
@@ -656,7 +656,7 @@ def run_debug_delete(args):
     """Delete one or more paste URLs uploaded by /debug."""
     urls = getattr(args, "urls", [])
     if not urls:
-        print("Usage: hermes debug delete <url> [<url> ...]\n"
+        print("Usage: iskra debug delete <url> [<url> ...]\n"
               "  Deletes paste.rs pastes uploaded by 'iskra debug share'.")
         return
     for url in urls:
@@ -687,7 +687,7 @@ def run_debug(args):
 
 
 _DEBUG_USAGE = """\
-Usage: hermes debug <command>
+Usage: iskra debug <command>
 
 Commands:
   share    Upload an allowlisted debug summary to a public paste (full logs: --nous)

@@ -67,7 +67,7 @@ def store_path(root: Optional[Path] = None) -> Path:
     resolved through symlinks on both sides. Every profile one process serves maps to the same
     root, so this read is profile-independent by design (not a launch-profile leak)."""
     if root is None:
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         home = Path(os.path.abspath(get_hermes_home()))
         root = (home.parent.parent if home.parent.name.lower() == "profiles" else home).resolve()

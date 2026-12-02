@@ -53,10 +53,10 @@ def test_historical_payload_maps_to_takeover_request_schema(tmp_path, desktop, r
     # The retired updater reaches the takeover through the NEW tree's hand-off module; this
     # checkout is the whole tree the child sees (CI has no editable finder for the source).
     shutil.copy2(source / "iskra_cli/update_handoff.py", package / "update_handoff.py")
-    # write_handoff resolves the home through hermes_constants; the child tree is the whole
+    # write_handoff resolves the home through iskra_constants; the child tree is the whole
     # sys.path (CI has no editable finder), so give it the names the hand-off reads (the
     # payload lands beside the receipts in the ROOT home, which is ISKRA_HOME here).
-    (root / "hermes_constants.py").write_text(
+    (root / "iskra_constants.py").write_text(
         "import os\nfrom pathlib import Path\n"
         "def get_hermes_home():\n    return Path(os.environ['ISKRA_HOME'])\n"
         "get_default_hermes_root = get_hermes_home\n", encoding="utf-8",
@@ -94,10 +94,10 @@ def test_shipped_post_swap_argv_enters_takeover_before_current_cli(tmp_path):
     package.mkdir(parents=True)
     (package / "__init__.py").write_text("", encoding="utf-8")
     (package / "main.py").write_text(
-        "import hermes_bootstrap\nraise AssertionError('current CLI parsed a legacy continuation')\n",
+        "import iskra_bootstrap\nraise AssertionError('current CLI parsed a legacy continuation')\n",
         encoding="utf-8",
     )
-    for relative in ("hermes_bootstrap.py", "iskra_cli/update_handoff.py", "iskra_cli/_old_updater.py"):
+    for relative in ("iskra_bootstrap.py", "iskra_cli/update_handoff.py", "iskra_cli/_old_updater.py"):
         shutil.copy2(source / relative, root / relative)
     shutil.copytree(source / "hermes_agent", root / "hermes_agent", ignore=shutil.ignore_patterns("__pycache__"))
     (package / "_update_takeover.py").write_text(
@@ -556,7 +556,7 @@ def test_a_finish_child_that_cannot_start_after_the_commit_is_owed_not_failed(tm
     OSError starting update_finish used to land in the preparation catch-all: receipt failed,
     .update_exit_code=1, exit 1 for a committed update (review C7, invariant 3)."""
     from iskra_cli import _update_takeover, update_custody, update_lock, update_receipt
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     class _Lock:
         holder = None
@@ -598,7 +598,7 @@ def test_the_takeover_breadcrumb_is_written_temp_fsync_rename(tmp_path, monkeypa
     """With the host record unwritable the takeover falls back to the per-home breadcrumb; it was
     written in place (review C12, invariant 5): a crash mid-write left a truncated debt record."""
     from iskra_cli import _update_takeover, update_host_obligation
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     monkeypatch.setattr(update_host_obligation, "write_host_obligation", lambda **_kw: False)
     monkeypatch.setattr(_update_takeover, "_head_sha", lambda _root: "a" * 40)

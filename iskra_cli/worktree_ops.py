@@ -26,7 +26,7 @@ from iskra_cli.git_commit_graph import (
     refresh_commit_graph,
     run_bounded_git,
 )
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from utils import atomic_json_write
 
 logger = logging.getLogger("cli")

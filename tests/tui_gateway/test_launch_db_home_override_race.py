@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 from persistence.conversation.messages import NewMessage
 from persistence.conversation.sessions import NewSession
 from persistence_assembly import close_all_stores, live_stores, open_persistence, profile_scope, store_location

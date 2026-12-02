@@ -198,7 +198,7 @@ def _commit_staged_replacements(staged, *, on_committed=None, tag: str = "", on_
     A plain file is never absent, not even for one rename: its backup is a hardlink (or, without
     hardlinks, a complete copy) and ``os.replace`` lands the new bytes over it; only directories move
     aside. The root modules every launcher imports first
-    (``hermes_constants``, ``hermes_bootstrap``) therefore always import, and ``hermes_bootstrap`` runs the
+    (``iskra_constants``, ``iskra_bootstrap``) therefore always import, and ``iskra_bootstrap`` runs the
     journal-driven restore even while a killed swap left a directory (``iskra_cli/`` included) moved aside.
     """
     swapped: list[tuple[str, str]] = []  # (dst, backup) in swap order; "" = absent
@@ -394,7 +394,7 @@ def _require_staging_space(extracted: str, entries: list[str], project_root: str
         # same-filesystem renames and rolls back every swap if any one fails. Replacing entries
         # one-at-a-time (the previous shape) meant an interruption partway left `agent/` new and `tools/`
         # stale — all files valid, the tree unbootable. Files matter as much as directories here: the repo
-        # root holds 20 first-party modules (run_agent.py, cli.py, hermes_constants.py, ...). Check up front
+        # root holds 20 first-party modules (run_agent.py, cli.py, iskra_constants.py, ...). Check up front
         # so we fail with a clear message instead of running out mid-copy.
         os.path.getsize(os.path.join(dirpath, f))
         for entry in entries

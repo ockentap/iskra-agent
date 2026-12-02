@@ -19,7 +19,7 @@ class _AbortedStartupRunner:
         # The unified bootstrap builds the session authority against the runner's real store
         # and stops it on every exit path (same shape as test_startup_restart_race.py).
         from gateway.session import SessionStore
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         self.session_store = SessionStore(get_hermes_home() / 'sessions', config)
         self._session_db = self.persistence = self.session_store._scoped_persistence()
         self._draining = False
@@ -58,7 +58,7 @@ async def test_sigusr1_handler_installed_by_start_gateway_logs_graceful_restart(
         ("gateway.status.remove_pid_file", lambda: None),
         ("gateway.status.release_gateway_runtime_lock", lambda: None),
         ("tools.skills_sync.sync_skills", lambda quiet=True: None),
-        ("hermes_logging.setup_logging", lambda hermes_home, mode: None),
+        ("iskra_logging.setup_logging", lambda hermes_home, mode: None),
         ("tools.mcp.lifecycle.shutdown_mcp_servers", lambda: None),
     ):
         monkeypatch.setattr(target, value)

@@ -21,7 +21,7 @@ from contextlib import redirect_stdout
 
 import pytest
 
-import hermes_constants
+import iskra_constants
 from iskra_cli.gateway_enroll import _warn_if_secondary_multiplex_profile
 
 
@@ -30,7 +30,7 @@ def topology(tmp_path, monkeypatch):
     """Standard multiplex layout: default root + one secondary profile."""
     root = tmp_path / "root"
     (root / "profiles" / "alice").mkdir(parents=True)
-    monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: root)
+    monkeypatch.setattr(iskra_constants, "get_default_hermes_root", lambda: root)
     monkeypatch.delenv("GATEWAY_MULTIPLEX_PROFILES", raising=False)
     return root
 

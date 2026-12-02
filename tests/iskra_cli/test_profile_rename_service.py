@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from iskra_cli import gateway, profiles
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
 
 @pytest.fixture

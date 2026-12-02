@@ -96,7 +96,7 @@ def _launch_profile_scope():
     if not is_multiplex_active():
         return contextlib.nullcontext()
     from gateway.run import _profile_runtime_scope  # late import to avoid cycle
-    from hermes_constants import get_process_hermes_home
+    from iskra_constants import get_process_hermes_home
 
     return _profile_runtime_scope(get_process_hermes_home())
 
@@ -126,7 +126,7 @@ def relay_explicitly_disabled() -> bool:
     from gateway.config_loader import (
         bridge_platform_shared_keys, merge_platform_sections, read_yaml_layers, with_yaml_fallback,
     )
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     home = get_hermes_home()
 

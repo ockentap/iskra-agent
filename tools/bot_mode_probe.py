@@ -45,7 +45,7 @@ _cached: dict[str, str] = {}
 
 def _default_home() -> str:
     """Ambient process ISKRA_HOME (env, else the platform default) as a string."""
-    from hermes_constants import get_process_hermes_home
+    from iskra_constants import get_process_hermes_home
     return str(get_process_hermes_home())
 
 
@@ -72,13 +72,13 @@ def _profile_name(home: Path) -> str:
 
 def _handle(name: str, names: Collection[str]) -> str:
     """The @handle a local profile answers to; ``names`` are the roster's folder ids. The default
-    profile is @hermes only while no real profile holds that name: a pre-reservation
+    profile is @iskra only while no real profile holds that name: a pre-reservation
     ``profiles/hermes`` keeps @hermes, and the default answers to @default."""
     return "hermes" if name == "default" and "hermes" not in names else name
 
 
 def _profile_for_handle(handle: str, names: Collection[str]) -> str:
-    """The folder id a bare @handle names on this install: @hermes is the default profile's alias
+    """The folder id a bare @handle names on this install: @iskra is the default profile's alias
     only while no real profile holds that name (a pre-reservation ``profiles/hermes`` keeps it)."""
     return "default" if handle == "hermes" and "hermes" not in names else handle
 
@@ -88,7 +88,7 @@ def _roster(root: Path) -> list[tuple[str, Path]]:
     predicate as ``profile list``: infra dirs (``sessions/``, ``logs/``) and tombstones are not
     teammates (#99392), and neither is a marker-carrying dir whose name is not a profile id —
     a parked backup or staging dir must never become a ``message_agent`` target (#116905)."""
-    from hermes_constants import PROFILE_ID_RE, named_profile_is_live
+    from iskra_constants import PROFILE_ID_RE, named_profile_is_live
 
     profiles = root / "profiles"
     named = _swallow(
@@ -113,7 +113,7 @@ def _read_yaml_dict(path: Path, needle: str | None = None) -> dict | None:
         raw = path.read_text(encoding="utf-8-sig", errors="replace")
         if needle is not None and needle not in raw:
             return None
-        import hermes_yaml as yaml
+        import iskra_yaml as yaml
 
         data = yaml.safe_load(raw)
         return data if isinstance(data, dict) else None
@@ -402,7 +402,7 @@ def capability_fingerprint(home: str | os.PathLike | None = None) -> str:
         # scoped to the bot's home via the override the loaders already honor.
         from agent.skill_utils import parse_config_string_list
         from iskra_cli.config import load_config_readonly
-        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
         token = set_hermes_home_override(str(resolved))
         try:

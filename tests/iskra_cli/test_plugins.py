@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli.plugins import (
     ENTRY_POINTS_GROUP,
@@ -2408,11 +2408,11 @@ class TestPluginCommands:
         (``gateway/run.py``'s ``_profile_scope`` context manager) and by
         subagent/embedded callers: it swaps ``ISKRA_HOME`` via a
         context-local ContextVar, which — per
-        ``hermes_constants.set_hermes_home_override`` — deliberately does
+        ``iskra_constants.set_hermes_home_override`` — deliberately does
         NOT touch ``os.environ``. A regression test that only flips the
         ``ISKRA_HOME`` env var never exercises this path.
         """
-        from hermes_constants import set_hermes_home_override, reset_hermes_home_override
+        from iskra_constants import set_hermes_home_override, reset_hermes_home_override
         import iskra_cli.plugins as plugins_mod
 
         def write_engine_plugin(home: Path) -> None:
@@ -2496,7 +2496,7 @@ class TestPluginCommands:
         leaking the previous profile's module-level state (and code) into
         the new profile.
         """
-        from hermes_constants import set_hermes_home_override, reset_hermes_home_override
+        from iskra_constants import set_hermes_home_override, reset_hermes_home_override
         import iskra_cli.plugins as plugins_mod
 
         def write_stateful_plugin(home: Path, marker: str) -> None:

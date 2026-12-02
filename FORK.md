@@ -6,7 +6,7 @@ is retained in `LICENSE`; the project lives at `ockentap/iskra-agent`.
 ## What this fork changes (surface rebrand)
 
 Everything below is user-facing naming only. Internal module names (`iskra_cli/`,
-`hermes_state_*`, `hermes_constants.py`), environment variables (`ISKRA_*`), config
+`hermes_state_*`, `iskra_constants.py`), environment variables (`ISKRA_*`), config
 keys, database schema and skill/plugin APIs are deliberately **unchanged**, so this
 fork can still merge upstream and can still load existing skills and plugins.
 
@@ -17,7 +17,7 @@ fork can still merge upstream and can still load existing skills and plugins.
 | Launcher | `./iskra` at repo root |
 | Agent identity | `agent/prompt_builder.py`: "You are Iskra." |
 | Version banner | `iskra_cli/banner.py`, `agent/legacy_cli.py`, `iskra_cli/status.py` |
-| Data directory | default `~/.iskra` (was `~/.hermes`), `hermes_constants.py` |
+| Data directory | default `~/.iskra` (was `~/.hermes`), `iskra_constants.py` |
 | Gateway header | WhatsApp default reply prefix → `☤ *Iskra*` |
 | Copy | Backticked and bare `iskra <cmd>` hints → `iskra`, across code, root modules and tests (~3,900) |
 | Locales | `locales/*.yaml`: product name → Iskra, `~/.hermes` → `~/.iskra`, 33 files / ~6,200 strings |

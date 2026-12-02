@@ -130,7 +130,7 @@ def cmd_fallback_list(args) -> None:
     """Print the current fallback chain."""
     config, chain = _load_chain("  No fallback providers configured.")
     if chain is None:
-        print("  Add one with:  hermes fallback add\n")
+        print("  Add one with:  iskra fallback add\n")
         return
     print()
     if primary := _describe_primary(config):

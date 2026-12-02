@@ -10,7 +10,7 @@ import os
 from unittest.mock import Mock, patch
 
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from tui_gateway import server
 

@@ -163,7 +163,7 @@ def isolated_checkout(tmp_path: Path) -> Path:
     (root / "iskra_cli").mkdir()
     (root / "scripts").mkdir()
     for relative in ("activate", "activate.fish", "activate.ps1", "scripts/_activation.sh",
-                     "hermes_constants.py", "iskra_cli/__init__.py",
+                     "iskra_constants.py", "iskra_cli/__init__.py",
                      "pm/environments.py", "iskra_cli/runtime_state.py"):
         shutil.copy2(REPO_ROOT / relative, root / relative)
     # Environment-only tests do not exercise provisioning; the runtime tests

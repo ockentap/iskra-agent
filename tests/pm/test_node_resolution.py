@@ -8,7 +8,7 @@ import subprocess
 
 import pytest
 
-import hermes_constants
+import iskra_constants
 import pm
 from pm import paths
 from pm.lock import Facts, Lockfile
@@ -73,10 +73,10 @@ def test_pm_node_wins_over_legacy_tree_and_composes_child_environment(node_store
 
     selected = pm.installed_package("node")
     assert selected is not None and selected.binary == binary
-    resolved = hermes_constants.find_node_executable("node")
+    resolved = iskra_constants.find_node_executable("node")
     assert resolved is not None and resolved == str(binary)
     base = {"PATH": str(Path(external).parent), "CALLER_VALUE": "preserved"}
-    environment = hermes_constants.with_hermes_node_path(base)
+    environment = iskra_constants.with_hermes_node_path(base)
     assert environment == pm.env_for("npm", base_env=base)
     assert shutil.which("node", path=environment["PATH"]) == str(binary)
     child = subprocess.run(
@@ -108,9 +108,9 @@ def test_passive_discovery_never_installs_or_repairs_a_legacy_tree(tmp_path, mon
         raise AssertionError("passive lookup must not provision anything")
 
     monkeypatch.setattr(pm, "ensure", forbidden_install)
-    assert hermes_constants.find_node_executable("node") is None
-    assert hermes_constants.find_node_executable("npm") is None
-    assert hermes_constants.with_hermes_node_path({"PATH": ""}) == {"PATH": ""}
+    assert iskra_constants.find_node_executable("node") is None
+    assert iskra_constants.find_node_executable("npm") is None
+    assert iskra_constants.with_hermes_node_path({"PATH": ""}) == {"PATH": ""}
     assert attempts == []
     assert {p.relative_to(home): p.read_bytes() for p in home.rglob("*") if p.is_file()} == before
     assert not (home / "tools").exists()
@@ -122,7 +122,7 @@ def test_passive_discovery_never_installs_or_repairs_a_legacy_tree(tmp_path, mon
     npm.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     npm.chmod(0o755)
     monkeypatch.setenv("PATH", str(external))
-    assert hermes_constants.find_node_executable("npm") is None
+    assert iskra_constants.find_node_executable("npm") is None
     assert attempts == []
     assert not (home / "tools").exists()
 
@@ -130,9 +130,9 @@ def test_passive_discovery_never_installs_or_repairs_a_legacy_tree(tmp_path, mon
 @pytest.mark.platforms("posix")
 def test_explicit_node_path_is_not_replaced_by_managed_name(node_store):
     _home, _binary, external = node_store
-    assert hermes_constants.find_node_executable(external) == external
-    assert hermes_constants.find_node_executable(str(Path(external).with_name("missing-node"))) is None
-    assert hermes_constants.find_node_executable("not-a-node-command") is None
+    assert iskra_constants.find_node_executable(external) == external
+    assert iskra_constants.find_node_executable(str(Path(external).with_name("missing-node"))) is None
+    assert iskra_constants.find_node_executable("not-a-node-command") is None
 
 
 @pytest.mark.platforms("posix")
@@ -150,13 +150,13 @@ def test_npm_and_npx_use_the_paired_pm_entry(node_store, monkeypatch):
     before = paths.facts_path().read_bytes()
     monkeypatch.setenv("PATH", "")
 
-    assert hermes_constants.find_node_executable("npm") == str(binary)
-    assert hermes_constants.find_node_executable("npx") == str(companion)
-    environment = hermes_constants.with_hermes_node_path({"PATH": ""})
+    assert iskra_constants.find_node_executable("npm") == str(binary)
+    assert iskra_constants.find_node_executable("npx") == str(companion)
+    environment = iskra_constants.with_hermes_node_path({"PATH": ""})
     assert shutil.which("npm", path=environment["PATH"]) == str(binary)
     assert shutil.which("node", path=environment["PATH"]) == str(node)
     for command in ("npm", "npx"):
-        resolved = hermes_constants.find_node_executable(command)
+        resolved = iskra_constants.find_node_executable(command)
         assert resolved is not None
         result = subprocess.run(
             [resolved, "--version"], env=environment,
@@ -165,7 +165,7 @@ def test_npm_and_npx_use_the_paired_pm_entry(node_store, monkeypatch):
         assert result.stdout.strip() == Lockfile(paths.lockfile_path()).version("npm")
     assert paths.facts_path().read_bytes() == before
     companion.unlink()
-    assert hermes_constants.find_node_executable("npx") is None
+    assert iskra_constants.find_node_executable("npx") is None
 
 
 @pytest.mark.platforms("windows")
@@ -176,8 +176,8 @@ def test_windows_path_prefers_launchable_cmd_but_never_for_pm_tools(tmp_path, mo
         for name in (tool, f"{tool}.ps1", f"{tool}.cmd"):
             (tmp_path / name).write_text("@exit /b 0\n", encoding="utf-8")
     # pnpm is an explicit user choice (lsp.package_manager); npm is only ever PM's.
-    assert hermes_constants.find_node_executable("pnpm") == str(tmp_path / "pnpm.cmd")
-    assert hermes_constants.find_node_executable("npm") is None
+    assert iskra_constants.find_node_executable("pnpm") == str(tmp_path / "pnpm.cmd")
+    assert iskra_constants.find_node_executable("npm") is None
 
 
 @pytest.fixture

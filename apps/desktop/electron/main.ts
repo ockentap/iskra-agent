@@ -1356,7 +1356,7 @@ const PROFILE_NAME_RE = DESKTOP_PROFILE_NAME_RE
 // hermesDesktop.updates.setBranch().
 const DEFAULT_UPDATE_BRANCH = 'main'
 // desktop.log lives under ISKRA_HOME/logs/ so it sits next to agent.log,
-// errors.log, gateway.log produced by hermes_logging.setup_logging — one log
+// errors.log, gateway.log produced by iskra_logging.setup_logging — one log
 // directory per user, regardless of which UI surface produced the line.
 const DESKTOP_LOG_PATH = path.join(ISKRA_HOME, 'logs', 'desktop.log')
 const DESKTOP_LOG_FLUSH_MS = 120

@@ -298,7 +298,7 @@ def _nous_device_auth_timeout_message(portal_base_url: str) -> str:
         "  Portal sign-in is required before the device code can be approved.\n"
         "  If the browser showed a CAPTCHA / 'You did not pass CAPTCHA' error,\n"
         "  finish signing in at the Portal in a normal browser tab, then retry:\n"
-        "    hermes portal\n"
+        "    iskra portal\n"
         f"  Portal login: {portal}/login")
 
 
@@ -452,7 +452,7 @@ def _print_login_success(
     print()
     print("Login successful!")
     if show_auth_state:
-        from hermes_constants import display_hermes_home as _dhh
+        from iskra_constants import display_hermes_home as _dhh
         print(f"  Auth state: {_dhh()}/auth.json")
     print(f"  Config updated: {config_path} (model.provider={provider_id})")
 

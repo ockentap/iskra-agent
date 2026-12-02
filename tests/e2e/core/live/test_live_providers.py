@@ -199,7 +199,7 @@ def test_three_turn_tool_conversation(case: LiveCase, live_home: Path, monkeypat
     runtime = _resolve(case.provider, model)
     assert runtime.get("api_key") == secret, f"{case.id}: resolver did not pick the {case.key_env} credential"
 
-    from hermes_constants import parse_reasoning_effort
+    from iskra_constants import parse_reasoning_effort
     from persistence_assembly import open_persistence, profile_scope
     from run_agent import AIAgent
     from tests.fixtures.storage_read import transcript_rows

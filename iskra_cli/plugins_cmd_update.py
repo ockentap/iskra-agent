@@ -332,7 +332,7 @@ def cmd_check_updates(args: Any | None = None) -> None:
     console.print()
     console.print(table)
     console.print()
-    console.print("[dim]Check-only. Apply with: hermes plugins update <name>, or "
+    console.print("[dim]Check-only. Apply with: iskra plugins update <name>, or "
                   "iskra plugins update to update them all[/dim]")
 
 

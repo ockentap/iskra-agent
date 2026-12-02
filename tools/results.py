@@ -42,7 +42,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, NamedTuple
 
 from agent.model_metadata import CHARS_PER_TOKEN
-from hermes_constants import hermes_home_key
+from iskra_constants import hermes_home_key
 from session_rules.media import PRUNED_SUBDIR, SPILLOVER_SUBDIR, archive_refs_in_text
 from tools.registry import registry
 
@@ -264,7 +264,7 @@ _spillover_pruned_homes: set = set()  # profile home keys already swept this pro
 
 def get_spillover_dir():
     """Return $ISKRA_HOME/cache/spillover as a Path (not created)."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     return get_hermes_home() / SPILLOVER_SUBDIR
 
 
@@ -348,7 +348,7 @@ def cleanup_spillover_cache(max_age_hours: int | None = None) -> int:
     unlink SessionDB delete/prune performs, not with the age sweep."""
     age_hours = _spillover_retention_hours() if max_age_hours is None else max_age_hours
     cutoff = time.time() - (age_hours * 3600)
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     home = get_hermes_home()
     return sum(_sweep_archive_dir(home / subdir, cutoff) for subdir in _ARCHIVE_SUBDIRS)
 
@@ -385,7 +385,7 @@ def _prune_spillover_once() -> None:
     """Best-effort prune, at most once per process PER PROFILE HOME (CLI-only installs never run
     housekeeping; a multiplexed gateway must sweep every profile's ``cache/spillover``, not just the
     first one that spilled)."""
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
     home_key = hermes_home_key()
     with _spillover_prune_lock:
         if home_key in _spillover_pruned_homes:
@@ -418,7 +418,7 @@ def _write_to_spillover(content: str, filename: str, subdir: str = SPILLOVER_SUB
     data = content.encode("utf-8", errors="replace")
     created = False
     try:
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         spill_dir = get_hermes_home() / subdir
         spill_dir.mkdir(parents=True, exist_ok=True)
         path = spill_dir / filename
@@ -533,7 +533,7 @@ def _archive_stub_path(host_path: str) -> str:
     ``/``-separated, so the reference scan finds ``cache/pruned/<name>`` in either form."""
     from pathlib import Path, PurePath
 
-    from hermes_constants import display_hermes_home, get_hermes_home
+    from iskra_constants import display_hermes_home, get_hermes_home
 
     if _archive_backend() != "local":
         from tools.credential_files import to_agent_visible_cache_path
@@ -558,7 +558,7 @@ def write_pruned_original(content: str, session_id: str, tool_name: str, tool_ca
         ext = "json"
     except ValueError:
         ext = "txt"
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     if _archive_backend() is None:
         return None
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
@@ -614,7 +614,7 @@ def _readback_archive_path(tool_name: str, tool_args: str) -> str | None:
     from pathlib import Path, PurePath
 
     from agent.context_compressor import _json_dict
-    from hermes_constants import display_hermes_home, get_hermes_home
+    from iskra_constants import display_hermes_home, get_hermes_home
 
     path = _json_dict(tool_args).get("path")
     if not isinstance(path, str) or not path or not _backend_reads_host_files():
@@ -724,7 +724,7 @@ def archive_list_for_summary(named: set[str], kept: list[dict[str, Any]]) -> str
     deterministic list to append to the committed summary; ``""`` when none. The generated summary may drop
     a pointer: this list keeps the model's recovery path, and the reference the retention sweep reads,
     whatever the summarizer wrote."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     missing = named - pruned_archive_refs(kept)
     if not missing:

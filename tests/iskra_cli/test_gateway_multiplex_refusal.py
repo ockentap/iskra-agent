@@ -12,7 +12,7 @@ from contextlib import redirect_stdout
 
 import pytest
 
-import hermes_constants
+import iskra_constants
 
 
 @pytest.fixture
@@ -23,7 +23,7 @@ def standalone_home(tmp_path, monkeypatch):
     (root / "config.yaml").write_text("model:\n  default: x\n", encoding="utf-8")
     (home / "config.yaml").write_text("gateway:\n  standalone: true\n", encoding="utf-8")
     monkeypatch.setenv("ISKRA_HOME", str(home))
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None)
     from iskra_cli import gateway as gw
     # The probe seams live on the iskra_cli.gateway facade, like the other refusal tests.
     monkeypatch.setattr(gw, "_is_service_installed", lambda: False)

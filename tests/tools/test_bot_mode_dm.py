@@ -496,7 +496,7 @@ def test_connection_qualified_target_reaches_the_relay_not_a_look_alike_local_bo
 
 def test_ambiguous_friendly_name_fails_closed(tmp_path, monkeypatch):
     """Two bots titled the same must not let a DM land on whichever sorts first; the
-    reserved @hermes alias can never be hijacked by a rename."""
+    reserved @iskra alias can never be hijacked by a rename."""
     calls = _capture_spawn(monkeypatch)
     home = _managed_home(tmp_path, teammates=("aaa", "bbb", "ops"))
     _canonical_target(monkeypatch, home, *(home / "profiles" / name for name in ("aaa", "bbb", "ops")))

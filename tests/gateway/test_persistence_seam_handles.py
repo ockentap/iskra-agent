@@ -7,7 +7,7 @@ import pytest
 
 from gateway.run import _SESSION_DB_UNPINNED, GatewayRunner
 from gateway.run_runtime_init import GatewayRuntimeInitMixin
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 
 class _Runner(GatewayRuntimeInitMixin):

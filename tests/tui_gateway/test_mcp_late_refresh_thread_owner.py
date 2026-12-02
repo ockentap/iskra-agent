@@ -25,7 +25,7 @@ import threading
 import pytest
 
 import iskra_cli.mcp_startup as startup
-from hermes_constants import hermes_home_key
+from iskra_constants import hermes_home_key
 from tui_gateway import entry
 
 

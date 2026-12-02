@@ -13,7 +13,7 @@ from contextlib import contextmanager
 
 import pytest
 
-from hermes_constants import (
+from iskra_constants import (
     get_hermes_home, hermes_home_key, reset_hermes_home_override, set_hermes_home_override)
 from speech import command_provider as tts_command_provider
 from speech.synthesis import lifecycle as tts_tool_lifecycle

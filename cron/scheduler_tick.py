@@ -34,7 +34,7 @@ def tick(verbose=True, adapters=None, loop=None, sync=True, *, can_dispatch=None
          headless: bool = False):
     from iskra_cli.backend_retirement import retirement
     from iskra_cli.profiles_run_elsewhere import run_elsewhere_for_home
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     # A plugin runs this profile's backend elsewhere, and that backend ticks this store: leave the
     # lock, the due scan and every job (``no_agent`` scripts build no agent) to it. Checked here

@@ -605,15 +605,15 @@ def test_stable_release_the_updater_refuses_is_held_not_offered(
     sibling = tmp_path / "sibling"
     monkeypatch.setattr("iskra_cli.backup._sibling_profile_homes", lambda h: [("sibling", sibling)])
     git("checkout", "-q", "-b", "release-line", base)
-    (root / "hermes_state_common.py").write_text("SCHEMA_SQL = 'CREATE TABLE IF NOT EXISTS sessions (id)'\n")
-    git("add", "hermes_state_common.py")
+    (root / "iskra_state_common.py").write_text("SCHEMA_SQL = 'CREATE TABLE IF NOT EXISTS sessions (id)'\n")
+    git("add", "iskra_state_common.py")
     git("commit", "-q", "-m", "release from the older line")
     release = git("rev-parse", "HEAD")
     git("checkout", "-q", "main")
     if not divergent:
         git("merge", "--no-ff", "-qm", "release on main's history", "release-line")
-    (root / "hermes_state_common.py").write_text("SCHEMA_SQL = 'CREATE TABLE IF NOT EXISTS session_admissions (seq)'\n")
-    git("add", "hermes_state_common.py")
+    (root / "iskra_state_common.py").write_text("SCHEMA_SQL = 'CREATE TABLE IF NOT EXISTS session_admissions (seq)'\n")
+    git("add", "iskra_state_common.py")
     git("commit", "-q", "-m", "gateway runtime")
     bare = tmp_path / "origin.git"
     git("clone", "-q", "--bare", str(root), str(bare), cwd=tmp_path)
@@ -683,10 +683,10 @@ def test_an_unfetched_release_is_judged_from_github(installation, tmp_path, monk
     responses[f"{api}/commits/v1.2.3"] = (200, {"sha": release})
     responses[f"{api}/compare/{git('rev-parse', 'HEAD')}...{release}"] = (200, {"status": "diverged"})
     responses[f"{api}/git/trees/{release}"] = (200, {"truncated": False, "tree": [
-        {"path": "hermes_state.py", "type": "blob"}, {"path": "hermes_state_common.py", "type": "blob"},
+        {"path": "iskra_state.py", "type": "blob"}, {"path": "iskra_state_common.py", "type": "blob"},
         {"path": "run_agent.py", "type": "blob"}]})
-    responses[f"/NousResearch/hermes-agent/{release}/hermes_state.py"] = (200, "from hermes_state_common import *\n")
-    responses[f"/NousResearch/hermes-agent/{release}/hermes_state_common.py"] = (
+    responses[f"/NousResearch/hermes-agent/{release}/iskra_state.py"] = (200, "from iskra_state_common import *\n")
+    responses[f"/NousResearch/hermes-agent/{release}/iskra_state_common.py"] = (
         200, "SCHEMA_SQL = 'CREATE TABLE IF NOT EXISTS sessions (id)'\n")
     if ledgered:
         _ledgered_store(home)
@@ -768,14 +768,14 @@ def test_a_release_with_the_state_store_inside_the_package_is_judged_by_its_pack
     from persistence.sqlite._schema_ddl import SCHEMA_SQL
 
     _root, _linked, home, _base, sha, responses, requests, _git = installation
-    shell, store = "hermes_state.py", "hermes_agent/hermes_state/common.py"
+    shell, store = "iskra_state.py", "hermes_agent/iskra_state/common.py"
     trees = "/repos/fixture/fork/git/trees"
     # A tree listing is one directory, as GitHub answers without ``recursive``; a release's full
     # recursive listing is several MiB, beyond what the reader takes in one response.
     responses[f"{trees}/{sha}"] = (200, {"truncated": False, "tree": [
         {"path": shell, "type": "blob"}, {"path": "hermes_agent", "type": "tree", "sha": "t-pkg"},
         {"path": "pad", "type": "blob", "size": 3 * 1024 * 1024}]})
-    responses[f"{trees}/t-pkg"] = (200, {"tree": [{"path": "hermes_state", "type": "tree", "sha": "t-state"}]})
+    responses[f"{trees}/t-pkg"] = (200, {"tree": [{"path": "iskra_state", "type": "tree", "sha": "t-state"}]})
     responses[f"{trees}/t-state"] = (200, {"tree": [{"path": "common.py", "type": "blob"}]})
     responses[f"/fixture/fork/{sha}/{shell}"] = (200, "from hermes_agent.compat import finder\n")
     responses[f"/fixture/fork/{sha}/{store}"] = (200, SCHEMA_SQL if runtime else "SCHEMA_SQL = 'old schema'")
@@ -793,8 +793,8 @@ def test_unknown_runtime_verdict_expires_but_definite_verdict_does_not(installat
     clock = [1000000.0]
     monkeypatch.setattr(source_check.time, "time", lambda: clock[0])
     tree = f"/repos/fixture/fork/git/trees/{sha}"
-    module = f"/fixture/fork/{sha}/hermes_state_common.py"
-    responses[tree] = (200, {"tree": [{"path": "hermes_state_common.py", "type": "blob"}]})
+    module = f"/fixture/fork/{sha}/iskra_state_common.py"
+    responses[tree] = (200, {"tree": [{"path": "iskra_state_common.py", "type": "blob"}]})
     schema = "SCHEMA_SQL = '''CREATE TABLE IF NOT EXISTS session_admissions (seq INTEGER)'''\n"
     responses[module] = (200, schema if runtime else "SCHEMA_SQL = 'old schema'")
     failed_path = tree if failure == "tree" else module
@@ -820,10 +820,10 @@ def test_a_release_whose_ledger_is_only_in_the_backend_schema_does_not_predate_t
 
     _root, _linked, home, _base, sha, responses, _requests, _git = installation
     responses[f"/repos/fixture/fork/git/trees/{sha}"] = (200, {"tree": [
-        {"path": "hermes_state.py", "type": "blob"}, {"path": "persistence", "type": "tree", "sha": "t-pers"}]})
+        {"path": "iskra_state.py", "type": "blob"}, {"path": "persistence", "type": "tree", "sha": "t-pers"}]})
     responses["/repos/fixture/fork/git/trees/t-pers"] = (200, {"tree": [{"path": "sqlite", "type": "tree", "sha": "t-sqlite"}]})
     responses["/repos/fixture/fork/git/trees/t-sqlite"] = (200, {"tree": [{"path": "_schema_ddl.py", "type": "blob"}]})
-    responses[f"/fixture/fork/{sha}/hermes_state.py"] = (200, "from persistence_assembly import open_persistence\n")
+    responses[f"/fixture/fork/{sha}/iskra_state.py"] = (200, "from persistence_assembly import open_persistence\n")
     responses[f"/fixture/fork/{sha}/persistence/sqlite/_schema_ddl.py"] = (
         200, "SCHEMA_SQL = 'CREATE TABLE IF NOT EXISTS session_admissions (seq INTEGER)'\n")
 

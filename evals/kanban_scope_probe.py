@@ -36,7 +36,7 @@ ch.mkdir()
 (ch / "config.toml").write_text(
     'model="fixture"\nmodel_provider="fixture"\n'
     '[model_providers.fixture]\nname="fixture"\nbase_url="http://127.0.0.1:9/v1"\nwire_api="responses"\n'
-    '[mcp_servers.hermes-tools]\ncommand=' + json.dumps(sys.executable) + '\nargs=["-m","agent.transports.hermes_tools_mcp_server"]\nstartup_timeout_sec=40\n'
+    '[mcp_servers.hermes-tools]\ncommand=' + json.dumps(sys.executable) + '\nargs=["-m","agent.transports.iskra_tools_mcp_server"]\nstartup_timeout_sec=40\n'
     '[mcp_servers.hermes-tools.env]\nPYTHONPATH=' + json.dumps(str(repo)) + '\nISKRA_HOME=' + json.dumps(str(hh)) + '\n'
 )
 report = {}

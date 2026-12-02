@@ -70,8 +70,8 @@ def test_profile_liveness_is_the_shared_ladder(tmp_path, monkeypatch):
 
 
 # ``iskra serve`` is a substring of ``iskra server``: a terminal multiplexer started as
-# ``herdr --session hermes server`` was SIGTERMed by ``iskra update`` and its unit restarted (#121156).
-DECOY = "tool --name hermes server 30"
+# ``herdr --session iskra server`` was SIGTERMed by ``iskra update`` and its unit restarted (#121156).
+DECOY = "tool --name iskra server 30"
 BACKENDS = [
     "/opt/hermes/venv/bin/python -m iskra_cli.main serve --port 0",
     "/usr/bin/python3 /opt/hermes/iskra_cli/main.py dashboard --no-open",

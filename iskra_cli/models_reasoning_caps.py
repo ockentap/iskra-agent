@@ -79,7 +79,7 @@ _REASONING_CAPS_DISK_TTL_SECONDS = 24 * 3600
 
 
 def _reasoning_caps_disk_path() -> Path:
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     return get_hermes_home() / "cache" / "reasoning_caps.json"
 
 
@@ -356,7 +356,7 @@ _VISION_READ_LOCKS_GUARD = threading.Lock()
 def _vision_read_lock() -> threading.Lock:
     """One lock per profile home: the catalog slots are per profile, so a slow Portal read for one
     profile must not hold up another profile's first image."""
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
 
     key = hermes_home_key()
     with _VISION_READ_LOCKS_GUARD:
@@ -367,7 +367,7 @@ def _drop_caps_from_other_endpoint(src: _CapsSource) -> None:
     """Forget the cached catalog once the profile's Portal URL changes (re-login to staging,
     ``NOUS_INFERENCE_BASE_URL`` edited under a running gateway): the cache slots are per profile,
     not per URL, and the old endpoint's modalities must not decide what the new one is sent."""
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
 
     url, home = src.url(), hermes_home_key()
     previous = _CATALOG_URL_BY_HOME.setdefault(home, url)

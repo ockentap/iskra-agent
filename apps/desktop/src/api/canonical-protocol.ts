@@ -222,7 +222,7 @@ function canonicalProducerFrame(method: string, params: Record<string, unknown>)
   return method === 'bot_relay.deliver' ? canonicalBotDelivery(params) : params
 }
 
-// The levels `hermes_constants.parse_reasoning_effort` accepts: a session `/reasoning <level>` is the
+// The levels `iskra_constants.parse_reasoning_effort` accepts: a session `/reasoning <level>` is the
 // owner's `reasoning` mutation; the display words (show/hide/full/clamp) are config.yaml writes.
 const REASONING_EFFORTS = new Set(['none', 'false', 'disabled', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'])
 

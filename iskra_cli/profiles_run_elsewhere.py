@@ -46,7 +46,7 @@ and ``.env`` beside themselves, among other steps) runs before any command can r
 ``iskra`` command and the gateway process. For a marked home it runs no step and records nothing,
 so it stays owed and the first start after the marker is gone does it.
 
-The marker is the file ``<hermes root>/profiles_run_elsewhere/<profile>.json``. It lives under the
+The marker is the file ``<iskra root>/profiles_run_elsewhere/<profile>.json``. It lives under the
 Hermes root and never inside a profile home, so the profile's backend cannot remove it. The file's
 presence is the marker; its contents (``{"plugin": ..., "since": ...}``) only name the owner in
 messages, so a marker that cannot be read still marks the profile.
@@ -76,7 +76,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from hermes_constants import PROFILE_ID_RE
+from iskra_constants import PROFILE_ID_RE
 
 logger = logging.getLogger(__name__)
 
@@ -148,7 +148,7 @@ class ProfileRunsElsewhere(RuntimeError):
 def run_elsewhere_dir(root: str | Path | None = None) -> Path:
     """The marker folder under *root* (default: this process's Hermes root)."""
     if root is None:
-        from hermes_constants import get_default_hermes_root
+        from iskra_constants import get_default_hermes_root
         root = get_default_hermes_root()
     return Path(root) / RUN_ELSEWHERE_DIRNAME
 
@@ -382,7 +382,7 @@ def home_runs_elsewhere(home: str | Path) -> bool:
 
 def keys_note_for_this_home() -> str | None:
     """:meth:`RunElsewhere.keys_note` for this process's home, or None when it runs here."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     home = get_hermes_home()
     entry = run_elsewhere_for_home(home) if home_runs_elsewhere(home) else None
     return None if entry is None else entry.keys_note()
@@ -403,7 +403,7 @@ def require_home_runs_here(home: str | Path | None = None) -> None:
     build, so the host still serves the profiles that are not marked.
     """
     if home is None:
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         home = get_hermes_home()
     entry = run_elsewhere_for_home(home)
     if entry is not None:
@@ -458,7 +458,7 @@ def own_profile_dir_when_unlistable(profiles_root: Path, denied: PermissionError
     raised, as before this fallback existed, so a host that fails closed on a profiles folder it
     cannot list (``activate_multi_profile_hosting_eagerly``) still does.
     """
-    from hermes_constants import get_hermes_home, named_profile_has_identity, named_profile_is_deleted
+    from iskra_constants import get_hermes_home, named_profile_has_identity, named_profile_is_deleted
     own = Path(get_hermes_home())
     if not _same_path(own.parent, profiles_root) or not PROFILE_ID_RE.match(own.name):
         raise denied

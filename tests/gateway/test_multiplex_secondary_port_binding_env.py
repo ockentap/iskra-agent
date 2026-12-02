@@ -18,8 +18,8 @@ def multiplex_root(tmp_path, monkeypatch):
     (root / "profiles" / "coder" / ".env").write_text("API_SERVER_KEY=abcdefghijklmnopqrstuvwxyz123456\n")
     monkeypatch.setenv("ISKRA_HOME", str(root))
     monkeypatch.delenv("API_SERVER_KEY", raising=False)
-    import hermes_constants
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    import iskra_constants
+    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None)
     from agent import secret_scope
     monkeypatch.setattr(secret_scope, "_MULTIPLEX_ACTIVE", True)
     return root
@@ -82,9 +82,9 @@ def test_named_gateway_is_never_the_default_profile_process(tmp_path, cmdline, m
 @pytest.mark.parametrize(
     ("cmdline", "expected"),
     [
-        ("ISKRA_HOME={home}2 hermes gateway run", []),        # longer sibling home
-        ("ISKRA_HOME={home}/ hermes gateway run", [424242]),  # trailing-separator spelling
-        ("ISKRA_HOME={home} hermes gateway run", [424242]),   # exact home
+        ("ISKRA_HOME={home}2 iskra gateway run", []),        # longer sibling home
+        ("ISKRA_HOME={home}/ iskra gateway run", [424242]),  # trailing-separator spelling
+        ("ISKRA_HOME={home} iskra gateway run", [424242]),   # exact home
     ],
 )
 def test_scan_gateway_pids_claims_own_home_spellings_not_the_sibling(

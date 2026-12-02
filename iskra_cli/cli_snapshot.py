@@ -100,7 +100,7 @@ def _restore_gateway_snapshot(cli, store, snap_id):
     from iskra_cli.gateway_runtime import control_home_for, discover_gateway_endpoint
     from iskra_cli.profiles import parked_marker_path
     from iskra_cli.profiles_remove import wait_profile_unowned
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from persistence_assembly import close_stores_under
     home = get_hermes_home().resolve()
     observed = discover_gateway_endpoint(home)

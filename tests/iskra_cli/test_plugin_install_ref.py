@@ -12,7 +12,7 @@ from tests.iskra_cli.plugin_worker_support import (
     isolated_python as isolated_python,  # noqa: PLC0414 -- the self-alias is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
     plugin_world as plugin_world,  # noqa: PLC0414 -- the self-alias is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
 )
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli.subcommands.plugins import build_plugins_parser
 

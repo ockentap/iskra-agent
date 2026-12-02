@@ -16,7 +16,7 @@ from gateway import status as gateway_status
 from gateway.status_report.payload import read_status_source
 from gateway.status_report.reporter import StatusReporter, status_reporter_from_launch_env
 from gateway.status_report.target import STATUS_REPORT_URL_ENV, report_target_from_env
-from hermes_constants import get_hermes_home, get_process_hermes_home
+from iskra_constants import get_hermes_home, get_process_hermes_home
 from tests.gateway.status_report.support import (
     AFTER_INTERVAL_S,
     FAULT_PATH,

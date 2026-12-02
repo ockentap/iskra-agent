@@ -113,7 +113,7 @@ def cmd_adopt(args) -> int:
     import asyncio
     from websockets.exceptions import WebSocketException
     from iskra_cli.gateway_client import GatewayClientError
-    from hermes_constants import display_hermes_home, get_hermes_home
+    from iskra_constants import display_hermes_home, get_hermes_home
 
     path = get_hermes_home() / 'state.db'
     if not path.exists():

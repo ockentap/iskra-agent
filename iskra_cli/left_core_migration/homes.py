@@ -163,7 +163,7 @@ def _home_env(home: Path, name: str, *, process_env: bool) -> str:
     else, with *process_env* and for the launch home only, the process environment."""
     from agent.secret_scope import current_secret_scope, current_secret_scope_home
     from iskra_cli.env_loader import resolve_home_dotenv
-    from hermes_constants import get_routing_process_hermes_home, hermes_home_key
+    from iskra_constants import get_routing_process_hermes_home, hermes_home_key
     value = resolve_home_dotenv(home).get(name, "").strip()
     scope_home = current_secret_scope_home()
     if not value and scope_home and hermes_home_key(scope_home) == hermes_home_key(home):

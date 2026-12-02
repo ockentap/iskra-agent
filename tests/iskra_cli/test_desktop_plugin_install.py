@@ -41,8 +41,8 @@ def home(tmp_path, monkeypatch):
     hermes_home = tmp_path / "home"
     hermes_home.mkdir()
     monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
-    import hermes_constants
-    hermes_constants._default_hermes_root_memo = None
+    import iskra_constants
+    iskra_constants._default_hermes_root_memo = None
     return hermes_home
 
 

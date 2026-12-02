@@ -17,7 +17,7 @@ from starlette import formparsers
 from iskra_cli import web_server
 from iskra_cli.dashboard_auth import clear_providers, register_provider
 from iskra_cli.dashboard_auth.cookies import SESSION_AT_COOKIE
-from hermes_constants import WEBAPP_ATTACHMENT_MAX_BYTES
+from iskra_constants import WEBAPP_ATTACHMENT_MAX_BYTES
 from iskra_cli.web_upload_limit import CHAT_FILE_BODY_MAX_BYTES
 from tests.iskra_cli.conftest_dashboard_auth import StubAuthProvider
 

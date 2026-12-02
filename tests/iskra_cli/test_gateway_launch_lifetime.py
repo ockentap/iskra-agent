@@ -40,7 +40,7 @@ def test_retained_tui_worktree_survives_stale_prune_while_its_session_resumes(tm
 
     from iskra_cli import main_tui_launch, session_worktree
     from iskra_cli.worktree_ops import _prune_stale_worktrees, _setup_worktree
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_messages, seed_session
 
@@ -94,7 +94,7 @@ def test_retained_tui_worktree_kept_while_any_session_in_it_resumes(tmp_path, mo
     import time
 
     from iskra_cli import main_tui_launch, worktree_ops
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_messages, seed_session
 

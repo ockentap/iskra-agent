@@ -29,9 +29,9 @@ def _stock_hermes_root(monkeypatch):
     """The profiles live under ~/.hermes (no custom root): the tests' ISKRA_HOME is a temp dir."""
     from pathlib import Path
 
-    import hermes_constants
+    import iskra_constants
 
-    monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: Path.home() / ".hermes")
+    monkeypatch.setattr(iskra_constants, "get_default_hermes_root", lambda: Path.home() / ".hermes")
 
 
 @pytest.fixture
@@ -499,10 +499,10 @@ def test_reporter_orders_a_threaded_report_before_the_users_clear(monkeypatch):
 def test_a_data_dir_suffix_root_reports_nothing(monkeypatch):
     from pathlib import Path
 
-    import hermes_constants
+    import iskra_constants
 
     pr = _resume_env(monkeypatch)
-    monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: Path.home() / ".hermes-canary")
+    monkeypatch.setattr(iskra_constants, "get_default_hermes_root", lambda: Path.home() / ".hermes-canary")
     monkeypatch.setenv("ISKRA_DATA_DIR_SUFFIX", "-canary")
     assert pr.resume_argv("sess-1", "cli") is None  # a fresh -p default opens ~/.hermes, not ~/.hermes-canary
 
@@ -535,10 +535,10 @@ def test_the_env_load_claims_the_token_before_any_child_can_start(monkeypatch, t
 
 
 def test_a_custom_hermes_root_reports_nothing(monkeypatch, tmp_path):
-    import hermes_constants
+    import iskra_constants
 
     pr = _resume_env(monkeypatch)
-    monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: tmp_path)  # Docker's /opt/data
+    monkeypatch.setattr(iskra_constants, "get_default_hermes_root", lambda: tmp_path)  # Docker's /opt/data
     assert pr.resume_argv("sess-1", "cli") is None  # its -p default would mean ~/.hermes in a fresh env
 
 

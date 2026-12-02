@@ -94,7 +94,7 @@ def _undo_point(dst: Path) -> Path:
 
 
 def _yaml(path: Path) -> dict:
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     return yaml.safe_load(path.read_text())
 
 
@@ -335,7 +335,7 @@ def test_undo_removes_the_profile_the_transfer_brought_only_after_releasing_its_
     ``iskra profile delete`` once the reservation is released."""
     from iskra_cli import profiles
     from gateway.runtime_ownership import held_by_this_process
-    from hermes_constants import named_profile_is_deleted
+    from iskra_constants import named_profile_is_deleted
     src, dst, tmp = homes
     _write(src, "profiles/writer/config.yaml", "display:\n  skin: ares\n")
     _import(monkeypatch, dst, _backup(monkeypatch, src, tmp / "src.zip"), keep_host=True)

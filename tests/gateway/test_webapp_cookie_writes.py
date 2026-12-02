@@ -54,7 +54,7 @@ def test_a_wildcard_webapp_takes_cookie_writes_only_from_its_own_page(tmp_path, 
     from iskra_cli import web_server
     from iskra_cli.config import read_raw_config
     from iskra_cli.dashboard_auth import clear_providers, register_provider
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from tests.iskra_cli.conftest_dashboard_auth import StubAuthProvider
 
     for key in ("bound_host", "bound_port", "auth_required", "trusted_public_hosts"):

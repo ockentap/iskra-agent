@@ -4,7 +4,7 @@ import json
 import os
 from types import SimpleNamespace
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 from iskra_cli import plugins as plugins_mod
@@ -158,11 +158,11 @@ def test_a_manager_opened_by_a_relative_home_runs_plugins_there_after_the_workin
         tmp_path, monkeypatch):
     """A symbolic profile id bound as a home is a relative path. The manager is keyed by the directory that
     name meant when it opened, so its plugins run there too, not wherever the name points from a later cwd."""
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     seen = tmp_path / "seen.txt"
     home = _home_with_plugins(tmp_path / "opened-in", monkeypatch, {"homeprobe": (
-        "from hermes_constants import get_hermes_home\n"
+        "from iskra_constants import get_hermes_home\n"
         f"def register(ctx):\n    open({str(seen)!r}, 'w').write(str(get_hermes_home().resolve()))\n")},
         isolation="in_process")
     (tmp_path / "later").mkdir()
@@ -187,7 +187,7 @@ def test_a_marked_linked_profile_opened_by_a_relative_name_finds_its_marker_afte
         tmp_path, monkeypatch):
     """The name a manager opened by is kept absolute: once the working directory moves, a relative ``ops`` would
     lead nowhere, and the directory outside the root it links to has no marker to find."""
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     seen = tmp_path / "seen.txt"
     _marked_profile_linked_out_of_the_root(tmp_path, monkeypatch, {"markprobe": (
@@ -223,7 +223,7 @@ def test_a_linked_profile_marked_under_its_new_name_after_a_rename_is_found_by_t
 
     from iskra_cli import profiles_run_elsewhere as pre
     from iskra_cli.plugins_loader import PluginHomeMoved
-    from hermes_constants import mark_named_profile_deleted
+    from iskra_constants import mark_named_profile_deleted
     from tests.waiting import wait_until
     from tools.registry import registry
 
@@ -279,7 +279,7 @@ def test_a_host_whose_new_home_failed_to_bind_binds_it_on_the_next_start(tmp_pat
     """A start that moves the host to the manager's current home and fails to build that home's context leaves
     the next start to build it again, instead of starting under the context of the home it left."""
     from iskra_cli.plugin_host import PluginHost
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     target = _home_with_plugins(tmp_path / "outside", monkeypatch, {})
     profiles = tmp_path / "root" / "profiles"
@@ -316,7 +316,7 @@ def repointed_profile_link(tmp_path, monkeypatch):
     any of them. Yields ``point(dir)``, ``host_for(home)`` and which runners ran, multiplexing for the test's sake
     (a caller can then bind any of them)."""
     from agent import secret_scope as ss
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     def runner(name):
         ran, script = tmp_path / f"{name}.ran", tmp_path / name
@@ -380,7 +380,7 @@ def test_a_caller_bound_through_a_moving_profile_link_lends_its_values_to_no_hos
 
     from agent import secret_scope as ss
     from iskra_cli.plugins_loader import PluginHomeMoved
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
     from tui_gateway import server
 
     env = repointed_profile_link
@@ -403,7 +403,7 @@ def test_a_launch_body_bound_before_its_own_link_was_repointed_lends_nothing_to_
     """The launch profile's body holds what its directory held when it bound. After the process's own link is
     repointed at another profile's directory, that profile's host expands from its own files, not the body's."""
     from agent import secret_scope as ss
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
     from tui_gateway import server
 
     env = repointed_profile_link
@@ -427,7 +427,7 @@ def test_a_secondary_host_takes_no_launch_env_value_after_the_launch_link_is_rep
     unresolved, never the launch profile's env-only value, whether a body bound to the secondary starts it or not."""
     import contextlib
 
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
     from tui_gateway import server
 
     env = repointed_profile_link
@@ -456,7 +456,7 @@ def test_a_secondary_hosts_child_takes_no_launch_only_value_after_the_launch_lin
     import contextlib
 
     from iskra_cli import env_loader
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
     from tui_gateway import server
 
     env = repointed_profile_link
@@ -490,7 +490,7 @@ def test_a_secondary_hosts_env_templates_resolve_as_another_profiles_after_the_l
     that way: a ``${NAME:-default}`` whose name only the launch env holds takes its default."""
     import contextlib
 
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
     from tui_gateway import server
 
     env = repointed_profile_link
@@ -517,7 +517,7 @@ def test_a_launch_body_bound_while_the_process_link_pointed_elsewhere_gives_the_
     directory's ``.env``. If the link is back before the launch host starts, the host reads the launch profile's own
     files, not the body's values."""
     from iskra_cli.web_server_profiles import _config_profile_scope
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
     from tui_gateway import server
 
     env = repointed_profile_link

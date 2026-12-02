@@ -18,7 +18,7 @@ venv trampolines (detected by their embedded interpreter path) are replaced.
 ``migrate_windows_bin_path`` moves an existing install's PATH to the
 canonical layout from the ``iskra update`` tail. Platform verdict, PATH
 values, and registry I/O are injected parameters (same pattern as
-``hermes_constants.venv_bin_dir``), so these tests are host-independent
+``iskra_constants.venv_bin_dir``), so these tests are host-independent
 input→output checks, not host fakes.
 """
 
@@ -467,6 +467,6 @@ def test_repo_gitignores_the_legacy_bin_dir():
         check=False,
     )
     assert result.returncode == 0, (
-        "bin/hermes.exe is not gitignored — hermes update's autostash "
+        "bin/hermes.exe is not gitignored — iskra update's autostash "
         "(--include-untracked) would sweep pre-migration launchers off disk"
     )

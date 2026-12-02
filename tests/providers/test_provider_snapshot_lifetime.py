@@ -27,7 +27,7 @@ _CHILD = textwrap.dedent("""
 
     sys.path.insert(0, sys.argv[1])
     import providers
-    from hermes_constants import get_process_hermes_home
+    from iskra_constants import get_process_hermes_home
     from providers import get_provider_profile
     from providers import plugin_reload
 

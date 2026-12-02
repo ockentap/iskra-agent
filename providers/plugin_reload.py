@@ -34,7 +34,7 @@ import uuid
 from pathlib import Path
 
 from iskra_cli.home_data_layout import PROVIDER_PLUGIN_SNAPSHOT_PARTS
-from hermes_constants import get_default_hermes_root, mkdir_under_hermes_home
+from iskra_constants import get_default_hermes_root, mkdir_under_hermes_home
 
 logger = logging.getLogger(__name__)
 

@@ -11,7 +11,7 @@ import pytest
 from iskra_cli.observability import relay_shared_metrics
 from iskra_cli.observability import shared_metrics_loop as loop
 from iskra_cli.observability.shared_metrics import SharedMetricsStore
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 from tests.iskra_cli.test_relay_shared_metrics_runtime import direct_runtime
 
 _LOOP_METRICS = {

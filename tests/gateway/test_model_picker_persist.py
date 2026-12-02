@@ -22,7 +22,7 @@ closure the PR changed, against a real temp ``ISKRA_HOME``.
 import asyncio
 import types
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 from gateway.config import Platform
@@ -113,7 +113,7 @@ def _setup_isolated_home(tmp_path, monkeypatch, model_yaml_value):
     monkeypatch.setattr(gateway_run, "_hermes_home", hermes_home)
     _stub_picker_dependencies(monkeypatch)
     # save_config writes to ``get_hermes_home() / config.yaml`` — point it here.
-    monkeypatch.setattr("hermes_constants.get_hermes_home", lambda: hermes_home)
+    monkeypatch.setattr("iskra_constants.get_hermes_home", lambda: hermes_home)
     monkeypatch.setattr("iskra_cli.config.get_hermes_home", lambda: hermes_home)
     return cfg_path
 

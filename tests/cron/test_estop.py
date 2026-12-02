@@ -196,7 +196,7 @@ async def test_gateway_internal_events_bypass_estop(hermes_home):
     assert reply is None or "paused" not in (reply or "").lower()
 
 
-# ── CLI: hermes pause / hermes resume ───────────────────────────────────────
+# ── CLI: iskra pause / iskra resume ───────────────────────────────────────
 
 
 def test_cli_pause_engages_with_reason(hermes_home, capsys):
@@ -231,7 +231,7 @@ def test_cli_resume_disengages(hermes_home, capsys):
 
 
 
-# ── hermes status surfacing ─────────────────────────────────────────────────
+# ── iskra status surfacing ─────────────────────────────────────────────────
 
 
 def test_status_line_when_paused(hermes_home):

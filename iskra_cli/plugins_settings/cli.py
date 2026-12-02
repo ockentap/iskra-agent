@@ -145,10 +145,10 @@ def _edit_boolean(field, spec) -> Any:
 def parse_json_value(raw: str) -> Any:
     """A list/mapping typed as JSON or YAML, restricted to JSON values (an unquoted YAML date or
     timestamp would save, then break every later listing)."""
-    import hermes_yaml
+    import iskra_yaml
     try:
-        value = hermes_yaml.safe_load(raw)
-    except hermes_yaml.YAMLError:
+        value = iskra_yaml.safe_load(raw)
+    except iskra_yaml.YAMLError:
         raise ValueError("that is not valid JSON or YAML (check the brackets and quotes)") from None
     if not isinstance(value, (list, dict)):
         raise ValueError("expected a list like [a, b] or a mapping like {key: value}")
@@ -184,7 +184,7 @@ _EDITORS: dict[str, Callable[[Mapping[str, Any], Mapping[str, Any]], Any]] = {
 
 def save_field(plugin_id: str, plugin_dir: Optional[Path], field: Mapping[str, Any], value: Any) -> str:
     """Persist one edited value; returns where it went. Raises ``ValueError``/``PermissionError``."""
-    from hermes_constants import display_hermes_home
+    from iskra_constants import display_hermes_home
     if field["type"] in ("secret", "env"):
         from iskra_cli.credential_lifecycle import save_provider_env_credential
         save_provider_env_credential(field["env"], str(value))
@@ -254,7 +254,7 @@ def offer_settings_after_install(console, name: str, plugin_dir: Optional[Path],
         return
     pname, _version, _desc, _source, _dir, key = match
     if brief or is_noninteractive() or not pc._is_tty():
-        console.print(f"[dim]Change its settings any time: hermes plugins config {pname}[/dim]")
+        console.print(f"[dim]Change its settings any time: iskra plugins config {pname}[/dim]")
         return
     manifest = pc._read_manifest(plugin_dir)
     fields = collect_fields(key, plugin_dir, manifest)
@@ -273,7 +273,7 @@ def offer_settings_after_install(console, name: str, plugin_dir: Optional[Path],
     if (answer in ("y", "yes")) or (missing and answer == ""):
         run_editor(pname, key, plugin_dir, manifest)
     else:
-        console.print(f"[dim]Change them any time: hermes plugins config {pname}[/dim]")
+        console.print(f"[dim]Change them any time: iskra plugins config {pname}[/dim]")
 
 
 def cmd_config(name: str) -> None:
@@ -282,7 +282,7 @@ def cmd_config(name: str) -> None:
     console = pc._console()
     match = pc._find_plugin_entry(name)
     if match is None:
-        pc._fail(console, f"[red]Plugin '{name}' not found.[/red]\n[dim]List installed plugins:[/dim] hermes plugins list")
+        pc._fail(console, f"[red]Plugin '{name}' not found.[/red]\n[dim]List installed plugins:[/dim] iskra plugins list")
     pname, _version, _desc, _source, dir_path, key = match
     plugin_dir = Path(str(dir_path)) if dir_path else None
     manifest = pc._read_manifest(plugin_dir) if plugin_dir else {}

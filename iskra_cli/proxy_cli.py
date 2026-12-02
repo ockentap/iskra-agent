@@ -109,13 +109,13 @@ def cmd_setup(args: argparse.Namespace) -> int:
     console.print()
     console.print("[green]✓ iron-proxy is configured.[/green]  Sandboxes will route outbound traffic through it.")
     console.print(
-        "  Start:   [cyan]hermes egress start[/cyan]\n"
-        "  Restart: [cyan]hermes egress restart[/cyan]  (after any re-setup)\n"
-        "  Reload:  [cyan]hermes egress reload[/cyan]   (apply ruleset edits "
+        "  Start:   [cyan]iskra egress start[/cyan]\n"
+        "  Restart: [cyan]iskra egress restart[/cyan]  (after any re-setup)\n"
+        "  Reload:  [cyan]iskra egress reload[/cyan]   (apply ruleset edits "
         "in-place, no restart)\n"
-        "  Status:  [cyan]hermes egress status[/cyan]\n"
-        "  Stop:    [cyan]hermes egress stop[/cyan]\n"
-        "  Disable: [cyan]hermes egress disable[/cyan]"
+        "  Status:  [cyan]iskra egress status[/cyan]\n"
+        "  Stop:    [cyan]iskra egress stop[/cyan]\n"
+        "  Disable: [cyan]iskra egress disable[/cyan]"
     )
     return 0
 
@@ -318,7 +318,7 @@ def _setup_restart_daemon(console: Console, args: argparse.Namespace, proxy_cfg:
             new_status = ip.start_proxy(install_if_missing=bool(proxy_cfg.get("auto_install", True)))
         except Exception as exc:
             console.print(f"  [yellow]⚠ could not start iron-proxy with the new config: {exc}[/yellow]")
-            console.print("  Run [cyan]hermes egress start[/cyan] manually before launching new Docker sandboxes.")
+            console.print("  Run [cyan]iskra egress start[/cyan] manually before launching new Docker sandboxes.")
         else:
             listening = "listening" if new_status.listening else "not yet listening"
             verb = "restarted" if was_running else "started"
@@ -329,7 +329,7 @@ def _setup_restart_daemon(console: Console, args: argparse.Namespace, proxy_cfg:
     elif was_running:
         console.print(
             "  [yellow]⚠ stopped the running iron-proxy; config or tokens "
-            "changed.  Run [cyan]hermes egress restart[/cyan] (or "
+            "changed.  Run [cyan]iskra egress restart[/cyan] (or "
             "[cyan]start[/cyan]) before launching new Docker sandboxes.[/yellow]"
         )
 
@@ -528,7 +528,7 @@ def cmd_disable(args: argparse.Namespace) -> int:
     # spuriously on a stale pidfile from a crashed run.
     if ip.get_status().pid is not None:
         console.print(
-            "  iron-proxy is still running — stop it with [cyan]hermes egress stop[/cyan] if you want it down too."
+            "  iron-proxy is still running — stop it with [cyan]iskra egress stop[/cyan] if you want it down too."
         )
     return 0
 

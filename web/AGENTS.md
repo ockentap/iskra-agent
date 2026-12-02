@@ -1,4 +1,4 @@
-# web/ + iskra_cli/web_routers/ — the dashboard (`hermes dashboard` → `/chat`)
+# web/ + iskra_cli/web_routers/ — the dashboard (`iskra dashboard` → `/chat`)
 
 Applies on top of the root `AGENTS.md`. Backend routers: `iskra_cli/web_routers/*.py`, one file per
 dashboard surface, mounted by `iskra_cli/web_server.py` (+ `web_server_*.py` siblings). Frontend:

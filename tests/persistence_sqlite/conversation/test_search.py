@@ -12,7 +12,7 @@ from typing import Any, Callable
 
 import pytest
 
-from persistence.sqlite._state import common as hermes_state_common
+from persistence.sqlite._state import common as iskra_state_common
 from persistence.sqlite._state.common import fts_rebuild_admission
 from persistence import SessionId
 from persistence.conversation.messages import NewMessage
@@ -195,7 +195,7 @@ def _bridge_seed(store, rows: int = 3) -> int:
 
 def test_bridge_rebuild_denied_by_a_live_holder_returns_zero_and_touches_nothing(backend, scope_a, monkeypatch,
                                                                                   no_foreign_holders):
-    monkeypatch.setattr(hermes_state_common, "_FTS_REBUILD_LOCK_TIMEOUT_SECONDS", 0.3)
+    monkeypatch.setattr(iskra_state_common, "_FTS_REBUILD_LOCK_TIMEOUT_SECONDS", 0.3)
     store = backend.open(scope_a)
     _bridge_seed(store)
     with fts_rebuild_admission(store_for(scope_a)) as holder:

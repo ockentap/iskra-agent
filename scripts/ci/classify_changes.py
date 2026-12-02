@@ -272,7 +272,7 @@ _DESKTOP_E2E_SHARED = (
 # The Tauri updater (update.rs, its marker claim marker.rs, the paths.rs both resolve) is
 # compiled and tested by ``cargo test`` alone (the ``rust`` lane, via ``.rs``): no slow lane
 # builds the bootstrap installer, so none of the three starts one.
-# What `hermes update` runs outside the update_* module family: the steps of the
+# What `iskra update` runs outside the update_* module family: the steps of the
 # pipeline (entry, lock, early recovery, completion tail, launchers, fleet
 # restart/verify, Windows pause/resume) and the lock / marker / recovery state
 # the update_* modules import. Editing any of these changes what a real update
@@ -309,9 +309,9 @@ _UPDATE_PIPELINE = (
     "iskra_cli/gateway_restart_env.py",  # the fleet restart watcher's env
     "iskra_cli/gateway_runtime_start.py",  # supervisor-marker strip for the watcher and the pause replay
     "iskra_cli/git_pack_tidy.py",  # partial-clone pack tidy: every update's pre-fetch runs it
-    "hermes_bootstrap.py",  # every launch's prepare_launch
-    "hermes_constants.py",  # root home = update marker location
-    "hermes_dir_acl.py",  # update restores the Windows user ACL on the home after elevation
+    "iskra_bootstrap.py",  # every launch's prepare_launch
+    "iskra_constants.py",  # root home = update marker location
+    "iskra_dir_acl.py",  # update restores the Windows user ACL on the home after elevation
     "gateway/status.py",  # code_sha stamp the fleet verify reads
     "gateway/status_inline_source.py",  # the Windows pause identifies inline-bootstrapped gateways
     "gateway/status_lock_dir.py",  # gateway/status.py imports it at module level
@@ -323,10 +323,10 @@ _UPDATE_PIPELINE = (
     "gateway/host_topology.py",  # update --force: the served homes of a host multiplexer
     "gateway/systemd_scope.py",  # update --force: stops the scopes of a killed gateway's children
     "tools/process_registry.py",  # update --force: sweeps a killed gateway's background processes
-    "scripts/desktop-update/",  # the hand-off scripts run `hermes update`
+    "scripts/desktop-update/",  # the hand-off scripts run `iskra update`
 )
 # Selectors are owned by the import graph, not remembered. The update
-# transaction's own modules (what `hermes update` and the launch-time completion
+# transaction's own modules (what `iskra update` and the launch-time completion
 # run between the lock and the receipt) are the entry points;
 # tests/ci/test_update_ci_routing.py reads every repo module they import (AST,
 # module level and lazy) and every build script they run, and fails until each
@@ -346,7 +346,7 @@ _UPDATE_ENTRY_POINTS = (
     "iskra_cli/subcommands/update",
 )
 # The entry points that build or verify the Desktop app inside an update
-# (`hermes desktop --build-only`, the source build/completion that feeds it).
+# (`iskra desktop --build-only`, the source build/completion that feeds it).
 _DESKTOP_BUILD_ENTRY_POINTS = (
     "iskra_cli/source_build.py",
     "iskra_cli/source_completion.py",
@@ -404,7 +404,7 @@ _UPDATE_DEPENDENCIES = (
     "iskra_cli/steward.py",
     "iskra_cli/observability/shared_metrics_update.py",
     "iskra_cli/main_install_repair.py",
-    "hermes_logging.py",
+    "iskra_logging.py",
     "hermes_platform/host/__init__.py",
     "hermes_platform/host/facts.py",
     "hermes_platform/resolver/__init__.py",  # update_cmd_commit's interpreter lookup
@@ -441,7 +441,7 @@ _SHARED_HUBS = frozenset({
     "cron/jobs.py",
     "tools/environments/local.py",
     # Desktop lane only (the upgrade lane owns these outright):
-    "hermes_constants.py",
+    "iskra_constants.py",
     "gateway/status.py",
     "pm/__init__.py",
     "pm/paths.py",
@@ -549,7 +549,7 @@ _E2E_LANES: dict[str, tuple[str, ...]] = {
         *_DESKTOP_BUILD_ENTRY_POINTS,
         *_UPDATE_DEPENDENCIES,
         # Pipeline modules the Desktop build entry points import directly.
-        "iskra_cli/main.py",  # `hermes desktop --build-only`
+        "iskra_cli/main.py",  # `iskra desktop --build-only`
         "iskra_cli/venv_sync.py",
         "iskra_cli/source_stamp.py",
         # Imported by the Desktop build's scripts (scripts/build/desktop.mjs closure).
@@ -622,7 +622,7 @@ def _is_catalog_data(p: str) -> bool:
 def _py_test_only(p: str) -> bool:
     """Is ``p`` inside the test suite (never shipped / imported by the product)?
 
-    Product jobs (Desktop E2E's ``hermes serve`` backend, the Docker image)
+    Product jobs (Desktop E2E's ``iskra serve`` backend, the Docker image)
     run installed code — nothing under ``tests/`` is packaged or importable
     there. scripts/run_tests.sh and scripts/run_tests_parallel.py are deliberately
     NOT test-only: they are runner infrastructure, and a bad edit there can

@@ -20,7 +20,7 @@ PROVIDER = "patience-fixture"
 
 @pytest.fixture
 def process_agent(monkeypatch):
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from providers import get_provider_profile
     from run_agent import AIAgent
 
@@ -53,7 +53,7 @@ def _budgets(agent, model: str) -> tuple[float, float]:
 
 
 def _write_config(text: str) -> None:
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     (get_hermes_home() / "config.yaml").write_text(text)
 

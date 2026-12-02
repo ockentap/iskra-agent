@@ -55,7 +55,7 @@ async function nativeProof() {
     'scripts/bundles/desktop_prepare.py', 'iskra_cli/release_channels.py', 'iskra_cli/__init__.py',
     // desktop_prepare -> scripts.releases.versioning -> semver + iskra_cli.update_channel -> pm:
     // copy whole package trees so a new intra-package import cannot break the fixture.
-    'iskra_cli/update_channel.py', 'hermes_constants.py', 'scripts/releases', 'pm',
+    'iskra_cli/update_channel.py', 'iskra_constants.py', 'scripts/releases', 'pm',
   ]
   for (const file of copied) {
     fs.mkdirSync(path.dirname(path.join(work, file)), { recursive: true })

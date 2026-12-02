@@ -20,13 +20,13 @@ import subprocess
 
 
 def _exec_py(image: str, py: str) -> str:
-    """Run a Python snippet inside the image as the hermes user, return stdout."""
+    """Run a Python snippet inside the image as the iskra user, return stdout."""
     inner = (
         "source /opt/hermes/.venv/bin/activate && "
         "cd /opt/hermes && "
         f"python3 -c {shlex.quote(py)}"
     )
-    # Drop to the hermes user (UID 10000) so we exercise the same path the
+    # Drop to the iskra user (UID 10000) so we exercise the same path the
     # dashboard PTY child runs as — not root.
     cmd = [
         "docker", "run", "--rm", "--network=none", "--entrypoint", "su", image,

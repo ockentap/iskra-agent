@@ -25,7 +25,7 @@ from urllib.parse import urljoin
 
 import httpx
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from utils.url_safety import is_safe_url
 from utils.url_safety import create_ssrf_safe_client
 from tools.website_policy import check_website_access

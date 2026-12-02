@@ -459,7 +459,7 @@ def test_a_browser_download_reads_the_ssh_workspace_file_it_listed(client, monke
     never a file at the same path on the gateway's own disk. The ticket allows a few retries of
     that exact URL, then dies with its profile."""
     from iskra_cli import web_server_file_tickets as file_tickets
-    from hermes_constants import mark_named_profile_deleted
+    from iskra_constants import mark_named_profile_deleted
 
     # The Webapp: the browser's file routes (download tickets) exist only there.
     monkeypatch.setattr(web_server.app.state, "ui_surface", "webapp", raising=False)
@@ -1602,7 +1602,7 @@ def test_native_home_override_translates_with_that_profiles_volumes(monkeypatch,
     """A native ticket binds the profile's home before the route runs; translation must
     install that profile's terminal policy, not read the launch env's volumes."""
     from iskra_cli import web_server_files
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     _default, work_home = _two_profile_homes(
         monkeypatch, tmp_path, active_backend="docker", work_backend="docker")

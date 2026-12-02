@@ -79,7 +79,7 @@ def offer_agent_import(hermes_home: Path, from_setup: bool = True) -> str:
     # The menu clears the screen, so the question carries what it refers to ("any of them").
     if not prompt_yes_no(f"Import your setup from {names}?", default=True,
                          description="\n".join(f"  {w}" for line in context for w in textwrap.wrap(line, 76))):
-        print_info(f"Skipped. Import later with: hermes plugins install {PLUGIN}, then hermes import-agent")
+        print_info(f"Skipped. Import later with: iskra plugins install {PLUGIN}, then iskra import-agent")
         return ""
     picked = _pick_sources(found)
     if not picked or not _ensure_plugin(hermes_home):
@@ -125,7 +125,7 @@ def _ensure_plugin(hermes_home: Path) -> bool:
             return True
     verb = "enabled" if present else "installed"
     print_warning(f"The '{PLUGIN}' plugin could not be {verb}, so nothing was imported. "
-                  f"Try again later with: hermes plugins {'enable' if present else 'install'} {PLUGIN}")
+                  f"Try again later with: iskra plugins {'enable' if present else 'install'} {PLUGIN}")
     return False
 
 
@@ -155,7 +155,7 @@ def _import_child(source: ImportSource, hermes_home: Path, extra_args: tuple[str
     # A home that is not <root>/profiles/<name> is the root: without a selector the child's
     # _apply_profile_override would follow the sticky active_profile into another profile.
     selector = [] if hermes_home.resolve().parent.name == "profiles" else ["--profile", "default"]
-    # --from-setup: the plugin's import speaks as a step of this setup (no "run hermes setup" pointers,
+    # --from-setup: the plugin's import speaks as a step of this setup (no "run iskra setup" pointers,
     # OpenClaw's skipped items folded into one line).
     # source.extra_args are setup's own choices (OpenClaw's --migrate-secrets, what core's old setup
     # step did); `iskra migrate` passes only what the user typed.
@@ -172,7 +172,7 @@ def _import_child(source: ImportSource, hermes_home: Path, extra_args: tuple[str
         returncode = subprocess.run(argv, env=env, check=False).returncode  # health: allow HX006 -- same child
     if returncode == 2:
         print_warning(f"The {source.label} import did not run. If the error names an invalid choice or "
-                      f"unrecognized arguments, update the plugin first: hermes plugins update {PLUGIN}")
+                      f"unrecognized arguments, update the plugin first: iskra plugins update {PLUGIN}")
     elif returncode:
         print_warning(f"The {source.label} import stopped with errors; see the report above.")
     return returncode

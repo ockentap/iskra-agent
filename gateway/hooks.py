@@ -14,11 +14,11 @@ import threading
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli.config import get_hermes_home
 from iskra_cli.plugin_isolation import import_user_code
-from hermes_constants import hermes_home_key
+from iskra_constants import hermes_home_key
 
 
 HOOKS_DIR = get_hermes_home() / "hooks"

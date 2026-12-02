@@ -56,7 +56,7 @@ CRASH_STDERR = "fatal: agent segfaulted (fake)"
 # Red on current main for a tracked, open bug: key -> (the bug's own failure-message pattern, reason).
 KNOWN: dict[str, tuple[str, str]] = {
     "auth_remedy": (r"^remedy 'iskra [^']+' is a dead end for an external_process provider: ",
-                    "#121290 an ACP provider's auth failure tells the user to run a hermes command that cannot "
+                    "#121290 an ACP provider's auth failure tells the user to run a iskra command that cannot "
                     "handle it (agent/turn_failure_copy.py oauth_relogin_command names `auth add <slug> --type oauth` "
                     "for a profile with no auth_handler)"),
 }

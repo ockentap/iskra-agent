@@ -5,7 +5,7 @@ import os
 import sys
 import time
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 from iskra_cli import plugins as plugins_mod

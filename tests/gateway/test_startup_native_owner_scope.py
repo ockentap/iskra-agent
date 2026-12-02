@@ -93,7 +93,7 @@ async def test_two_profile_native_recovery_keeps_scope_routes_and_one_drain(tmp_
     from gateway.run_runtime import recover_profile_native_sessions
     from gateway.session_authorities import active_authority, owner_scope
     from gateway.session_authority import SessionAuthority
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
 
     async with _restarted(tmp_path, monkeypatch) as (runner, homes, adapters, saved):
@@ -210,7 +210,7 @@ def rows_to_ref(authority, sid):
 @pytest.mark.asyncio
 async def test_native_scan_stall_leaves_loop_and_other_profile_responsive(tmp_path, monkeypatch):
     from gateway.run_runtime import recover_profile_native_sessions
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     async with _restarted(tmp_path, monkeypatch) as (runner, homes, _adapters, _saved):
         authority = runner.session_authorities.for_home(homes[1][1])

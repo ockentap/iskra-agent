@@ -133,7 +133,7 @@ def _run(command: list[str], stdin_text: Optional[str] = None) -> Optional[subpr
 
 def _profile_parses(parser: str, text: str) -> bool:
     """Compile *text* as this user without loading it, so a bad profile never reaches /etc."""
-    from hermes_constants import get_scratch_dir
+    from iskra_constants import get_scratch_dir
 
     with tempfile.TemporaryDirectory(dir=get_scratch_dir(), prefix="apparmor-") as scratch:
         candidate = Path(scratch) / "hermes-desktop.profile"
@@ -226,5 +226,5 @@ def print_no_sandbox_fallback(packaged_executable: Path) -> None:
     print("  user-namespace sandbox for Hermes Desktop. To keep the sandbox on, run ONE of these:")
     print(f"    sudo chown root:root {helper} && sudo chmod 4755 {helper}")
     print("        Chromium's setuid sandbox helper (recommended; redo after each rebuild)")
-    print("    hermes desktop --install-apparmor-profile")
+    print("    iskra desktop --install-apparmor-profile")
     print("        AppArmor profile for this path (survives rebuilds; any program running as you can use it)")

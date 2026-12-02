@@ -75,7 +75,7 @@ class TestXiaomiCredentials:
         from agent import secret_scope as ss
         from iskra_cli import config as config_module
         from iskra_cli import env_loader
-        from hermes_constants import hermes_home_key
+        from iskra_constants import hermes_home_key
 
         home = tmp_path / "hermes"
         home.mkdir()

@@ -2,7 +2,7 @@
 
 Two artifacts, one authority each:
 
-* The update marker ``<root hermes home>/.hermes-update-in-progress`` (contract C1, format v2)
+* The update marker ``<root iskra home>/.hermes-update-in-progress`` (contract C1, format v2)
   is shared with the Tauri updater (``UpdateMarkerGuard`` in
   ``apps/bootstrap-installer/src-tauri/src/update.rs``), the Electron gate
   (``electron/update-marker.ts``) and the Desktop hand-off scripts. Body::
@@ -96,7 +96,7 @@ def update_marker_path() -> Path:
     would be one the other owners never see.
     """
     try:
-        from hermes_constants import get_default_hermes_root
+        from iskra_constants import get_default_hermes_root
     except ImportError:  # a partial tree (an -I -S completion child of a stubbed checkout)
         home = Path(os.environ.get("ISKRA_HOME") or Path.home() / ".hermes")
         root = home.parent.parent if home.parent.name == "profiles" else home
@@ -1154,7 +1154,7 @@ def _lock_holder(fd_or_path) -> UpdateHolder:
 
 def _open_lock_file(path: Path) -> tuple[int | None, object]:
     """``(fd, True)`` read-write; ``(fd, False)`` read-only for an existing lock file we may not
-    write (left root-owned by a ``sudo hermes update``: the kernel lock works on a read-only fd,
+    write (left root-owned by a ``sudo iskra update``: the kernel lock works on a read-only fd,
     contract A5; POSIX only — a Windows owner needs its record); ``(None, reason)`` when neither opens."""
     # Never follow a link planted at the name: the holder record is written into this file.
     binary = getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)

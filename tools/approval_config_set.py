@@ -20,7 +20,7 @@ _SHELL_WORD = r'''(?:[^\s'"]++|'[^']*+'|"[^"]*+")*+'''
 _ISKRA_CONFIG_SET_APPROVAL_POLICY = (
     # The program: the `iskra` binary (or the macOS `ai.hermes`), or the module form
     # `python -m iskra_cli.main` that the updater and the cron lifecycle guard invoke.
-    # Optional leading `VAR=value` assignments (`ISKRA_HOME=... hermes config set ...`).
+    # Optional leading `VAR=value` assignments (`ISKRA_HOME=... iskra config set ...`).
     r'(?>(?:\w++=' + _SHELL_WORD + r'[ \t]+)*)'
     r'(?:(?:(?:[a-z]:)?[^\s:]*?/)?(?:ai\.)?hermes(?:\.exe)?\b'
     r'|(?:(?:[a-z]:)?[^\s:]*?/)?python[0-9.]*(?:\.exe)?\b[ \t]+(?:-[^\s]+[ \t]+)*?-m[ \t]*iskra_cli\.main\b)'

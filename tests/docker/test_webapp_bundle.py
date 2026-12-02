@@ -10,7 +10,7 @@ import subprocess
 
 
 def test_webapp_build_only_reuses_the_baked_bundle(built_image: str) -> None:
-    inner = "source /opt/hermes/.venv/bin/activate && cd /opt/data && hermes webapp --build-only"
+    inner = "source /opt/hermes/.venv/bin/activate && cd /opt/data && iskra webapp --build-only"
     r = subprocess.run(
         ["docker", "run", "--rm", "--network=none", "--entrypoint", "su", built_image,
          "hermes", "-s", "/bin/bash", "-c", inner],

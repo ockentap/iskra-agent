@@ -34,7 +34,7 @@ def container_exec_info() -> dict | None:
     after that look is read and not used."""
     from iskra_cli.config import get_container_exec_info
     from iskra_cli.profiles_run_elsewhere import run_elsewhere_refusal
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     if os.path.lexists(get_hermes_home() / ".container-mode") and run_elsewhere_refusal() is not None:
         return None

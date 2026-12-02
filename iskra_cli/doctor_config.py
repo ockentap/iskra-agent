@@ -1,4 +1,4 @@
-"""Configuration-file checks for hermes doctor: .env, config.yaml validation, drift, deprecations.
+"""Configuration-file checks for iskra doctor: .env, config.yaml validation, drift, deprecations.
 Split out of ``iskra_cli/doctor.py``."""
 
 from __future__ import annotations

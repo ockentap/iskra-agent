@@ -72,7 +72,7 @@ def selection_projection(data: bytes | None) -> bytes | None:
 
 def _project(data: bytes) -> bytes:
     """:func:`selection_projection` of *data*, parsed."""
-    from hermes_yaml import safe_load
+    from iskra_yaml import safe_load
     from ruamel.yaml.error import YAMLError
 
     try:
@@ -145,7 +145,7 @@ class PluginSelection:
 
     def _render(self, previous: bytes | None) -> bytes:
         """*previous* with this selection written into its ``plugins`` section, every other key as it is."""
-        from hermes_yaml import roundtrip_yaml
+        from iskra_yaml import roundtrip_yaml
         from pm.plugin_eviction import settle_record
 
         yaml = roundtrip_yaml()

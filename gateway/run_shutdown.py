@@ -1355,7 +1355,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
         already on the default root, is the host.
         """
         from gateway.config_loader import drop_bridged_env
-        from hermes_constants import get_default_hermes_root, get_hermes_home
+        from iskra_constants import get_default_hermes_root, get_hermes_home
         from tools.environments.local import gateway_child_env, host_gateway_child_env
 
         home = get_hermes_home()
@@ -1451,7 +1451,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
         import subprocess
         hermes_cmd = _resolve_hermes_bin()
         if not hermes_cmd:
-            logger.error("Could not locate hermes binary for detached /restart")
+            logger.error("Could not locate iskra binary for detached /restart")
             return
         if self._detached_restart_helper_started:
             return

@@ -33,7 +33,7 @@ from persistence.sqlite._state import guard as state_guard
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 # Probe run in the child: resolve the REAL platform state root (not a
-# hardcoded ~/.hermes — that root is %LOCALAPPDATA%\hermes on Windows) and
+# hardcoded ~/.hermes — that root is %LOCALAPPDATA%\iskra on Windows) and
 # report whether the guard refuses it.
 _CHILD_PROBE = """
 import sys

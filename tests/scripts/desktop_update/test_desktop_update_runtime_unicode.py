@@ -5,7 +5,7 @@ Hermes launchers: ``--print-runtime-command`` (a JSON array whose first element
 is the interpreter path) and ``--version`` (whose ``Install directory:`` line
 names the source root). Both can sit under a non-ASCII profile
 (``C:\\Users\\Balázs``). The launchers print UTF-8 — the real CLI's
-``hermes_bootstrap`` reconfigures stdio on import — while Windows PowerShell 5.1
+``iskra_bootstrap`` reconfigures stdio on import — while Windows PowerShell 5.1
 decodes captured native stdout with the console OEM code page, mojibaking the
 path (``á`` → ``├í``, ``ł`` → ``┼é``) so the returned command cannot run and the
 legacy identity check never matches.
@@ -33,7 +33,7 @@ from tests.installation_launcher_fixture import publish_fixture_launcher
 ROOT = Path(__file__).resolve().parents[3]
 HELPER = str(ROOT / 'scripts/desktop-update/runtime.ps1').replace("'", "''")
 
-# Mirrors the production launchers: hermes_bootstrap reconfigures stdio to
+# Mirrors the production launchers: iskra_bootstrap reconfigures stdio to
 # UTF-8 on import before the entry module runs, so both outputs carry raw
 # UTF-8 bytes on a pipe. sys.reconfigure replicates that for the fixture's
 # plain interpreter (the embedded bootstrap imports the real one).

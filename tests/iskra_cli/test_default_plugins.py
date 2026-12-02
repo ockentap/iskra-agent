@@ -71,7 +71,7 @@ def test_the_default_retry_enables_the_left_core_migrators_tree_in_place(tmp_pat
             discards.append(discard)
             if discard is not None:  # the real remove path, as the installer runs it
                 from iskra_cli.plugins_cmd_remove import _remove_plugin_core
-                from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+                from iskra_constants import reset_hermes_home_override, set_hermes_home_override
                 token = set_hermes_home_override(h)
                 try:
                     _remove_plugin_core(discard)
@@ -410,7 +410,7 @@ def test_a_retry_that_removed_our_leftover_and_then_failed_stays_owed(tmp_path, 
             attempts.append(name)
             if discard is not None:  # the real remove path, as the installer runs it
                 from iskra_cli.plugins_cmd_remove import _remove_plugin_core
-                from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+                from iskra_constants import reset_hermes_home_override, set_hermes_home_override
                 token = set_hermes_home_override(h)
                 try:
                     _remove_plugin_core(discard)

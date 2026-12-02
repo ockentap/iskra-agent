@@ -262,12 +262,12 @@ def test_pairing_probe_reuses_live_profile_roots_until_the_profile_set_moves(wat
     """The per-profile liveness probe (~14 stats each) runs once per profiles/ mtime + TTL, not
     on every 2 s tick (#114041 §2); ledger writes under known roots are still seen each tick,
     and a newly created profile is picked up because creating it bumps the parent's mtime."""
-    import hermes_constants
+    import iskra_constants
 
     home, events = watcher_home
     live_calls = []
-    real_live = hermes_constants.named_profile_is_live
-    monkeypatch.setattr(hermes_constants, "named_profile_is_live",
+    real_live = iskra_constants.named_profile_is_live
+    monkeypatch.setattr(iskra_constants, "named_profile_is_live",
                         lambda p: live_calls.append(p.name) or real_live(p))
 
     def _profile(name):

@@ -172,7 +172,7 @@ def _patch_aborted_startup(monkeypatch, runner_cls):
     monkeypatch.setattr("gateway.status.remove_pid_file", lambda: None)
     monkeypatch.setattr("gateway.status.release_gateway_runtime_lock", lambda: None)
     monkeypatch.setattr("tools.skills_sync.sync_skills", lambda quiet=True: None)
-    monkeypatch.setattr("hermes_logging.setup_logging", lambda hermes_home, mode: None)
+    monkeypatch.setattr("iskra_logging.setup_logging", lambda hermes_home, mode: None)
     monkeypatch.setattr("gateway.run.GatewayRunner", runner_cls)
 
 
@@ -190,7 +190,7 @@ async def test_start_gateway_does_not_start_cron_after_aborted_startup(tmp_path,
     class AbortedStartupRunner:
         def __init__(self, config):
             from gateway.session import SessionStore
-            from hermes_constants import get_hermes_home
+            from iskra_constants import get_hermes_home
             self.session_store = SessionStore(get_hermes_home() / 'sessions', config)
             self.persistence = self.session_store.persistence
             self._session_db = self.persistence
@@ -242,7 +242,7 @@ async def test_start_gateway_preserves_service_restart_fallback_after_aborted_st
     class AbortedStartupRunner:
         def __init__(self, config):
             from gateway.session import SessionStore
-            from hermes_constants import get_hermes_home
+            from iskra_constants import get_hermes_home
             self.session_store = SessionStore(get_hermes_home() / 'sessions', config)
             self.persistence = self.session_store.persistence
             self._session_db = self.persistence
@@ -302,7 +302,7 @@ async def test_start_gateway_classifies_startup_signal_exit(
     class AbortedStartupRunner:
         def __init__(self, config):
             from gateway.session import SessionStore
-            from hermes_constants import get_hermes_home
+            from iskra_constants import get_hermes_home
             self.session_store = SessionStore(get_hermes_home() / 'sessions', config)
             self.persistence = self.session_store.persistence
             self._session_db = self.persistence

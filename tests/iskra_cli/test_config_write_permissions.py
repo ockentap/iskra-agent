@@ -5,7 +5,7 @@ import stat
 
 import pytest
 
-import hermes_constants
+import iskra_constants
 from iskra_cli.config import atomic_config_replace, atomic_config_write
 from iskra_cli.config_backend import write_config_key
 from iskra_cli.xai_retirement import apply_migration, find_retired_xai_refs
@@ -20,7 +20,7 @@ def config_path(tmp_path, monkeypatch):
     monkeypatch.setenv("ISKRA_HOME", str(home))
     for name in ("ISKRA_MANAGED", "ISKRA_CONTAINER", "ISKRA_SKIP_CHMOD"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setattr(hermes_constants, "_detect_container", lambda: False)
+    monkeypatch.setattr(iskra_constants, "_detect_container", lambda: False)
     path = home / "config.yaml"
     path.write_text("model:\n  default: old\n", encoding="utf-8")
     return path

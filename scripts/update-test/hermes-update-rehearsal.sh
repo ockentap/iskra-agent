@@ -245,8 +245,8 @@ cmd_pre() {
   say "backup to     $BACKUP_ROOT"
   [ -d "$ISKRA_HOME" ] || die "no ISKRA_HOME at $ISKRA_HOME"
   [ -d "$INSTALL_DIR/.git" ] || die "no git checkout at $INSTALL_DIR — this tool covers source installs"
-  local hermes_exe
-  hermes_exe="$(resolve_hermes_exe)" || die "no hermes executable found in $INSTALL_DIR (venv/bin, .hermes/bin) or $ISKRA_HOME/bin"
+  local iskra_exe
+  iskra_exe="$(resolve_hermes_exe)" || die "no hermes executable found in $INSTALL_DIR (venv/bin, .hermes/bin) or $ISKRA_HOME/bin"
 
   step "before we start (nothing here is a pass/fail, just read it)"
   if command -v pgrep >/dev/null 2>&1; then
@@ -281,7 +281,7 @@ cmd_pre() {
   # a second, independent copy of what matters most. post never deletes it.
   local started code=0 out
   started="$SECONDS"
-  out="$(ISKRA_HOME="$ISKRA_HOME" "$hermes_exe" backup -o "$SNAP/hermes-backup.zip" 2>&1)" || code=$?
+  out="$(ISKRA_HOME="$ISKRA_HOME" "$iskra_exe" backup -o "$SNAP/hermes-backup.zip" 2>&1)" || code=$?
   if [ "$code" = 1 ] && [ -f "$SNAP/hermes-backup.zip" ]; then
     printf '    %s\n' "$out"
     warn "hermes backup finished INCOMPLETE ($((SECONDS - started))s): the files listed above are not in $SNAP/hermes-backup.zip"
@@ -319,7 +319,7 @@ cmd_pre() {
 {
   "schema": 4,
   "created": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-  "hermes_home": "$ISKRA_HOME",
+  "iskra_home": "$ISKRA_HOME",
   "install_dir": "$INSTALL_DIR",
   "userdata_dir": "$USERDATA_DIR",
   "userdata_dir_source": "$USERDATA_SOURCE",
@@ -427,9 +427,9 @@ cmd_post() {
   confirm "Put everything back from $SNAP?"
 
   step "stopping this home's gateway"
-  local hermes_exe
-  hermes_exe="$(resolve_hermes_exe)" || die "no Hermes launcher for $INSTALL_DIR; stop this home's gateway before restoring"
-  ISKRA_HOME="$ISKRA_HOME" "$hermes_exe" gateway stop \
+  local iskra_exe
+  iskra_exe="$(resolve_hermes_exe)" || die "no Hermes launcher for $INSTALL_DIR; stop this home's gateway before restoring"
+  ISKRA_HOME="$ISKRA_HOME" "$iskra_exe" gateway stop \
     || die "could not stop this home's gateway; restore has not started"
   ok "stopped this home's gateway (close the desktop app before restoring its data)"
 

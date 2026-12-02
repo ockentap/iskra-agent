@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 from iskra_cli import update_cmd, update_cmd_zip
-from hermes_constants import venv_bin_dir, venv_python_path
+from iskra_constants import venv_bin_dir, venv_python_path
 
 # ---------------------------------------------------------------------------
 # Two-phase replace
@@ -138,7 +138,7 @@ def test_venv_helpers_accept_str_and_path():
 
 def test_top_level_files_are_swapped_atomically(tmp_path):
     """The repo root holds 20 first-party modules (run_agent.py, cli.py,
-    hermes_constants.py, ...). Covering only directories would leave exactly
+    iskra_constants.py, ...). Covering only directories would leave exactly
     the bug class this PR closes."""
     live, new = tmp_path / "live", tmp_path / "new"
     live.mkdir()
@@ -394,8 +394,8 @@ def test_commit_failure_plus_discard_leaves_no_staging_litter(tmp_path, monkeypa
 
 @pytest.mark.parametrize("hardlinks", [True, False])
 def test_root_files_never_go_missing_mid_swap(tmp_path, monkeypatch, hardlinks):
-    """Every launcher imports ``hermes_constants``/``hermes_bootstrap`` before anything else, and
-    ``hermes_bootstrap`` is what reaches the restore after a killed swap: a kill between any two
+    """Every launcher imports ``iskra_constants``/``iskra_bootstrap`` before anything else, and
+    ``iskra_bootstrap`` is what reaches the restore after a killed swap: a kill between any two
     filesystem steps must find every root file present (old or new bytes), only directories moved.
     That holds on filesystems without hardlinks too (FAT32/exFAT/SMB)."""
     if not hardlinks:
@@ -406,16 +406,16 @@ def test_root_files_never_go_missing_mid_swap(tmp_path, monkeypatch, hardlinks):
     for side, text in ((live, "old"), (new, "new")):
         (side / "iskra_cli").mkdir(parents=True)
         (side / "iskra_cli" / "main.py").write_text(text, encoding="utf-8")
-        for name in ("hermes_constants.py", "hermes_bootstrap.py"):
+        for name in ("iskra_constants.py", "iskra_bootstrap.py"):
             (side / name).write_text(text, encoding="utf-8")
-    names = ("hermes_constants.py", "iskra_cli", "hermes_bootstrap.py")
+    names = ("iskra_constants.py", "iskra_cli", "iskra_bootstrap.py")
     staged = [(update_cmd._stage_replacement(str(new / n), str(live / n)), str(live / n)) for n in names]
     missing: list[str] = []
 
     def probing(real):
         def step(src, dst):
             real(src, dst)
-            missing.extend(n for n in ("hermes_constants.py", "hermes_bootstrap.py") if not (live / n).is_file())
+            missing.extend(n for n in ("iskra_constants.py", "iskra_bootstrap.py") if not (live / n).is_file())
         return step
 
     monkeypatch.setattr(update_cmd.os, "rename", probing(os.rename))
@@ -423,8 +423,8 @@ def test_root_files_never_go_missing_mid_swap(tmp_path, monkeypatch, hardlinks):
     update_cmd._commit_staged_replacements(staged)
     monkeypatch.undo()
     assert not missing, f"root modules absent mid-swap: {missing}"
-    assert {n: (live / n).read_text(encoding="utf-8-sig") for n in ("hermes_constants.py", "hermes_bootstrap.py")} == {
-        "hermes_constants.py": "new", "hermes_bootstrap.py": "new"}
+    assert {n: (live / n).read_text(encoding="utf-8-sig") for n in ("iskra_constants.py", "iskra_bootstrap.py")} == {
+        "iskra_constants.py": "new", "iskra_bootstrap.py": "new"}
     assert not [p for p in os.listdir(live) if "hermes-update" in p]
 
 

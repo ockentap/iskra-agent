@@ -586,7 +586,7 @@ def _child_reasoning(parent_agent, delegation_cfg: dict, route_effort: Any) -> A
     if not (delegation_effort or delegation_effort is False):
         delegation_effort = (delegation_cfg or {}).get("reasoning_effort")
     if delegation_effort or delegation_effort is False:
-        from hermes_constants import parse_reasoning_effort
+        from iskra_constants import parse_reasoning_effort
         parsed = parse_reasoning_effort(delegation_effort)
         if parsed is None:
             logger.warning("Unknown delegation.reasoning_effort '%s', inheriting parent level", delegation_effort)

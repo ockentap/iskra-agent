@@ -145,7 +145,7 @@ class TestGatewayPidState:
         for a named profile), gateway identity files should still be written to
         the process-level ISKRA_HOME, not the profile's directory.  See #56986.
         """
-        from hermes_constants import set_hermes_home_override, reset_hermes_home_override
+        from iskra_constants import set_hermes_home_override, reset_hermes_home_override
 
         process_home = tmp_path / "default"
         process_home.mkdir()
@@ -421,7 +421,7 @@ class TestGatewayRuntimeStatus:
         for cmdline in (
             "iskra -p coder gateway run --replace",
             "/opt/hermes/.venv/bin/hermes --profile coder gateway run --replace",
-            "hermes_home=/opt/data/profiles/coder hermes gateway run --replace",
+            "hermes_home=/opt/data/profiles/coder iskra gateway run --replace",
         ):
             monkeypatch.setattr(status, "_read_process_cmdline", lambda pid, c=cmdline: c)
             assert (
@@ -447,7 +447,7 @@ class TestGatewayRuntimeStatus:
         profile's Path may carry forward slashes (and, on Windows, vice
         versa).  The separator difference must not defeat the match."""
         home = Path("c:/opt/data/profiles/coder")
-        cmdline = r"hermes_home=c:\opt\data\profiles\coder hermes gateway run --replace"
+        cmdline = r"hermes_home=c:\opt\data\profiles\coder iskra gateway run --replace"
         assert status._command_line_belongs_to_profile(cmdline, home) is True
 
     def test_command_line_belongs_to_profile_rejects_sibling_homes(self):
@@ -457,14 +457,14 @@ class TestGatewayRuntimeStatus:
         (#115031). An exact or absent assignment still matches."""
         home = Path("/fixture/profiles/ops")
         for cmdline in (
-            "ISKRA_HOME=/fixture/profiles/ops2 hermes gateway run",
-            "ISKRA_HOME=/fixture/profiles/ops-backup hermes gateway run",
-            "ISKRA_HOME=/fixture/profiles/ops/2 hermes gateway run",
+            "ISKRA_HOME=/fixture/profiles/ops2 iskra gateway run",
+            "ISKRA_HOME=/fixture/profiles/ops-backup iskra gateway run",
+            "ISKRA_HOME=/fixture/profiles/ops/2 iskra gateway run",
         ):
             assert not status._command_line_belongs_to_profile(cmdline, home), cmdline
         default_home = Path("/opt/hermes-data")
-        assert not status._command_line_belongs_to_profile("ISKRA_HOME=/opt/hermes-data2 hermes gateway run", default_home)
-        assert status._command_line_belongs_to_profile("ISKRA_HOME=/opt/hermes-data hermes gateway run", default_home)
+        assert not status._command_line_belongs_to_profile("ISKRA_HOME=/opt/hermes-data2 iskra gateway run", default_home)
+        assert status._command_line_belongs_to_profile("ISKRA_HOME=/opt/hermes-data iskra gateway run", default_home)
         assert status._command_line_belongs_to_profile("iskra gateway run", default_home)
 
     def test_command_line_belongs_to_profile_matches_own_home_spellings_only(self):
@@ -473,19 +473,19 @@ class TestGatewayRuntimeStatus:
         embeds the name inside another token and is not an assignment."""
         home = Path("/opt/data/profiles/coder with space")
         assert status._command_line_belongs_to_profile(
-            'hermes_home="/opt/data/profiles/coder with space" hermes gateway run', home)
+            'hermes_home="/opt/data/profiles/coder with space" iskra gateway run', home)
         # /proc and psutil hand argv back space-joined, so an unquoted value with a space is cut at
         # the space by the token parser; the whole-home literal match must still claim it.
         assert status._command_line_belongs_to_profile(
-            "ISKRA_HOME=/opt/data/profiles/coder with space hermes gateway run", home)
+            "ISKRA_HOME=/opt/data/profiles/coder with space iskra gateway run", home)
         assert status._command_line_belongs_to_profile(
-            r"ISKRA_HOME=C:\Users\John Doe\.hermes hermes gateway run", Path(r"C:\Users\John Doe\.hermes"))
+            r"ISKRA_HOME=C:\Users\John Doe\.hermes iskra gateway run", Path(r"C:\Users\John Doe\.hermes"))
         assert not status._command_line_belongs_to_profile(
-            "ISKRA_HOME=/opt/data/profiles/coder with spaces hermes gateway run", home)
+            "ISKRA_HOME=/opt/data/profiles/coder with spaces iskra gateway run", home)
         home = Path("/fixture/profiles/ops")
-        assert status._command_line_belongs_to_profile("ISKRA_HOME=/fixture/profiles/ops/ hermes gateway run", home)
-        assert status._command_line_belongs_to_profile("ISKRA_HOME=/opt/hermes-data/ hermes gateway run", Path("/opt/hermes-data"))
-        assert not status._command_line_belongs_to_profile("FOO=hermes_home=/fixture/profiles/ops hermes gateway run", home)
+        assert status._command_line_belongs_to_profile("ISKRA_HOME=/fixture/profiles/ops/ iskra gateway run", home)
+        assert status._command_line_belongs_to_profile("ISKRA_HOME=/opt/hermes-data/ iskra gateway run", Path("/opt/hermes-data"))
+        assert not status._command_line_belongs_to_profile("FOO=hermes_home=/fixture/profiles/ops iskra gateway run", home)
 
 
     def test_write_runtime_status_explicit_none_clears_stale_fields(self, tmp_path, monkeypatch):

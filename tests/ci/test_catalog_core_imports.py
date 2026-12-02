@@ -59,7 +59,7 @@ def data_dir():
         from plugins.plugin_storage import plugin_data_dir
     except Exception:
         try:
-            from hermes_constants import get_hermes_home
+            from iskra_constants import get_hermes_home
         except Exception:
             get_hermes_home = None
 """
@@ -93,7 +93,7 @@ def core(tmp_path: Path):
         "sqlite_support.py": WAL,
         "hermes_agent/compat/moves.py": "MOVES: dict[str, str] = {}\n",
         "plugins/plugin_storage.py": "def plugin_data_dir(name): ...\n",
-        "hermes_constants.py": "def get_hermes_home(): ...\n",
+        "iskra_constants.py": "def get_hermes_home(): ...\n",
     })
     return repo, base
 
@@ -184,7 +184,7 @@ def test_a_symlink_in_the_plugin_repository_is_not_followed(tmp_path):
 def test_a_fallback_nested_in_the_handler_keeps_the_plugin_working(index, core):
     assert _check(core[0], index, {"plugins/plugin_storage.py": None}) == []
     # With the nested fallback gone too, the plugin runs on neither: the surviving branch is named.
-    assert _check(core[0], index, {"hermes_constants.py": None}) == [("__init__.py:12", "hermes_constants.get_hermes_home")]
+    assert _check(core[0], index, {"iskra_constants.py": None}) == [("__init__.py:12", "iskra_constants.get_hermes_home")]
 
 
 # A PEP 562 __getattr__ like core's facades: it serves a lookup table through a helper and caches what it serves.

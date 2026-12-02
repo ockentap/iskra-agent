@@ -356,7 +356,7 @@ class TestRunDebugShare:
         assert "paste.rs/paste1" in out and "Report" in out
         assert "iskra debug share --nous" in out  # where full logs go instead
         summary = uploaded_content[0]
-        assert "--- hermes debug summary ---" in summary
+        assert "--- iskra debug summary ---" in summary
         assert "session started" not in summary and "connection lost" not in summary
         assert "gateway.run" in summary  # the ERROR's logger name is counted
 

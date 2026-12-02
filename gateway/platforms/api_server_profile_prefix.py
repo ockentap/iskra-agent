@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 # ``botHandle``). New profiles cannot take the name, but a pre-reservation profiles/hermes can exist.
 DEFAULT_PROFILE_HANDLE = "hermes"
 # 404 body for a prefix naming no profile here. Older gateways also send it for a 'hermes' profile
-# they do not serve, so peer clients treat it as ambiguous and never reroute @hermes on it.
+# they do not serve, so peer clients treat it as ambiguous and never reroute @iskra on it.
 UNKNOWN_PROFILE_ERROR = "Unknown or unconfigured profile"
 # The typed verdict in that body; peer clients key on it. The sentence stays byte-identical
 # because clients older than the code match it exactly.

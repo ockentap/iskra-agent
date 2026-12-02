@@ -40,10 +40,10 @@ def _read_message_body(positional: Optional[str], file_path: Optional[str]) -> O
                 "message *body* (logs, reports, markdown).\n"
                 "To send an image/document/audio file as a native attachment, "
                 "reference it with MEDIA: in the message text instead:\n"
-                f'  hermes send --to telegram "MEDIA:{file_path}"\n'
-                f'  hermes send --to telegram "optional caption MEDIA:{file_path}"\n'
+                f'  iskra send --to telegram "MEDIA:{file_path}"\n'
+                f'  iskra send --to telegram "optional caption MEDIA:{file_path}"\n'
                 "Add [[as_document]] to deliver an image as an uncompressed file:\n"
-                f'  hermes send --to telegram "[[as_document]] MEDIA:{file_path}"',
+                f'  iskra send --to telegram "[[as_document]] MEDIA:{file_path}"',
                 _USAGE_EXIT)
         except OSError as exc:
             _fail(f"iskra send: cannot read {file_path}: {exc}", _USAGE_EXIT)
@@ -120,7 +120,7 @@ def _list_targets(platform_filter: Optional[str], *, json_mode: bool) -> int:
     if not platforms:
         print("No messaging platforms configured or no channels discovered yet.")
         print("Set one up with `iskra gateway setup`, or run the gateway once so")
-        from hermes_constants import get_default_hermes_root, get_hermes_home, hermes_home_key
+        from iskra_constants import get_default_hermes_root, get_hermes_home, hermes_home_key
         home, root = get_hermes_home(), get_default_hermes_root()
         print(f"channel discovery can populate {home / 'channel_directory.json'}.")
         # A gateway started from the default root writes that root's directory, never this profile's.
@@ -209,9 +209,9 @@ def cmd_send(args: argparse.Namespace) -> None:
         _fail(
             "iskra send: --to PLATFORM[:channel[:thread]] is required\n"
             "Examples:\n"
-            "  hermes send --to telegram \"hello\"\n"
-            "  hermes send --to discord:#ops --file report.md\n"
-            "  hermes send --list      # list available targets",
+            "  iskra send --to telegram \"hello\"\n"
+            "  iskra send --to discord:#ops --file report.md\n"
+            "  iskra send --list      # list available targets",
             _USAGE_EXIT)
     mentions = list(getattr(args, "mentions", None) or [])
     if mentions and target.split(":", 1)[0].strip().lower() != "whatsapp":
@@ -274,7 +274,7 @@ _SEND_ARGUMENTS = (
 
 def register_send_subparser(subparsers) -> argparse.ArgumentParser:
     """Create the ``send`` subparser and return it."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     hermes_home = get_hermes_home()
     parser = subparsers.add_parser(
         "send",
@@ -289,14 +289,14 @@ def register_send_subparser(subparsers) -> argparse.ArgumentParser:
         ),
         epilog=(
             "Examples:\n"
-            "  hermes send --to telegram \"deploy finished\"\n"
-            "  echo \"RAM 92%\" | hermes send --to telegram:-1001234567890\n"
-            "  hermes send --to discord:#ops --file ./report.md\n"
-            "  hermes send --to slack:#eng --subject \"[CI]\" --file build.log\n"
-            "  hermes send --to whatsapp:GROUP@g.us --mention 15551234567 \"@15551234567 hello\"\n"
-            "  hermes send --to telegram \"MEDIA:./chart.png\"   # send a media attachment\n"
-            "  hermes send --list                  # all platforms\n"
-            "  hermes send --list telegram         # filter by platform\n"
+            "  iskra send --to telegram \"deploy finished\"\n"
+            "  echo \"RAM 92%\" | iskra send --to telegram:-1001234567890\n"
+            "  iskra send --to discord:#ops --file ./report.md\n"
+            "  iskra send --to slack:#eng --subject \"[CI]\" --file build.log\n"
+            "  iskra send --to whatsapp:GROUP@g.us --mention 15551234567 \"@15551234567 hello\"\n"
+            "  iskra send --to telegram \"MEDIA:./chart.png\"   # send a media attachment\n"
+            "  iskra send --list                  # all platforms\n"
+            "  iskra send --list telegram         # filter by platform\n"
             "\n"
             "Exit codes: 0 ok, 1 delivery/backend error, 2 usage error."
         ),

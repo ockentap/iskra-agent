@@ -13,7 +13,7 @@ import json
 import threading
 from unittest.mock import patch
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 from iskra_cli import models as models_mod

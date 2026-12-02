@@ -119,7 +119,7 @@ def _subscribe_params(route_name: str, route: dict, url_base: str, state: dict) 
 # refused if the route changed, so per-event cursor writes on the route would strand in-flight runs.
 
 def _state_path():
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     return get_hermes_home() / _STATE_FILENAME
 
 

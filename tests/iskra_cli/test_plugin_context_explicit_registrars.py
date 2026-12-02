@@ -9,7 +9,7 @@ import pytest
 from iskra_cli import plugins_loader
 from iskra_cli.plugins import PluginContext, PluginManager, PluginManifest
 from iskra_cli.plugins_registrars import _SCOPED_PROVIDER_REGISTRARS, make_scoped_provider_registrar
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 
 def _provider_for(base_ref: str, name: str):

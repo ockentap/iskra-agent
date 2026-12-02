@@ -539,7 +539,7 @@ def test_goal_draft_uses_session_profile_without_blocking_rpc_reader(
     server, session, monkeypatch, tmp_path, method,
 ):
     from iskra_cli import goals
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     sid, key, record = session
     secondary = tmp_path / "secondary"

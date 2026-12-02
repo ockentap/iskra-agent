@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-import hermes_constants
+import iskra_constants
 from iskra_cli import gateway_migrate as gm
 
 
@@ -40,8 +40,8 @@ def converged_host(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
     monkeypatch.setenv("ISKRA_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
     monkeypatch.delenv("GATEWAY_MULTIPLEX_PROFILES", raising=False)
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
-    assert str(hermes_constants.get_default_hermes_root()).startswith(str(tmp_path))
+    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None)
+    assert str(iskra_constants.get_default_hermes_root()).startswith(str(tmp_path))
 
     served = ["default", "coder", "ops"]
     pid = os.getpid()

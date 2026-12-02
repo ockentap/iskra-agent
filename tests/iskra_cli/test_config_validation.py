@@ -118,7 +118,7 @@ def _tz_issues(config):
 
 class TestTimezoneValidation:
     """An invalid ``timezone`` silently puts the agent clock and every cron
-    schedule on server-local time (hermes_time._get_zoneinfo falls back with
+    schedule on server-local time (iskra_time._get_zoneinfo falls back with
     one log warning). validate_config_structure must report it (#111725)."""
 
     @pytest.mark.skipif(not _has_tz_database(), reason="no tz database in this interpreter")
@@ -148,7 +148,7 @@ class TestUnknownTopLevelKeys:
     """Arbitrary top-level keys must NOT warn — they are bridged to os.environ.
 
     Top-level scalars in config.yaml are forwarded into the environment
-    (gateway/run.py, hermes send) so users can feed skills and external apps
+    (gateway/run.py, iskra send) so users can feed skills and external apps
     env-style keys like DISCORD_HOME_CHANNEL or MY_APP_TOKEN. A closed-world
     allowlist can never enumerate those, so no "Unknown top-level config key"
     warning may exist.

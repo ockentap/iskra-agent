@@ -3,9 +3,9 @@
 
 # Must be the very first import (UTF-8 stdio on Windows). Missing only mid-``iskra update``.
 try:
-    import hermes_bootstrap
+    import iskra_bootstrap
 except ModuleNotFoundError as exc:
-    if exc.name != "hermes_bootstrap" and not "hermes_bootstrap".startswith(f"{exc.name}."):
+    if exc.name != "iskra_bootstrap" and not "iskra_bootstrap".startswith(f"{exc.name}."):
         raise  # the bootstrap exists but cannot load: skipping it would skip PM activation
 
 import logging
@@ -332,7 +332,7 @@ _COMMAND_SPINNER_FRAMES = ("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧
 
 
 # ~/.hermes/.env first, project .env as dev fallback; user env files override stale shell exports.
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from iskra_cli.env_loader import load_hermes_dotenv
 from agent.i18n import t as _t
 
@@ -779,7 +779,7 @@ def save_config_value(key_path: str, value: any) -> bool:
     config_path = get_hermes_home() / 'config.yaml'
 
     try:
-        from hermes_constants import mkdir_under_hermes_home
+        from iskra_constants import mkdir_under_hermes_home
         mkdir_under_hermes_home(config_path.parent)
         from iskra_cli.config_backend import write_config_key
         write_config_key(config_path, key_path, value)
@@ -1575,7 +1575,7 @@ def _build_cli_from_args(model, toolsets, provider, reasoning, api_key, base_url
         )
     except ImportError as e:
         # Direct `python cli.py` bypasses cmd_chat's partial-update ImportError handler.
-        from hermes_constants import emit_partial_update_hint
+        from iskra_constants import emit_partial_update_hint
 
         if emit_partial_update_hint(e):
             sys.exit(1)
@@ -1624,7 +1624,7 @@ def _run_legacy_gateway():
     from iskra_cli.resource_limits import apply_malloc_arena_max
     apply_malloc_arena_max()  # before the watchdog thread: glibc latches its arena limit
     with suppress(Exception):
-        from hermes_startup_watchdog import arm_startup_watchdog
+        from iskra_startup_watchdog import arm_startup_watchdog
         arm_startup_watchdog()
     from gateway.run import start_gateway
     print(_t("cli.gateway.starting"))

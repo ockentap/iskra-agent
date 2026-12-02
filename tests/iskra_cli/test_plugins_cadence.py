@@ -12,10 +12,10 @@ import iskra_cli.plugins_cadence as cad
 
 @pytest.fixture
 def homed(tmp_path, monkeypatch):
-    """Cadence state (markers) inside a temp hermes home."""
-    import hermes_constants
+    """Cadence state (markers) inside a temp iskra home."""
+    import iskra_constants
 
-    monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: tmp_path)
+    monkeypatch.setattr(iskra_constants, "get_hermes_home", lambda: tmp_path)
     return tmp_path
 
 
@@ -139,11 +139,11 @@ def test_housekeeping_runs_real_cadence_and_backs_off(homed, monkeypatch, caplog
 
 @pytest.mark.parametrize("move", ("delete", "rename"))
 def test_marker_write_skips_a_deleted_or_renamed_profile_home(tmp_path, monkeypatch, move):
-    import hermes_constants
+    import iskra_constants
     from tests.fixtures.dead_profile_home import dead_named_home
 
     home = dead_named_home(tmp_path, move)
-    monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: home)
+    monkeypatch.setattr(iskra_constants, "get_hermes_home", lambda: home)
     with pytest.raises(FileNotFoundError, match="Named profile home does not exist"):
         cad._markers_dir()
     cad.record_check_results([], {})  # its writer catches OSError: the write is skipped, not raised

@@ -1476,7 +1476,7 @@ def _rebind_session_context(session_id: str) -> None:
     except Exception:
         os.environ["ISKRA_SESSION_ID"] = session_id
     with contextlib.suppress(Exception):
-        from hermes_logging import set_session_context
+        from iskra_logging import set_session_context
         set_session_context(session_id)
 
 
@@ -1488,7 +1488,7 @@ def context_engine_persistence(hook, persistence):
 def context_engine_session_db(agent, session_db):
     """The ``session_db`` the agent's context engine binds. The built-in compressor takes the agent's store; a plugin
     engine is outside code written against ``SessionDB``, so over a storage interface handle it takes the deprecated
-    ``hermes_state.SessionDB`` on the same profile's store, one per agent (``close_context_engine_session_db``)."""
+    ``iskra_state.SessionDB`` on the same profile's store, one per agent (``close_context_engine_session_db``)."""
     from agent.context_compressor import ContextCompressor
     from persistence_assembly import Persistence
 
@@ -1496,9 +1496,9 @@ def context_engine_session_db(agent, session_db):
         return session_db
     plugin_db = getattr(agent, "_context_engine_session_db", None)
     if plugin_db is None:
-        import hermes_state
+        import iskra_state
 
-        plugin_db = agent._context_engine_session_db = hermes_state._engine_session_db(
+        plugin_db = agent._context_engine_session_db = iskra_state._engine_session_db(
             agent.context_compressor, session_db.scope.profile_dir / "state.db", read_only=session_db.read_only)
     return plugin_db
 

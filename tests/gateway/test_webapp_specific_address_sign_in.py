@@ -43,7 +43,7 @@ def stub_sign_in(monkeypatch):
 
 def _mount(tmp_path, bind: str, public_url: str = "") -> GatewayDashboardMount:
     """The gateway's dashboard mount for a Webapp bound to *bind*, as ``start_gateway_api`` builds it."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     dist = tmp_path / f"dist-{bind.replace(':', '_')}"
     dist.mkdir(parents=True, exist_ok=True)

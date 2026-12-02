@@ -819,9 +819,9 @@ def test_an_unknown_address_is_absent_not_a_default(home, capsys):
 
 def test_default_home_steps_name_the_default_profile(home, capsys, monkeypatch):
     """A sticky `iskra profile use work` would send a bare `iskra` to the work profile."""
-    import hermes_constants
+    import iskra_constants
     from iskra_cli import gateway_migrate_backends_plan as plan_mod
-    monkeypatch.setattr(hermes_constants, "profile_name_for_home", lambda h: "default")
+    monkeypatch.setattr(iskra_constants, "profile_name_for_home", lambda h: "default")
 
     assert plan_mod.hermes_command(str(home)) == "iskra -p default"
 def test_a_glob_environment_file_makes_the_units_home_unknown(tmp_path, monkeypatch):

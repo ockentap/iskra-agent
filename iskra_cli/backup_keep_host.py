@@ -258,7 +258,7 @@ def messaging_off(cfg: dict[str, Any], env_text: str,
 
 
 def _yaml_map(raw: bytes, what: str) -> dict[str, Any]:
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     text = raw.decode("utf-8-sig")
     data = yaml.safe_load(text) if text.strip() else None  # config-reader: ok — raw keep-host merge of one file
     if data is not None and not isinstance(data, dict):
@@ -333,7 +333,7 @@ def create_undo_point(root: Path, external_members: tuple[str, ...] = ()) -> Opt
 
 
 def _profile_names(root: Path) -> set[str]:
-    from hermes_constants import PROFILE_ID_RE, named_profile_has_identity
+    from iskra_constants import PROFILE_ID_RE, named_profile_has_identity
     profiles = root / "profiles"
     return {p.name for p in profiles.iterdir() if PROFILE_ID_RE.match(p.name) and not p.is_symlink()
             and p.is_dir() and named_profile_has_identity(p)} if profiles.is_dir() else set()
@@ -444,7 +444,7 @@ class KeepHostImport:
             raise KeepHostRefused("could not back up this agent first (the undo point); nothing was restored")
         if reused:
             print("  An earlier transfer into this agent did not finish; its undo point still applies.")
-        print(f"{UNDO_POINT_LINE}{self.undo}\n  To put this agent back: hermes import {self.undo} --force --keep-host")
+        print(f"{UNDO_POINT_LINE}{self.undo}\n  To put this agent back: iskra import {self.undo} --force --keep-host")
 
     def skips(self, parts: tuple[str, ...]) -> bool:
         """Members the destination keeps its own copy of."""
@@ -457,7 +457,7 @@ class KeepHostImport:
     def publish(self, zf: zipfile.ZipFile, member: str, parts: tuple[str, ...], target: Path,
                 mode: Optional[int]) -> bool:
         """Write a host-owned member merged with the destination's copy; False for any other member."""
-        from hermes_yaml import YAMLError
+        from iskra_yaml import YAMLError
         if parts == ("config.yaml",):
             handler = partial(_publish_config, policy=self)
         elif self.messaging_off and _home_parts(parts) == ("config.yaml",):
@@ -512,7 +512,7 @@ class KeepHostImport:
         if left:
             print(f"  Left as they are (not in this backup): profile(s) {', '.join(left)}")
         if errors or problems:
-            print(f"\n  The restore did not finish. To put this agent back: hermes import {self.undo} --force --keep-host")
+            print(f"\n  The restore did not finish. To put this agent back: iskra import {self.undo} --force --keep-host")
             return problems
         from iskra_cli.backup import _prune_prefixed_zips
         self._marker().unlink(missing_ok=True)
@@ -543,7 +543,7 @@ class KeepHostImport:
     def _tombstone_created_profiles(self) -> None:
         """Mark the profiles the undone transfer brought deleted, under the reservation, so nothing
         starts in them; :meth:`remove_created_profiles` removes them once it is released."""
-        from hermes_constants import mark_named_profile_deleted
+        from iskra_constants import mark_named_profile_deleted
         for name in sorted(self.created):
             mark_named_profile_deleted(self.root / "profiles" / name)
         self.tombstoned = sorted(self.created)
@@ -562,12 +562,12 @@ class KeepHostImport:
             except (OSError, RuntimeError, ValueError) as exc:
                 self.errors.append(f"  profiles/{name}: {exc}")
         if self.tombstoned and self.errors:
-            print(f"\n  The restore did not finish. To put this agent back: hermes import {self.undo} --force --keep-host")
+            print(f"\n  The restore did not finish. To put this agent back: iskra import {self.undo} --force --keep-host")
 
     def _clear_absent_host_files(self) -> list[str]:
         """A host file the archive does not carry keeps only its host-owned part."""
         from iskra_cli.config import _env_write_lock, atomic_config_replace
-        from hermes_yaml import YAMLError
+        from iskra_yaml import YAMLError
         from utils import atomic_write_text
         config, env = self.root / "config.yaml", self.root / ".env"
         steps = [(f"profiles/{name}/auth.json", self.root / "profiles" / name / "auth.json")
@@ -680,7 +680,7 @@ def _publish_auth(zf: zipfile.ZipFile, member: str, target: Path, mode: Optional
 def _s6_slot(home: Path) -> Optional[str]:
     """The s6 slot whose gateway serves ``home`` and is up; None outside an s6 container."""
     from iskra_cli.service_manager import S6_SERVICE_PREFIX, detect_service_manager, get_service_manager
-    from hermes_constants import profile_name_for_home
+    from iskra_constants import profile_name_for_home
     if detect_service_manager() != "s6":
         return None
     slot = f"{S6_SERVICE_PREFIX}{profile_name_for_home(home) or 'default'}"
@@ -723,7 +723,7 @@ def gateway_paused(home: Path):
             manager.start(slot)
             print(f"Started the gateway ({slot}) again.")
         except (S6Error, OSError) as exc:
-            print(f"{GATEWAY_DOWN_LINE}{slot}: {exc}\n  Start it with: hermes gateway start")
+            print(f"{GATEWAY_DOWN_LINE}{slot}: {exc}\n  Start it with: iskra gateway start")
 
 
 def _had_profiles(zf: zipfile.ZipFile, prefix: str) -> Optional[set[str]]:

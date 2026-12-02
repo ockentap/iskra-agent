@@ -20,7 +20,7 @@ from agent.reasoning_summaries import redact_reasoning_fields
 from agent.redact import redact_sensitive_text
 from agent.redact_phone_policy import redact_assistant_reply
 from agent.stream_single_writer import claim_stream_writer, stream_writer_is_current
-from agent.transports.hermes_tools_mcp_server import ISKRA_TOOLS_MCP_SERVER_NAME
+from agent.transports.iskra_tools_mcp_server import ISKRA_TOOLS_MCP_SERVER_NAME
 from agent.sdk_transform_bypass import bypass_sdk_request_transform
 from agent.stream_diag import buffer_connect_exhausted_notice
 from agent.usage_anchor import set_usage_anchor
@@ -525,7 +525,7 @@ def _codex_developer_instructions(agent) -> str:
     return developer_instructions
 
 
-# Durable codex thread binding: ``sessions.model_config.codex_thread_id`` (hermes_state), written after the
+# Durable codex thread binding: ``sessions.model_config.codex_thread_id`` (iskra_state), written after the
 # turn's projected rows were committed, read by the next AIAgent built for the same Hermes session so an
 # API-server restart (or the per-request agents of /api/sessions/{id}/chat) resumes the model-side thread
 # instead of starting an empty one while Hermes' own transcript continues (#100531).

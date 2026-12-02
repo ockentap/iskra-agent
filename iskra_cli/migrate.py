@@ -23,7 +23,7 @@ def cmd_migrate(args: Any) -> int:
         from iskra_cli.setup_agent_import import migrate_from_agents
         return migrate_from_agents(get_hermes_home())
 
-    print("usage: hermes migrate [<agent> | xai [--apply] [--no-backup]]", file=sys.stderr)
+    print("usage: iskra migrate [<agent> | xai [--apply] [--no-backup]]", file=sys.stderr)
     return 2
 
 

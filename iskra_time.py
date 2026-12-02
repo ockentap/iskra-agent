@@ -16,7 +16,7 @@ from datetime import datetime
 from typing import Dict, Optional, Tuple
 from zoneinfo import ZoneInfo
 
-from hermes_constants import get_config_path
+from iskra_constants import get_config_path
 
 logger = logging.getLogger(__name__)
 

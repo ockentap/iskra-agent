@@ -17,7 +17,7 @@ rm apps/desktop/e2e/probe-dm-delivery.spec.ts
 
 Use the current seat's actual Xauthority path and an existing runtime venv.
 Artifacts default to `/tmp/botmode-dm-review/native` (override with `BOT_DM_EVIDENCE`); sandbox path is printed. The
-fixture's generated hermes shim pins every child to this checkout, not an installed launcher.
+fixture's generated iskra shim pins every child to this checkout, not an installed launcher.
 
 ## Verified results
 
@@ -61,7 +61,7 @@ Prior `/tmp/botmode-dm-recovery*` evidence remains untouched.
 
 ## Per-record delivery exception isolation
 
-Retired with the deferred `hermes chat` pending lane (`cron/bot_chat_delivery.py`): cron
+Retired with the deferred `iskra chat` pending lane (`cron/bot_chat_delivery.py`): cron
 output now reaches Bot Chat through the gateway authority door (`gateway/session_bot.py`),
 which records a per-target receipt on the job and creates the Bot Chat when missing, so a
 per-record file-scan exception has no counterpart. The regression case lives in

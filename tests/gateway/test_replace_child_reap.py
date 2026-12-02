@@ -180,7 +180,7 @@ async def test_start_gateway_replace_reaps_old_gateway_children_posix(
     class _CleanExitRunner:
         def __init__(self, config):
             from gateway.session import SessionStore
-            from hermes_constants import get_hermes_home
+            from iskra_constants import get_hermes_home
             self.session_store = SessionStore(get_hermes_home() / 'sessions', config)
             self._session_db = self.persistence = self.session_store._scoped_persistence()
             self._draining = False
@@ -248,10 +248,10 @@ async def test_start_gateway_replace_reaps_old_gateway_children_posix(
     monkeypatch.setattr("time.sleep", lambda _: None)
     monkeypatch.setattr("tools.skills_sync.sync_skills", lambda quiet=True: None)
     monkeypatch.setattr(
-        "hermes_logging.setup_logging", lambda hermes_home, mode: tmp_path
+        "iskra_logging.setup_logging", lambda hermes_home, mode: tmp_path
     )
     monkeypatch.setattr(
-        "hermes_logging._add_rotating_handler", lambda *args, **kwargs: None
+        "iskra_logging._add_rotating_handler", lambda *args, **kwargs: None
     )
     monkeypatch.setattr("gateway.run.GatewayRunner", _CleanExitRunner)
 

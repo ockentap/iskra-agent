@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any, Mapping, Optional
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from utils import is_truthy_value
 
 from agent.usage_gauges import (

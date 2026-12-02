@@ -3,7 +3,7 @@
 Every read and write of a profile's user ``config.yaml`` goes through the backend returned by
 :func:`get_config_backend` (``scripts/check_config_yaml_readers.py`` and
 ``scripts/check_config_yaml_writers.py`` reject direct file access elsewhere). The key per call is
-the hermes home (profile): one multiplexed process serves N profiles, and every config cache
+the iskra home (profile): one multiplexed process serves N profiles, and every config cache
 already keys on the config path, so a backend keeps per-home state.
 
 :class:`FileBackend` (the default) is today's behaviour byte for byte:
@@ -181,7 +181,7 @@ def drop_other_access(path: Path) -> None:
     clones) call this after their own write. Only the "other" bits go: group bits and setgid stay for shared-group homes.
     Managed installs and containers keep their deliberate modes, as in ``config._secure_file``.
     """
-    from hermes_constants import _container_or_chmod_skipped, get_managed_system
+    from iskra_constants import _container_or_chmod_skipped, get_managed_system
     if get_managed_system() is not None or _container_or_chmod_skipped():
         return
     try:

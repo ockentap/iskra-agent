@@ -6,11 +6,11 @@ from unittest.mock import patch, mock_open
 import pytest
 
 from iskra_cli import gateway
-import hermes_constants
+import iskra_constants
 from hermes_platform.host import runtime as host_runtime
 
 # =============================================================================
-# is_wsl() in hermes_constants
+# is_wsl() in iskra_constants
 # =============================================================================
 
 class TestIsWsl:
@@ -26,11 +26,11 @@ class TestIsWsl:
             "(gcc (GCC) 11.2.0) #1 SMP Thu Jan 11 04:09:03 UTC 2024\n"
         )
         with patch("builtins.open", mock_open(read_data=fake_content)):
-            assert hermes_constants.is_wsl() is True
+            assert iskra_constants.is_wsl() is True
 
     def test_no_proc_version(self):
         with patch("builtins.open", side_effect=FileNotFoundError):
-            assert hermes_constants.is_wsl() is False
+            assert iskra_constants.is_wsl() is False
 
 # =============================================================================
 # supports_systemd_services() WSL integration

@@ -2,7 +2,7 @@
 from types import SimpleNamespace
 
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from agent.status_output import StatusOutputMixin
 from iskra_cli.cli_stream_mixin import CLIStreamMixin

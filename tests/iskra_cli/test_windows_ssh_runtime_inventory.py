@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-import hermes_constants
+import iskra_constants
 from iskra_cli.windows_ssh_runtime import dispatch
 
 
@@ -47,7 +47,7 @@ def test_a_nested_home_reads_the_identity_of_its_install_root(monkeypatch, tmp_p
     native = tmp_path / "native"
     (native / "work").mkdir(parents=True)
     (native / "install_id").write_text("A" * 32 + "\n")
-    monkeypatch.setattr(hermes_constants, "_get_platform_default_hermes_home", lambda: native)
+    monkeypatch.setattr(iskra_constants, "_get_platform_default_hermes_home", lambda: native)
     monkeypatch.setenv("ISKRA_HOME", str(native / "work"))
 
     assert dispatch(["inventory"])["installId"] == "a" * 32

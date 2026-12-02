@@ -24,8 +24,8 @@ def test_exit_summary_names_the_launchers_command(tmp_path, monkeypatch, capsys)
 
     print_exit_summary('20261110_120000_abc123', command='iskra demo')
     out = capsys.readouterr().out
-    assert '  hermes demo --resume 20261110_120000_abc123\n' in out
-    assert '  hermes demo -c "Demo chat"\n' in out
+    assert '  iskra demo --resume 20261110_120000_abc123\n' in out
+    assert '  iskra demo -c "Demo chat"\n' in out
     assert '--tui' not in out
 
     print_exit_summary('20261110_120001_empty0', command='iskra demo')

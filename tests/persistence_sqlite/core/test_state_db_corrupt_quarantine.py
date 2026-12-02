@@ -104,7 +104,7 @@ class TestQuarantinedHandleStopsTouchingTheFile:
         db, real_conn = _quarantined_db(tmp_path)
         recorder = _RecordingConn(real_conn)
         db._conn = recorder
-        with caplog.at_level("WARNING", logger="hermes_state"):
+        with caplog.at_level("WARNING", logger="iskra_state"):
             db.close()
         assert not any("wal_checkpoint" in sql for sql in recorder.recorded)
         assert db._conn is None

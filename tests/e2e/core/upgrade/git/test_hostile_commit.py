@@ -185,8 +185,8 @@ def test_kill_during_branch_switch_is_restored(world):
 def test_syntax_error_target_is_refused_before_head_moves(world):
     sb = world["sb"]
     pre = _head(sb)
-    constants = I.git("show", "main:hermes_constants.py", cwd=world["origin"])
-    _release(world, {"hermes_constants.py": constants + "\ndef broken(:\n"})
+    constants = I.git("show", "main:iskra_constants.py", cwd=world["origin"])
+    _release(world, {"iskra_constants.py": constants + "\ndef broken(:\n"})
     reflog_before = I.git("reflog", "-n", "20", "--format=%H %gs", cwd=sb.checkout)
     refused = _update(sb)
     reflog_after = I.git("reflog", "-n", "20", "--format=%H %gs", cwd=sb.checkout)
@@ -368,13 +368,13 @@ def test_kill_during_syntax_rollback_lands_on_the_pre_update_commit(world):
     files back. The next launch must finish on the pre-update commit, not restore the broken one."""
     sb = world["sb"]
     pre = _head(sb)
-    constants = I.git("show", "main:hermes_constants.py", cwd=world["origin"])
-    broken = _release(world, {"hermes_constants.py": constants + "\ndef broken(:\n",
+    constants = I.git("show", "main:iskra_constants.py", cwd=world["origin"])
+    broken = _release(world, {"iskra_constants.py": constants + "\ndef broken(:\n",
                               "e2e_rollback_extra.py": "X = 1\n"})
-    _hostile_git(world, 'case " $* " in *" show "*":hermes_constants.py "*) "$REAL" show HEAD:hermes_constants.py; '
+    _hostile_git(world, 'case " $* " in *" show "*":iskra_constants.py "*) "$REAL" show HEAD:iskra_constants.py; '
                         'exit $?;; '
-                        '*" cat-file --batch "*) sed "s#^[^ ]*:hermes_constants.py\\$#HEAD:hermes_constants.py#" | "$REAL" "$@"; exit $?;; '
-                        '*" reset --hard "*) "$REAL" show "${@: -1}:hermes_constants.py" > hermes_constants.py; '
+                        '*" cat-file --batch "*) sed "s#^[^ ]*:iskra_constants.py\\$#HEAD:iskra_constants.py#" | "$REAL" "$@"; exit $?;; '
+                        '*" reset --hard "*) "$REAL" show "${@: -1}:iskra_constants.py" > iskra_constants.py; '
                         'kill -KILL $PPID; exit 137;; esac')
     killed = _update(sb)
     _hostile_git(world, "")
@@ -414,7 +414,7 @@ def test_git_killed_inside_the_rollback_reset_is_finished_by_the_next_launch(wor
     sb = world["sb"]
     pre = _head(sb)
     # A critical module the launcher imports only after the launch-time repair ran (the launcher's own
-    # first import, hermes_constants, is a documented limit: a broken copy dies before any repair).
+    # first import, iskra_constants, is a documented limit: a broken copy dies before any repair).
     tools = I.git("show", "main:model_tools.py", cwd=world["origin"])
     broken = _release(world, {"model_tools.py": tools + "\ndef broken(:\n",
                               "e2e_rollback_reset_extra.py": "X = 1\n"})

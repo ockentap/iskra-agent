@@ -31,12 +31,12 @@ def pooled_served_process(tmp_path, monkeypatch):
         "platforms": {"api_server": {"state": "connected"}, "alpha:telegram": {"state": "connected"}}}))
     monkeypatch.setenv("ISKRA_HOME", str(root / "profiles" / "alpha"))
     monkeypatch.delenv("GATEWAY_MULTIPLEX_PROFILES", raising=False)
-    import hermes_constants
+    import iskra_constants
     from gateway import status
     # Liveness is a verified identity; this pytest process passes as the default gateway only by
     # wearing a gateway command line.
     monkeypatch.setattr(status, "_read_process_cmdline", lambda pid: "iskra gateway run")
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None)
     from iskra_cli import profiles as profiles_mod
     monkeypatch.setattr(profiles_mod, "_check_gateway_running", lambda home: False)
     return root

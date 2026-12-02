@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-import hermes_constants
+import iskra_constants
 
 pytestmark = pytest.mark.platforms("posix")  # POSIX permission bits
 
@@ -25,7 +25,7 @@ def home(tmp_path, monkeypatch):
     monkeypatch.setenv("ISKRA_HOME", str(home))
     for name in ("ISKRA_MANAGED", "ISKRA_CONTAINER", "ISKRA_SKIP_CHMOD"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setattr(hermes_constants, "_detect_container", lambda: False)
+    monkeypatch.setattr(iskra_constants, "_detect_container", lambda: False)
     (home / "config.yaml").write_text("model:\n  default: old\n", encoding="utf-8")
     os.chmod(home / "config.yaml", 0o666)
     return home

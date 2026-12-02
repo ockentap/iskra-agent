@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 
 @pytest.mark.platforms("posix")

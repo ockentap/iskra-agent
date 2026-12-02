@@ -39,12 +39,12 @@ def set_hermes_home_override(path: str | Path | None):
     :func:`reset_hermes_home_override`.
 
     Deliberately does not mutate ``os.environ`` (shared by every thread in the process). The
-    override is one field of the runtime scope state (``hermes_scope``), so with a scope bound a
+    override is one field of the runtime scope state (``iskra_scope``), so with a scope bound a
     call naming another profile moves the whole scope (local) or raises ``ScopeSwitchRefused``
     (hosted); see ``agent.runtime_scope.legacy_switch``. New code binds a scope instead
     (``agent.runtime_scope.bind_profile_scope``).
     """
-    from hermes_scope import current_scope, push_state
+    from iskra_scope import current_scope, push_state
     path = _expand_hermes_home(str(path)) if path else path
     if current_scope() is not None:
         from agent.runtime_scope import legacy_switch
@@ -63,10 +63,10 @@ def get_hermes_home_override() -> str | None:
     """Return the active context-local Hermes home override, if any.
 
     Read through ``sys.modules``, not an import: this module is on the boot path (launchers,
-    ``hermes_bootstrap``, ``pm``) and must work alone, including in a checkout an update left
-    half-written. Nothing can be bound before ``hermes_scope`` has finished importing, so while
+    ``iskra_bootstrap``, ``pm``) and must work alone, including in a checkout an update left
+    half-written. Nothing can be bound before ``iskra_scope`` has finished importing, so while
     it is absent or still initialising (another thread's first import) there is no override."""
-    current_state = getattr(sys.modules.get("hermes_scope"), "current_state", None)
+    current_state = getattr(sys.modules.get("iskra_scope"), "current_state", None)
     return (current_state().home or None) if current_state is not None else None
 
 
@@ -508,10 +508,10 @@ def mkdir_under_hermes_home(path: str | Path) -> Path:
     """
     target = Path(path)
     home = assert_named_profile_home_live(target)
-    # Lazy so this module still imports alone; hermes_dir_acl (stdlib only) ships beside it in every
+    # Lazy so this module still imports alone; iskra_dir_acl (stdlib only) ships beside it in every
     # closure that creates home dirs, and a missing copy fails loudly instead of silently skipping the
     # elevated grant (tests/pm/test_bootstrap_import_closure.py).
-    from hermes_dir_acl import make_user_dir, repair_user_dir
+    from iskra_dir_acl import make_user_dir, repair_user_dir
     if home is None:
         make_user_dir(target, parents=True, exist_ok=True)
     elif target != home:
@@ -529,7 +529,7 @@ def mkdir_under_hermes_home(path: str | Path) -> Path:
 
 def _mkdir_below_home(home: Path, path: Path) -> None:
     """Create *path* leaf first, its missing parents likewise, never *home* itself."""
-    from hermes_dir_acl import make_user_dir
+    from iskra_dir_acl import make_user_dir
     try:
         make_user_dir(path, exist_ok=True)
     except FileNotFoundError:
@@ -617,7 +617,7 @@ def _version_probe_ok(path: str) -> bool:
     return result is not None and result.returncode == 0
 
 
-# Install tree root (this file lives at <install_root>/hermes_constants.py). Used by secure_parent_dir() to
+# Install tree root (this file lives at <install_root>/iskra_constants.py). Used by secure_parent_dir() to
 # skip chmod on the install dir — chmodding it 0700 breaks hermes-user traversal in Docker (UID 10000). See
 # #25821, #93050.
 _INSTALL_ROOT = Path(__file__).resolve().parent
@@ -752,7 +752,7 @@ def secure_parent_dir(path: Path) -> None:
         logging.getLogger(__name__).warning(
             "Not restricting permissions on %s: it is inside the "
             "hermes-agent install directory (%s). Credential files are "
-            "normally stored under the hermes home directory instead.", parent, _INSTALL_ROOT,
+            "normally stored under the iskra home directory instead.", parent, _INSTALL_ROOT,
         )
         return
     with contextlib.suppress(OSError):
@@ -1080,7 +1080,7 @@ def ensure_private_store(path: str | Path, *, home: str | Path | None = None) ->
     carve-outs ``iskra_cli.config._secure_file`` makes. ``ISKRA_HOME_MODE`` is not applied: it
     opens the home for traversal to a served subdirectory, never to a credential store.
     """
-    from hermes_dir_acl import make_user_dir
+    from iskra_dir_acl import make_user_dir
 
     private = get_managed_system(home) is None and not _container_or_chmod_skipped()
     target = make_user_dir(path, mode=0o700 if private else 0o777, parents=True, exist_ok=True)
@@ -1098,7 +1098,7 @@ def get_scratch_dir(home: str | Path | None = None, *, prune: bool = True) -> Pa
     :func:`export_scratch_tmp_env`), so ``tempfile`` defaults land here without call sites
     knowing. Entries idle for ``SCRATCH_MAX_IDLE_HOURS`` are pruned at most once per process
     and once per hour across processes (stamp file), so a fan-out of children stays cheap.
-    The pass itself runs in a detached child process (``hermes_constants_scratch_detach``): the
+    The pass itself runs in a detached child process (``iskra_constants_scratch_detach``): the
     directory is created and permissioned before this returns, no caller (the boot hook
     included) waits on the idle scan or the ``rmtree`` of a multi-GB entry, and the pass still
     finishes when the caller is a ``iskra`` command that exits a moment later.
@@ -1124,10 +1124,10 @@ def get_scratch_dir(home: str | Path | None = None, *, prune: bool = True) -> Pa
 def prune_scratch_dir(scratch: Path | None = None, max_idle_hours: float = SCRATCH_MAX_IDLE_HOURS) -> int:
     """Delete top-level scratch entries with no write anywhere in their subtree for
     *max_idle_hours*, reaping processes and git worktree registrations rooted in them
-    first (``hermes_constants_scratch``); return the count removed. Each removal, each
+    first (``iskra_constants_scratch``); return the count removed. Each removal, each
     kill and each entry rescued mid-prune is recorded in ``<home>/logs/scratch-prune.log``
     (*scratch* is ``<home>/cache/scratch``)."""
-    from hermes_constants_scratch import prune_idle_entries
+    from iskra_constants_scratch import prune_idle_entries
 
     root = scratch if scratch is not None else get_scratch_dir(prune=False)
     log_file = root.parent.parent / "logs" / "scratch-prune.log"
@@ -1148,7 +1148,7 @@ def _prune_scratch_dir_once(scratch: Path) -> None:
         pass
     with contextlib.suppress(Exception):
         stamp.touch()
-        from hermes_constants_scratch_detach import spawn_prune
+        from iskra_constants_scratch_detach import spawn_prune
 
         spawn_prune(scratch)
 
@@ -1586,7 +1586,7 @@ def partial_update_hint(exc: BaseException) -> list[str]:
         "This looks like a partially-updated install: one module was refreshed "
         "and a related one was not.",
         "Re-run the update to bring the whole tree to the same version:",
-        "    hermes update",
+        "    iskra update",
         "If that also fails, reinstall: https://ockentap.github.io/iskra-agent",
     ]
 

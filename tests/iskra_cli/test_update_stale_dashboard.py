@@ -348,7 +348,7 @@ class TestSupervisedBackendRestart:
         assert "when you're ready" not in capsys.readouterr().out
 
     def test_already_restarted_unit_is_left_untouched(self):
-        """Review on #83595: hermes update's systemd fleet-restart loop may
+        """Review on #83595: iskra update's systemd fleet-restart loop may
         already have restarted this PID's owning unit directly (e.g. a
         Serve-only install). Passing it via already_restarted_units must
         skip killing/restarting it again here."""
@@ -764,11 +764,11 @@ class TestFilterDashboardRespawnCandidates:
     def test_own_home_defaults_to_get_hermes_home(self, monkeypatch):
         from pathlib import Path
 
-        import hermes_constants
+        import iskra_constants
         from iskra_cli.dashboard_procs import _filter_dashboard_respawn_candidates
 
         monkeypatch.setattr(
-            hermes_constants, "get_hermes_home", lambda: Path("/home/u/.hermes")
+            iskra_constants, "get_hermes_home", lambda: Path("/home/u/.hermes")
         )
         argv = ["hermes", "serve", "--port", "9118"]
         foreign = _filter_dashboard_respawn_candidates([

@@ -118,7 +118,7 @@ def _read_password(args) -> str:
 def _current_username() -> str:
     from iskra_cli.config import load_config_readonly
     from iskra_cli.env_loader import resolve_home_dotenv
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     local_username = resolve_home_dotenv(get_hermes_home()).get("ISKRA_DASHBOARD_BASIC_AUTH_USERNAME", "").strip()
     if local_username:
         return local_username
@@ -153,7 +153,7 @@ def _checkout_refusal(project_env: Path, home: Optional[Path] = None) -> Optiona
     is once this command removed the overrides from *home*'s ``.env``. Never edits that file: it is
     shared by every Hermes home run from the checkout."""
     from iskra_cli.env_loader import resolve_project_dotenv
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     supplied = resolve_project_dotenv(project_env, Path(home) if home is not None else get_hermes_home(),
                                       removed=frozenset(SHADOWING_ENV))
     found = [name for name in SHADOWING_ENV if supplied.get(name, "").strip()]
@@ -307,7 +307,7 @@ def _hermes_command(home) -> str:
     import shlex
 
     from iskra_cli.gateway import _profile_arg
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
     if Path(home).resolve() == get_default_hermes_root().resolve():
         return "iskra -p default"
     profile_arg = _profile_arg(str(home))
@@ -319,7 +319,7 @@ def _profile_scope_lines(home) -> list[str]:
     listener's launch home, and ``iskra -p NAME dashboard`` / ``serve`` open the machine dashboard
     unless ``--isolated``, so a profile's credentials reach only the listeners it launches itself."""
     from iskra_cli.gateway import _profile_arg
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
     profile_arg = _profile_arg(str(home))
     if not profile_arg:
         return []
@@ -332,7 +332,7 @@ def _profile_scope_lines(home) -> list[str]:
 
 def _restart_lines() -> list[str]:
     """Which running listeners must restart to use the new sign-in (they read it when they start)."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from iskra_cli.web_server_port_holder import running_gateway
     home = get_hermes_home()
     lines = _profile_scope_lines(home)
@@ -352,9 +352,9 @@ def _restart_lines() -> list[str]:
         backends = []  # a failed scan only drops this hint
     if backends:
         pids = ", ".join(str(pid) for pid in backends)
-        restart.append(f"  hermes dashboard / hermes serve is running (PID {pids}): restart it to use the new sign-in.")
+        restart.append(f"  iskra dashboard / iskra serve is running (PID {pids}): restart it to use the new sign-in.")
     if not restart:
-        restart.append("  A gateway or hermes dashboard / hermes serve started from now on uses it.")
+        restart.append("  A gateway or iskra dashboard / iskra serve started from now on uses it.")
     return lines + restart
 
 
@@ -406,7 +406,7 @@ def cmd_dashboard_password(args) -> int:
               "config.yaml: a gateway or backend started from it (or from a service with the same "
               "Environment=) still signs in with that value, not the new one. Unset it there.")
     print("  Sign-ins made with the old password end once a listener restarts with the new one. The same "
-          "sign-in works on hermes dashboard / hermes serve and on the gateway's Webapp; it is asked for on a "
+          "sign-in works on iskra dashboard / iskra serve and on the gateway's Webapp; it is asked for on a "
           "non-loopback address or a public URL, while a loopback-only listener opens without it.")
     for line in _restart_lines():
         print(line)

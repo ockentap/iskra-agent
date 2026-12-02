@@ -44,7 +44,7 @@ def _serves_this_home(item, home: Path, host) -> bool:
     if item.running or item.scope != "user":
         return False
     from iskra_cli.dashboard_procs import _normalized_home_for_compare
-    from hermes_constants import _get_platform_default_hermes_home
+    from iskra_constants import _get_platform_default_hermes_home
     return (_normalized_home_for_compare(str(home))
             == _normalized_home_for_compare(str(_get_platform_default_hermes_home())))
 
@@ -52,7 +52,7 @@ def _serves_this_home(item, home: Path, host) -> bool:
 def _describe(item) -> str:
     from iskra_cli.main_dashboard import _parse_dashboard_runtime
     runtime = _parse_dashboard_runtime(shlex.join(item.argv)) if item.argv else None
-    command = f"iskra {runtime[0]}" if runtime else "iskra dashboard / hermes serve"
+    command = f"iskra {runtime[0]}" if runtime else "iskra dashboard / iskra serve"
     where = []
     if item.unit:
         where.append(f"{item.supervisor} {item.scope + ' ' if item.scope else ''}unit {item.unit}")
@@ -78,7 +78,7 @@ def old_backend_notice(home: Path | None = None) -> str | None:
     from iskra_cli.gateway_migrate_backends import collect_backends
     from iskra_cli.gateway_migrate_backends_host import SystemHost
     from iskra_cli.profiles_run_elsewhere import run_elsewhere_for_home
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     home = Path(home) if home is not None else get_hermes_home()
     if run_elsewhere_for_home(home) is not None:
         return None  # a plugin runs this profile elsewhere: a backend of its home is not one to move

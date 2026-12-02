@@ -255,7 +255,7 @@ def _home_elsewhere() -> bool:
     """Whether a plugin runs this process's profile elsewhere (the home a multi-profile host has
     bound for the caller). Kept per home, so asking at every hook event is cheap."""
     from iskra_cli.profiles_run_elsewhere import home_runs_elsewhere
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     return home_runs_elsewhere(get_hermes_home())
 
 
@@ -275,7 +275,7 @@ def host_feature_refusal(feature: str, what: str) -> Optional[str]:
         return None
     if not _hosted():
         from iskra_cli.profiles_run_elsewhere import run_elsewhere_for_home
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         if (elsewhere := run_elsewhere_for_home(get_hermes_home())) is not None:
             return elsewhere.message()
     return _message(what, f"it uses this host's {feature.replace('_', ' ')}")

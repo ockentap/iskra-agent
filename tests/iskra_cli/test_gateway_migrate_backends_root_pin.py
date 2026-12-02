@@ -40,7 +40,7 @@ def team_root(tmp_path, monkeypatch):
     """A user whose standard root is ~/.hermes, and a team root with a space and a quote in its path."""
     user = tmp_path / "user"
     (user / ".hermes").mkdir(parents=True)
-    root = tmp_path / "team's hermes root"
+    root = tmp_path / "team's iskra root"
     for home in (root, root / "profiles" / "work"):
         home.mkdir(parents=True)
         (home / "config.yaml").write_text("model:\n  default: fake\n", encoding="utf-8")
@@ -112,7 +112,7 @@ def _ps_unquote(literal: str) -> str:
     return "".join(out)
 
 
-@pytest.mark.parametrize("root", ["C:\\Teams\\team's hermes root", "C:\\Teams\\o\u2019brien $x $(Get-Date)"])
+@pytest.mark.parametrize("root", ["C:\\Teams\\team's iskra root", "C:\\Teams\\o\u2019brien $x $(Get-Date)"])
 def test_the_windows_pin_is_one_powershell_single_quoted_string(root):
     line = plan.pin_hermes_home(root, "iskra -p work", powershell=True)
 

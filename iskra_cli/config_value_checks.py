@@ -28,7 +28,7 @@ def _validate_voice(config: dict[str, Any], issues: list[ConfigIssue]) -> None:
 def _validate_timezone(config: dict[str, Any], issues: list[ConfigIssue]) -> None:
     """``timezone`` must be an IANA name the runtime can load.
 
-    ``hermes_time._get_zoneinfo()`` swallows an invalid name behind a single WARNING in the
+    ``iskra_time._get_zoneinfo()`` swallows an invalid name behind a single WARNING in the
     gateway log, then runs the agent clock AND every cron schedule on server-local time.
     Surface it here, where doctor and the startup check both look. Silent when the
     interpreter has no tz database at all (bare Windows without ``tzdata``) — nothing can be
@@ -84,7 +84,7 @@ def _validate_quoted_containers(config: dict[str, Any], issues: list[ConfigIssue
     exclusions silently lapse (#83308, #105706). Finding only — the file is never rewritten."""
     import shlex
 
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     from iskra_cli.config import _SCALAR_AS_ONE_ITEM_LIST_KEYS, _looks_structured_value, cfg_get
     for key, kind in _container_slots().items():
         # ``parse_config_string_list`` readers accept the quoted form; nothing is ignored there.
@@ -101,5 +101,5 @@ def _validate_quoted_containers(config: dict[str, Any], issues: list[ConfigIssue
             _issue(issues, "warning",
                    f"{key} is the quoted string {value!r} — Hermes expects a YAML {kind} here "
                    "and every reader ignores the string",
-                   f"Run: hermes config set {key} {shlex.quote(value)}  (stores a real {kind}), "
+                   f"Run: iskra config set {key} {shlex.quote(value)}  (stores a real {kind}), "
                    "or remove the quotes in config.yaml")

@@ -44,7 +44,7 @@ async def test_secondary_profile_child_transcript_reads_its_own_store_in_its_sco
     from gateway.session_controls import AuthorityConnection
     from gateway.session_local import create_local_session
     from gateway.session_persistence import authority_persistence
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     monkeypatch.setattr(run, '_load_gateway_config', lambda *a: {
         'platform_toolsets': {'cli': [], 'tui': []},

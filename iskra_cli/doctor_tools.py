@@ -1,4 +1,4 @@
-"""External-tool checks for hermes doctor: terminal backends, git/rg, Node + Chromium, pnpm/npm audit, tool availability.
+"""External-tool checks for iskra doctor: terminal backends, git/rg, Node + Chromium, pnpm/npm audit, tool availability.
 Split out of ``iskra_cli/doctor.py``, which re-exports every name so ``iskra_cli.doctor.<name>`` keeps resolving (and monkeypatching)."""
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from pathlib import Path
 from iskra_cli.doctor_platform import _system_package_install_cmd
 from iskra_cli.doctor_report import Finding, _fail_and_issue, check_bool, check_info, check_ok, check_warn, doctor_check
 from iskra_cli.vercel_auth import describe_vercel_auth
-from hermes_constants import is_termux as _is_termux
+from iskra_constants import is_termux as _is_termux
 from hermes_platform.resolver.git import inspect_git
 from tools.environments.docker import docker_runtime_name, docker_runtime_start_hint, find_docker
 
@@ -260,7 +260,7 @@ def _check_daytona_backend(issues: list[str]) -> None:
         from daytona import Daytona
         check_ok("daytona SDK", "(installed)")
     except ImportError:
-        _fail_and_issue("daytona SDK not installed", "(run hermes setup terminal)", "Run hermes setup terminal and select Daytona, then restart Hermes", issues)
+        _fail_and_issue("daytona SDK not installed", "(run iskra setup terminal)", "Run iskra setup terminal and select Daytona, then restart Hermes", issues)
 
 
 def _check_vercel_backend(issues: list[str]) -> None:
@@ -273,8 +273,8 @@ def _check_vercel_backend(issues: list[str]) -> None:
              ("Vercel disk setting", "(uses platform default)"), ("Vercel custom disk unsupported", "(reset terminal.container_disk to 51200)"),
              "Vercel Sandbox does not support custom container_disk; use the shared default 51200", issues)
     _require(importlib.util.find_spec("vercel") is not None, ("vercel SDK", "(installed)"),
-             ("vercel SDK not installed", "(run hermes setup terminal)"),
-             "Run hermes setup terminal and select Vercel Sandbox, then restart Hermes", issues)
+             ("vercel SDK not installed", "(run iskra setup terminal)"),
+             "Run iskra setup terminal and select Vercel Sandbox, then restart Hermes", issues)
     auth_status = describe_vercel_auth()
     if auth_status.ok:
         check_ok("Vercel auth", f"({auth_status.label})")
@@ -312,7 +312,7 @@ def _check_terminal_backend(should_fix: bool, f: Finding) -> None:
     """Docker/SSH/Daytona/Vercel/plugin terminal backends, gated on TERMINAL_ENV."""
     terminal_env = os.getenv("TERMINAL_ENV", "local")
     try:
-        from hermes_constants import is_container as _is_container
+        from iskra_constants import is_container as _is_container
         running_in_container = _is_container()
     except Exception:
         running_in_container = False
@@ -395,7 +395,7 @@ def _check_node_and_browser(should_fix: bool, f: Finding) -> None:
     elif _is_termux():
         check_info("Node.js not found (optional; install on Termux with: pkg install nodejs)")
     else:
-        check_warn("Node.js not found", "(optional; run: hermes pm install node)")
+        check_warn("Node.js not found", "(optional; run: iskra pm install node)")
     _check_chromium(should_fix)
     _check_lightpanda()
 
@@ -416,7 +416,7 @@ def _audit_one(tool: str, cwd, label: str, audit_extra: list[str], manual_issues
     never prescribes a local mutating fix command. See #116774.
     """
     import json
-    from hermes_constants import with_hermes_node_path
+    from iskra_constants import with_hermes_node_path
     from pm.packages import pnpm_env
     env = with_hermes_node_path()
     if audit_extra:  # pnpm rows: its state and metadata cache stay Hermes-owned, not in the user's XDG dirs

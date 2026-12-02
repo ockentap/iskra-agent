@@ -156,7 +156,7 @@ class TestLoadMCPConfig:
         self, tmp_path, monkeypatch
     ):
         import json
-        import hermes_yaml as yaml
+        import iskra_yaml as yaml
         from iskra_cli.agent_plugins import MCP_SCHEMA_V1, PLUGIN_SCHEMA_V1
         from iskra_cli import plugins as plugins_mod
 

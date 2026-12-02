@@ -24,7 +24,7 @@ from typing import Callable, Dict, Any, List, Optional
 
 import copy
 
-from hermes_constants import display_hermes_home, get_hermes_dir
+from iskra_constants import display_hermes_home, get_hermes_dir
 
 logger = logging.getLogger(__name__)
 
@@ -116,7 +116,7 @@ def _default_output_dir() -> str:
     """The active profile's audio output dir, resolved per call: long-lived multi-profile runtimes
     (dashboard console, TUI/Desktop backend, cron, kanban workers) import this module once under the
     launch ISKRA_HOME and later scope requests to another profile via
-    ``hermes_constants.set_hermes_home_override()`` (#98749)."""
+    ``iskra_constants.set_hermes_home_override()`` (#98749)."""
     return str(get_hermes_dir("cache/audio", "audio_cache"))
 
 
@@ -182,7 +182,7 @@ _BUILTIN_DISPATCH: dict[str, tuple] = {
     "gemini": (None, "Google Gemini TTS", "_generate_gemini_tts", None),
     "neutts": (lambda: _check_neutts_available(), "NeuTTS (local)", "_generate_neutts",
                "NeuTTS provider selected but neutts is not installed. "
-               "Run hermes setup tts and choose NeuTTS; espeak-ng is also required."),
+               "Run iskra setup tts and choose NeuTTS; espeak-ng is also required."),
     "kittentts": (lambda: _importable(_import_kittentts), "KittenTTS (local, ~25MB)", "_generate_kittentts",
                   "KittenTTS provider selected but 'kittentts' package not installed. "
                   "Run 'iskra setup tts' and choose KittenTTS."),

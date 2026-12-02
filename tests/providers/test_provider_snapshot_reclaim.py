@@ -31,7 +31,7 @@ def loader(tmp_path, monkeypatch):
 
 
 def _parent() -> Path:
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
 
     return get_default_hermes_root() / "runtime" / "provider-plugins"
 

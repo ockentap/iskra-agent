@@ -20,7 +20,7 @@ from tests.fixtures.storage_holder import drift_probe_seam, holder_type, raw_hol
 from tests.fixtures.storage_read import session_row, transcript_rows
 from tests.fixtures.storage_seed import seed_messages, seed_session
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli.config import (
     reload_env,
@@ -79,7 +79,7 @@ def _install_example_plugin(_isolate_hermes_home):
     all). User plugins are first in the discovery search order, so
     laying down the fixture here is enough.
     """
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from iskra_cli import web_server
 
     user_plugins_dir = get_hermes_home() / "plugins"
@@ -233,7 +233,7 @@ class TestRedactKey:
 @pytest.fixture
 def mutation_owner(monkeypatch, _isolate_hermes_home):
     from gateway.session_authority import SessionAuthority
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from iskra_cli.web_server import app
 
     home = get_hermes_home()
@@ -291,7 +291,7 @@ class TestWebServerEndpoints:
         """Repeated GET-only polls must not checkpoint another writer's WAL."""
         import sqlite3
 
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         _web_server_sessions._last_auto_archive_check.clear()
         db_path = get_hermes_home() / "state.db"
@@ -372,7 +372,7 @@ class TestWebServerEndpoints:
     def test_get_sessions_leaves_auto_archive_to_owner(self):
         from iskra_cli import web_server
         from iskra_cli.config import load_config, save_config
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         db_path = get_hermes_home() / "state.db"
         seed = open_persistence(profile_scope(home=db_path.parent))
@@ -413,7 +413,7 @@ class TestWebServerEndpoints:
             assert verify.state_meta.get("last_auto_archive")
 
     def test_get_sessions_missing_store_is_unavailable_without_creation(self):
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         before = set(get_hermes_home().glob("state.db*"))
         response = self.client.get("/api/sessions?limit=50&offset=0")
@@ -463,7 +463,7 @@ class TestWebServerEndpoints:
 
     def test_failed_schema_probes_never_escalate_reads(self, monkeypatch):
         from fastapi import HTTPException
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         db_path = get_hermes_home() / "state.db"
         with open_persistence(profile_scope(home=db_path.parent)) as seed:
@@ -508,7 +508,7 @@ class TestWebServerEndpoints:
         assert writable == []
 
     def test_get_sessions_zero_byte_store_is_not_quarantined(self):
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         db_path = get_hermes_home() / "state.db"
         db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -646,7 +646,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
 """
 
     def _install_flatprov(self):
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         plugin_dir = get_hermes_home() / "plugins" / "flatprov"
         plugin_dir.mkdir(parents=True, exist_ok=True)
@@ -655,7 +655,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
         return plugin_dir
 
     def test_declared_surface_put_writes_config_and_secret(self):
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         from iskra_cli.config import load_env
 
         self._install_flatprov()
@@ -719,7 +719,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
 
 
     def test_put_memory_provider_config_writes_config_and_secret(self):
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         from iskra_cli.config import load_config, load_env
 
         self._install_flatprov()
@@ -984,7 +984,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
         def fail_spawn(*_args, **_kwargs):
             nonlocal spawned
             spawned = True
-            raise AssertionError("docker update guard should not spawn hermes update")
+            raise AssertionError("docker update guard should not spawn iskra update")
 
         # Bypass the managed-externally gate so we reach the docker install check.
         monkeypatch.setattr(_web_server_files, "_dashboard_local_update_managed_externally", lambda: False)
@@ -1022,7 +1022,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
         def fail_spawn(*_args, **_kwargs):
             nonlocal spawned
             spawned = True
-            raise AssertionError("APT-managed update guard should not spawn hermes update")
+            raise AssertionError("APT-managed update guard should not spawn iskra update")
 
         monkeypatch.setattr(_web_server_files, "_dashboard_local_update_managed_externally", lambda: False)
         # The shared admission gate (#91277 Phase 3) resolves the install
@@ -1586,7 +1586,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
         never appeared for the profile the user was actually configuring.
         """
         from iskra_cli import profiles as profiles_mod
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         default_home = get_hermes_home()
         worker_home = profiles_mod.get_profile_dir("worker")
@@ -1821,7 +1821,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
         secret by the time Save sees it. Migrating it would duplicate the
         user's secret into a second env var they never asked for.
         """
-        import hermes_yaml as yaml
+        import iskra_yaml as yaml
 
         from iskra_cli.config import get_config_path, get_env_value
 
@@ -2638,7 +2638,7 @@ class TestNewEndpoints:
     def test_profiles_create_builder_mcp_auth_is_profile_scoped(
         self, monkeypatch
     ):
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         import iskra_cli.profiles as profiles_mod
 
         monkeypatch.setattr(profiles_mod, "create_wrapper_script", lambda name: None)
@@ -3419,7 +3419,7 @@ class TestDenormalizeProviderSwitch:
         ``PUT /api/config`` — not fall back to the flat string, which the deep-merge would
         write OVER the on-disk ``model:`` dict (provider/base_url/api_mode/slots destroyed)."""
         from starlette.testclient import TestClient
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         from iskra_cli.model_switch import ModelSwitchResult
         from iskra_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
 
@@ -3584,7 +3584,7 @@ class TestStatusInstallId:
         self.client.headers[_SESSION_HEADER_NAME] = _SESSION_TOKEN
 
     def test_status_reports_persistent_install_id(self, monkeypatch):
-        from hermes_constants import get_default_hermes_root
+        from iskra_constants import get_default_hermes_root
 
         monkeypatch.setattr(_gw_status, "get_running_pid_cached", lambda: None)
         monkeypatch.setattr(_gw_status, "read_runtime_status", lambda: None)
@@ -3994,7 +3994,7 @@ class TestDeleteSessionEndpoint:
     def test_delete_existing_session_scrubs_row_and_disk(self, mutation_owner):
         # The canonical delete retires rows; the endpoint must also remove the secret-bearing
         # session_<id>.json snapshots and request dumps the CLI delete path removes (#60207).
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         self._seed(["disk-scrub"])
         sessions_dir = get_hermes_home() / "sessions"
@@ -4216,7 +4216,7 @@ class TestDeleteEmptySessionsEndpoint:
     def test_delete_removes_on_disk_files_of_deleted_sessions_only(self):
         """Deleting an empty session also removes its files in ``sessions/``.
         A kept session's files stay."""
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         self._seed()
         sessions_dir = get_hermes_home() / "sessions"
@@ -4341,7 +4341,7 @@ class TestDashboardPluginManifestExtensions:
         """Regression: user dashboard extensions are a dashboard-owned asset
         (like theme YAML), so they must stay visible after a context-local
         ISKRA_HOME override scopes a request to another profile."""
-        from hermes_constants import (
+        from iskra_constants import (
             reset_hermes_home_override,
             set_hermes_home_override,
         )
@@ -4367,7 +4367,7 @@ class TestDashboardPluginManifestExtensions:
     def test_user_plugins_found_under_profile_scoped_process(self, tmp_path, monkeypatch):
         """Regression #87197: a profile-scoped process (``--profile <name>``
         sets ISKRA_HOME=<root>/profiles/<name>) must still discover user
-        plugins installed in the hermes root's plugins/ directory."""
+        plugins installed in the iskra root's plugins/ directory."""
         root = tmp_path / "hermes-root"
         profile_home = root / "profiles" / "presale"
         profile_home.mkdir(parents=True)

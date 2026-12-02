@@ -46,7 +46,7 @@ DEMO_HOME_ARGV = [
     "run",
 ]
 
-# Same, spelled through the venv interpreter + hermes launcher script.
+# Same, spelled through the venv interpreter + iskra launcher script.
 DEMO_VENV_ARGV = [
     "/home/demo/.hermes/hermes-agent/venv/bin/python",
     "/home/demo/.hermes/hermes-agent/iskra_cli/main.py",
@@ -161,7 +161,7 @@ class TestUninspectableHolderInstanceScope:
     def test_shared_binary_plus_another_profile_selection_is_dismissed(self, tmp_path, monkeypatch):
         """argv[0] is the SHARED install binary, so it cannot prove a hold of profile b's store.
 
-        Every hermes process on a normal host runs ``<root>/venv/bin/hermes``; counting that token
+        Every iskra process on a normal host runs ``<root>/venv/bin/hermes``; counting that token
         as proof made ``iskra -p other chat -q`` an uninspectable holder of every OTHER profile's
         state.db, deferring its FTS rebuild and auto-VACUUM for as long as the sibling lived
         (#92401, inside a single install). The process's own ``-p``/``--profile`` selection decides.

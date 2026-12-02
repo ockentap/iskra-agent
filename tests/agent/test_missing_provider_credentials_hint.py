@@ -5,7 +5,7 @@ Deriving the env var from the provider id (``f"{id.upper()}_API_KEY"``) invents 
 reads ``DASHSCOPE_API_KEY``. Both the auxiliary ladder and main-agent init share one helper.
 """
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from agent.auxiliary_unavailable import missing_provider_credentials_message
 from iskra_cli.auth import PROVIDER_REGISTRY
@@ -70,7 +70,7 @@ def _write_exhausted_codex_pool(home, *, count: int, reset_at: float):
 
 
 def test_exhausted_oauth_pool_reports_cooldown_not_missing_credentials(tmp_path, monkeypatch):
-    """#56810: a valid OAuth grant in 429 cooldown is not "no credentials … hermes auth add".
+    """#56810: a valid OAuth grant in 429 cooldown is not "no credentials … iskra auth add".
 
     Both raise sites (main-agent init and the auxiliary ladder) render the pool state: how many
     credentials are benched and when the next one resets.

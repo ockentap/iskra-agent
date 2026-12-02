@@ -3,7 +3,7 @@ fallback walk (chat_completion_helpers) and restore_primary_runtime (agent_runti
 import logging
 import math
 import time
-import hermes_time
+import iskra_time
 
 from agent.error_classifier import FailoverReason
 
@@ -25,7 +25,7 @@ def _fallback_chain_exhausted(agent, reason: FailoverReason | None) -> bool:
     context across every provider again."""
     if agent._fallback_chain and reason not in _RATE_LIMIT_FAILOVER_REASONS:
         agent._rate_limited_until = max(
-            getattr(agent, "_rate_limited_until", 0) or 0, hermes_time.deadline_clock() + _FALLBACK_EXHAUSTED_COOLDOWN_S)
+            getattr(agent, "_rate_limited_until", 0) or 0, iskra_time.deadline_clock() + _FALLBACK_EXHAUSTED_COOLDOWN_S)
     return False
 
 
@@ -100,7 +100,7 @@ def _arm_rate_limit_cooldown(
     else:
         backoff_seconds = min(60 * (2 ** backoff_count), 14400)
         source = "exponential fallback"
-    agent._rate_limited_until = hermes_time.deadline_clock() + backoff_seconds
+    agent._rate_limited_until = iskra_time.deadline_clock() + backoff_seconds
     logging.info(
         "Rate-limit backoff level %d: cooldown %d s (%.1f min, backoff#%d, %s)",
         backoff_count, backoff_seconds, backoff_seconds / 60, backoff_count + 1, source,

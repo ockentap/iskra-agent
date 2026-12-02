@@ -251,7 +251,7 @@ def _print_parked_branch_skip_warning(git_cmd: list[str], cwd: Path, current_bra
     print(
         f"\n  To resolve, inspect the branch and switch back yourself:\n"
         f"    git -C {cwd} status\n"
-        f"    git -C {cwd} checkout {target_branch} && hermes update\n"
+        f"    git -C {cwd} checkout {target_branch} && iskra update\n"
         f"  (commit or stash your work on the branch first if you want to keep it)\n{_BAR}"
     )
 
@@ -319,14 +319,14 @@ def _count_commits_between(git_cmd: list[str], cwd: Path, base: str, head: str) 
 
 def _should_skip_upstream_prompt() -> bool:
     """Check if user previously declined to add upstream."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     return (get_hermes_home() / SKIP_UPSTREAM_PROMPT_FILE).exists()
 
 
 def _mark_skip_upstream_prompt():
     """Create marker file to skip future upstream prompts."""
     with suppress(Exception):
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         (get_hermes_home() / SKIP_UPSTREAM_PROMPT_FILE).touch()
 
 
@@ -620,7 +620,7 @@ def _portable_git_candidates() -> list:
     (``<root>/profiles/<name>``), so a profile-scoped ``iskra update`` must look there (monerostar
     review, #87876). install.ps1 (``Get-PinnedGit``) and pm stage the managed tree in the store.
     """
-    from hermes_constants import get_default_hermes_root, get_hermes_home
+    from iskra_constants import get_default_hermes_root, get_hermes_home
     trees = []
     with suppress(Exception):
         trees += [root / "git" for root in (get_default_hermes_root(), Path(get_hermes_home()))]

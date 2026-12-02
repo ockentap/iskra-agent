@@ -42,7 +42,7 @@ class OptionalSkillSource(SkillSource):
     OPTIONAL_SKILLS_PREFIX = "optional-skills"
 
     def __init__(self, auth: Optional[GitHubAuth] = None):
-        from hermes_constants import get_optional_skills_dir
+        from iskra_constants import get_optional_skills_dir
 
         from iskra_cli._startup_fast import project_root_str
         self._optional_dir = get_optional_skills_dir(Path(project_root_str()) / "optional-skills")

@@ -37,7 +37,7 @@ PROJECT_ROOT = Path(project_root_str())
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from hermes_constants import WEBAPP_ATTACHMENT_MAX_BYTES
+from iskra_constants import WEBAPP_ATTACHMENT_MAX_BYTES
 from iskra_cli.config import load_config
 from iskra_cli.version_info import get_version_info
 
@@ -60,7 +60,7 @@ except ImportError:
     except Exception:
         raise SystemExit(
             "Web UI requires fastapi and uvicorn.\n"
-            "Run hermes pm repair, then restart Hermes."
+            "Run iskra pm repair, then restart Hermes."
         )
 
 WEB_DIST = Path(os.environ["ISKRA_WEB_DIST"]) if "ISKRA_WEB_DIST" in os.environ else Path(__file__).parent / "web_dist"
@@ -111,7 +111,7 @@ def _start_desktop_cron_ticker(stop_event: threading.Event, interval: int = 60) 
     sleeping profile could be idle" — community report, Aug 2026).
     """
     from cron.scheduler_provider import InProcessCronScheduler, resolve_cron_scheduler
-    from hermes_constants import get_hermes_home, profile_name_for_home
+    from iskra_constants import get_hermes_home, profile_name_for_home
 
     provider = resolve_cron_scheduler()
     own_home = Path(get_hermes_home())
@@ -139,7 +139,7 @@ def _start_desktop_cron_ticker(stop_event: threading.Event, interval: int = 60) 
                 # Desktop races its dedicated gateway for the same cron store.
                 start_kwargs["profile_homes"] = profile_homes
                 start_kwargs["profile_gate"] = profile_gate
-                from hermes_logging import enable_profile_log_routing
+                from iskra_logging import enable_profile_log_routing
 
                 enable_profile_log_routing(initial_profile_homes)
                 _log.info(

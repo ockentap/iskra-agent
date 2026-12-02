@@ -25,7 +25,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import hermes_bootstrap
+import iskra_bootstrap
 
 
 class RecordingAgent:

@@ -13,7 +13,7 @@ from gateway.config import GatewayConfig, Platform, PlatformConfig
 from gateway.platforms.event import MessageEvent
 from gateway.run import _profile_runtime_scope
 from gateway.session import SessionSource
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from tests.fixtures.storage_holder import raw_holder
 
 HOOK = "post_gateway_admission"

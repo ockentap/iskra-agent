@@ -205,14 +205,14 @@ def _map_ssl_cert_file_for_git(git_cmd) -> None:
 # Startup files of a tree that does not declare its own (pyproject ``[tool.hermes]
 # update-startup-files``, read by ``update_cmd_commit.startup_files``): every release before the
 # declaration has this layout, so the list stays as it is when files move. The first rows are what
-# the launcher and ``hermes_bootstrap`` import before any application code (review G3).
+# the launcher and ``iskra_bootstrap`` import before any application code (review G3).
 _UPDATE_CRITICAL_FILES = (
-    "hermes_bootstrap.py", "iskra_cli/_parser.py", "iskra_cli/_launchers.py",
+    "iskra_bootstrap.py", "iskra_cli/_parser.py", "iskra_cli/_launchers.py",
     "iskra_cli/_early_recovery.py", "iskra_cli/update_lock.py", "iskra_cli/update_custody.py",
     "iskra_cli/update_handoff.py", "iskra_cli/venv_sync.py", "pm/__init__.py", "pm/environments.py",
     "iskra_cli/main.py", "iskra_cli/config.py", "iskra_cli/__init__.py",
     "iskra_cli/web_server.py", "cli.py", "run_agent.py", "model_tools.py", "toolsets.py",
-    "hermes_constants.py")
+    "iskra_constants.py")
 
 
 def _record_update_step(step: str, ok: bool, detail: str = "") -> None:
@@ -369,7 +369,7 @@ def _gateway_prompt(prompt_text: str, default: str = "", timeout: float = 300.0)
     """
     import json as _json
     import uuid as _uuid
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     if _posix_pause.gateways_paused():  # the gateway that would relay it is stopped for the update
         print(f"  → {prompt_text} → {default or '(empty)'} (gateways are paused for the update)")
@@ -543,7 +543,7 @@ def _log_only_write(text: str) -> None:
     log_file = getattr(stream, "_log", None)
     with suppress(Exception):
         if log_file is None:
-            from hermes_constants import get_default_hermes_root
+            from iskra_constants import get_default_hermes_root
 
             log_path = get_default_hermes_root() / "logs" / "update.log"  # the root home's tee
             log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1627,7 +1627,7 @@ def _verify_head_after_pull(
             f"origin/{branch} advanced but the working tree stayed put.")
         print(
             "  Reattach to the branch and retry: "
-            f"git -C {_m().PROJECT_ROOT} checkout {branch} && hermes update")
+            f"git -C {_m().PROJECT_ROOT} checkout {branch} && iskra update")
         _commit.disarm_commit_obligations()  # nothing moved: no tail is owed (refused if HEAD did)
         _m()._resume_windows_gateways_after_update(_windows_gateway_resume)
         _record_stop("detached_head")
@@ -1643,7 +1643,7 @@ def _verify_head_after_pull(
             f"'{post_pull_branch}' — not claiming success.")
         print(
             "  Switch to the target branch and retry: "
-            f"git -C {_m().PROJECT_ROOT} checkout {branch} && hermes update")
+            f"git -C {_m().PROJECT_ROOT} checkout {branch} && iskra update")
         _m()._resume_windows_gateways_after_update(_windows_gateway_resume)
         _record_stop("unexpected_branch")
         sys.exit(1)

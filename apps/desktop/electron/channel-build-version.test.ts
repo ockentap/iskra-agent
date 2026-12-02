@@ -390,7 +390,7 @@ test('actual MSIX manifest writer consumes the channel quad across rollover inst
       'iskra_cli/update_channel.py',
       'iskra_cli/release_channels.py',
       'iskra_cli/__init__.py',
-      'hermes_constants.py'
+      'iskra_constants.py'
     ]) {
       const destination: string = path.join(root, file)
       fs.mkdirSync(path.dirname(destination), { recursive: true })

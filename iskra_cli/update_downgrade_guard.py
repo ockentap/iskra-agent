@@ -19,7 +19,7 @@ _RUNTIME_SCHEMA_MARKER = "CREATE TABLE IF NOT EXISTS session_admissions"
 # Where a tree keeps its state-store modules: the root today, the package once they move into it.
 # Literal per-location patterns serve as git pathspecs, fnmatch patterns and Path.glob patterns alike;
 # a ``:(glob)**`` pathspec would also match tests/ and is not honoured by ``rev-list --objects``.
-STATE_MODULES = ("hermes_state*.py", "hermes_agent/hermes_state*.py", "hermes_agent/hermes_state/*.py")
+STATE_MODULES = ("iskra_state*.py", "hermes_agent/iskra_state*.py", "hermes_agent/iskra_state/*.py")
 BACKEND_SCHEMA = "persistence/sqlite/_schema_ddl.py"
 SCHEMA_SOURCES = (*STATE_MODULES, BACKEND_SCHEMA)  # the state-store modules and the SQLite backend's schema
 _DOCS = "https://ockentap.github.io/iskra-agent/docs/getting-started/updating#rolling-back-to-an-older-release"
@@ -110,7 +110,7 @@ def _named_profile(home: Path) -> str:
 
 def _ledgered_profiles(home: Path | None) -> list[tuple[str, Path]]:
     from iskra_cli.backup import _sibling_profile_homes
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from persistence_assembly import profile_scope, store_location
 
     home = Path(home or get_hermes_home())

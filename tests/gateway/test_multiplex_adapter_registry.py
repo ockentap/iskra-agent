@@ -396,7 +396,7 @@ class TestSecondaryProfileFatalRecovery:
         redelivery_homes = []
 
         async def redeliver(platform, *, profile=None):
-            from hermes_constants import get_hermes_home
+            from iskra_constants import get_hermes_home
 
             redelivery_homes.append(Path(get_hermes_home()))
             return 0
@@ -1215,7 +1215,7 @@ class TestTransportTraitsAcrossProfiles:
     def test_an_entry_loaded_only_in_a_secondary_answers_from_the_launch_scope(self, tmp_path):
         from gateway.config import platform_binds_port
         from gateway.platform_registry import PlatformEntry, platform_registry, registered_trait
-        from hermes_constants import hermes_home_key
+        from iskra_constants import hermes_home_key
 
         secondary = tmp_path / "profiles" / "reviewer"
         secondary.mkdir(parents=True)
@@ -1237,7 +1237,7 @@ class TestTransportTraitsAcrossProfiles:
 
         from gateway.platform_registry import PlatformEntry, platform_registry
         from iskra_cli.profiles import get_profile_dir
-        from hermes_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
+        from iskra_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
 
         homes = {name: get_profile_dir(name) for name in ("binder", "outbound")}
         for name, home in homes.items():

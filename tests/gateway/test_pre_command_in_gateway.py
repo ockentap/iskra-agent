@@ -29,7 +29,7 @@ from pathlib import Path
 
 def register(ctx):
     def seen(**kw):
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         with open(%r, "a") as log:
             log.write(json.dumps(dict(kw, pid=os.getpid(), home=str(get_hermes_home()))) + "\\n")
     ctx.register_hook("pre_command", seen)

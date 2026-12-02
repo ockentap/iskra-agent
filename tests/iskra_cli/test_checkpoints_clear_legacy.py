@@ -11,7 +11,7 @@ from __future__ import annotations
 import argparse
 import shutil
 from pathlib import Path
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 
 def _base_with_archives(tmp_path: Path, monkeypatch, names) -> Path:

@@ -21,7 +21,7 @@ import pytest
 
 from gateway.status_report.reporter import StatusReporter
 from gateway.status_report.target import ReportTarget
-from hermes_constants import get_process_hermes_home
+from iskra_constants import get_process_hermes_home
 from tests.waiting import async_wait_until
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "status_report" / "v1"

@@ -33,7 +33,7 @@ if TYPE_CHECKING:  # annotation-only; the runtime import would be a cycle
 # Log-record parity with the origin module (caplog tests pin "iskra_cli.auth").
 logger = logging.getLogger("iskra_cli.auth")
 
-_UNUSABLE_JWT_RELOGIN = "Re-authenticate with: hermes auth add nous"
+_UNUSABLE_JWT_RELOGIN = "Re-authenticate with: iskra auth add nous"
 
 
 def _unusable_invoke_jwt_error(reason: str, *, no_refresh_token: bool = False) -> AuthError:
@@ -377,7 +377,7 @@ def _nous_shared_auth_dir() -> Path:
     override = os.getenv("ISKRA_SHARED_AUTH_DIR", "").strip()
     if override:
         return Path(override).expanduser()
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
     return get_default_hermes_root() / "shared"
 
 
@@ -387,7 +387,7 @@ def _nous_shared_store_path() -> Path:
     # user's Hermes root so a test that forgot ISKRA_SHARED_AUTH_DIR fails loudly instead of
     # corrupting cross-profile state.
     if os.environ.get("PYTEST_CURRENT_TEST"):
-        from hermes_constants import get_default_hermes_root
+        from iskra_constants import get_default_hermes_root
         real_home_shared = (
             get_default_hermes_root() / "shared" / NOUS_SHARED_STORE_FILENAME).resolve(strict=False)
         try:
@@ -777,7 +777,7 @@ def _refresh_access_token(
             "Nous refresh tokens are single-use — only Hermes may call the "
             "refresh endpoint. For health checks, use `iskra auth status` "
             "instead.\n"
-            "Re-authenticate with: hermes auth add nous")
+            "Re-authenticate with: iskra auth add nous")
         relogin = True
     raise _nous_err(description, code, relogin=relogin)
 

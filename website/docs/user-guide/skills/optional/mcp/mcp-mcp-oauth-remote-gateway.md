@@ -157,7 +157,7 @@ built-in flow won't work.
 ### 2. Find ISKRA_HOME and the config path
 
 ```bash
-ISKRA_HOME=$(python3 -c 'from hermes_constants import get_hermes_home; print(get_hermes_home())')
+ISKRA_HOME=$(python3 -c 'from iskra_constants import get_hermes_home; print(get_hermes_home())')
 echo "config: $ISKRA_HOME/config.yaml"
 echo "tokens: $ISKRA_HOME/mcp-tokens/"
 ```

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Battery runner + readout for the text_to_speech / manage_connections deferral A/B.
 
-    TCD_BASE_TREE=<checkout of the base SHA> TCD_PR_TREE=<checkout with the change> TCD_PYTHON=<hermes env python> \\
+    TCD_BASE_TREE=<checkout of the base SHA> TCD_PR_TREE=<checkout with the change> TCD_PYTHON=<iskra env python> \\
     python3 run.py <model> <reps> [--parallel=N] [--only=task1,task2]
     python3 run.py --report
 

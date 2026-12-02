@@ -19,7 +19,7 @@ from gateway.platforms.api_server import (
     APIServerAdapter,
     _is_compressed_summary_message,
 )
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from persistence.conversation.messages import NewMessage, ReplaceMode
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_read import transcript_rows

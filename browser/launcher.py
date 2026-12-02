@@ -160,7 +160,7 @@ def _maybe_autoinstall_chromium() -> bool:
         return False
     _autoinstall_attempted = True
     from iskra_cli.browser_runtime import chromium_executable
-    from hermes_constants import is_termux
+    from iskra_constants import is_termux
     if running_in_docker() or is_termux() or _explicit_executable_configured(chromium_executable):
         return False
     from pm import InstallError, ensure, lazy_installs_allowed
@@ -570,7 +570,7 @@ def launch_chromium(key: str, *, executable: Optional[str] = None, user_data_dir
     written there can neither race another process's copy nor land under a browser that just came up; a
     message it returns is the launch's error, as is."""
     from iskra_cli.profiles_run_elsewhere import run_elsewhere_refusal
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
     if (refused := run_elsewhere_refusal()) is not None:  # that backend writes browser.executable_path
         return None, refused
     # Loaded now, not first at teardown: stopping the browser from an atexit hook must not be this module's
@@ -1129,7 +1129,7 @@ def _reclaim_throwaway_dirs(home: str) -> None:
 
 def _served_home_keys(homes) -> set[str]:
     """The launch profile, every profile this process launched a browser for, and ``homes``."""
-    from hermes_constants import get_process_hermes_home, hermes_home_key
+    from iskra_constants import get_process_hermes_home, hermes_home_key
     with _lock:
         keys = set(_served_homes)
     keys.add(hermes_home_key(get_process_hermes_home()))

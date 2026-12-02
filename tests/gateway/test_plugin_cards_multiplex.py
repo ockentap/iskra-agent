@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 from gateway.plugin_cards import model_line
 from persistence_assembly import close_stores_under
 from tests.gateway.fixtures.storage_handles import storage_handle

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 import pm.plugins_state as pstate
@@ -21,7 +21,7 @@ def _tree(home: Path, rel: str, name: str) -> Path:
 
 @pytest.mark.parametrize("failing", ["team/acme", "acme"])
 def test_evicting_one_of_two_same_named_trees_keeps_the_other_on(tmp_path, monkeypatch, failing):
-    import hermes_constants
+    import iskra_constants
     from iskra_cli.plugins_discovery import collect_directory_manifests, gate_manifest, resolve_manifest_winners
     from pm.plugin_eviction import PluginEviction
     from pm.workspace import enabled_plugin_entries
@@ -29,7 +29,7 @@ def test_evicting_one_of_two_same_named_trees_keeps_the_other_on(tmp_path, monke
     home = tmp_path / "home"
     catalog, fork = _tree(home, "acme", "acme"), _tree(home, "team/acme", "acme")
     (home / "config.yaml").write_text(yaml.safe_dump({"plugins": {"enabled": ["acme"]}}), encoding="utf-8")
-    monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: home)
+    monkeypatch.setattr(iskra_constants, "get_default_hermes_root", lambda: home)
     monkeypatch.setattr(pstate, "_profiles_root", lambda: tmp_path / "no-profiles")
     monkeypatch.setenv("ISKRA_HOME", str(home))
     entries = enabled_plugin_entries()

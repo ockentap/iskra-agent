@@ -370,7 +370,7 @@ def test_published_plugin_takes_the_plugins_dir_permissions_not_the_staging_fold
     private, protected DACL on Windows (SYSTEM, Administrators, OWNER RIGHTS), and os.replace keeps it.
     The published plugin then lacks every entry of plugins/: the user's own, the sandbox groups'. A
     gateway run as a Windows service is elevated, so the __pycache__ it writes there is owned by
-    Administrators and the same user's non-elevated hermes can neither read nor delete it."""
+    Administrators and the same user's non-elevated iskra can neither read nor delete it."""
     import tempfile
 
     from pm.store import tree_digest
@@ -425,14 +425,14 @@ def test_inactive_portable_publication_does_not_inspect_unrelated_dependency_man
 
 
 def test_selection_preserves_yaml11_values_and_quotes_plugin_names(client, tmp_path, monkeypatch):
-    import hermes_yaml
+    import iskra_yaml
     _current_environment(tmp_path, monkeypatch, [])
     home = tmp_path / "home"
     config = home / "config.yaml"
     config.write_text('feature: yes\nother: no\nlabel: "on"\nplugins: {enabled: []}\n')
-    before = hermes_yaml.safe_load(config.read_bytes())
+    before = iskra_yaml.safe_load(config.read_bytes())
     client.sync_venv(explicit=True, plugins=Selection({"home": str(home), "enabled": ["on", "yes", "no"], "disabled": []}))
-    after = hermes_yaml.safe_load(config.read_bytes())
+    after = iskra_yaml.safe_load(config.read_bytes())
     assert {key: after[key] for key in ("feature", "other", "label")} == {key: before[key] for key in ("feature", "other", "label")}
     assert set(after["plugins"]["enabled"]) == {"on", "yes", "no"}
     assert 'label: "on"' in config.read_text()

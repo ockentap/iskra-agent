@@ -1,4 +1,4 @@
-"""A profile the gateway stops serving and serves again logs no ``hermes_state`` reopen warning.
+"""A profile the gateway stops serving and serves again logs no ``iskra_state`` reopen warning.
 
 A CLI rename or delete pauses the profile (unserve, then serve again), and a delete followed by a same-name recreate
 goes through the reconcile. Each unserve closes the profile's store; the authority built by the next serve opens it
@@ -14,7 +14,7 @@ from persistence_assembly import close_stores_under
 
 
 def _reopen_warnings(caplog) -> list[str]:
-    return [r.getMessage() for r in caplog.records if r.name == "hermes_state" and "reopening" in r.getMessage()]
+    return [r.getMessage() for r in caplog.records if r.name == "iskra_state" and "reopening" in r.getMessage()]
 
 
 @pytest.fixture
@@ -60,7 +60,7 @@ async def test_unserve_then_serve_again_logs_no_reopen(served, caplog):
     await runner._unserve_profile("alpha", alpha)
     assert runner.session_authorities.for_home(alpha.resolve()) is None
 
-    with caplog.at_level(logging.WARNING, logger="hermes_state"):
+    with caplog.at_level(logging.WARNING, logger="iskra_state"):
         assert await runner._serve_profile_runtime("alpha", alpha) is None
         authority = runner.session_authorities.for_home(alpha.resolve())
         assert authority.epoch > first_epoch
@@ -72,7 +72,7 @@ async def test_unserve_then_serve_again_logs_no_reopen(served, caplog):
 async def test_delete_then_same_name_recreate_logs_no_reopen(served, caplog):
     import shutil
     from gateway.run_runtime import initialize_gateway_runtime
-    from hermes_constants import clear_named_profile_deleted, mark_named_profile_deleted
+    from iskra_constants import clear_named_profile_deleted, mark_named_profile_deleted
     runner, alpha = served
     await initialize_gateway_runtime(runner)
     mark_named_profile_deleted(alpha)
@@ -82,7 +82,7 @@ async def test_delete_then_same_name_recreate_logs_no_reopen(served, caplog):
     alpha.mkdir(mode=0o700)
     (alpha / "config.yaml").write_text("{}")
 
-    with caplog.at_level(logging.WARNING, logger="hermes_state"):
+    with caplog.at_level(logging.WARNING, logger="iskra_state"):
         assert (await runner.reconcile_served_profiles())["added"] == ["alpha"]
         authority = runner.session_authorities.for_home(alpha.resolve())
         assert authority.persistence.sessions.get("nope") is None

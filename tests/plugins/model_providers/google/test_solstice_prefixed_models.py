@@ -86,6 +86,6 @@ def test_setup_effort_picker_offers_carbons_levels_for_a_prefixed_id(model):
 def test_models_prefix_is_not_a_listed_model_for_the_setup_picker_either():
     """Same rule as the client, which sends ``models/...`` as typed: not the listed model's table."""
     from iskra_cli.main_provider_setup import _main_model_reasoning_efforts
-    from hermes_constants import VALID_REASONING_EFFORTS
+    from iskra_constants import VALID_REASONING_EFFORTS
 
     assert _main_model_reasoning_efforts("models/gemini-4-carbon", "solstice") == list(VALID_REASONING_EFFORTS)

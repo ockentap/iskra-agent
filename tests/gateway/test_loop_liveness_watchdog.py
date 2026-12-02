@@ -26,7 +26,7 @@ from gateway.shutdown_watchdog import (
 def _no_real_log_drain(monkeypatch):
     """A real drain stops the process-wide log listener (right before os._exit, wrong mid-suite):
     every kill in this file reaches it, so stub it unless a test installs its own recorder."""
-    monkeypatch.setattr("hermes_logging.drain_log_queue", lambda timeout=1.0: None)
+    monkeypatch.setattr("iskra_logging.drain_log_queue", lambda timeout=1.0: None)
 
 
 def test_loop_liveness_watchdog_stop_during_dump_disarms_hard_exit():
@@ -511,7 +511,7 @@ def _fire_liveness_watchdog(tmp_path, monkeypatch, sample_memory, *, join_timeou
     (psi_root / "io").write_text(_PSI_IO, encoding="utf-8")
     monkeypatch.setattr("gateway.lifecycle_ledger._PSI_ROOT", psi_root)
     monkeypatch.setattr("gateway.shutdown_watchdog.sample_memory", sample_memory)
-    monkeypatch.setattr("hermes_logging.drain_log_queue", drain)
+    monkeypatch.setattr("iskra_logging.drain_log_queue", drain)
     record_startup(tmp_path)
     exit_codes, ref, handle_ready = [], {}, threading.Event()
 
@@ -834,7 +834,7 @@ def test_shutdown_watchdog_drains_through_the_shared_bounded_drain(monkeypatch):
     import gateway.shutdown_watchdog as watchdog
 
     calls: list[str] = []
-    monkeypatch.setattr("hermes_logging.drain_log_queue", lambda timeout: calls.append(f"drain:{timeout}"))
+    monkeypatch.setattr("iskra_logging.drain_log_queue", lambda timeout: calls.append(f"drain:{timeout}"))
     monkeypatch.setattr(watchdog, "_mark_exited_quietly", lambda *a, **k: calls.append("mark"))
     monkeypatch.setattr(watchdog, "_write_watchdog_dump", lambda *a, **k: None)
     monkeypatch.setattr("gateway.status.remove_pid_file", lambda *a, **k: None)

@@ -357,7 +357,7 @@ def _apply_steps(run: Run, plan: BackendPlan, *, force_interrupt: bool) -> float
     run.step("manifest", "done")
     run.step("webapp_bundle")
     if plan.bundle_missing:
-        print("→ Building the Webapp bundle (hermes webapp --build-only)...")
+        print("→ Building the Webapp bundle (iskra webapp --build-only)...")
         host.build_bundle()
         if (reason := host.bundle_missing()) is not None:
             raise StepFailed(f"the Webapp bundle is still missing after the build: {reason}")
@@ -1712,7 +1712,7 @@ def cmd_restore(host, args) -> int:
 def cmd_backends(args) -> None:
     """Dispatch for every ``--backends`` mode beyond the read-only report."""
     from iskra_cli.gateway_migrate_backends_host import SystemHost
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     if (err := _usage_error(args)) is not None:
         print(f"✗ {err}", file=sys.stderr)
         sys.exit(EXIT_USAGE)

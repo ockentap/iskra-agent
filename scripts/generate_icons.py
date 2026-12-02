@@ -109,7 +109,7 @@ try:
 except ImportError:
     sys.exit(
         "resvg-py is missing: run the generator with a Hermes runtime interpreter\n"
-        "  (ISKRA_PYTHON=<hermes venv python> node scripts/generate-icons.mjs)"
+        "  (ISKRA_PYTHON=<iskra venv python> node scripts/generate-icons.mjs)"
     )
 
 # Copy of iskra_cli.update_channel._CANARY_TAG_RE: builders run this renderer

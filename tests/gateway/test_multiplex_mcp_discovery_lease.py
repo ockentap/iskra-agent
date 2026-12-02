@@ -11,10 +11,10 @@ from types import SimpleNamespace
 
 import pytest
 
-import hermes_startup_watchdog as sw
+import iskra_startup_watchdog as sw
 from gateway.config import GatewayConfig
-from hermes_constants import get_hermes_home
-from hermes_startup_watchdog import StartupWatchdogHandle, arm_startup_watchdog, disarm_startup_watchdog
+from iskra_constants import get_hermes_home
+from iskra_startup_watchdog import StartupWatchdogHandle, arm_startup_watchdog, disarm_startup_watchdog
 from tools.mcp import client as _mcp_core
 
 

@@ -1,6 +1,6 @@
 """Regression tests for _apply_profile_override ISKRA_HOME guard (issue #22502).
 
-When ISKRA_HOME is set to the hermes root (e.g. systemd hardcodes
+When ISKRA_HOME is set to the iskra root (e.g. systemd hardcodes
 ISKRA_HOME=/root/.hermes), _apply_profile_override must still read
 active_profile and update ISKRA_HOME to the profile directory.
 
@@ -21,7 +21,7 @@ from tests.fixtures.child_env import hermes_child_env
 
 @pytest.fixture(autouse=True)
 def _platform_home(tmp_path, monkeypatch):
-    monkeypatch.setattr("hermes_constants._get_platform_default_hermes_home", lambda: tmp_path / ".hermes")
+    monkeypatch.setattr("iskra_constants._get_platform_default_hermes_home", lambda: tmp_path / ".hermes")
 
 
 def _run_apply_profile_override(
@@ -168,7 +168,7 @@ def test_missing_profile_still_blocks_other_or_explicit_commands(
 class TestApplyProfileOverrideHermesHomeGuard:
     """Regression guard for issue #22502.
 
-    Verifies that ISKRA_HOME pointing to the hermes root does NOT suppress
+    Verifies that ISKRA_HOME pointing to the iskra root does NOT suppress
     the active_profile check, while ISKRA_HOME already pointing to a
     profile directory IS trusted as-is.
     """
@@ -179,7 +179,7 @@ class TestApplyProfileOverrideHermesHomeGuard:
         """ISKRA_HOME=/root/.hermes + active_profile=coder must redirect
         ISKRA_HOME to .../profiles/coder.
 
-        Bug scenario from #22502: systemd sets ISKRA_HOME to the hermes root
+        Bug scenario from #22502: systemd sets ISKRA_HOME to the iskra root
         and the user switches to a profile via `iskra profile use`.
         Before the fix, the guard returned early and active_profile was ignored.
         """

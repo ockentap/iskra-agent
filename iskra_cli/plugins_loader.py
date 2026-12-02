@@ -22,7 +22,7 @@ from functools import wraps
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Dict, List, Mapping, Optional, Union
 
-from hermes_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
+from iskra_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
 from registration_lifecycle import replacement_coordinator
 from iskra_cli.plugins_discovery import ENTRY_POINTS_GROUP, _select_entry_point_group
 from iskra_cli.plugins_manifest import PluginManifest, manifest_key, portable_mcp_server_name, validate_config_schema
@@ -551,13 +551,13 @@ class PluginLoaderMixin:
             logger.warning(
                 "Plugin %s's Python dependencies were installed after this process started: %s. "
                 "A running process never switches dependency environments; restart Hermes "
-                "(hermes gateway restart for the gateway) to load them.",
+                "(iskra gateway restart for the gateway) to load them.",
                 key, ", ".join(missing),
             )
         else:
             logger.warning(
                 "Plugin %s declares Python dependencies that are not "
-                "installed: %s. For an enabled plugin, run hermes pm repair, "
+                "installed: %s. For an enabled plugin, run iskra pm repair, "
                 "then restart Hermes. Discovery does not install dependencies.",
                 key, ", ".join(missing),
             )

@@ -100,7 +100,7 @@ _account_tool_store() {
 # which store pm would pick: setup fetches its own Python and would provision
 # whatever that turns out to be.
 # Prints the account's stores: its default home's, and the one
-# ISKRA_DATA_DIR_SUFFIX selects (hermes_constants._platform_default_hermes_home).
+# ISKRA_DATA_DIR_SUFFIX selects (iskra_constants._platform_default_hermes_home).
 _account_stores() {
   local account suffix
   account="$(_account_home)" || return 0
@@ -161,7 +161,7 @@ _pm_store() (
   # Asked and resolved from the checkout, as setup asks: a relative ISKRA_HOME
   # names a store there, not in the caller's directory.
   cd "$REPO_ROOT" || exit 1
-  if ! python="$(ISKRA_RUNTIME_DIR="$1" hermes_bootstrap_python "$REPO_ROOT")"; then
+  if ! python="$(ISKRA_RUNTIME_DIR="$1" iskra_bootstrap_python "$REPO_ROOT")"; then
     echo "error: faked HOME: no bootstrap Python to ask pm which tool store this run provisions" >&2
     exit 1
   fi
@@ -192,7 +192,7 @@ _avoid_account_stores() {
   fi
   named="$(_which_store "$target" "$stores")" || return 0
   ! _store_has_pins "$named" >/dev/null || return 0
-  # The suffix is appended literally (hermes_constants), `..` included.
+  # The suffix is appended literally (iskra_constants), `..` included.
   if ! fallback="$(_resolved_path "$HOME/.hermes${ISKRA_DATA_DIR_SUFFIX:-}/tools" && printf x)"; then
     echo "error: faked HOME: $HOME/.hermes${ISKRA_DATA_DIR_SUFFIX:-}/tools cannot be resolved (more than 40 symlinks, or a link readlink cannot read)" >&2
     return 1
@@ -209,7 +209,7 @@ _avoid_account_stores() {
 # (scripts/tool_store_pins.py says why and what counts); prints the Python minor.
 _store_has_pins() {
   local python
-  python="$(ISKRA_RUNTIME_DIR="$1" hermes_bootstrap_python "$REPO_ROOT")" || return 1
+  python="$(ISKRA_RUNTIME_DIR="$1" iskra_bootstrap_python "$REPO_ROOT")" || return 1
   PYTHONHOME= "$python" -I -B "$REPO_ROOT/scripts/tool_store_pins.py" "$REPO_ROOT" "$1" 2>/dev/null
 }
 # Picks the tool store the setup below provisions; status 1 refuses the run.
@@ -232,7 +232,7 @@ if [ -z "${__ISKRA_ACTIVATED:-}" ] && _has_pytest "${ISKRA_PYTHON:-}"; then
   PYTHON="$ISKRA_PYTHON"
   echo "▶ not activated — using ISKRA_PYTHON: $PYTHON"
 else
-  if ! hermes_activation_current "$REPO_ROOT"; then
+  if ! iskra_activation_current "$REPO_ROOT"; then
     if [ -n "${__ISKRA_TESTS_REEXEC:-}" ]; then
       echo "error: run-in-hermes-env did not produce a current environment for $REPO_ROOT" >&2
       exit 1

@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 from iskra_cli.plugin_catalog import load_catalog

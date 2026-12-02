@@ -341,7 +341,7 @@ async def connect_gateway(endpoint=None, subject=None, *, max_size=DEFAULT_MAX_F
     ``draining`` (``restart_wait``) instead of attached, and the ticket carries that policy so the
     owner also refuses the socket when the wait opens between discovery and the dial."""
     from websockets.asyncio.client import connect
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from iskra_cli.gateway_runtime import (attachable, ensure_gateway_runtime, gateway_profile_home,
                                            run_elsewhere_verdict)
     from iskra_cli.gateway_runtime_discovery import DiscoveryError

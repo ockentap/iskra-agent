@@ -25,8 +25,8 @@ def default_home_process(tmp_path, monkeypatch):
     for var in ("ISKRA_SUPERVISED_CHILD", "ISKRA_S6_SUPERVISED_CHILD", "INVOCATION_ID",
                 "ISKRA_GATEWAY_EXTERNAL_SUPERVISOR", "ISKRA_UPDATE_POST_SWAP"):
         monkeypatch.delenv(var, raising=False)
-    import hermes_constants
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    import iskra_constants
+    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None)
     return root
 
 

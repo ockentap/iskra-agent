@@ -677,7 +677,7 @@ def _mode_of(db_path) -> str:
 
 
 def _configure_journal_mode(monkeypatch, tmp_path, mode) -> None:
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
 
     home = tmp_path / "hermes-home"
     home.mkdir(exist_ok=True)
@@ -717,7 +717,7 @@ def test_repair_restores_configured_wal_after_surgery(
     assert _mode_of(db_path) == "delete"
     _corrupt_duplicate_fts(db_path)
 
-    with caplog.at_level(logging.WARNING, logger="hermes_state"):
+    with caplog.at_level(logging.WARNING, logger="iskra_state"):
         report = repair_state_db_schema(db_path)
 
     assert report["repaired"] is True
@@ -773,7 +773,7 @@ def test_repair_reports_mode_change_when_probe_succeeded(
         patch.object(
             repair_module, "_probe_journal_mode_for_repair", return_value="delete"
         ),
-        caplog.at_level(logging.WARNING, logger="hermes_state"),
+        caplog.at_level(logging.WARNING, logger="iskra_state"),
     ):
         report = repair_state_db_schema(db_path)
 
@@ -806,7 +806,7 @@ def test_repair_restore_failure_is_nonfatal(
 
     with (
         patch.object(sqlite_support, "apply_wal_with_fallback", _refused),
-        caplog.at_level(logging.WARNING, logger="hermes_state"),
+        caplog.at_level(logging.WARNING, logger="iskra_state"),
     ):
         report = repair_state_db_schema(db_path)
 

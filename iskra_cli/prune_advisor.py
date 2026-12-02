@@ -82,7 +82,7 @@ class Advice:
 def _home(home: Optional[Path]) -> Path:
     if home is not None:
         return Path(home)
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     return get_hermes_home()
 
 
@@ -328,9 +328,9 @@ def managed() -> bool:
 def decide(enable: bool, home: Optional[Path] = None) -> bool:
     """Persist the user's answer as an explicit ``sessions.auto_prune``; ends the prompt for good.
     False when the save failed or did not take effect (an administrator-managed value wins)."""
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     from iskra_cli.config_backend import ConfigWriteError, write_config_key
-    from hermes_constants import mkdir_under_hermes_home
+    from iskra_constants import mkdir_under_hermes_home
     if managed():
         return False
     path = _home(home) / "config.yaml"

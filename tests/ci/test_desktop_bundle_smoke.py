@@ -3,7 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 
-import hermes_yaml
+import iskra_yaml
 import pytest
 
 from tests.ci.desktop_release_roles import (
@@ -16,7 +16,7 @@ from tests.scripts.test_release_r2 import r2_server
 
 
 def smoke_workflow():
-    return hermes_yaml.safe_load((ROOT / '.github/workflows/desktop-bundle-smoke.yml').read_text(encoding='utf-8-sig'))
+    return iskra_yaml.safe_load((ROOT / '.github/workflows/desktop-bundle-smoke.yml').read_text(encoding='utf-8-sig'))
 
 
 def smoke_fetch_script():

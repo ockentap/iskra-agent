@@ -6,7 +6,7 @@ import contextlib
 import json
 import os
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 from iskra_cli import plugins as plugins_mod
@@ -158,7 +158,7 @@ def test_a_profile_hook_runs_in_the_host_and_its_host_is_stopped(hosted_home, ho
     # Everything the hook-only load registered proxied into the stopped host: hook, tool,
     # middleware, session env and RPC method are all gone from the new profile's manager.
     from iskra_cli.plugins_session_env import _REGISTRATIONS
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     from tools.registry import registry
     assert (work / "registered.json").exists()
     token = set_hermes_home_override(str(work))
@@ -182,7 +182,7 @@ def test_a_host_already_running_for_that_profile_is_left_alone(hosted_home):
     from unittest.mock import patch
 
     from iskra_cli.profiles import create_profile, rename_profile
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     create_profile("work", clone_config=True, no_alias=True)
 
@@ -269,7 +269,7 @@ def test_a_profile_hook_leaves_the_at_prefix_to_the_profiles_own_load(hosted_hom
 
     from agent import context_references as refs
     from iskra_cli.profiles import create_profile
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     from plugins.memory import load_memory_provider
 
     monkeypatch.setattr(refs, "_context_reference_providers", {})

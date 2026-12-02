@@ -105,9 +105,9 @@ def test_pause_stops_launcher_after_worker_drain(
     import iskra_cli.gateway as gateway_mod
     import gateway.status as status_mod
 
-    # The install venv is whatever hermes_constants.project_venv_dir resolves for the checkout (a
+    # The install venv is whatever iskra_constants.project_venv_dir resolves for the checkout (a
     # CI checkout has no venv/ and the test interpreter lives elsewhere); pin it to the fixture layout.
-    monkeypatch.setattr("hermes_constants.project_venv_dir", lambda root: cli_main.PROJECT_ROOT / "venv")
+    monkeypatch.setattr("iskra_constants.project_venv_dir", lambda root: cli_main.PROJECT_ROOT / "venv")
     venv_exe = str(cli_main.PROJECT_ROOT / "venv" / "Scripts" / "python.exe")
     worker_exe = r"C:\Users\x\AppData\Roaming\uv\python\cpython-3.11\python.exe"
 

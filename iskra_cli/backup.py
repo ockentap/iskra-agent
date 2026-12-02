@@ -14,7 +14,7 @@ from datetime import datetime, timezone, UTC
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from hermes_constants import (
+from iskra_constants import (
     LOCAL_RUNTIME_ROOT_DIRS, _get_platform_default_hermes_home, get_default_hermes_root, get_hermes_home,
     display_hermes_home,
 )
@@ -303,7 +303,7 @@ def _is_link_path(path: Path) -> bool:
 
 
 def _should_exclude(rel_path: Path) -> bool:
-    """Return True if *rel_path* (relative to hermes root) should be skipped."""
+    """Return True if *rel_path* (relative to iskra root) should be skipped."""
     parts = rel_path.parts
     if _in_excluded_root_dir(rel_path):
         return True
@@ -572,7 +572,7 @@ def _run_backup_locked(args, hermes_root: Path) -> bool:
     if errors:
         _print_capped(f"\n  Archive kept, but {len(errors)} file(s) could not be added:", errors, "  ")
     else:
-        print(f"\nRestore with: hermes import {out_path.name}")
+        print(f"\nRestore with: iskra import {out_path.name}")
     # Prune only after a complete archive: a timer hitting the same unreadable file every run must
     # not rotate the last good backups out in favour of incomplete ones.
     keep = getattr(args, "keep", 0)  # 0 / absent: never prune (non-CLI callers)
@@ -788,13 +788,13 @@ def run_import(args) -> Optional[int]:
                 # iskra_cli.profiles might not be available (fresh install)
                 if any(profiles_dir.iterdir()):
                     print("\n  Profiles detected but aliases could not be created.")
-                    print("  Run: hermes profile list  (after installing hermes)")
+                    print("  Run: iskra profile list  (after installing hermes)")
 
         # Guidance
         print()
         if not (hermes_root / "hermes-agent").is_dir():
             print("Note: The hermes-agent codebase was not included in the backup.")
-            print("  If this is a fresh install, run: hermes update")
+            print("  If this is a fresh install, run: iskra update")
 
         if restored_profiles:
             gw_profiles = [n for n, _ in restored_profiles]
@@ -964,7 +964,7 @@ def _revive_gateway_after_import(hermes_root: Path) -> None:
             store_exists(profile_scope(home=native_default)))):
         print("\nRestored into a non-default home; leaving the gateway service alone to avoid clashing "
               f"with the install at {native_default}.\n"
-              "To start a gateway for this home, run:  hermes gateway run")
+              "To start a gateway for this home, run:  iskra gateway run")
         return
     try:
         from iskra_cli.gateway import _is_service_running
@@ -976,10 +976,10 @@ def _revive_gateway_after_import(hermes_root: Path) -> None:
         # Import boundary: the restore already succeeded; any service failure prints the
         # manual fallback instead of failing the import.
         logger.debug("gateway revive after import failed", exc_info=True)
-        print("\nStart the gateway to activate cron jobs and messaging:\n  hermes gateway run")
+        print("\nStart the gateway to activate cron jobs and messaging:\n  iskra gateway run")
 
 
-# --- Quick state snapshots (used by /snapshot slash command and hermes backup --quick) ---
+# --- Quick state snapshots (used by /snapshot slash command and iskra backup --quick) ---
 
 # Critical state files (relative to ISKRA_HOME) for quick snapshots; everything else is
 # regeneratable or managed separately (skills, repo, sessions/). Entries may be files OR
@@ -1112,7 +1112,7 @@ def create_pre_migration_backup(
 
 
 # ---------------------------------------------------------------------------
-# Quick state snapshots (used by /snapshot slash command and hermes backup --quick)
+# Quick state snapshots (used by /snapshot slash command and iskra backup --quick)
 # ---------------------------------------------------------------------------
 
 def create_quick_snapshot(
@@ -1679,7 +1679,7 @@ def _read_raw_yaml_dict(path: Path) -> Optional[dict[str, Any]]:
     if not path.is_file():
         return None
     try:
-        import hermes_yaml as yaml
+        import iskra_yaml as yaml
 
         with open(path, "r", encoding="utf-8-sig") as f:
             data = yaml.safe_load(f)
@@ -1876,7 +1876,7 @@ def prune_quick_snapshots(
 
 
 def run_quick_backup(args) -> None:
-    """CLI entry point for hermes backup --quick."""
+    """CLI entry point for iskra backup --quick."""
     label = getattr(args, "label", None)
     snap_id = create_quick_snapshot(label=label)
     if snap_id:

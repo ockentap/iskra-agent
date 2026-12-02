@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 def reserved_profile_homes(runner):
     """``(name, home)`` pairs this process reserved: launch home first, then served secondaries."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     launch = get_hermes_home().resolve()
     homes = [(getattr(runner, '_primary_profile_name', None) or 'default', launch)]
     if getattr(runner.config, 'multiplex_profiles', False):
@@ -161,7 +161,7 @@ def refuse_parked_scope(runner):
     retryably (``runtime_draining``, a 503 with ``Retry-After``), not with the final
     ``profile_mismatch`` of a profile this gateway does not serve."""
     from gateway.session_authorities import served_profile_name
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     name = served_profile_name(get_hermes_home())
     if profile_parked(runner, name):
         from gateway.parked_route_refusal import ParkedProfileRefusal

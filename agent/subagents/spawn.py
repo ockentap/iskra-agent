@@ -139,7 +139,7 @@ def _open_child_session_db(parent_agent) -> Any:
         if isinstance(parent_session_db, Persistence):
             scope = parent_session_db.scope
         elif isinstance(parent_persistence, Persistence):
-            # A wrapper with no db_path (the hermes_state stand-in) beside the handle it forwards to.
+            # A wrapper with no db_path (the iskra_state stand-in) beside the handle it forwards to.
             scope = parent_persistence.scope
         else:
             _parent_db_path = getattr(parent_session_db, "db_path", None)

@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_time import deadline_clock
+from iskra_time import deadline_clock
 from tools import approval_context
 from tui_gateway import server
 

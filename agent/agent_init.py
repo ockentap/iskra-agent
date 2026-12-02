@@ -46,7 +46,7 @@ from agent.tool_guardrails import (
 from iskra_cli.config import DEFAULT_CONFIG, cfg_get
 from iskra_cli.route_identity import normalize_route_base_url
 from iskra_cli.timeouts import get_provider_request_timeout
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from session_rules.session_ids import new_session_id
 from utils import base_url_host_matches, is_truthy_value
 
@@ -510,7 +510,7 @@ _SESSION_STATE: dict[str, Any] = {
     # Whether close() also closes _session_db. False: a caller-supplied handle is usually the
     # SHARED launch handle; callers handing over a DEDICATED handle set True.
     "_owns_session_db": False,
-    # The deprecated hermes_state.SessionDB a plugin context engine binds; opened on first need, closed with the agent.
+    # The deprecated iskra_state.SessionDB a plugin context engine binds; opened on first need, closed with the agent.
     "_context_engine_session_db": None,
     # Close flush and turn-start flush can overlap; the durable marker lives on each message
     # dict, so its test-and-append is serialized per agent.
@@ -611,7 +611,7 @@ def _init_turn_state(agent, run_budget_seconds):
 def _setup_logging(agent):
     # agent.log (INFO+) + errors.log (WARNING+); idempotent so per-message gateway agents
     # don't duplicate handlers.
-    from hermes_logging import setup_logging, setup_verbose_logging
+    from iskra_logging import setup_logging, setup_verbose_logging
     # The ACTIVE home, not run_agent's import-time freeze: a Desktop serve backend builds agents
     # for several profiles inside set_hermes_home_override(), and the frozen launch home made
     # setup_logging() see a home it already served, so it never adopted the profile and every
@@ -622,7 +622,7 @@ def _setup_logging(agent):
         setup_verbose_logging()
         _ra().logger.info("Verbose logging enabled (third-party library logs suppressed)")
     # Quiet mode must NOT raise per-logger levels: isEnabledFor() runs before propagation and
-    # would starve the root file handlers. Noise reduction belongs in hermes_logging.
+    # would starve the root file handlers. Noise reduction belongs in iskra_logging.
 
 
 def _print_key_banner(key, label: str, warn_missing: bool = False) -> None:
@@ -844,7 +844,7 @@ def _routed_client_kwargs(agent, fallback_model, _provider_timeout) -> Optional[
         # Explicit non-OpenRouter provider with no creds and no usable fallback: fail fast.
         from agent.auxiliary_unavailable import ProviderNotConfiguredError, missing_provider_credentials_message
         raise ProviderNotConfiguredError(missing_provider_credentials_message(_explicit))
-    from hermes_constants import profile_cli_selector
+    from iskra_constants import profile_cli_selector
     from agent.auxiliary_unavailable import ProviderNotConfiguredError
     _sel = profile_cli_selector()
     raise ProviderNotConfiguredError(

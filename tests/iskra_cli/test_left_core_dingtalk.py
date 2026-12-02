@@ -185,7 +185,7 @@ def test_the_plugin_platform_keeps_its_cron_home_target_slot(monkeypatch):
 
 def _migrate_config(home: Path) -> None:
     from iskra_cli.config import migrate_config
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     token = set_hermes_home_override(home)
     try:
         migrate_config(interactive=False, quiet=True)
@@ -201,7 +201,7 @@ def test_an_upgrade_crossing_v55_still_installs_the_plugin(tmp_path, monkeypatch
     monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "launch"))
     home = _home(tmp_path, env=env, config="_config_version: 54\n")
     _migrate_config(home)
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     config = yaml.safe_load((home / "config.yaml").read_text(encoding="utf-8"))
     assert config["_config_version"] >= 55 and "dingtalk" in config["_left_core_used"]
     installed = lcm.migrate_home(home, install=lambda name: (home / "plugins" / name).mkdir(parents=True)
@@ -229,7 +229,7 @@ def test_a_home_that_cannot_prove_it_ran_core_dingtalk_is_told_the_install_comma
     .env looks the same): Labs code is downloaded only for a home stamped below v55, so this one gets the
     install command, also after its first stamped save."""
     from iskra_cli.config import save_config
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     home = _home(tmp_path, env=_CREDS, config=config)
     for _ in range(2):
         said = []
@@ -260,7 +260,7 @@ def test_no_channels_install_takes_the_labs_plugin_for_a_set_up_dingtalk_home(mo
     from iskra_cli import plugin_catalog
     from iskra_cli.catalog_platform_listing import available_catalog_platforms, install_catalog_platform
     from iskra_cli.plugin_catalog import PluginCatalogEntry
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     entry = PluginCatalogEntry(name="dingtalk", repo="https://github.com/NousResearch/hermes-labs-plugins",
                                sha="1" * 40, description="DingTalk.", maintainer="Nous Research", tier="community",
@@ -323,7 +323,7 @@ def test_cron_names_the_enable_command_for_an_installed_dingtalk_that_is_off(mon
     it): a missed DingTalk target names `iskra plugins enable dingtalk`, never an install the installer
     refuses because the plugin is already there. Enabled but not loaded points at the logs."""
     from cron.scheduler_delivery import _deliver_result
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     home = get_hermes_home()
     (home / "plugins" / "dingtalk").mkdir(parents=True)

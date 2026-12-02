@@ -88,7 +88,7 @@ def _saved_view(home_dir, name: str):
 @pytest.mark.parametrize("name", _PLATFORMS)
 def test_the_saved_block_view_reads_what_the_gateway_loads(tmp_path, monkeypatch, name):
     import os
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     for env in [k for k in os.environ if k.startswith(name.upper())]:
         monkeypatch.delenv(env)
     rng = random.Random(f"platform-blocks-{name}")

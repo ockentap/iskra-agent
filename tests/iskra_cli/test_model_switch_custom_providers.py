@@ -14,7 +14,7 @@ import time
 
 import iskra_cli.providers as providers_mod
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 from iskra_cli.model_switch import list_authenticated_providers, switch_model
 from iskra_cli.model_switch_providers import (
     _fetch_picker_live_models,

@@ -15,7 +15,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-from hermes_constants import is_launch_only_env_key
+from iskra_constants import is_launch_only_env_key
 from iskra_cli._secrets_common import (
     arg, cfg_str, cli_version, console_safe, disable_secret_source, flag, print_status_panel,
     print_table, prompt_index, register_subcommands, require_enabled, rotate_token, secret_cli_env,
@@ -176,7 +176,7 @@ def cmd_setup(args: argparse.Namespace) -> int:
                 f"  [red]Non-interactive mode (no TTY) requires all setup flags.[/red]\n"
                 f"  Missing: {', '.join(missing)}\n\n"
                 "  Usage:\n"
-                "    hermes secrets bitwarden setup \\\n"
+                "    iskra secrets bitwarden setup \\\n"
                 "      --access-token '0.xxx' \\\n"
                 "      --server-url 'https://vault.bitwarden.com' \\\n"
                 "      --project-id 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'")
@@ -221,9 +221,9 @@ def cmd_setup(args: argparse.Namespace) -> int:
     console.print()
     console.print("[green]✓ Bitwarden Secrets Manager is enabled.[/green]  "
                   "Secrets will be pulled at the start of every Hermes process.")
-    console.print("  Status:  [cyan]hermes secrets bitwarden status[/cyan]\n"
-                  "  Refresh: [cyan]hermes secrets bitwarden sync[/cyan]\n"
-                  "  Disable: [cyan]hermes secrets bitwarden disable[/cyan]")
+    console.print("  Status:  [cyan]iskra secrets bitwarden status[/cyan]\n"
+                  "  Refresh: [cyan]iskra secrets bitwarden sync[/cyan]\n"
+                  "  Disable: [cyan]iskra secrets bitwarden disable[/cyan]")
     return 0
 
 
@@ -266,7 +266,7 @@ def cmd_status(args: argparse.Namespace) -> int:
     for message in validation_messages:
         console.print(message)
     if not enabled:
-        console.print("\n  Run [cyan]hermes secrets bitwarden setup[/cyan] to enable.")
+        console.print("\n  Run [cyan]iskra secrets bitwarden setup[/cyan] to enable.")
         return 0
     if not token:
         console.print(f"\n  [yellow]Enabled but {token_env} is not set — Hermes will skip BSM "
@@ -437,7 +437,7 @@ _PROJECT_LIST_HINTS = (
     (("invalid_client", "400 bad request"),
      "  [yellow]'invalid_client' from the US identity endpoint usually "
      "means the token is for a different Bitwarden region.  Re-run "
-     "[cyan]hermes secrets bitwarden setup[/cyan] and pick EU or "
+     "[cyan]iskra secrets bitwarden setup[/cyan] and pick EU or "
      "self-hosted at the region prompt, or set [cyan]secrets.bitwarden."
      "server_url[/cyan] in config.yaml.[/yellow]"),
     (("authorization", "invalid"),

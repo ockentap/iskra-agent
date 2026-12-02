@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
-from agent.transports.hermes_tools_mcp_server import ISKRA_TOOLS_MCP_SERVER_NAME
+from agent.transports.iskra_tools_mcp_server import ISKRA_TOOLS_MCP_SERVER_NAME
 
 logger = logging.getLogger(__name__)
 
@@ -75,7 +75,7 @@ _KNOWN_ISKRA_KEYS = {
     "enabled", "description"}
 _KEYS_DROPPED_WITH_WARNING = {"sampling"}
 
-# (hermes key, codex key, skip note) — timeouts are emitted as floats or skipped when non-numeric.
+# (iskra key, codex key, skip note) — timeouts are emitted as floats or skipped when non-numeric.
 _TIMEOUT_KEYS = (
     ("timeout", "tool_timeout_sec", "timeout (not numeric)"),
     ("connect_timeout", "startup_timeout_sec", "connect_timeout (not numeric)"))
@@ -385,7 +385,7 @@ def _build_hermes_tools_mcp_entry() -> dict:
     unset the codex subprocess must inherit its launcher's runtime ISKRA_HOME (systemd, gateway,
     kanban), not a migrate-time default burned into config.toml that pins the wrong profile. The
     pytest-tempdir guard keeps a sibling test's monkeypatched ISKRA_HOME out of the user's real
-    config. PYTHONPATH passes through so a worktree-launched hermes finds the branch's modules.
+    config. PYTHONPATH passes through so a worktree-launched iskra finds the branch's modules.
     """
     import sys
     env: dict[str, str] = {}
@@ -408,7 +408,7 @@ def _build_hermes_tools_mcp_entry() -> dict:
     return {
         "command": sys.executable,
         # -P: codex starts this in the user's workspace, which must not shadow Hermes' own packages.
-        "args": ["-P", "-m", "agent.transports.hermes_tools_mcp_server"],
+        "args": ["-P", "-m", "agent.transports.iskra_tools_mcp_server"],
         "env": env,
         # Generous timeouts — image_generate or delegate_task can take a while.
         "startup_timeout_sec": 30.0,
@@ -431,7 +431,7 @@ def migrate(
     and never blocks the migration. ``default_permission_profile`` (default ":workspace"; built-ins
     carry a leading ":", user profiles do not; None leaves codex's read-only default) avoids an
     approval prompt on every write. ``expose_hermes_tools`` registers Hermes' own tool surface
-    (agent/transports/hermes_tools_mcp_server.py, launched on demand by codex over stdio) as an MCP
+    (agent/transports/iskra_tools_mcp_server.py, launched on demand by codex over stdio) as an MCP
     server so the codex subprocess can call back for tools it lacks.
     """
     report = MigrationReport(dry_run=dry_run)

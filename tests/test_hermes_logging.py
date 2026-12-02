@@ -1,4 +1,4 @@
-"""Tests for hermes_logging — centralized logging setup."""
+"""Tests for iskra_logging — centralized logging setup."""
 import importlib.util
 import io
 import logging
@@ -11,14 +11,14 @@ from unittest.mock import patch
 
 import pytest
 
-import hermes_logging
-# Use whatever RotatingFileHandler class hermes_logging actually resolved so
+import iskra_logging
+# Use whatever RotatingFileHandler class iskra_logging actually resolved so
 # the autouse fixture's isinstance checks (which strip rotating handlers
-# between tests) match the real handlers on every platform. hermes_logging
+# between tests) match the real handlers on every platform. iskra_logging
 # aliases concurrent-log-handler's ConcurrentRotatingFileHandler on Windows
 # (the #44873 fix) but keeps stdlib RotatingFileHandler on POSIX, so importing
 # the name from the module under test keeps the two in lockstep.
-from hermes_logging import RotatingFileHandler
+from iskra_logging import RotatingFileHandler
 
 
 @pytest.fixture(autouse=True)
@@ -31,10 +31,10 @@ def _reset_logging_state():
     root logger.  We strip ALL RotatingFileHandlers before each test so the
     count assertions are stable regardless of test ordering.
     """
-    hermes_logging._logging_initialized = False
+    iskra_logging._logging_initialized = False
     # File handlers now live behind the async QueueListener, not on the root
     # logger; tear down any leaked from other tests in this process.
-    hermes_logging._reset_queued_handlers()
+    iskra_logging._reset_queued_handlers()
     root = logging.getLogger()
     prev_root_level = root.level
     root.setLevel(logging.NOTSET)
@@ -42,17 +42,17 @@ def _reset_logging_state():
     # test adds.
     pre_existing = list(root.handlers)
     # Ensure the record factory is installed (it's idempotent).
-    hermes_logging._install_session_record_factory()
+    iskra_logging._install_session_record_factory()
     yield
     # Restore — tear down async file logging + remove handlers added by the test.
-    hermes_logging._reset_queued_handlers()
+    iskra_logging._reset_queued_handlers()
     for h in list(root.handlers):
         if h not in pre_existing:
             root.removeHandler(h)
             h.close()
     root.setLevel(prev_root_level)
-    hermes_logging._logging_initialized = False
-    hermes_logging.clear_session_context()
+    iskra_logging._logging_initialized = False
+    iskra_logging.clear_session_context()
 
 
 @pytest.fixture
@@ -71,10 +71,10 @@ def liveness_clock(monkeypatch):
     """Drive the router's liveness-check clock so tests can cross the recheck interval
     without sleeping. Returns ``advance()``, which jumps past the interval."""
     now = [1000.0]
-    monkeypatch.setattr(hermes_logging, "_monotonic", lambda: now[0])
+    monkeypatch.setattr(iskra_logging, "_monotonic", lambda: now[0])
 
     def advance():
-        now[0] += hermes_logging._PROFILE_LIVENESS_RECHECK_S
+        now[0] += iskra_logging._PROFILE_LIVENESS_RECHECK_S
 
     return advance
 
@@ -85,14 +85,14 @@ def test_repeated_setup_routes_records_once(hermes_home, mode, component, config
     if configured:
         (hermes_home / "config.yaml").write_text(f"logging:\n  level: {configured}\n", encoding="utf-8")
     for _ in range(2):
-        assert hermes_logging.setup_logging(hermes_home=hermes_home, mode=mode, log_level=explicit) == hermes_home / "logs"
-    hermes_logging.set_session_context("routing-session")
+        assert iskra_logging.setup_logging(hermes_home=hermes_home, mode=mode, log_level=explicit) == hermes_home / "logs"
+    iskra_logging.set_session_context("routing-session")
     sources = ["tools.terminal_tool", "agent.context_compressor", "gateway.run",
                "plugins.platforms.telegram.adapter", "iskra_cli.web_server", "tui_gateway.ws"]
     for index, source in enumerate(sources):
         for level in (logging.DEBUG, logging.INFO, logging.WARNING):
             logging.getLogger(source).log(level, "routing-witness-%s-%s", index, level)
-    hermes_logging.flush_log_queue()
+    iskra_logging.flush_log_queue()
     outputs = {path.name: path.read_text(encoding="utf-8-sig") for path in (hermes_home / "logs").glob("*.log")}
     assert set(outputs) == {"agent.log", "errors.log"} | ({component} if component else set())
     for filename, content in outputs.items():
@@ -112,12 +112,12 @@ def test_repeated_setup_routes_records_once(hermes_home, mode, component, config
 class TestSetupLogging:
     def test_profile_routing_follows_context_home(self, hermes_home, tmp_path):
         """Desktop multiplex cron records are written to their owning profile."""
-        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
         profile_home = tmp_path / "profile-b"
         profile_home.mkdir()
-        hermes_logging.setup_logging(hermes_home=hermes_home)
-        assert hermes_logging.enable_profile_log_routing(
+        iskra_logging.setup_logging(hermes_home=hermes_home)
+        assert iskra_logging.enable_profile_log_routing(
             [hermes_home, profile_home]
         ) is True
 
@@ -127,7 +127,7 @@ class TestSetupLogging:
             logger.info("profile-routed cron record")
         finally:
             reset_hermes_home_override(token)
-        hermes_logging.flush_log_queue()
+        iskra_logging.flush_log_queue()
 
         assert "profile-routed cron record" in (
             profile_home / "logs" / "agent.log"
@@ -145,7 +145,7 @@ class TestSetupLogging:
         """The listener thread formats every record after its profile scope is gone, so a routed profile's own
         agent.log was redacted by the LAUNCH profile's policy: raw credentials if only the launch opted out."""
         from agent import redact
-        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
         monkeypatch.setattr(redact, "_REDACT_ENABLED", launch_redacts)
         monkeypatch.setattr(redact, "_ENV_POLICY_BY_HOME", {})
@@ -156,8 +156,8 @@ class TestSetupLogging:
             (routed / "config.yaml").write_text("security:\n  redact_secrets: false\n", encoding="utf-8")
         elif routed_opt_out == "env":
             (routed / ".env").write_text("ISKRA_REDACT_SECRETS=false\n", encoding="utf-8")
-        hermes_logging.setup_logging(hermes_home=hermes_home)
-        assert hermes_logging.enable_profile_log_routing([hermes_home, routed]) is True
+        iskra_logging.setup_logging(hermes_home=hermes_home)
+        assert iskra_logging.enable_profile_log_routing([hermes_home, routed]) is True
         routed_secret = "sk-proj-ROUTEDPROFILE" + "b" * 24
         launch_secret = "sk-proj-LAUNCHPROFILE" + "a" * 24
 
@@ -168,21 +168,21 @@ class TestSetupLogging:
         finally:
             reset_hermes_home_override(token)
         logger.warning("launch key %s", launch_secret)
-        hermes_logging.flush_log_queue()
+        iskra_logging.flush_log_queue()
 
         assert (routed_secret not in (routed / "logs" / "agent.log").read_text()) is routed_redacted
         assert (launch_secret not in (hermes_home / "logs" / "agent.log").read_text()) is launch_redacts
 
     def test_release_profile_log_handlers_closes_only_deleted_profile(self, hermes_home, tmp_path):
         """Profile deletion releases its routed log files without disturbing another profile."""
-        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
         deleted_home = tmp_path / "profile-deleted"
         other_home = tmp_path / "profile-other"
         deleted_home.mkdir()
         other_home.mkdir()
-        hermes_logging.setup_logging(hermes_home=hermes_home)
-        assert hermes_logging.enable_profile_log_routing(
+        iskra_logging.setup_logging(hermes_home=hermes_home)
+        assert iskra_logging.enable_profile_log_routing(
             [hermes_home, deleted_home, other_home]
         ) is True
 
@@ -197,17 +197,17 @@ class TestSetupLogging:
             logger.warning("other profile log handles")
         finally:
             reset_hermes_home_override(token)
-        hermes_logging.flush_log_queue()
+        iskra_logging.flush_log_queue()
 
         routers = [
-            handler for handler in hermes_logging._queued_file_handlers
-            if isinstance(handler, hermes_logging._ProfileRoutingFileHandler)
+            handler for handler in iskra_logging._queued_file_handlers
+            if isinstance(handler, iskra_logging._ProfileRoutingFileHandler)
         ]
         assert len(routers) == 2  # agent.log and errors.log
         assert all(deleted_home.resolve() in handler._profile_handlers for handler in routers)
         assert all(other_home.resolve() in handler._profile_handlers for handler in routers)
 
-        assert hermes_logging.release_profile_log_handlers(deleted_home) == 2
+        assert iskra_logging.release_profile_log_handlers(deleted_home) == 2
 
         assert all(deleted_home.resolve() not in handler._profile_handlers for handler in routers)
         assert all(deleted_home.resolve() not in handler._profile_homes for handler in routers)
@@ -221,14 +221,14 @@ class TestSetupLogging:
         handler beside the first home's would receive every profile's records."""
         from logging.handlers import RotatingFileHandler
 
-        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
         profile_home = tmp_path / "profile-b"
         profile_home.mkdir()
-        hermes_logging.setup_logging(hermes_home=hermes_home)
-        hermes_logging.setup_logging(hermes_home=profile_home)
+        iskra_logging.setup_logging(hermes_home=hermes_home)
+        iskra_logging.setup_logging(hermes_home=profile_home)
 
-        assert not [h for h in hermes_logging._queued_file_handlers if isinstance(h, RotatingFileHandler)], (
+        assert not [h for h in iskra_logging._queued_file_handlers if isinstance(h, RotatingFileHandler)], (
             "the second home must not add an unfiltered file handler")
 
         logger = logging.getLogger("agent.conversation_loop.second-home-test")
@@ -238,7 +238,7 @@ class TestSetupLogging:
         finally:
             reset_hermes_home_override(token)
         logger.info("turn of the launch profile")
-        hermes_logging.flush_log_queue()
+        iskra_logging.flush_log_queue()
 
         a_log = (hermes_home / "logs" / "agent.log").read_text()
         b_log = (profile_home / "logs" / "agent.log").read_text()
@@ -250,21 +250,21 @@ class TestSetupLogging:
         up must not add a second writer for its home on top of the router."""
         from logging.handlers import RotatingFileHandler
 
-        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
         profile_home = tmp_path / "profile-b"
         profile_home.mkdir()
-        hermes_logging.setup_logging(hermes_home=hermes_home)
-        assert hermes_logging.enable_profile_log_routing([hermes_home, profile_home]) is True
-        hermes_logging.setup_logging(hermes_home=profile_home)
+        iskra_logging.setup_logging(hermes_home=hermes_home)
+        assert iskra_logging.enable_profile_log_routing([hermes_home, profile_home]) is True
+        iskra_logging.setup_logging(hermes_home=profile_home)
 
-        assert not [h for h in hermes_logging._queued_file_handlers if isinstance(h, RotatingFileHandler)]
+        assert not [h for h in iskra_logging._queued_file_handlers if isinstance(h, RotatingFileHandler)]
         token = set_hermes_home_override(profile_home)
         try:
             logging.getLogger("agent.conversation_loop.routed-home-test").info("once please")
         finally:
             reset_hermes_home_override(token)
-        hermes_logging.flush_log_queue()
+        iskra_logging.flush_log_queue()
 
         assert (profile_home / "logs" / "agent.log").read_text().count("once please") == 1
         assert "once please" not in (hermes_home / "logs" / "agent.log").read_text()
@@ -272,13 +272,13 @@ class TestSetupLogging:
     def test_a_component_log_added_after_routing_is_routed_too(self, hermes_home, tmp_path):
         """setup_logging(mode="gateway") for an already-known home AFTER a second home turned
         routing on: gateway.log must be a routed writer, not a bare handler taking every home."""
-        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
         profile_home = tmp_path / "profile-b"
         profile_home.mkdir()
-        hermes_logging.setup_logging(hermes_home=hermes_home)
-        hermes_logging.setup_logging(hermes_home=profile_home)
-        hermes_logging.setup_logging(hermes_home=hermes_home, mode="gateway")
+        iskra_logging.setup_logging(hermes_home=hermes_home)
+        iskra_logging.setup_logging(hermes_home=profile_home)
+        iskra_logging.setup_logging(hermes_home=hermes_home, mode="gateway")
 
         logger = logging.getLogger("gateway.run.routed-component-test")
         token = set_hermes_home_override(profile_home)
@@ -287,7 +287,7 @@ class TestSetupLogging:
         finally:
             reset_hermes_home_override(token)
         logger.info("gw-a")
-        hermes_logging.flush_log_queue()
+        iskra_logging.flush_log_queue()
 
         a_log = (hermes_home / "logs" / "gateway.log").read_text()
         assert "gw-a" in a_log and "gw-b" not in a_log
@@ -304,12 +304,12 @@ class TestSetupLogging:
         retrying (and stderr-spamming) the vanished logs/ path on every record
         (#103777).
         """
-        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
         profile_home = tmp_path / "profile-deleted"
         profile_home.mkdir()
-        hermes_logging.setup_logging(hermes_home=hermes_home)
-        assert hermes_logging.enable_profile_log_routing(
+        iskra_logging.setup_logging(hermes_home=hermes_home)
+        assert iskra_logging.enable_profile_log_routing(
             [hermes_home, profile_home]
         ) is True
 
@@ -317,7 +317,7 @@ class TestSetupLogging:
         # The default home's agent.log must exist before the fallback assertion
         # can mean anything (lazy-opening handlers may not have created it yet).
         logger.info("routing fallback default-home probe record")
-        hermes_logging.flush_log_queue()
+        iskra_logging.flush_log_queue()
         default_log = hermes_home / "logs" / "agent.log"
         assert "default-home probe record" in default_log.read_text()
 
@@ -326,7 +326,7 @@ class TestSetupLogging:
             logger.info("profile-routed record before deletion")
         finally:
             reset_hermes_home_override(token)
-        hermes_logging.flush_log_queue()
+        iskra_logging.flush_log_queue()
         assert "record before deletion" in (
             profile_home / "logs" / "agent.log"
         ).read_text()
@@ -342,7 +342,7 @@ class TestSetupLogging:
             logger.info("profile-routed record after deletion")
         finally:
             reset_hermes_home_override(token)
-        hermes_logging.flush_log_queue()
+        iskra_logging.flush_log_queue()
 
         assert "record after deletion" in default_log.read_text()
         # The deleted profile's directory must not be resurrected on disk.
@@ -360,14 +360,14 @@ class TestSetupLogging:
         removes just logs/ of a live profile, whose records must still land somewhere."""
         import shutil
 
-        from hermes_constants import (
+        from iskra_constants import (
             mark_named_profile_deleted, reset_hermes_home_override, set_hermes_home_override,
         )
 
         profile_home = (hermes_home / "profiles" / "worker").resolve()
         profile_home.mkdir(parents=True)
-        hermes_logging.setup_logging(hermes_home=hermes_home)
-        assert hermes_logging.enable_profile_log_routing([hermes_home, profile_home]) is True
+        iskra_logging.setup_logging(hermes_home=hermes_home)
+        assert iskra_logging.enable_profile_log_routing([hermes_home, profile_home]) is True
         logger = logging.getLogger("cron.scheduler.out-of-band-delete-test")
 
         def emit(message):
@@ -376,11 +376,11 @@ class TestSetupLogging:
                 logger.warning(message)
             finally:
                 reset_hermes_home_override(token)
-            hermes_logging.flush_log_queue()
+            iskra_logging.flush_log_queue()
 
         emit("before delete")
-        routed = [h._profile_handlers[profile_home] for h in hermes_logging._queued_file_handlers
-                  if isinstance(h, hermes_logging._ProfileRoutingFileHandler)]
+        routed = [h._profile_handlers[profile_home] for h in iskra_logging._queued_file_handlers
+                  if isinstance(h, iskra_logging._ProfileRoutingFileHandler)]
         assert routed
         if removal == "tombstone":
             mark_named_profile_deleted(profile_home)
@@ -409,10 +409,10 @@ class TestSetupLogging:
         ``closed-per-write`` is how concurrent-log-handler behaves on Windows: the stream is
         closed after every write, which must not read as a skipped write.
         """
-        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
         if stream_closed_after_write:
-            real_emit = hermes_logging._ManagedRotatingFileHandler.emit
+            real_emit = iskra_logging._ManagedRotatingFileHandler.emit
 
             def emit_then_close(handler, record):
                 real_emit(handler, record)
@@ -420,15 +420,15 @@ class TestSetupLogging:
                     handler.stream.close()
                     handler.stream = None
 
-            monkeypatch.setattr(hermes_logging._ManagedRotatingFileHandler, "emit", emit_then_close)
+            monkeypatch.setattr(iskra_logging._ManagedRotatingFileHandler, "emit", emit_then_close)
 
         profile_home = (hermes_home / "profiles" / "worker").resolve()
         profile_home.mkdir(parents=True)
-        hermes_logging.setup_logging(hermes_home=hermes_home)
-        assert hermes_logging.enable_profile_log_routing([hermes_home, profile_home]) is True
+        iskra_logging.setup_logging(hermes_home=hermes_home)
+        assert iskra_logging.enable_profile_log_routing([hermes_home, profile_home]) is True
         logger = logging.getLogger("cron.scheduler.liveness-rate-limit-test")
         calls = []
-        real = hermes_logging.named_profile_is_deleted
+        real = iskra_logging.named_profile_is_deleted
 
         def counting(home):
             calls.append(home)
@@ -441,29 +441,29 @@ class TestSetupLogging:
                     logger.warning("live %d", i)
             finally:
                 reset_hermes_home_override(token)
-            hermes_logging.flush_log_queue()
+            iskra_logging.flush_log_queue()
 
-        with patch.object(hermes_logging, "named_profile_is_deleted", counting):
+        with patch.object(iskra_logging, "named_profile_is_deleted", counting):
             emit_many(5)
             first = len(calls)
             liveness_clock()
             emit_many(5)
-        routers = sum(isinstance(h, hermes_logging._ProfileRoutingFileHandler)
-                      for h in hermes_logging._queued_file_handlers)
+        routers = sum(isinstance(h, iskra_logging._ProfileRoutingFileHandler)
+                      for h in iskra_logging._queued_file_handlers)
         assert routers and first == routers, "first sighting checks once per router, then rate-limits"
         assert len(calls) == 2 * routers
         assert "live 4" in (profile_home / "logs" / "agent.log").read_text(encoding="utf-8-sig")
 
     def test_explicit_params_override_config(self, hermes_home):
         """Explicit function params take precedence over config.yaml."""
-        import hermes_yaml as yaml
+        import iskra_yaml as yaml
         config = {"logging": {"level": "DEBUG"}}
         (hermes_home / "config.yaml").write_text(yaml.safe_dump(config))
 
-        hermes_logging.setup_logging(hermes_home=hermes_home, log_level="WARNING")
+        iskra_logging.setup_logging(hermes_home=hermes_home, log_level="WARNING")
 
         agent_handlers = [
-            h for h in hermes_logging._queued_file_handlers
+            h for h in iskra_logging._queued_file_handlers
             if isinstance(h, RotatingFileHandler)
             and "agent.log" in getattr(h, "baseFilename", "")
         ]
@@ -477,8 +477,8 @@ class TestSetupVerboseLogging:
     """setup_verbose_logging() adds a DEBUG-level console handler."""
 
     def test_adds_stream_handler(self, hermes_home):
-        hermes_logging.setup_logging(hermes_home=hermes_home)
-        hermes_logging.setup_verbose_logging()
+        iskra_logging.setup_logging(hermes_home=hermes_home)
+        iskra_logging.setup_verbose_logging()
 
         root = logging.getLogger()
         verbose_handlers = [
@@ -500,19 +500,19 @@ class TestAddRotatingHandler:
         log_path = tmp_path / "test.log"
         formatter = logging.Formatter("%(message)s")
 
-        hermes_logging._add_rotating_handler(
+        iskra_logging._add_rotating_handler(
             log_path,
             level=logging.INFO, max_bytes=1024, backup_count=1,
             formatter=formatter,
         )
-        hermes_logging._add_rotating_handler(
+        iskra_logging._add_rotating_handler(
             log_path,
             level=logging.INFO, max_bytes=1024, backup_count=1,
             formatter=formatter,
         )
 
         rotating_handlers = [
-            h for h in hermes_logging._queued_file_handlers
+            h for h in iskra_logging._queued_file_handlers
             if isinstance(h, RotatingFileHandler)
         ]
         assert len(rotating_handlers) == 1
@@ -527,7 +527,7 @@ class TestAddRotatingHandler:
         old_umask = os.umask(0o022)
         try:
             with patch("iskra_cli.config.is_managed", return_value=True):
-                hermes_logging._add_rotating_handler(
+                iskra_logging._add_rotating_handler(
                     log_path,
                     level=logging.INFO, max_bytes=1024, backup_count=1,
                     formatter=formatter,
@@ -549,7 +549,7 @@ class TestWindowsConcurrentLogLockTimeout:
         logger.propagate = False
         logger.setLevel(logging.INFO)
 
-        handler = hermes_logging._ManagedRotatingFileHandler(
+        handler = iskra_logging._ManagedRotatingFileHandler(
             str(log_path), maxBytes=1, backupCount=1, encoding="utf-8",
         )
         handler.setFormatter(logging.Formatter("%(message)s"))
@@ -561,10 +561,10 @@ class TestWindowsConcurrentLogLockTimeout:
         # Windows-only: concurrent-log-handler (and therefore its cross-process
         # lock timeout) is only installed on Windows — faking sys.platform
         # exercised the string check without the handler that raises it.
-        assert hermes_logging._is_windows_concurrent_log_lock_timeout(
+        assert iskra_logging._is_windows_concurrent_log_lock_timeout(
             RuntimeError("Cannot acquire lock after 20 attempts")
         )
-        assert not hermes_logging._is_windows_concurrent_log_lock_timeout(
+        assert not iskra_logging._is_windows_concurrent_log_lock_timeout(
             RuntimeError("some other logging failure")
         )
 
@@ -572,7 +572,7 @@ class TestWindowsConcurrentLogLockTimeout:
     def test_helper_never_matches_off_windows(self):
         # On POSIX the suppression must stay inert: stdlib RotatingFileHandler
         # is in use, so this RuntimeError text is never a CLH lock timeout.
-        assert not hermes_logging._is_windows_concurrent_log_lock_timeout(
+        assert not iskra_logging._is_windows_concurrent_log_lock_timeout(
             RuntimeError("Cannot acquire lock after 20 attempts")
         )
 
@@ -602,9 +602,9 @@ class TestWindowsConcurrentLogLockTimeout:
                 captured_warnings.append(record)
 
         listener = _Capture()
-        logging.getLogger("hermes_logging").addHandler(listener)
+        logging.getLogger("iskra_logging").addHandler(listener)
         monkeypatch = pytest.MonkeyPatch()
-        monkeypatch.setattr(hermes_logging, "_windows_lock_timeout_warned", False)
+        monkeypatch.setattr(iskra_logging, "_windows_lock_timeout_warned", False)
         try:
             try:
                 raise RuntimeError("Cannot acquire lock after 20 attempts")
@@ -623,7 +623,7 @@ class TestWindowsConcurrentLogLockTimeout:
             assert "concurrent-log-handler" in captured_warnings[0].getMessage()
         finally:
             monkeypatch.undo()
-            logging.getLogger("hermes_logging").removeHandler(listener)
+            logging.getLogger("iskra_logging").removeHandler(listener)
             logger.removeHandler(handler)
             handler.close()
 
@@ -634,11 +634,11 @@ class TestWindowsConcurrentLogLockTimeout:
         RuntimeError, so warn-once is what keeps errors.log from being spammed
         as badly as the stderr noise the suppression replaces."""
         monkeypatch = pytest.MonkeyPatch()
-        monkeypatch.setattr(hermes_logging, "_windows_lock_timeout_warned", False)
+        monkeypatch.setattr(iskra_logging, "_windows_lock_timeout_warned", False)
         try:
-            with caplog.at_level(logging.WARNING, logger="hermes_logging"):
-                hermes_logging._warn_windows_lock_timeout_once()
-                hermes_logging._warn_windows_lock_timeout_once()
+            with caplog.at_level(logging.WARNING, logger="iskra_logging"):
+                iskra_logging._warn_windows_lock_timeout_once()
+                iskra_logging._warn_windows_lock_timeout_once()
         finally:
             monkeypatch.undo()
         warnings = [r for r in caplog.records if r.levelno >= logging.WARNING]
@@ -649,7 +649,7 @@ class TestWindowsConcurrentLogLockTimeout:
     def fresh_logging(self):
         def load():
             spec = importlib.util.spec_from_file_location(
-                "_hermes_logging_import_test", hermes_logging.__file__,
+                "_hermes_logging_import_test", iskra_logging.__file__,
             )
             assert spec is not None and spec.loader is not None
             module = importlib.util.module_from_spec(spec)
@@ -722,17 +722,17 @@ class TestReadLoggingConfig:
     """_read_logging_config() reads from config.yaml."""
 
     def test_returns_none_when_no_config(self, hermes_home):
-        level, max_size, backup = hermes_logging._read_logging_config()
+        level, max_size, backup = iskra_logging._read_logging_config()
         assert level is None
         assert max_size is None
         assert backup is None
 
     def test_reads_logging_section(self, hermes_home):
-        import hermes_yaml as yaml
+        import iskra_yaml as yaml
         config = {"logging": {"level": "DEBUG", "max_size_mb": 10, "backup_count": 5}}
         (hermes_home / "config.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
 
-        level, max_size, backup = hermes_logging._read_logging_config()
+        level, max_size, backup = iskra_logging._read_logging_config()
         assert level == "DEBUG"
         assert max_size == 10
         assert backup == 5
@@ -750,8 +750,8 @@ class TestExternalRotationRecovery:
     instead of the file the operator expects to read.
     """
 
-    def _make_handler(self, log_path: Path) -> hermes_logging._ManagedRotatingFileHandler:
-        handler = hermes_logging._ManagedRotatingFileHandler(
+    def _make_handler(self, log_path: Path) -> iskra_logging._ManagedRotatingFileHandler:
+        handler = iskra_logging._ManagedRotatingFileHandler(
             str(log_path), maxBytes=10 * 1024 * 1024, backupCount=3,
             encoding="utf-8",
         )
@@ -764,10 +764,10 @@ class TestExternalRotationRecovery:
             name="gateway.run", level=logging.INFO, pathname="", lineno=0,
             msg=msg, args=(), exc_info=None,
         )
-        # Match the record factory that hermes_logging installs at import time.
+        # Match the record factory that iskra_logging installs at import time.
         record.session_tag = ""
         handler.emit(record)
-        hermes_logging.flush_log_queue()
+        iskra_logging.flush_log_queue()
 
     def test_recovers_after_external_rename(self, tmp_path):
         """logrotate-style external rename: ``mv gateway.log gateway.log.1``.
@@ -834,12 +834,12 @@ class TestExternalRotationRecovery:
         records leaking to agent.log) when something external rotates the
         file between setup_logging() calls.
         """
-        hermes_logging.setup_logging(hermes_home=hermes_home, mode="gateway")
+        iskra_logging.setup_logging(hermes_home=hermes_home, mode="gateway")
         gw_path = hermes_home / "logs" / "gateway.log"
         rotated = hermes_home / "logs" / "gateway.log.1"
 
         logging.getLogger("gateway.run").info("line BEFORE rotation")
-        hermes_logging.flush_log_queue()
+        iskra_logging.flush_log_queue()
         assert "BEFORE rotation" in gw_path.read_text(encoding="utf-8-sig")
 
         # External actor renames the file out from under us.
@@ -849,10 +849,10 @@ class TestExternalRotationRecovery:
         # Caller (or some restart path) re-enters setup_logging.  This used
         # to silently no-op due to the per-path dedup check, leaving the
         # stale fd in place.
-        hermes_logging.setup_logging(hermes_home=hermes_home, mode="gateway")
+        iskra_logging.setup_logging(hermes_home=hermes_home, mode="gateway")
 
         logging.getLogger("gateway.run").info("line AFTER rotation")
-        hermes_logging.flush_log_queue()
+        iskra_logging.flush_log_queue()
 
         # The new record must reach the live gateway.log, not the rotated
         # backup.  Allen's logs had everything past the rotation point
@@ -876,7 +876,7 @@ def test_eio_from_file_handler_names_the_path_once_then_recovers(tmp_path, capsy
         seek = tell = flush = write
 
     path = tmp_path / "agent.log"
-    handler = hermes_logging._ManagedRotatingFileHandler(
+    handler = iskra_logging._ManagedRotatingFileHandler(
         str(path), maxBytes=1024, backupCount=1, encoding="utf-8",
     )
     handler.setFormatter(logging.Formatter("%(message)s"))
@@ -910,7 +910,7 @@ def test_eio_after_successful_reopen_still_names_the_path_once(tmp_path, capsys)
         seek = tell = flush = write
 
     path = tmp_path / "agent.log"
-    handler = hermes_logging._ManagedRotatingFileHandler(
+    handler = iskra_logging._ManagedRotatingFileHandler(
         str(path), maxBytes=1024, backupCount=1, encoding="utf-8",
     )
     handler.setFormatter(logging.Formatter("%(message)s"))
@@ -948,7 +948,7 @@ class TestSafeStderr:
 
         fake = FakeStderr()
         monkeypatch.setattr(sys, "stderr", fake)
-        result = hermes_logging._safe_stderr()
+        result = iskra_logging._safe_stderr()
         # Should be a TextIOWrapper, not the original FakeStderr
         assert isinstance(result, io.TextIOWrapper)
         assert result.encoding == "utf-8"
@@ -977,21 +977,21 @@ class TestLineBufferPipedStdout:
 
         tty = self._fake_stdout(isatty=True)
         monkeypatch.setattr(sys, "stdout", tty)
-        hermes_logging._line_buffer_piped_stdout()
+        iskra_logging._line_buffer_piped_stdout()
         tty.reconfigure.assert_not_called()
 
         monkeypatch.setattr(sys, "stdout", None)
-        hermes_logging._line_buffer_piped_stdout()  # must not raise
+        iskra_logging._line_buffer_piped_stdout()  # must not raise
         # A stream without reconfigure() (e.g. a print-redirect shim).
         monkeypatch.setattr(sys, "stdout", SimpleNamespace(isatty=lambda: False))
-        hermes_logging._line_buffer_piped_stdout()
+        iskra_logging._line_buffer_piped_stdout()
 
     def test_setup_logging_applies_it_to_piped_stdout(self, tmp_path, monkeypatch):
         stream = self._fake_stdout(isatty=False)
         monkeypatch.setattr(sys, "stdout", stream)
-        hermes_logging.setup_logging(hermes_home=tmp_path, force=True)
+        iskra_logging.setup_logging(hermes_home=tmp_path, force=True)
         # setup_logging runs per AIAgent build: a second call must not re-flush/reconfigure.
-        hermes_logging.setup_logging(hermes_home=tmp_path, force=True)
+        iskra_logging.setup_logging(hermes_home=tmp_path, force=True)
         stream.reconfigure.assert_called_once_with(line_buffering=True)
 
 
@@ -1003,7 +1003,7 @@ class TestRolloverPreservesLogOwnership:
     def _rolled_handler(log_path: Path):
         log_path.write_text("seed\n", encoding="utf-8")
         os.chmod(log_path, 0o640)
-        handler = hermes_logging._ManagedRotatingFileHandler(
+        handler = iskra_logging._ManagedRotatingFileHandler(
             str(log_path), maxBytes=1, backupCount=1, encoding="utf-8")
         try:
             handler.doRollover()
@@ -1048,15 +1048,15 @@ def test_profile_router_never_holds_its_lock_while_taking_the_logging_module_loc
     (profile / "logs").mkdir(parents=True)
     hermes_home.joinpath("logs").mkdir(exist_ok=True)
     existing = RotatingFileHandler(str(hermes_home / "logs" / "agent.log"), encoding="utf-8")
-    router = hermes_logging._ProfileRoutingFileHandler(existing, [profile])
+    router = iskra_logging._ProfileRoutingFileHandler(existing, [profile])
     existing.close()
-    building, real_new = threading.Event(), hermes_logging._new_file_handler
+    building, real_new = threading.Event(), iskra_logging._new_file_handler
 
     def new_file_handler(*args, **kwargs):
         building.set()
         return real_new(*args, **kwargs)
 
-    monkeypatch.setattr(hermes_logging, "_new_file_handler", new_file_handler)
+    monkeypatch.setattr(iskra_logging, "_new_file_handler", new_file_handler)
     record = logging.LogRecord("t23", logging.ERROR, __file__, 1, "routed", None, None)
     record.hermes_home = str(profile)
     listener = threading.Thread(target=router.handle, args=(record,), daemon=True)
@@ -1089,7 +1089,7 @@ def test_profile_router_close_is_never_undone_by_a_record_in_flight(hermes_home,
     (profile / "logs").mkdir(parents=True)
     hermes_home.joinpath("logs").mkdir(exist_ok=True)
     existing = RotatingFileHandler(str(hermes_home / "logs" / "agent.log"), encoding="utf-8")
-    router = hermes_logging._ProfileRoutingFileHandler(existing, [profile])
+    router = iskra_logging._ProfileRoutingFileHandler(existing, [profile])
     existing.close()
     profile_log = profile / "logs" / "agent.log"
     built = []
@@ -1105,7 +1105,7 @@ def test_profile_router_close_is_never_undone_by_a_record_in_flight(hermes_home,
 
         monkeypatch.setattr(router, "_handler_for_home", pick_then_shutdown)
     else:
-        real_new = hermes_logging._new_file_handler
+        real_new = iskra_logging._new_file_handler
 
         def build_then_shutdown(*args, **kwargs):
             handler = real_new(*args, **kwargs)
@@ -1115,7 +1115,7 @@ def test_profile_router_close_is_never_undone_by_a_record_in_flight(hermes_home,
                 profile_log.unlink()
             return handler
 
-        monkeypatch.setattr(hermes_logging, "_new_file_handler", build_then_shutdown)
+        monkeypatch.setattr(iskra_logging, "_new_file_handler", build_then_shutdown)
     record = logging.LogRecord("t23", logging.ERROR, __file__, 1, "in flight", None, None)
     record.hermes_home = str(profile)
     router.handle(record)
@@ -1132,18 +1132,18 @@ def test_router_never_builds_a_child_handler_under_a_lock_logging_shutdown_takes
     (profile_home / "logs").mkdir(parents=True)
     (hermes_home / "logs").mkdir(exist_ok=True)
     existing = RotatingFileHandler(str(hermes_home / "logs" / "agent.log"), encoding="utf-8")
-    router = hermes_logging._ProfileRoutingFileHandler(existing, [profile_home])
+    router = iskra_logging._ProfileRoutingFileHandler(existing, [profile_home])
     existing.close()
 
     building, go = threading.Event(), threading.Event()
-    real_new_file_handler = hermes_logging._new_file_handler
+    real_new_file_handler = iskra_logging._new_file_handler
 
     def paused_new_file_handler(*args, **kwargs):
         building.set()
         go.wait(5)
         return real_new_file_handler(*args, **kwargs)  # Handler.__init__ takes logging._lock
 
-    monkeypatch.setattr(hermes_logging, "_new_file_handler", paused_new_file_handler)
+    monkeypatch.setattr(iskra_logging, "_new_file_handler", paused_new_file_handler)
     record = logging.LogRecord("lockorder", logging.WARNING, __file__, 1, "routed", None, None)
     record.hermes_home = str(profile_home)
     holding_module_lock, emitter_released = threading.Event(), threading.Event()
@@ -1187,7 +1187,7 @@ def test_quiet_noisy_loggers_covers_httpx2():
     """mcp SDK >= 2.0 rides on ``httpx2``, whose INFO request lines interpolate the
     full URL (query credentials included) — it must be pinned at WARNING like httpx
     (issue #133713)."""
-    hermes_logging._quiet_noisy_loggers()
+    iskra_logging._quiet_noisy_loggers()
     assert logging.getLogger("httpx2").level == logging.WARNING
 
 
@@ -1199,14 +1199,14 @@ async def test_aiohttp_access_line_never_writes_a_query_credential_to_disk(herme
     from aiohttp import web
     from aiohttp.test_utils import TestClient, TestServer
 
-    hermes_logging.setup_logging(hermes_home=hermes_home)
+    iskra_logging.setup_logging(hermes_home=hermes_home)
     secret = "s3cr3t" + "P4ss" + "w0rd"
     app = web.Application()
     app.router.add_post("/p/work/bluebubbles-webhook", lambda _req: web.Response(text="ok"))
     async with TestClient(TestServer(app)) as client:
         resp = await client.post(f"/p/work/bluebubbles-webhook?password={secret}&event=new-message")
         assert resp.status == 200
-    hermes_logging.flush_log_queue()
+    iskra_logging.flush_log_queue()
 
     log = (hermes_home / "logs" / "agent.log").read_text(encoding="utf-8-sig")
     assert "/p/work/bluebubbles-webhook?password=***&event=new-message" in log

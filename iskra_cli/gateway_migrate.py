@@ -213,18 +213,18 @@ def _home_env(home: Path) -> Iterator[None]:
     a routed home and take only ``home``'s own secrets — with the env var swapped, the routed-home
     checks read ``home`` as the launch profile and handed the launch profile's credentials to the
     default gateway."""
-    from hermes_constants import (
+    from iskra_constants import (
         get_routing_process_hermes_home, pin_process_hermes_home, process_hermes_home_is_pinned,
         reset_hermes_home_override, set_hermes_home_override,
     )
-    import hermes_constants
+    import iskra_constants
     previous = os.environ.get("ISKRA_HOME")
     pinned_here = not process_hermes_home_is_pinned()
     if pinned_here:
         pin_process_hermes_home(get_routing_process_hermes_home())
     token = set_hermes_home_override(str(home))
     os.environ["ISKRA_HOME"] = str(home)
-    hermes_constants._default_hermes_root_memo = None
+    iskra_constants._default_hermes_root_memo = None
     try:
         yield
     finally:
@@ -235,11 +235,11 @@ def _home_env(home: Path) -> Iterator[None]:
             os.environ.pop("ISKRA_HOME", None)
         else:
             os.environ["ISKRA_HOME"] = previous
-        hermes_constants._default_hermes_root_memo = None
+        iskra_constants._default_hermes_root_memo = None
 
 
 def _default_home() -> Path:
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
     return get_default_hermes_root()
 
 
@@ -306,7 +306,7 @@ def _installed_services(home: Path) -> list[tuple[str, bool]]:
     if gw._running_under_s6():
         from iskra_cli.gateway_multiplex_s6 import named_slot_name, slot_is_up
         from iskra_cli.service_manager import S6ServiceManager
-        from hermes_constants import profile_name_for_home
+        from iskra_constants import profile_name_for_home
         name = profile_name_for_home(home) or "default"
         slot_dir = S6ServiceManager().scandir / named_slot_name(name)
         if slot_dir.is_dir() and (name == "default" or slot_is_up(name)):
@@ -392,7 +392,7 @@ def _s6_slot_op(verb: str, home: Path) -> None:
     registered DOWN (``down`` file) as the target of a later ``iskra -p X gateway start``, exactly
     the shape the container's boot produces. The root slot is (re)started so it re-reads its config."""
     from iskra_cli.gateway_multiplex_s6 import bring_root_slot_up, park_named_slot
-    from hermes_constants import profile_name_for_home
+    from iskra_constants import profile_name_for_home
     name = profile_name_for_home(home) or "default"
     if name == "default":
         if verb in ("start", "restart"):

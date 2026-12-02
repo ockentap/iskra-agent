@@ -18,11 +18,11 @@ def hermes_home(tmp_path, monkeypatch):
     monkeypatch.setenv("ISKRA_HOME", str(home))
     import importlib
 
-    import hermes_constants
+    import iskra_constants
 
-    importlib.reload(hermes_constants)
+    importlib.reload(iskra_constants)
     yield home
-    importlib.reload(hermes_constants)
+    importlib.reload(iskra_constants)
 
 
 def _stage(home_root, name):

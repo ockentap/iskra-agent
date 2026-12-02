@@ -6,7 +6,7 @@ or clean up. Real plugin, real host process, real loader against a temp ISKRA_HO
 
 from __future__ import annotations
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 from iskra_cli import plugins as plugins_mod

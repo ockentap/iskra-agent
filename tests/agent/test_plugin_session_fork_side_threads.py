@@ -12,7 +12,7 @@ import json
 import os
 from pathlib import Path
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from agent import side_question_lease
 from agent.side_question_lease import issue_side_question_token
@@ -166,7 +166,7 @@ def test_a_fork_queued_before_its_plugin_unloads_starts_without_the_core_tool_gr
 def test_the_core_tool_grant_resolves_names_in_the_plugins_own_profile(forks, consented, tmp_path):
     """Asked from a thread bound to another profile, ``fork_tools: [terminal]`` is checked against
     THIS profile's tools, where a plugin overrides ``terminal``: the grant names no core tool."""
-    from hermes_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
     from tools.registry import registry
 
     own_scope = hermes_home_key()

@@ -69,7 +69,7 @@ MAX_USD_PER_TEST = 0.12
 @dataclass(frozen=True)
 class LiveCase:
     id: str
-    provider: str  # hermes provider id passed to resolve_runtime_provider
+    provider: str  # iskra provider id passed to resolve_runtime_provider
     key_env: str
     model_prefs: tuple[str, ...]
     hosts: tuple[str, ...]  # the only hosts allowed to see the credential

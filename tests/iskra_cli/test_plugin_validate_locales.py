@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli.plugin_validate import validate_plugin_dir
 

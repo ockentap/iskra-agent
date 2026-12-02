@@ -19,7 +19,7 @@ def test_default_output_dir_follows_contextvar_profile_override(tmp_path, monkey
 
     monkeypatch.setenv("ISKRA_HOME", str(default_home))
 
-    from hermes_constants import (
+    from iskra_constants import (
         reset_hermes_home_override,
         set_hermes_home_override,
     )

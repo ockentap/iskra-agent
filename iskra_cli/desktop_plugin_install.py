@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from iskra_cli import desktop_plugin_halves as halves
-from hermes_constants import get_default_hermes_root
+from iskra_constants import get_default_hermes_root
 from utils import rmtree_readonly
 
 DESKTOP_PLUGINS_DIR = "desktop-plugins"

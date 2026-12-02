@@ -211,7 +211,7 @@ async def test_start_from_a_secondary_profile_claims_in_the_default_home(tmp_pat
     from gateway.session_authorities import SessionAuthorities
     from gateway.session_authority import initialize_session_authority
     from gateway.session_controls import AuthorityConnection
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     desktop = await _desktop(tmp_path, monkeypatch, [])
     home = tmp_path / ".hermes"
     work = home / "profiles" / "work"

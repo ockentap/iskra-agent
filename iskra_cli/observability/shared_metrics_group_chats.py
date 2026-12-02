@@ -65,7 +65,7 @@ def group_chat_snapshot_fields() -> dict[str, str]:
     (the snapshot then keeps its pre-group-chat shape)."""
     try:
         from gateway.hosted_rooms import default_db_path
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         from .shared_metrics_contract import size_bucket
 

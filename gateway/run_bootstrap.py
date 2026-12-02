@@ -80,8 +80,8 @@ async def _start_gateway_replace_existing_instance(existing_pid: int, replace: b
             f"   One gateway per host serves every profile, so there is nothing to start here.\n"
             f"   Attach is impossible: PID {existing_pid} published no usable host record\n"
             f"   (an older build, or an unwritable lock directory).\n"
-            f"   Take the host over:  hermes gateway run --replace\n"
-            f"   Or stop it first:    hermes gateway stop\n")
+            f"   Take the host over:  iskra gateway run --replace\n"
+            f"   Or stop it first:    iskra gateway stop\n")
         return False
 
     # Never signal a process not provably ours (a poisoned PID record → cross-profile restart loop).
@@ -181,7 +181,7 @@ def _start_gateway_configure_logging(verbosity: Optional[int]) -> None:
     _best_effort(_sync_skills)
 
     # Centralized logging (agent.log INFO+, errors.log WARNING+, gateway.log gateway-only); idempotent.
-    from hermes_logging import setup_logging, _safe_stderr
+    from iskra_logging import setup_logging, _safe_stderr
     setup_logging(hermes_home=_hermes_home, mode="gateway")
 
     def _security_audit() -> None:
@@ -357,7 +357,7 @@ async def _start_gateway_start_control_socket(runner):
         _main_loop = asyncio.get_running_loop()
 
         def _pause_for_update_handler(params: dict) -> dict:
-            # ``{"force": true}`` (hermes update --force): stop live work now instead of waiting for idle.
+            # ``{"force": true}`` (iskra update --force): stop live work now instead of waiting for idle.
             force = params.get("force") is True
             try:
                 from iskra_cli.gateway import _get_restart_drain_timeout
@@ -423,7 +423,7 @@ async def _start_gateway_start_control_socket(runner):
         # The Webapp's verbs answer from the socket's first moment ("starting" until the listener
         # settles): a client polling a restarting gateway must never read "unknown verb" as a failure.
         from gateway.webapp_listener import register_control_verbs
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         register_control_verbs(runner, get_hermes_home(), server=_control_server)
         if not await _control_server.start():
             _control_server = None
@@ -594,7 +594,7 @@ def _launch_home_may_multiplex(config=None) -> bool:
     the operator's choice, so it is downgraded the way every other implicit-multiplex blocker is:
     this process comes up standalone, says why, and *config* is flipped in place so the boot below
     reserves and serves only the launch profile."""
-    from hermes_constants import profile_name_for_home
+    from iskra_constants import profile_name_for_home
     from gateway.run import get_hermes_home, logger
     name = profile_name_for_home(get_hermes_home())
     if name in (None, "default"):
@@ -632,7 +632,7 @@ def _reload_config_keeping_multiplex_verdict(first: GatewayConfig) -> GatewayCon
     from gateway.config import load_gateway_config
     if getattr(first, "multiplex_profiles", False):
         from gateway.run import _profile_runtime_scope
-        from hermes_constants import get_default_hermes_root
+        from iskra_constants import get_default_hermes_root
         with _profile_runtime_scope(Path(get_default_hermes_root())):
             reloaded = load_gateway_config()
     else:

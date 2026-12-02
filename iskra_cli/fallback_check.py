@@ -326,7 +326,7 @@ def cmd_fallback_check(args) -> None:
             "results": [{**dataclasses.asdict(r), "ready": r.ready, "status": r.status} for r in results],
         }, indent=2))
     elif not results:
-        print("\n  No fallback providers configured. Add one with: hermes fallback add\n")
+        print("\n  No fallback providers configured. Add one with: iskra fallback add\n")
     else:
         _print_table(results, live=args.live)
     if not ready:

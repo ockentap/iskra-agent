@@ -243,7 +243,7 @@ class GatewayInboundHooksMixin:
         (``load_gateway_config_for_runner``); None for this process's own."""
         if not getattr(getattr(self, "config", None), "multiplex_profiles", False):
             return None
-        from hermes_constants import get_default_hermes_root
+        from iskra_constants import get_default_hermes_root
         return str(get_default_hermes_root())
 
     async def _hm_run_exec_quick_command(

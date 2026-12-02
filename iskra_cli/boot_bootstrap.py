@@ -241,7 +241,7 @@ def _home_runs_elsewhere() -> bool:
     the usual start, whose record says this revision is done, never gets here. The backend the
     plugin runs cannot list the marker folder and is answered False, like every reader of it.
     """
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from iskra_cli import profiles_run_elsewhere
 
     entry = profiles_run_elsewhere.run_elsewhere_for_home(get_hermes_home())

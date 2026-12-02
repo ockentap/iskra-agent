@@ -235,13 +235,13 @@ def check_env_vars():
 
 
 def check_config(groq_key, eleven_key):
-    """Check hermes config.yaml."""
+    """Check iskra config.yaml."""
     section("Configuration")
 
     config_path = ISKRA_HOME / "config.yaml"
     if config_path.exists():
         try:
-            import hermes_yaml as yaml
+            import iskra_yaml as yaml
             with open(config_path, encoding="utf-8-sig") as f:
                 cfg = yaml.safe_load(f) or {}
 

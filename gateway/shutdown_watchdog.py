@@ -27,7 +27,7 @@ from typing import Any, Callable, Dict, Iterator, Optional
 from gateway.lifecycle_ledger import sample_memory, sample_oom_kills, sample_pressure_stall
 from gateway.memory_status import PRESSURE_CRITICAL, _mb, classify_pressure
 from gateway.restart import GATEWAY_SERVICE_RESTART_EXIT_CODE
-from hermes_constants import get_hermes_home, get_process_hermes_home
+from iskra_constants import get_hermes_home, get_process_hermes_home
 from utils import atomic_json_write
 
 logger = logging.getLogger(__name__)
@@ -255,7 +255,7 @@ def _drain_log_queue_quietly() -> None:
     """Bounded flush of the async file-log queue so queued lines land before ``os._exit`` skips
     atexit.  Never raises."""
     with contextlib.suppress(Exception):
-        from hermes_logging import drain_log_queue
+        from iskra_logging import drain_log_queue
         drain_log_queue(timeout=_LOG_DRAIN_S)
 
 

@@ -5,7 +5,7 @@ import logging
 import time
 from contextlib import contextmanager
 
-from hermes_constants import get_hermes_home, get_default_hermes_root
+from iskra_constants import get_hermes_home, get_default_hermes_root
 from iskra_cli.profiles import parked_marker_path, profile_is_parked, profile_is_standalone, profiles_to_serve
 
 
@@ -287,4 +287,4 @@ def _print_host_hint() -> None:
         return
     if pid is not None and record is not None and record.pid == pid:
         print(f"  PID {pid} is the host gateway serving this profile; stopping it would take every "
-              f"served profile offline. Stop the host instead: hermes gateway stop --all")
+              f"served profile offline. Stop the host instead: iskra gateway stop --all")

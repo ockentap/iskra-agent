@@ -30,8 +30,8 @@ def hermes_env(tmp_path, monkeypatch):
     monkeypatch.setenv("ISKRA_HOME", str(home))
 
     import importlib
-    import hermes_constants
-    importlib.reload(hermes_constants)
+    import iskra_constants
+    importlib.reload(iskra_constants)
     import cron.jobs
     importlib.reload(cron.jobs)
     import cron.scheduler

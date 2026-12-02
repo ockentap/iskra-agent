@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 from iskra_cli.model_switch import ModelSwitchResult, persist_model_selection
 
 

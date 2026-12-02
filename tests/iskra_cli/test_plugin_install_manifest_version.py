@@ -12,7 +12,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli.plugins import SUPPORTED_MANIFEST_VERSION
 from tests.pm._fixtures import client, isolated_python

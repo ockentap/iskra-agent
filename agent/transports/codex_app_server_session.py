@@ -23,7 +23,7 @@ from agent.transports.codex_app_server import (
     CodexAppServerClient, CodexAppServerError, CodexAppServerTransportError,
 )
 from agent.transports.codex_event_projector import CodexEventProjector, ProjectionResult
-from agent.transports.hermes_tools_mcp_server import ISKRA_TOOLS_MCP_SERVER_NAME
+from agent.transports.iskra_tools_mcp_server import ISKRA_TOOLS_MCP_SERVER_NAME
 from session_rules.turns import _IMAGE_PART_TYPES
 
 logger = logging.getLogger(__name__)

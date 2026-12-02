@@ -195,9 +195,9 @@ def test_dashboard_stop_refuses_while_sessions_are_live(monkeypatch):
 
 @pytest.mark.platforms("linux")
 def test_sudo_system_stop_checks_the_units_home_not_roots(tmp_path, monkeypatch, recorded, capsys):
-    """``sudo hermes gateway stop --system``: HOME=/root and ISKRA_HOME stripped, while the system unit
+    """``sudo iskra gateway stop --system``: HOME=/root and ISKRA_HOME stripped, while the system unit
     runs the invoking user's home. The live-work check must ask the unit's home, without adopting it."""
-    import hermes_constants
+    import iskra_constants
     root_home, user_home = tmp_path / "root", tmp_path / "user" / ".hermes"
     (root_home / ".hermes").mkdir(parents=True)
     user_home.mkdir(parents=True)
@@ -207,7 +207,7 @@ def test_sudo_system_stop_checks_the_units_home_not_roots(tmp_path, monkeypatch,
     monkeypatch.delenv("SUDO_USER", raising=False)
     monkeypatch.setenv("HOME", str(root_home))
     monkeypatch.delenv("ISKRA_HOME", raising=False)
-    monkeypatch.setattr(hermes_constants, "_account_home", lambda: root_home)
+    monkeypatch.setattr(iskra_constants, "_account_home", lambda: root_home)
     _live_gateway(monkeypatch, None)
     from gateway import control_socket
     monkeypatch.setattr(control_socket, "query_gateway_control", lambda home, verb, **kw: (

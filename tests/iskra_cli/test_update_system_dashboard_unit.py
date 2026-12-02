@@ -262,7 +262,7 @@ def test_unrestarted_unit_dashboard_keeps_a_receipt_backed_reminder(monkeypatch,
 def test_unit_reminder_that_cannot_be_saved_stays_in_the_receipt_with_its_command(monkeypatch, capsys):
     from iskra_cli import process_identity
     from iskra_cli.update_serve_obligations import retain_receipt_manual_serves, warn_pending_manual_serves
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     monkeypatch.setattr(process_identity, "_pid_alive_matches", lambda *a: True)
     (get_hermes_home() / "serve_restart_pending").write_text("not a directory")
@@ -326,7 +326,7 @@ def _producer_reason(*, gateway_owed=False, units=(), down=(), stale=()):
     ([_producer_reason(units=["hermes-dashboard"]), "RuntimeError: boom"], True),
 ])
 def test_desktop_handoffs_add_the_gateway_hint_only_when_gateways_are_blamed(capsys, reasons, hinted):
-    """#141071: both Desktop hand-offs keyed the "Run hermes gateway restart" hint on the step id alone.
+    """#141071: both Desktop hand-offs keyed the "Run iskra gateway restart" hint on the step id alone.
     Now the hint drops only when every gateway_restart reason the producer prints is serve/dashboard-only.
     Runs the real posix.sh block in bash, and windows.ps1's two patterns with its per-line rule."""
     import re
@@ -346,7 +346,7 @@ def test_desktop_handoffs_add_the_gateway_hint_only_when_gateways_are_blamed(cap
     ps = (scripts / "windows.ps1").read_text(encoding="utf-8")
     line_pat = re.search(r'\$_ -cmatch "(Update follow-up [^"]+)"', ps).group(1)
     serve_pat = re.search(r'\$_ -cnotmatch "([^"]+)"', ps).group(1)
-    gw_pat = re.search(r'\(\$_ -cmatch "(hermes gateway restart)"\)', ps).group(1)
+    gw_pat = re.search(r'\(\$_ -cmatch "(iskra gateway restart)"\)', ps).group(1)
     lines = [ln for ln in out.splitlines() if re.search(line_pat, ln)]
     serve_only = bool(lines) and not [ln for ln in lines if not re.search(serve_pat, ln) or re.search(gw_pat, ln)]
     assert (not serve_only) is hinted

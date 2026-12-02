@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Battery runner + readout for the delegation result-grouping A/B.
 
-    DG_BASE_TREE=<checkout of the base SHA> DG_CAND_TREE=<checkout of the candidate SHA> DG_PYTHON=<hermes env python> \\
+    DG_BASE_TREE=<checkout of the base SHA> DG_CAND_TREE=<checkout of the candidate SHA> DG_PYTHON=<iskra env python> \\
     DG_CHILD_MODEL=<cheap model> python3 run.py <parent_model> <reps> [--parallel=N] [--only=task1,task2] [--arms=base,cand]
     python3 run.py --report
     python3 run.py --schema <tree> <on|off>      # the delegate_task definition a tree builds, as OpenAI tool JSON

@@ -20,7 +20,7 @@ from datetime import datetime, timezone, UTC
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
-from hermes_constants import OPENROUTER_BASE_URL
+from iskra_constants import OPENROUTER_BASE_URL
 from iskra_cli.config import load_env
 from agent.secret_scope import get_secret as _get_secret, get_secret_str
 from iskra_cli.auth_plugin_providers import plugin_refresh_hook

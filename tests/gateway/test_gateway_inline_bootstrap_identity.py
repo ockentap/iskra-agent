@@ -151,14 +151,14 @@ def test_payload_launcher_profile_is_read_from_the_hermes_argv(argv: list[str], 
 def test_live_payload_launched_gateway_is_found_for_its_home(argv, profile, found, tmp_path, monkeypatch) -> None:
     """The dashboard / ``gateway stop`` / ``restart`` lookup: the live ``/proc`` cmdline of a gateway
     started through the payload ``bin/hermes`` proves its home's runtime record (#127865)."""
-    import hermes_constants
+    import iskra_constants
 
     root = tmp_path / ".hermes"
     home = root / "profiles" / profile if profile else root
     home.mkdir(parents=True)
-    monkeypatch.setattr(hermes_constants.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(iskra_constants.Path, "home", lambda: tmp_path)
     monkeypatch.setenv("ISKRA_HOME", str(root))
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None, raising=False)
+    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None, raising=False)
     record = {
         "pid": 4242, "kind": "hermes-gateway", "gateway_state": "running", "start_time": 1000,
         "argv": ["/opt/hermes/hermes-agent/iskra_cli/main.py", *argv], "hermes_home": str(home),

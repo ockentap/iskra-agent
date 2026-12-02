@@ -264,7 +264,7 @@ class TestSessionDbCacheAfterProfileDelete:
     def test_delete_then_recreate_gets_a_live_store(self, hermes_home):
         import shutil
 
-        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from iskra_constants import reset_hermes_home_override, set_hermes_home_override
         from persistence_assembly import close_stores_under
         from iskra_cli.goals import GoalState, _get_session_db, load_goal, save_goal
 

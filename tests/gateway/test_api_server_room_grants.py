@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 
 import pytest
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 from gateway.platforms import api_server
 

@@ -80,7 +80,7 @@ def test_the_fleet_check_prints_main_s_text_and_starts_nothing(plan, monkeypatch
 _MAIN_OUTPUT = (
     "\n"
     "Tip: You can now select a provider and model:\n"
-    "  hermes model              # Select provider and model\n"
+    "  iskra model              # Select provider and model\n"
     "\n"
     "Fleet version check:\n"
     "  ✓ default (pid 1234) @ ? — up to date\n"

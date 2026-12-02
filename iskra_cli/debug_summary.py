@@ -22,7 +22,7 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-# ``hermes_logging._LOG_FORMAT``: ``<date> <time> LEVEL[ [session]] logger: message``.
+# ``iskra_logging._LOG_FORMAT``: ``<date> <time> LEVEL[ [session]] logger: message``.
 _LOG_LINE_RE = re.compile(
     r"^\d{4}-\d{2}-\d{2}[ T][\d:,.]+\s+(?P<level>WARNING|ERROR|CRITICAL)"
     r"(?: \[[^\]]*\])?\s+(?P<logger>[A-Za-z_][\w.]{0,80}):")
@@ -40,15 +40,15 @@ _MAX_SHAPE_DEPTH = 2
 # only segments that exist as modules on disk are kept (see _module_path).
 _KNOWN_LOGGER_ROOTS = frozenset({
     "acp_adapter", "agent", "browser", "cli", "cron", "gateway", "hermes", "iskra_cli",
-    "hermes_constants", "hermes_logging", "hermes_platform", "hermes_state", "model_tools", "pm",
+    "iskra_constants", "iskra_logging", "hermes_platform", "iskra_state", "model_tools", "pm",
     "plugins", "providers", "run_agent", "speech", "toolsets", "tools", "tui_gateway", "utils",
     "asyncio", "httpx", "httpcore", "openai", "anthropic", "urllib3", "websockets", "aiohttp",
     "uvicorn", "fastapi", "mcp"})
 
 PUBLIC_SUMMARY_BANNER = (
-    "[hermes debug share: PUBLIC SUMMARY. Allowlisted fields only (versions, config key "
+    "[iskra debug share: PUBLIC SUMMARY. Allowlisted fields only (versions, config key "
     "shape, error counts); no log lines or message text. Full redacted logs go only to "
-    "private storage: hermes debug share --nous]\n")
+    "private storage: iskra debug share --nous]\n")
 
 
 def _guarded(fn, default: Any = "unknown") -> Any:
@@ -255,7 +255,7 @@ def collect_public_summary(*, log_lines: int = 200) -> str:
     raw_config = _guarded(read_raw_config, {})
     raw_config = raw_config if isinstance(raw_config, dict) else {}
     lines = [
-        "--- hermes debug summary ---",
+        "--- iskra debug summary ---",
         f"hermes:        {_guarded(_hermes_version)}",
         f"python:        {sys.version.split()[0]}",
         f"os:            {platform.system()} {platform.release()} {platform.machine()}",

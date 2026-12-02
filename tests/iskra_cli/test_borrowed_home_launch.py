@@ -41,13 +41,13 @@ def completion_tail(monkeypatch):
 
 
 def _checkout(tmp_path, monkeypatch, *, parent: Path | None = None) -> Path:
-    import hermes_constants
+    import iskra_constants
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     # The layout's default root is ``<tmp>/.hermes`` on every OS. On Windows the platform default is
     # ``%LOCALAPPDATA%\hermes`` (``Path.home`` only backs an unset ``LOCALAPPDATA``), and no
     # ``LOCALAPPDATA`` value spells ``<tmp>/.hermes``, so pin the default itself.
-    monkeypatch.setattr(hermes_constants, "_get_platform_default_hermes_home", lambda: tmp_path / ".hermes")
+    monkeypatch.setattr(iskra_constants, "_get_platform_default_hermes_home", lambda: tmp_path / ".hermes")
     monkeypatch.delenv("ISKRA_DISABLE_LAZY_INSTALLS", raising=False)
     monkeypatch.delenv("ISKRA_RUNTIME_DIR", raising=False)
     root = (parent or tmp_path / ".hermes") / "hermes-agent"

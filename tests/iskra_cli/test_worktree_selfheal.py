@@ -3,7 +3,7 @@
 Regression for the Aug 2026 `iskra -w` timeout incident: 39 accumulated packs
 slowed object lookups until `git worktree add` blew its 30s timeout, and the
 timed-out add left a partially-materialized worktree plus a LOCKED admin entry
-(lock pid = the live hermes process), poisoning every retry.
+(lock pid = the live iskra process), poisoning every retry.
 
 Two behaviors:
 1. `_cleanup_failed_worktree_add` — removes the partial dir, the admin entry

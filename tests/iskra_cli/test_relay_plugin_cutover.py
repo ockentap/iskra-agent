@@ -6,7 +6,7 @@ import os
 from unittest.mock import patch
 
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli.config import migrate_config
 from iskra_cli.doctor_config import collect_relay_plugin_cutover_findings

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from iskra_cli.config import get_hermes_home, get_env_path, get_project_root, load_config
 from iskra_cli.env_loader import load_hermes_dotenv
-from hermes_constants import display_hermes_home
+from iskra_constants import display_hermes_home
 from hermes_platform.resolver.git import inspect_git
 from agent.skill_utils import is_excluded_skill_path
 from datetime import UTC
@@ -318,7 +318,7 @@ def run_dump(args):
     toolsets = config.get("toolsets", ["hermes-cli"])
     platforms = [name for name, env in _PLATFORM_ENV_VARS.items() if os.getenv(env)]
     lines = [
-        "--- hermes dump ---",
+        "--- iskra dump ---",
         f"version:          {_version_line(project_root)}",
         f"os:               {platform.system()} {platform.release()} {platform.machine()}",
         f"python:           {sys.version.split()[0]}",

@@ -121,7 +121,7 @@ config = {
     },
     "prompt_caching": {"enabled": False},
 }
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 Path(os.environ["ISKRA_HOME"], "config.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
 from persistence.conversation.messages import NewMessage

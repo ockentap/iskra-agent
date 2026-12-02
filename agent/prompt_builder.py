@@ -15,7 +15,7 @@ from collections import OrderedDict
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from hermes_constants import (
+from iskra_constants import (
     get_hermes_home, get_scratch_dir, get_skills_dir, is_wsl, reset_hermes_home_override, set_hermes_home_override,
 )
 
@@ -886,7 +886,7 @@ def _probe_remote_backend(env_type: str) -> str | None:
     """Describe the active non-local backend via a live probe; None if it failed (cached, failures included).
     None in a hosted scope: the probe builds and tears down a throwaway environment, and a hosted agent's
     only environment is its own sandbox."""
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
     from tools.context import host_feature_enabled
     if not host_feature_enabled("backend_probe"):
         return None

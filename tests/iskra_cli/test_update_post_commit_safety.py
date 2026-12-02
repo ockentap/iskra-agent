@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _child_env(**values: str) -> dict[str, str]:
-    """A fresh env for a child of THIS interpreter: same dependency path, no hermes state."""
+    """A fresh env for a child of THIS interpreter: same dependency path, no iskra state."""
     env = {key: value for key, value in os.environ.items() if not key.startswith(("ISKRA_", "PYTEST_"))}
     # The test runner may provide dependencies through sys.path rather than site-packages.
     env["PYTHONPATH"] = os.pathsep.join(path for path in sys.path if path)
@@ -44,7 +44,7 @@ _CHILD = textwrap.dedent('''
     if mode.startswith("sqlite"):
         # The selected interpreter is the shim: its SQLite probe is the runtime-safety fact.
         sys.executable = os.environ["PROBE_SHIM"]
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     from iskra_cli.config import DEFAULT_CONFIG, ensure_hermes_home
     home = Path(os.environ["ISKRA_HOME"])
     home.mkdir(parents=True, exist_ok=True)

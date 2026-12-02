@@ -10,7 +10,7 @@ from pathlib import Path
 
 from iskra_cli import main_install_repair
 from iskra_cli import main as cli_main
-from hermes_constants import venv_bin_dir
+from iskra_constants import venv_bin_dir
 import pytest
 
 

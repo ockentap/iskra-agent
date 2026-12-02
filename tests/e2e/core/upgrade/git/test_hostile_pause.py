@@ -5,7 +5,7 @@ command in a ``bwrap`` sandbox) is shared by the cells. A credential-free, platf
 ``iskra gateway run`` lives in the same PID namespace as the updater (``handoff._nshost``), as on a
 user's machine. What is asserted is what the user sees: which gateway process serves the checkout
 (its control-socket ``identify``: pid + ``code_sha``), the update's exit code and transcript, HEAD,
-and the durable pause record ``update_pause_record`` keeps in the root hermes home.
+and the durable pause record ``update_pause_record`` keeps in the root iskra home.
 
 (a) a real release: the gateway is gone BEFORE HEAD moves (a 0.1 s timeline of both), and exactly
     one gateway, a new process, serves the new commit once the update returns; the restart line is
@@ -52,7 +52,7 @@ from typing import Iterator
 
 import pytest
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 from tests.e2e.core.upgrade import _helpers as H
 from tests.e2e.core.upgrade.git import _git_world as G
 from tests.e2e.core.upgrade import _install_helpers as I
@@ -144,7 +144,7 @@ def _gateways(host: NamespaceHost) -> list[dict]:
 
 
 def _record(w: G.World) -> list[dict]:
-    """Every paused-gateway record (live, orphaned, claimed) in the root hermes home."""
+    """Every paused-gateway record (live, orphaned, claimed) in the root iskra home."""
     found = []
     for p in sorted(w.sb.hermes_home.glob(".hermes-update-paused-gateways*.json")):
         with contextlib.suppress(OSError, ValueError):

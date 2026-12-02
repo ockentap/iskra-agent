@@ -14,7 +14,7 @@ from typing import Any, Dict, NamedTuple, Optional, Tuple
 
 from agent.error_classifier import FailoverReason
 from agent.stream_max_lifetime import StreamLifetimeExceeded
-from hermes_constants import display_hermes_home
+from iskra_constants import display_hermes_home
 from persistence.conversation.messages import (
     CONTENT_REFUSED_DISPLAY_KIND, CONTENT_REFUSED_METADATA_KEY, CONTENT_REFUSED_NOTICE,
 )
@@ -464,7 +464,7 @@ def oauth_relogin_command(provider: Any) -> str:
     named profile: a profile's credentials are its own (93889b770da), so a bare ``iskra auth`` from
     the root profile re-signs the wrong store and the goal judge, reading a bare 401, guesses which
     service revoked the token (#114012)."""
-    from hermes_constants import profile_cli_selector
+    from iskra_constants import profile_cli_selector
 
     slug = str(provider or "").strip().lower()
     if slug == "nous":
@@ -519,7 +519,7 @@ def relogin_command_hint(provider: Any) -> str:
     the exact OAuth command for a known OAuth slug, ``iskra auth add <slug>`` for a known API-key
     slug, and the ``<provider>`` placeholder when the slug is unknown — always carrying the
     ``-p <profile>`` selector so a profile user never re-signs the ROOT store (#114012)."""
-    from hermes_constants import profile_cli_selector
+    from iskra_constants import profile_cli_selector
 
     slug = str(provider or "").strip().lower()
     if not slug:

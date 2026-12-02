@@ -387,7 +387,7 @@ def _fenced_verdict(home: Path, timeout: float) -> GatewayDiscovery:
     return GatewayDiscovery("draining", reason_code="update_paused")
 
 
-_REPLACE_FAILED_DETAIL = "an older Hermes gateway still owns this profile after a stop; run: hermes gateway stop"
+_REPLACE_FAILED_DETAIL = "an older Hermes gateway still owns this profile after a stop; run: iskra gateway stop"
 # ``draining`` reasons after which the owner is going away by itself: its own idle exit, or the
 # older-Hermes owner this call just stopped. Ensure waits it out and starts the current owner.
 _RETIRING = frozenset({"idle_exit", "replaced"})
@@ -449,7 +449,7 @@ def ensure_gateway_runtime(profile_home: str | Path, *, timeout: float | None = 
         RuntimeStartError, discover_existing_gateway_service, remaining,
         start_existing_gateway_service,
     )
-    from hermes_constants import get_default_hermes_root, get_process_hermes_home
+    from iskra_constants import get_default_hermes_root, get_process_hermes_home
 
     from iskra_cli.gateway_launchd_runtime import GatewayJob
     from iskra_cli.gateway_runtime_progress import StartRunway

@@ -10,7 +10,7 @@ import base64
 import hashlib
 import json
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 from scripts.releases import linux, r2

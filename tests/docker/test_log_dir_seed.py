@@ -1,11 +1,11 @@
 """Runtime smoke test for Docker $ISKRA_HOME/logs/gateways seeding.
 
 Build the real image and verify logs/ and logs/gateways/ exist and are
-owned by the hermes user after container boot.
+owned by the iskra user after container boot.
 
 Regression guard for #45258: if the first gateway log service runs in
 root context, logs/gateways/ is created root-owned; every profile
-registered later runs its log service as the dropped hermes user and
+registered later runs its log service as the dropped iskra user and
 s6-log crash-loops on mkdir: Permission denied.
 """
 from __future__ import annotations
@@ -19,7 +19,7 @@ from tests.docker.conftest import (
 def test_logs_gateways_seeded_and_hermes_owned(
     built_image: str, container_name: str,
 ) -> None:
-    """logs/ and logs/gateways/ must exist and be owned by hermes after boot."""
+    """logs/ and logs/gateways/ must exist and be owned by iskra after boot."""
     start_container(built_image, container_name)
 
     # Both directories must exist

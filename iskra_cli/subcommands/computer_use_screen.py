@@ -32,7 +32,7 @@ def _screen_status(args) -> int:
     if st.blocker:
         print(f"Bot Desktop [{st.profile}]: installed, not running. {st.blocker}")
         return 1
-    print(f"Bot Desktop [{st.profile}]: installed, not running. Start: hermes computer-use screen start")
+    print(f"Bot Desktop [{st.profile}]: installed, not running. Start: iskra computer-use screen start")
     return 1
 
 

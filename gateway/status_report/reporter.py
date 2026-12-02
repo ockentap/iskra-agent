@@ -20,7 +20,7 @@ from gateway.status_report.payload import ReportKind, build_report, read_status_
 from gateway.status_report.target import ReportTarget, report_target_from_env
 from gateway.status_report.transport import Outcome, post_report
 from gateway.status_scoped_locks import release_scoped_lock
-from hermes_constants import get_process_hermes_home, profile_name_for_home
+from iskra_constants import get_process_hermes_home, profile_name_for_home
 
 logger = logging.getLogger(__name__)
 

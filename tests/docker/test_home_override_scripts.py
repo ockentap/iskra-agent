@@ -55,7 +55,7 @@ def test_stage2_repairs_profiles_and_cron_ownership(
 ) -> None:
     """profiles/ and cron/ must both be reclaimed after root-context writes.
 
-    The stage2 hook chowns these dirs to hermes:hermes on every boot.
+    The stage2 hook chowns these dirs to hermes:iskra on every boot.
     We simulate a root-owned file in each, then restart the container
     and verify ownership is repaired.
     """

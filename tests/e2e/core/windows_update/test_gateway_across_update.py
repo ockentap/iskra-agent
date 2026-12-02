@@ -121,7 +121,7 @@ def test_next_update_is_not_blocked(journey: Journey) -> None:
     journey["state_after"]  # a gateway was running (the relaunched one)
     blocked = "Could not map Windows gateway PIDs" in run.stdout
     assert run.returncode == 0 and not blocked, fail_with(
-        m, f"the next hermes update is blocked at the gateway pause step (rc={run.returncode}, "
+        m, f"the next iskra update is blocked at the gateway pause step (rc={run.returncode}, "
            f"'Could not map Windows gateway PIDs' printed={blocked})", run)
 
 

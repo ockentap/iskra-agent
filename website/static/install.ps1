@@ -372,7 +372,7 @@ function Initialize-ResolvedPaths {
         normalized        = $script:NormalizedPathRewrites
         resolver          = $script:LastResolver
         temp              = $env:TEMP
-        hermes_home       = $resolvedHome
+        iskra_home       = $resolvedHome
         install_dir       = $resolvedDir
     }
 }

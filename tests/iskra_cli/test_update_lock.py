@@ -948,7 +948,7 @@ class TestAncestryUnderUnreadableProcesses:
 @pytest.mark.platforms("posix")
 @pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="root writes any file")
 def test_unwritable_lock_file_still_locks_the_checkout(tmp_path):
-    """Contract A5: a `sudo hermes update` leaves the lock file root-owned; later updates take the
+    """Contract A5: a `sudo iskra update` leaves the lock file root-owned; later updates take the
     kernel lock on a read-only fd instead of refusing forever, and still exclude each other."""
     root = tmp_path / "install"
     root.mkdir()

@@ -7,7 +7,7 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from tui_gateway import server
 

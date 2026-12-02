@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import hermes_constants
+import iskra_constants
 from iskra_cli import doctor_state, gateway_migrate, profile_cmd
 from iskra_cli.profiles import create_wrapper_script
 
@@ -23,7 +23,7 @@ def isolated_home(tmp_path, monkeypatch):
     (tmp_path / ".hermes").mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("ISKRA_HOME", str(tmp_path / ".hermes"))
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None)
     monkeypatch.setattr(gateway_migrate, "duplicate_credential_findings", list)
     return tmp_path
 
@@ -42,7 +42,7 @@ def test_doctor_names_the_command_that_removes_an_orphan_alias(isolated_home, ca
     report = io.StringIO()
     with redirect_stdout(report):
         doctor_state._check_profiles(False)
-    assert "(remove with: hermes profile alias petcare --remove)" in report.getvalue()
+    assert "(remove with: iskra profile alias petcare --remove)" in report.getvalue()
 
     _alias("petcare", remove=True)
 

@@ -83,7 +83,7 @@ def singularity_in_use(home: Path, *, process_env: bool = False) -> bool:
         from iskra_cli.env_loader import resolve_home_dotenv
         configured = resolve_home_dotenv(home).get("TERMINAL_ENV", "").strip()
     if not configured and process_env:
-        from hermes_constants import get_routing_process_hermes_home, hermes_home_key
+        from iskra_constants import get_routing_process_hermes_home, hermes_home_key
         if hermes_home_key(home) == hermes_home_key(get_routing_process_hermes_home()):
             configured = os.environ.get("TERMINAL_ENV", "").strip()
     return configured.lower() == "singularity"

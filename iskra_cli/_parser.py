@@ -35,7 +35,7 @@ def _cfg_path() -> str:
     "[ISKRA_HOME fallback] ... wrong profile" warning on every ``iskra`` command for that
     throwaway help string. Read the process home directly: after the override it IS the profile home.
     """
-    from hermes_constants import display_hermes_home, get_process_hermes_home
+    from iskra_constants import display_hermes_home, get_process_hermes_home
 
     return f"{display_hermes_home(get_process_hermes_home())}/config.yaml"
 
@@ -91,7 +91,7 @@ def _inherited_flag(parser, *args, **kwargs):
 _EPILOGUE = """
 Examples:
     hermes                        Start interactive chat
-    hermes chat -q "Hello"        Single query mode
+    iskra chat -q "Hello"        Single query mode
     hermes --tui                  Launch the modern TUI (or set display.interface: tui)
     hermes --cli                  Force the classic REPL (overrides display.interface: tui)
     hermes -c                     Resume the most recent session
@@ -99,44 +99,44 @@ Examples:
     hermes --resume <session_id>  Resume a specific session by ID
     hermes --resume latest        Resume the most recent session (same as -c)
     hermes --tui --resume latest --in ./dir   Resume ./dir's latest session in the TUI
-    hermes setup                  Run setup wizard
-    hermes logout                 Clear stored authentication
-    hermes auth add <provider>    Add a pooled credential
-    hermes auth list              List pooled credentials
-    hermes auth remove <p> <t>    Remove pooled credential by index, id, or label
-    hermes auth reset <p> [t]     Clear exhaustion status for a provider, or one credential
-    hermes auth priority <p> <t> <n>  Move a pooled credential to priority n (0 = tried first)
-    hermes auth refresh <p> [t]   Refresh a pooled OAuth credential and clear its cooldown
-    hermes model                  Select default model
-    hermes fallback [list]        Show fallback provider chain
-    hermes fallback add           Add a fallback provider (same picker as `iskra model`)
-    hermes fallback remove        Remove a fallback provider from the chain
-    hermes fallback check [--live]  Check each fallback entry can be used (exit 1 if not)
-    hermes config                 View configuration
-    hermes config edit            Edit config in $EDITOR
-    hermes config set model gpt-4 Set a config value
-    hermes gateway                Run messaging gateway
-    hermes gateway install        Install gateway background service
-    hermes gateway start          Start the installed gateway service
-    hermes gateway stop           Stop the gateway service
-    hermes gateway status         Show gateway status
+    iskra setup                  Run setup wizard
+    iskra logout                 Clear stored authentication
+    iskra auth add <provider>    Add a pooled credential
+    iskra auth list              List pooled credentials
+    iskra auth remove <p> <t>    Remove pooled credential by index, id, or label
+    iskra auth reset <p> [t]     Clear exhaustion status for a provider, or one credential
+    iskra auth priority <p> <t> <n>  Move a pooled credential to priority n (0 = tried first)
+    iskra auth refresh <p> [t]   Refresh a pooled OAuth credential and clear its cooldown
+    iskra model                  Select default model
+    iskra fallback [list]        Show fallback provider chain
+    iskra fallback add           Add a fallback provider (same picker as `iskra model`)
+    iskra fallback remove        Remove a fallback provider from the chain
+    iskra fallback check [--live]  Check each fallback entry can be used (exit 1 if not)
+    iskra config                 View configuration
+    iskra config edit            Edit config in $EDITOR
+    iskra config set model gpt-4 Set a config value
+    iskra gateway                Run messaging gateway
+    iskra gateway install        Install gateway background service
+    iskra gateway start          Start the installed gateway service
+    iskra gateway stop           Stop the gateway service
+    iskra gateway status         Show gateway status
     hermes -p <profile> <cmd>     Run any command against a named profile's
                                   home (also --profile) — e.g. hermes -p coder gateway stop
     hermes -s hermes-agent-dev,github-auth
     hermes -w                     Start in isolated git worktree
-    hermes sessions list          List past sessions
-    hermes sessions browse        Interactive session picker
-    hermes sessions rename ID T   Rename/title a session
-    hermes logs                   View agent.log (last 50 lines)
-    hermes logs -f                Follow agent.log in real time
-    hermes logs errors            View errors.log
-    hermes logs --since 1h        Lines from the last hour
-    hermes debug share             Upload debug report for support
-    hermes console                Open the safe Hermes command console
-    hermes update                 Update to latest version
-    hermes dashboard              Start web UI dashboard (port 9119)
-    hermes dashboard --stop       Stop running dashboard processes
-    hermes dashboard --status     List running dashboard processes
+    iskra sessions list          List past sessions
+    iskra sessions browse        Interactive session picker
+    iskra sessions rename ID T   Rename/title a session
+    iskra logs                   View agent.log (last 50 lines)
+    iskra logs -f                Follow agent.log in real time
+    iskra logs errors            View errors.log
+    iskra logs --since 1h        Lines from the last hour
+    iskra debug share             Upload debug report for support
+    iskra console                Open the safe Hermes command console
+    iskra update                 Update to latest version
+    iskra dashboard              Start web UI dashboard (port 9119)
+    iskra dashboard --stop       Stop running dashboard processes
+    iskra dashboard --status     List running dashboard processes
 
 For more help on a command:
     hermes <command> --help
@@ -451,7 +451,7 @@ def scan_profile_flag(argv: list) -> tuple:
     plugin (`iskra kanban ... -p 8080`), and option-looking values (``no:xdist``,
     ``--flag``) are always a silent skip.
     """
-    from hermes_constants import PROFILE_ID_RE
+    from iskra_constants import PROFILE_ID_RE
 
     value_flags, optional_value_flags = top_level_value_flag_sets()
     i = 0

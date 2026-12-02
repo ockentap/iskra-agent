@@ -136,7 +136,7 @@ def _credential_store_scope_label() -> str:
     stored" that cannot be told apart from a real login gap (#116213).
     """
     from iskra_cli.profiles import get_active_profile_name
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     return f"[profile '{get_active_profile_name() or 'default'}', ISKRA_HOME {get_hermes_home()}]"
 
 
@@ -162,7 +162,7 @@ def _primary_route_tables_for_current_home():
     dispatch table from different reads. ``([], [])`` if this IS the primary home; ``([], None)``
     if the read fails — no route then lends the shared bot (fail closed)."""
     try:
-        from hermes_constants import get_default_hermes_root, get_hermes_home
+        from iskra_constants import get_default_hermes_root, get_hermes_home
         primary_home = get_default_hermes_root()
         current_home = _sched.Path(get_hermes_home())
         if (

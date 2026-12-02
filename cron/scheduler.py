@@ -33,14 +33,14 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Union
 
 # Must precede repo-level imports: standalone invocations (e.g. module reload after
-# `iskra update`) otherwise fail with ModuleNotFoundError for hermes_time et al.
+# `iskra update`) otherwise fail with ModuleNotFoundError for iskra_time et al.
 _checkout_root = Path(__file__).resolve().parent.parent
 # Append, never prepend: the checkout must not shadow same-named installed packages.
 if str(_checkout_root) not in sys.path:
     sys.path.append(str(_checkout_root))
 
 from cron.worker_bootstrap import WORKER_MARKER, finish_worker_boot
-from hermes_constants import get_hermes_home, hermes_home_key
+from iskra_constants import get_hermes_home, hermes_home_key
 from iskra_cli.observability.shared_metrics_gateway import note_cron_execution, note_cron_skipped
 from cron.env_settings import cron_env_setting
 from iskra_cli._subprocess_compat import windows_hide_flags
@@ -48,7 +48,7 @@ from iskra_cli.config import (
     load_config, load_config_readonly)
 from iskra_cli.config_backend import ConfigBackendUnavailable
 from iskra_cli.fallback_config import get_fallback_chain, scoped_fallback_chain
-from hermes_time import now as _hermes_now, safe_strftime
+from iskra_time import now as _hermes_now, safe_strftime
 from agent.interrupt_compat import request_hard_interrupt
 from agent.delegation_context import (
     enter_non_dispatcher_owned_context, exit_non_dispatcher_owned_context)
@@ -505,7 +505,7 @@ def _resolve_job_reasoning_config(job: dict, cfg: dict, model: str) -> dict | No
     """Effective reasoning config for a cron run. A per-job ``reasoning_effort`` pin beats global
     and per-model config and is model-independent by design (also governs an auth-fallback swap);
     clamping stays with provider transports. An unparseable pin warns and falls back to config."""
-    from hermes_constants import parse_reasoning_effort, resolve_reasoning_config
+    from iskra_constants import parse_reasoning_effort, resolve_reasoning_config
 
     pinned = job.get("reasoning_effort")
     if pinned is not None:
@@ -1612,7 +1612,7 @@ def _load_cron_job_config(job: dict, job_id: str, job_name: str) -> _CronJobConf
         )
 
     with contextlib.suppress(Exception):
-        from hermes_constants import apply_ipv4_preference
+        from iskra_constants import apply_ipv4_preference
         _net_cfg = _cfg.get("network", {})
         if isinstance(_net_cfg, dict) and _net_cfg.get("force_ipv4"):
             apply_ipv4_preference(force=True)
@@ -3814,7 +3814,7 @@ def _run_external_worker_payload(payload_path: Path, ack_path: Path) -> bool:
     )
     from cron.executions import adopt_claimed_execution
     from iskra_cli.env_loader import hydrate_profile_secret_sources
-    from hermes_constants import (
+    from iskra_constants import (
         reset_hermes_home_override,
         set_hermes_home_override,
     )
@@ -3971,7 +3971,7 @@ _worktree_maintenance_lock = threading.Lock()
 
 
 def _worktree_maintenance_repos() -> list[str]:
-    """Repos whose ``.worktrees/`` to keep pruned: the hermes checkout, job workdir repo roots and
+    """Repos whose ``.worktrees/`` to keep pruned: the iskra checkout, job workdir repo roots and
     every repo this profile created a worktree in (``worktree_registry``), filtered to those that
     actually have a ``.worktrees/`` dir."""
     repos: set = set()
@@ -4015,7 +4015,7 @@ def _maybe_run_worktree_maintenance() -> None:
     global _last_worktree_maintenance_at
     import contextvars
 
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     home = str(get_hermes_home())
     now = time.monotonic()
@@ -4348,7 +4348,7 @@ if __name__ == "__main__":
         # log handler every adoption/ack failure below would otherwise be
         # invisible to the persistent log.
         try:
-            from hermes_logging import setup_logging
+            from iskra_logging import setup_logging
 
             setup_logging(hermes_home=_get_hermes_home(), mode="cron")
         except Exception:

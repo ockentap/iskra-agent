@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 from iskra_cli.colors import Colors, color
 from iskra_cli.version_info import hermes_user_agent
-from hermes_constants import OPENROUTER_MODELS_URL
+from iskra_constants import OPENROUTER_MODELS_URL
 from utils import base_url_host_matches, normalize_proxy_env_vars
 
 _APIKEY_PROVIDERS_CACHE: list | None = None

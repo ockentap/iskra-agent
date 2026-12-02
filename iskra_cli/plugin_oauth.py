@@ -474,7 +474,7 @@ def _origins(client: OAuthClient) -> frozenset:
     return frozenset(("https", host, 443) for host in client.hosts)
 
 
-# ── hermes auth add|status|refresh|logout <plugin>:<id> ────────────────────────────────────────────
+# ── iskra auth add|status|refresh|logout <plugin>:<id> ────────────────────────────────────────────
 
 def _installed_client(plugin: str, oauth_id: str) -> Optional[tuple[Path, OAuthClient]]:
     """Resolve *plugin* the way ``iskra plugins show`` does, then its ``oauth:`` entry *oauth_id*."""

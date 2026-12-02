@@ -82,7 +82,7 @@ class TestDeleteSessionCompressionChain(_SessionsCompressionEndpoints):
 
         from gateway.session_authority import LiveSession, SessionAuthority
         from iskra_cli.web_server import app
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         from persistence_assembly import open_persistence, profile_scope
 
         db = open_persistence(profile_scope())

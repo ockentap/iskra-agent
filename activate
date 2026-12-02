@@ -51,7 +51,7 @@ unset _hermes_arg _hermes_expect_extras
 # shellcheck source=scripts/_activation.sh
 . "$_ISKRA_REPO/scripts/_activation.sh"
 
-if ! hermes_sync "$_ISKRA_REPO" "$_hermes_test_env"; then
+if ! iskra_sync "$_ISKRA_REPO" "$_hermes_test_env"; then
     printf '%s\n' 'activate: setup failed; shell environment unchanged' >&2
     unset _hermes_test_env
     return 1 2>/dev/null || exit 1
@@ -66,7 +66,7 @@ if [ "$(type -t deactivate 2>/dev/null)" = "function" ]; then
     deactivate
 fi
 
-_hermes_script="$(hermes_compose_env "$_ISKRA_REPO" sh)" || {
+_hermes_script="$(iskra_compose_env "$_ISKRA_REPO" sh)" || {
     echo "activate: could not compose the environment (see above)" >&2
     unset _hermes_script
     return 1 2>/dev/null || exit 1
@@ -82,7 +82,7 @@ for _hermes_k in $_hermes_keys; do
     eval "__ISKRA_SAVED_$_hermes_k=\"\${$_hermes_k+set}\""
     eval "__ISKRA_PRIOR_$_hermes_k=\${$_hermes_k-__ISKRA_UNSET__}"
 done
-hermes_apply_env "$_hermes_script"
+iskra_apply_env "$_hermes_script"
 
 # This checkout, not whichever `hermes` PATH finds. A function beats PATH, an
 # alias, and a hashed command, including the MSIX execution alias.
@@ -176,6 +176,6 @@ deactivate() {
 __ISKRA_KEY_LIST="$_hermes_keys"
 
 # The composition library is not part of the user's shell.
-unset -f hermes_sync hermes_bootstrap_python hermes_compose_env hermes_apply_env \
-         hermes_activation_current hermes_ensure_env
+unset -f iskra_sync iskra_bootstrap_python iskra_compose_env iskra_apply_env \
+         iskra_activation_current iskra_ensure_env
 unset _ISKRA_REPO _hermes_script _hermes_keys _hermes_k _hermes_top

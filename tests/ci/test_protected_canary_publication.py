@@ -19,7 +19,7 @@ import subprocess
 import sys
 import zipfile
 
-import hermes_yaml
+import iskra_yaml
 import pytest
 
 from iskra_cli.release_channels import ChannelReader
@@ -34,7 +34,7 @@ pytestmark = pytest.mark.platforms("posix")
 
 
 def workflow_jobs():
-    return hermes_yaml.safe_load((ROOT / ".github/workflows/desktop-bundled-release.yml").read_text())["jobs"]
+    return iskra_yaml.safe_load((ROOT / ".github/workflows/desktop-bundled-release.yml").read_text())["jobs"]
 
 
 
@@ -171,7 +171,7 @@ def native_leg(root, identity, env, platform, arch, *, channel_request: dict | N
         zip_bytes = zip_path.read_bytes()
         zip_sha = base64.b64encode(hashlib.sha512(zip_bytes).digest()).decode("ascii")
         dmg_sha = base64.b64encode(hashlib.sha512(dmg_bytes).digest()).decode("ascii")
-        (root / "canary-mac.yml").write_text(hermes_yaml.safe_dump({
+        (root / "canary-mac.yml").write_text(iskra_yaml.safe_dump({
             "version": version or "0.0.0",
             "files": [
                 {"url": zip_path.name, "sha512": zip_sha, "size": len(zip_bytes)},

@@ -21,7 +21,7 @@ async def test_automation_after_compression_and_released_media_uses_logical_owne
     from gateway.session_ingress_media import release_admission_media
     from gateway.session_persistence import authority_persistence
     from gateway.session_automation import check_automation_route
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from plugins.platforms.discord.adapter import DiscordAdapter
     monkeypatch.setattr(SessionAuthority, '_schedule', lambda self, ref: None)
     monkeypatch.setenv('DISCORD_ALLOWED_USERS', '42')
@@ -65,7 +65,7 @@ async def test_automation_for_an_unserved_scope_never_dereferences_a_missing_aut
     from gateway.session_authority import initialize_session_authority, SessionAuthority
     from gateway.session_ingress_context import native_callback
     from gateway.session_automation import check_automation_route
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from persistence.core.errors import AuthorityRefusal
     from plugins.platforms.discord.adapter import DiscordAdapter
     monkeypatch.setattr(SessionAuthority, '_schedule', lambda self, ref: None)

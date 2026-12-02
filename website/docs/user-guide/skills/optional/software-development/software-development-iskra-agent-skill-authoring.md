@@ -14,8 +14,8 @@ Author in-repo SKILL.md files: frontmatter and structure.
 
 | | |
 |---|---|
-| Source | Optional — install with `iskra skills install official/software-development/hermes-agent-skill-authoring` |
-| Path | `optional-skills/software-development/hermes-agent-skill-authoring` |
+| Source | Optional — install with `iskra skills install official/software-development/iskra-agent-skill-authoring` |
+| Path | `optional-skills/software-development/iskra-agent-skill-authoring` |
 | Version | `2.0.0` |
 | Author | Iskra |
 | License | MIT |

@@ -12,7 +12,7 @@ from unittest.mock import patch
 import pytest
 
 from gateway.session_context import clear_session_vars, set_session_vars
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from tools import approval
 from tools.mcp import client as mcp_tool
 from tools.mcp import costs as mcp_tool_costs

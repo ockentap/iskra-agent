@@ -101,7 +101,7 @@ def recover_in(home: Path, *, report: Callable[[str], None]) -> list[str]:
     """Install or point to every :func:`pending_entries` entry for *home* (the active, bound home). Returns
     the installed plugin names; never raises. Blocking: call it off the event loop."""
     from iskra_cli.left_core_migration import settings_fingerprint
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
     key = hermes_home_key(home)
     if _attempted.get(key) == settings_fingerprint(home):
         return []

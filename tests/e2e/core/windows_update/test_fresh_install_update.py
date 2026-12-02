@@ -87,7 +87,7 @@ def test_update_moves_checkout_to_next(journey: Journey) -> None:
         m, f"iskra update exited {run.returncode}: {failure_line(run)}", run)
     head = m.installed_head()
     assert head == m.next, fail_with(
-        m, f"after hermes update the checkout is at {head}, expected NEXT {m.next}", run)
+        m, f"after iskra update the checkout is at {head}, expected NEXT {m.next}", run)
     assert (m.install_dir / NEXT_MARKER).is_file(), fail_with(
         m, "NEXT's marker file is missing from the checkout", run)
     receipt_path = m.hermes_home / "logs" / "update_receipts" / "latest.json"

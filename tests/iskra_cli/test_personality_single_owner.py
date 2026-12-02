@@ -12,7 +12,7 @@ import os
 from unittest.mock import patch
 
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli.personality import (
     BUILTIN_PERSONALITIES,

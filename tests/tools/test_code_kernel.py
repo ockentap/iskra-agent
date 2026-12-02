@@ -696,7 +696,7 @@ class TestCellStdoutSpill(unittest.TestCase):
     def test_cell_spill_on_disk_is_sanitized(self):
         import stat as stat_mod
         from agent.redact import redact_sensitive_text
-        from hermes_constants import get_hermes_dir
+        from iskra_constants import get_hermes_dir
         secret = "ghp_" + "0123456789abcdef"
         masked = redact_sensitive_text(secret, code_file=True)
         with _kernel_config():

@@ -62,9 +62,9 @@ same 15-question banks and scored by the same judge.
 
 policy                  sweep   gui    prmerge  acp    AVG     retained state
 codex (real, post-cmp)  26.7%   40.0%  43.3%    36.7%  36.7%   ~4.5K (opaque blob + user msgs)
-hermes current          93.3%*  26.7%* 33.3%    30.0%  45.8%   ~162K
-hermes lean closed-book 40.0%   60.0%  23.3%    36.7%  40.0%   ~49K
-hermes lean+recovery    70.0%   80.0%  43.3%    80.0%  68.3%   ~49K
+iskra current          93.3%*  26.7%* 33.3%    30.0%  45.8%   ~162K
+iskra lean closed-book 40.0%   60.0%  23.3%    36.7%  40.0%   ~49K
+iskra lean+recovery    70.0%   80.0%  43.3%    80.0%  68.3%   ~49K
 
 Notes:
 - codex answers from its own post-compaction session — the honest analog of

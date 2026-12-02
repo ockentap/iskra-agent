@@ -1,4 +1,4 @@
-"""Package definitions for the tools hermes manages. Versions and hashes
+"""Package definitions for the tools iskra manages. Versions and hashes
 live in pm/lock.json (written by `pm lock`), never here."""
 
 from __future__ import annotations
@@ -444,7 +444,7 @@ _SDIST_NON_POINTER_SUFFIXES = frozenset({
 
 def uv_cache_path() -> Path:
     """Where the hermes-owned uv cache lives; unlike uv_cache_dir(), never seeds or writes."""
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
 
     return get_default_hermes_root() / "cache" / "uv"
 
@@ -860,7 +860,7 @@ def _seed_payload_cache_dir(payload_cache: Path, seeded: Path, scope: UvCacheSco
 def uv_cache_dir(*, scope: UvCacheScope = "full") -> Path:
     """The hermes-owned uv cache: machine-scoped and shared (keyed by
     content — two profiles reuse one cache), anchored to the DEFAULT
-    hermes root like partials_root(). A bundle ships a seeded copy at
+    iskra root like partials_root(). A bundle ships a seeded copy at
     the payload root (uv-cache/ on POSIX, uv-cache.hpkg on Windows); the
     first call under each uv.lock merges it into the writable machine
     cache (the read-only payload can't serve uv's working cache).
@@ -1109,7 +1109,7 @@ def npm_env(cache_dir: Path, base_env: Optional[dict] = None) -> dict[str, str]:
 def pnpm_env(base_env: Optional[dict] = None) -> dict[str, str]:
     """pnpm's store, metadata cache and state default to the user's XDG dirs. Keep them
     Hermes-owned beside the uv cache: shared by every profile, gone with the Hermes root."""
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
 
     env = dict(os.environ if base_env is None else base_env)
     root = get_default_hermes_root() / "cache" / "pnpm"

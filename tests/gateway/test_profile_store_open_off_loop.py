@@ -15,7 +15,7 @@ from tests.gateway.test_session_authorities_multiplex import _reserve_homes, _ru
 async def test_secondary_store_opens_run_off_the_loop_in_their_own_scope(tmp_path, monkeypatch):
     from gateway.run_runtime import initialize_gateway_runtime
     from gateway.runtime_ownership import process_ownership
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from persistence_assembly import store_location
 
     root, homes = _reserve_homes(tmp_path, monkeypatch)

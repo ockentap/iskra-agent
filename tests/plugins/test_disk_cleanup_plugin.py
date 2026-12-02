@@ -663,7 +663,7 @@ class TestOnSessionEndHook:
 class TestBundledDiscovery:
     def _write_enabled_config(self, hermes_home, names):
         """Write plugins.enabled allow-list to config.yaml."""
-        import hermes_yaml as yaml
+        import iskra_yaml as yaml
         cfg_path = hermes_home / "config.yaml"
         cfg_path.write_text(yaml.safe_dump({"plugins": {"enabled": list(names)}}))
 
@@ -684,7 +684,7 @@ class TestBundledDiscovery:
     def test_disabled_beats_enabled(self, _isolate_env):
         """plugins.disabled wins even if the plugin is also in plugins.enabled — and the
         contradiction is surfaced (#131980), not absorbed as a plain disable."""
-        import hermes_yaml as yaml
+        import iskra_yaml as yaml
         cfg_path = _isolate_env / "config.yaml"
         cfg_path.write_text(yaml.safe_dump({
             "plugins": {
@@ -734,7 +734,7 @@ def test_deleted_or_renamed_profile_home_is_not_recreated(tmp_path, monkeypatch,
 def test_profile_deleted_mid_cleanup_reply_admits_removed_files(tmp_path, monkeypatch, sub):
     """The home goes away after quick() removed a file but before save_tracked(): the reply
     must not claim disk-cleanup did nothing."""
-    from hermes_constants import mark_named_profile_deleted
+    from iskra_constants import mark_named_profile_deleted
 
     home = tmp_path / ".hermes" / "profiles" / "b"
     home.mkdir(parents=True)

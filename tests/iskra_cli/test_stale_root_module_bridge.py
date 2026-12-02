@@ -17,7 +17,7 @@ import pytest
 # Mirrors the post-pull purge of a pre-hand-off updater (v2026.9.14
 # iskra_cli/update_cmd_maint.py): package prefixes only, root-level modules survive.
 _PRE_HANDOFF_PURGE_PREFIXES = ("iskra_cli", "gateway", "tools", "tui_gateway", "agent")
-_PRE_HANDOFF_PURGE_PROTECTED = {"iskra_cli", "iskra_cli.main", "iskra_cli.hermes_logging"}
+_PRE_HANDOFF_PURGE_PROTECTED = {"iskra_cli", "iskra_cli.main", "iskra_cli.iskra_logging"}
 
 
 @pytest.fixture

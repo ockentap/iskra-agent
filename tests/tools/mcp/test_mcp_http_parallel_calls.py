@@ -21,8 +21,8 @@ import uvicorn
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
 
-import hermes_yaml as yaml
-from hermes_constants import get_hermes_home
+import iskra_yaml as yaml
+from iskra_constants import get_hermes_home
 from tests.waiting import wait_until
 
 
@@ -188,7 +188,7 @@ def test_legacy_sse_remains_serial(connected):
 
 @pytest.mark.parametrize("owner_parallel", [True, False])
 def test_adopted_connection_uses_callers_parallel_policy(connected, tmp_path, monkeypatch, owner_parallel):
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     from tools.mcp import client as core
     from tools.mcp.scope import _resolve_server_key
 

@@ -39,7 +39,7 @@ def _print_legacy_units_warning() -> None:
     print("  hermes-gateway.service for the bot token and cause SIGTERM")
     print("  flap loops. Remove them with:")
     print()
-    print("    hermes gateway migrate-legacy")
+    print("    iskra gateway migrate-legacy")
     print()
     print("  (add `sudo` if any are in system scope)")
 
@@ -264,7 +264,7 @@ def _split_unaccounted(outcomes) -> tuple[bool, set]:
     return any(o.get("kind") not in _SERVE_KINDS for o in missed), serve_pids
 
 
-# The Desktop hand-offs (scripts/desktop-update/posix.sh, windows.ps1) drop their "Run hermes gateway
+# The Desktop hand-offs (scripts/desktop-update/posix.sh, windows.ps1) drop their "Run iskra gateway
 # restart" hint only when every gateway_restart reason starts with this prefix, so every serve-only
 # part below starts with it and the gateway part always comes first (#141071).
 SERVE_ONLY_REASON_PREFIX = "serve/dashboard "
@@ -350,7 +350,7 @@ def _verify_fleet_after_update(restart, *, _pre_update_plan, _windows_gateway_re
 
     print()
     print("Tip: You can now select a provider and model:")
-    print("  hermes model              # Select provider and model")
+    print("  iskra model              # Select provider and model")
 
     # Compare every live gateway's stamped code_sha against the fresh checkout
     # instead of assuming the restart phase worked.

@@ -117,13 +117,13 @@ def test_full_uninstall_sweeps_macos_caches_and_dashboard_launchd(monkeypatch, t
 
 def _args(hermes_home, project_root, *, full, yes):
     from types import SimpleNamespace
-    import hermes_constants
+    import iskra_constants
     monkey = {"ISKRA_HOME": str(hermes_home)}
-    real_get = hermes_constants.get_hermes_home
-    hermes_constants.get_hermes_home = (lambda: Path(monkey["ISKRA_HOME"]))
+    real_get = iskra_constants.get_hermes_home
+    iskra_constants.get_hermes_home = (lambda: Path(monkey["ISKRA_HOME"]))
     try:
         # run_uninstall reads ISKRA_HOME via the module-level import in uninstall.py
         uninstall.get_hermes_home = lambda: Path(monkey["ISKRA_HOME"])
         return SimpleNamespace(dry_run=False, yes=yes, full=full, data=False, gui=False)
     finally:
-        hermes_constants.get_hermes_home = real_get
+        iskra_constants.get_hermes_home = real_get

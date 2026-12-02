@@ -68,7 +68,7 @@ class TestDiscoverUserThemes:
         other = tmp_path / "other-profile"
         other.mkdir()
 
-        from hermes_constants import (
+        from iskra_constants import (
             reset_hermes_home_override,
             set_hermes_home_override,
         )

@@ -43,7 +43,7 @@ def test_writer_precreates_file_with_header():
     assert "goal: do the thing" in text
     assert "kickoff" in text
     assert "some ctx" in text
-    # Lives under the hermes cache/delegation/live root, named task-<n>.log
+    # Lives under the iskra cache/delegation/live root, named task-<n>.log
     assert w.path.name == "task-0.log"
     assert w.path.parent.name == "deleg_test1"
     assert w.path.parent.parent == live_transcript_root()
@@ -263,7 +263,7 @@ def test_explicit_home_pins_transcripts_across_raw_thread_boundary(tmp_path, mon
     """Ambient resolve falls through to process ISKRA_HOME when the session's
     ContextVar override is dropped by a raw threading.Thread boundary; an
     explicit home keeps transcripts + manifest under the originating profile."""
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     process_home = tmp_path / "process-default"
     session_home = tmp_path / "session-profile"

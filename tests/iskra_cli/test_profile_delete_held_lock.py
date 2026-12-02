@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 from iskra_cli import profile_cmd, profiles, profiles_remove
-from hermes_constants import named_profile_has_identity
+from iskra_constants import named_profile_has_identity
 
 _HOLDER = (
     "import sys\nfrom pathlib import Path\nfrom gateway.runtime_ownership import process_ownership\n"
@@ -101,7 +101,7 @@ def test_a_refused_delete_is_shown_as_delete_incomplete_until_retried(profile, m
     that state and the retry instead of hiding the profile or calling it missing/existing."""
     import argparse
     from iskra_cli import main as hermes_main, profile_cmd
-    from hermes_constants import named_profile_delete_incomplete
+    from iskra_constants import named_profile_delete_incomplete
     monkeypatch.setattr(profiles_remove, "OWNER_RELEASE_WAIT_SECONDS", 1.0)
     holder = _hold(profile)
     try:
@@ -138,7 +138,7 @@ def test_a_refused_delete_is_shown_as_delete_incomplete_until_retried(profile, m
 def test_only_a_finished_delete_record_lets_create_replace_the_leftovers(profile, monkeypatch, record, replaced):
     """A retry rewrites a partial delete's record (truncate, then write). Killed in between, the
     leftovers must not read as a finished delete's shell, which create replaces."""
-    from hermes_constants import profile_tombstone_path
+    from iskra_constants import profile_tombstone_path
     note = profile / "preserved-note.txt"
     note.write_text("keep me")
 
@@ -173,14 +173,14 @@ def test_delete_incomplete_checks_the_tombstone_before_probing_identity(tmp_path
     """A colliding directory that is NOT tombstoned must never be probed for identity files: on Python
     3.11-3.13 ``Path.is_file()`` re-raises a ``PermissionError`` from an unreadable directory, which would
     replace the caller's "already exists" with a raw error (import, rename onto the name)."""
-    import hermes_constants
+    import iskra_constants
     home = tmp_path / "profiles" / "locked"
     home.mkdir(parents=True)
 
     def unreadable(_home):
         raise PermissionError(13, "Permission denied", str(_home / "config.yaml"))
-    monkeypatch.setattr(hermes_constants, "named_profile_has_identity", unreadable)
-    assert hermes_constants.named_profile_delete_incomplete(home) is False
+    monkeypatch.setattr(iskra_constants, "named_profile_has_identity", unreadable)
+    assert iskra_constants.named_profile_delete_incomplete(home) is False
 
 
 def test_partial_delete_preserves_markerless_files_for_rename(profile, monkeypatch, capsys):
@@ -242,7 +242,7 @@ def test_an_interrupted_delete_keeps_its_leftovers_from_create(profile, monkeypa
         stop.setattr(profiles, "_rmtree_with_retry", interrupted)
         with pytest.raises(KeyboardInterrupt):
             profiles.delete_profile("owned-delete", yes=True)
-    from hermes_constants import named_profile_delete_incomplete
+    from iskra_constants import named_profile_delete_incomplete
     assert named_profile_delete_incomplete(profile)
     with pytest.raises(FileExistsError, match="did not finish"):
         profiles.create_profile("owned-delete", no_alias=True, no_skills=True)
@@ -253,7 +253,7 @@ def test_a_refused_rename_keeps_a_partial_deletes_record(profile, monkeypatch):
     """The message offers rename to keep a partial delete's leftovers. Rename must leave the delete's
     ``incomplete`` record as it found it, during its owner wait (a kill there skips the finally) and
     after a refusal: read as ``deleted``, or cleared, the leftovers become a shell create erases."""
-    from hermes_constants import named_profile_delete_incomplete
+    from iskra_constants import named_profile_delete_incomplete
     note = profile / "preserved-note.txt"
     note.write_text("keep me")
 
@@ -287,7 +287,7 @@ def test_a_refused_rename_keeps_a_partial_deletes_record(profile, monkeypatch):
 def test_a_finished_delete_never_tombstones_a_create_that_cleared_it(profile, monkeypatch, capsys):
     """Another process's same-name create can clear the tombstone right after rmtree; recording the
     finished delete must not write it back over that create's new profile."""
-    from hermes_constants import clear_named_profile_deleted, named_profile_is_deleted
+    from iskra_constants import clear_named_profile_deleted, named_profile_is_deleted
     rmtree = profiles._rmtree_with_retry
 
     def removed_then_created_elsewhere(path, onexc):
@@ -338,7 +338,7 @@ def test_a_retried_partial_delete_leaves_a_replaceable_post_delete_shell(profile
 def test_a_finished_delete_whose_record_cannot_be_rewritten_says_how_to_finish(profile, monkeypatch, capsys):
     """The rmtree succeeded but rewriting the record failed (e.g. a Windows reader holding it): the
     record stays ``incomplete``, so the delete must say so and name the command that finishes it."""
-    from hermes_constants import TOMBSTONE_INCOMPLETE, profile_tombstone_path
+    from iskra_constants import TOMBSTONE_INCOMPLETE, profile_tombstone_path
     marker, real_open = profile_tombstone_path(profile), os.open
 
     def held(path, flags, *args, **kwargs):

@@ -224,10 +224,10 @@ def test_read_nous_provider_state_falls_back_to_global_root_for_share_auth_profi
     monkeypatch.setenv("ISKRA_HOME", str(profile))
     monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
 
-    import hermes_constants
+    import iskra_constants
     from iskra_cli import auth as auth_mod
 
-    monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: root)
+    monkeypatch.setattr(iskra_constants, "get_default_hermes_root", lambda: root)
     monkeypatch.setattr(auth_mod, "get_hermes_home", lambda: profile)
     monkeypatch.setattr(auth_mod, "_global_auth_store_cache", None)
     monkeypatch.setattr(auth_mod, "_auth_file_path", lambda: profile / "auth.json")

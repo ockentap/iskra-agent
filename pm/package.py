@@ -189,7 +189,7 @@ class Package:
         """Install-time remediation for a failed staged verification.
 
         verify() is also used by read-only inspection paths such as
-        hermes pm doctor and must stay side-effect free. The installer
+        iskra pm doctor and must stay side-effect free. The installer
         calls this hook only after a freshly staged entry fails verification.
         Return (remaining reason, remedy): an empty reason when remediation
         made the staged entry usable; an empty remedy keeps InstallError's.

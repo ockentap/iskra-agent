@@ -10,7 +10,7 @@ import stat
 import subprocess
 import zipfile
 
-import hermes_yaml
+import iskra_yaml
 import pytest
 
 from scripts.bundles import release_artifacts
@@ -172,7 +172,7 @@ def _write_mac_feed(path, version: str, zip_path, dmg_path, *, dmg_size: int | N
         "path": zip_path.name,
         "sha512": zip_sha,
     }
-    path.write_text(hermes_yaml.safe_dump(feed, sort_keys=False), encoding="utf-8")
+    path.write_text(iskra_yaml.safe_dump(feed, sort_keys=False), encoding="utf-8")
 
 
 def _add_outer_dmg(root, package, *, feed: bool) -> None:
@@ -236,7 +236,7 @@ def test_macos_record_verifies_outer_dmg_signature_blockmap_and_feed_consistency
 
     zip_bytes = package.read_bytes()
     zip_sha = base64.b64encode(hashlib.sha512(zip_bytes).digest()).decode("ascii")
-    feed.write_text(hermes_yaml.safe_dump({
+    feed.write_text(iskra_yaml.safe_dump({
         "version": "1.2.3",
         "files": [{"url": package.name, "sha512": zip_sha, "size": len(zip_bytes)}],
         "path": package.name,

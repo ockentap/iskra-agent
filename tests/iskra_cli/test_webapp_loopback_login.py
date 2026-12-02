@@ -303,7 +303,7 @@ def test_standalone_loopback_dashboard_is_unaffected(loopback_webapp, monkeypatc
     page = browser.get("/login")
     assert page.status_code == 200
     assert '<form class="provider-form" data-provider="basic"' in page.text
-    assert "Open with hermes webapp" not in page.text
+    assert "Open with iskra webapp" not in page.text
 
     token_headers = {"X-Hermes-Session-Token": _TOKEN}
     providers = browser.get("/api/auth/providers", headers=token_headers).json()["providers"]
@@ -315,13 +315,13 @@ def test_standalone_loopback_dashboard_is_unaffected(loopback_webapp, monkeypatc
 
 def test_gateway_dashboard_mount_loopback_webapp_stays_launch_link_only(tmp_path, monkeypatch):
     """Real GatewayDashboardMount on 127.0.0.1 sets private_launch=True, refuses browser cookie
-    sign-ins with hermes webapp guidance, and authorizes launch-link tokens."""
+    sign-ins with iskra webapp guidance, and authorizes launch-link tokens."""
     from gateway.run_api import GatewayDashboardMount
     from gateway.webapp_listener import WebappMount
     from iskra_cli import web_server, webapp_sign_in
     from iskra_cli.dashboard_auth import clear_providers, register_provider
     from iskra_cli.dashboard_auth.routes import _reset_password_rate_limit
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from plugins.dashboard_auth.basic import BasicAuthProvider, hash_password
 
     for key in ("bound_host", "bound_port", "auth_required", "trusted_public_hosts"):

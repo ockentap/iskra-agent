@@ -71,7 +71,7 @@ def _try_acquire_mcp_discovery_lock() -> Any:
     # would serialize discovery across profiles and never coordinate with B's own single-profile processes.
     from tools.mcp import client as _origin
     try:
-        from hermes_constants import get_hermes_home, get_hermes_home_override
+        from iskra_constants import get_hermes_home, get_hermes_home_override
         if get_hermes_home_override() is not None:
             lock_path = str(get_hermes_home() / ".mcp-discovery.lock")
         else:

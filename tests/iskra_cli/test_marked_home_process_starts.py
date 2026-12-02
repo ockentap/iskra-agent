@@ -74,14 +74,14 @@ def test_a_marked_profiles_container_mode_file_is_not_used(home, tmp_path, monke
     """``<home>/.container-mode`` names the container runtime (``backend=``, a name or a path) that every
     ``iskra`` command is handed to before it is parsed. In a marked home the file is the backend's own, so the
     command stays a host command: no program is started for it and it runs to its normal end."""
-    import hermes_constants
+    import iskra_constants
     from iskra_cli import main_container
 
     program, ran = _program(tmp_path, "runtime")
     ops = home / "profiles" / "ops"
     (ops / ".container-mode").write_text(f"backend={program}\ncontainer_name=stand-in\n", encoding="utf-8")
     monkeypatch.delenv("ISKRA_DEV", raising=False)
-    monkeypatch.setattr(hermes_constants, "is_container", lambda: False)
+    monkeypatch.setattr(iskra_constants, "is_container", lambda: False)
     handed_over: list[list[str]] = []  # the real call replaces this process with the program
     monkeypatch.setattr(main_container.os, "execvp", lambda file, argv: handed_over.append(list(argv)))
     _mark(home)
@@ -98,7 +98,7 @@ def test_a_marked_profiles_container_mode_file_is_not_opened(home, monkeypatch, 
     """What the backend leaves under ``<home>/.container-mode`` need not be a file the host can read: bytes
     that are not UTF-8, or a folder of that name. In a marked home the host does not open it, so the command
     runs to its normal end."""
-    import hermes_constants
+    import iskra_constants
 
     ops = home / "profiles" / "ops"
     if left == "a folder":
@@ -106,7 +106,7 @@ def test_a_marked_profiles_container_mode_file_is_not_opened(home, monkeypatch, 
     else:
         (ops / ".container-mode").write_bytes(b"backend=\xff\xfe\n")
     monkeypatch.delenv("ISKRA_DEV", raising=False)
-    monkeypatch.setattr(hermes_constants, "is_container", lambda: False)
+    monkeypatch.setattr(iskra_constants, "is_container", lambda: False)
     _mark(home)
     assert _hermes(monkeypatch, "config", "path") == 0
     assert str(ops / "config.yaml") in capsys.readouterr().out
@@ -116,7 +116,7 @@ def test_a_container_mode_file_written_during_the_start_is_not_used(home, tmp_pa
     """The backend of a marked profile writes its home at any moment, between two steps of one start too.
     Here ``.container-mode`` is gone at every look the host takes and back before every read. It is the
     backend's all the same: no program is started for it and the command runs to its normal end."""
-    import hermes_constants
+    import iskra_constants
     from iskra_cli import main_container
 
     program, ran = _program(tmp_path, "runtime")
@@ -134,7 +134,7 @@ def test_a_container_mode_file_written_during_the_start_is_not_used(home, tmp_pa
 
     monkeypatch.setattr(os.path, "lexists", gone_at_the_look_and_back_before_the_read)
     monkeypatch.delenv("ISKRA_DEV", raising=False)
-    monkeypatch.setattr(hermes_constants, "is_container", lambda: False)
+    monkeypatch.setattr(iskra_constants, "is_container", lambda: False)
     handed_over: list[list[str]] = []
     monkeypatch.setattr(main_container.os, "execvp", lambda file, argv: handed_over.append(list(argv)))
     _mark(home)
@@ -152,13 +152,13 @@ def test_a_marked_profiles_container_mode_fifo_is_not_opened(home, monkeypatch, 
     ``config path`` prints the path, ``serve`` refuses the marked profile."""
     import threading
 
-    import hermes_constants
+    import iskra_constants
 
     fifo = home / "profiles" / "ops" / ".container-mode"
     os.mkfifo(fifo)
     for name in ("ISKRA_DEV", "ISKRA_DISABLE_FAST_CHAT_LAUNCH", "ISKRA_DISABLE_FAST_SERVE_LAUNCH"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setattr(hermes_constants, "is_container", lambda: False)
+    monkeypatch.setattr(iskra_constants, "is_container", lambda: False)
     _mark(home)
     finished, released = threading.Event(), []
 

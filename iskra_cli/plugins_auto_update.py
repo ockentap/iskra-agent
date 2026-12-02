@@ -39,7 +39,7 @@ def plugin_update_lock(target: Path) -> Iterator[None]:
     A busy lock raises ``PluginOperationError`` after a short wait, so every caller reports it like
     any other refusal (nothing changed); reentrant per thread."""
     from iskra_cli.auth import _file_lock
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     lock = get_hermes_home() / "cache" / "plugin-update-locks" / f"{target.name}.lock"
     stack = ExitStack()
@@ -121,7 +121,7 @@ def set_auto_update(enabled: bool) -> dict[str, Any]:
     waiting out the rest of the interval."""
     from iskra_cli.config import get_config_path, is_managed
     from iskra_cli.config_backend import write_config_key
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     if is_managed():
         raise _pc().PluginOperationError(
@@ -253,4 +253,4 @@ def report_catalog_updates_after_hermes_update(home: Path, sibling_homes: list[t
             continue
         _clear_check_marker(profile_home)
         print(f"  → {len(behind)} plugin update(s) from the new catalog in {label}: {', '.join(behind)}")
-        print("    apply: hermes plugins update   (or turn on: hermes plugins auto-update on)")
+        print("    apply: iskra plugins update   (or turn on: iskra plugins auto-update on)")

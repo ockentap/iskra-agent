@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 import tui_gateway.server as srv
 from tui_gateway import methods_groups, owner_forward

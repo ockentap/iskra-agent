@@ -2,7 +2,7 @@
 
 Build the real image and verify the actual runtime behavior:
 
-  1. PUID/PGID env vars remap the hermes user UID/GID at boot
+  1. PUID/PGID env vars remap the iskra user UID/GID at boot
   2. ISKRA_UID/ISKRA_GID take precedence over PUID/PGID aliases
   3. NAS-style low UIDs (99:100) are accepted and remapped
   4. Invalid UIDs are rejected
@@ -17,7 +17,7 @@ from tests.docker.conftest import docker_exec, docker_exec_sh, poll_container, s
 def test_puid_pgid_remaps_hermes_user(
     built_image: str, container_name: str,
 ) -> None:
-    """PUID=1000 PGID=1000 must remap the hermes user to UID 1000."""
+    """PUID=1000 PGID=1000 must remap the iskra user to UID 1000."""
     start_container(built_image, container_name, "PUID=1000", "PGID=1000")
 
     r = docker_exec_sh(

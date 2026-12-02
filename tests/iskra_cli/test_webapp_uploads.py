@@ -21,7 +21,7 @@ from fastapi.testclient import TestClient
 
 from iskra_cli import profiles, staged_uploads, web_server
 from iskra_cli.web_routers import uploads
-from hermes_constants import WEBAPP_ATTACHMENT_MAX_BYTES, mark_named_profile_deleted
+from iskra_constants import WEBAPP_ATTACHMENT_MAX_BYTES, mark_named_profile_deleted
 
 
 _SESSION_HEADER = "X-Hermes-Session-Token"

@@ -7,7 +7,7 @@ return value that crosses the wire as a generic placeholder fails here the way i
 import os
 import sys
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 from iskra_cli import plugins as plugins_mod

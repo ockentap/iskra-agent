@@ -1,4 +1,4 @@
-"""Tests for state.db health/stats collection (hermes doctor section).
+"""Tests for state.db health/stats collection (iskra doctor section).
 
 Covers:
 - ``_state.dbfile.collect_state_db_stats``: read-only, best-effort stats

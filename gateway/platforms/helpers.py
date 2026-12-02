@@ -391,7 +391,7 @@ class ThreadParticipationTracker:
         self._threads: dict[str, None] = dict.fromkeys(str(t) for t in self._load())
 
     def _state_path(self) -> Path:
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         return get_hermes_home() / f"{self._platform}_threads.json"
 
     def _load(self) -> list[str]:
@@ -509,7 +509,7 @@ def _read_or_create_log_hash_salt(home: Path) -> bytes:
 
 
 def _log_hash_salt() -> bytes:
-    from hermes_constants import get_hermes_home, hermes_home_key
+    from iskra_constants import get_hermes_home, hermes_home_key
     try:
         home = get_hermes_home()
         key = hermes_home_key(home)

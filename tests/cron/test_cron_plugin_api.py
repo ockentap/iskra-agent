@@ -11,14 +11,14 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 from agent.secret_scope import current_secret_scope, get_secret, reset_secret_scope, set_secret_scope
 from cron import jobs
 from cron.execution_identity import enter_cron_execution, exit_cron_execution
 from cron.plugin_api import AmbiguousJobReference, delivery_platforms, ensure_named_job
 from cron.scheduler import CronSchedulerRegistrationError
 from iskra_cli.plugin_validate import validate_plugin_dir
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 TELEGRAM_CHAT = "-100111222"
 DISCORD_CHAT = "987654321"
@@ -300,7 +300,7 @@ def test_unknown_job_and_no_cron_run_answer_none():
 
 def test_a_hosted_activity_cannot_target_another_profile(target, registered):
     from agent.runtime_scope import bind_state
-    from hermes_scope import Principal, Scope, ScopeSwitchRefused
+    from iskra_scope import Principal, Scope, ScopeSwitchRefused
 
     with bind_state(Scope("acme", "agent-7", Principal("u1"), owner=Principal("u1"), can_administer=True)):
         with pytest.raises(ScopeSwitchRefused):

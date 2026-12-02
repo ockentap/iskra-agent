@@ -85,7 +85,7 @@ def _(rid, params: dict) -> dict:
     if not enabled:
         from iskra_cli.observability.shared_metrics_desktop import purge_onboarding_latches
         from iskra_cli.observability.shared_metrics_process import purge_pending_receipts
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         purge_onboarding_latches()
         purge_pending_receipts(get_hermes_home())

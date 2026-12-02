@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Optional
 
 from gateway.whatsapp_identity import expand_whatsapp_aliases, normalize_whatsapp_identifier
-from hermes_constants import get_default_hermes_root, get_hermes_dir, get_hermes_home
+from iskra_constants import get_default_hermes_root, get_hermes_dir, get_hermes_home
 from utils import atomic_json_write, file_cache_version
 
 logger = logging.getLogger(__name__)
@@ -47,7 +47,7 @@ PAIRING_DIR = None
 # eagerly: this module is imported once by the long-lived gateway process at container/process boot, and
 # computing the path eagerly freezes it to whatever ISKRA_HOME/profile context existed at that exact import
 # moment for the rest of the process's lifetime -- even if a context-local override (see
-# hermes_constants.set_hermes_home_override) is established afterward. A freshly-started, short-lived
+# iskra_constants.set_hermes_home_override) is established afterward. A freshly-started, short-lived
 # process (e.g. the ``iskra pairing`` CLI) re-imports this module later with the final environment already
 # in place, so it never observes the stale value -- the resulting asymmetry is what made pending pairing
 # codes issued by the gateway unrecoverable while CLI-side writes to the same directory kept working
@@ -264,9 +264,9 @@ def _load_json_file(path: Path) -> dict:
         euid = os.geteuid() if hasattr(os, "geteuid") else "n/a"  # no geteuid on Windows
         logger.warning(
             "Pairing file %s exists but is not readable as uid=%s (%s; %s). "
-            "If you ran `docker exec <container> hermes pairing approve ...` as root, "
+            "If you ran `docker exec <container> iskra pairing approve ...` as root, "
             "re-run with `docker exec -u hermes <container> ...` and "
-            "chown the existing file to the hermes user, or restart the "
+            "chown the existing file to the iskra user, or restart the "
             "container so the entrypoint can fix ownership.",
             path, euid, owner_info, e,
         )

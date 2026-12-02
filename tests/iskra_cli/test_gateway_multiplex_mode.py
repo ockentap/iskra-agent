@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-import hermes_constants
+import iskra_constants
 from gateway.config import GatewayConfig, load_gateway_config
 from iskra_cli import gateway_migrate as gm
 from iskra_cli import gateway_multiplex_mode as mode
@@ -37,7 +37,7 @@ def fleet(tmp_path, monkeypatch):
     monkeypatch.delenv("GATEWAY_MULTIPLEX_PROFILES", raising=False)
     for name in ("TELEGRAM_BOT_TOKEN", "DISCORD_BOT_TOKEN", "API_SERVER_KEY", "WEBHOOK_ENABLED"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None)
     services: dict[str, list] = {}
     pids: dict[str, int] = {}
     monkeypatch.setattr(gm, "_installed_services", lambda home: services.get(_name(home), []))
@@ -47,7 +47,7 @@ def fleet(tmp_path, monkeypatch):
 
 
 def _name(home: Path) -> str:
-    return hermes_constants.profile_name_for_home(home) or "default"
+    return iskra_constants.profile_name_for_home(home) or "default"
 
 
 def test_default_config_is_on_but_the_loader_leaves_an_unset_flag_undecided():

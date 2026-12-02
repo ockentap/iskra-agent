@@ -382,7 +382,7 @@ def test_write_json_does_not_recreate_a_home_removed_after_its_dir_resolved(plug
     deleted or renamed in between."""
     import shutil
 
-    from hermes_constants import mark_named_profile_deleted
+    from iskra_constants import mark_named_profile_deleted
 
     home = tmp_path / "live" / ".hermes" / "profiles" / "b"
     home.mkdir(parents=True)

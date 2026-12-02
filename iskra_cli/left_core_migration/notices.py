@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 def defer_startup_notice(message: str, *, log: bool = True) -> None:
     """Hand *message* to the active home's next turn someone sees (:func:`claim_kept_notices`), once.
     For boot-path work that runs before any agent exists. *log* False: the caller already logged it."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     if log:
         logger.warning(message)
     _queue_notice(Path(get_hermes_home()), message)
@@ -77,5 +77,5 @@ def _claim_notices(home: Path) -> list[str]:
 
 def claim_kept_notices() -> list[str]:
     """Every notice kept for the active home in any process, for a turn someone sees (exactly once)."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     return _claim_notices(Path(get_hermes_home()))

@@ -57,7 +57,7 @@ def _expanded(home: _Optional[str | _Path]) -> _Optional[_Path]:
     the existence check, the profile bind and the cron store all name one directory."""
     if home is None:
         return None
-    from hermes_constants import _expand_hermes_home
+    from iskra_constants import _expand_hermes_home
     return _expand_hermes_home(str(home))
 
 

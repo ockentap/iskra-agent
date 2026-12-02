@@ -24,7 +24,7 @@ _holder = threading.local()
 
 
 def registry_path() -> Path:
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     return get_hermes_home() / _REGISTRY_NAME
 
 

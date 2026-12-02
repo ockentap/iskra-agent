@@ -17,7 +17,7 @@ from urllib.parse import quote
 import urllib.error
 import urllib.request
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from iskra_cli.source_releases import OFFICIAL_REPOSITORY, _GITHUB_ORIGIN, resolve_source_target
 
 logger = logging.getLogger(__name__)
@@ -370,7 +370,7 @@ def _read_runtime_verdict(repository: str, sha: str) -> Optional[bool]:
 
     try:
         # Only the directories SCHEMA_SOURCES names, one small listing each (a recursive listing of a
-        # release is several MiB): the root today, hermes_agent/ and its hermes_state/ after the move,
+        # release is several MiB): the root today, hermes_agent/ and its iskra_state/ after the move,
         # and the SQLite backend's folder.
         listed: dict[str, list] = {}
         for directory in dict.fromkeys(pattern.rpartition("/")[0] for pattern in SCHEMA_SOURCES):
@@ -650,7 +650,7 @@ def main() -> None:
     args = parser.parse_args()
     with contextlib.redirect_stdout(sys.stderr):
         if args.set_channel:
-            from hermes_constants import set_hermes_home_override
+            from iskra_constants import set_hermes_home_override
             from iskra_cli.update_channel import set_install_channel
 
             # The record belongs in the --home profile's config.yaml, as the check reads it.

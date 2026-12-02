@@ -4,7 +4,7 @@ import json
 import os
 import sys
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 from iskra_cli import plugins as plugins_mod
@@ -289,7 +289,7 @@ def test_a_caller_bound_to_another_profile_lends_its_scope_to_no_other_profiles_
     secondary that starts the launch profile's host leaves it on the env the process loaded, not on a launch
     ``.env`` edited since."""
     from agent import secret_scope as ss
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     from tui_gateway import server
 
     def runner(name):
@@ -333,7 +333,7 @@ def test_a_secondary_profiles_launcher_under_task_local_multiplexing_expands_fro
     ticker firing a sibling's job): that profile's launcher expands from its own ``.env``, never the launch
     profile's value for the name, whichever context the host start runs in."""
     from agent import secret_scope as ss
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     from tui_gateway.launch_profile_policy import owner_secret_scope
 
     def runner(name):
@@ -374,7 +374,7 @@ def test_a_crash_restart_under_multiplexing_runs_the_profiles_own_launcher(tmp_p
     import signal
 
     from agent import secret_scope as ss
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     from tests.waiting import wait_until
     from tools.registry import registry
     from tui_gateway.launch_profile_policy import owner_secret_scope
@@ -506,7 +506,7 @@ def test_a_marked_profiles_managed_launcher_expands_against_the_process_env_unde
     its ``${VAR}``s expanded against the process env as for any profile, not through a scope built for its home."""
     from agent import secret_scope as ss
     from iskra_cli import profiles_run_elsewhere as pre
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     ran, runner = tmp_path / "launcher.ran", tmp_path / "runner"
     runner.write_text(f'#!/bin/sh\necho ran >> "{ran}"\nexec "$@"\n', encoding="utf-8")
@@ -545,7 +545,7 @@ def test_a_secondary_profiles_managed_launcher_expands_against_the_process_env_u
     import contextlib
 
     from agent import secret_scope as ss
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     from tui_gateway import server
 
     ran, runner = tmp_path / "launcher.ran", tmp_path / "runner"
@@ -586,7 +586,7 @@ def test_a_secondarys_provider_extraction_runs_under_the_launcher_its_host_start
     context holds no secret scope. An extraction there once the start is over chooses again."""
     from iskra_cli.plugin_isolation import extraction_launcher
     from agent import secret_scope as ss
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     seen, runner = tmp_path / "seen", tmp_path / "runner"
     runner.write_text(f'#!/bin/sh\necho "$1" >> "{seen}"\nshift\nexec "$@"\n', encoding="utf-8")
@@ -685,7 +685,7 @@ def test_a_managed_launcher_that_expands_to_nothing_is_not_replaced_by_a_profile
     """A managed launcher whose ``${VAR}`` the process env sets empty is still the administrator's: the host starts
     with no launcher rather than expanding the same reference again against the profile's ``.env``."""
     from agent import secret_scope as ss
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     ran, runner = tmp_path / "launcher.ran", tmp_path / "runner"
     runner.write_text(f'#!/bin/sh\necho ran >> "{ran}"\nexec "$@"\n', encoding="utf-8")

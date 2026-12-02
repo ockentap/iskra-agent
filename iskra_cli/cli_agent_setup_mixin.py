@@ -582,7 +582,7 @@ class CLIAgentSetupMixin:
         from cli import ChatConsole, _DIM, _RST, _accent_hex, _cprint
         session_meta = self._session_db.get_session(self.session_id)
         # Quiet mode (tool_progress_mode == "off") routes resume status lines to
-        # stderr so stdout stays machine-readable for `$(hermes chat -Q --resume ...)`.
+        # stderr so stdout stays machine-readable for `$(iskra chat -Q --resume ...)`.
         # Without this, the resume banner pollutes captured stdout. See #11793.
         _quiet_mode = getattr(self, "tool_progress_mode", "full") == "off"
 
@@ -785,7 +785,7 @@ class CLIAgentSetupMixin:
             console = ChatConsole()
             from iskra_cli.cli_chat_error_copy import agent_init_failure_message
             console.print(f"[bold red]{_escape(agent_init_failure_message(e))}[/]")
-            from hermes_constants import partial_update_hint
+            from iskra_constants import partial_update_hint
             for line in partial_update_hint(e):
                 console.print(line)
             return False

@@ -72,11 +72,11 @@ _OWNERS = {
         "bridge = out / 'bridge'; bridge.mkdir()\n"
         "(bridge / 'bridge.js').write_text('import os, sys\\nos.execv(sys.executable, ' + repr(child) + ')\\n',\n"
         "                                  encoding='utf-8')\n"
-        "import hermes_constants\n"
+        "import iskra_constants\n"
         "from gateway.platforms import whatsapp_common\n"
         "from iskra_cli.web_routers import messaging\n"
         "whatsapp_common.resolve_whatsapp_bridge_dir = lambda: bridge\n"
-        "hermes_constants.find_node_executable = lambda name: sys.executable\n"
+        "iskra_constants.find_node_executable = lambda name: sys.executable\n"
         "messaging._ensure_whatsapp_bridge_dependencies = lambda bridge_dir: None\n"
         "messaging._spawn_whatsapp_pairing_process(out / 'session', 'bot')\n"
     ),

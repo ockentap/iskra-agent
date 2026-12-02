@@ -27,7 +27,7 @@ from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Dict, Any, Literal, Optional, List, Tuple, Set
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli.cli_output import line_input
 from iskra_cli.colors import Colors, color
@@ -35,14 +35,14 @@ from iskra_cli import managed_scope
 from iskra_cli.default_soul import DEFAULT_SOUL_MD, is_legacy_template_soul
 from iskra_cli.left_core_migration import profile_env_names as _left_core_profile_env
 from iskra_cli.secret_prompt import masked_secret_prompt
-# Managed-mode, container and ISKRA_UID/GID policy live in hermes_constants (import-safe);
+# Managed-mode, container and ISKRA_UID/GID policy live in iskra_constants (import-safe);
 # re-exported here so existing callers/patch targets keep working.
-from hermes_constants import (
+from iskra_constants import (
     _IGNORED_MANAGED_VALUES, _LEGACY_MANAGED_SYSTEM, _MANAGED_FALSE_VALUES, _MANAGED_TRUE_VALUES,
     _chown_to_hermes_uid, _container_or_chmod_skipped, _resolve_hermes_uid_gid,
     apply_secure_dir_policy, get_managed_system)
-# Re-export from hermes_constants — canonical definition lives there.
-from hermes_constants import LAUNCH_ONLY_ENV_KEYS, get_hermes_home, is_launch_only_env_key, get_process_hermes_home
+# Re-export from iskra_constants — canonical definition lives there.
+from iskra_constants import LAUNCH_ONLY_ENV_KEYS, get_hermes_home, is_launch_only_env_key, get_process_hermes_home
 from utils import atomic_replace, fast_safe_load, file_cache_version, file_signature, mkstemp_beside
 from iskra_cli.config_set_scalars import _SCALAR_WORDS, _coerce_float, _coerce_int, _quoted_bool
 from iskra_cli.config_issues import ConfigIssue, _issue
@@ -305,9 +305,9 @@ def detect_install_method(project_root: Optional[Path] = None) -> str:
 
 
 def _running_in_container() -> bool:
-    """Import-safe wrapper around ``hermes_constants.is_container``."""
+    """Import-safe wrapper around ``iskra_constants.is_container``."""
     try:
-        from hermes_constants import is_container
+        from iskra_constants import is_container
 
         return is_container()
     except Exception:
@@ -400,7 +400,7 @@ def get_container_exec_info() -> Optional[dict]:
     if os.environ.get("ISKRA_DEV") == "1":
         return None
 
-    from hermes_constants import is_container
+    from iskra_constants import is_container
     if is_container():
         return None
 
@@ -484,7 +484,7 @@ def _secure_dir(path):
     deployments need this so profile subdirs created at runtime by kanban workers don't land as root:root
     and block subsequent uid-mapped workers).
 
-    Delegates to the canonical import-safe primitive ``hermes_constants.apply_secure_dir_policy``
+    Delegates to the canonical import-safe primitive ``iskra_constants.apply_secure_dir_policy``
     so callers outside this package (``get_scratch_dir``) share one implementation (#117347).
     """
     return apply_secure_dir_policy(path)
@@ -569,7 +569,7 @@ def ensure_hermes_home():
 
     # Named profiles must be created explicitly. Check tombstones BEFORE the memo so a stale
     # empty shell cannot skip the deleted-profile guard.
-    from hermes_constants import assert_named_profile_home_live
+    from iskra_constants import assert_named_profile_home_live
     assert_named_profile_home_live(home)
     if key in _ISKRA_HOME_ENSURED and home.is_dir():
         return
@@ -1121,7 +1121,7 @@ def warn_deprecated_cwd_env_vars() -> None:
         if val:
             lines.append(f"  \033[33m⚠\033[0m {name}={val} found in .env — this is deprecated.")
     if lines:
-        from hermes_constants import display_hermes_home
+        from iskra_constants import display_hermes_home
 
         hint_path = display_hermes_home()
         lines.insert(0, "\033[33m⚠ Deprecated .env settings detected:\033[0m")
@@ -1202,7 +1202,7 @@ def migrate_config(interactive: bool = True, quiet: bool = False) -> dict[str, A
         msg = newer_stamp_message(current_ver) if newer else support_floor_message()
         results["warnings"].append(msg)
         # stderr so it is visible even on quiet startup paths.
-        sys.stderr.write(f"⚠ hermes config: {msg}\n")
+        sys.stderr.write(f"⚠ iskra config: {msg}\n")
         if not quiet:
             print(f"  ⚠ {msg}")
     else:
@@ -1273,7 +1273,7 @@ def _offer_list(heading: str, items: list[str], question: str) -> bool:
         print(f"    • {item}")
     print()
     if not _ask_yes_no(question):
-        print("  Set later with: hermes config set <key> <value>")
+        print("  Set later with: iskra config set <key> <value>")
         return False
     print()
     return True
@@ -2208,8 +2208,8 @@ _FALLBACK_COMMENT = """
 #
 # Supported providers:
 #   openrouter   (OPENROUTER_API_KEY)  — routes to any model
-#   openai-codex (OAuth — hermes auth) — OpenAI Codex
-#   nous         (OAuth — hermes auth) — Nous Portal
+#   openai-codex (OAuth — iskra auth) — OpenAI Codex
+#   nous         (OAuth — iskra auth) — Nous Portal
 #   zai          (ZAI_API_KEY)         — Z.AI / GLM
 #   kimi-coding  (KIMI_API_KEY)        — Kimi / Moonshot
 #   kimi-coding-cn (KIMI_CN_API_KEY)   — Kimi / Moonshot (China)
@@ -2318,7 +2318,7 @@ def _note_policy(setter: str, raw: Any) -> None:
     """Record the loaded profile's redaction policy for the log formatter, which never reads config."""
     note = getattr(sys.modules.get("agent.redact"), setter, None)
     if note is not None:
-        from hermes_constants import hermes_home_key
+        from iskra_constants import hermes_home_key
         note(hermes_home_key(), raw)
 
 
@@ -3024,7 +3024,7 @@ def _refuse_container_type_mismatch(key: str, value: Any, user_config: dict[str,
     literal = "[item, ...]" if expected == "list" else "{key: value}"
     _exit_invalid(
         f"✗ Cannot set '{key}': it must be a {expected}, got a {got} — nothing was written.\n"
-        f"  Pass a YAML/JSON literal, e.g.:\n    hermes config set {key} '{literal}'\n"
+        f"  Pass a YAML/JSON literal, e.g.:\n    iskra config set {key} '{literal}'\n"
         "  or edit config.yaml directly.")
 
 
@@ -3393,15 +3393,15 @@ def _run_write_command(fn, *args) -> None:
         _exit_invalid(f"✗ {exc}")
 
 
-_USAGE_GET = ("Usage: hermes config get <key> [--json] [--raw]", [
+_USAGE_GET = ("Usage: iskra config get <key> [--json] [--raw]", [
     "iskra config get model", "iskra config get terminal.backend",
     "iskra config get skills.config --json"], None)
-_USAGE_SET = ("Usage: hermes config set [--force] <key> <value>", [
+_USAGE_SET = ("Usage: iskra config set [--force] <key> <value>", [
     "iskra config set model anthropic/claude-sonnet-4", "iskra config set terminal.backend docker",
     "iskra config set OPENROUTER_API_KEY sk-or-..."], [
     "", "  --force: skip the unknown-key notice for unrecognized keys,",
     "           and allow a scalar to replace a whole mapping section"])
-_USAGE_UNSET = ("Usage: hermes config unset <key>", [
+_USAGE_UNSET = ("Usage: iskra config unset <key>", [
     "iskra config unset model", "iskra config unset terminal.backend",
     "iskra config unset OPENROUTER_API_KEY"], None)
 
@@ -3538,15 +3538,15 @@ _CONFIG_SUBCOMMANDS = {
     "check": _cmd_config_check}
 
 _CONFIG_USAGE = """Available commands:
-  hermes config           Show current configuration
-  hermes config edit      Open config in editor
-  hermes config get <key>          Print a resolved config value
-  hermes config set <key> <value>   Set a config value
-  hermes config unset <key>        Remove a config value
-  hermes config check     Check for missing, outdated, or inactive config
-  hermes config migrate   Update config with new options
-  hermes config path      Show config file path
-  hermes config env-path  Show .env file path"""
+  iskra config           Show current configuration
+  iskra config edit      Open config in editor
+  iskra config get <key>          Print a resolved config value
+  iskra config set <key> <value>   Set a config value
+  iskra config unset <key>        Remove a config value
+  iskra config check     Check for missing, outdated, or inactive config
+  iskra config migrate   Update config with new options
+  iskra config path      Show config file path
+  iskra config env-path  Show .env file path"""
 
 
 def config_command(args):

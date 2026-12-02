@@ -53,7 +53,7 @@ def _err(kind: str, message: str) -> SshReachError:
 
 def backend_profile_arg(profile: object) -> str | None:
     """A profile safe for ``--profile <name>`` (CLI-normalized), else None (profile-id-guard.ts)."""
-    from hermes_constants import PROFILE_ID_RE
+    from iskra_constants import PROFILE_ID_RE
 
     if not isinstance(profile, str):
         return None

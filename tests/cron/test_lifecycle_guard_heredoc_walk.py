@@ -102,7 +102,7 @@ class TestCodeConsumerBodyVisibleToLifecycleScan:
         """#88336 semantics unchanged: a cat-owned body is documentation, not a command."""
         command = (
             "cat > /tmp/runbook.txt <<'EOF'\n"
-            "a human can run: hermes gateway restart\n"
+            "a human can run: iskra gateway restart\n"
             "EOF"
         )
         assert guard(command, cwd="/tmp") is False

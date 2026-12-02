@@ -1343,7 +1343,7 @@ function Resolve-HermesUpdateOutcome($StepResult) {
 # record keeps finished_at null, so it never matches.
 function Get-CommittedReceiptOutcome {
     $root = $HermesHome
-    # hermes_constants.get_default_hermes_root: a <root>\profiles\<name> home files under <root>
+    # iskra_constants.get_default_hermes_root: a <root>\profiles\<name> home files under <root>
     $parent = Split-Path -Parent $root
     if ($parent -and (Split-Path -Leaf $parent) -eq 'profiles') { $root = Split-Path -Parent $parent }
     $path = Join-Path $root 'logs\update_receipts\latest.json'

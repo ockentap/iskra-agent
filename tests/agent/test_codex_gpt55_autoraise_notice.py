@@ -20,7 +20,7 @@ import contextlib
 import io
 from pathlib import Path
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from run_agent import AIAgent
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
 

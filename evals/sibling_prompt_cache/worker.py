@@ -40,7 +40,7 @@ os.chdir(ws)
 sys.path.insert(0, TREE)
 
 import agent.turn_response_check as trc
-from hermes_state import SessionDB
+from iskra_state import SessionDB
 from run_agent import AIAgent
 from agent.subagents.spawn import delegate_task
 

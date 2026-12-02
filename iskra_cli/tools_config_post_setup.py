@@ -35,7 +35,7 @@ def _ensure_browser_use_cli() -> None:
         _print_success("    browser_exec ready (browser-harness, bundled with Hermes)")
     else:
         _print_warning("    browser-harness is missing from Hermes's Python environment")
-        _print_info("    Re-sync it with: hermes update")
+        _print_info("    Re-sync it with: iskra update")
 
 
 def _post_setup_lightpanda() -> None:
@@ -58,7 +58,7 @@ def _post_setup_chromium() -> None:
     Docker image (its baked build) own their payloads, so a miss there is a hint, never a download."""
     import pm
     from iskra_cli.browser_runtime import BAKED_EXECUTABLE_FILE, chromium_executable, chromium_missing_hint
-    from hermes_constants import is_termux
+    from iskra_constants import is_termux
 
     _ensure_browser_use_cli()
     if chromium_executable() is None and not (is_termux() or BAKED_EXECUTABLE_FILE.exists()):
@@ -66,7 +66,7 @@ def _post_setup_chromium() -> None:
             pm.ensure("chromium", explicit=True)
         except (RuntimeError, OSError) as exc:  # pm.InstallError, a download or worker failure
             _print_warning(f"    Chromium install failed: {exc}")
-            _info_lines("Retry with: hermes tools post-setup chromium")
+            _info_lines("Retry with: iskra tools post-setup chromium")
             return
     found = chromium_executable()
     if found is None:
@@ -121,7 +121,7 @@ def _post_setup_python(spec: dict) -> None:
         pm.sync_venv([spec["extra"]], explicit=True)
     except (pm.InstallError, OSError, ValueError) as exc:
         _print_warning(f"    {label} install failed: {exc}")
-        _info_lines("Retry with: hermes tools")
+        _info_lines("Retry with: iskra tools")
         return
     _print_success(f"    {label} dependencies ready. Restart Hermes to use them.")
     _info_lines(*spec["on_install"], *spec["always"])
@@ -151,7 +151,7 @@ def _post_setup_xai_grok() -> None:
         from iskra_cli.config import save_env_value
     except Exception as exc:
         _print_warning(f"    Could not load setup helpers: {exc}")
-        _info_lines("Run later: hermes auth add xai-oauth   (or set XAI_API_KEY)")
+        _info_lines("Run later: iskra auth add xai-oauth   (or set XAI_API_KEY)")
         return
 
     idx = prompt_choice(
@@ -163,14 +163,14 @@ def _post_setup_xai_grok() -> None:
         if _run_xai_oauth_login_from_setup():
             _print_success("    Logged in — xAI will use these OAuth credentials")
         else:
-            _print_warning("    xAI Grok OAuth login did not complete. Run later: hermes auth add xai-oauth")
+            _print_warning("    xAI Grok OAuth login did not complete. Run later: iskra auth add xai-oauth")
     elif idx == 1:
         api_key = _setup_prompt("    xAI API key", password=True)
         if api_key:
             save_env_value("XAI_API_KEY", api_key)
             _print_success("    XAI_API_KEY saved")
         else:
-            _print_warning("    No API key provided. Run later: hermes auth add xai-oauth")
+            _print_warning("    No API key provided. Run later: iskra auth add xai-oauth")
     else:
         _print_info("    xAI will remain inactive until credentials are configured.")
 
@@ -279,7 +279,7 @@ def run_post_setup_command(args) -> int:
     backend setup without re-implementing install logic. Exit code: 0 ok, 2 unknown key."""
     key = getattr(args, "post_setup_key", None)
     if not key:
-        _print_error("Usage: hermes tools post-setup <key>")
+        _print_error("Usage: iskra tools post-setup <key>")
         return 2
     valid = valid_post_setup_keys()
     if key not in valid:

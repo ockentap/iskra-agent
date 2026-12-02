@@ -16,7 +16,7 @@ from pm.environments import install_state_dir, site_packages
 
 ROOT = Path(__file__).resolve().parents[2]
 BOOT_FILES = (
-    "hermes_bootstrap.py", "hermes_constants.py", "iskra_cli/__init__.py", "iskra_cli/_launchers.py",
+    "iskra_bootstrap.py", "iskra_constants.py", "iskra_cli/__init__.py", "iskra_cli/_launchers.py",
     "hermes_agent/__init__.py", "hermes_agent/compat/__init__.py", "hermes_agent/compat/finder.py",
     "hermes_agent/compat/moves.py",
     "pm/environments.py", "pm/filesystem.py", "pm/paths.py", "iskra_cli/runtime_state.py",
@@ -586,10 +586,10 @@ def test_sync_migrates_old_store_wrapper_before_python_collection(tmp_path, monk
     assert Path(json.loads(result.stdout)["exe"]) == store / "python-B/bin/python3"
 
 def _torn_by_a_killed_merge(tmp_path, monkeypatch):
-    """A git install whose update was killed mid-merge while git rewrote ``hermes_constants.py``.
+    """A git install whose update was killed mid-merge while git rewrote ``iskra_constants.py``.
 
     Git rewrites a file as unlink, create, write: the kill left HEAD at the old commit, the
-    interrupted-pull marker of a dead updater, ``.git/index.lock`` and no ``hermes_constants.py``.
+    interrupted-pull marker of a dead updater, ``.git/index.lock`` and no ``iskra_constants.py``.
     """
     repo, home, interpreter = fixture_tree(tmp_path, monkeypatch)
     for relative in ("iskra_cli/update_lock.py", "iskra_cli/update_custody.py"):
@@ -605,7 +605,7 @@ def _torn_by_a_killed_merge(tmp_path, monkeypatch):
     git("add", "-A")
     git("commit", "-qm", "pre")
     pre = git("rev-parse", "HEAD")
-    constants = repo / "hermes_constants.py"
+    constants = repo / "iskra_constants.py"
     original = constants.read_bytes()
     constants.write_bytes(original + b"\nTARGET_ONLY = 1\n")
     git("commit", "-qam", "target")
@@ -615,7 +615,7 @@ def _torn_by_a_killed_merge(tmp_path, monkeypatch):
 
     marker = _early_recovery.interrupted_pull_marker(repo)
     # The updater records the git it moved the tree with: a Windows install's only git is PM's
-    # store copy, which the repair cannot look up through ``pm`` (it imports hermes_constants).
+    # store copy, which the repair cannot look up through ``pm`` (it imports iskra_constants).
     marker.write_text(f"pid=0\npre={pre}\ntarget={target}\nstash=\ngit={shutil.which('git')}\n",
                       encoding="utf-8", newline="")
     constants.unlink()
@@ -628,10 +628,10 @@ def _torn_by_a_killed_merge(tmp_path, monkeypatch):
 @pytest.mark.parametrize("surface", ["launcher", "runtime-command"])
 def test_a_merge_killed_writing_hermes_constants_is_repaired_by_the_next_launch(tmp_path, monkeypatch, surface):
     """C1 recovery reachability: the launcher reaches the repair before importing any other
-    checkout module, so a torn ``hermes_constants.py`` is put back instead of killing every launch."""
+    checkout module, so a torn ``iskra_constants.py`` is put back instead of killing every launch."""
     repo, home, interpreter, pre, original, marker = _torn_by_a_killed_merge(tmp_path, monkeypatch)
     env = dict(os.environ)
-    env.pop("ISKRA_HOME", None)  # the default-home pin itself needs hermes_constants
+    env.pop("ISKRA_HOME", None)  # the default-home pin itself needs iskra_constants
     env.pop("ISKRA_RUNTIME_DIR", None)
     env.pop("PYTEST_CURRENT_TEST", None)  # the repair stands down in a checkout pytest itself runs from
     no_git = tmp_path / "path-without-git"
@@ -646,12 +646,12 @@ def test_a_merge_killed_writing_hermes_constants_is_repaired_by_the_next_launch(
         command = _launchers.runtime_command(repo, python=interpreter)
     result = subprocess.run(command, cwd=tmp_path, env=env, capture_output=True,
                             text=True, encoding="utf-8", errors="replace", timeout=60, check=False)
-    assert "No module named 'hermes_constants'" not in result.stderr, result.stderr
+    assert "No module named 'iskra_constants'" not in result.stderr, result.stderr
     assert result.returncode == 7, result.stdout + result.stderr
     receipt = json.loads(result.stdout.strip().splitlines()[-1])
     assert receipt["value"] == "repaired"
     assert Path(receipt["home"]) == home, "the default home is still pinned, after the repair"
-    assert (repo / "hermes_constants.py").read_bytes() == original
+    assert (repo / "iskra_constants.py").read_bytes() == original
     assert not marker.exists() and not (repo / ".git" / "index.lock").exists()
     head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True,
                           text=True, encoding="utf-8", check=True).stdout.strip()

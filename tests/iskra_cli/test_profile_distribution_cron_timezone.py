@@ -17,7 +17,7 @@ import pytest
 
 pytest.importorskip("croniter")
 
-import hermes_time
+import iskra_time
 from cron import jobs
 from iskra_cli.profile_distribution import (
     DistributionError, DistributionManifest, install_distribution, update_distribution,
@@ -36,10 +36,10 @@ def operator_env(tmp_path, monkeypatch):
     monkeypatch.delenv("ISKRA_TIMEZONE", raising=False)
     instant = datetime(2026, 11, 4, 18, 0, tzinfo=UTC)
     monkeypatch.setattr(jobs, "_hermes_now",
-                        lambda: instant.astimezone(hermes_time.get_timezone() or UTC))
-    hermes_time.reset_cache()
+                        lambda: instant.astimezone(iskra_time.get_timezone() or UTC))
+    iskra_time.reset_cache()
     yield tmp_path
-    hermes_time.reset_cache()
+    iskra_time.reset_cache()
 
 
 def _ship(root, records):
@@ -105,10 +105,10 @@ def test_a_shipped_pin_fires_on_new_york_time_for_every_user(operator_env, user_
          "deliver": "local"}])
     plan = install_distribution(str(staged), name="desk")
     (plan.target_dir / "config.yaml").write_text(f"timezone: {user_zone}\n", encoding="utf-8")
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     token = set_hermes_home_override(str(plan.target_dir))
     try:
-        hermes_time.reset_cache()
+        iskra_time.reset_cache()
         with jobs.use_cron_store(plan.target_dir):
             pre = jobs.resume_job("premarket0001")
             brief = jobs.resume_job("morningbrf01")

@@ -68,7 +68,7 @@ def _sandbox(tmp_path, *, hermes=None, before_stage=""):
     creates its private stage, i.e. after its own import check failed."""
     system_path = _system_path()
     if shutil.which("hermes", path=system_path):
-        pytest.skip("a hermes on the system PATH would take the PM branch")
+        pytest.skip("a iskra on the system PATH would take the PM branch")
     home, stubs = tmp_path / "home", tmp_path / "stubs"
     home.mkdir()
     stubs.mkdir()
@@ -78,7 +78,7 @@ def _sandbox(tmp_path, *, hermes=None, before_stage=""):
         exec {shlex.quote(sys.executable)} "$@"
         """))
     _script(stubs / "mktemp", f"{before_stage}\nexec {shlex.quote(shutil.which('mktemp'))} \"$@\"\n")
-    if hermes is not None:
+    if iskra is not None:
         # The shipped docs invoke the `iskra` entry point; stub it (and the legacy
         # name) so the block resolves the same interpreter either way.
         _script(stubs / "iskra", f"echo {hermes}\n")

@@ -21,7 +21,7 @@ from gateway import status as gateway_status
 from gateway.status_scoped_locks import release_scoped_lock
 from gateway.status_report.reporter import StatusReporter
 from gateway.status_report.target import STATUS_REPORT_URL_ENV, report_target_from_env
-from hermes_constants import get_process_hermes_home
+from iskra_constants import get_process_hermes_home
 from tests.gateway.status_report.support import (
     AFTER_INTERVAL_S,
     FAULT_PATH,
@@ -49,7 +49,7 @@ _FIRST_SENDER = textwrap.dedent("""
     sys.path.insert(0, sys.argv[1])
     from gateway.status_report.reporter import StatusReporter
     from gateway.status_report.target import report_target_from_env
-    from hermes_constants import get_process_hermes_home
+    from iskra_constants import get_process_hermes_home
 
     class Stored:
         status, headers = 204, {}

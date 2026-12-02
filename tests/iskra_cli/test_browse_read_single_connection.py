@@ -115,7 +115,7 @@ def test_desktop_session_reads_open_the_store_once(route, monkeypatch, _isolate_
     except ImportError:
         pytest.skip("fastapi/starlette not installed")
     from iskra_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     path = _seeded(get_hermes_home())
     client = TestClient(app)

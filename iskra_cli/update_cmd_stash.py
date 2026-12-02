@@ -319,7 +319,7 @@ def _unrestored_autostash_notice() -> Optional[str]:
     if _pending_autostash is None:
         return None
     stash_ref, file_count = _pending_autostash
-    return (f"⚠ hermes update stashed {file_count} local modification(s) and did NOT restore them.\n"
+    return (f"⚠ iskra update stashed {file_count} local modification(s) and did NOT restore them.\n"
             f"  Stash ref: {stash_ref}\n"
             f"  Review with: git stash show --stat {stash_ref}\n"
             f"  Re-apply with: git stash show -p {stash_ref} | git apply --3way")
@@ -623,7 +623,7 @@ def _apply_stash(git_cmd: list[str], cwd: Path, stash_ref: str, checkout_move=No
 
 def _apply_stash_step(git_cmd: list[str], cwd: Path, stash_ref: str):
     """``git stash apply`` and its conflicted paths. Any failure but the already-exists class is
-    reset to the clean tree here, inside the bound step: conflict markers make hermes unrunnable,
+    reset to the clean tree here, inside the bound step: conflict markers make iskra unrunnable,
     and the changes stay in the stash."""
     from iskra_cli.update_cmd_git import _git_run
     restore = _git_run(git_cmd, ["stash", "apply", stash_ref], cwd)

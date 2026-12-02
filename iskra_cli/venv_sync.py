@@ -1,6 +1,6 @@
 """Pre-venv entry point for PM's dependency transaction.
 
-Stdlib-only at import: launch (``hermes_bootstrap``) imports it before dependencies exist.
+Stdlib-only at import: launch (``iskra_bootstrap``) imports it before dependencies exist.
 All checkout roots use PM's selected generation and facts; sealed payloads
 remain build-owned. ``--check`` is passive and never provisions tools.
 """
@@ -338,7 +338,7 @@ def _supervised_child() -> bool:
     """A launcher-marked child: booted by a manager, not a user's shell.
 
     Launcher markers only — not INVOCATION_ID, which systemd exports to every
-    descendant: an ordinary hermes command inside a CI runner still owes its repair.
+    descendant: an ordinary iskra command inside a CI runner still owes its repair.
     Parsed as a truthy flag, so an explicit ``0``/``false`` does not suppress the tail.
     """
     return any(

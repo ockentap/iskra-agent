@@ -70,7 +70,7 @@ def _config_document(home: Path) -> dict:
     home, which is always the case in the gateway; otherwise that home's file as written, which only
     ``iskra webapp`` reads, about the gateway it targets, before asking that gateway itself."""
     from iskra_cli.config import load_config_readonly, read_user_config_raw
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     try:
         own = home.resolve() == Path(get_hermes_home()).resolve()
     except OSError:
@@ -340,7 +340,7 @@ def _one_use_links_work(platform: str = sys.platform) -> bool:
     neither does WSL: the Windows browser reaches the port through WSL's localhost relay, whose end of
     the connection belongs to root, and so can any Windows account. There the link is printed for the
     user to open by hand and spends without that proof."""
-    from hermes_constants import is_wsl
+    from iskra_constants import is_wsl
 
     return platform == "win32" or (platform == "linux" and not is_wsl())
 
@@ -348,8 +348,8 @@ def _one_use_links_work(platform: str = sys.platform) -> bool:
 #: How every missing-bundle reason starts; ``iskra webapp --status`` asks for no restart after it.
 NOT_BUILT = "The Webapp is not built"
 #: Why a bundle ``iskra update`` could not rebuild is not served (``iskra_cli.webapp.mark_webapp_stale``).
-NOT_REBUILT = (f"{NOT_BUILT} for this version of Hermes: hermes update could not rebuild it. "
-               "Run hermes webapp to rebuild it.")
+NOT_REBUILT = (f"{NOT_BUILT} for this version of Hermes: iskra update could not rebuild it. "
+               "Run iskra webapp to rebuild it.")
 
 
 def bundle_stale_reason(dist) -> str | None:
@@ -364,7 +364,7 @@ def bundle_missing_reason(dist) -> str | None:
     rebuilt, so building it needs no gateway restart."""
     if (Path(dist) / "index.html").is_file():
         return bundle_stale_reason(dist)
-    return f"{NOT_BUILT} ({Path(dist) / 'index.html'} is missing). Run hermes webapp to build it."
+    return f"{NOT_BUILT} ({Path(dist) / 'index.html'} is missing). Run iskra webapp to build it."
 
 
 def _bundle_missing(web) -> str | None:
@@ -424,7 +424,7 @@ def register_control_verbs(runner, home, server=None, *, links_checked: bool | N
 
         from iskra_cli.web_routers.webapp import (
             LAUNCH_TICKET_TTL_SECONDS, mint_launch_ticket, mint_printed_launch_ticket)
-        from hermes_constants import PROFILE_ID_RE
+        from iskra_constants import PROFILE_ID_RE
         profile = params.get("profile")
         if profile is not None and not (isinstance(profile, str) and PROFILE_ID_RE.match(profile)):
             raise ValueError("profile must be a profile name")

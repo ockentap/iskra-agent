@@ -12,7 +12,7 @@ import pytest
 
 @pytest.fixture
 def isolated_profiles(tmp_path, monkeypatch, _isolate_hermes_home):
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from iskra_cli import profiles
 
     default_home = get_hermes_home()
@@ -191,7 +191,7 @@ def test_active_default_true(client, monkeypatch):
 
 def test_acquire_resolves_provider_inside_target_profile(client, isolated_profiles, monkeypatch):
     """Warm-up must read the REQUESTING profile's tts config, like /api/audio/speak."""
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     from speech.synthesis import lifecycle as tts_tool_lifecycle
     from tools import tts_tool
 
@@ -201,7 +201,7 @@ def test_acquire_resolves_provider_inside_target_profile(client, isolated_profil
     seen = {}
 
     def _fake_warm(cfg=None, provider=None):
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         seen["home"] = str(get_hermes_home())
         seen["provider"] = tts_tool._get_provider(tts_tool._load_tts_config())

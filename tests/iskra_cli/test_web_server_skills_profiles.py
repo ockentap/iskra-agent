@@ -11,7 +11,7 @@ import threading
 from types import SimpleNamespace
 
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import iskra_cli.web_server_gateway as _web_server_gateway
 import iskra_cli.web_server_profiles as _web_server_profiles
 
@@ -28,7 +28,7 @@ def _write_skill(skills_dir, name, description="test skill"):
 @pytest.fixture
 def isolated_profiles(tmp_path, monkeypatch, _isolate_hermes_home):
     """Isolated default home + one named profile, each with its own skills."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from iskra_cli import profiles
 
     default_home = get_hermes_home()
@@ -165,7 +165,7 @@ class TestProfileScopedHubActions:
         self, client, isolated_profiles, monkeypatch
     ):
         """Preview scans must stage and inspect under their requested profile too."""
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         from iskra_cli.web_routers import skills as skills_router
         from tools.skills_hub_models import SkillBundle
 

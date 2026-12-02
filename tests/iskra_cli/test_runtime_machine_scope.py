@@ -19,13 +19,13 @@ def profile_home(tmp_path, monkeypatch):
     profile = root / "profiles" / "coder"
     profile.mkdir(parents=True)
     monkeypatch.setenv("ISKRA_HOME", str(profile))
-    # hermes_constants memoizes root resolution per (native, env) pair;
+    # iskra_constants memoizes root resolution per (native, env) pair;
     # reload to make the new env authoritative for this test.
-    import hermes_constants
+    import iskra_constants
 
-    importlib.reload(hermes_constants)
+    importlib.reload(iskra_constants)
     yield root, profile
-    importlib.reload(hermes_constants)
+    importlib.reload(iskra_constants)
 
 
 def test_models_and_runtimes_resolve_to_the_shared_root(profile_home):
@@ -69,9 +69,9 @@ def test_default_profile_paths_unchanged(tmp_path, monkeypatch):
     root = tmp_path / ".hermes"
     root.mkdir()
     monkeypatch.setenv("ISKRA_HOME", str(root))
-    import hermes_constants
+    import iskra_constants
 
-    importlib.reload(hermes_constants)
+    importlib.reload(iskra_constants)
     try:
         from iskra_cli.local_runtime import binaries
         from iskra_cli.local_runtime import bootstrap
@@ -79,4 +79,4 @@ def test_default_profile_paths_unchanged(tmp_path, monkeypatch):
         assert bootstrap.models_dir() == root / "models"
         assert binaries.runtimes_root() == root / "runtimes" / "llamacpp"
     finally:
-        importlib.reload(hermes_constants)
+        importlib.reload(iskra_constants)

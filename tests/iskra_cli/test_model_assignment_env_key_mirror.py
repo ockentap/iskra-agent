@@ -13,7 +13,7 @@ import importlib
 import os
 
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import iskra_cli.web_server_config as _web_server_config
 
 

@@ -1,5 +1,5 @@
 """
-Tests for timezone support (hermes_time module + integration points).
+Tests for timezone support (iskra_time module + integration points).
 
 Covers:
   - Valid timezone applies correctly
@@ -15,16 +15,16 @@ import pytest
 from datetime import datetime, timedelta, timezone, UTC
 from unittest.mock import patch
 
-import hermes_time
+import iskra_time
 
 
 def _reset_hermes_time_cache():
-    """Reset the hermes_time module cache."""
-    hermes_time.reset_cache()
+    """Reset the iskra_time module cache."""
+    iskra_time.reset_cache()
 
 
 # =========================================================================
-# hermes_time.now() — core helper
+# iskra_time.now() — core helper
 # =========================================================================
 
 class TestHermesTimeNow:
@@ -40,7 +40,7 @@ class TestHermesTimeNow:
     def test_valid_timezone_applies(self):
         """With a valid IANA timezone, now() returns time in that zone."""
         os.environ["ISKRA_TIMEZONE"] = "Asia/Kolkata"
-        result = hermes_time.now()
+        result = iskra_time.now()
         assert result.tzinfo is not None
         # IST is UTC+5:30
         offset = result.utcoffset()
@@ -61,17 +61,17 @@ class TestSafeStrftime:
             datetime(2026, 7, 14, 13, 5, tzinfo=ZoneInfo("Europe/Paris")),
             datetime(2026, 7, 14, 13, 5, tzinfo=timezone(timedelta(hours=-3), "Hora estándar de Argentina")),
         ):
-            assert hermes_time.safe_strftime(value, fmt) == value.strftime(fmt)
+            assert iskra_time.safe_strftime(value, fmt) == value.strftime(fmt)
 
     def test_surrogate_zone_name_renders_json_safe(self):
         import json
         value = datetime(2026, 7, 14, 13, 5, tzinfo=timezone(timedelta(hours=2), _ESCAPED_ZONE))
-        rendered = hermes_time.safe_strftime(value, "%a %Y-%m-%d %H:%M %Z %z %%Z")
+        rendered = iskra_time.safe_strftime(value, "%a %Y-%m-%d %H:%M %Z %z %%Z")
         json.dumps(rendered, ensure_ascii=False).encode("utf-8")
         assert rendered.startswith("Tue 2026-07-14 13:05 Paris, Madrid (heure d'")
         assert rendered.endswith(") +0200 %Z")
         # The escaped bytes decode back through the Windows ANSI code page.
-        assert hermes_time._repair_surrogates(_ESCAPED_ZONE, "cp1252") == "Paris, Madrid (heure d'été)"
+        assert iskra_time._repair_surrogates(_ESCAPED_ZONE, "cp1252") == "Paris, Madrid (heure d'été)"
 
 
 class TestGetTimezone:
@@ -98,22 +98,22 @@ class TestGetTimezone:
         monkeypatch.delenv("ISKRA_TIMEZONE", raising=False)
 
         monkeypatch.setenv("ISKRA_HOME", str(first_home))
-        assert str(hermes_time.get_timezone()) == "Asia/Tokyo"
+        assert str(iskra_time.get_timezone()) == "Asia/Tokyo"
 
         # Multiplexed profile runtime scopes switch ISKRA_HOME in one process.
         monkeypatch.setenv("ISKRA_HOME", str(second_home))
-        assert str(hermes_time.get_timezone()) == "America/New_York"
+        assert str(iskra_time.get_timezone()) == "America/New_York"
 
         # Switching BACK must return the first profile's zone (per-identity
         # entries stay hot; no single-slot ping-pong).
         monkeypatch.setenv("ISKRA_HOME", str(first_home))
-        assert str(hermes_time.get_timezone()) == "Asia/Tokyo"
+        assert str(iskra_time.get_timezone()) == "Asia/Tokyo"
 
     def test_multiplex_prefers_routed_profile_config_over_env(self, tmp_path, monkeypatch):
         """Under the multiplexed gateway ISKRA_TIMEZONE holds only the DEFAULT profile's value
         (bridged at startup), so a routed profile must resolve from its own config.yaml."""
         from agent.secret_scope import set_multiplex_active
-        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
         default_home, routed_home = tmp_path / "default", tmp_path / "routed"
         default_home.mkdir()
@@ -124,15 +124,15 @@ class TestGetTimezone:
         monkeypatch.setenv("ISKRA_TIMEZONE", "America/New_York")
 
         # Single-profile process: env stays authoritative.
-        assert hermes_time.get_timezone_name() == "America/New_York"
+        assert iskra_time.get_timezone_name() == "America/New_York"
 
         set_multiplex_active(True)
         try:
-            assert hermes_time.get_timezone_name() == "America/New_York"  # default profile turn
+            assert iskra_time.get_timezone_name() == "America/New_York"  # default profile turn
             token = set_hermes_home_override(str(routed_home))
             try:
-                assert hermes_time.get_timezone_name() == "Asia/Tokyo"
-                assert str(hermes_time.get_timezone()) == "Asia/Tokyo"
+                assert iskra_time.get_timezone_name() == "Asia/Tokyo"
+                assert str(iskra_time.get_timezone()) == "Asia/Tokyo"
             finally:
                 reset_hermes_home_override(token)
         finally:
@@ -151,7 +151,7 @@ class TestGetTimezone:
         """
         import threading
 
-        from hermes_constants import (
+        from iskra_constants import (
             reset_hermes_home_override,
             set_hermes_home_override,
         )
@@ -175,7 +175,7 @@ class TestGetTimezone:
             for _ in range(200):
                 token = set_hermes_home_override(str(homes[key]))
                 try:
-                    tz = hermes_time.get_timezone()
+                    tz = iskra_time.get_timezone()
                     if str(tz) != zones[key]:
                         errors.append((key, str(tz)))
                         return

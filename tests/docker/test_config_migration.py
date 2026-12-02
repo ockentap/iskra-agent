@@ -13,7 +13,7 @@ def test_config_migration_runs_on_boot(
     built_image: str, container_name: str,
 ) -> None:
     """A config.yaml in $ISKRA_HOME must be migrated on boot by
-    docker_config_migrate.py, running as the hermes user."""
+    docker_config_migrate.py, running as the iskra user."""
     # Start container
     start_container(built_image, container_name)
 

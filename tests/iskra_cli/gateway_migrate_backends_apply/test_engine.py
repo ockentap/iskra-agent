@@ -183,7 +183,7 @@ def test_the_gateway_install_output_is_shown_only_when_it_fails(capfd):
     from iskra_cli.gateway_migrate_backends_host import run_quietly
 
     def noisy(fail):
-        print("Next steps: hermes gateway start")
+        print("Next steps: iskra gateway start")
         subprocess.run([sys.executable, "-c", "print('Created symlink from a child')"], check=True)
         if fail:
             raise RuntimeError("install failed")

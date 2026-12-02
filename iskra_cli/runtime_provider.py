@@ -33,7 +33,7 @@ from iskra_cli.auth import (  # resolve_external_process_provider_credentials is
 )
 from iskra_cli import config as _config_mod
 from iskra_cli import models as _models  # attribute access keeps ``iskra_cli.models.<name>`` patches effective
-from hermes_constants import OPENROUTER_BASE_URL
+from iskra_constants import OPENROUTER_BASE_URL
 from iskra_cli.providers import determine_api_mode, get_provider, is_actual_route, is_official_openai_host, nous_api_mode
 from utils import base_url_host_matches, base_url_hostname, base_url_path, env_int, same_base_url_origin
 

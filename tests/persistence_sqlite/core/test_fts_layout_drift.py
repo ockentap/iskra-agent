@@ -133,9 +133,9 @@ def test_fresh_store_is_stamped_on_creation_and_doctor_stays_quiet(tmp_path, mon
 def _notice_for(db_path: pathlib.Path, monkeypatch) -> str:
     """Run the `iskra update` notice against *db_path* with the size gate satisfied for state.db only."""
     from iskra_cli import update_cmd_maint
-    import hermes_constants
+    import iskra_constants
 
-    monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: db_path.parent)
+    monkeypatch.setattr(iskra_constants, "get_hermes_home", lambda: db_path.parent)
     real_stat = pathlib.Path.stat
 
     def _big(path, *args, **kwargs):

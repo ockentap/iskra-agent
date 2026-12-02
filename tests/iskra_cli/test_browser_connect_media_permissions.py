@@ -29,7 +29,7 @@ def _no_managed(monkeypatch, home):
     monkeypatch.delenv("ISKRA_HOME_MODE", raising=False)
     monkeypatch.delenv("ISKRA_UID", raising=False)
     monkeypatch.delenv("ISKRA_GID", raising=False)
-    monkeypatch.setattr("hermes_constants.get_hermes_home", lambda: home)
+    monkeypatch.setattr("iskra_constants.get_hermes_home", lambda: home)
 
 
 def test_chrome_debug_data_dir_created_owner_only(tmp_path, monkeypatch):
@@ -122,14 +122,14 @@ def test_computer_use_cache_files_owner_only(tmp_path, monkeypatch):
     """computer_use's capture caches (screenshots, vision temps) are created 0700 and
     the capture bytes land 0600 — a capture is as sensitive as the screen it came
     from."""
-    import hermes_constants
+    import iskra_constants
 
     home = tmp_path / "hh"
     _no_managed(monkeypatch, home)
     # computer_use resolves the cache dir through the lazily-imported
-    # hermes_constants.get_hermes_dir (see _cache_file), so patch it there —
+    # iskra_constants.get_hermes_dir (see _cache_file), so patch it there —
     # the module attribute the import binds to, not the consumer module.
-    monkeypatch.setattr(hermes_constants, "get_hermes_dir", lambda new, old: home / new)
+    monkeypatch.setattr(iskra_constants, "get_hermes_dir", lambda new, old: home / new)
     path = cu._cache_file("cache/vision", "temp_vision_images", "capture.png")
     cu._write_private_bytes(path, b"frame")
     assert path.read_bytes() == b"frame"

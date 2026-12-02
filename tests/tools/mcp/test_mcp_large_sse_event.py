@@ -15,8 +15,8 @@ import sys
 
 import pytest
 
-import hermes_yaml as yaml
-from hermes_constants import get_hermes_home
+import iskra_yaml as yaml
+from iskra_constants import get_hermes_home
 from tests.waiting import wait_until
 
 _SERVER = """

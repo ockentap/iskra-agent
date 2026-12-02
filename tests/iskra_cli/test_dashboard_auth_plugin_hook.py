@@ -15,7 +15,7 @@ from iskra_cli.dashboard_auth.base import (
 )
 from iskra_cli.plugins import PluginContext, PluginManager, PluginManifest
 from iskra_cli.dashboard_auth import registry as _auth_registry
-from hermes_constants import get_process_hermes_home, hermes_home_key
+from iskra_constants import get_process_hermes_home, hermes_home_key
 
 
 class _Stub(DashboardAuthProvider):

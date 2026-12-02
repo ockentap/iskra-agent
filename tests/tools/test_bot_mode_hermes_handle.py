@@ -1,4 +1,4 @@
-"""@hermes is the default profile's handle only while no real profile is named 'hermes'.
+"""@iskra is the default profile's handle only while no real profile is named 'hermes'.
 
 A pre-reservation ``profiles/hermes`` keeps the handle: a local ``message_agent`` to @hermes
 reaches it, and the roster shows exactly one @hermes (the default answers to @default).

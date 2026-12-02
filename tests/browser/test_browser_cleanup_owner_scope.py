@@ -8,7 +8,7 @@ profile has no such provider) and keeps billing until the provider's own timeout
 
 import pytest
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from browser import launcher
 from browser import session as bs
 from browser import session_cloud as browser_session_cloud

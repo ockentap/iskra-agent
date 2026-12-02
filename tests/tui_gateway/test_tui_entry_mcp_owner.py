@@ -11,7 +11,7 @@ import threading
 import time
 
 from iskra_cli import mcp_startup
-from hermes_constants import hermes_home_key
+from iskra_constants import hermes_home_key
 from tui_gateway import entry
 
 

@@ -8,7 +8,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from persistence.sqlite import _registry
 from persistence.sqlite._schema import apply_declared_schema, schema_read_probe_statements
 from persistence.sqlite._schema_ddl import SCHEMA_SQL

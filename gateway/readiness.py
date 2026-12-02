@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 
 _DISK_DEGRADED_PERCENT = 90.0

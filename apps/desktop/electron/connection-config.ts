@@ -544,7 +544,7 @@ function profileHasRemoteConnection(config, profile) {
   return Boolean(profileRemoteOverride(config, profile) || profileSshOverride(config, profile))
 }
 
-// Plugin ids follow the profile id grammar (`hermes_constants.PROFILE_ID_RE`).
+// Plugin ids follow the profile id grammar (`iskra_constants.PROFILE_ID_RE`).
 const LAUNCHER_PLUGIN_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/
 
 /**

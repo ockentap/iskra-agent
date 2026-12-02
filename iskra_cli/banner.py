@@ -10,7 +10,7 @@ from pathlib import Path
 from iskra_cli import source_check
 # Historical updater import (tests/compat/old_updater_surface.json). In-tree callers use the owner.
 from iskra_cli.source_check import _github_compare_behind
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from typing import TYPE_CHECKING, Any, Dict, List, Optional
 from iskra_cli._startup_fast import project_root_str
 
@@ -110,7 +110,7 @@ def _memo(cache_name: str, compute):
 
     Not consulted under a routed profile (ISKRA_HOME override): every memo here is derived from the
     launch home (its skills tree, its checkout), and the TUI gateway calls these per profile."""
-    from hermes_constants import get_hermes_home_override
+    from iskra_constants import get_hermes_home_override
     if get_hermes_home_override() is not None:
         return compute()
     cached = globals()[cache_name]
@@ -616,7 +616,7 @@ def _banner_left_lines(model: str, cwd: str, session_id, context_length, provide
         lines.append(f"[{accent}]MoA: {_short_label(model)}[/]{agg_str}{ctx_str}{nous_str}")
     elif not (model or "").strip() or (model or "").strip().lower() == "unknown":
         # Unconfigured install: the clearest place to say what is wrong and how to fix it.
-        lines.append(f"[bold red]no model configured[/] [dim {dim}]— run /model or hermes setup[/]")
+        lines.append(f"[bold red]no model configured[/] [dim {dim}]— run /model or iskra setup[/]")
     else:
         model_short = model.split("/")[-1].removesuffix(".gguf")
         lines.append(f"[{accent}]{_short_label(model_short)}[/]{ctx_str}{nous_str}")

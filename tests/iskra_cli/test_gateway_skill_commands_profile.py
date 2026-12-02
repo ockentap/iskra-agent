@@ -7,7 +7,7 @@ skills folder, not the folder the process started with.
 
 from __future__ import annotations
 
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
 
 def _profile_with_skill(home, skill_name):

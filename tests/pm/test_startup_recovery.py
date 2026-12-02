@@ -44,7 +44,7 @@ def test_bootstrap_repairs_before_dependency_activation(tmp_path, monkeypatch, m
     core.mkdir()
     home = tmp_path / "home"
     home.mkdir()
-    for name in ("hermes_bootstrap.py", "hermes_constants.py"):
+    for name in ("iskra_bootstrap.py", "iskra_constants.py"):
         shutil.copy2(repo / name, core / name)
     for package in ("pm", "hermes_agent"):
         shutil.copytree(repo / package, core / package, ignore=shutil.ignore_patterns("__pycache__"))
@@ -139,7 +139,7 @@ def test_bootstrap_repairs_before_dependency_activation(tmp_path, monkeypatch, m
     launcher.write_text(
         'import importlib.util, json\n'
         'assert importlib.util.find_spec("startup_dep") is None\n'
-        'import hermes_bootstrap\nimport startup_dep\n'
+        'import iskra_bootstrap\nimport startup_dep\n'
         'print(json.dumps({"version": startup_dep.__version__, "file": startup_dep.__file__}))\n',
         encoding="utf-8",
     )

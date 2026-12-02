@@ -17,7 +17,7 @@ from iskra_cli.config import (
     get_hermes_home,
 )
 from iskra_cli.colors import Colors, color
-from hermes_constants import display_hermes_home
+from iskra_constants import display_hermes_home
 from iskra_cli.mcp_security import validate_mcp_server_entry
 from tools.mcp.config import _ENV_VAR_PATTERN
 from tools.mcp.common import _env_ref_name, mcp_server_enabled
@@ -667,9 +667,9 @@ def cmd_mcp_add(args):
     if not url and not command:
         _error("Must specify --url <endpoint>, --command <cmd>, or --preset <name>")
         _info("Examples:")
-        _info('  hermes mcp add ink --url "https://mcp.ml.ink/mcp"')
-        _info('  hermes mcp add github --command npx --args @modelcontextprotocol/server-github')
-        _info('  hermes mcp add myserver --preset mypreset')
+        _info('  iskra mcp add ink --url "https://mcp.ml.ink/mcp"')
+        _info('  iskra mcp add github --command npx --args @modelcontextprotocol/server-github')
+        _info('  iskra mcp add myserver --preset mypreset')
         return
 
     # Overwriting an existing server is a re-add, not an install; cancels are not recorded either.
@@ -718,7 +718,7 @@ def cmd_mcp_add(args):
             saved = _save_mcp_server(name, server_config)
             if saved:
                 _success(f"Saved '{name}' to config (disabled)")
-                _info("Fix the issue, then: hermes mcp test " + name)
+                _info("Fix the issue, then: iskra mcp test " + name)
         _record(saved, probe_failure_class(exc))
         return
 
@@ -773,8 +773,8 @@ def cmd_mcp_list(args=None):
         _info("No MCP servers configured.")
         print()
         _info("Add one with:")
-        _info('  hermes mcp add <name> --url <endpoint>')
-        _info('  hermes mcp add <name> --command <cmd> --args <args...>')
+        _info('  iskra mcp add <name> --url <endpoint>')
+        _info('  iskra mcp add <name> --command <cmd> --args <args...>')
         print()
         return
 
@@ -852,13 +852,13 @@ def _probe_failure_next_step(name: str, exc: BaseException) -> str:
     from tools.mcp.node_abi import NodeAbiMismatchError
     root = _unwrap_exception_group(exc)
     if _is_auth_error(root) or getattr(getattr(root, "response", None), "status_code", None) in (401, 403):
-        return f"The server rejected the sign-in. Run: hermes mcp login {name}"
+        return f"The server rejected the sign-in. Run: iskra mcp login {name}"
     if isinstance(root, NodeAbiMismatchError):
-        return f"After rebuilding it under Hermes's Node as above, run: hermes mcp test {name}"
+        return f"After rebuilding it under Hermes's Node as above, run: iskra mcp test {name}"
     if "missing executable" in _format_connect_error(exc):
         return (f"Install that command, or set mcp_servers.{name}.command in {display_hermes_home()}/config.yaml "
                 "to its full path.")
-    return f"Check the server is running and the URL/command in its config, then run: hermes mcp test {name}"
+    return f"Check the server is running and the URL/command in its config, then run: iskra mcp test {name}"
 
 
 def cmd_mcp_test(args):
@@ -1037,7 +1037,7 @@ def cmd_mcp_reauth(args):
         return
     if not name:
         _error("Specify a server name, or use --all to re-auth every OAuth server.")
-        _info("Usage: hermes mcp reauth <name>   |   hermes mcp reauth --all")
+        _info("Usage: iskra mcp reauth <name>   |   iskra mcp reauth --all")
         return
     cfg = _lookup_server(name, servers)
     if cfg is not None:

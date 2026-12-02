@@ -61,7 +61,7 @@ def dash(_isolate_hermes_home):
     from starlette.testclient import TestClient
 
     from iskra_cli.web_server_dashboard import _invalidate_plugins_hub_cache, _mount_plugin_api_routes
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     home = get_hermes_home()
     routes, modules = list(web_server.app.router.routes), set(sys.modules)

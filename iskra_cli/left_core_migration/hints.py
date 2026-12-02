@@ -18,7 +18,7 @@ from iskra_cli.left_core_migration.rows import LeftCoreFeature
 
 
 def _install_sentence(feature: LeftCoreFeature, home: Optional[Path] = None) -> str:
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     return (f"{feature.label} moved out of core into the '{feature.plugin}' plugin: install it with "
             f"`{_install_command(feature.plugin, Path(home or get_hermes_home()))}`")
 
@@ -41,7 +41,7 @@ def platform_install_hint(platform: str, home: Optional[Path] = None) -> str:
     Appended to "unknown platform" errors (``send_message``, cron delivery). Reads *home*'s files only, never
     its secrets, so a caller on the event loop passes the routed profile's home instead of entering its
     runtime scope."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     feature = _platform_feature(platform)
     if feature is None:
         return ""
@@ -65,7 +65,7 @@ def platform_install_hint(platform: str, home: Optional[Path] = None) -> str:
 def platform_install_command(platform: str) -> str:
     """For a platform that left core: its bare install command for the active home, else ``""``. For a
     length-bounded message (a refusal detail) that must lead with the command, never cut it."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     feature = next((f for f in table.LEFT_CORE if f.platform and f.platform == platform), None)
     return _install_command(feature.plugin, Path(get_hermes_home())) if feature else ""
 
@@ -100,7 +100,7 @@ def provider_install_hint(name: str) -> str:
     feature = _provider_feature(name)
     if feature is None:
         return ""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     home = Path(get_hermes_home())
     if not plugin_present(feature.plugin, home):
         return f"{_install_sentence(feature)}."
@@ -175,7 +175,7 @@ def moved_command_hint(prog: str, value: str, action: str = "") -> str:
     spelling), core's old nested spelling (``iskra mcp serve``), or the plugin's own ``iskra <cli>`` /
     ``iskra <command>`` / ``iskra <old_cli>`` while the plugin is not loaded, the line saying where it
     went and how to get it for the active home, else ``""``."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     home = Path(get_hermes_home())
     moved = next((f for f in table.LEFT_CORE if f.old_command and f.old_command == f"{prog} {value}"), None)
     if moved is not None:

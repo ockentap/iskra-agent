@@ -969,7 +969,7 @@ class TestPhysicalCorruptionAcceptance:
         db = StoreHolder(db_path=db_path)
         try:
             caplog.clear()
-            with caplog.at_level("WARNING", logger="hermes_state"):
+            with caplog.at_level("WARNING", logger="iskra_state"):
                 with pytest.raises(sqlite3.DatabaseError) as caught:
                     append_message(db, "s1", "user", "post-corruption write")
             # The genuine structural error propagated, not an FTS retry result.
@@ -995,7 +995,7 @@ class TestPhysicalCorruptionAcceptance:
             with pytest.raises(StateDbCorruptError):
                 append_message(db, "s1", "user", "second write after corruption")
             caplog.clear()
-            with caplog.at_level("WARNING", logger="hermes_state"):
+            with caplog.at_level("WARNING", logger="iskra_state"):
                 db.close()
             assert "Skipping the close-time WAL checkpoint" in caplog.text
         finally:

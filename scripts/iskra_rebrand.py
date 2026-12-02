@@ -85,12 +85,12 @@ LITERAL_RULES: list[Rule] = [
          name="prompt: agent identity"),
 
     # --- data directory --------------------------------------------------
-    Rule("hermes_constants.py", 'base / ("hermes" + suffix)', 'base / ("iskra" + suffix)',
+    Rule("iskra_constants.py", 'base / ("hermes" + suffix)', 'base / ("iskra" + suffix)',
          name="constants: windows data dir"),
-    Rule("hermes_constants.py", 'user_home() / (".hermes" + suffix)',
+    Rule("iskra_constants.py", 'user_home() / (".hermes" + suffix)',
          'user_home() / (".iskra" + suffix)',
          name="constants: posix data dir"),
-    Rule("hermes_constants.py", 'pw_dir) / ".hermes"', 'pw_dir) / ".iskra"',
+    Rule("iskra_constants.py", 'pw_dir) / ".hermes"', 'pw_dir) / ".iskra"',
          name="constants: sudo fallback"),
 
     # --- banners / version ----------------------------------------------
@@ -111,13 +111,13 @@ LITERAL_RULES: list[Rule] = [
          name="parser: description"),
 
     # --- first-run consent offer ----------------------------------------
-    # Prose, not commands: no quote precedes `hermes` inside these strings, so
+    # Prose, not commands: no quote precedes `iskra` inside these strings, so
     # the `(["'])hermes(?=\s)` regex rules below never see them.
     Rule("iskra_cli/observability/shared_metrics_consent.py",
          '"Help improve Hermes?"', '"Help improve Iskra?"',
          name="consent: offer title"),
     Rule("iskra_cli/observability/shared_metrics_consent.py",
-         '"Change it any time: hermes setup telemetry"',
+         '"Change it any time: iskra setup telemetry"',
          '"Change it any time: iskra setup telemetry"',
          name="consent: change hint"),
     Rule("iskra_cli/observability/shared_metrics_consent.py",
@@ -271,7 +271,7 @@ LITERAL_RULES: list[Rule] = [
          name="installer: install dir"),
 
     # --- container layer -------------------------------------------------
-    # The image still names its UNIX user `hermes`; only the *binary* it
+    # The image still names its UNIX user `iskra`; only the *binary* it
     # drops to changes, because the fork installs `iskra` entry points.
     Rule("docker/main-wrapper.sh", '    drop hermes\nfi', '    drop iskra\nfi',
          name="docker: default command"),
@@ -351,7 +351,7 @@ REGEX_RULES: list[RegexRule] = [
     RegexRule("*.py", r"""(["'])hermes(?=\s)""", r"\1iskra",
               name="root: bare commands"),
     # Copy that tells the user which command to run. Only backticked command
-    # forms are touched: `hermes <sub>`, `hermes`, `hermes-agent`. Module
+    # forms are touched: `hermes <sub>`, `iskra`, `hermes-agent`. Module
     # references such as `iskra_cli` keep their underscore and never match.
     RegexRule("agent/**/*.py", r"`hermes(?=[ `\-])", "`iskra",
               name="copy: agent command hints"),
@@ -456,10 +456,10 @@ def _ensure_launcher(report: list[tuple[str, str, str]]) -> None:
         report.append((OK, "launcher: iskra", ""))
         return
     if not source.exists():
-        report.append((DRIFT, "launcher: iskra", "neither iskra nor hermes launcher present"))
+        report.append((DRIFT, "launcher: iskra", "neither iskra nor iskra launcher present"))
         return
     body = _read(source).replace("Hermes Agent CLI launcher", "Iskra CLI launcher")
-    body = body.replace("the installed `hermes` command", "the installed `iskra` command")
+    body = body.replace("the installed `iskra` command", "the installed `iskra` command")
     _write(launcher, body)
     launcher.chmod(0o755)
     report.append((APPLIED, "launcher: iskra", ""))

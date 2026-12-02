@@ -45,7 +45,7 @@ def _entry(session_key, chat_id, profile):
 
 
 def _state_db():
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from persistence_assembly import open_persistence, profile_scope
     return open_persistence(profile_scope(home=Path(get_hermes_home())))
 

@@ -315,7 +315,7 @@ def test_failed_update_carries_the_updaters_own_output(tmp_path, output):
     assert result.returncode == 1, result.stdout + result.stderr
     outcome = json.loads((home / ".hermes-update-result.json").read_text(encoding="utf-8-sig"))
     assert (outcome["ok"], outcome["exit_code"]) == (False, 1), outcome
-    assert outcome["message"].startswith("Update failed (exit 1). Run hermes debug share"), outcome
+    assert outcome["message"].startswith("Update failed (exit 1). Run iskra debug share"), outcome
     if output:
         assert "Last output: sweeping the venv ERROR: the autostash cannot be re-applied" in outcome["message"], outcome
     else:

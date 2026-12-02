@@ -3,7 +3,7 @@
 The gateway calls agent.secret_scope._is_process_home on the event loop for every admitted
 turn (gateway/session_ingress.py::_launch_body_if_launch_owner); an uncached resolve there is a
 filesystem round-trip on the loop — the second stall site reported in #145022. The comparison
-goes through hermes_constants.hermes_home_key, whose resolved-key cache the repo already trusts
+goes through iskra_constants.hermes_home_key, whose resolved-key cache the repo already trusts
 for process-wide profile identity (registry overlays, MCP discovery)."""
 
 import pathlib
@@ -11,7 +11,7 @@ import pathlib
 import pytest
 
 from agent.secret_scope import _is_process_home
-from hermes_constants import reset_hermes_home_key_cache
+from iskra_constants import reset_hermes_home_key_cache
 
 
 @pytest.fixture

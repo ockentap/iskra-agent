@@ -121,8 +121,8 @@ via `copy_context()` and unwind deterministically — nothing is written to
 ### One scope value
 
 The scope, the home override, the secret scope and the terminal policy are one
-immutable value, `hermes_scope.ScopeState`, in a single contextvar. The scope is
-`hermes_scope.Scope(tenant, agent, actor, owner=, can_administer=)`:
+immutable value, `iskra_scope.ScopeState`, in a single contextvar. The scope is
+`iskra_scope.Scope(tenant, agent, actor, owner=, can_administer=)`:
 
 - `actor` is `Principal(id)` (a person) or `System(reason)` (cron, kanban,
   housekeeping).
@@ -214,7 +214,7 @@ process environment (`#88441`).
 
 ## The ISKRA_HOME override
 
-`hermes_constants.py` holds a context-local override consulted by
+`iskra_constants.py` holds a context-local override consulted by
 `get_hermes_home()` before the `ISKRA_HOME` env var. Everything that resolves
 paths through it — config, `state.db`, skills, memory, SOUL, sessions, kanban,
 goals, plugin discovery, MCP startup — follows the active profile
@@ -389,6 +389,6 @@ out of scope for this document.
 
 - [Multi-profile gateways](../user-guide/multi-profile-gateways.md) — user-facing guide, including `profile_routes`
   and the standalone one-gateway-per-profile alternative.
-- `agent/secret_scope.py`, `hermes_constants.py`, `gateway/profile_routing.py`,
+- `agent/secret_scope.py`, `iskra_constants.py`, `gateway/profile_routing.py`,
   `gateway/run.py` (`_profile_runtime_scope`), `iskra_cli/profiles.py`
   (`profiles_to_serve`), `gateway/session.py`, `tui_gateway/methods_profiles.py`.

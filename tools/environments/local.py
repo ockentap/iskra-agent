@@ -17,7 +17,7 @@ import time
 from collections.abc import Mapping
 from pathlib import Path
 
-from hermes_constants import get_process_hermes_home
+from iskra_constants import get_process_hermes_home
 from tools.environments.base import BaseEnvironment, _SHELL_ENV_NAME_RE
 from tools.environments.base_output import _pipe_stdin
 from iskra_cli._subprocess_compat import windows_hide_flags
@@ -60,7 +60,7 @@ _BG_GROUP_RE = re.compile(r"^(hermes_bg_[A-Za-z0-9_-]+)\.(log|pid|exit)$")
 def _default_terminal_temp_dir() -> Path | None:
     """Return ISKRA_HOME/cache/terminal, or None if unresolvable."""
     try:
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         return get_hermes_home() / "cache" / "terminal"
     except Exception:
         return None
@@ -71,7 +71,7 @@ def cleanup_terminal_temp_cache(max_age_hours: float = TERMINAL_TEMP_MAX_IDLE_HO
     directory's subtree; the kwarg name is the ``cleanup_*_cache`` signature the gateway
     housekeeping loop calls every entry with); return count.
     Only the managed default dir is pruned — never a user-pointed ``terminal.temp_dir``."""
-    from hermes_constants_scratch import subtree_touched_since
+    from iskra_constants_scratch import subtree_touched_since
 
     root = _default_terminal_temp_dir()
     if root is None:
@@ -240,7 +240,7 @@ def _resolve_safe_cwd(cwd: str) -> str:
 # --- Child-process environment construction ---
 def _apply_profile_home(env: dict) -> None:
     """Bridge the context-local ISKRA_HOME override, then the subprocess HOME contract."""
-    from hermes_constants import apply_subprocess_home_env, get_hermes_home_override
+    from iskra_constants import apply_subprocess_home_env, get_hermes_home_override
     try:
         if value := get_hermes_home_override():
             env["ISKRA_HOME"] = value
@@ -328,7 +328,7 @@ def _finalize_child_env(env: dict) -> dict:
 
 def _scrubbed_env(parts, plugin_strip: frozenset, fix_path) -> dict:
     """Filter each ``(items, unwrap_force)`` in *parts* into one env, rewrite PATH via
-    *fix_path* (always prepending the hermes install dir so bare ``iskra`` resolves
+    *fix_path* (always prepending the iskra install dir so bare ``iskra`` resolves
     for children of a systemd/cron-launched gateway), then apply the shared guards."""
     out: dict[str, str] = {}
     for items, unwrap_force in parts:
@@ -480,7 +480,7 @@ def _profile_child_env(
 ) -> dict[str, str]:
     from agent.secret_scope import (
         UnscopedSecretError, build_profile_secret_scope, current_secret_scope, is_multiplex_active)
-    from hermes_constants import apply_scratch_tmp_env, get_hermes_home_override
+    from iskra_constants import apply_scratch_tmp_env, get_hermes_home_override
     env = dict(base) if base is not None else hermes_subprocess_env(inherit_credentials=inherit_credentials)
     target = str(target_home or get_hermes_home_override() or "")
     routed = bool(target) and (_is_routed_home(target) if own_profile is None else not own_profile)
@@ -557,7 +557,7 @@ def host_gateway_child_env(
     (desktop, fleet restart, detached watcher) must not donate its dotenv to the
     multiplexer that owns the primary adapter map.
     """
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
     return gateway_child_env(get_default_hermes_root(), base)
 
 
@@ -569,7 +569,7 @@ def _is_routed_home(target_home: str | Path) -> bool:
     launch residue would never be stripped from that profile's child env. Compares through
     ``hermes_home_key`` like ``secret_scope._is_process_home`` (one identity seam, one cache, no
     per-call ``Path.resolve()``; #145022)."""
-    from hermes_constants import get_routing_process_hermes_home, hermes_home_key
+    from iskra_constants import get_routing_process_hermes_home, hermes_home_key
     try:
         return hermes_home_key(target_home) != hermes_home_key(get_routing_process_hermes_home())
     except OSError:
@@ -588,7 +588,7 @@ def strip_launch_profile_env(env: dict, target_home: str | Path | None = None, *
     installing a ISKRA_HOME override without that flag. *routed* is that answer from a caller that
     decided it by another rule (``served_profile_child_env``'s *own_profile*)."""
     from agent.secret_scope import _is_global_env, load_env_file
-    from hermes_constants import get_hermes_home_override, get_routing_process_hermes_home
+    from iskra_constants import get_hermes_home_override, get_routing_process_hermes_home
     target = target_home or get_hermes_home_override()
     if not target or not (_is_routed_home(target) if routed is None else routed):
         return env
@@ -738,7 +738,7 @@ def _resolve_hermes_bin_dir() -> str | None:
     """Directory holding the ``iskra`` console-script, or None (cached). A gateway
     launched by systemd/cron/a desktop launcher lacks the install dir on PATH and bare
     ``iskra`` exits 127. Order: a sealed payload's own launcher dir; ``which``; absolute
-    ``sys.argv[0]`` naming a real hermes executable; ``sys.executable``'s dir if it holds
+    ``sys.argv[0]`` naming a real iskra executable; ``sys.executable``'s dir if it holds
     the shim."""
     global _ISKRA_BIN_DIR, _ISKRA_BIN_DIR_IS_PAYLOAD
     if _ISKRA_BIN_DIR is not _SENTINEL:
@@ -769,7 +769,7 @@ def _resolve_hermes_bin_dir() -> str | None:
 
 
 def _prepend_hermes_bin_dir(existing_path: str) -> str:
-    """Prepend the hermes install dir to ``existing_path`` if missing. A sealed payload's
+    """Prepend the iskra install dir to ``existing_path`` if missing. A sealed payload's
     launcher dir moves to the front even when already listed: a login PATH can list
     another install's ``iskra`` ahead of it."""
     bin_dir = _resolve_hermes_bin_dir()
@@ -799,7 +799,7 @@ def _managed_runtime_path_entries() -> list[str]:
     """
     try:
         import pm
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         env = pm.env_for("npm", base_env={"PATH": ""})
         managed = [Path(d) for d in env.get("PATH", "").split(os.pathsep) if d]

@@ -32,7 +32,7 @@ from iskra_cli.catalog_platform_listing import (
 )
 from iskra_cli.config import OPTIONAL_ENV_VARS, get_env_path
 from iskra_cli.process_identity import release_process_group_once_empty, spawn_owned
-from hermes_constants import get_hermes_home, get_process_hermes_home
+from iskra_constants import get_hermes_home, get_process_hermes_home
 from iskra_cli.web_deps import LateState, late
 from iskra_cli.web_server_gateway import _restart_gateway_after
 from iskra_cli.web_whatsapp_session import _backup_whatsapp_session
@@ -412,7 +412,7 @@ def _ensure_whatsapp_bridge_dependencies(bridge_dir: Path) -> None:
     if (bridge_dir / "node_modules").exists():
         return
 
-    from hermes_constants import find_node_executable, with_hermes_node_path
+    from iskra_constants import find_node_executable, with_hermes_node_path
     from utils import env_int
     import pm
 
@@ -446,7 +446,7 @@ def _ensure_whatsapp_bridge_dependencies(bridge_dir: Path) -> None:
 
 def _spawn_whatsapp_pairing_process(session_path: Path, mode: str) -> subprocess.Popen:
     from gateway.platforms.whatsapp_common import resolve_whatsapp_bridge_dir
-    from hermes_constants import ensure_private_store, find_node_executable, with_hermes_node_path
+    from iskra_constants import ensure_private_store, find_node_executable, with_hermes_node_path
 
     bridge_dir = resolve_whatsapp_bridge_dir()
     bridge_script = bridge_dir / "bridge.js"
@@ -510,7 +510,7 @@ def _fail_whatsapp_pairing(pairing_id: str, error: str, *, proc=None, unless=_WH
 # Readable text for bridge pairing error codes the dashboard displays; other codes show as the bridge sent them.
 _WHATSAPP_PAIRING_ERROR_TEXT = {
     "passkey_required": "This WhatsApp account requires passkey verification, which dashboard setup cannot do. "
-                        "In a local terminal, run hermes whatsapp --passkey-browser followed by the path to your "
+                        "In a local terminal, run iskra whatsapp --passkey-browser followed by the path to your "
                         "Chrome or Edge executable.",
 }
 
@@ -1152,7 +1152,7 @@ def _apply_platform_live(profile: Optional[str], platform_id: str) -> dict:
     applies the save (no gateway answered, one predating the verb, or the adapter could not be built)."""
     from iskra_cli.gateway import _current_profile_name
     from iskra_cli.gateway_platform_live import reconcile_running_gateway_platforms
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     name = (profile or "").strip() or _current_profile_name() or "default"
     with _profile_scope(profile):
         home = Path(get_hermes_home())

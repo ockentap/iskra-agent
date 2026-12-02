@@ -2738,7 +2738,7 @@ def _default_spawn(task: Task, workspace: str, *, board: Optional[str] = None) -
     # Inject ISKRA_HOME so the worker reads the profile-scoped config.yaml:
     # without it the child's get_hermes_home() falls back to the DEFAULT
     # profile root because `iskra -p` applies its override before
-    # hermes_constants is imported.
+    # iskra_constants is imported.
     if profile_home:
         env["ISKRA_HOME"] = profile_home
     if task.tenant:
@@ -2788,7 +2788,7 @@ def _default_spawn(task: Task, workspace: str, *, board: Optional[str] = None) -
     # doesn't set the env var.
     env["ISKRA_PROFILE"] = profile_arg
     # This is the grant boundary: the dispatcher assigned this new worker's task. ISKRA_TUI: older
-    # hermes builds on PATH predate `--cli`'s precedence.
+    # iskra builds on PATH predate `--cli`'s precedence.
     from agent.delegation_context import DELEGATED_CHILD_ENV_MARKER
     env.pop(DELEGATED_CHILD_ENV_MARKER, None)
     env.pop("ISKRA_TUI", None)

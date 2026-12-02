@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from hermes_constants import get_hermes_home, profile_tombstone_path
+from iskra_constants import get_hermes_home, profile_tombstone_path
 from persistence.authority.subagents import SubagentState, SubagentWrite
 from persistence.sqlite import SQLiteBackend
 from tests.contracts._scopes import profile_scope

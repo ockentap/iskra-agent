@@ -1,6 +1,6 @@
 """The CLI's session store is the gateway's, never a state.db writer in the CLI process.
 
-Main acquired ``hermes_state_registry`` (a writer handle) at startup. Rewired, the gateway is the
+Main acquired ``iskra_state_registry`` (a writer handle) at startup. Rewired, the gateway is the
 single writer: ``_init_session_store`` builds a ``GatewaySessionStore`` and opens no SessionDB.
 """
 

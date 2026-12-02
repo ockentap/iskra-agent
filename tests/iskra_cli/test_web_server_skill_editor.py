@@ -36,7 +36,7 @@ def _write_skill(skills_dir, name, display_name=None):
 @pytest.fixture
 def isolated_profiles(tmp_path, monkeypatch, _isolate_hermes_home):
     """Isolated default home + one named profile, each with its own skills."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from iskra_cli import profiles
 
     default_home = get_hermes_home()

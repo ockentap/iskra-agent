@@ -21,7 +21,7 @@ from datetime import datetime, timedelta, timezone, UTC
 from pathlib import Path
 from typing import Any, Callable, Dict, List, NamedTuple, Optional, Set
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from agent.skill_utils import get_disabled_skill_names
 from tools import skill_usage
 from utils import atomic_json_write
@@ -553,7 +553,7 @@ def _parse_structured_summary(llm_final: str) -> dict[str, list[dict[str, str]]]
     data = None
     if match:
         try:
-            import hermes_yaml as yaml
+            import iskra_yaml as yaml
             data = yaml.safe_load(match.group(1))
         except Exception:
             pass
@@ -668,10 +668,10 @@ def _build_rename_summary(*, before_names: set[str], after_report: list[dict[str
     lines = [f"archived {total} skill(s):"] + entries[:SHOW]
     if total > SHOW:
         lines.append(f"  … and {total - SHOW} more")
-    lines.append("full report: hermes curator status")
+    lines.append("full report: iskra curator status")
     umbrellas = sorted({e.get("into") for e in diff.consolidated if e.get("into")})
     if umbrellas:
-        lines.append(f"keep an umbrella stable: hermes curator pin {umbrellas[0]}")
+        lines.append(f"keep an umbrella stable: iskra curator pin {umbrellas[0]}")
     return "\n".join(lines)
 
 
@@ -1120,7 +1120,7 @@ def _run_llm_review(prompt: str) -> dict[str, Any]:
             agent_kwargs.update(acp_command=acp_command, acp_args=list(rp.get("args") or []))
         from agent.conversation_compression_checkpoint import checkpoint_required_from_config
         from iskra_cli.config import load_config_readonly
-        from hermes_constants import resolve_reasoning_config
+        from iskra_constants import resolve_reasoning_config
 
         review_agent = AIAgent(
             model=model_name, provider=provider, api_key=rp.get("api_key"), base_url=rp.get("base_url"),

@@ -17,7 +17,7 @@ import iskra_cli.left_core_migration as lcm
 from iskra_cli.left_core_migration import homes as lcm_homes
 from iskra_cli.left_core_migration import locks as lcm_locks
 from iskra_cli.left_core_migration import migrate as lcm_migrate
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 from tests.iskra_cli.plugin_worker_support import (
     isolated_python as isolated_python,  # noqa: PLC0414 -- the self-alias is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
     plugin_world as plugin_world,  # noqa: PLC0414 -- the self-alias is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
@@ -232,7 +232,7 @@ with installer_lock(5):
 def _send_only_home_with_installer_in_flight(tmp_path, *, mode: str = "places"):
     import os
     import sys
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from tests.waiting import wait_until
     home = Path(get_hermes_home())
     (home / ".env").write_text(_CREDS, encoding="utf-8")
@@ -347,7 +347,7 @@ def test_a_json_send_whose_installer_lock_cannot_be_opened_still_prints_json(tmp
     send's own result) and says on stderr why it did not wait, instead of exiting on a traceback."""
     import json
     from iskra_cli.default_plugins import installing_marker
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     home = Path(get_hermes_home())
     (home / ".env").write_text(_CREDS, encoding="utf-8")
     (home / "config.yaml").write_text("platforms:\n  weixin:\n    enabled: false\n", encoding="utf-8")
@@ -384,7 +384,7 @@ def test_a_send_never_reinstalls_weixin_the_default_installer_placed_and_the_use
     and the user removed it again. Under the lock the send sees the default installer's record and installs nothing:
     a plugin the user removed after its one automatic install stays removed."""
     import pm.install
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     monkeypatch.setattr(pm.install, "lazy_installs_allowed", lambda: True)
     home = Path(get_hermes_home())
     (home / ".env").write_text(_CREDS, encoding="utf-8")

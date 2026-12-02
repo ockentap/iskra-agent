@@ -1,10 +1,10 @@
 """Dispatcher subprocess: submit one claim to its profile owner; never run an agent."""
 # Spawned as a bare ``sys.executable -m``: in a PM install that interpreter carries no dependencies
-# until hermes_bootstrap selects the committed environment, so it must be the first import.
+# until iskra_bootstrap selects the committed environment, so it must be the first import.
 try:
-    import hermes_bootstrap
+    import iskra_bootstrap
 except ModuleNotFoundError as exc:
-    if exc.name != "hermes_bootstrap" and not "hermes_bootstrap".startswith(f"{exc.name}."):
+    if exc.name != "iskra_bootstrap" and not "iskra_bootstrap".startswith(f"{exc.name}."):
         raise
 
 import asyncio

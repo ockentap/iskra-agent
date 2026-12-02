@@ -250,7 +250,7 @@ def interrupted_pull_marker(root: Path) -> Path:
     return _git_dir(root) / INTERRUPTED_PULL_MARKER
 
 
-# The repair's own code is in the tree a killed move tears (``hermes_bootstrap``, this module, the
+# The repair's own code is in the tree a killed move tears (``iskra_bootstrap``, this module, the
 # package initializer, the lock/custody modules). ``update_cmd_commit.arm_tree_move`` publishes this
 # closure, as committed at the marker's ``pre``, beside the marker before git writes; a minted
 # launcher whose checkout import fails runs the repair from there, reading the same files from git's
@@ -300,7 +300,7 @@ def _git_executable(recorded_by_updater: str = "") -> str:
     """The git ``iskra update`` runs (``_subprocess_compat.expose_pm_git``), without installing it.
 
     The absolute git the killed updater recorded in its marker first: finding PM's copy needs
-    ``pm``, which imports ``hermes_constants``, and a merge killed while writing that module (or
+    ``pm``, which imports ``iskra_constants``, and a merge killed while writing that module (or
     anything else ``pm`` imports) leaves only this path to the repair. Then PATH's git. A Windows install whose only git is the one install.ps1 staged in PM's store
     has none on PATH until the updater exposes it, so this falls back to that copy: PM's recorded
     entry, or the lockfile's pinned entry the installer extracted without recording it. A bare
@@ -946,7 +946,7 @@ def restore_interrupted_pull(project_root: Path | None = None, *, after_failure:
     edits are never touched; the updater's autostash (if any) stays in ``git stash list``. Concurrent
     launches take turns (``_restore_claim``); a launch that waited out another's restore relaunches.
 
-    A torn ``hermes_bootstrap.py``, ``iskra_cli/__init__.py`` or recovery/lock/custody module fails
+    A torn ``iskra_bootstrap.py``, ``iskra_cli/__init__.py`` or recovery/lock/custody module fails
     before (or inside) the checkout's copy of this code: a minted launcher then runs the copy the
     updater published beside the marker (``RECOVERY_CLOSURE``). Limits, by design: other entry points
     (``python -m``, the ``iskra-agent`` hook's ``agent/__init__.py``) have no such fallback, and a
@@ -1338,7 +1338,7 @@ def _keep_aside(file: Path) -> Path:
 def relaunch_after_restore() -> None:
     """Re-run this command from the restored tree; never returns.
 
-    Everything imported so far (this package, ``hermes_bootstrap``, ``iskra_cli.main`` itself) may
+    Everything imported so far (this package, ``iskra_bootstrap``, ``iskra_cli.main`` itself) may
     be the killed git's new files, and they would run against the restored old tree.
     """
     argv = [sys.executable, *sys.orig_argv[1:]]

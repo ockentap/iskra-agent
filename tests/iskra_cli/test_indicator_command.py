@@ -122,7 +122,7 @@ class TestIndicatorRegistry(unittest.TestCase):
 
     def test_indicator_subcommands_match_handler(self):
         from iskra_cli.commands import COMMAND_REGISTRY
-        from hermes_constants import INDICATOR_STYLES
+        from iskra_constants import INDICATOR_STYLES
 
         statusbar = next(c for c in COMMAND_REGISTRY if c.name == "statusbar")
         # `/statusbar indicator` advertises exactly the styles the handler accepts — single source of truth.

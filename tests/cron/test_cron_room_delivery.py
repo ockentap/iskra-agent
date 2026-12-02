@@ -9,7 +9,7 @@ import pytest
 
 from cron import scheduler_delivery as delivery
 from gateway import hosted_rooms
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_holder import hosted_owner_key
 

@@ -15,20 +15,20 @@ def build_logs_parser(subparsers, *, cmd_logs: Callable) -> None:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""\
 Examples:
-    hermes logs                    Show last 50 lines of agent.log
-    hermes logs -f                 Follow agent.log in real time
-    hermes logs errors             Show last 50 lines of errors.log
-    hermes logs gateway -n 100     Show last 100 lines of gateway.log
-    hermes logs gui -f             Follow gui.log in real time
-    hermes logs desktop -f         Follow desktop.log (Electron app boot/backend)
-    hermes logs update             Show last 50 lines of update.log (hermes update mirror)
-    hermes logs handoff            Show last 50 lines of desktop-update-handoff.log
-    hermes logs --level WARNING    Only show WARNING and above
-    hermes logs --session abc123   Filter by session ID
-    hermes logs --component tools  Only show tool-related lines
-    hermes logs --since 1h         Lines from the last hour
-    hermes logs --since 30m -f     Follow, starting from 30 min ago
-    hermes logs list               List available log files with sizes
+    iskra logs                    Show last 50 lines of agent.log
+    iskra logs -f                 Follow agent.log in real time
+    iskra logs errors             Show last 50 lines of errors.log
+    iskra logs gateway -n 100     Show last 100 lines of gateway.log
+    iskra logs gui -f             Follow gui.log in real time
+    iskra logs desktop -f         Follow desktop.log (Electron app boot/backend)
+    iskra logs update             Show last 50 lines of update.log (iskra update mirror)
+    iskra logs handoff            Show last 50 lines of desktop-update-handoff.log
+    iskra logs --level WARNING    Only show WARNING and above
+    iskra logs --session abc123   Filter by session ID
+    iskra logs --component tools  Only show tool-related lines
+    iskra logs --since 1h         Lines from the last hour
+    iskra logs --since 30m -f     Follow, starting from 30 min ago
+    iskra logs list               List available log files with sizes
 """)
     logs_parser.add_argument(
         "log_name",

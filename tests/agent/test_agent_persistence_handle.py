@@ -1,7 +1,7 @@
 """The agent keeps the storage interface handle it is given and closes it with a store it owns."""
 from types import SimpleNamespace
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from run_agent import AIAgent
 
 

@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 from agent.secret_scope import set_multiplex_active
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
 _PROBE = ("import json,os;print(json.dumps({k:os.environ.get(k) for k in "
           "('ISKRA_HOME','A_MARKER','B_MARKER','TERMINAL_ENV','ISKRA_MODEL','FIRECRAWL_API_KEY',"

@@ -19,7 +19,7 @@ resolves offline local path-source fixtures):
    The retry path — re-admitting only the resolvable candidate —
    commits through the same public function.
 3. Active-home propagation. The active CONTEXT home
-   (hermes_constants.set_hermes_home_override) is what wrapper/sidecar
+   (iskra_constants.set_hermes_home_override) is what wrapper/sidecar
    subprocess launches must inherit through build_subprocess_env.
 """
 
@@ -33,7 +33,7 @@ import sys
 from pathlib import Path
 
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 import pm.workspace as ws
 from pm.plugin_inputs import Members
@@ -838,7 +838,7 @@ def test_shared_plugin_one_profile_re_enables_is_retried_in_the_other(admission_
 
 
 def test_active_context_home_exported_to_wrapper_subprocess(monkeypatch, tmp_path):
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     from tools.environments.local import build_subprocess_env
 
     monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "ambient"))

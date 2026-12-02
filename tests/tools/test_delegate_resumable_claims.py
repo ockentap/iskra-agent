@@ -30,7 +30,7 @@ def _set_row(parent, sid, **cols):
 
 def test_a_resumable_outcome_without_a_durable_record_is_pruned_as_before(tmp_path, monkeypatch):
     """No record (its write failed): nothing pins the tree, so the stop prunes it as main did."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from agent.subagents.spawn import delegate_task
     from tools.terminal_tool import get_session_cwd, record_session_cwd
 
@@ -108,7 +108,7 @@ def test_a_finished_tool_call_checkpoints_the_running_childs_cwd(tmp_path, monke
 @pytest.mark.parametrize("reason", ["billing", None])
 def test_a_resumable_isolated_child_keeps_its_worktree_and_continues_in_it(tmp_path, reason):
     """A usage limit (AUTO_AT) or a provider failure (ON_FIX) keeps the child's isolation tree for the continue."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from agent.subagents.spawn import delegate_task
     from tools.terminal_tool import get_session_cwd, record_session_cwd
 
@@ -241,7 +241,7 @@ def test_claim_reclaims_a_row_whose_owner_died_after_boot_recovery(owner):
 
 def test_boot_recovery_holds_no_write_lock_while_it_probes_git(monkeypatch):
     from agent.subagents import resumable
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from persistence_assembly import open_persistence, profile_scope
     from agent.subagents.background import recover_abandoned_delegations
 
@@ -324,7 +324,7 @@ def test_a_continue_resumes_the_childs_newest_conversation_segment(stopped):
 
 def test_each_profiles_pins_obey_that_profiles_own_cap():
     from agent.subagents import resumable
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from persistence_assembly import open_persistence, profile_scope
 
     default = get_hermes_home()

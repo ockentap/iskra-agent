@@ -34,8 +34,8 @@ def fleet(tmp_path, monkeypatch):
     monkeypatch.setenv("ISKRA_HOME", str(root))
     # The pytest seat-belt in the root write-through compares the global path
     # against $HOME/.hermes/auth.json; our root is elsewhere, so writes go.
-    import hermes_constants
-    hermes_constants._default_hermes_root_memo = None  # type: ignore[attr-defined]
+    import iskra_constants
+    iskra_constants._default_hermes_root_memo = None  # type: ignore[attr-defined]
 
     expired = int((time.time() - 3600) * 1000)
     store = {
@@ -95,7 +95,7 @@ def fleet(tmp_path, monkeypatch):
     def use(home):
         """Switch the process to *home* (root or a profile dir)."""
         monkeypatch.setenv("ISKRA_HOME", str(home))
-        hermes_constants._default_hermes_root_memo = None  # type: ignore[attr-defined]
+        iskra_constants._default_hermes_root_memo = None  # type: ignore[attr-defined]
         import iskra_cli.auth as auth_mod
         auth_mod._global_auth_store_cache = None
         auth_mod._oauth_heal_clean_marks.clear()
@@ -241,7 +241,7 @@ def test_strip_helper_leaves_shared_root_auth_store_unchanged(fleet, link):
 def test_strip_helper_fails_closed_when_root_store_cannot_be_resolved(fleet, monkeypatch):
     """Credential hygiene must not mutate auth when store identity is unknown."""
     from iskra_cli.auth import strip_cloned_single_use_oauth_grants
-    import hermes_constants
+    import iskra_constants
 
     root = fleet["root"]
     _seed_codex_grant(root)
@@ -249,7 +249,7 @@ def test_strip_helper_fails_closed_when_root_store_cannot_be_resolved(fleet, mon
     shared = _shared_profile(
         fleet, "shared", link=lambda target, alias: alias.symlink_to(target))
     monkeypatch.setattr(
-        hermes_constants, "get_default_hermes_root",
+        iskra_constants, "get_default_hermes_root",
         lambda: (_ for _ in ()).throw(OSError("root unavailable")))
 
     assert strip_cloned_single_use_oauth_grants(shared) == {

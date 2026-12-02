@@ -22,7 +22,7 @@ from contextvars import Context, copy_context
 from typing import Any, Callable, Dict, List, Optional
 
 from agent.memory_provider import ctx_bound
-from hermes_constants import hermes_home_key
+from iskra_constants import hermes_home_key
 from speech import command_provider as tts_command_provider
 from speech.command_provider import (
     BUILTIN_TTS_PROVIDERS, _get_command_tts_timeout, _get_named_provider_config,

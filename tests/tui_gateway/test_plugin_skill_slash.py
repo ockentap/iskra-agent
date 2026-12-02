@@ -1,7 +1,7 @@
 """Plugin-registered skills in the TUI/Desktop slash menu (``/plugin:skill``).
 
 ``tui_gateway.server`` is imported at module level, not through a mocked import window: the
-profile scope must bind the real ``hermes_constants`` home override for A->B->A to mean anything.
+profile scope must bind the real ``iskra_constants`` home override for A->B->A to mean anything.
 """
 
 from tui_gateway import server

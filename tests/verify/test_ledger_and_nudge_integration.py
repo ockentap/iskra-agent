@@ -144,7 +144,7 @@ def test_cli_verify_clears_stale_on_editing_session(hermes_home, capsys):
 
 
 # ---------------------------------------------------------------------------
-# closed loop: edit -> stop guard nudge -> hermes verify -> guard satisfied
+# closed loop: edit -> stop guard nudge -> iskra verify -> guard satisfied
 # ---------------------------------------------------------------------------
 
 

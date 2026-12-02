@@ -114,13 +114,13 @@ def test_detached_restart_all_never_runs_the_host_gateway_in_the_caller(monkeypa
     The detached replacement is pinned to the root: a bare child follows the sticky active_profile."""
     import sys
 
-    import hermes_constants
+    import iskra_constants
     from iskra_cli import gateway as gw
 
     (tmp_path / "profiles" / "work").mkdir(parents=True)
     (tmp_path / "active_profile").write_text("work\n", encoding="utf-8")
     monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-    hermes_constants._default_hermes_root_memo = None
+    iskra_constants._default_hermes_root_memo = None
     monkeypatch.setattr(gw, "_refuse_from_inside_gateway", lambda *a, **k: None)
     monkeypatch.setattr(gw, "_dispatch_all_via_service_manager_if_s6", lambda verb: False)
     monkeypatch.setattr(gw, "_host_multiplexer_for_all_verb", lambda: None)

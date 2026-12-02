@@ -276,7 +276,7 @@ def test_mark_still_publishes_where_the_filesystem_has_no_hard_links(root, monke
 
 
 def _private_import_warnings(tmp_path: Path, name: str, source: str) -> list[str]:
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     from iskra_cli.plugin_validate import validate_plugin_dir
 
     plugin = tmp_path / name

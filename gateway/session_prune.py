@@ -42,7 +42,7 @@ async def prune(connection, ref, params):
 
 
 async def _apply(authority, filters, never_active):
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from gateway.session_ingress_media import native_inputs_root
     from gateway.session_mutations import retire_live_sessions
     from gateway.session_persistence import authority_persistence

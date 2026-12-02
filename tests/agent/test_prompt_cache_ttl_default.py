@@ -5,7 +5,7 @@ pause over five minutes; a machine-paced one (cron, subagent, the API server, th
 
 from pathlib import Path
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 from agent.prompt_caching import AUTO_CACHE_TTL, auto_cache_ttl_for_source

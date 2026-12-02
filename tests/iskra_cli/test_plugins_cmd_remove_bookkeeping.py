@@ -7,7 +7,7 @@ Real removal core against a temp ISKRA_HOME; the RPC path goes through ``tui_gat
 from __future__ import annotations
 
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli import plugins_cmd
 from tui_gateway import server

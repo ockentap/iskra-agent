@@ -333,8 +333,8 @@ def test_no_unreviewed_bare_managed_runtime_lookups():
         "— on an install that has a managed one.\n"
         "Use instead:\n"
         "  uv       -> managed_uv.resolve_uv() (lookup) or ensure_uv() (may install)\n"
-        "  node/npm -> hermes_constants.find_node_executable()\n"
-        "  PATH env -> hermes_constants.iter_hermes_node_dirs()\n"
+        "  node/npm -> iskra_constants.find_node_executable()\n"
+        "  PATH env -> iskra_constants.iter_hermes_node_dirs()\n"
         "If PATH really is the right question, add the site to _ALLOWED with a "
         "reason."
     )
@@ -362,9 +362,9 @@ def test_allowlist_has_no_stale_entries():
 )
 def test_managed_node_helpers_exist(helper):
     """The alternatives this guard points contributors at must be importable."""
-    import hermes_constants
+    import iskra_constants
 
-    assert callable(getattr(hermes_constants, helper))
+    assert callable(getattr(iskra_constants, helper))
 
 
 def test_managed_uv_helpers_exist():

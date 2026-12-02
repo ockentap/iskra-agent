@@ -6652,7 +6652,7 @@ def _load_slack_bot_tokens(raw_token: str, *, quiet: bool) -> list[str]:
     order). ``quiet`` (standalone): no permission warning / per-token INFO; failures swallowed."""
     tokens = [t.strip() for t in raw_token.split(",") if t.strip()]
     try:
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         tokens_file = get_hermes_home() / "slack_tokens.json"
         present = tokens_file.exists()
     except Exception:
@@ -6944,7 +6944,7 @@ def _write_slack_manifest_and_instruct() -> None:
     from iskra_cli.cli_output import print_info, print_success, print_warning
     try:
         from iskra_cli.slack_cli import _build_full_manifest
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         manifest = _build_full_manifest(
             bot_name="Hermes", bot_description="Your Hermes agent on Slack")
         target = _Path(get_hermes_home()) / "slack-manifest.json"

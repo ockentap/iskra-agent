@@ -1095,7 +1095,7 @@ def _persisted_session_id(session_id: Optional[str]) -> Optional[str]:
         return None
     with ExitStack() as handles:
         try:
-            from hermes_constants import get_hermes_home
+            from iskra_constants import get_hermes_home
             from persistence_assembly import open_persistence_reader
 
             state = handles.enter_context(open_persistence_reader(get_hermes_home()))

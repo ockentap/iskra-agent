@@ -53,7 +53,7 @@ def resolve_room_target(job: dict, address: str) -> Optional[dict]:
 def _room_stores(profile: Optional[str]) -> tuple[RoomStore, RoomStore]:
     """Where a room can live: the hosting profile's session store (rooms its gateway owns), then the
     install's shared room store (rooms the dashboard backend owns)."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     if profile:
         from iskra_cli.profiles import get_profile_dir
         home = get_profile_dir(profile)

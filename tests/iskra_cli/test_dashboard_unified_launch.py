@@ -81,7 +81,7 @@ class TestUnifiedDashboardRouting:
         # ISKRA_HOME.  For a standard install (ISKRA_HOME unset) that root is
         # the platform-native default (~/.hermes), NOT dropped — see the Docker
         # test below for why we resolve explicitly instead of popping.
-        from hermes_constants import get_default_hermes_root
+        from iskra_constants import get_default_hermes_root
         assert env.get("ISKRA_HOME") == str(get_default_hermes_root())
 
 

@@ -87,7 +87,7 @@ def _systemctl(active: str, enabled: str, calls: list):
 def test_update_starts_a_stopped_static_dashboard_unit_only_without_a_retiring_migration(
         manifest, restarted, capsys):
     from iskra_cli.dashboard_procs import _kill_stale_dashboard_processes
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     if manifest is not None:
         (get_hermes_home() / "backend_migration.json").write_text(json.dumps({"state": manifest}))
     calls: list = []

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from persistence import ProfileScope
 from persistence.sqlite import SQLiteBackend
 from persistence.sqlite._backend import SQLiteStore

@@ -58,7 +58,7 @@ hermes-agent/
 ├── toolsets.py               # 工具分组与平台预设
 ├── persistence/              # 存储契约；persistence/sqlite/ 是带 FTS5 的 SQLite 会话/状态后端
 ├── persistence_assembly.py   # open_persistence()：打开 profile 存储的唯一入口
-├── hermes_constants.py       # ISKRA_HOME、感知 profile 的路径
+├── iskra_constants.py       # ISKRA_HOME、感知 profile 的路径
 ├── batch_runner.py           # 批量轨迹生成
 │
 ├── agent/                    # Agent 内部模块

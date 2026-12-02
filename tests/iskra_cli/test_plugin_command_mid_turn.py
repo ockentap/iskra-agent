@@ -11,7 +11,7 @@ import threading
 from pathlib import Path
 from types import SimpleNamespace
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 import iskra_cli.plugins as plugins_mod

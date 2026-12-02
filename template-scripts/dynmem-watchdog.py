@@ -46,7 +46,7 @@ Usage:
   dynmem-watchdog.py --dry-run      # report only, touch nothing
   dynmem-watchdog.py --report       # print a top/bottom status card and exit
   WATCHDOG_GRACE_DAYS=30 ...        # grace window override
-  WATCHDOG_ISKRA_HOME=/path ...    # test against a different hermes home
+  WATCHDOG_ISKRA_HOME=/path ...    # test against a different iskra home
 
 Watchdog delivery contract (no_agent cron):
   empty stdout + exit 0  -> silent

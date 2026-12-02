@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import hermes_constants
+import iskra_constants
 from iskra_cli import gateway, gateway_windows
 from iskra_cli import gateway_runtime_service as service
 from iskra_cli.gateway_runtime_service_identity import _vbs_identity, launcher_text
@@ -34,7 +34,7 @@ def store_update(request, tmp_path, monkeypatch):
 
     Both naming branches: the platform-default home owns the bare task name (a Store user's usual
     home), any other root a hashed suffix."""
-    home = hermes_constants._get_platform_default_hermes_home() if request.param == "default" else tmp_path / "custom-home"
+    home = iskra_constants._get_platform_default_hermes_home() if request.param == "default" else tmp_path / "custom-home"
     home.mkdir()
     monkeypatch.setenv("ISKRA_HOME", str(home))
     old, new = _payload(tmp_path / "WindowsApps", "2026.7363.3271.0"), _payload(tmp_path / "WindowsApps", "2026.7411.3516.0")

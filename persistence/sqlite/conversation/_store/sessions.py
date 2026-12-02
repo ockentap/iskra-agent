@@ -28,7 +28,7 @@ from persistence.sqlite.conversation._store.portability import _compact_session_
 from persistence.sqlite.conversation._store.write_guards import _guarded_ids
 
 
-logger = logging.getLogger("hermes_state")
+logger = logging.getLogger("iskra_state")
 
 
 def _delegate_from_json(col: str = "model_config") -> str:
@@ -346,7 +346,7 @@ def _own_profile_name(holder: StoreHolder) -> Optional[str]:
     ``<root>/profiles/<name>/state.db`` → name): a gateway serving a NON-launch profile opens that
     profile's store. None outside the profile tree — NULL beats a fabricated owner."""
     try:
-        from hermes_constants import PROFILE_ID_RE, get_default_hermes_root
+        from iskra_constants import PROFILE_ID_RE, get_default_hermes_root
         root = get_default_hermes_root().resolve()
         parent = Path(holder.db_path).resolve().parent
         if parent == root:

@@ -13,7 +13,7 @@ import pytest
 from iskra_cli import dashboard_procs, web_server_port_holder
 from iskra_cli.main_dashboard import _report_dashboard_status
 
-NONE_RUNNING = "No hermes dashboard or serve processes running.\n"
+NONE_RUNNING = "No iskra dashboard or serve processes running.\n"
 
 
 @pytest.fixture(autouse=True)

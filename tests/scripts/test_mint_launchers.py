@@ -66,7 +66,7 @@ def payload_tree(tmp_path: Path):
     )
 
     # Exercise the real bootstrap before the fixture entry point.
-    for relative in ("hermes_bootstrap.py", "hermes_constants.py", "iskra_cli/__init__.py",
+    for relative in ("iskra_bootstrap.py", "iskra_constants.py", "iskra_cli/__init__.py",
                      "hermes_agent/__init__.py", "hermes_agent/compat/__init__.py",
                      "hermes_agent/compat/finder.py", "hermes_agent/compat/moves.py",
                      "pm/environments.py", "pm/filesystem.py", "iskra_cli/runtime_state.py",

@@ -27,7 +27,7 @@ from gateway.run import GatewayRunner, _profile_runtime_scope
 from iskra_cli import kanban_db as kb
 from iskra_cli import kanban_db_connect as kbc
 from iskra_cli import kanban_db_notify as kbn
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_messages, seed_session
 
@@ -109,7 +109,7 @@ def served(tmp_path, monkeypatch):
     monkeypatch.setenv("ISKRA_HOME", str(root))
     monkeypatch.setenv("ISKRA_KANBAN_DB", str(tmp_path / "board.db"))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
+    monkeypatch.setattr("iskra_constants.get_default_hermes_root", lambda: root)
     return SimpleNamespace(root=root, builder=root / "profiles" / "builder", atlas=root / "profiles" / "atlas")
 
 

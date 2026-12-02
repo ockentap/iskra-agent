@@ -218,7 +218,7 @@ class SessionTranscriptMixin:
                     "pending fallback failed for replaced state.db transcript on %s", session_id,
                     exc_info=True)
         try:
-            from hermes_constants import get_hermes_home
+            from iskra_constants import get_hermes_home
             from session_rescue import divert_session_transcript_jsonl
             divert_session_transcript_jsonl(session_id, remaining, sessions_dir=get_hermes_home() / "sessions")
         except Exception:

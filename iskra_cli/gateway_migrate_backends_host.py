@@ -283,7 +283,7 @@ def profile_args(home) -> list[str]:
     """``["-p", NAME]`` for the profile that owns *home* (``default`` for the root home), [] for a home
     that is no profile. Every re-launch and printed command carries it: without it a ``iskra`` started
     with the root home re-reads the sticky ``iskra profile use`` choice and acts on another profile."""
-    from hermes_constants import profile_name_for_home
+    from iskra_constants import profile_name_for_home
     name = profile_name_for_home(home) if home else None
     return ["-p", name] if name else []
 
@@ -403,7 +403,7 @@ class SystemHost:
         ``("own", None)`` for the default home, a profile with its own installed service, or a profile
         whose own process hosts the multiplexer; ``("other", description)`` when the live host gateway
         of another home serves it; ``("unknown", None)`` otherwise. Nothing is guessed."""
-        from hermes_constants import profile_name_for_home
+        from iskra_constants import profile_name_for_home
         name = profile_name_for_home(self.home)
         if name in (None, "default"):
             return "own", None
@@ -425,11 +425,11 @@ class SystemHost:
 
     def default_home(self, env: Optional[dict] = None) -> Optional[bool]:
         """Whether this home is the default home of a process with *env* running as the caller: the
-        platform default (``hermes_constants._platform_default_hermes_home``) of *env*'s own ``HOME`` and
+        platform default (``iskra_constants._platform_default_hermes_home``) of *env*'s own ``HOME`` and
         ``ISKRA_DATA_DIR_SUFFIX``, its ``HOME`` defaulting to the account's passwd home, never this
         shell's HOME or ISKRA_HOME root (a unit started by systemd does not inherit them). None when
         *env*'s ``HOME`` is not a plain absolute path, so the default cannot be told."""
-        from hermes_constants import _get_platform_default_hermes_home, _platform_default_hermes_home
+        from iskra_constants import _get_platform_default_hermes_home, _platform_default_hermes_home
         env = env or {}
         account = None
         with contextlib.suppress(ImportError, KeyError):
@@ -553,7 +553,7 @@ class SystemHost:
     def _turn_activity(self, pid: int) -> tuple[Optional[int], list[str]]:
         from tui_gateway import turn_marker
         from iskra_cli.profiles import profiles_to_serve
-        from hermes_constants import hermes_home_key
+        from iskra_constants import hermes_home_key
         try:
             profiles = profiles_to_serve(True, include_standalone=True, include_parked=True)
         except OSError:

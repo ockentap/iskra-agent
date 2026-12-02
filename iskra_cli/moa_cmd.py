@@ -159,7 +159,7 @@ def _cmd_delete(cfg: dict, args) -> None:
     moa = _moa_section(cfg)
     preset_name = (getattr(args, "name", None) or "").strip()
     if not preset_name:
-        raise SystemExit("Usage: hermes moa delete <name>")
+        raise SystemExit("Usage: iskra moa delete <name>")
     if preset_name not in moa["presets"]:
         raise SystemExit(f"Unknown MoA preset: {preset_name}")
     if len(moa["presets"]) <= 1:

@@ -298,7 +298,7 @@ class TestOnepasswordSiblingSurfaces:
 
 
 class TestStatusCommandE2E:
-    """Real parser + dispatcher: hermes secrets bitwarden status."""
+    """Real parser + dispatcher: iskra secrets bitwarden status."""
 
     def test_status_e2e_hostile_stderr_literal(self, monkeypatch, capsys):
         import argparse as _ap

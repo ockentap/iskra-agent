@@ -631,8 +631,8 @@ class TestLegacyLaunchdLabelsForInstall:
     def test_only_units_pinned_to_this_installs_homes_are_credited(self, monkeypatch, tmp_path):
         agents = _fake_launchd_account(monkeypatch, tmp_path)
         root = tmp_path / "hermes-root"
-        import hermes_constants
-        monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: root)
+        import iskra_constants
+        monkeypatch.setattr(iskra_constants, "get_default_hermes_root", lambda: root)
         venv_python = str(root.parent / "install" / ".venv" / "bin" / "python")
         _write_launchd_plist(agents, "ai.hermes.gateway-398559f7", argv=[venv_python], hermes_home=root / "profiles" / "gopod")
         _write_launchd_plist(agents, "ai.hermes.gateway-1a2b3c4d", argv=[venv_python], hermes_home=root)

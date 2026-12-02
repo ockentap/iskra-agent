@@ -107,11 +107,11 @@ RULES: tuple[Rule, ...] = (
          " `gather(return_exceptions=True)` also returns CancelledError", "ast"),
     # Profile scope (one process serves many profiles).
     Rule("HX001", "hardcoded Hermes home", "`get_hermes_home()` for paths,"
-         " `display_hermes_home()` for user-facing text (`hermes_constants`); a path that"
+         " `display_hermes_home()` for user-facing text (`iskra_constants`); a path that"
          " deliberately lives under the user's home, not the profile (e.g. the profiles root),"
          " takes `# health: allow HX001 -- <why>`", "ast",
          blocking=WARN_UNTIL_REPLAYED,
-         exclude=SINGLE_PROFILE + ("hermes_constants.py",)),
+         exclude=SINGLE_PROFILE + ("iskra_constants.py",)),
     Rule("HX002", "new ISKRA_* environment variable", "behavioural settings go in"
          " config.yaml, secrets through the secret scope; `.env` is for credentials only",
          "ast", exclude=SINGLE_PROFILE),
@@ -138,7 +138,7 @@ RULES: tuple[Rule, ...] = (
          " that binds less on purpose. A raw `set_hermes_home_override` / `set_secret_scope` /"
          " `set_terminal_scope` / `install_profile_terminal_scope` call blocks only when it is new: an"
          " existing call stays until someone migrates it", "ast",
-         exclude=SINGLE_PROFILE + ("agent/runtime_scope.py", "hermes_constants.py",
+         exclude=SINGLE_PROFILE + ("agent/runtime_scope.py", "iskra_constants.py",
                                    "agent/secret_scope.py", "tools/terminal_scope.py")),
     # Process identity.
     Rule("HX003", "process identity from argv substrings", "use"
@@ -177,7 +177,7 @@ RULES: tuple[Rule, ...] = (
     Rule("HX014", "private API-error predicate", "use `classify_api_error` (`agent.auxiliary_error_policy`"
          " on the aux path); add the phrasing to its pattern tables", "ast",
          include=("agent/auxiliary*.py", "agent/context_compressor*.py", "agent/turn_*.py")),
-    # Logs reach `hermes debug share` and bug reports: user content and identities stay out of INFO+.
+    # Logs reach `iskra debug share` and bug reports: user content and identities stay out of INFO+.
     Rule("HX017", "user content or identity logged at INFO+", "log the metadata, not the value:"
          " `len(text)`, an id or a short hash (`gateway.platforms.helpers.hash_for_log`), or a"
          " redacted form (`redact_phone`); the verbatim value goes to `logger.debug`. A content-named"
@@ -185,8 +185,8 @@ RULES: tuple[Rule, ...] = (
          "ast", include=("gateway/*", "plugins/platforms/*")),
     # utils is importable from every package only while it pulls none of the product in.
     Rule("HX018", "utils reaches product code", "`utils/` imports only the standard library,"
-         " third-party packages, other `utils` modules, `hermes_constants`, `hermes_platform` and"
-         " `hermes_yaml`, and never looks a module up in `sys.modules`: pass the value in"
+         " third-party packages, other `utils` modules, `iskra_constants`, `hermes_platform` and"
+         " `iskra_yaml`, and never looks a module up in `sys.modules`: pass the value in"
          " as an argument, or keep the helper in the package that owns the knowledge. A real"
          " exception takes `# health: allow HX018 -- <why>`; see utils/AGENTS.md", "ast",
          include=("utils/*",)),

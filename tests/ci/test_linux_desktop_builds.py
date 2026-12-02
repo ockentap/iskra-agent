@@ -4,7 +4,7 @@ import os
 import re
 import subprocess
 
-import hermes_yaml
+import iskra_yaml
 import pytest
 
 from scripts.releases.job_groups import DIAGNOSTIC_JOBS, phase_jobs
@@ -116,7 +116,7 @@ def test_linux_smokes_are_diagnostic_and_require_a_staged_candidate():
     for phase in ("candidate", "publish"):
         assert not (set(smokes.values()) & set(phase_jobs({"linux-x64": True, "linux-arm64": True}, phase)))
 
-    smoke_wf = hermes_yaml.safe_load((ROOT / ".github/workflows/desktop-bundle-smoke.yml").read_text(encoding="utf-8-sig"))
+    smoke_wf = iskra_yaml.safe_load((ROOT / ".github/workflows/desktop-bundle-smoke.yml").read_text(encoding="utf-8-sig"))
     linux_job = smoke_wf["jobs"]["linux"]
     assert linux_job["continue-on-error"] == "${{ inputs.diagnostic == true }}"
     assert "blacksmith-4vcpu-ubuntu-2404-arm" in linux_job["runs-on"]
@@ -204,7 +204,7 @@ def test_linux_stage_archives_the_appimage_under_its_tag_only(tmp_path, r2_serve
 
 def test_linux_smoke_verdict_and_outputs_do_not_trust_continue_on_error(tmp_path):
     """A diagnostic smoke's continue-on-error keeps job result == 'success'; only the positive verdict step grants smoke-passed."""
-    smoke_wf = hermes_yaml.safe_load((ROOT / ".github/workflows/desktop-bundle-smoke.yml").read_text(encoding="utf-8-sig"))
+    smoke_wf = iskra_yaml.safe_load((ROOT / ".github/workflows/desktop-bundle-smoke.yml").read_text(encoding="utf-8-sig"))
     linux_job = smoke_wf["jobs"]["linux"]
     (verdict_step,) = [step for step in linux_job["steps"] if step.get("id") == "verdict"]
     assert verdict_step.get("if") == "success()"

@@ -1,4 +1,4 @@
-"""The runtime scope (``hermes_scope`` + ``agent/runtime_scope.py``) is one value.
+"""The runtime scope (``iskra_scope`` + ``agent/runtime_scope.py``) is one value.
 
 Inside a bound scope, home, secrets and terminal policy always describe the same profile. The
 legacy setters cannot split them: on a local install a call naming another profile moves the
@@ -20,8 +20,8 @@ from agent.secret_scope import (
     reset_secret_scope,
     set_secret_scope,
 )
-from hermes_constants import get_hermes_home, hermes_home_key, reset_hermes_home_override, set_hermes_home_override
-from hermes_scope import (
+from iskra_constants import get_hermes_home, hermes_home_key, reset_hermes_home_override, set_hermes_home_override
+from iskra_scope import (
     LOCAL_OWNER,
     Fence,
     Group,
@@ -269,11 +269,11 @@ def test_a_cross_profile_terminal_switch_keeps_the_callers_overlay(two_profiles)
 
 
 def test_setters_whose_tokens_are_discarded_do_not_grow_the_state(two_profiles):
-    import hermes_scope
+    import iskra_scope
     a, _b = two_profiles
 
     def depth() -> int:
-        node, n = hermes_scope._STATE.get(), 0
+        node, n = iskra_scope._STATE.get(), 0
         while node is not None:
             node, n = node.parent, n + 1
         return n
@@ -365,7 +365,7 @@ def test_a_reset_cannot_leave_a_hosted_agent_from_inside_it(two_profiles):
 def test_a_mirrored_hermes_home_is_not_mistaken_for_the_launch_profile(tmp_path, monkeypatch):
     """An embedding host pins the launch home and mirrors the served profile into ``ISKRA_HOME``:
     binding that profile must give it its own secrets, never the launch profile's env-only keys."""
-    from hermes_constants import pin_process_hermes_home
+    from iskra_constants import pin_process_hermes_home
     from tui_gateway.launch_profile_policy import activate_multi_profile_hosting
     launch, served = tmp_path / "launch", _profile(tmp_path, "b", "local")
     launch.mkdir()
@@ -384,25 +384,25 @@ def test_a_mirrored_hermes_home_is_not_mistaken_for_the_launch_profile(tmp_path,
 
 
 def test_home_reads_during_another_threads_first_scope_import_see_no_override(monkeypatch):
-    """``hermes_scope`` is in ``sys.modules`` before its body has run; a home read in that window is
+    """``iskra_scope`` is in ``sys.modules`` before its body has run; a home read in that window is
     an unbound read, not an AttributeError."""
     import sys
     import types
-    from hermes_constants import get_hermes_home_override
-    monkeypatch.setitem(sys.modules, "hermes_scope", types.ModuleType("hermes_scope"))
+    from iskra_constants import get_hermes_home_override
+    monkeypatch.setitem(sys.modules, "iskra_scope", types.ModuleType("iskra_scope"))
     assert get_hermes_home_override() is None
 
 
 def test_a_reassigned_token_variable_does_not_grow_the_state(two_profiles):
     import contextvars
-    import hermes_scope
+    import iskra_scope
     a, _b = two_profiles
 
     def run() -> int:
         token = None
         for _ in range(500):
             token = set_hermes_home_override(str(a))
-        node, depth = hermes_scope._STATE.get(), 0
+        node, depth = iskra_scope._STATE.get(), 0
         while node is not None:
             node, depth = node.parent, depth + 1
         del token

@@ -5,11 +5,11 @@ browser.backend is dropped (``off`` gets a one-time notice); AGENT_BROWSER_* fro
 default core let the env override.
 """
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 from iskra_cli.config_defaults import DEFAULT_CONFIG
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 from iskra_cli.left_core_migration import migrate as lcm_migrate
 
 _AB_ENV = ("AGENT_BROWSER_EXECUTABLE_PATH", "AGENT_BROWSER_PROFILE", "AGENT_BROWSER_ARGS",

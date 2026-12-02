@@ -69,7 +69,7 @@ def home_with_meta_plugin(tmp_path, monkeypatch):
     import providers
     from iskra_cli import auth_plugin_providers as app
     from iskra_cli.auth import PROVIDER_REGISTRY
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     plugin = tmp_path / "plugins" / "model-providers" / "my-meta"
     plugin.mkdir(parents=True)

@@ -24,7 +24,7 @@ def _exercise_relocated_pm_runtime(tmp_path, monkeypatch):
     (repo / "iskra_cli").mkdir()
     for name in ("__init__.py", "runtime_state.py"):
         shutil.copy2(source / "iskra_cli" / name, repo / "iskra_cli" / name)
-    shutil.copy2(source / "hermes_constants.py", repo / "hermes_constants.py")
+    shutil.copy2(source / "iskra_constants.py", repo / "iskra_constants.py")
     # Copy the base executable, not a venv's launcher. The test host provides
     # its stdlib; production's package stage provides the complete distribution.
     python = root / "tools" / "python" / ("python.exe" if os.name == "nt" else "bin/python")

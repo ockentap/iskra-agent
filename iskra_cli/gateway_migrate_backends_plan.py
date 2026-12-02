@@ -54,7 +54,7 @@ _UNSUPPORTED = {
                       "iskra cannot run as root on a per-user install. Run the steps below as yourself; only "
                       "the one `sudo systemctl` line needs root.",
     "launchd-system": "The backend is a system-wide launchd LaunchDaemon: this command changes no system "
-                      "daemon, and hermes cannot run as root on a per-user install. Run the steps below as "
+                      "daemon, and iskra cannot run as root on a per-user install. Run the steps below as "
                       "yourself; only the one `sudo launchctl` line needs root.",
     "windows": "Automatic migration is not available on Windows. Run the steps below in PowerShell or Command "
                "Prompt, one line at a time; `iskra gateway install` asks how to start the gateway.",
@@ -257,7 +257,7 @@ def hermes_command(home: Optional[str], *, powershell: bool = False) -> str:
       NAME`` (:func:`pin_hermes_home`).
     - A home that is no profile: ``ISKRA_HOME=HOME hermes``.
     *powershell* quotes the pin for PowerShell."""
-    from hermes_constants import profile_name_for_home
+    from iskra_constants import profile_name_for_home
     if not home:
         return "iskra -p default"
     name = profile_name_for_home(home)
@@ -285,7 +285,7 @@ def _is_standard_root(root) -> bool:
     """Whether *root* is exactly the root a fresh shell's ``iskra`` (no ISKRA_HOME) uses: resolved-path
     equality, never "inside it"."""
     from pathlib import Path
-    from hermes_constants import _get_platform_default_hermes_home
+    from iskra_constants import _get_platform_default_hermes_home
 
     def resolved(path) -> str:
         return os.path.normcase(str(Path(path).resolve(strict=False)))
@@ -490,7 +490,7 @@ def _supervisor_kind(item: BackendItem, host) -> str:
         return "systemd" if item.scope == "user" else "systemd-system"
     if item.supervisor == "launchd":
         # A system LaunchDaemon (/Library/LaunchDaemons, domain `system`) needs root to bootout/disable;
-        # hermes cannot run as root on a per-user install, and the gateway is a per-user LaunchAgent.
+        # iskra cannot run as root on a per-user install, and the gateway is a per-user LaunchAgent.
         return "launchd-system" if _is_system_launchd(item) else "launchd"
     if item.supervisor in ("manual", "detached"):
         return "manual"
@@ -569,7 +569,7 @@ def manual_steps(old_host: Optional[str], old_port: Optional[int], item: Optiona
         rebuild = "nixos-rebuild switch or home-manager switch" if item.supervisor == "nix-systemd" else \
             "home-manager switch"
         keys = ", ".join(sorted(env_keys)) if env_keys else "every ISKRA_DASHBOARD_* variable the backend had"
-        return [f"# in your Nix configuration: disable the hermes backend service and set {settings} "
+        return [f"# in your Nix configuration: disable the iskra backend service and set {settings} "
                 f"in the Hermes settings", *url_note,
                 f"# give the gateway {keys} through the environment file your Nix configuration provides "
                 f"(values are never printed here)",
@@ -879,7 +879,7 @@ def secret_source_blocker(host, *, address: Optional[tuple[str, int]] = None, ni
     if not (isinstance(secrets, dict) and any(isinstance(v, dict) and v.get("enabled") is True
                                                 for v in secrets.values())):
         return None
-    from hermes_constants import get_managed_system
+    from iskra_constants import get_managed_system
 
     local_url = _loopback_public_url(address)
     managed = get_managed_system(host.home)
@@ -1094,7 +1094,7 @@ def _legacy(plan: BackendPlan, host) -> None:
                 f"Nothing changed.")
         elif (problem := _legacy_home_problem(unit, host)) is not None:
             plan.blockers.append(f"A legacy gateway unit ({unit['unit']}) is installed, but {problem}, so the move "
-                                 f"cannot replace it. Remove it from the home it serves (hermes gateway migrate-legacy "
+                                 f"cannot replace it. Remove it from the home it serves (iskra gateway migrate-legacy "
                                  f"there), then run this again. Nothing changed.")
         elif os.path.lexists(dropin := host.gateway_env_dropin_path(_LEGACY_ENV_DROPIN)):
             plan.blockers.append(f"{dropin} already exists; move it aside before migrating. Nothing changed.")
@@ -1217,7 +1217,7 @@ def build_plan(host, *, address=None, keep_webapp=False, force_interrupt=False) 
 def _owner_problem(host) -> Optional[str]:
     """Why this profile's move is not planned here: another home's gateway serves it, or which gateway
     serves it is not known. None for a home whose own gateway would serve the Webapp."""
-    from hermes_constants import profile_name_for_home
+    from iskra_constants import profile_name_for_home
     kind, owner = host.gateway_owner()
     name = profile_name_for_home(str(host.home))
     if kind == "other":
@@ -1308,7 +1308,7 @@ def format_plan(plan: BackendPlan, *, dry_run: bool) -> list[str]:
     head = "Backend migration plan (dry run — nothing changed)" if dry_run else "Backend migration plan"
     lines = [head, f"  home:          {plan.home}"]
     if plan.nothing_to_do:
-        return lines + ["  ✓ No old backend (hermes dashboard / serve) serves this home: nothing to migrate."]
+        return lines + ["  ✓ No old backend (iskra dashboard / serve) serves this home: nothing to migrate."]
     for item, text, steps in plan.unsupported:
         where = f"{item.supervisor} {item.unit or ''}".strip() if item else "gateway service"
         lines += [f"  ✗ {where} cannot be migrated automatically. Nothing changed.", f"    {text}",

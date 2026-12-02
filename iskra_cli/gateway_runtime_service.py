@@ -49,7 +49,7 @@ def service_suffix(home: Path) -> str:
     profile name; any other root (Docker, a temp harness) yields a path hash so a
     custom root can never resolve to the production ``iskra-gateway`` unit.
     """
-    from hermes_constants import account_default_hermes_home
+    from iskra_constants import account_default_hermes_home
     from iskra_cli.gateway import _profile_name_from_home
     default = account_default_hermes_home().resolve()
     home = home.resolve()
@@ -299,7 +299,7 @@ def _windows(home: Path, deadline: float) -> ExistingService | None:
 
 def _no_supervisor(home: Path, deadline: float) -> None:
     """Android/Termux has no service manager (main refuses `gateway install/start` there and says
-    "Run manually: hermes gateway"): an unmanaged detached start is its only owner. Python 3.13+
+    "Run manually: iskra gateway"): an unmanaged detached start is its only owner. Python 3.13+
     reports ``sys.platform == "android"``; older Termux interpreters report linux and reach the
     systemd probe, which finds no unit and lands on the same unmanaged start."""
 

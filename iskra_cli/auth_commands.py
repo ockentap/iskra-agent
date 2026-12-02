@@ -23,7 +23,7 @@ import iskra_cli.auth as auth_mod
 from iskra_cli.auth import PROVIDER_REGISTRY
 from iskra_cli.auth_plugin_providers import (
     canonical_registry_rows, dispatch_plugin_auth, is_refreshable_oauth_provider, plugin_missing_auth_handler_error)
-from hermes_constants import OPENROUTER_BASE_URL
+from iskra_constants import OPENROUTER_BASE_URL
 from iskra_cli.secret_prompt import masked_secret_prompt
 
 

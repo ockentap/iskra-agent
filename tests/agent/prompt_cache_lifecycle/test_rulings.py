@@ -135,7 +135,7 @@ def test_ruling_1_a_marked_request_is_claude_rules_on_any_wire_and_an_unmarked_o
     assert (event.route_class, window.tier, window.confidence) == ("anthropic_spec", "1h", "declared")
     assert window.guaranteed_until == 4_600.0  # the 1h it asked for is trusted: warm/compact/offload act on it
 
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     (get_hermes_home() / "config.yaml").write_text(
         f"prompt_caching:\n  route_ttl_ceilings:\n    {route['provider']}: 5m\n", encoding="utf-8")
     event = record_cache_response(agent, CanonicalUsage(input_tokens=50, cache_write_tokens=119_950),

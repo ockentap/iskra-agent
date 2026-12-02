@@ -12,7 +12,7 @@ from aiohttp.test_utils import TestClient, TestServer
 from gateway.config import PlatformConfig
 from gateway.platforms import api_server_store
 from gateway.platforms.api_server import APIServerAdapter
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from persistence.conversation.messages import NewMessage, ReplaceMode
 from persistence.conversation.sessions import RuntimeLock
 from persistence_assembly import open_persistence, profile_scope

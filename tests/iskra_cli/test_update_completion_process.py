@@ -74,9 +74,9 @@ def transition(tmp_path):
         "    from iskra_cli.probe import event\n"
         "    event('activate')\n"
     )
-    (root / "hermes_constants.py").write_text(
+    (root / "iskra_constants.py").write_text(
         # source_completion's update lock resolves the process home through
-        # hermes_constants (never a profile override), like the Rust updater does.
+        # iskra_constants (never a profile override), like the Rust updater does.
         "import os\n"
         "from pathlib import Path\n"
         "def get_process_hermes_home():\n"

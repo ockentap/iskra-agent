@@ -6,7 +6,7 @@ import time as _time
 from iskra_cli.banner import cprint, _DIM, _RST
 from iskra_cli.config import save_env_value_secure
 from iskra_cli.secret_prompt import masked_secret_prompt
-from hermes_constants import display_hermes_home
+from iskra_constants import display_hermes_home
 
 
 def _invalidate(cli) -> None:

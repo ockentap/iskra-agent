@@ -36,10 +36,10 @@ def server():
     # the whole test would poison modules first imported inside test bodies
     # (see tests/tui_gateway/test_protocol.py for the full rationale).
     with patch.dict("sys.modules", {
-        "hermes_constants": MagicMock(get_hermes_home=MagicMock(return_value="/tmp/hermes_test")),
+        "iskra_constants": MagicMock(get_hermes_home=MagicMock(return_value="/tmp/hermes_test")),
         "iskra_cli.env_loader": MagicMock(),
         "iskra_cli.banner": MagicMock(),
-        "hermes_state": MagicMock(),
+        "iskra_state": MagicMock(),
     }):
         import importlib
         mod = importlib.import_module("tui_gateway.server")

@@ -26,7 +26,7 @@ from typing import Callable
 
 import psutil
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from tools.environments.base import _file_mtime_key
 from utils import mtime_is_racy
 

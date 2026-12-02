@@ -23,8 +23,8 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from hermes_constants import get_hermes_home
-from hermes_startup_watchdog import report_startup_progress
+from iskra_constants import get_hermes_home
+from iskra_startup_watchdog import report_startup_progress
 from persistence.core.admin import HealthCheckUnavailable
 from persistence.sqlite._state.holders import read_only_db_uri
 from persistence.sqlite._state.common import (
@@ -33,8 +33,8 @@ from persistence.sqlite._state.common import (
 )
 from storage_errors import is_disk_full_error
 
-# Tests pin the "hermes_state" logger name.
-logger = logging.getLogger("hermes_state")
+# Tests pin the "iskra_state" logger name.
+logger = logging.getLogger("iskra_state")
 
 # Auto-repair at most once per DB path per process (no repair loops; serialises concurrent
 # web_server / gateway opens on the same malformed file).
@@ -402,7 +402,7 @@ def _persistent_repair_attempts_exhausted(db_path: Path) -> bool:
 def _persistent_repair_exhausted_error(db_path: Path) -> str:
     """The stable operator-facing diagnostic for an exhausted repair budget. The ``iskra`` commands
     carry the profile selector: a bare ``iskra`` follows ``active_profile`` (#105887)."""
-    from hermes_constants import profile_cli_selector
+    from iskra_constants import profile_cli_selector
     profile_arg = profile_cli_selector()
     return (f"automatic repair has already failed {_MAX_PERSISTENT_REPAIR_ATTEMPTS} times on this exact file — the "
             f"corruption is beyond the schema/FTS repair strategies (likely b-tree page damage). Manual recovery "
@@ -975,7 +975,7 @@ def repair_state_db_schema(db_path: Path, *, backup: bool = True) -> dict[str, A
         # exclusive guard in the locked routine excludes writers through promotion and sees DELETE-mode readers too.
         elif _live_writer_holds_db(db_path):
             _repair_skip(report, "skipped", "a live writer still holds state.db; skipped schema surgery to avoid tearing "
-                         "b-tree pages under a concurrent writer. Stop the gateway (hermes gateway stop) and retry.")
+                         "b-tree pages under a concurrent writer. Stop the gateway (iskra gateway stop) and retry.")
         else:
             # Probe journal mode BEFORE surgery: a rebuilt file comes back in the default (delete) mode and nothing
             # else records the flip. Unprobeable (damaged file) -> database.journal_mode is the restore target.

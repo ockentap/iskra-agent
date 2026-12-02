@@ -94,12 +94,12 @@ def test_a_process_with_a_named_state_folder_does_not_repair_the_install(tmp_pat
 def test_a_process_with_a_named_state_folder_is_not_restarted_and_completes_no_source_update(tmp_path, monkeypatch):
     """A self-managed install whose dependencies are out of date is synced at start and the process restarted on
     the install's interpreter. A process given another state folder keeps the interpreter it was started with."""
-    import hermes_constants
+    import iskra_constants
     import pm
     import pm.client
     from iskra_cli import _launchers, update_custody, venv_sync
 
-    monkeypatch.setattr(hermes_constants, "_get_platform_default_hermes_home", lambda: tmp_path / ".hermes")
+    monkeypatch.setattr(iskra_constants, "_get_platform_default_hermes_home", lambda: tmp_path / ".hermes")
     monkeypatch.delenv("ISKRA_HOME", raising=False)
     monkeypatch.delenv("ISKRA_DISABLE_LAZY_INSTALLS", raising=False)
     monkeypatch.delenv("ISKRA_RUNTIME_DIR", raising=False)

@@ -207,7 +207,7 @@ def show_config():
 
     print()
     print(color("─" * 60, Colors.DIM))
-    print(color("  hermes config edit     # Edit config file", Colors.DIM))
-    print(color("  hermes config set <key> <value>", Colors.DIM))
-    print(color("  hermes setup           # Run setup wizard", Colors.DIM))
+    print(color("  iskra config edit     # Edit config file", Colors.DIM))
+    print(color("  iskra config set <key> <value>", Colors.DIM))
+    print(color("  iskra setup           # Run setup wizard", Colors.DIM))
     print()

@@ -312,15 +312,15 @@ documented ABCs instead of internals. The full old-to-new map is the
 [`COMPAT_MANIFEST.md`](https://github.com/ockentap/iskra-agent/blob/5912ed81ed9/COMPAT_MANIFEST.md)
 from the last commit that shipped the layer.
 
-### `hermes_state` deprecated: use the storage interface
+### `iskra_state` deprecated: use the storage interface
 
-Session storage sits behind a storage interface: typed contracts in `persistence/` and one entry point, `persistence_assembly`. The `SessionDB` class and the `hermes_state_*` modules are removed. For outside plugins, `hermes_state` and `hermes_state_registry` stay as temporary compatibility modules under the [deprecation policy](#deprecation-policy) above. They forward the names in the table below to the storage interface and hold no SQL or database connection of their own.
+Session storage sits behind a storage interface: typed contracts in `persistence/` and one entry point, `persistence_assembly`. The `SessionDB` class and the `hermes_state_*` modules are removed. For outside plugins, `iskra_state` and `iskra_state_registry` stay as temporary compatibility modules under the [deprecation policy](#deprecation-policy) above. They forward the names in the table below to the storage interface and hold no SQL or database connection of their own.
 
 - The first use of a name from either module warns once per process, naming the replacement and the removal release.
 - The modules are supported through v0.24, v0.25 and v0.26 and removed no earlier than v0.27.0.
 - Names not in the table are not carried: the old class's mixins and the SQLite backend's own helpers have no public replacement, and `iskra plugins validate` reports an import of one.
 
-| `hermes_state` name | Replacement |
+| `iskra_state` name | Replacement |
 |---|---|
 | `SessionDB()`, `SessionDB(db_path=path)` | `persistence_assembly.open_persistence(profile_scope())`, `open_persistence(profile_scope(home=path.parent))`; release the handle with `close()` or a `with` block. An agent given a `SessionDB` as `session_db` borrows the handle it holds when the agent is built, so keep that `SessionDB` open for the agent's life: its `close()` releases the handle, and its reopen after `close()` gives the agent no new one |
 | `SessionDB(read_only=True)` | `with open_persistence_reader(profile_scope().profile_dir) as store:` (never creates, migrates or repairs the store) |
@@ -328,7 +328,7 @@ Session storage sits behind a storage interface: typed contracts in `persistence
 | `DEFAULT_DB_PATH` | `persistence_assembly.store_location(profile_scope())` |
 | `create_session`, `end_session`, `reopen_session` | `store.sessions.create(NewSession(...))`, `store.sessions.end`, `store.sessions.reopen` |
 | `append_message` | `store.messages.append(session_id, NewMessage(...))` |
-| `hermes_state_registry.acquire(db_path=None)`, `release(db)`, `release_or_close(db)` | `open_persistence(profile_scope())` and the handle's `close()`; the stand-in's `acquire` opens a `SessionDB` of its own for each caller and both releases close it |
+| `iskra_state_registry.acquire(db_path=None)`, `release(db)`, `release_or_close(db)` | `open_persistence(profile_scope())` and the handle's `close()`; the stand-in's `acquire` opens a `SessionDB` of its own for each caller and both releases close it |
 | `get_messages` | `store.messages.read_transcript(session_id)`; `as_wire_row()` gives the old dict |
 | `list_gateway_sessions(platform=None, active_only=True)` | `store.sessions.list_gateway_sessions(platform=..., active_only=...)`; `{**e.session.as_session_row(), "last_active": e.last_active}` gives each old dict |
 | `get_messages_as_conversation` | `store.messages.read_conversation(session_id)`; `as_openai_message()` gives each old dict |
@@ -346,11 +346,11 @@ Session storage sits behind a storage interface: typed contracts in `persistence
 | `classify_persistence_error`, `is_sqlite_lock_error`, `is_malformed_db_error` | the same names in `storage_errors` |
 | `apply_wal_with_fallback`, `apply_database_pragmas` | the same names in `sqlite_support`, for a plugin's own SQLite file |
 | `storage_state`, `storage_corrupt_reason` | `persistence_assembly.storage_health(profile_scope()).storage_state()` |
-| `get_hermes_home`, `mkdir_under_hermes_home` | the same names in `hermes_constants` |
+| `get_hermes_home`, `mkdir_under_hermes_home` | the same names in `iskra_constants` |
 | `format_session_db_unavailable`, `get_last_init_error` | the same names in `storage_user_copy` |
 | `resolved_max_resume_messages`, `resolved_max_export_messages` | the same names in `storage_limits` |
 | `preflight_db_writability`, `read_only_db_uri` | the same names in `sqlite_support`, for a plugin's own SQLite file |
-| `holder_pid_checkable`, `make_user_dir` | `process_identity.holder_pid_checkable`, `hermes_dir_acl.make_user_dir` |
+| `holder_pid_checkable`, `make_user_dir` | `process_identity.holder_pid_checkable`, `iskra_dir_acl.make_user_dir` |
 | `WriterMutexTimeout`, `maintain_after_commit`, `write_site`, `writer_mutex_until`, `note_read_pool_exhausted` | none: the SQLite backend's own writer and read-pool helpers, carried unchanged for the stand-in's life; a store's verbs do their own writes and reads |
 | `divert_session_transcript_jsonl(session_id, messages)` | `session_rescue.divert_session_transcript_jsonl(session_id, messages, sessions_dir=get_hermes_home() / "sessions")` |
 | `session_db`, the `SessionDB` a context engine's `bind_session_state` and `on_session_start` receive | `persistence`, the agent's store handle, passed beside it to a hook that accepts that keyword ([Context engine plugins](../context-engine-plugin.md#session-storage)) |
@@ -361,7 +361,7 @@ The old class's `get_compression_lineage(session_id)` is not carried by the stan
 
 ```python
 # Before
-from hermes_state import SessionDB
+from iskra_state import SessionDB
 
 db = SessionDB(read_only=True)
 try:
@@ -387,10 +387,10 @@ The same refactor moved a few turn helpers into `session_rules.turns` and folded
 |---|---|
 | `agent.message_content.flatten_message_text`, `_text_from_part` | `session_rules.turns` |
 | `agent.skill_commands.extract_user_instruction_from_skill_message` | `session_rules.turns` |
-| `hermes_state_common.TITLE_SOURCE_DERIVED`, `TITLE_SOURCE_LLM` | the values stored in `sessions.title_source` |
+| `iskra_state_common.TITLE_SOURCE_DERIVED`, `TITLE_SOURCE_LLM` | the values stored in `sessions.title_source` |
 | `hermes_state_wal` (the whole module, e.g. `apply_wal_with_fallback`) | `sqlite_support` |
 
-They follow the `hermes_state` window: supported through v0.26 and removed no earlier than v0.27.0. A plugin should import from `session_rules.turns` and `sqlite_support` now.
+They follow the `iskra_state` window: supported through v0.26 and removed no earlier than v0.27.0. A plugin should import from `session_rules.turns` and `sqlite_support` now.
 
 #### Moved modules kept for pinned catalog plugins
 
@@ -446,7 +446,7 @@ An import inside a `try` whose fallback still resolves is not a break. To keep t
 1. **Give the name a public interface** (a `ctx` method, a hook, or a `iskra_cli/data/plugin_api.json` entry listed in [the public plugin API](public-api.md)), then ask each plugin's maintainer to move to it.
 2. **Or keep the old name importable**: a moved module gets a key in `hermes_agent/compat/moves.py`, and a moved name stays where it was.
 
-Run it locally with `python3 scripts/ci/catalog_core_imports.py check --base "$(git merge-base origin/main HEAD)"` (the merge base, so a branch is not blamed for what `main` added since it was cut), and re-index one entry with `python3 scripts/ci/catalog_core_imports.py build <name>`. The check only asks whether an imported name still exists. A name that stays but changes behaviour or signature passes, and so does a name read as an attribute after `import module` (`hermes_constants.get_hermes_home()`), where only the module is imported.
+Run it locally with `python3 scripts/ci/catalog_core_imports.py check --base "$(git merge-base origin/main HEAD)"` (the merge base, so a branch is not blamed for what `main` added since it was cut), and re-index one entry with `python3 scripts/ci/catalog_core_imports.py build <name>`. The check only asks whether an imported name still exists. A name that stays but changes behaviour or signature passes, and so does a name read as an attribute after `import module` (`iskra_constants.get_hermes_home()`), where only the module is imported.
 
 ## What you're building
 
@@ -1150,13 +1150,13 @@ Config and state have different owners: settings are user-visible behavior in
 
 ### Process-local expiry deadlines
 
-Use `hermes_time.deadline_clock()` for temporary token and cache lifetimes that
+Use `iskra_time.deadline_clock()` for temporary token and cache lifetimes that
 must expire while the computer is asleep. It advances through system suspend
 on Linux, macOS and Windows. Where no supported native clock is available, it
 uses Python's monotonic clock. For example:
 
 ```python
-from hermes_time import deadline_clock
+from iskra_time import deadline_clock
 
 expires_at = deadline_clock() + ttl_seconds
 # On later cache reads:
@@ -1471,11 +1471,11 @@ instead of keeping your own denylist:
 | `agent.file_safety.raise_if_read_blocked(path)` | The same check, raising `ValueError` on a block. |
 | `agent.file_safety.get_write_denied_error(path)` | An error string if Iskra's file tools would refuse to write `path`, else `None`. |
 | `agent.file_safety.is_write_denied(path)` | `True` when that write would be refused. |
-| `hermes_yaml.safe_load(text)` / `hermes_yaml.safe_dump(data)` | The YAML reader and writer Iskra uses for its own config. Iskra does not ship PyYAML, so `import yaml` fails unless your plugin declares it. |
+| `iskra_yaml.safe_load(text)` / `iskra_yaml.safe_dump(data)` | The YAML reader and writer Iskra uses for its own config. Iskra does not ship PyYAML, so `import yaml` fails unless your plugin declares it. |
 
 ```python
 from agent.file_safety import get_read_block_error
-from hermes_yaml import safe_load
+from iskra_yaml import safe_load
 
 def load_recipe(path):
     if err := get_read_block_error(path):
@@ -1484,7 +1484,7 @@ def load_recipe(path):
         return safe_load(fh)
 ```
 
-Import the names themselves (`from hermes_yaml import safe_load`), as above: `iskra plugins
+Import the names themselves (`from iskra_yaml import safe_load`), as above: `iskra plugins
 validate` accepts those spellings and reports a bare `import agent.file_safety` as a private import.
 To read Iskra's own settings, use `load_config_readonly()` from `iskra_cli.config` rather than
 parsing `config.yaml` yourself.

@@ -616,7 +616,7 @@ def extract_profiles_main(path: str, module_name: str) -> int:
     import json
     reader, writer = _take_protocol_streams()
     del reader
-    import hermes_bootstrap
+    import iskra_bootstrap
     try:
         payload = {"profiles": [_extraction_entry(p) for p in capture_profiles(path, module_name)]}
     except Exception as exc:
@@ -628,8 +628,8 @@ def extract_profiles_main(path: str, module_name: str) -> int:
 
 def main() -> int:
     reader, writer = _take_protocol_streams()
-    import hermes_bootstrap
-    from hermes_logging import DisplayNameFormatter
+    import iskra_bootstrap
+    from iskra_logging import DisplayNameFormatter
     stderr_handler = logging.StreamHandler(sys.stderr)
     stderr_handler.setFormatter(DisplayNameFormatter("%(levelname)s %(name)s: %(message)s"))
     logging.basicConfig(handlers=[stderr_handler], level=os.environ.get("ISKRA_PLUGIN_HOST_LOG_LEVEL", "WARNING"))

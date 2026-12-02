@@ -392,7 +392,7 @@ function Invoke-Pre {
   $manifest = [ordered]@{
     schema              = 4
     created             = (Get-Date).ToUniversalTime().ToString('o')
-    hermes_home         = $P.Home
+    iskra_home         = $P.Home
     install_dir         = $P.Install
     userdata_dir        = $P.UserData
     userdata_dir_source = $P.UserDataOrigin

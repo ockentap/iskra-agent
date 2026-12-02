@@ -132,7 +132,7 @@ def verify_gateway_argv(argv: list[str], home: Path, *, wrapped: bool = False) -
     elif executable in {"hermes", "hermes.exe"} and (not own_launcher_only or _own_store_launcher(argv[0])):
         args = argv[1:]
     else:
-        _unverified(f"{Path(argv[0]).name} is not this install's Python or hermes launcher")
+        _unverified(f"{Path(argv[0]).name} is not this install's Python or iskra launcher")
     profiles = []
     filtered = []
     index = 0
@@ -153,7 +153,7 @@ def verify_gateway_argv(argv: list[str], home: Path, *, wrapped: bool = False) -
     if profiles:
         # An explicit selector must agree with the pinned environment. This
         # preserves custom-root profiles without borrowing the caller's root.
-        from hermes_constants import profile_name_for_home
+        from iskra_constants import profile_name_for_home
         expected = profile_name_for_home(home) or (home.name if home.parent.name == "profiles" else "default")
         if profiles[0] != expected:
             raise ValueError("profile_mismatch")

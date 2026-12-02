@@ -36,10 +36,10 @@ def test_activation_routes_logs_per_profile_home(two_profile_host, monkeypatch):
     """The secondary's records must reach its own logs/ even when no cron ticker starts (a live
     gateway owns cron), else its model/cwd lines land in the launch profile's agent.log."""
     (two_profile_host / "config.yaml").write_text("{}\n", encoding="utf-8")
-    import hermes_logging
+    import iskra_logging
 
     routed = []
-    monkeypatch.setattr(hermes_logging, "enable_profile_log_routing", lambda homes: routed.append(set(homes)))
+    monkeypatch.setattr(iskra_logging, "enable_profile_log_routing", lambda homes: routed.append(set(homes)))
     assert launch_profile_policy.activate_multi_profile_hosting_eagerly() is True
     assert routed and two_profile_host.resolve() in routed[0] and len(routed[0]) == 2
 

@@ -1,4 +1,4 @@
-"""Tests for hermes backup and import commands."""
+"""Tests for iskra backup and import commands."""
 
 import json
 import os
@@ -975,7 +975,7 @@ class TestBackupEdgeCases:
         assert run_backup(Namespace(output=str(tmp_path / "out4.zip"))) is True
 
     def test_empty_hermes_home(self, tmp_path, monkeypatch):
-        """Backup handles empty hermes home (no files to back up)."""
+        """Backup handles empty iskra home (no files to back up)."""
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
         # Only excluded dirs, no actual files
@@ -1247,7 +1247,7 @@ class TestImportAtomicWrites:
         """A root-run import must not re-own the user's files to root.
 
         ``os.replace`` swaps in a temp file owned by the *writing* user, so a
-        ``sudo hermes import`` onto a user-owned (or Docker/NAS volume-owned)
+        ``sudo iskra import`` onto a user-owned (or Docker/NAS volume-owned)
         ISKRA_HOME would hand every restored file to root. The uid/gid is
         forced so the assertion does not require running as root.
         """
@@ -1649,7 +1649,7 @@ class TestQuickSnapshot:
 
 
 # ---------------------------------------------------------------------------
-# Pre-update backup (hermes update safety net)
+# Pre-update backup (iskra update safety net)
 # ---------------------------------------------------------------------------
 
     # -- security: path traversal regression coverage -----------------------
@@ -1996,7 +1996,7 @@ class TestRunPreUpdateBackup:
 
     @staticmethod
     def _set_mode(hermes_home, value):
-        import hermes_yaml as yaml
+        import iskra_yaml as yaml
         (hermes_home / "config.yaml").write_text(yaml.safe_dump({
             "_config_version": 22,
             "updates": {"pre_update_backup": value},
@@ -2040,7 +2040,7 @@ class TestRunPreUpdateBackup:
 
 
 # ---------------------------------------------------------------------------
-# Pre-migration backup (safety net for agent imports, e.g. hermes import-agent openclaw)
+# Pre-migration backup (safety net for agent imports, e.g. iskra import-agent openclaw)
 # ---------------------------------------------------------------------------
 
 class TestPreMigrationBackup:
@@ -2344,7 +2344,7 @@ class TestRestoreConfigModelSettingsIfRewritten:
         return cfg
 
     def test_restores_rewritten_provider_and_dropped_moa(self, tmp_path):
-        import hermes_yaml as yaml
+        import iskra_yaml as yaml
         from iskra_cli.backup import restore_config_model_settings_if_rewritten
 
         hermes_home = tmp_path / ".hermes"
@@ -2395,7 +2395,7 @@ class TestRestoreConfigModelSettingsIfRewritten:
     def test_preserves_legitimate_update_writes(self, tmp_path):
         """Only protected keys are restored — a version bump or a new section
         the migration legitimately wrote must survive the restore."""
-        import hermes_yaml as yaml
+        import iskra_yaml as yaml
         from iskra_cli.backup import restore_config_model_settings_if_rewritten
 
         hermes_home = tmp_path / ".hermes"
@@ -2574,7 +2574,7 @@ class TestImportHonorsHermesHomeOverride:
         (root / "config.yaml").write_text("model:\n  provider: openai\n")
 
         monkeypatch.setenv("ISKRA_HOME", str(profile))
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         assert get_hermes_home() == profile
 

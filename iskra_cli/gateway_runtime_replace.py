@@ -27,16 +27,16 @@ _FORCED_STOP_SECONDS = 5.0
 
 # One line each, short enough for the TUI's activity row after its "gateway incompatible: " prefix.
 REFUSAL_DETAIL = {
-    "owner_newer": "a newer Hermes's gateway owns this profile; update Hermes or run: hermes gateway stop",
-    "foreign_install": "another Hermes install's gateway owns this profile; stop it there: hermes gateway stop",
-    "owner_unverified": "an older Hermes gateway owns this profile and was not verified; run: hermes gateway stop",
-    "owner_did_not_exit": "an older Hermes gateway owns this profile and did not stop; run: hermes gateway stop",
-    "owner_unreachable": "an older Hermes gateway owns this profile; run: hermes gateway stop",
+    "owner_newer": "a newer Hermes's gateway owns this profile; update Hermes or run: iskra gateway stop",
+    "foreign_install": "another Hermes install's gateway owns this profile; stop it there: iskra gateway stop",
+    "owner_unverified": "an older Hermes gateway owns this profile and was not verified; run: iskra gateway stop",
+    "owner_did_not_exit": "an older Hermes gateway owns this profile and did not stop; run: iskra gateway stop",
+    "owner_unreachable": "an older Hermes gateway owns this profile; run: iskra gateway stop",
 }
 
 
 def _install_root() -> Path:
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
     return Path(get_default_hermes_root()).resolve()
 
 

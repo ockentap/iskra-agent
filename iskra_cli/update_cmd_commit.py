@@ -348,7 +348,7 @@ def _absolute_git(git_cmd) -> str:
 
     A Windows install's git is often PM's store copy, on PATH only inside the updater
     (``expose_pm_git``); the repair cannot look it up through ``pm`` when the killed move tore a
-    module ``pm`` imports (``hermes_constants``)."""
+    module ``pm`` imports (``iskra_constants``)."""
     import shutil
 
     head = (list(git_cmd) or ["git"])[0] if not isinstance(git_cmd, str) else git_cmd

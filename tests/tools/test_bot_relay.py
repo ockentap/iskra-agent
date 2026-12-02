@@ -433,7 +433,7 @@ def test_remote_default_is_addressable_by_its_title_slug(tmp_path, monkeypatch):
     assert out.get("status") == "queued"
     [env] = bot_relay.claim_pending_envelopes(home)
     assert (env["target_connection"], env["target_profile"]) == ("cloud-1", "default")
-    # a bare @hermes from the local default is the two remote defaults — offered under their reply-safe forms
+    # a bare @iskra from the local default is the two remote defaults — offered under their reply-safe forms
     err = json.loads(message_agent_tool(target="hermes", message="ping", agent=agent))["error"]
     assert "hermes@vps-1" in err and "ops-bot" in err
     section = bot_mode_probe.get_bot_mode_protocol_section(home)
@@ -773,7 +773,7 @@ def test_delivery_env_under_multiplex_names_the_pinned_launch_home(tmp_path, mon
     """A relayed DM into the launch profile spawns with the launch home and its secrets, even after a
     host mirrors another home into ISKRA_HOME; a bound scope or home override still wins."""
     from agent.secret_scope import reset_secret_scope, set_multiplex_active, set_secret_scope
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     launch, mirrored = tmp_path / "launch", tmp_path / "mirrored"
     launch.mkdir()

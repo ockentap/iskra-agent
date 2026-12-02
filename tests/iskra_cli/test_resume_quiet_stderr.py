@@ -119,7 +119,7 @@ class TestResumeQuietStderr:
 
     def test_resume_policy_refusal_is_a_usage_error_not_an_agent_init_failure(self, capsys):
         """`--resume X --max-turns 1 -q ...` printed the agent-init failure copy ("couldn't start the model
-        connection ... hermes doctor") and exited 1; it is interactive startup's `Error:` line on stderr
+        connection ... iskra doctor") and exited 1; it is interactive startup's `Error:` line on stderr
         with exit 2. Any other failed open keeps the agent-init copy."""
         from iskra_cli.gateway_chat import _RESUME_POLICY_MISMATCH
         from iskra_cli.gateway_client import GatewayClientError

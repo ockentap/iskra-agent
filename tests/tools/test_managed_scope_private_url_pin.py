@@ -11,7 +11,7 @@ from unittest.mock import patch
 import pytest
 
 from iskra_cli import managed_scope
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 from utils import url_safety
 
 

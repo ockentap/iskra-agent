@@ -315,7 +315,7 @@ def test_a_gateway_start_waits_one_bounded_budget_for_another_installer(standin,
                                      in_use=lambda h, **_: True) for name in ("standin", "other"))
     monkeypatch.setattr(lcm_rows, "LEFT_CORE", rows)
     monkeypatch.setattr(lcm_locks, "_GATEWAY_START_LOCK_WAIT", 4.0, raising=False)
-    monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda *a, **k: home)
+    monkeypatch.setattr("iskra_constants.get_default_hermes_root", lambda *a, **k: home)
     from iskra_cli import default_plugins
     waits, real_lock = [], default_plugins.installer_lock
 

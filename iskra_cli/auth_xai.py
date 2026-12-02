@@ -603,7 +603,7 @@ def has_xai_credentials() -> bool:
     if (get_secret("XAI_API_KEY", "") or "").strip():
         return True
     try:
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         auth_path = get_hermes_home() / "auth.json"
         if not auth_path.exists():
             return False

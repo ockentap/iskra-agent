@@ -21,8 +21,8 @@ def test_planted_dotenv_line_does_not_strip_launch_managed_dir(tmp_path, monkeyp
     monkeypatch.setenv("ISKRA_HOME", str(root))
     monkeypatch.setenv("ISKRA_MANAGED_DIR", "/etc/org-policy")
     monkeypatch.setenv("FOO_RESIDUE", "1")
-    import hermes_constants
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    import iskra_constants
+    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None)
 
     from iskra_cli.web_server_gateway import _profile_action_environment
 

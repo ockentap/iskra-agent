@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from persistence import ProfileScope
 from persistence.sqlite import SQLiteBackend
 from persistence.sqlite import _registry

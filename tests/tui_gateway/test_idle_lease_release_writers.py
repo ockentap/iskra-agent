@@ -45,7 +45,7 @@ class _Agent:
 @pytest.fixture
 def taken_chat(monkeypatch):
     """An idle Desktop record the real reaper released, then Telegram claimed and extended."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     monkeypatch.setattr(server, "_emit", lambda *a, **k: None)
     db = open_persistence(profile_scope(home=get_hermes_home()))

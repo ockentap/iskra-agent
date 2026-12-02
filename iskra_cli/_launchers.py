@@ -1,7 +1,7 @@
 """Source-install launchers shared by setup, installers, and Windows repair.
 
 Launchers execute store Python in isolated mode. They set the install's
-default home and load hermes_bootstrap before the entry point. Bootstrap
+default home and load iskra_bootstrap before the entry point. Bootstrap
 reads the selected dependency generation at each start.
 
 Windows uses distlib executables or a command-file fallback. POSIX uses
@@ -23,8 +23,8 @@ if __name__ == "__main__":
 
 from pm.environments import owning_home_root, payload_command_dir, store_root
 
-# ``sys`` attribute a launcher sets before ``import hermes_bootstrap``: pin ISKRA_HOME to the
-# install's default root once the launch-time repair ran (``hermes_bootstrap._pin_launcher_home``).
+# ``sys`` attribute a launcher sets before ``import iskra_bootstrap``: pin ISKRA_HOME to the
+# install's default root once the launch-time repair ran (``iskra_bootstrap._pin_launcher_home``).
 PIN_DEFAULT_HOME_FLAG = "_hermes_pin_default_home"
 
 
@@ -49,8 +49,8 @@ def runtime_command(repo_root: Path, args=(), *, module: str = "iskra_cli.main",
     python = python or resolve_store_python(root) or Path(sys.executable)
     entry = f"exec({_inline_string_literal(code)})" if code is not None else (
         f"runpy.run_module({_inline_string_literal(module)}, run_name='__main__', alter_sys=True)")
-    # A literal home is pinned up front; the default one needs ``hermes_constants`` from the
-    # checkout, so it is pinned only after ``hermes_bootstrap``'s launch-time repair (see
+    # A literal home is pinned up front; the default one needs ``iskra_constants`` from the
+    # checkout, so it is pinned only after ``iskra_bootstrap``'s launch-time repair (see
     # ``_launcher_script``), here again for a bootstrap that predates that hook.
     if home is not None:
         pin, settle = (f"os.environ['ISKRA_HOME'] = os.environ.get('ISKRA_HOME') or "
@@ -58,14 +58,14 @@ def runtime_command(repo_root: Path, args=(), *, module: str = "iskra_cli.main",
     else:
         pin = f"sys.{PIN_DEFAULT_HOME_FLAG} = True; "
         settle = ("os.environ.get('ISKRA_HOME') or os.environ.__setitem__('ISKRA_HOME', "
-                  "str(__import__('hermes_constants').get_default_hermes_root())); ")
+                  "str(__import__('iskra_constants').get_default_hermes_root())); ")
     bootstrap = (
         "import os, sys, runpy; "
         "os.environ.pop('PYTHONHOME', None); os.environ.pop('PYTHONPATH', None); "
         "os.environ.pop('VIRTUAL_ENV', None); "
         f"sys.path.insert(0, {_inline_string_literal(str(root))}); "
         + pin
-        + "import hermes_bootstrap; "
+        + "import iskra_bootstrap; "
         + settle
         + entry
     )
@@ -364,7 +364,7 @@ def mint_launcher(
     return _write_atomic(out_dir / f"{name}.cmd", lambda p: p.write_text(body, encoding="utf-8"))
 
 
-# A killed move can tear the repair's own code (``hermes_bootstrap``, ``iskra_cli``). With the
+# A killed move can tear the repair's own code (``iskra_bootstrap``, ``iskra_cli``). With the
 # marker still there, a launcher whose checkout import failed runs the copy of the repair that the
 # updater published beside the marker (``update_cmd_commit.publish_recovery_closure``) once every
 # file hashes to the blob id its manifest names; a missing, torn or foreign closure (or none, from
@@ -442,7 +442,7 @@ def _hermes_closure_repair():
             shutil.rmtree(staging, ignore_errors=True)
         if not verified():
             return
-    for name in [n for n in sys.modules if n.split('.')[0] in ('iskra_cli', 'hermes_bootstrap', 'hermes_constants', 'pm')]:
+    for name in [n for n in sys.modules if n.split('.')[0] in ('iskra_cli', 'iskra_bootstrap', 'iskra_constants', 'pm')]:
         del sys.modules[name]
     tree = os.path.normcase(os.path.realpath(root))
     sys.path[:] = [str(closure)] + [p for p in sys.path if p and os.path.normcase(os.path.realpath(p)) != tree
@@ -472,11 +472,11 @@ def _launcher_script(name: str, repo_root: Path, dependencies: Path | None) -> s
     # Profile boot repairs shared launchers: their default must stay at the
     # install's dependency root, not whichever profile triggered publication.
     #
-    # The launch-time repair of a checkout a killed update left torn (``hermes_bootstrap`` ->
+    # The launch-time repair of a checkout a killed update left torn (``iskra_bootstrap`` ->
     # ``_early_recovery.restore_interrupted_pull``) runs before ANY other checkout module is
-    # imported: a merge killed while writing ``hermes_constants.py`` must not stop every launch
-    # before the repair. The default-home pin (which needs ``hermes_constants``) happens inside
-    # ``hermes_bootstrap`` right after the repair (``_PIN_DEFAULT_HOME``), and here again for a
+    # imported: a merge killed while writing ``iskra_constants.py`` must not stop every launch
+    # before the repair. The default-home pin (which needs ``iskra_constants``) happens inside
+    # ``iskra_bootstrap`` right after the repair (``_PIN_DEFAULT_HOME``), and here again for a
     # bootstrap that predates that hook.
     root = str(repo_root.resolve())
     from iskra_cli._early_recovery import (
@@ -514,19 +514,19 @@ def _launcher_script(name: str, repo_root: Path, dependencies: Path | None) -> s
         "        _early_recovery = None  # a tree without the repair: the imports below report real damage\n"
         f"    if _early_recovery is not None and _early_recovery.restore_interrupted_pull(Path({root!r})):\n"
         "        _early_recovery.relaunch_after_restore()\n"
-        "    from hermes_constants import get_default_hermes_root\n"
+        "    from iskra_constants import get_default_hermes_root\n"
         "    os.environ['ISKRA_HOME'] = os.environ.get('ISKRA_HOME') or str(get_default_hermes_root())\n"
         "    from iskra_cli._launchers import print_runtime_command\n"
         f"    print_runtime_command(Path({root!r}), sys.argv[2:])\n"
         "    sys.exit(0)\n"
         f"sys.{PIN_DEFAULT_HOME_FLAG} = True\n"
         "try:\n"
-        "    import hermes_bootstrap\n"
+        "    import iskra_bootstrap\n"
         "except Exception:\n"
         "    _hermes_closure_repair()\n"
         "    raise\n"
         "if not os.environ.get('ISKRA_HOME'):\n"
-        "    from hermes_constants import get_default_hermes_root\n"
+        "    from iskra_constants import get_default_hermes_root\n"
         "    os.environ['ISKRA_HOME'] = str(get_default_hermes_root())\n"
         "if sys.argv[1:2] == ['--run-module']:\n"
         "    import runpy\n"
@@ -800,7 +800,7 @@ def _is_home_checkout(root: Path, store: Path) -> bool:
     layout alone is not proof: a root that only borrows the checkout can match
     it through ISKRA_RUNTIME_DIR=<home>/tools, so the home must also own it.
     """
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
     home = get_default_hermes_root().resolve()
     return (root.parent == home and store.resolve() == (home / "tools").resolve()
             and owning_home_root(root) is None)
@@ -811,7 +811,7 @@ def _kept_shared_launcher(name: str, local: Path, store: Path, own: Path | None)
 
     Checkout launchers are shared by every ISKRA_HOME; a launch under one
     data root must never repoint them at another root's interpreter (#123238):
-    once that root is deleted, every hermes breaks. Keep the file when it
+    once that root is deleted, every iskra breaks. Keep the file when it
     execs a live interpreter outside *store*. Missing launchers, dead
     interpreters and same-store repins still publish. A launcher whose
     interpreter is gone is never left in front of a kept one: PATHEXT resolves
@@ -936,7 +936,7 @@ def expose_cli(project_root: Path | None = None, *, create: bool = True) -> dict
         dirs = [Path.home() / ".local" / "bin"]
         # Repair existing FHS/custom-home exposure, but never create new global
         # entries or reclaim a convenience that was repointed to another root.
-        from hermes_constants import get_default_hermes_root
+        from iskra_constants import get_default_hermes_root
         for directory in (get_default_hermes_root() / "bin", Path("/usr/local/bin")):
             if directory not in dirs and (not create or _owns_launcher(directory / "hermes", root)):
                 dirs.append(directory)
@@ -1010,7 +1010,7 @@ def _read_environment_block(address: int) -> dict[str, str]:
 
 def new_console_hermes_root() -> Path | None:
     """The Hermes root that a newly opened console resolves, or None when Windows cannot say."""
-    from hermes_constants import hermes_root_for_environment
+    from iskra_constants import hermes_root_for_environment
 
     environ = _new_console_environment()
     return None if environ is None else hermes_root_for_environment(environ)
@@ -1100,7 +1100,7 @@ def _expose_windows_user_bin(root: Path, *, create: bool) -> dict:
     place unless *root* is the home's own checkout: a review tree or worktree
     started against the home leaves the installed ``iskra`` alone.
     """
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
 
     directory = get_default_hermes_root() / "bin"
     try:

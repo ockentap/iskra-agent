@@ -82,11 +82,11 @@ def client(monkeypatch, _isolate_hermes_home):
         from starlette.testclient import TestClient
     except ImportError:
         pytest.skip("fastapi/starlette not installed")
-    import hermes_state
-    from hermes_constants import get_hermes_home
+    import iskra_state
+    from iskra_constants import get_hermes_home
     from iskra_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 
-    monkeypatch.setattr(hermes_state, "DEFAULT_DB_PATH", get_hermes_home() / "state.db")
+    monkeypatch.setattr(iskra_state, "DEFAULT_DB_PATH", get_hermes_home() / "state.db")
     plugin_dir = get_hermes_home() / "plugins" / "ownprov"
     plugin_dir.mkdir(parents=True)
     (plugin_dir / "__init__.py").write_text(_INIT, encoding="utf-8")
@@ -97,7 +97,7 @@ def client(monkeypatch, _isolate_hermes_home):
 
 
 def _config_path():
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     return get_hermes_home() / "ownprov.json"
 
 
@@ -159,7 +159,7 @@ def test_a_refused_write_is_a_400_with_no_secret_saved_and_no_switch(client):
 
 
 def _install(name, init, schema):
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     plugin_dir = get_hermes_home() / "plugins" / name
     plugin_dir.mkdir(parents=True)
     (plugin_dir / "__init__.py").write_text(init, encoding="utf-8")
@@ -188,7 +188,7 @@ def test_a_provider_that_fails_to_load_is_a_503_not_unknown(client):
 
 
 def test_an_unknown_storage_kind_shows_no_panel_and_writes_no_stray_file(client):
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     _install("oddstore", _INIT.replace('name = "ownprov"', 'name = "oddstore"'),
              _SCHEMA.replace('name="ownprov"', 'name="oddstore"').replace("storage=STORAGE_PROVIDER", 'storage="retired_kind"'))
@@ -209,7 +209,7 @@ def test_a_schema_that_fails_to_load_logs_its_traceback_once(client, caplog):
 
 
 def _park(home, spelling, provider=None):
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
 
     path = home / "config.yaml"
     config = (yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None) or {}
@@ -220,7 +220,7 @@ def _park(home, spelling, provider=None):
 
 
 def test_a_parked_provider_says_plugins_disabled_turned_it_off(client):
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     _park(get_hermes_home(), "ownprov", provider="ownprov")
 
@@ -234,7 +234,7 @@ def test_a_parked_provider_says_plugins_disabled_turned_it_off(client):
 
 
 def test_a_parked_provider_while_another_is_selected_does_not_say_external_memory_is_off(client):
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     _park(get_hermes_home(), "ownprov", provider="otherprov")
 
@@ -245,7 +245,7 @@ def test_a_parked_provider_while_another_is_selected_does_not_say_external_memor
 
 def test_a_secondary_profile_panel_names_that_profile_and_its_refused_save_changes_nothing(client, monkeypatch):
     from iskra_cli import profiles
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     default_home = get_hermes_home()
     work_home = default_home / "profiles" / "work"
@@ -297,8 +297,8 @@ def test_the_enable_command_run_from_another_shell_enables_only_the_inspected_ho
     import sys
     from pathlib import Path
 
-    import hermes_yaml as yaml
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    import iskra_yaml as yaml
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     from plugins.memory import parked_provider_notice
 
     homes = [tmp_path / rel for rel in (_NATIVE, _NATIVE_WORK, _CUSTOM, _CUSTOM_WORK, _LOOSE)]

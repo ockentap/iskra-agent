@@ -575,7 +575,7 @@ def test_schedule_goal_mode_refused(monkeypatch, tmp_path):
 
 def test_schedule_exposed_to_codex_runtime_workers():
     """Codex app-server workers only reach Hermes tools named in EXPOSED_TOOLS."""
-    from agent.transports.hermes_tools_mcp_server import EXPOSED_TOOLS
+    from agent.transports.iskra_tools_mcp_server import EXPOSED_TOOLS
 
     assert "kanban_schedule" in EXPOSED_TOOLS
 
@@ -1193,7 +1193,7 @@ def test_create_tui_subscription_binds_to_live_session_after_compaction_fork(mon
     """#110068: the inherited ISKRA_SESSION_KEY can name a session already superseded
     by a compaction fork. Auto-subscribe must bind to the live continuation tip resolved
     from the session store, not the stale key the process was launched with."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from tests.fixtures.storage_seed import seed_messages, seed_session
     from tools import kanban_tools as kt
 

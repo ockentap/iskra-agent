@@ -15,11 +15,11 @@ import pytest
 
 @pytest.fixture(params=[2, None], ids=["uac-full-token", "type-unreadable"])
 def elevated(request, monkeypatch):
-    import hermes_dir_acl
+    import iskra_dir_acl
     from iskra_cli import gateway_runtime_start as start
 
-    monkeypatch.setattr(hermes_dir_acl, "process_is_elevated", lambda: True)
-    monkeypatch.setattr(hermes_dir_acl, "process_elevation_type", lambda: request.param)
+    monkeypatch.setattr(iskra_dir_acl, "process_is_elevated", lambda: True)
+    monkeypatch.setattr(iskra_dir_acl, "process_elevation_type", lambda: request.param)
     spawned = []
     monkeypatch.setattr(start.subprocess, "Popen", lambda *a, **k: spawned.append(a) or pytest.fail("spawned"))
     return spawned
@@ -60,11 +60,11 @@ def test_an_elevated_client_still_starts_the_registered_task(tmp_path, monkeypat
 
 
 def test_an_elevated_client_without_a_split_token_still_starts(tmp_path, monkeypatch):
-    import hermes_dir_acl
+    import iskra_dir_acl
     from iskra_cli import gateway_runtime_start as start
 
-    monkeypatch.setattr(hermes_dir_acl, "process_is_elevated", lambda: True)
-    monkeypatch.setattr(hermes_dir_acl, "process_elevation_type", lambda: hermes_dir_acl.TOKEN_ELEVATION_TYPE_DEFAULT)
+    monkeypatch.setattr(iskra_dir_acl, "process_is_elevated", lambda: True)
+    monkeypatch.setattr(iskra_dir_acl, "process_elevation_type", lambda: iskra_dir_acl.TOKEN_ELEVATION_TYPE_DEFAULT)
     monkeypatch.setattr(start, "start_gateway_job", lambda *a, **k: None)  # macOS: the direct spawn, too
     spawned = []
     monkeypatch.setattr(start.subprocess, "Popen", lambda *a, **k: spawned.append(a) or object())
@@ -76,14 +76,14 @@ def test_an_elevated_client_without_a_split_token_still_starts(tmp_path, monkeyp
 def test_the_gate_reads_this_hosts_real_token(tmp_path, monkeypatch):
     """No pin: the real TokenElevation and TokenElevationType reads. The gate refuses exactly the
     UAC-elevated box (Full); whichever box this runner's token is in, the two reads agree."""
-    import hermes_dir_acl
+    import iskra_dir_acl
     from iskra_cli import gateway_runtime_start as start
     from iskra_cli.gateway_runtime_service import RuntimeStartError
 
-    elevation_type = hermes_dir_acl.process_elevation_type()
+    elevation_type = iskra_dir_acl.process_elevation_type()
     assert elevation_type in (1, 2, 3)  # Default, Full, Limited
-    if elevation_type != hermes_dir_acl.TOKEN_ELEVATION_TYPE_DEFAULT:
-        assert hermes_dir_acl.process_elevation() is (elevation_type == 2)
+    if elevation_type != iskra_dir_acl.TOKEN_ELEVATION_TYPE_DEFAULT:
+        assert iskra_dir_acl.process_elevation() is (elevation_type == 2)
     spawned = []
     monkeypatch.setattr(start.subprocess, "Popen", lambda *a, **k: spawned.append(a) or object())
     try:

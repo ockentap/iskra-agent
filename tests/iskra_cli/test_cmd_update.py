@@ -111,14 +111,14 @@ class TestGitTrampolineSelfHeal:
         # PortableGit tree lives under the SHARED root (monerostar review on
         # #88136). The candidate list must check get_default_hermes_root()
         # before the profile home.
-        import hermes_constants
+        import iskra_constants
         from iskra_cli.update_cmd_git import _portable_git_candidates
 
         root = tmp_path / "root"
         profile_home = root / "profiles" / "foo"
 
-        monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: root)
-        monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: profile_home)
+        monkeypatch.setattr(iskra_constants, "get_default_hermes_root", lambda: root)
+        monkeypatch.setattr(iskra_constants, "get_hermes_home", lambda: profile_home)
 
         monkeypatch.setattr("pm.paths.store_root", lambda: root / "tools")
 
@@ -132,14 +132,14 @@ class TestGitTrampolineSelfHeal:
 
     def test_portable_git_candidates_include_the_pm_store_tree(self, tmp_path, monkeypatch):
         # install.ps1 and pm stage PortableGit at <store>/git-<version>-<target>/, not <root>/git.
-        import hermes_constants
+        import iskra_constants
         from iskra_cli.update_cmd_git import _portable_git_candidates
 
         store = tmp_path / "tools"
         for entry in ("git-2.53.0+3-win32-x64", "git-2.56.1+1-win32-arm64", "python-3.14-win32-x64"):
             (store / entry).mkdir(parents=True)
-        monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: tmp_path)
-        monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: tmp_path)
+        monkeypatch.setattr(iskra_constants, "get_default_hermes_root", lambda: tmp_path)
+        monkeypatch.setattr(iskra_constants, "get_hermes_home", lambda: tmp_path)
         monkeypatch.setattr("pm.paths.store_root", lambda: store)
 
         candidates = _portable_git_candidates()
@@ -151,14 +151,14 @@ class TestGitTrampolineSelfHeal:
         # Newest first by number, not by name: a name sort puts 2.56.9 ahead of 2.56.10.
         from types import SimpleNamespace
 
-        import hermes_constants
+        import iskra_constants
         from iskra_cli.update_cmd_git import _portable_git_candidates
 
         store = tmp_path / "tools"
         # Listed oldest first, so a sort that ties every entry keeps the wrong order.
         listed = [store / f"git-{v}-win32-x64" for v in ("2.56.9+1", "2.56.10+1", "2.56.10+2")]
-        monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: tmp_path)
-        monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: tmp_path)
+        monkeypatch.setattr(iskra_constants, "get_default_hermes_root", lambda: tmp_path)
+        monkeypatch.setattr(iskra_constants, "get_hermes_home", lambda: tmp_path)
         monkeypatch.setattr("pm.paths.store_root", lambda: SimpleNamespace(glob=lambda pattern: list(listed)))
 
         trees = [c.parents[3].name for c in _portable_git_candidates() if c.parents[3].parent == store]

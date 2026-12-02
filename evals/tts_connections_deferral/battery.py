@@ -2,7 +2,7 @@
 """Sandboxed multi-arm battery: can manage_connections sit behind tool_search?
 
     relay.py <sock> <log> &                                   # the only network exit for a cell
-    TCD_TREE=<checkout> TCD_PYTHON=<hermes env python> TCD_RESULTS=<dir> TCD_CELLS=<scratch dir> TCD_RELAY_SOCK=<sock> \\
+    TCD_TREE=<checkout> TCD_PYTHON=<iskra env python> TCD_RESULTS=<dir> TCD_CELLS=<scratch dir> TCD_RELAY_SOCK=<sock> \\
       python3 battery.py <model> --arms=A,B,C [--parallel=N] [--only=t1,t2] [--reps=N] [--dry]
     TCD_RESULTS=<dir> python3 battery.py --report
 

@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli.plugins import PluginManager
 

@@ -125,8 +125,8 @@ def _run_child(request: dict) -> tuple[int, dict]:
     """One JSON exchange; the old process never imports the updated graph."""
     root = Path(__file__).resolve().parents[1]
     home = os.environ.get("ISKRA_HOME")
-    constants = sys.modules.get("hermes_constants")
-    # The running process may hold any historical hermes_constants: older ones keep the override in
+    constants = sys.modules.get("iskra_constants")
+    # The running process may hold any historical iskra_constants: older ones keep the override in
     # a module ContextVar, newer ones behind get_hermes_home_override() (the runtime scope state).
     override = vars(constants).get("_ISKRA_HOME_OVERRIDE") if constants else None
     if override is not None:

@@ -14,7 +14,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from tools.mcp import client as mcp_tool
 from tools.mcp import handlers as _mcp_handlers
 from tools.mcp import registration as _mcp_registration

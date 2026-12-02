@@ -1,6 +1,6 @@
 """Shared plugin fixtures and profile-home setup for plugin host tests."""
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli import plugins as plugins_mod
 

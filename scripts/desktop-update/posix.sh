@@ -291,7 +291,7 @@ receipt_json_field() { # file key -> the top-level string value (json.dumps inde
 }
 update_committed_after_exit() { # -> 0 iff this run's receipt shows the commit point passed
   local root="$ISKRA_HOME" f outcome
-  # hermes_constants.get_default_hermes_root: a <root>/profiles/<name> home files under <root>
+  # iskra_constants.get_default_hermes_root: a <root>/profiles/<name> home files under <root>
   [ "$(basename "$(dirname "$root")")" != profiles ] || root="$(dirname "$(dirname "$root")")"
   f="$root/logs/update_receipts/latest.json"
   [ -f "$f" ] && [ -n "$UPDATE_CORRELATION" ] || return 1

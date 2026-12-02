@@ -110,7 +110,7 @@ def container_name(request) -> Iterator[str]:
 
 
 # ---------------------------------------------------------------------------
-# docker_exec — default to the unprivileged hermes user
+# docker_exec — default to the unprivileged iskra user
 # ---------------------------------------------------------------------------
 #
 # Background: every Hermes runtime path inside the container drops to UID

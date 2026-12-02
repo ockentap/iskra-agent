@@ -582,7 +582,7 @@ def _store_key(store):
     path = getattr(store, 'db_path', None)
     if path is None:
         return None
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
     return hermes_home_key(Path(path).parent)
 
 

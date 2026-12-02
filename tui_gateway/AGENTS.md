@@ -14,9 +14,9 @@ hermes --tui
        └─ renders transcript, composer, prompts, activity
 ```
 
-Ink attaches to the profile's shared gateway owner (`hermes gateway run`, started on demand with
+Ink attaches to the profile's shared gateway owner (`iskra gateway run`, started on demand with
 its idle exit), never to a private child. `ui-tui/scripts/gateway_bootstrap.py` is a thin wrapper
-over `iskra_cli/gateway_runtime_attach.py::attach_gateway`, the attach `hermes gateway attach
+over `iskra_cli/gateway_runtime_attach.py::attach_gateway`, the attach `iskra gateway attach
 --json` gives any other local client. Only `ISKRA_TUI_GATEWAY_URL` (the dashboard's `/chat`)
 dials another URL, and then negotiates the wire from that listener's ready frame.
 

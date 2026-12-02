@@ -525,7 +525,7 @@ def manifest_hermes_extension(manifest: Any) -> dict:
     unknown top-level fields, so Hermes-specific fields such as ``config_keys`` live here), else ``{}``."""
     extensions = manifest.get("extensions") if isinstance(manifest, dict) else None
     hermes = extensions.get(_ISKRA_EXTENSION) if isinstance(extensions, dict) else None
-    return hermes if isinstance(hermes, dict) else {}
+    return iskra if isinstance(hermes, dict) else {}
 
 
 def manifest_config_schema(manifest: Any) -> Any:

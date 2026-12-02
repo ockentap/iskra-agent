@@ -82,7 +82,7 @@ def _venv_hermes(sb: I.Sandbox) -> str:
 def test_managed_env_hermes_can_check_for_updates(updated):
     sb = updated["sb"]
     exe = _venv_hermes(sb)
-    assert Path(exe).is_file(), f"harness: selected generation ships no hermes console script: {exe}"
+    assert Path(exe).is_file(), f"harness: selected generation ships no iskra console script: {exe}"
     # A dead proxy: a read of the GitHub API fails here every run instead of drawing on the
     # runner's shared anonymous quota. The sandbox origin is a local path, so git never uses it.
     dead = "http://127.0.0.1:9"
@@ -99,10 +99,10 @@ def test_managed_env_hermes_reports_the_checkout_as_the_install(updated):
     cp = P.ok(sb.run([_venv_hermes(sb), "--version"], timeout=300))
     shown = re.search(r"Install directory: (.+)", cp.stdout)
     method = re.search(r"Install method: (.+)", cp.stdout)
-    with known_failure(r"managed-environment hermes reports install .*/environments/[0-9a-f]+/workspace",
+    with known_failure(r"managed-environment iskra reports install .*/environments/[0-9a-f]+/workspace",
                        "gated on #122425: the workspace copy carries no install metadata"):
         assert shown and shown.group(1).strip() == str(sb.checkout) and method and method.group(1).strip() == "git", (
-            f"managed-environment hermes reports install {shown and shown.group(1)} "
+            f"managed-environment iskra reports install {shown and shown.group(1)} "
             f"(method {method and method.group(1)}), not the checkout {sb.checkout}:\n{cp.stdout}")
 
 

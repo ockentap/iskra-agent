@@ -8,7 +8,7 @@ import hashlib
 
 import pytest
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 from plugins.dashboard_auth.basic import _verify_password
 from tests.iskra_cli.live_gateway import home_env, run_cli, write_config
 
@@ -18,7 +18,7 @@ USERNAME_ENV = "ISKRA_DASHBOARD_BASIC_AUTH_USERNAME"
 
 def _lower_case_home(tmp_path):
     """This home's ``.env`` with lower-case override lines, as ``ISKRA_HOME`` (set by the test fixtures)."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     home = get_hermes_home()
     home.mkdir(parents=True, exist_ok=True)
     (home / ".env").write_text("hermes_dashboard_basic_auth_password=throwaway-old\n"

@@ -26,12 +26,12 @@ from iskra_cli.profiles import (
     resolve_profile_env,
     set_active_profile,
 )
-from hermes_constants import (
+from iskra_constants import (
     named_profile_home,
     reset_hermes_home_override,
     set_hermes_home_override,
 )
-from hermes_logging import setup_logging
+from iskra_logging import setup_logging
 
 
 @pytest.fixture()
@@ -312,7 +312,7 @@ class TestNamedProfileHome:
         assert named_profile_home(custom_home / "logs") is None
 
     def test_unrelated_profiles_dir_still_mkdirs(self, tmp_path):
-        from hermes_constants import mkdir_under_hermes_home
+        from iskra_constants import mkdir_under_hermes_home
 
         custom_home = tmp_path / "srv" / "profiles" / "buildcache"
         log_dir = mkdir_under_hermes_home(custom_home / "logs")
@@ -344,9 +344,9 @@ class TestMkdirBoundaryNeverRecreatesNamedHome:
         """Run *action* right after the first liveness check, or the first one *site* makes."""
         import sys
 
-        import hermes_constants
+        import iskra_constants
 
-        real = hermes_constants.assert_named_profile_home_live
+        real = iskra_constants.assert_named_profile_home_live
         fired = []
 
         def check_then_act(path):
@@ -356,12 +356,12 @@ class TestMkdirBoundaryNeverRecreatesNamedHome:
                 action()
             return home
 
-        monkeypatch.setattr(hermes_constants, "assert_named_profile_home_live", check_then_act)
+        monkeypatch.setattr(iskra_constants, "assert_named_profile_home_live", check_then_act)
         return fired
 
     def test_config_save_after_a_rename_leaves_no_duplicate_under_the_old_name(self, profile_env, monkeypatch):
         from iskra_cli.profiles import rename_profile
-        from hermes_constants import named_profile_is_live
+        from iskra_constants import named_profile_is_live
         from utils.files import atomic_roundtrip_yaml_save
 
         old = create_profile("before", no_alias=True, no_skills=True)
@@ -378,7 +378,7 @@ class TestMkdirBoundaryNeverRecreatesNamedHome:
         assert _named_homes(profile_env) == ["after"]
 
     def test_nested_write_after_a_delete_does_not_recreate_the_home(self, profile_env, monkeypatch):
-        from hermes_constants import mkdir_under_hermes_home
+        from iskra_constants import mkdir_under_hermes_home
 
         profile_dir = create_profile("worker", no_alias=True, no_skills=True)
         fired = self._after_liveness_check(monkeypatch, lambda: _delete("worker"))
@@ -400,7 +400,7 @@ class TestMkdirBoundaryNeverRecreatesNamedHome:
         from iskra_cli import config
         from iskra_cli.config_home import HomeInitializationError
         from iskra_cli.profiles import rename_profile
-        from hermes_constants import named_profile_is_live
+        from iskra_constants import named_profile_is_live
 
         old = create_profile("before", no_alias=True, no_skills=True)
         for name in ("_cleanup_gateway_service", "_maybe_unregister_gateway_service", "_stop_bot_desktop",
@@ -422,7 +422,7 @@ class TestMkdirBoundaryNeverRecreatesNamedHome:
             assert named_profile_is_live(old.with_name("after"))
 
     def test_custom_root_losing_its_marker_mid_call_does_not_recreate_the_home(self, tmp_path, monkeypatch):
-        from hermes_constants import mkdir_under_hermes_home
+        from iskra_constants import mkdir_under_hermes_home
 
         root = tmp_path / "custom"
         home = root / "profiles" / "worker"
@@ -439,7 +439,7 @@ class TestMkdirBoundaryNeverRecreatesNamedHome:
         assert fired and not home.exists()
 
     def test_regular_file_at_named_home_is_not_a_successful_mkdir(self, profile_env):
-        from hermes_constants import mkdir_under_hermes_home
+        from iskra_constants import mkdir_under_hermes_home
 
         home = create_profile("worker", no_alias=True, no_skills=True)
         home.rename(home.with_name("moved"))
@@ -449,7 +449,7 @@ class TestMkdirBoundaryNeverRecreatesNamedHome:
         assert home.read_text(encoding="utf-8") == "not a directory"
 
     def test_live_named_home_creates_only_below_it(self, profile_env, monkeypatch):
-        from hermes_constants import mkdir_under_hermes_home
+        from iskra_constants import mkdir_under_hermes_home
 
         profile_dir = create_profile("worker", no_alias=True, no_skills=True)
         before = sorted(p.name for p in profile_dir.iterdir())
@@ -464,7 +464,7 @@ class TestMkdirBoundaryNeverRecreatesNamedHome:
         assert mkdir_under_hermes_home(relative) == relative and (profile_dir / "rel" / "d").is_dir()
 
     def test_default_home_still_creates_missing_parents(self, profile_env):
-        from hermes_constants import mkdir_under_hermes_home
+        from iskra_constants import mkdir_under_hermes_home
 
         nested = profile_env / ".hermes" / "x" / "y"
         assert mkdir_under_hermes_home(nested) == nested and nested.is_dir()
@@ -473,23 +473,23 @@ class TestMkdirBoundaryNeverRecreatesNamedHome:
 class TestMkdirBoundaryElevatedGrantSelection:
     @pytest.fixture()
     def granted(self, monkeypatch):
-        import hermes_dir_acl
+        import iskra_dir_acl
 
         calls = []
-        monkeypatch.setattr(hermes_dir_acl, "process_is_elevated", lambda: True)
-        monkeypatch.setattr(hermes_dir_acl, "_granted", set())
-        monkeypatch.setattr(hermes_dir_acl, "grant_user_access", lambda p, **_k: calls.append(Path(p)) or True)
+        monkeypatch.setattr(iskra_dir_acl, "process_is_elevated", lambda: True)
+        monkeypatch.setattr(iskra_dir_acl, "_granted", set())
+        monkeypatch.setattr(iskra_dir_acl, "grant_user_access", lambda p, **_k: calls.append(Path(p)) or True)
         return calls
 
     @staticmethod
     def _forget_creation(granted):
-        import hermes_dir_acl
+        import iskra_dir_acl
 
         granted.clear()
-        hermes_dir_acl._granted.clear()
+        iskra_dir_acl._granted.clear()
 
     def test_the_home_as_target_is_repaired_once_and_never_created(self, profile_env, granted, monkeypatch):
-        from hermes_constants import mkdir_under_hermes_home
+        from iskra_constants import mkdir_under_hermes_home
 
         home = create_profile("worker", no_alias=True, no_skills=True)
         self._forget_creation(granted)
@@ -501,7 +501,7 @@ class TestMkdirBoundaryElevatedGrantSelection:
         assert fired and not home.exists() and granted == [home]
 
     def test_existing_ancestors_are_not_granted_on_the_way_to_the_leaf(self, profile_env, granted):
-        from hermes_constants import mkdir_under_hermes_home
+        from iskra_constants import mkdir_under_hermes_home
 
         home = create_profile("worker", no_alias=True, no_skills=True)
         (home / "cache" / "media").mkdir(parents=True)
@@ -514,7 +514,7 @@ class TestMkdirBoundaryElevatedGrantSelection:
         assert granted[2:] == [home / "cache" / "media"]
 
     def test_dotdot_through_a_missing_dir_never_repairs_the_home_tree(self, profile_env, granted):
-        from hermes_constants import mkdir_under_hermes_home
+        from iskra_constants import mkdir_under_hermes_home
 
         home = create_profile("worker", no_alias=True, no_skills=True)
         self._forget_creation(granted)
@@ -525,20 +525,20 @@ class TestMkdirBoundaryElevatedGrantSelection:
 
     @pytest.mark.parametrize("racer", ["dir", "file"])
     def test_a_leaf_created_after_its_parent_still_goes_through_mkdir(self, profile_env, granted, monkeypatch, racer):
-        import hermes_constants
-        from hermes_constants import mkdir_under_hermes_home
+        import iskra_constants
+        from iskra_constants import mkdir_under_hermes_home
 
         home = create_profile("worker", no_alias=True, no_skills=True)
         self._forget_creation(granted)
         leaf = home / "new" / "leaf"
-        real = hermes_constants._mkdir_below_home
+        real = iskra_constants._mkdir_below_home
 
         def parent_then_race(h, path):
             real(h, path)
             if path == leaf.parent:
                 leaf.mkdir() if racer == "dir" else leaf.write_text("x", encoding="utf-8")
 
-        monkeypatch.setattr(hermes_constants, "_mkdir_below_home", parent_then_race)
+        monkeypatch.setattr(iskra_constants, "_mkdir_below_home", parent_then_race)
         if racer == "file":
             with pytest.raises(FileExistsError):
                 mkdir_under_hermes_home(leaf)
@@ -547,7 +547,7 @@ class TestMkdirBoundaryElevatedGrantSelection:
             assert granted == [leaf.parent, leaf]
 
     def test_dotdot_after_a_symlink_follows_the_link_like_mkdir(self, profile_env):
-        from hermes_constants import mkdir_under_hermes_home
+        from iskra_constants import mkdir_under_hermes_home
 
         home = create_profile("worker", no_alias=True, no_skills=True)
         (profile_env / "outside" / "inner").mkdir(parents=True)
@@ -557,7 +557,7 @@ class TestMkdirBoundaryElevatedGrantSelection:
         assert (profile_env / "outside" / "dest").is_dir() and not (home / "dest").exists()
 
     def test_default_home_grant_selection_is_unchanged(self, profile_env, granted):
-        from hermes_constants import mkdir_under_hermes_home
+        from iskra_constants import mkdir_under_hermes_home
 
         root = profile_env / ".hermes"
         mkdir_under_hermes_home(root / "x" / "y")

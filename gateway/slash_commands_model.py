@@ -401,7 +401,7 @@ class GatewayModelCommandsMixin:
         """Slash dispatch does not install the routed profile's scope, so a multiplexed runner binds
         the owning home for the switch row and its switch_away friction."""
         from iskra_cli.observability.shared_metrics_events import record_model_switch
-        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
         home = None
         if getattr(getattr(self, "config", None), "multiplex_profiles", False):
@@ -429,7 +429,7 @@ class GatewayModelCommandsMixin:
             # only commit, landing at the next turn boundary (this command is the running turn).
             if one_turn:
                 return t("gateway.model.error_prefix", error=t("gateway.model.err_once_local"))
-            from hermes_constants import parse_reasoning_effort
+            from iskra_constants import parse_reasoning_effort
             effort = (ctx.reasoning_effort or "").strip().lower()
             level = effort if parse_reasoning_effort(effort) is not None else ""
             await asyncio.to_thread(defer_local_model_pick, authority, live, result, level)
@@ -640,7 +640,7 @@ class GatewayModelCommandsMixin:
             # mid-history-copy, since each append_message call a few lines down is independently
             # best-effort) leaves the branch permanently unroutable: unreachable by chat/thread lookup, and
             # unreachable via /resume's IDOR guard too (which requires the row's chat_id/thread_id to match
-            # the caller's). user_id is critical for the fallback lookup path (hermes_state.py:1994-2009)
+            # the caller's). user_id is critical for the fallback lookup path (iskra_state.py:1994-2009)
             # that searches by the complete peer tuple when session_key doesn't match. origin_json and
             # display_name complete the identity (same shape as the reset path's db_create_kwargs in
             # gateway/session.py, #82633) so consumers that read routing/presentation data from state.db
@@ -943,7 +943,7 @@ class GatewayModelCommandsMixin:
         self, session_key: str, platform_key: str, value: str, persist_global: bool = False,
     ) -> str:
         """Apply a /reasoning argument (typed or picked) and return the reply."""
-        from hermes_constants import parse_reasoning_effort
+        from iskra_constants import parse_reasoning_effort
 
         value = (value or "").strip().lower()
         from gateway.session_setting_commands import local_live_for_route
@@ -1001,7 +1001,7 @@ class GatewayModelCommandsMixin:
     async def _handle_reasoning_command(self, event: MessageEvent) -> Optional[str]:
         """Handle /reasoning command — manage reasoning effort and display toggle."""
         from gateway.run import _platform_config_key
-        from hermes_constants import VALID_REASONING_EFFORTS
+        from iskra_constants import VALID_REASONING_EFFORTS
 
         raw_args = event.get_command_args().strip()
         args, persist_global = self._parse_reasoning_command_args(raw_args)

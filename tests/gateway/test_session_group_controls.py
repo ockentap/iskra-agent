@@ -272,13 +272,13 @@ def test_profiles_list_reuses_its_disk_scan_until_a_profile_changes(tmp_path, mo
     import os
 
     from iskra_cli import profiles
-    import hermes_yaml
+    import iskra_yaml
     home = _roster_home(tmp_path, monkeypatch)
     scans, parses = [], []
-    real_iter, real_load = profiles._iter_named_profile_dirs, hermes_yaml.safe_load
+    real_iter, real_load = profiles._iter_named_profile_dirs, iskra_yaml.safe_load
     monkeypatch.setattr(profiles, '_iter_named_profile_dirs',
                         lambda *a, **k: scans.append(1) or real_iter(*a, **k))
-    monkeypatch.setattr(hermes_yaml, 'safe_load', lambda text: parses.append(text) or real_load(text))
+    monkeypatch.setattr(iskra_yaml, 'safe_load', lambda text: parses.append(text) or real_load(text))
 
     def sibling_parses():
         return sum('Writer' in str(text) for text in parses)

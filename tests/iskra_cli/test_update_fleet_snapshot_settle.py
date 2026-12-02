@@ -15,7 +15,7 @@ from types import SimpleNamespace
 from iskra_cli import update_cmd
 from iskra_cli import update_cmd_fleet
 import iskra_cli.update_cmd_fleet_verify as fleet_verify
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 
 class _FakeClock:

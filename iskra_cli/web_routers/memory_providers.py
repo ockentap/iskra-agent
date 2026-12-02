@@ -165,7 +165,7 @@ def _apply_field_values(provider: ProviderConfigSchema, values: dict[str, str], 
 
 def _write_json_0600(path: Path, data: dict[str, Any]) -> None:
     from utils import atomic_json_write
-    from hermes_constants import mkdir_under_hermes_home
+    from iskra_constants import mkdir_under_hermes_home
     mkdir_under_hermes_home(path.parent)
     atomic_json_write(path, data, mode=0o600)
 

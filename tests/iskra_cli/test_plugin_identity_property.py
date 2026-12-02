@@ -101,7 +101,7 @@ def _case(rng: random.Random, plugin: str) -> tuple[str, list, list]:
 
 def _evicted(entries: list, tree: Path) -> tuple[list, list]:
     """``plugins.enabled`` / ``plugins.disabled`` after an update evicts *tree* alone (``PluginEviction``)."""
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     from pm.plugin_eviction import PluginEviction
     edit = PluginEviction(entries, {tree.resolve(): "fixture: does not build"}, configs=())
     _path, _previous, proposed = edit.edits[0]
@@ -164,8 +164,8 @@ def _check(home: Path, row, entry, plugin: str, enabled: list, disabled: list, t
 @pytest.mark.platforms("posix")  # a mode-000 folder is unreadable only on POSIX
 @pytest.mark.parametrize("plugin", _plugins())
 def test_every_plugin_list_reader_gives_the_loaders_verdict(tmp_path, monkeypatch, plugin):
-    import hermes_constants
-    import hermes_yaml as yaml
+    import iskra_constants
+    import iskra_yaml as yaml
     from iskra_cli.left_core_migration import LEFT_CORE
     from iskra_cli.plugin_catalog import entry_from_mapping
 
@@ -193,7 +193,7 @@ def test_every_plugin_list_reader_gives_the_loaders_verdict(tmp_path, monkeypatc
         home = tmp_path / f"case{i}"
         trees = _install(home, shape, plugin)
         (home / "config.yaml").write_text(yaml.safe_dump({"plugins": {"enabled": enabled, "disabled": disabled}}))
-        monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda home=home: home)
+        monkeypatch.setattr(iskra_constants, "get_default_hermes_root", lambda home=home: home)
         monkeypatch.setenv("ISKRA_HOME", str(home))
         try:
             failures += [(shape, enabled, disabled, *f) for f in _check(home, row, entry, plugin, enabled, disabled, trees)]

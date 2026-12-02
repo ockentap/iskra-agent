@@ -1684,7 +1684,7 @@ class TestJobsJsonIdKeyedMap:
         assert all(isinstance(j, dict) for j in loaded)
 
     def test_list_jobs_survives_id_keyed_map(self, tmp_cron_dir):
-        """The reported traceback path (hermes cron list / cronjob list tool)."""
+        """The reported traceback path (iskra cron list / cronjob list tool)."""
         import json
         from cron.jobs import JOBS_FILE, list_jobs
 

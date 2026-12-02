@@ -1,4 +1,4 @@
-"""Root registration follows the runtime hermes account, including UID remaps."""
+"""Root registration follows the runtime iskra account, including UID remaps."""
 import stat
 from pathlib import Path
 from types import SimpleNamespace
@@ -78,7 +78,7 @@ def test_root_registration_ignores_staging_swap_in_scandir(tmp_path, monkeypatch
 
     def seed_then_swap(svc_dir):
         seed(svc_dir)
-        # The concurrent hermes process: rename the half-built slot, plant a symlink.
+        # The concurrent iskra process: rename the half-built slot, plant a symlink.
         for entry in list(scandir.iterdir()):
             if entry.name.startswith("."):
                 entry.rename(scandir / f"moved{entry.name}")

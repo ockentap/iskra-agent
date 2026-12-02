@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 PAYLOAD = {"paidRecommendedModels": [{"modelName": "mirrored"}]}
 

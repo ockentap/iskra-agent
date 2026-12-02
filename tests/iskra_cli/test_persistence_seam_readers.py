@@ -4,7 +4,7 @@ import sqlite3
 import pytest
 
 import persistence_assembly
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from persistence_assembly import open_persistence, open_persistence_reader, profile_scope
 
 

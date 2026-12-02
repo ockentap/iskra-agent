@@ -34,7 +34,7 @@ import time
 from pathlib import Path
 from typing import Any, Optional
 
-from hermes_constants import get_process_hermes_home
+from iskra_constants import get_process_hermes_home
 from utils import atomic_json_write
 from utils.files import read_json_or_empty
 

@@ -81,14 +81,14 @@ hermes-agent/
 ├── model_tools.py        # Tool orchestration, handle_function_call(); discovery in tools/registry.py
 ├── toolsets.py           # TOOLSETS dict, _ISKRA_CORE_TOOLS
 ├── cli.py                # HermesCLI (REPL, slash dispatch) + iskra_cli/cli_*_mixin.py
-├── hermes_state.py       # SessionDB facade; hermes_state_*.py siblings
-├── hermes_constants.py   # get_hermes_home(), display_hermes_home() — profile-aware paths
+├── iskra_state.py       # SessionDB facade; hermes_state_*.py siblings
+├── iskra_constants.py   # get_hermes_home(), display_hermes_home() — profile-aware paths
 ├── scripts/              # check, run_tests.sh, code_health/, ci/
 ├── evals/                # live-model A/B and probe harnesses
 └── website/              # Docusaurus docs (developer-guide/ holds the long-form area docs)
 ```
 
-**User state:** `~/.hermes/config.yaml` (settings), `.env` (secrets only), `logs/` (`hermes logs`);
+**User state:** `~/.hermes/config.yaml` (settings), `.env` (secrets only), `logs/` (`iskra logs`);
 all profile-aware via `get_hermes_home()`.
 
 ### Facade + siblings layout
@@ -124,7 +124,7 @@ Every former monolith file is a **facade** (public entry points + the names othe
   § Profile scope (HX002/HX004/HX005/HX012, PS-P05/P06).
 - **Machine facts and executable lookup go through `hermes_platform`.**
 - **Dependencies carry upper bounds** (`>=floor,<next_major`; git URLs and Actions pinned to a SHA);
-  after editing `pyproject.toml` run `hermes pm lock` and commit `uv.lock`; never mutate a Hermes
+  after editing `pyproject.toml` run `iskra pm lock` and commit `uv.lock`; never mutate a Hermes
   environment with raw pip/uv.
 - **TypeScript (desktop, TUI):** feature-owned nanostores over threaded state, thin route roots,
   narrow hooks and colocated action modules, `interface` for props and shared shapes, table-driven
@@ -145,7 +145,7 @@ Every former monolith file is a **facade** (public entry points + the names othe
 | Area | Read | Covers |
 |---|---|---|
 | `run_agent.py`, `agent/` | `agent/AGENTS.md` | turn phases, message-flow invariants, compression, model/aux resolution, i18n |
-| `cli.py`, `iskra_cli/` | `iskra_cli/AGENTS.md` | CLI mixins, slash registry, config system, skins, `hermes update`, profiles / multiplex |
+| `cli.py`, `iskra_cli/` | `iskra_cli/AGENTS.md` | CLI mixins, slash registry, config system, skins, `iskra update`, profiles / multiplex |
 | `gateway/` | `gateway/AGENTS.md` | adapters, message guards, streaming, notifications, token locks, § Profile scope |
 | `plugins/platforms/` new adapter | `gateway/platforms/ADDING_A_PLATFORM.md` | step-by-step adapter guide |
 | `tools/`, `toolsets.py`, `model_tools.py` | `tools/AGENTS.md` | adding tools, registry, toolsets, delegation, session-scoped surface tools |

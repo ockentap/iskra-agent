@@ -14,8 +14,8 @@ import pytest
 def client(monkeypatch, _isolate_hermes_home):
     from starlette.testclient import TestClient
 
-    import hermes_state
-    from hermes_constants import get_hermes_home
+    import iskra_state
+    from iskra_constants import get_hermes_home
     from iskra_cli import profiles
     from iskra_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 
@@ -24,7 +24,7 @@ def client(monkeypatch, _isolate_hermes_home):
     (home / "config.yaml").write_text("{}\n", encoding="utf-8")
     monkeypatch.setattr(profiles, "_get_default_hermes_home", lambda: home)
     monkeypatch.setattr(profiles, "_get_profiles_root", lambda: home / "profiles")
-    monkeypatch.setattr(hermes_state, "DEFAULT_DB_PATH", home / "state.db")
+    monkeypatch.setattr(iskra_state, "DEFAULT_DB_PATH", home / "state.db")
     c = TestClient(app)
     c.headers[_SESSION_HEADER_NAME] = _SESSION_TOKEN
     return c

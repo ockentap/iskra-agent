@@ -2,7 +2,7 @@
 
 Build the real image and verify at runtime:
 
-  1. /opt/hermes is not writable by the hermes user (immutable install tree)
+  1. /opt/hermes is not writable by the iskra user (immutable install tree)
   2. A stale "docker" stamp in $ISKRA_HOME is healed (removed) on boot
 
 The hosted write-policy env (PYTHONDONTWRITEBYTECODE,
@@ -25,7 +25,7 @@ from tests.docker.conftest import (
 def test_install_tree_not_writable_by_hermes(
     built_image: str, container_name: str, uid: int,
 ) -> None:
-    """The hermes user must not be able to modify /opt/hermes.
+    """The iskra user must not be able to modify /opt/hermes.
 
     The install tree (source, venv, TUI bundle, node_modules) must remain
     root-owned and non-writable so an agent session cannot self-modify
@@ -72,7 +72,7 @@ for parent, dirs, files in os.walk('/opt/hermes/uv-cache'):
 
     r = docker_exec_sh(
         container_name,
-        # Try to create a file under /opt/hermes as the hermes user
+        # Try to create a file under /opt/hermes as the iskra user
         "touch /opt/hermes/test_write 2>&1 && "
         "echo WRITE_SUCCEEDED || echo WRITE_FAILED",
         timeout=10,

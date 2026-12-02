@@ -26,7 +26,7 @@ from iskra_cli.profiles_export_scrub import (
     GATEWAY_CONNECTION_STORE_RE as _GATEWAY_CONNECTION_STORE_RE, GATEWAY_CONNECTION_STORES as _GATEWAY_CONNECTION_STORES,
     scrub_export_secrets as _scrub_export_secrets)
 from iskra_cli.profiles_run_elsewhere import own_profile_dir_when_unlistable, without_profiles_run_elsewhere
-from hermes_constants import (
+from iskra_constants import (
     LOCAL_RUNTIME_ROOT_DIRS, PROFILE_ID_RE, clear_named_profile_deleted, mark_named_profile_deleted,
     named_profile_delete_incomplete, named_profile_has_identity, named_profile_is_deleted, named_profile_is_live,
 )
@@ -37,11 +37,11 @@ from iskra_cli._startup_fast import project_root_str
 
 logger = logging.getLogger(__name__)
 
-_PROFILE_ID_RE = PROFILE_ID_RE  # legacy alias; hermes_constants.PROFILE_ID_RE is canonical
+_PROFILE_ID_RE = PROFILE_ID_RE  # legacy alias; iskra_constants.PROFILE_ID_RE is canonical
 
 # Directories bootstrapped inside every new profile. ``home`` is the back-compat/Docker
 # HOME for tool subprocesses (host subprocesses keep the real HOME so CLI credentials
-# stay visible; containers persist HOME state here). See hermes_constants.get_subprocess_home().
+# stay visible; containers persist HOME state here). See iskra_constants.get_subprocess_home().
 _PROFILE_DIRS = ["memories", "sessions", "skills", "skins", "logs", "plans", "workspace", "cron", "home"]
 
 # Files copied during --clone (if they exist in the source).
@@ -263,7 +263,7 @@ _DEFAULT_EXPORT_EXCLUDE_ROOT = DEFAULT_EXPORT_EXCLUDE_ROOT = frozenset({
 # Sensitive runtime infrastructure (``state.db``, ``logs/``, ``auth.*``,
 # other profiles) is intentionally *not* in this list so the export stays
 # a portable, credential-free snapshot of the user-facing surface
-# (#58394). Add new artifacts here when introduced in ``hermes_constants``.
+# (#58394). Add new artifacts here when introduced in ``iskra_constants``.
 _DEFAULT_EXPORT_INCLUDE_ROOT = frozenset({
     # Configuration / persona
     "config.yaml", "SOUL.md", "MEMORY.md", "USER.md", "todo.json",
@@ -290,7 +290,7 @@ _ISKRA_SUBCOMMANDS = frozenset({
 # Path helpers
 
 def _get_profiles_root() -> Path:
-    """Named-profiles root, anchored to the hermes root (NOT the current ISKRA_HOME, which
+    """Named-profiles root, anchored to the iskra root (NOT the current ISKRA_HOME, which
     may itself be a profile) so ``coder profile list`` sees all profiles."""
     return _get_default_hermes_home() / "profiles"
 
@@ -298,7 +298,7 @@ def _get_profiles_root() -> Path:
 def _get_default_hermes_home() -> Path:
     """Default (pre-profile) ISKRA_HOME: ``~/.hermes``, or ISKRA_HOME itself in
     Docker/custom deployments (e.g. ``/opt/data``)."""
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
     return get_default_hermes_root()
 
 
@@ -331,13 +331,13 @@ def _is_our_wrapper(path: Path) -> bool:
 
 
 def _missing_profile_error(canon: str, profile_dir: Path | None = None) -> FileNotFoundError:
-    missing = f"Profile '{canon}' does not exist. Create it with: hermes profile create {canon}"
+    missing = f"Profile '{canon}' does not exist. Create it with: iskra profile create {canon}"
     return FileNotFoundError(delete_incomplete_message(canon, profile_dir) or missing)
 
 
 def _unknown_profile_error(canon: str) -> FileNotFoundError:
     """For delete/rename/export of a name that matches no profile (likely a typo)."""
-    return FileNotFoundError(f"No profile named '{canon}'. See your profiles with: hermes profile list")
+    return FileNotFoundError(f"No profile named '{canon}'. See your profiles with: iskra profile list")
 
 
 def _profile_exists_error(canon: str, profile_dir: Path | None = None) -> FileExistsError:
@@ -475,7 +475,7 @@ def profile_matches_home(name: str, home: Path | None = None) -> bool:
     try:
         target = get_profile_dir(name)
         if home is None:
-            from hermes_constants import get_hermes_home
+            from iskra_constants import get_hermes_home
             home = get_hermes_home()
         return Path(target).expanduser().resolve(strict=False) == Path(home).expanduser().resolve(strict=False)
     except Exception:
@@ -531,7 +531,7 @@ def check_alias_collision(name: str) -> Optional[str]:
     if canon in _RESERVED_NAMES:
         return f"'{canon}' is a reserved name"
     if canon in _ISKRA_SUBCOMMANDS:
-        return f"'{canon}' conflicts with a hermes subcommand"
+        return f"'{canon}' conflicts with a iskra subcommand"
     from plugins.memory import list_memory_provider_names
     if canon in list_memory_provider_names():  # a memory provider registers `iskra <name>`
         return f"'{canon}' conflicts with the `iskra {canon}` memory provider command"
@@ -699,7 +699,7 @@ def _load_yaml_dict(path: Path) -> Optional[dict]:
     if not path.is_file():
         return None
     try:
-        import hermes_yaml as yaml
+        import iskra_yaml as yaml
         data = yaml.safe_load(path.read_text(encoding="utf-8-sig")) or {}
     except Exception:
         return None
@@ -747,7 +747,7 @@ def _seed_model_config(profile_dir: Path) -> None:
     if config_exists(config_path):
         return
     with contextlib.suppress(Exception):  # creation must not fail over this; `iskra model` sets it later
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         from iskra_cli.config import atomic_config_write, read_user_config_raw
         from iskra_cli.profile_model_seed import launch_model_seed
         source = get_hermes_home() / "config.yaml"
@@ -1030,7 +1030,7 @@ def profile_is_standalone(home: Path) -> bool:
     (``gateway.standalone: true``)? Memoised by file signature. The DEFAULT profile is
     never standalone — it IS the host — and warns once per process if the key is set there."""
     global _STANDALONE_WARNED
-    from hermes_yaml import YAMLError
+    from iskra_yaml import YAMLError
 
     home = Path(home)
     cfg_path = home / "config.yaml"
@@ -1128,7 +1128,7 @@ def _resolve_clone_source(clone_from: Optional[str]) -> Path:
     """Directory to clone from: the named profile, or the active profile when ``None``."""
     require_file_tooling("Profile clone")
     if clone_from is None:
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         source_dir = get_hermes_home()
     else:
         clone_from = _canon_valid(clone_from)
@@ -1635,7 +1635,7 @@ def _stop_bot_desktop(profile_dir: Path) -> None:
     gateway shutdown does not reach it (its own session, its own pid file). Scoped through the hermes-home
     override so the runtime reads THIS profile's bot-desktop/ state, whichever profile invoked the op.
     A failure here is logged, never fatal: the profile op is what the user asked for."""
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     from tools.bot_desktop import runtime
     if not runtime.is_supported_host():
         return
@@ -1701,7 +1701,7 @@ def delete_profile(name: str, yes: bool = False) -> Path:
     to prevent auto-restart, gateway stopped if running)."""
     canon = normalize_profile_name(name)
     if canon == "default":
-        raise ValueError("Cannot delete the default profile (~/.hermes).\nTo remove everything, use: hermes uninstall")
+        raise ValueError("Cannot delete the default profile (~/.hermes).\nTo remove everything, use: iskra uninstall")
     canon, profile_dir = _existing_profile_dir(canon)
     gw_running = _check_gateway_running(profile_dir)
     wrapper_path = _find_our_wrapper(canon)
@@ -1742,7 +1742,7 @@ def delete_profile(name: str, yes: bool = False) -> Path:
 
     # The main serve process survives this deletion. Stop only this profile's MCP
     # transports and release cached stderr handles, including completed probes.
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
     from tools.mcp.lifecycle import shutdown_mcp_servers
     shutdown_mcp_servers(scope=hermes_home_key(profile_dir))
 
@@ -1766,7 +1766,7 @@ def delete_profile(name: str, yes: bool = False) -> Path:
     # QueueListener. On Windows those ConcurrentRotatingFileHandler instances retain their
     # ``.__*.lock`` files until explicitly closed, so rmtree otherwise fails with WinError 32.
     with contextlib.suppress(Exception):
-        from hermes_logging import release_profile_log_handlers
+        from iskra_logging import release_profile_log_handlers
         _released_logs = release_profile_log_handlers(profile_dir)
         if _released_logs:
             print(f"✓ Released {_released_logs} profile log handler(s) held by this process")
@@ -1854,7 +1854,7 @@ def _cleanup_gateway_service(name: str, profile_dir: Path) -> bool:
     # The service name follows get_hermes_home(): bind the override (the seam a multiplexed
     # dashboard/tui-gateway process reads) and mirror the env for identity-file readers, so a
     # DELETE from a multi-profile dashboard names THIS profile's unit, never the host's bare one.
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     old_home = os.environ.get("ISKRA_HOME")
     home_token = set_hermes_home_override(str(profile_dir))
     try:
@@ -1977,7 +1977,7 @@ def _retarget_active_profile(old: str, new: str, message: str) -> None:
 def get_active_profile_name() -> str:
     """Profile name inferred from ISKRA_HOME: ``"default"`` when unset or ``~/.hermes``, the
     name under ``~/.hermes/profiles/<name>``, ``"custom"`` for any other path."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     resolved = get_hermes_home().resolve()
     if resolved == _get_default_hermes_home().resolve():
         return "default"
@@ -2000,7 +2000,7 @@ def current_profile_name(default: str | None = None) -> str | None:
     The env pin is read only outside an override: ``os.environ`` is the LAUNCH profile's, so under
     an override it would re-label a served profile's board writes with the host's identity.
     """
-    from hermes_constants import get_hermes_home_override
+    from iskra_constants import get_hermes_home_override
     if get_hermes_home_override() is None:
         for env_name in ("ISKRA_PROFILE_NAME", "ISKRA_PROFILE"):
             value = (os.environ.get(env_name) or "").strip()
@@ -2157,7 +2157,7 @@ def import_profile(archive_path: str, name: Optional[str] = None) -> Path:
     if not inferred_name:
         raise ValueError(
             "Cannot determine profile name from archive. "
-            "Specify it explicitly: hermes profile import <archive> --name <name>"
+            "Specify it explicitly: iskra profile import <archive> --name <name>"
         )
     if archive_root is None:
         raise ValueError("Profile archive must contain exactly one top-level directory.")
@@ -2167,7 +2167,7 @@ def import_profile(archive_path: str, name: Optional[str] = None) -> Path:
     if canon == "default":
         raise ValueError(
             "Cannot import as 'default' — that is the built-in root profile (~/.hermes). "
-            "Specify a different name: hermes profile import <archive> --name <name>"
+            "Specify a different name: iskra profile import <archive> --name <name>"
         )
     profile_dir = get_profile_dir(canon)
     if profile_dir.exists():
@@ -2233,7 +2233,7 @@ def rename_profile(old_name: str, new_name: str) -> Path:
     # this process's MCP stderr handle into the old home: Windows refuses to rename a dir holding an open file.
     # 2. Everything before the move is undone on any exit (Ctrl-C in the service stop or owner wait, EXDEV, a
     # racing writer); after it, the old name is never re-served.
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
     from iskra_cli.profiles_initialization import publish_staging
     from tools.mcp.lifecycle import shutdown_mcp_servers
     gw_running = _check_gateway_running(old_dir)
@@ -2324,7 +2324,7 @@ def profile_root_for_env_home(env_home: str, default_root: Path) -> Path:
 
 def resolve_profile_env(profile_name: str) -> str:
     """Resolve a profile name to a ISKRA_HOME path string. Called early in the CLI entry
-    point, before hermes modules are imported, to set ISKRA_HOME.
+    point, before iskra modules are imported, to set ISKRA_HOME.
 
     When ISKRA_HOME is already set, the configured spelling IS the launch root (it may be a
     junction/symlink alias of the platform default). Keep that spelling so profile re-home does not destroy

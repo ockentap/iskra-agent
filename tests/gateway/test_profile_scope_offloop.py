@@ -203,7 +203,7 @@ def test_handoff_watcher_reads_the_launch_scope_off_the_loop(monkeypatch):
 
     from agent import secret_scope
     from gateway import run
-    from hermes_constants import get_process_hermes_home
+    from iskra_constants import get_process_hermes_home
     from tui_gateway.launch_profile_policy import activate_multi_profile_hosting
 
     launch_env = get_process_hermes_home() / ".env"

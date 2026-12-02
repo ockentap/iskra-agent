@@ -228,7 +228,7 @@ def test_cron_pause_resume_and_run_require_confirmation(_isolate_hermes_home):
 def test_cron_run_refuses_paused_or_disabled_job(_isolate_hermes_home, stored):
     """Regression for #156575: console run must preserve an operator's pause."""
     from cron.jobs import create_job, get_job, load_jobs, pause_job, save_jobs, update_job
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     job = create_job(prompt="say hello", schedule="every 1h", name="paused-check")
     if stored == "disabled-only":
@@ -251,7 +251,7 @@ def test_cron_run_refuses_paused_or_disabled_job(_isolate_hermes_home, stored):
 
 def test_cron_run_surfaces_terminal_refusal_without_mutating_job(_isolate_hermes_home):
     from cron.jobs import create_job, get_job, mark_job_run
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     job = create_job(prompt="done", schedule="in 30m", repeat=1)
     mark_job_run(job["id"], success=True)

@@ -96,11 +96,11 @@ def test_each_offending_line_is_named(tmp_path):
 
 
 @pytest.mark.parametrize("source", [
-    "from hermes_constants import get_hermes_home\n",
-    "import hermes_constants\n\ndef root():\n    return hermes_constants.get_default_hermes_root()\n",
+    "from iskra_constants import get_hermes_home\n",
+    "import iskra_constants\n\ndef root():\n    return iskra_constants.get_default_hermes_root()\n",
     "def config():\n    from iskra_cli.config import load_config_readonly\n    return load_config_readonly()\n",
-    "from hermes_state import SessionDB\n",
-    "import hermes_state\n",
+    "from iskra_state import SessionDB\n",
+    "import iskra_state\n",
 ])
 def test_a_backend_module_reading_the_process_home_or_the_stand_in_fails(tmp_path, source):
     _write(tmp_path, {"persistence/sqlite/conversation/_store/turns.py": source})
@@ -113,11 +113,11 @@ def test_a_backend_module_reading_the_process_home_or_the_stand_in_fails(tmp_pat
 
 
 def test_a_listed_home_read_passes_only_in_its_file_and_for_its_name(tmp_path):
-    listed = "import hermes_constants\n\ndef root():\n    return hermes_constants.get_default_hermes_root()\n"
+    listed = "import iskra_constants\n\ndef root():\n    return iskra_constants.get_default_hermes_root()\n"
     _write(tmp_path, {"persistence/sqlite/admin/_reconcile.py": listed})
     assert _run(tmp_path).returncode == 0
 
-    _write(tmp_path, {"persistence/sqlite/admin/_reconcile.py": listed + "HOME = hermes_constants.get_hermes_home()\n"})
+    _write(tmp_path, {"persistence/sqlite/admin/_reconcile.py": listed + "HOME = iskra_constants.get_hermes_home()\n"})
     result = _run(tmp_path)
     assert result.returncode == 1
     assert "persistence/sqlite/admin/_reconcile.py:5 get_hermes_home" in result.stdout
@@ -129,10 +129,10 @@ def test_a_listed_home_read_passes_only_in_its_file_and_for_its_name(tmp_path):
 
 
 @pytest.mark.parametrize(("rel", "source"), [
-    ("persistence/sqlite/conversation/_store/turns.py", "from hermes_constants import named_profile_home\n"),
+    ("persistence/sqlite/conversation/_store/turns.py", "from iskra_constants import named_profile_home\n"),
     ("persistence/sqlite/conversation/_store/turns.py", "from session_rules import turns\n"),
-    ("gateway/run_helpers.py", "from hermes_constants import get_hermes_home\n"),
-    ("persistence/conversation/messages.py", "from hermes_constants import get_hermes_home\n"),
+    ("gateway/run_helpers.py", "from iskra_constants import get_hermes_home\n"),
+    ("persistence/conversation/messages.py", "from iskra_constants import get_hermes_home\n"),
 ])
 def test_profile_scoped_reads_and_home_reads_outside_the_backend_pass(tmp_path, rel, source):
     _write(tmp_path, {rel: source})

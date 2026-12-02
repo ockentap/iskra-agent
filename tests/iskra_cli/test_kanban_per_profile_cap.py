@@ -24,7 +24,7 @@ def isolated_kanban_home_with_profiles(monkeypatch):
             fh.write("{}\n")  # identity marker: a bare dir is not a profile
     monkeypatch.setenv("ISKRA_HOME", test_home)
     for mod in list(sys.modules.keys()):
-        if mod.startswith("iskra_cli") or mod.startswith("hermes_state") or mod == "hermes_constants":
+        if mod.startswith("iskra_cli") or mod.startswith("iskra_state") or mod == "iskra_constants":
             del sys.modules[mod]
     from iskra_cli import kanban_db
     from iskra_cli import kanban_db_dispatch

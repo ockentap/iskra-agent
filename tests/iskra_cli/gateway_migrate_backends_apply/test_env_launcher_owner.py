@@ -1,5 +1,5 @@
 """A stopped systemd unit whose ExecStart starts the backend through ``env`` (``/usr/bin/env ISKRA_HOME=/srv/other
-hermes dashboard``): ``env``'s pairs come after systemd's ``Environment=``, so that unit may serve another home.
+iskra dashboard``): ``env``'s pairs come after systemd's ``Environment=``, so that unit may serve another home.
 ``systemctl show`` joins the arguments with spaces and systemd expands ``$`` in them when it runs the command, so
 the planner's ownership check (shared with ``iskra update``'s old-backend notice) does not try to read the
 values on that line. A home variable set or unset there, or an option that changes the environment as a whole,

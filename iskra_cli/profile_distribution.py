@@ -20,7 +20,7 @@ from datetime import datetime, timezone, UTC
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from agent.skill_utils import DIST_SWAP_DIR
 from iskra_cli._subprocess_compat import noninteractive_git_env
@@ -29,7 +29,7 @@ from iskra_cli.profiles import (
     DEFAULT_EXPORT_EXCLUDE_ROOT, profile_path_contains_private_store,
     profile_path_is_private,
 )
-from hermes_constants import clear_named_profile_deleted
+from iskra_constants import clear_named_profile_deleted
 from utils import rmtree_readonly
 
 

@@ -39,13 +39,13 @@ def _gateway_state(home: Path) -> None:
 def client(monkeypatch, _isolate_hermes_home):
     from starlette.testclient import TestClient
 
-    import hermes_constants
+    import iskra_constants
     import gateway.status as _gw_status
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from iskra_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
 
     home = get_hermes_home()
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None)
     # Liveness is a verified identity: this pytest process passes as the gateway
     # only while its probed command line matches the home being asked about
     # (``_command_line_belongs_to_profile``). The worker test below re-points the
@@ -85,7 +85,7 @@ def test_connected_deny_all_reports_posture(client):
 
 
 def test_connected_with_allowlist_reports_allowlist(client, monkeypatch):
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     monkeypatch.setenv("TELEGRAM_ALLOWED_USERS", "42, 43")
     payload = _test(client)
@@ -153,7 +153,7 @@ def test_profile_scoped_posture_ignores_root_env_and_reports_profile_grants(
     Regression for the false deny-all/false green in the #66055 review."""
     import gateway.status as _gw_status
     from iskra_cli import profiles as profiles_mod
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     default_home = get_hermes_home()
     profiles_root = default_home / "profiles"

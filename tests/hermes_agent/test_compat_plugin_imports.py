@@ -16,7 +16,7 @@ from hermes_agent.compat.moves import MOVES
 _PLUGIN_IMPORTS = {
     "agent.message_content": ("flatten_message_text", "_text_from_part"),
     "agent.skill_commands": ("extract_user_instruction_from_skill_message",),
-    "hermes_state_common": ("TITLE_SOURCE_DERIVED", "TITLE_SOURCE_LLM"),
+    "iskra_state_common": ("TITLE_SOURCE_DERIVED", "TITLE_SOURCE_LLM"),
     "hermes_state_wal": ("apply_wal_with_fallback",),
 }
 
@@ -38,8 +38,8 @@ def test_old_import_paths_resolve_through_the_compat_finder(old, monkeypatch):
 
 def test_the_plugin_title_constants_are_the_values_the_store_writes():
     """Honcho compares a session's stored ``title_source`` with them, so they must stay the store's values."""
-    import hermes_state_common
+    import iskra_state_common
     from persistence.sqlite._state import common as store
 
-    assert (hermes_state_common.TITLE_SOURCE_DERIVED, hermes_state_common.TITLE_SOURCE_LLM) == (
+    assert (iskra_state_common.TITLE_SOURCE_DERIVED, iskra_state_common.TITLE_SOURCE_LLM) == (
         store.TITLE_SOURCE_DERIVED, store.TITLE_SOURCE_LLM)

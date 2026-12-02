@@ -17,14 +17,14 @@ def build_debug_parser(subparsers, *, cmd_debug: Callable) -> None:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""\
 Examples:
-    hermes debug share              Upload debug report (asks for confirmation)
-    hermes debug share --yes        Skip confirmation (for scripts/CI)
-    hermes debug share --lines 500  Scan/include more log lines
-    hermes debug share --expire 30  Keep dpaste.com fallback pastes for 30 days
-    hermes debug share --local      Print report locally (no upload)
-    hermes debug share --nous --no-redact  Send unredacted logs to Nous storage
-    hermes debug share --nous       Upload to Nous-internal storage (private)
-    hermes debug delete <url>       Delete a previously uploaded paste
+    iskra debug share              Upload debug report (asks for confirmation)
+    iskra debug share --yes        Skip confirmation (for scripts/CI)
+    iskra debug share --lines 500  Scan/include more log lines
+    iskra debug share --expire 30  Keep dpaste.com fallback pastes for 30 days
+    iskra debug share --local      Print report locally (no upload)
+    iskra debug share --nous --no-redact  Send unredacted logs to Nous storage
+    iskra debug share --nous       Upload to Nous-internal storage (private)
+    iskra debug delete <url>       Delete a previously uploaded paste
 """)
     debug_sub = debug_parser.add_subparsers(dest="debug_command")
     share_parser = debug_sub.add_parser(

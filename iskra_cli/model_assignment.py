@@ -14,7 +14,7 @@ from typing import Any, Optional
 
 from iskra_cli.model_switch import ModelSwitchResult
 
-# The dashboard's logger, as before the move: hermes_logging routes it to gui.log.
+# The dashboard's logger, as before the move: iskra_logging routes it to gui.log.
 logger = logging.getLogger("iskra_cli.web_server")
 
 

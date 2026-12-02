@@ -217,7 +217,7 @@ def _expand_all(patterns: Iterable[str]) -> Iterator[Path]:
 
 
 def _active_root() -> Iterable[Path]:
-    from hermes_constants import _get_platform_default_hermes_home, get_default_hermes_root
+    from iskra_constants import _get_platform_default_hermes_home, get_default_hermes_root
 
     return (get_default_hermes_root(), _get_platform_default_hermes_home())
 
@@ -373,7 +373,7 @@ def _onboarding_done(home: _Root) -> bool:
 
 
 def _named_profile(home: _Root) -> bool:
-    from hermes_constants import PROFILE_ID_RE, named_profile_has_identity, named_profile_is_deleted
+    from iskra_constants import PROFILE_ID_RE, named_profile_has_identity, named_profile_is_deleted
 
     profiles = home.file("profiles")
     if not profiles.is_dir():
@@ -481,9 +481,9 @@ def _read_mapping(path: Path, parse: Callable[[str], Any]) -> dict[str, Any]:
 
 
 def _parse_yaml(text: str) -> Any:
-    import hermes_yaml
+    import iskra_yaml
 
     try:
-        return hermes_yaml.safe_load(text)
-    except hermes_yaml.YAMLError as exc:
+        return iskra_yaml.safe_load(text)
+    except iskra_yaml.YAMLError as exc:
         raise ValueError(str(exc)) from exc

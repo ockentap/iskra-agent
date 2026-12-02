@@ -18,7 +18,7 @@ enforce the contract without reconstructing (or silently truncating) it.
 
 `managed_uv._reload_hermes_constants` is the scar proving the failure
 mode is real: a live updater hit ``cannot import name 'venv_python_path'
-from 'hermes_constants'`` while the NEW file on disk plainly held it.
+from 'iskra_constants'`` while the NEW file on disk plainly held it.
 
 If this test fails you have two honest options:
 * restore the name (a stub with the old signature is fine), or
@@ -103,8 +103,8 @@ class TestTheFrozenFileIsSane:
         # pass vacuously.
         bare = set(_load_surface()["bare"])
         for anchor in (
-            "hermes_constants::with_hermes_node_path",
-            "hermes_constants::venv_python_path",
+            "iskra_constants::with_hermes_node_path",
+            "iskra_constants::venv_python_path",
             "iskra_cli.gitlock::clear_stale_git_locks",
             "iskra_cli.managed_uv::ensure_uv",
             "iskra_cli.managed_uv::rebuild_venv",

@@ -195,7 +195,7 @@ def test_crashed_childs_worktree_survives_the_sweep_until_its_record_expires(tmp
     from persistence_assembly import open_persistence, profile_scope
     from agent.subagents.background import recover_abandoned_delegations
     from agent.subagents.resumable import _upsert, _write
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     repo = tmp_path / "repo"
     repo.mkdir()

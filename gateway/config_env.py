@@ -85,7 +85,7 @@ def _loading_secondary_under_multiplexer() -> bool:
     """True while a multiplexer loads a NON-default profile's config (``_profile_runtime_scope`` sets the
     home override; the runner sets the multiplex flag). Same signal ``gateway.config`` uses for scoped reads."""
     from agent.secret_scope import is_multiplex_active
-    from hermes_constants import get_hermes_home_override, profile_name_for_home
+    from iskra_constants import get_hermes_home_override, profile_name_for_home
     override = get_hermes_home_override()
     return bool(override) and is_multiplex_active() and profile_name_for_home(override) != "default"
 
@@ -407,7 +407,7 @@ def builtin_platform_status(platform_id: str, yaml_cfg: dict) -> Optional[tuple[
         with_yaml_fallback,
     )
     from iskra_cli.managed_scope import apply_managed_overlay
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     platform = Platform(platform_id)
     names = {platform_id, Platform.RELAY.value}

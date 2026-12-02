@@ -127,7 +127,7 @@ def agent_init_failed_message(exc: Any) -> str:
     if any(prefix in detail for prefix in _AUTH_LOCK_TIMEOUT_PREFIXES):
         return (f"Hermes could not start the assistant for this session. Details: {detail}. "
                 "Wait for the other process to release the lock (or exit it — check for a running "
-                "dashboard or background hermes process), then retry.")
+                "dashboard or background iskra process), then retry.")
     return (f"Hermes could not start the assistant for this session. Details: {detail}. "
             "Check the model and provider with /model, or run `iskra setup` in a terminal to reconfigure.")
 

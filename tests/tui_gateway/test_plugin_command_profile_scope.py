@@ -24,13 +24,13 @@ def _plugin_pkg(home, slug: str, command: str) -> None:
     (pkg / "__init__.py").write_text(
         "def register(ctx):\n"
         "    def _handler(args):\n"
-        "        import hermes_constants\n"
+        "        import iskra_constants\n"
         "        from agent.secret_scope import get_secret\n"
         "        try:\n"
         "            key = get_secret('PROBE_KEY')\n"
         "        except Exception as exc:\n"
         "            key = 'ERR:' + type(exc).__name__\n"
-        "        return 'probe@' + hermes_constants.get_hermes_home().name + ':' + str(key)\n"
+        "        return 'probe@' + iskra_constants.get_hermes_home().name + ':' + str(key)\n"
         f"    ctx.register_command({command!r}, handler=_handler, description='probe')\n",
         encoding="utf-8",
     )

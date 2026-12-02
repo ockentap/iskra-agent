@@ -11,7 +11,7 @@ import weakref
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import MagicMock, patch
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 from persistence_assembly import open_persistence, profile_scope
@@ -39,7 +39,7 @@ class _ScriptedModel:
         self.builds, self.turns = [], []
 
     def __call__(self, **kw):
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         child = MagicMock()
         child.session_id = kw.get("session_id") or f"child-sess-{len(self.builds)}"

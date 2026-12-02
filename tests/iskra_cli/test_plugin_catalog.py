@@ -8,7 +8,7 @@ import os
 
 import pytest
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli import plugin_catalog as pc
 

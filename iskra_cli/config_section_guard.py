@@ -25,10 +25,10 @@ def _guard_section_overwrite(key: str, value: Any, user_config: dict[str, Any], 
             "the bare 'model' shorthand takes a model id, and a container value has no "
             "slot there.\n"
             "  Set the section's keys individually instead:\n"
-            "    hermes config set model.provider <provider>\n"
-            "    hermes config set model.default <model-id>\n"
+            "    iskra config set model.provider <provider>\n"
+            "    iskra config set model.default <model-id>\n"
             "  Or replace the whole section deliberately:\n"
-            "    hermes config set --force model '{provider: <provider>, default: <model-id>}'")
+            "    iskra config set --force model '{provider: <provider>, default: <model-id>}'")
     if "." in key or not isinstance(existing, dict):
         return key
     if key == "model":
@@ -54,8 +54,8 @@ def _guard_section_overwrite(key: str, value: Any, user_config: dict[str, Any], 
             err.append(f"  ... and {len(sub) - 8} more")
     err += [
         "  Use a dotted path to set a specific leaf key:",
-        f"    hermes config set {key}.<sub-key> <value>",
+        f"    iskra config set {key}.<sub-key> <value>",
         "  Or use --force to replace the entire section:",
-        f"    hermes config set --force {key} {value!r}"]
+        f"    iskra config set --force {key} {value!r}"]
     print("\n".join(err), file=sys.stderr)
     sys.exit(1)

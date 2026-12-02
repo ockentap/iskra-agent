@@ -33,7 +33,7 @@ def test_readonly_install_mirrors_to_hermes_home(tmp_path, monkeypatch):
         "iskra_cli._startup_fast.project_root_str", lambda: str(install_root)
     )
     monkeypatch.setattr(
-        "hermes_constants.get_hermes_home", lambda: hermes_home
+        "iskra_constants.get_hermes_home", lambda: hermes_home
     )
 
     # Simulate a read-only install tree. chmod(0o555) is unreliable under
@@ -73,7 +73,7 @@ def test_existing_mirror_is_refreshed_from_the_install_tree_and_keeps_its_deps(t
     (mirror / "bridge.js").write_text("// stale bridge\n")
 
     monkeypatch.setattr("iskra_cli._startup_fast.project_root_str", lambda: str(install_root))
-    monkeypatch.setattr("hermes_constants.get_hermes_home", lambda: hermes_home)
+    monkeypatch.setattr("iskra_constants.get_hermes_home", lambda: hermes_home)
     _real_touch = Path.touch
 
     def _fake_touch(self, *a, **kw):
@@ -105,7 +105,7 @@ def test_sealed_bundle_mirrors_without_probing_install_tree(tmp_path, monkeypatc
     hermes_home.mkdir()
 
     monkeypatch.setattr("iskra_cli._startup_fast.project_root_str", lambda: str(install_root))
-    monkeypatch.setattr("hermes_constants.get_hermes_home", lambda: hermes_home)
+    monkeypatch.setattr("iskra_constants.get_hermes_home", lambda: hermes_home)
 
     touches: list[Path] = []
     real_touch = Path.touch
@@ -140,7 +140,7 @@ def test_sealed_bundle_refuses_instead_of_returning_its_own_bridge_dir(tmp_path,
     hermes_home.write_text("not a directory\n", encoding="utf-8")  # the mirror's parent can't be created
 
     monkeypatch.setattr("iskra_cli._startup_fast.project_root_str", lambda: str(install_root))
-    monkeypatch.setattr("hermes_constants.get_hermes_home", lambda: hermes_home)
+    monkeypatch.setattr("iskra_constants.get_hermes_home", lambda: hermes_home)
 
     with pytest.raises(RuntimeError, match="out of the desktop app"):
         whatsapp_common.resolve_whatsapp_bridge_dir()

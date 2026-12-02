@@ -17,14 +17,14 @@ _VALID_BOT_TOKEN = "123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZ_1234"
 def client(monkeypatch, _isolate_hermes_home):
     from starlette.testclient import TestClient
 
-    import hermes_state
-    import hermes_constants
-    from hermes_constants import get_hermes_home
+    import iskra_state
+    import iskra_constants
+    from iskra_constants import get_hermes_home
     from iskra_cli.web_server import app, _SESSION_HEADER_NAME, _SESSION_TOKEN
 
     home = get_hermes_home()
-    monkeypatch.setattr(hermes_state, "DEFAULT_DB_PATH", home / "state.db")
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    monkeypatch.setattr(iskra_state, "DEFAULT_DB_PATH", home / "state.db")
+    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None)
     for var in ("TELEGRAM_BOT_TOKEN", "GATEWAY_RELAY_URL", "GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS",
                 "GATEWAY_RELAY_PLATFORMS"):
         monkeypatch.delenv(var, raising=False)
@@ -62,7 +62,7 @@ def test_direct_platforms_opt_out_and_no_stamp_carry_no_relay_reason(client, mon
 
 
 def test_user_disabled_platform_is_not_blamed_on_the_relay(client, monkeypatch):
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     (get_hermes_home() / "config.yaml").write_text(
         "platforms:\n  telegram:\n    enabled: false\n", encoding="utf-8"

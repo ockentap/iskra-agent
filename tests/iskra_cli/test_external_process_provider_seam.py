@@ -169,10 +169,10 @@ def test_an_aux_task_whose_pooled_logins_are_all_out_takes_its_configured_fallba
     import time
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     from agent.auxiliary_client import call_llm
     from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     seen = []
 
@@ -221,10 +221,10 @@ def test_each_runtime_resolution_picks_the_login_the_configured_strategy_names(f
     """``credential_pool_strategies`` applies to agent-CLI logins like any pool: every runtime resolution (a new
     session, a one-shot run) selects through the pool, so ``round_robin`` moves to the next login, and the runtime
     carries the pool already on the login it picked (a 429 benches that row)."""
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
     from iskra_cli.runtime_provider import resolve_runtime_provider
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     if strategy:
         (get_hermes_home() / "config.yaml").write_text(yaml.safe_dump({"credential_pool_strategies": {"acme-acp": strategy}}))
@@ -247,11 +247,11 @@ def test_side_tasks_run_on_the_login_the_main_agent_is_on(fake_cli):
     agent's login while that login is in rotation, and the pool's next one once it is benched."""
     import time
 
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     from agent.auxiliary_client import resolve_provider_client
     from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
     from iskra_cli.runtime_provider import resolve_runtime_provider
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     (get_hermes_home() / "config.yaml").write_text(yaml.safe_dump({"credential_pool_strategies": {"acme-acp": "round_robin"}}))
     pool = load_pool("acme-acp")
@@ -273,9 +273,9 @@ def test_side_tasks_run_on_the_login_the_main_agent_is_on(fake_cli):
 
 
 def _two_logins(strategy=None, names=("work", "home")):
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     if strategy:
         (get_hermes_home() / "config.yaml").write_text(yaml.safe_dump({"credential_pool_strategies": {"acme-acp": strategy}}))

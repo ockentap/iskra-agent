@@ -438,7 +438,7 @@ def _pnpm_graph(source):
 def test_selected_child_builds_and_finalizes_under_parent_lock(completion):
     from iskra_cli.config_defaults import DEFAULT_CONFIG
     from iskra_cli.update_lock import UpdateLock
-    import hermes_yaml
+    import iskra_yaml
 
     source, home, request, context, result, run = completion
     node = _pnpm_graph(source)
@@ -465,7 +465,7 @@ def test_selected_child_builds_and_finalizes_under_parent_lock(completion):
     assert context.read_bytes() == before
     assert json.loads((source / "restarted-plan.json").read_text())["expected_sha"] == "old-sha"
     assert json.loads((source / "resumed-token.json").read_text()) == request["windows_resume"]
-    config = hermes_yaml.safe_load((home / "config.yaml").read_text())
+    config = iskra_yaml.safe_load((home / "config.yaml").read_text())
     assert config["_config_version"] == DEFAULT_CONFIG["_config_version"], child.stdout + child.stderr
     assert config["model"]["default"] == "retained-model"
     receipt = json.loads((home / "logs/update_receipts/latest.json").read_text())
@@ -486,7 +486,7 @@ def test_real_compiler_failure_is_owed_build_and_completion_continues(completion
     and the fleet restart still run, the exit is 0, and the tail stays pending until it builds."""
     from iskra_cli.config_defaults import DEFAULT_CONFIG
     from iskra_cli.venv_sync import completion_pending_path
-    import hermes_yaml
+    import iskra_yaml
 
     source, home, request, context, result, run = completion
     _pnpm_graph(source)
@@ -500,7 +500,7 @@ def test_real_compiler_failure_is_owed_build_and_completion_continues(completion
     assert (source / "ui-tui/dist/entry.js").is_file()
     assert not (source / "iskra_cli/web_dist/index.html").exists()
     # Maintenance and the fleet restart were not skipped by the build failure.
-    config = hermes_yaml.safe_load((home / "config.yaml").read_text())
+    config = iskra_yaml.safe_load((home / "config.yaml").read_text())
     assert config["_config_version"] == DEFAULT_CONFIG["_config_version"]
     assert config["model"]["default"] == "retained-model"
     assert (source / "restarted-plan.json").is_file()

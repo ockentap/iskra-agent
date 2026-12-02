@@ -86,7 +86,7 @@ def _render_distribution_plan(plan) -> None:
 
 def _profile_status(args):
     """Bare ``iskra profile`` — show current profile status."""
-    from hermes_constants import display_hermes_home
+    from iskra_constants import display_hermes_home
     from iskra_cli.profiles import format_profile_label, get_active_profile_name, list_profiles
     profile_name = get_active_profile_name()
     dhh = display_hermes_home()
@@ -261,7 +261,7 @@ def _profile_create(args):
     if not no_alias:
         if made.alias_collision:
             print(f"\n⚠ Cannot create alias '{name}' — {made.alias_collision}")
-            print(f"  Choose a custom alias:  hermes profile alias {name} --name <custom>")
+            print(f"  Choose a custom alias:  iskra profile alias {name} --name <custom>")
             print(f"  Or access via flag:     hermes -p {name} chat")
         elif made.alias_path:
             print(f"Wrapper created: {made.alias_path}")
@@ -280,7 +280,7 @@ def _profile_create(args):
         print("  (served now by the running multiplexed gateway — add its bot token and it connects)")
     elif made.served_now is False:
         # The multiplexer did not pick the profile up (older gateway or the signal failed): a restart serves it.
-        print("  hermes gateway restart    Serve this profile from the running multiplexed gateway")
+        print("  iskra gateway restart    Serve this profile from the running multiplexed gateway")
     else:
         print(f"  {name} gateway start      Start the messaging gateway")
     if cloned or made.mirrored.get("env"):
@@ -306,7 +306,7 @@ def _describe_target_dir(name: str) -> Path:
     everything else to its named directory."""
     from iskra_cli import profiles as _profiles_mod
     if _profiles_mod.normalize_profile_name(name) == "default":
-        from hermes_constants import get_hermes_home as _hh
+        from iskra_constants import get_hermes_home as _hh
         return Path(_hh())
     return _profiles_mod.get_profile_dir(name)
 
@@ -463,7 +463,7 @@ def _profile_migrate_identity(args):
         _die(f"Error: {e}")
     if not migrated:
         _die(f"Error: session identity was not migrated. Restart or stop the gateway, then run:\n"
-             f"    hermes profile migrate-identity {args.old_name} {args.new_name}", err=True)
+             f"    iskra profile migrate-identity {args.old_name} {args.new_name}", err=True)
     print(f"✓ Session/routing identity migrated: {args.old_name} → {args.new_name}")
 
 
@@ -478,7 +478,7 @@ def _profile_purge_identity(args):
         _die(f"Error: {e}")
     if not purged:
         _die(f"Error: session identity was not purged. Restart or stop the gateway, then run:\n"
-             f"    hermes profile purge-identity {args.profile_name}", err=True)
+             f"    iskra profile purge-identity {args.profile_name}", err=True)
     print(f"✓ Session/routing identity purged: {args.profile_name}")
 
 

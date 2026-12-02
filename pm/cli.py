@@ -986,7 +986,7 @@ def cmd_environment(args) -> int:
     if bool(args.extra) == bool(args.requirement):
         print("iskra pm environment: pass --extra or --requirement (not both)", file=sys.stderr)
         return 2
-    # stdout carries only the interpreter path, for PY=$(hermes pm environment ...);
+    # stdout carries only the interpreter path, for PY=$(iskra pm environment ...);
     # progress from PM and its uv children goes to stderr at both levels.
     sys.stdout.flush()
     saved = os.dup(1)

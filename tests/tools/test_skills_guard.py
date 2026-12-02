@@ -619,7 +619,7 @@ class TestScanSkill:
             "Never call `load_dotenv(ISKRA_HOME/.env)` to get a key.\n",
             encoding="utf-8")
         (skill_dir / "run.py").write_text(
-            "from dotenv import dotenv_values\nfrom hermes_constants import get_hermes_home\n"
+            "from dotenv import dotenv_values\nfrom iskra_constants import get_hermes_home\n"
             'keys = dotenv_values(get_hermes_home() / ".env")\n'
             'load_dotenv("./project.env")\n'
             # Not the Hermes .env: a .hermes name that is not a path segment, or a lower-case variable.

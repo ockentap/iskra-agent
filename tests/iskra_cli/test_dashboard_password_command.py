@@ -17,7 +17,7 @@ import threading
 
 import httpx
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from plugins.dashboard_auth.basic import _verify_password, hash_password
 from tests.iskra_cli.live_gateway import REPO_ROOT, free_port, home_env, live_gateway, run_cli, write_config
@@ -85,7 +85,7 @@ def test_the_password_is_stored_as_a_hash_with_a_signing_secret_and_never_shown(
     assert _files_holding(home, PASSWORD) == []
     assert stat.S_IMODE((home / "config.yaml").stat().st_mode) == 0o600
     assert "The gateway is running" not in result.stdout  # no gateway in this home
-    assert "A gateway or hermes dashboard / hermes serve started from now on uses it." in result.stdout
+    assert "A gateway or iskra dashboard / iskra serve started from now on uses it." in result.stdout
 
 
 def test_with_the_secret_in_the_environment_a_secret_is_still_written_like_the_prompt_does(tmp_path):
@@ -450,7 +450,7 @@ def test_with_a_sticky_profile_every_printed_command_names_its_home(tmp_path):
         assert _verify_password(PASSWORD, _basic_auth(gateway.home / "profiles" / "work")["password_hash"])
         assert "change them with hermes -p default dashboard password." in result.stdout
         assert "set those with hermes -p default dashboard password." in result.stdout
-        bare = [line for line in result.stdout.splitlines() if " hermes dashboard password" in line]
+        bare = [line for line in result.stdout.splitlines() if " iskra dashboard password" in line]
         assert bare == [], bare
 
 

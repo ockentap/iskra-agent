@@ -29,8 +29,8 @@ def fresh_home(tmp_path, monkeypatch):
     for var in ("ISKRA_KANBAN_DB", "ISKRA_KANBAN_WORKSPACES_ROOT", "ISKRA_KANBAN_HOME", "ISKRA_KANBAN_BOARD"):
         monkeypatch.delenv(var, raising=False)
     try:
-        import hermes_constants
-        hermes_constants._cached_default_hermes_root = None  # type: ignore[attr-defined]
+        import iskra_constants
+        iskra_constants._cached_default_hermes_root = None  # type: ignore[attr-defined]
     except Exception:
         pass
     kb._INITIALIZED_PATHS.clear()

@@ -6,8 +6,8 @@ from __future__ import annotations
 import logging
 from types import SimpleNamespace
 
-import hermes_constants
-from hermes_constants import get_default_hermes_root
+import iskra_constants
+from iskra_constants import get_default_hermes_root
 from persistence.sqlite.conversation._store.sessions import _own_profile_name
 from persistence_assembly import store_owner_name
 
@@ -37,9 +37,9 @@ def test_a_failing_root_lookup_answers_none_and_logs_at_debug(monkeypatch, caplo
     def no_root():
         raise RuntimeError("no default root")
 
-    monkeypatch.setattr(hermes_constants, "get_default_hermes_root", no_root)
-    with caplog.at_level(logging.DEBUG, logger="hermes_state"):
+    monkeypatch.setattr(iskra_constants, "get_default_hermes_root", no_root)
+    with caplog.at_level(logging.DEBUG, logger="iskra_state"):
         # CONTRACT: a failure answers None, never raises.
         assert (store_owner_name(folder), _backend_copy(folder)) == (None, None)
-    messages = [record.getMessage() for record in caplog.records if record.name == "hermes_state"]
+    messages = [record.getMessage() for record in caplog.records if record.name == "iskra_state"]
     assert messages == ["own-profile derivation failed"] * 2

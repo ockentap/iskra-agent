@@ -18,9 +18,9 @@ def test_scan_spares_only_the_callers_wrapper_shell(capsys):
     """The bash the ``--stop`` was typed into is dropped; the real backend and an unrelated
     wrapper with the same argv shape (another user's ``bash -c 'iskra serve'``) stay targets."""
     processes = [
-        (111, "/opt/hermes/bin/python hermes dashboard --port 9119"),
-        (222, "bash -c hermes dashboard --stop"),
-        (333, "bash -c hermes serve"),
+        (111, "/opt/hermes/bin/python iskra dashboard --port 9119"),
+        (222, "bash -c iskra dashboard --stop"),
+        (333, "bash -c iskra serve"),
     ]
     with (
         patch("iskra_cli.dashboard_procs._scan_dashboard_processes", return_value=processes),

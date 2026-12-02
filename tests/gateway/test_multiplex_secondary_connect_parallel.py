@@ -35,7 +35,7 @@ from gateway.config import GatewayConfig, Platform, PlatformConfig
 from gateway.platforms.base import BasePlatformAdapter
 from gateway.run import GatewayRunner, MultiplexConfigError
 from gateway.status import flush_runtime_status, read_runtime_status
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 _BARRIER_TIMEOUT_SECS = 2.5
 

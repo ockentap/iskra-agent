@@ -462,7 +462,7 @@ _RESPAWN_LIVENESS_GRACE_SECONDS = 1.0
 
 
 def _respawnable_command_for_current_install(argv: list[str]) -> list[str]:
-    """Rebuild a captured ``[<interpreter>, <hermes launcher>, ...]`` argv on this install's launcher.
+    """Rebuild a captured ``[<interpreter>, <iskra launcher>, ...]`` argv on this install's launcher.
 
     A pre-PM-takeover install left ``~/.local/bin/hermes`` as a symlink to a Python console
     script, so the kernel recorded a manual backend as ``[<old venv python>, <launcher>, dashboard,
@@ -485,7 +485,7 @@ def _respawn_dashboard_processes(commands: list[list[str]]) -> list[list[str]]:
 
     See #78821.
     """
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     respawned: list[list[str]] = []
     spawned: list[tuple[list[str], list[str], subprocess.Popen]] = []
     failed: list[tuple[list[str], list[str], str]] = []
@@ -600,7 +600,7 @@ def _install_hangup_protection(gateway_mode: bool = False):
         # Late-bound import so tests can monkeypatch it to simulate setup failure. The ROOT
         # home, never a sticky profile's: the update mutates the shared checkout, and the
         # Desktop and the hand-off scripts read <root>/logs/update.log.
-        from hermes_constants import get_default_hermes_root as _get_root_home
+        from iskra_constants import get_default_hermes_root as _get_root_home
         logs_dir = _get_root_home() / "logs"
         logs_dir.mkdir(parents=True, exist_ok=True)
         log_file = open(logs_dir / "update.log", "a", buffering=1, encoding="utf-8")
@@ -608,7 +608,7 @@ def _install_hangup_protection(gateway_mode: bool = False):
         import datetime as _dt
 
         stage = "continued on the pulled code" if os.environ.get("ISKRA_UPDATE_POST_SWAP") == "1" else "started"
-        log_file.write(f"\n=== hermes update {stage} {_dt.datetime.now().isoformat(timespec='seconds')} ===\n")
+        log_file.write(f"\n=== iskra update {stage} {_dt.datetime.now().isoformat(timespec='seconds')} ===\n")
 
         state["log_file"] = log_file
         sys.stdout = _UpdateOutputStream(state["prev_stdout"], log_file)
@@ -728,12 +728,12 @@ def _report_dashboard_status(status_host: str = "127.0.0.1", status_port: int = 
         gateway_note = next(filter(None, (gateway_webapp_summary(*peer) for peer in asked)), None)
 
     if not live:
-        print("No hermes dashboard or serve processes running.")
+        print("No iskra dashboard or serve processes running.")
         if gateway_note:
             print(gateway_note)
         return 0
 
-    print(f"{len(live)} hermes dashboard/serve process(es) running:")
+    print(f"{len(live)} iskra dashboard/serve process(es) running:")
     for pid, command, mode in live:
         print(f"    PID {pid} [{mode}]: {command}")
     if gateway_note:
@@ -825,7 +825,7 @@ def _maybe_setup_dashboard_auth_interactively(args) -> None:
         print(
             "  Run this on the host where the dashboard lives, then start "
             "the dashboard again:\n"
-            "    hermes dashboard register\n"
+            "    iskra dashboard register\n"
             "  It provisions a Nous Portal OAuth client and writes "
             "ISKRA_DASHBOARD_OAUTH_CLIENT_ID into ~/.hermes/.env for you.\n"
             "  Docs: https://ockentap.github.io/iskra-agent/docs/"
@@ -1154,7 +1154,7 @@ def _route_named_profile_dashboard(
     # empty auto-seeded home with only the default profile and no install stamp.
     # get_default_hermes_root() strips a trailing profiles/<name> for both layouts.
     try:
-        from hermes_constants import get_default_hermes_root
+        from iskra_constants import get_default_hermes_root
         env["ISKRA_HOME"] = str(get_default_hermes_root())
     except Exception:
         env.pop("ISKRA_HOME", None)  # prior behaviour rather than blocking the reroute
@@ -1257,5 +1257,5 @@ def _dashboard_validate_serve_args(args, headless_backend, token_file):
     if ssh_owner_nonce and not re.fullmatch(r"[0-9a-f]{16}", ssh_owner_nonce):
         raise SystemExit("--ssh-owner-nonce must be 16 lowercase hex characters")
     if token_file and not headless_backend:
-        raise SystemExit("--ssh-session-token-file is only valid with hermes serve")
+        raise SystemExit("--ssh-session-token-file is only valid with iskra serve")
     return ssh_owner_nonce

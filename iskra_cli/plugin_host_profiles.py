@@ -52,7 +52,7 @@ def _host_address(plugin_dir: Path) -> str:
     """Where the host loads *plugin_dir* from: the profile home's own spelling resolved, so the address
     outlives a rename of the link the profile was opened by, and the plugin's path below it as installed, so
     a plugin installed as a link and then removed stays removed."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     home = get_hermes_home()
     try:
         return str(Path(os.path.realpath(home)) / plugin_dir.relative_to(home))
@@ -81,7 +81,7 @@ def _fingerprint(plugin_dir: Path) -> str:
 
 
 def _cached_extraction(plugin_dir: Path, module_name: str) -> dict[str, Any]:
-    from hermes_constants import get_hermes_home, mkdir_under_hermes_home
+    from iskra_constants import get_hermes_home, mkdir_under_hermes_home
     # Keyed by the full path too: a user and a project plugin may share a directory name.
     path_key = hashlib.sha256(str(plugin_dir.resolve()).encode("utf-8")).hexdigest()[:12]
     cache = get_hermes_home() / "cache" / "plugin_host" / "model-providers" / f"{plugin_dir.name}-{path_key}.json"
@@ -108,7 +108,7 @@ def _cached_extraction(plugin_dir: Path, module_name: str) -> dict[str, Any]:
 def _extract(plugin_dir: Path, module_name: str) -> dict[str, Any]:
     """Import the plugin in a throwaway host process with no credentials and read its profiles."""
     from iskra_cli.plugin_isolation import HOST_PROCESS_ENV, extraction_launcher, home_moved_refusal
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     repo_root = project_root_str()
     # Absolute: the child starts in the home, so a relative ISKRA_HOME or plugin dir would resolve twice.
     # Links kept: a marked profile whose directory is a link out of the Hermes root is found by its name only.

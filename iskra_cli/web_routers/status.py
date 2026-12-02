@@ -28,7 +28,7 @@ from iskra_cli import __release_date__
 from iskra_cli.config import get_config_path, get_env_path
 from iskra_cli.isolated_scope import isolated_launch_profile, scope_to_launch_profile
 from iskra_cli.version_info import get_version_info
-from hermes_constants import get_process_hermes_home, profile_name_for_home
+from iskra_constants import get_process_hermes_home, profile_name_for_home
 from iskra_cli.web_models import CuratorPause, LearningNodeRef, LearningNodeEdit, DebugShareRequest
 from iskra_cli.web_routers._common import config_scoped_to_thread, destructive_profile, scoped_to_thread
 from iskra_cli.web_routers.status_public import redact_status_for_unverified
@@ -203,7 +203,7 @@ _STATUS_KEY_PLATFORM_RE = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
 
 def _is_profile_platform_status_key(key: object) -> bool:
     """Accept only the runner's public ``<profile>:<platform>`` key grammar."""
-    from hermes_constants import PROFILE_ID_RE
+    from iskra_constants import PROFILE_ID_RE
 
     if not isinstance(key, str):
         return False
@@ -720,7 +720,7 @@ async def get_status(profile: Optional[str] = None,
 @router.get("/api/system/stats")
 def get_system_stats():  # sync: FastAPI runs it on a worker (psutil.cpu_percent blocks 100 ms)
     """Host + process system stats for the System page (stdlib identity; psutil CPU/memory/
-    disk/uptime when available). Non-sensitive: no env values, no paths beyond hermes home."""
+    disk/uptime when available). Non-sensitive: no env values, no paths beyond iskra home."""
     import platform as _platform
 
     info: dict[str, Any] = {
@@ -1004,7 +1004,7 @@ async def get_logs(
         return {"file": file, "lines": []}
 
     try:
-        from hermes_logging import COMPONENT_PREFIXES
+        from iskra_logging import COMPONENT_PREFIXES
     except ImportError:
         COMPONENT_PREFIXES = {}
     # "ALL"/"all"/empty → no filter (None, not (): _matches_filters treats an empty tuple as

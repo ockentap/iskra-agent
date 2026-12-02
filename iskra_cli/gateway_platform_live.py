@@ -15,7 +15,7 @@ def reconcile_running_gateway_platforms(profile_name: str, home: Path, *, timeou
     """``reconcile-platforms`` answer of the gateway serving ``profile_name`` (whose home is ``home``)."""
     from gateway.control_socket import query_gateway_control
     from iskra_cli.gateway import named_profile_served_by_running_multiplexer
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
     served_by_host = profile_name != "default" and named_profile_served_by_running_multiplexer(profile_name)
     gateway_home = get_default_hermes_root() if served_by_host else Path(home)
     return query_gateway_control(gateway_home, "reconcile-platforms", params={"home": str(home)}, timeout=timeout)
@@ -38,7 +38,7 @@ def config_set_live_note(key: str) -> Optional[str]:
     if not _can_change_a_platform(key):
         return None
     from iskra_cli.gateway import _current_profile_name
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     answer = reconcile_running_gateway_platforms(_current_profile_name() or "default", get_hermes_home())
     if answer is None:
         return None

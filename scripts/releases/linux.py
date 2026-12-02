@@ -20,7 +20,7 @@ import re
 import tempfile
 from typing import Any, Literal
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli.update_channel import is_canary_tag, release_version
 from scripts.releases import handoff, r2

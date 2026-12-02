@@ -471,13 +471,13 @@ def test_recovery_module_end_to_end_in_a_real_fresh_process(tmp_path):
 
 def test_serve_unit_names_take_their_profile_suffix_from_the_profile_id_owner(monkeypatch):
     """Discovery and the skip payload share one unit predicate: a structural family plus a
-    profile-id suffix judged by hermes_constants.PROFILE_ID_RE (state-24, #155595)."""
+    profile-id suffix judged by iskra_constants.PROFILE_ID_RE (state-24, #155595)."""
     import re
 
-    import hermes_constants
+    import iskra_constants
 
     recovery = importlib.import_module("iskra_cli.update_restart_recovery")
-    assert recovery._PROFILE_ID_RE is hermes_constants.PROFILE_ID_RE
+    assert recovery._PROFILE_ID_RE is iskra_constants.PROFILE_ID_RE
     longest = "a" * 64
 
     def listed(names):

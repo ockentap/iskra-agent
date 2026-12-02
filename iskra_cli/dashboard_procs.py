@@ -81,7 +81,7 @@ def _scan_dashboard_processes(*, exclude_pids: set[int] | None = None) -> list[t
     """
     skip = {os.getpid(), *(exclude_pids or ())}
     # Canonical token matcher, never argv substrings: ``iskra serve`` is a prefix of ``hermes
-    # server`` and this list decides a SIGTERM — ``herdr --session hermes server`` (a terminal
+    # server`` and this list decides a SIGTERM — ``herdr --session iskra server`` (a terminal
     # multiplexer) was killed and its unit restarted by ``iskra update`` (#121156).
     from iskra_cli.update_cmd_windows import _hermes_holder_subcommand
     try:
@@ -342,7 +342,7 @@ def _filter_dashboard_respawn_candidates(
     """
     if own_home is None:
         try:
-            from hermes_constants import get_hermes_home
+            from iskra_constants import get_hermes_home
             own_home = str(get_hermes_home())
         except Exception:
             own_home = ""
@@ -374,7 +374,7 @@ def _exclude_pids_from_env() -> set[int]:
     return out
 
 
-#: Executables that only *carry* a hermes command line. A process headed by one of these
+#: Executables that only *carry* a iskra command line. A process headed by one of these
 #: never serves traffic itself; when its argv matches the dashboard patterns it is a
 #: wrapper around the command (``bash -c 'iskra dashboard --stop'``), not a backend.
 _WRAPPER_HEAD_COMMANDS = frozenset({
@@ -490,7 +490,7 @@ def _kill_pids_windows(pids: list[int], killed: list[int], failed: list[tuple[in
 # iskra_cli/web_server.py::_lifespan: stop_hosted_room_service(timeout=5.0) + the startup-thread
 # join(1.0) + PTY_REGISTRY.close_all() (concurrent; ≤ ~4s per PTY, see pty_bridge._MAX_HELPER_SHUTDOWN_GRACE_S). A SIGKILL inside
 # that window skips close_all(), so the ui-tui / tui_gateway.entry children outlive the backend
-# and keep the deleted state.db-wal inode open — the next hermes start refuses with a FATAL
+# and keep the deleted state.db-wal inode open — the next iskra start refuses with a FATAL
 # DeletedWalGenerationError (#111912). The orphan reaper's 1.5s (`_reap_orphaned_desktop_local_serves`)
 # is deliberately shorter: it runs on the Desktop boot path under a 10s ready-probe.
 _POSIX_TERM_GRACE_SECONDS = 10.0
@@ -726,7 +726,7 @@ def _kill_stale_dashboard_processes(
             print(f"  ⚠ PID(s) supervised by launchd job {target}: a KeepAlive job restarts itself.\n"
                   f"    To keep it down: launchctl bootout {target}")
         if any(p not in pid_launchd for p in killed):
-            print("  Restart the dashboard when you're ready:\n    hermes dashboard --port <port>")
+            print("  Restart the dashboard when you're ready:\n    iskra dashboard --port <port>")
     return {"matched": list(pids), "killed": list(killed), "failed": list(failed),
             "unrecovered": list(unrecovered)}
 
@@ -738,7 +738,7 @@ def _restart_killed_backends(
     """Update path: restart systemd units, kickstart launchd jobs (macOS), respawn manual argv
     (detached, headless, logged to logs/dashboard-restart.log; one per profile, no ``--port 0``).
     Returns PIDs not brought back."""
-    # Two categories: Without this, a remote backend (hermes serve) under Restart=on-failure never comes
+    # Two categories: Without this, a remote backend (iskra serve) under Restart=on-failure never comes
     # back after our clean SIGTERM, and the Desktop can't reconnect (#68934). Filtered so Desktop
     # ``serve|dashboard --port 0`` backends are not resurrected and duplicates collapse to one per profile
     # (#78821).
@@ -788,7 +788,7 @@ def _restart_killed_backends(
     if failed_cmds:
         unrecovered.extend(p for p in killed if pid_cmdline.get(p) in failed_cmds)
     if failed_restarts or unrecovered:
-        print("  Restart anything not auto-restarted when you're ready:\n    hermes dashboard --port <port>")
+        print("  Restart anything not auto-restarted when you're ready:\n    iskra dashboard --port <port>")
     return unrecovered
 
 
@@ -819,7 +819,7 @@ def _is_desktop_local_serve_cmdline(command: str) -> bool:
     """
     from iskra_cli.update_cmd_windows import _hermes_holder_subcommand
     # Canonical token matcher, never argv substrings: ``kanban --preserve-cache`` contains "serve" and
-    # ``vim notes about hermes serve`` contains both markers — this predicate decides a kill.
+    # ``vim notes about iskra serve`` contains both markers — this predicate decides a kill.
     if _hermes_holder_subcommand(command) != "serve":
         return False
     tokens = command.lower().split()
@@ -877,7 +877,7 @@ _HEX32 = set("0123456789abcdef")
 def _hermes_home_dir() -> Path:
     """The process's Hermes home: remote-backend locks are a process-level asset, so a request scoped
     to another profile must still see the same lock dir."""
-    from hermes_constants import get_process_hermes_home
+    from iskra_constants import get_process_hermes_home
     return get_process_hermes_home()
 
 
@@ -916,7 +916,7 @@ def _remote_lock_roots(base_dir: Path | None) -> list[Path]:
     backend on every profile switch (#89811)."""
     if base_dir is not None:
         return [base_dir]
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
     roots: list[Path] = []
     for home in (_hermes_home_dir(), get_default_hermes_root()):
         root = home / _REMOTE_LOCK_SUBDIR
@@ -973,7 +973,7 @@ def _process_age_seconds(pid: int) -> float:
 
 
 def _reap_orphaned_desktop_local_serves(
-    *, reason: str = "orphaned desktop-local hermes serve", signal_term=None, signal_kill=None,
+    *, reason: str = "orphaned desktop-local iskra serve", signal_term=None, signal_kill=None,
     sleep_fn=None, lock_owned_pids_fn=None, process_age_seconds_fn=None) -> dict[str, list]:
     """Kill leftover Desktop-local ``iskra serve`` backends with no parent. Never raises.
 

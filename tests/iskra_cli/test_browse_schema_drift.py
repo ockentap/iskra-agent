@@ -198,7 +198,7 @@ def own_store_client(monkeypatch, _isolate_hermes_home):
         pytest.skip("fastapi/starlette not installed")
     from iskra_cli.web_routers import profiles as profiles_routes
     from iskra_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     monkeypatch.setattr(profiles_routes, "_SIDEBAR_CACHE_TTL_SECONDS", 0.0)
     path = get_hermes_home() / "state.db"

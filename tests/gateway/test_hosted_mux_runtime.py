@@ -183,7 +183,7 @@ def test_room_coordinator_submits_once_to_destination_authority(mux, monkeypatch
     from gateway.session_authorities import owner_scope
     from gateway.session_authority import SessionAuthority
     from gateway.session_hosted_service import ensure_hosted_service
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     runner, homes, _, call = mux
     executed = []

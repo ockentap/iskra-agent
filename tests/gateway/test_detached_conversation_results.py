@@ -128,7 +128,7 @@ async def test_a_secondary_profiles_old_conversation_gets_its_result_after_the_s
     from gateway.session_authorities import SessionAuthorities
     from gateway.session_authority import LiveSession, initialize_session_authority
     from gateway.session_detached import detach
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     root = tmp_path / 'hermes'
     profile = root / 'profiles' / 'fitness'
     profile.mkdir(parents=True)

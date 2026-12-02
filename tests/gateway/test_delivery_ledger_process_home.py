@@ -18,7 +18,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-import hermes_constants
+import iskra_constants
 from gateway import delivery_ledger as dl
 from gateway.config import Platform, PlatformConfig
 from gateway.platforms.base import BasePlatformAdapter, SendResult
@@ -71,7 +71,7 @@ def launch_home(request, tmp_path, monkeypatch):
     else:
         # A default gateway run in the foreground has no ISKRA_HOME at all.
         monkeypatch.delenv("ISKRA_HOME", raising=False)
-        monkeypatch.setattr(hermes_constants, "_get_platform_default_hermes_home", lambda: root)
+        monkeypatch.setattr(iskra_constants, "_get_platform_default_hermes_home", lambda: root)
     return root
 
 

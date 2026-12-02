@@ -28,7 +28,7 @@ def _uncached_sidebar_endpoints(monkeypatch):
 def profiles_on_disk(tmp_path, monkeypatch, _isolate_hermes_home):
     """An isolated default home plus one named profile, each with a state.db."""
     from iskra_cli import profiles
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     default_home = get_hermes_home()
     profiles_root = default_home / "profiles"
@@ -247,7 +247,7 @@ class TestCrossProfileProjectTree:
         real_build = gateway_server._build_project_tree
 
         def explode_for_worker(db, **kwargs):
-            from hermes_constants import get_hermes_home
+            from iskra_constants import get_hermes_home
 
             if get_hermes_home().name == "worker":
                 raise RuntimeError("worker store is unreadable")

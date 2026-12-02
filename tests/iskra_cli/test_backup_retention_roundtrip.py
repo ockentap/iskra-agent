@@ -1,4 +1,4 @@
-"""Tests for hermes backup retention (--keep) and the session-store import round trip."""
+"""Tests for iskra backup retention (--keep) and the session-store import round trip."""
 
 from argparse import Namespace
 from pathlib import Path

@@ -13,7 +13,7 @@ from tests.bot_desktop_lease import reset_lease
 
 
 def test_install_worker_keeps_the_requested_profile_scope(tmp_path, monkeypatch):
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from tools.bot_desktop import install, runtime
     from tui_gateway import server
 

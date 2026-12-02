@@ -36,7 +36,7 @@ def profile_secret_names() -> tuple[str, ...]:
     ``load_env_file`` is memoised on the file's bytes, so a call per command costs one read."""
     from agent.secret_scope import current_secret_scope, load_env_file
     from iskra_cli.env_loader import source_supplied_names
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     scope = current_secret_scope()
     names = set(scope) if scope is not None else set(load_env_file(get_hermes_home() / ".env"))

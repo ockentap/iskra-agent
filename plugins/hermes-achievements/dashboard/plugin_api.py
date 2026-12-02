@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional, Set
 
 from fastapi import APIRouter
 
-from hermes_constants import get_hermes_home, mkdir_under_hermes_home
+from iskra_constants import get_hermes_home, mkdir_under_hermes_home
 
 router = APIRouter()
 
@@ -147,7 +147,7 @@ _CHECKPOINT_SCHEMA_VERSION = 2
 
 
 def _data_dir() -> Path:
-    """Durable data root (``<hermes home>/plugin-data/hermes-achievements/``). State used to
+    """Durable data root (``<iskra home>/plugin-data/hermes-achievements/``). State used to
     live in the install tree and died on ``iskra plugins remove``/``update``; legacy files
     migrate on first read (see ``_data_file``)."""
     try:

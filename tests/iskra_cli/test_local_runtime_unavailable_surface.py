@@ -10,7 +10,7 @@ import json
 
 import pytest
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 
 @pytest.fixture

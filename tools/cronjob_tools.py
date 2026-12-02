@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional, Union
 
 import copy
 
-from hermes_constants import display_hermes_home
+from iskra_constants import display_hermes_home
 
 logger = logging.getLogger(__name__)
 
@@ -366,7 +366,7 @@ def _run_claimed_job(job: dict[str, Any], extra_prompt: Optional[str] = None) ->
         # ticker (``tick_adapters_for``) does — fail closed, never the default bot (#124248). A
         # resolution error propagates to the ``except`` below and marks the run failed.
         if runner is not None and hasattr(runner, "_adapters_for_profile"):
-            from hermes_constants import get_hermes_home, profile_name_for_home
+            from iskra_constants import get_hermes_home, profile_name_for_home
 
             profile = profile_name_for_home(get_hermes_home())
             adapters = runner._adapters_for_profile(profile)
@@ -510,7 +510,7 @@ def _run_session_usage(job_id: str, execution_id: Optional[str]) -> dict[str, An
     compression chain), or ``{}`` when no run session exists (no_agent job, refused fire)."""
     if not execution_id:
         return {}
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from persistence.conversation.sessions import SessionWindow
     from persistence.core.errors import PersistenceError
     from persistence_assembly import open_persistence_reader

@@ -16,7 +16,7 @@ class DataRemovalPlan:
 
 
 def plan_data_removal(home: Path, project: Path, userdata: Path | None = None) -> DataRemovalPlan:
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
     from iskra_cli.home_data_layout import PROVIDER_PLUGIN_SNAPSHOT_PARTS
     from pm.environments import base_venv, installs_root, store_root
     from iskra_cli.steward import is_bundled_payload

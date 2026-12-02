@@ -183,7 +183,7 @@ def test_status_reports_the_live_bind_and_names_a_config_change_pending_a_restar
     assert lines[0] == (f"Serving at {served} (this machine's own clients use {live['url']})" if served
                         else f"Serving at {live['url']}")
     assert lines[-1] == (f"{home / 'config.yaml'} now sets webapp.host: {pending}: the gateway serves it after a "
-                         "restart (hermes gateway restart).")
+                         "restart (iskra gateway restart).")
 
 
 def _status(monkeypatch, tmp_path, config, status):

@@ -310,7 +310,7 @@ def test_s6_docker_desktop_and_detached_shapes(host, no_writes, monkeypatch):
     host.proc(4330, _argv("serve", "--host", "127.0.0.1", "--port", "0"), ppid=4329)
     host.proc(4329, ["/Applications/Hermes"], ppid=1)
     host.proc(4340, _argv("serve", "--host", "100.64.0.2", "--port", "9119"), ppid=1)
-    host.proc(4350, ["vim", "notes about hermes serve"], ppid=1)  # not a backend
+    host.proc(4350, ["vim", "notes about iskra serve"], ppid=1)  # not a backend
 
     items = {i.pid: i for i in gmb.collect_backends()}
 
@@ -515,7 +515,7 @@ _SHIMMED = ("ps", "systemctl", "launchctl", "kill", "pkill", "killall", "docker"
 
 
 def _wait_for_detached_prune(scratch, timeout=60.0):
-    """Wait until the scratch-prune child startup detached (``hermes_constants_scratch_detach``) has
+    """Wait until the scratch-prune child startup detached (``iskra_constants_scratch_detach``) has
     exited. It outlives the command and may still create ``logs/`` under the home, so the trees are
     compared only once it is gone. It is spawned before the command exits, so it is either still in
     the process table (its argv names *scratch*) or already finished; a zombie counts as finished."""
@@ -600,7 +600,7 @@ def test_real_entry_point_report_writes_only_what_plain_migrate_dry_run_writes(t
 def test_the_pointer_names_the_profile_the_report_ran_for(tmp_path, monkeypatch):
     profile = tmp_path / ".hermes" / "profiles" / "work"
     profile.mkdir(parents=True)
-    monkeypatch.setattr("hermes_constants.get_hermes_home", lambda: profile)
+    monkeypatch.setattr("iskra_constants.get_hermes_home", lambda: profile)
     item = gmb.BackendItem(supervisor="manual", running=True, pid=4701, argv=_argv("dashboard"), this_home=True)
 
     assert gmb.format_report([item])[-1].endswith(": hermes -p work gateway migrate --backends --apply --dry-run")
@@ -608,7 +608,7 @@ def test_the_pointer_names_the_profile_the_report_ran_for(tmp_path, monkeypatch)
 
 def test_the_pointer_names_the_default_profile_for_the_default_home(monkeypatch):
     """A bare `iskra` would follow a sticky `iskra profile use work` choice to another home."""
-    monkeypatch.setattr("hermes_constants.profile_name_for_home", lambda home: "default")
+    monkeypatch.setattr("iskra_constants.profile_name_for_home", lambda home: "default")
     item = gmb.BackendItem(supervisor="manual", running=True, pid=4701, argv=_argv("dashboard"), this_home=True)
 
     assert gmb.format_report([item])[-1].endswith(": hermes -p default gateway migrate --backends --apply --dry-run")
@@ -657,7 +657,7 @@ def test_the_report_points_at_no_dry_run_for_a_profile_a_plugin_runs_elsewhere(t
     profile = root / "profiles" / "work"
     profile.mkdir(parents=True)
     monkeypatch.setenv("ISKRA_HOME", str(profile))
-    monkeypatch.setattr("hermes_constants.get_hermes_home", lambda: profile)
+    monkeypatch.setattr("iskra_constants.get_hermes_home", lambda: profile)
     if marked:
         pre.mark_profile_run_elsewhere("work", "sandbox-plugin", root=root)
     item = gmb.BackendItem(supervisor="manual", running=True, pid=4701, argv=_argv("serve"), this_home=True)

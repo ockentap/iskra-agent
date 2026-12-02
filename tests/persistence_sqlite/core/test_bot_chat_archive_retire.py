@@ -50,7 +50,7 @@ async def test_delivery_after_archive_of_delivery_minted_bot_chat_mints_fresh(hi
     from gateway import run
     from gateway.session_bot import _target
     from gateway.session_persistence import authority_persistence
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from tests.gateway.test_follow_profile_followups import _profile
     from tests.gateway.test_session_follow_profile_config import _owner
     home = get_hermes_home()

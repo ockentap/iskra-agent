@@ -73,7 +73,7 @@ def test_left_core_platform_bundle_parent_still_grants_its_toolsets(monkeypatch,
     asking for ``terminal``/``web``/``feishu_doc`` gets them; never a toolset the bundle lacks."""
     from types import SimpleNamespace
 
-    from hermes_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
     from tools import registry as registry_module
     from agent.subagents.toolsets import _resolve_child_toolsets
 

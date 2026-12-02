@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import hermes_constants
+import iskra_constants
 from tests import conftest as suite_conftest
 
 
@@ -35,7 +35,7 @@ def _config_with_basetemp(given: Path | None) -> SimpleNamespace:
 def test_basetemp_inside_the_native_home_is_relocated_outside_it(tmp_path, monkeypatch):
     native = tmp_path / "native-home"
     native.mkdir()
-    monkeypatch.setattr(hermes_constants, "_get_platform_default_hermes_home", lambda: native)
+    monkeypatch.setattr(iskra_constants, "_get_platform_default_hermes_home", lambda: native)
     config = _config_with_basetemp(native / ".repro")
 
     suite_conftest._relocate_basetemp_outside_operator_home(config)
@@ -50,13 +50,13 @@ def test_basetemp_inside_the_native_home_is_relocated_outside_it(tmp_path, monke
     assert not relocated.exists()
     # The sandbox derived from it no longer resolves to the native root.
     monkeypatch.setenv("ISKRA_HOME", str(relocated / "t0" / "hermes_test"))
-    assert hermes_constants.get_default_hermes_root() == relocated / "t0" / "hermes_test"
+    assert iskra_constants.get_default_hermes_root() == relocated / "t0" / "hermes_test"
 
 
 def test_basetemp_outside_the_native_home_is_left_alone(tmp_path, monkeypatch):
     native = tmp_path / "native-home"
     native.mkdir()
-    monkeypatch.setattr(hermes_constants, "_get_platform_default_hermes_home", lambda: native)
+    monkeypatch.setattr(iskra_constants, "_get_platform_default_hermes_home", lambda: native)
     given = tmp_path / "elsewhere"
     config = _config_with_basetemp(given)
 
@@ -70,7 +70,7 @@ def test_fallback_root_escapes_a_repo_checked_out_inside_the_native_home(tmp_pat
     # Default install: repo at ~/.hermes/hermes-agent and TEMP under the home (Windows).
     native = tmp_path / "native-home"
     (native / "hermes-agent").mkdir(parents=True)
-    monkeypatch.setattr(hermes_constants, "_get_platform_default_hermes_home", lambda: native)
+    monkeypatch.setattr(iskra_constants, "_get_platform_default_hermes_home", lambda: native)
     monkeypatch.setattr(suite_conftest, "PROJECT_ROOT", native / "hermes-agent")
     monkeypatch.setattr(suite_conftest.tempfile, "gettempdir", lambda: str(native / "tmp"))
     monkeypatch.delenv("PYTEST_DEBUG_TEMPROOT", raising=False)

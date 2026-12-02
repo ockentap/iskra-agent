@@ -66,7 +66,7 @@ def test_agent_refuses_a_marked_profile_before_init(root, monkeypatch):
 
 def test_agent_refuses_a_marked_sibling_built_by_a_multi_profile_host(root, monkeypatch):
     """The machine backend (default profile) builds a sibling's agent under a home override."""
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     monkeypatch.setenv("ISKRA_HOME", str(root))
     built = []

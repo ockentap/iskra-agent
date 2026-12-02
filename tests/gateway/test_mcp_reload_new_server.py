@@ -23,7 +23,7 @@ OLD = {'old': {'command': 'old-mcp'}}
 
 def _home(monkeypatch):
     from gateway import run
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     home = get_hermes_home()
     home.mkdir(parents=True, exist_ok=True)
     (home / 'config.yaml').write_text(CONFIG)

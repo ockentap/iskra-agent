@@ -37,7 +37,7 @@ from urllib.parse import urlsplit
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 DEFAULT_CATALOG_DIR = REPO_ROOT / "plugin-catalog"
 DEFAULT_OUTPUT_DIR = REPO_ROOT / "website" / "static" / "api"
@@ -275,7 +275,7 @@ def load_catalog_entries(catalog_dir: Path, stars: dict[str, int] | None = None,
             "readme": raw.get("readme") is not False and bool(readme_url(repo, sha, subdir)),
             "readmeUrl": readme_url(repo, sha, subdir) if raw.get("readme") is not False else "",
             "maintainerSlug": maintainer_slug(str(raw.get("maintainer") or "")),
-            "installCommand": f"hermes plugins install {name}",
+            "installCommand": f"iskra plugins install {name}",
             "stars": _repo_stars(repo, stars),
             "addedAt": dates.get(path.name, {}).get("addedAt"),
             "updatedAt": dates.get(path.name, {}).get("updatedAt"),

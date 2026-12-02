@@ -15,7 +15,7 @@ from persistence.conversation.messages import NewMessage
 def _observe(monkeypatch, records):
     from gateway.session_authority import SessionAuthority
     from gateway.session_local import LocalSessionAdapter
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     targets = [
         ('gateway.session_local_adoption', '_due'),
         ('gateway.session_local_recovery', 'local_receipt_ids'),

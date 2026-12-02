@@ -9,7 +9,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 
 logger = logging.getLogger(__name__)
 

@@ -260,8 +260,8 @@ def private_import_findings(plugin_dir: Path) -> list[str]:
 # import, but no import names it, so the import pass above cannot see it.
 _CORE_HANDLE_SOURCES = ("run_agent.py", "agent/turn_*.py", "gateway/run.py", "gateway/run_*.py",
                         "iskra_cli/plugins.py")
-# The removed session store's private method names (main's ``hermes_state.py`` and ``hermes_state_*.py``); they go
-# with the ``hermes_state`` stand-in.
+# The removed session store's private method names (main's ``iskra_state.py`` and ``hermes_state_*.py``); they go
+# with the ``iskra_state`` stand-in.
 _REMOVED_STORE_PRIVATE_METHODS = (
     "_acquire_path_permit", "_acquire_process_permit", "_active_clause", "_active_transcript_counts",
     "_advance_message_uid_backfill", "_append_detached_result", "_append_messages_in_transaction",

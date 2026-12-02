@@ -19,7 +19,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from iskra_cli._startup_fast import project_root_str
 from hermes_platform.resolver.git import inspect_git
 from tools.environments.local import hermes_subprocess_env

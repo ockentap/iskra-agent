@@ -288,7 +288,7 @@ class LlamaServerSupervisor:
                        "owner_create_time": psutil.Process().create_time(),
                        "owner_start_time": get_process_start_time(os.getpid())}
         path = state_path()
-        from hermes_constants import mkdir_under_hermes_home
+        from iskra_constants import mkdir_under_hermes_home
         mkdir_under_hermes_home(path.parent)
         atomic_json_write(path, self._state, mode=0o600)
 

@@ -306,7 +306,7 @@ def default_db_path(home: Path | None = None) -> Path:
     session store writable.
     """
     if home is None:
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         home = get_hermes_home()
     home = Path(home)
     return (home.parent.parent if home.parent.name == "profiles" else home) / "shared-state.db"

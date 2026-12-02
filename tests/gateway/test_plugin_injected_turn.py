@@ -23,7 +23,7 @@ import threading
 from pathlib import Path
 from types import SimpleNamespace
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 from tests.waiting import async_wait_until
@@ -71,7 +71,7 @@ LIVE_TURN_VIEW = {"turn_origin": None, "caller_scoped": None, "approval": None, 
 
 def _load_plugin():
     import iskra_cli.plugins as plugins_mod
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     home = Path(get_hermes_home())
     plugin_dir = home / "plugins" / PLUGIN

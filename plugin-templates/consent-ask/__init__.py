@@ -47,7 +47,7 @@ _QUESTION = (
 
 def _home() -> Path:
     try:
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         return Path(get_hermes_home())
     except Exception:
         return Path(os.environ.get("ISKRA_HOME", str(Path.home() / ".hermes")))

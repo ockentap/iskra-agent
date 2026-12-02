@@ -13,7 +13,7 @@ from __future__ import annotations
 import pytest
 
 from iskra_cli import managed_scope
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 from tools import credential_files, env_passthrough
 from utils import url_safety
 

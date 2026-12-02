@@ -7,7 +7,7 @@ import pytest
 
 from iskra_cli.profile_identity import migrate_profile_identity
 from iskra_cli.profiles import create_profile, rename_profile
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 import agent.checkpoints.manager as cm
 from agent.checkpoints.manager import CheckpointManager
 from agent.checkpoints import maintenance

@@ -9,7 +9,7 @@ import sys
 from types import SimpleNamespace
 
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli import memory_setup
 from pm.environments import selected_venv

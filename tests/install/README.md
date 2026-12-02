@@ -154,7 +154,7 @@ A leg can install a release from months back. The driver must not assume that th
 The desktop app has two launch paths, so the matrix has two app-update methods. Both click "Update now" in the running app. They differ in how the app starts:
 
 - `open-app-update`: the app starts from the installed app entry point. On Windows, both the desktop installer and `installer-script+desktop` create shortcuts, so both support this route. On Linux and macOS, the script's opt-in desktop stage builds inside the checkout without registering an OS entry point. The macOS route therefore requires a desktop-installer install; Linux has no open-app-update leg.
-- `hermes-desktop-app-update`: the app starts with the `hermes desktop` command. Every install method provides this command, on each OS that ships the desktop app. On linux source-install legs this is the only app surface tested in `install-e2e.yml` (Linux AppImages run diagnostic native install/chat smoke via `desktop-bundle-smoke.yml`, and have no `packaged-app -> open-app-update` arm in `install-e2e.yml` yet). The driver captures the product's own launch call (argv, cwd, environment) with `e2e-assets/launch-capture/sitecustomize.py` and re-executes it under Playwright, which owns the app and clicks the update flow. Pre-PM console scripts load the capture hook via `PYTHONPATH`; PM launchers use `-I`, so `launch-capture/pm-launch.py` obtains the installed launcher's own isolated runtime command and loads the driver hook before its bootstrap.
+- `hermes-desktop-app-update`: the app starts with the `iskra desktop` command. Every install method provides this command, on each OS that ships the desktop app. On linux source-install legs this is the only app surface tested in `install-e2e.yml` (Linux AppImages run diagnostic native install/chat smoke via `desktop-bundle-smoke.yml`, and have no `packaged-app -> open-app-update` arm in `install-e2e.yml` yet). The driver captures the product's own launch call (argv, cwd, environment) with `e2e-assets/launch-capture/sitecustomize.py` and re-executes it under Playwright, which owns the app and clicks the update flow. Pre-PM console scripts load the capture hook via `PYTHONPATH`; PM launchers use `-I`, so `launch-capture/pm-launch.py` obtains the installed launcher's own isolated runtime command and loads the driver hook before its bootstrap.
 
 ## Skips
 
@@ -231,7 +231,7 @@ contract and not exercised.
 
 There is no `manual/` directory in this repo. The rehearsal scripts — `pre`
 (back up the whole `ISKRA_HOME`, the desktop app's Electron userData, the
-`hermes` shims on PATH and the global git config, then point the install's
+`iskra` shims on PATH and the global git config, then point the install's
 update source at a custom repo + ref) and `post` (undo all of it and report how
 exact the restore was) — are a hand-off kit for someone with a *real* install,
 kept outside this checkout on purpose: they are not part of the repo and not
@@ -258,8 +258,8 @@ re-syncs it), but it may not delete or modify the user's own durable state —
   purpose: the state it defends must be produced by the product through the
   ordinary user path, never hand-written by the harness.
 - `e2e-assets/user-state-actions.sh` produces that state with real commands —
-  `hermes chat -q` (a real turn → `sessions/` + `state.db` rows),
-  `hermes auth add` (→ `auth.json`), `hermes profile create`
+  `iskra chat -q` (a real turn → `sessions/` + `state.db` rows),
+  `iskra auth add` (→ `auth.json`), `iskra profile create`
   (→ `profiles/<name>/`) — after probing `--help` for each flag, per the
   harness's "probe, do not assume" rule. Each action asserts it actually landed,
   so a leg can never "pass" while testing nothing.

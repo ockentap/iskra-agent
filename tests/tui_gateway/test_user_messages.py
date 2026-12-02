@@ -2,7 +2,7 @@
 
 When init dies waiting for a cross-process auth lock — the profile auth-store lock or the shared
 Nous store lock, both on the ``resolve_nous_access_token`` init path (#124533) — the cause is
-contention with another hermes process (a dashboard or a slow credential refresh), so the generic
+contention with another iskra process (a dashboard or a slow credential refresh), so the generic
 /model / `iskra setup` hints would send the user re-checking credentials that are fine.
 """
 
@@ -15,7 +15,7 @@ from tui_gateway.user_messages import agent_init_failed_message
 
 @pytest.mark.parametrize("exc_text", [
     "Timed out waiting for auth store lock (/home/u/.hermes/profiles/coder/auth.lock); "
-    "another hermes process (pid 4242) probably still holds it",
+    "another iskra process (pid 4242) probably still holds it",
     "Timed out waiting for auth store lock (/home/u/.hermes/profiles/coder/auth.lock)",
     "Timed out waiting for shared Nous auth lock (/home/u/.hermes/shared/nous.lock)",
 ], ids=["auth-store-with-holder", "auth-store-no-holder", "shared-nous-store"])

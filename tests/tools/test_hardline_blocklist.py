@@ -224,7 +224,7 @@ def test_hardline_detection_allows(command):
 # `git commit -m` messages, and heredoc text that merely MENTION
 # shutdown/reboot commands.
 _QUOTED_NEWLINE_DATA_ALLOW = [
-    # hermes send with a multi-line message body (the reported symptom)
+    # iskra send with a multi-line message body (the reported symptom)
     'iskra send -t telegram -s "spark1" "console output:\nsudo reboot\ndone"',
     'iskra send -t telegram "line1\nshutdown -h now\nline3"',
     # git commit -m with a multi-line message
@@ -651,7 +651,7 @@ def test_session_yolo_cannot_bypass_hardline(clean_session):
 
 def test_approvals_mode_off_cannot_bypass_hardline(clean_session, monkeypatch, tmp_path):
     """config approvals.mode=off (yolo-equivalent) must not bypass hardline."""
-    # _get_approval_mode() reads from hermes config; simplest path: monkeypatch the helper.
+    # _get_approval_mode() reads from iskra config; simplest path: monkeypatch the helper.
     from tools import approval_context
     monkeypatch.setattr(approval_context, "_get_approval_mode", lambda: "off")
 

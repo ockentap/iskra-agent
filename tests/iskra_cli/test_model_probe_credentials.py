@@ -227,7 +227,7 @@ def test_a_providers_entry_key_beats_a_stale_model_key_env_on_every_probe(monkey
 
 def _seed_pool(slug, key):
     import json
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     (get_hermes_home() / "auth.json").write_text(json.dumps({"version": 1, "providers": {}, "credential_pool": {slug: [
         {"id": "k1", "label": "primary", "auth_type": "api_key", "priority": 0, "source": "manual",
@@ -270,7 +270,7 @@ def test_probes_read_the_pool_without_rotating_it(monkeypatch):
     import json
 
     from iskra_cli.config import save_config
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     save_config({"model": {**MODEL_BLOCK, "key_env": ""}, "providers": {"lab": {"base_url": BASE}},
                  "credential_pool_strategies": {"lab": "round_robin"}})
@@ -287,7 +287,7 @@ def test_probes_read_the_pool_without_rotating_it(monkeypatch):
 
 def _seed_rows(rows):
     import json
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     (get_hermes_home() / "auth.json").write_text(json.dumps({"version": 1, "providers": {}, "credential_pool": {"lab": [
         {"label": f"row-{row['id']}", "auth_type": "api_key", "source": "manual", "base_url": BASE, **row}
@@ -302,7 +302,7 @@ def test_probes_pick_the_pool_row_the_strategy_picks(monkeypatch):
     from iskra_cli.config import save_config
     from iskra_cli.runtime_provider import resolve_runtime_provider
     from iskra_cli.runtime_provider_custom import main_endpoint_key_for
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     save_config({"model": {**MODEL_BLOCK, "provider": "lab", "key_env": ""}, "providers": {"lab": {"base_url": BASE}},
                  "credential_pool_strategies": {"lab": "least_used"}})
@@ -384,7 +384,7 @@ def test_model_info_probes_a_named_profile_with_that_profiles_key(tmp_path, monk
 
     from iskra_cli import profiles
     from iskra_cli.web_routers import models as route
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     root = get_hermes_home()
     studio = root / "profiles" / "studio"
@@ -412,7 +412,7 @@ def test_model_info_probes_a_task_local_home_override_with_that_homes_key(monkey
     import json
 
     from iskra_cli.web_routers import models as route
-    from hermes_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
 
     root = get_hermes_home()
     studio = root / "profiles" / "studio"

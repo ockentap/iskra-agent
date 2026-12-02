@@ -1245,7 +1245,7 @@ def test_connect_falls_back_to_delete_on_locking_protocol(tmp_path, monkeypatch,
         )
 
     with _patch("iskra_cli.kanban_db.sqlite3.connect", side_effect=wal_blocking_connect):
-        with caplog.at_level("ERROR", logger="hermes_state"):
+        with caplog.at_level("ERROR", logger="iskra_state"):
             conn = kbc.connect()
 
     # One fallback error, naming kanban.db
@@ -1301,7 +1301,7 @@ def test_connect_works_when_wal_is_silently_refused(tmp_path, monkeypatch, caplo
         "iskra_cli.kanban_db.sqlite3.connect",
         side_effect=wal_silent_noop_connect,
     ):
-        with caplog.at_level("ERROR", logger="hermes_state"):
+        with caplog.at_level("ERROR", logger="iskra_state"):
             conn = kbc.connect()
 
     assert conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "delete"

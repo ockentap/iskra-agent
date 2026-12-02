@@ -160,7 +160,7 @@ def _restore(_worktree_gc, repo_root: str, args) -> int:
     from iskra_cli.worktree_archive import ArchiveError, restore_archive
     name = getattr(args, "name", None)
     if not name:
-        print("Usage: hermes worktree restore <name> [--path DIR]")
+        print("Usage: iskra worktree restore <name> [--path DIR]")
         return 1
     try:
         result = restore_archive(repo_root, name, getattr(args, "path", None))

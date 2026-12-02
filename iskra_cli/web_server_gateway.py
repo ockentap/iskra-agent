@@ -414,7 +414,7 @@ def _profile_action_environment(
             _PROFILE_MANAGED_ENV_KEYS, _env_keys_defined_in_dotenv, get_secret_source_values,
         )
         from iskra_cli.web_server_profiles import _resolve_profile_dir
-        from hermes_constants import apply_subprocess_home_env, get_default_hermes_root, is_launch_only_env_key
+        from iskra_constants import apply_subprocess_home_env, get_default_hermes_root, is_launch_only_env_key
         from tools.environments.local import build_subprocess_env, strip_launch_profile_env
 
         target_home = _resolve_profile_dir(profile)
@@ -487,7 +487,7 @@ def _action_targets_system_gateway(subcommand: list[str]) -> bool:
         return False
 
     from iskra_cli.gateway import _select_systemd_scope
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     profile = _named_profile_from_action(subcommand)
     if profile is None:
@@ -609,7 +609,7 @@ def _own_profile_selector(profile: Optional[str]) -> Optional[str]:
     requested = (profile or "").strip()
     if requested:
         return requested
-    from hermes_constants import get_process_hermes_home, profile_name_for_home
+    from iskra_constants import get_process_hermes_home, profile_name_for_home
     return profile_name_for_home(get_process_hermes_home()) or None
 
 
@@ -694,7 +694,7 @@ def multiplexed_profile_refusal(profile: Optional[str], verb: str) -> Optional[s
     if _installed_services(profile_dir):
         return None  # a --force-installed fleet member is not NEW; its own service is started normally
     return (f"Profile '{requested}' does not get a gateway of its own: one host gateway serves every "
-            f"profile. Install or start it from the default profile (hermes gateway install), or fold an "
+            f"profile. Install or start it from the default profile (iskra gateway install), or fold an "
             f"existing per-profile fleet with `iskra gateway migrate --multiplex`; "
             f"`iskra -p {requested} gateway install --force` starts a separate one anyway.")
 

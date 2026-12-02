@@ -19,7 +19,7 @@ def served_root(tmp_path, monkeypatch):
     (tmp_path / "locks").mkdir()
     monkeypatch.setenv("ISKRA_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
     monkeypatch.delenv("GATEWAY_MULTIPLEX_PROFILES", raising=False)
-    monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
+    monkeypatch.setattr("iskra_constants.get_default_hermes_root", lambda: root)
     monkeypatch.setattr(jobs, "CRON_DIR", home / "cron")
     monkeypatch.setattr(jobs, "JOBS_FILE", home / "cron/jobs.json")
     monkeypatch.setattr(jobs, "OUTPUT_DIR", home / "cron/output")
@@ -107,7 +107,7 @@ def test_host_record_rung_names_the_roster_and_a_runnable_restart(served_root, c
     assert f"Scheduler host: the host gateway (PID {os.getpid()}) serving profiles default, probe" in output
     assert "Scheduler host: the host gateway (multiplexing this profile)" not in output
     assert "iskra --profile default gateway restart" in output
-    assert "\n  If heartbeat never appears, restart: hermes gateway restart" not in output
+    assert "\n  If heartbeat never appears, restart: iskra gateway restart" not in output
 
 
 @pytest.mark.parametrize("heartbeat", ["missing", "fresh", "stale"])
@@ -131,7 +131,7 @@ def test_satellite_list_and_create_require_own_heartbeat(served_root, capsys, mo
     cron.cron_list()
     listed = capsys.readouterr().out
     for output in (created, listed):
-        assert ("Check status:  hermes cron status" in output) == (heartbeat != "fresh")
+        assert ("Check status:  iskra cron status" in output) == (heartbeat != "fresh")
     cron.cron_status()
     assert ("will fire automatically" in capsys.readouterr().out) == (heartbeat == "fresh")
 
@@ -167,7 +167,7 @@ def test_desktop_serve_ticker_is_not_reported_as_no_gateway(tmp_path, monkeypatc
     monkeypatch.setenv("ISKRA_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
     monkeypatch.delenv("ISKRA_PROFILE", raising=False)
     monkeypatch.delenv("GATEWAY_MULTIPLEX_PROFILES", raising=False)
-    monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: home)
+    monkeypatch.setattr("iskra_constants.get_default_hermes_root", lambda: home)
     monkeypatch.setattr(jobs, "CRON_DIR", home / "cron")
     monkeypatch.setattr(jobs, "JOBS_FILE", home / "cron/jobs.json")
     monkeypatch.setattr(jobs, "OUTPUT_DIR", home / "cron/output")
@@ -181,7 +181,7 @@ def test_desktop_serve_ticker_is_not_reported_as_no_gateway(tmp_path, monkeypatc
     assert cron._builtin_gateway_liveness() is True
     cron.cron_status()
     output = capsys.readouterr().out
-    assert "Scheduler host: an in-process ticker (hermes serve / Desktop backend) ticking profile 'default'" in output
+    assert "Scheduler host: an in-process ticker (iskra serve / Desktop backend) ticking profile 'default'" in output
     assert "will fire automatically" in output
     assert "No scheduler is serving profile" not in output
     assert "gateway install" not in output

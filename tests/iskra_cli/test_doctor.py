@@ -14,7 +14,7 @@ from types import SimpleNamespace
 import pytest
 
 from iskra_cli import doctor
-import hermes_constants
+import iskra_constants
 from iskra_cli import config as config_mod
 import iskra_cli.gateway as gateway_cli
 from iskra_cli import doctor as doctor_mod
@@ -139,7 +139,7 @@ class TestDoctorToolAvailabilitySummary:
     def test_image_gen_without_provider_reports_setup_hint_not_system_dependency(self, monkeypatch):
         """image_gen declares no single env var (FAL / managed Nous / plugin providers); an
         unconfigured backend is a setup problem and must say so, and it counts toward the
-        'run hermes setup' summary like any missing key (#9516)."""
+        'run iskra setup' summary like any missing key (#9516)."""
         unavailable = [{"name": "image_gen", "env_vars": [], "tools": ["image_generate"]},
                        {"name": "homeassistant", "env_vars": [], "tools": []}]
         monkeypatch.setattr(doctor_tools, "_enabled_cli_toolsets_for_doctor", lambda: {"image_gen"})
@@ -339,7 +339,7 @@ class TestDoctorMemoryProviderSection:
         """Create a minimal ISKRA_HOME with config.yaml."""
         home = tmp_path / ".hermes"
         home.mkdir(parents=True, exist_ok=True)
-        import hermes_yaml as yaml
+        import iskra_yaml as yaml
         config = dict(memory_config or {})
         if provider:
             config["provider"] = provider
@@ -446,7 +446,7 @@ def test_run_doctor_accepts_named_provider_from_providers_section(monkeypatch, t
     home = tmp_path / ".hermes"
     home.mkdir(parents=True, exist_ok=True)
 
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
 
     (home / "config.yaml").write_text(
         yaml.safe_dump(
@@ -903,7 +903,7 @@ def test_doctor_fix_reports_pm_install_failure(monkeypatch, tmp_path):
 def test_missing_chromium_is_info_when_config_needs_none(monkeypatch, tmp_path, browser_yaml, reason):
     """A CDP override, Lightpanda or a cloud provider runs no local Chromium: no warning row."""
     from iskra_cli import doctor_tools
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     (get_hermes_home() / "config.yaml").write_text(browser_yaml, encoding="utf-8")
     monkeypatch.delenv("BROWSER_CDP_URL", raising=False)
@@ -1523,7 +1523,7 @@ def test_docker_daemon_probe_uses_version_not_info(monkeypatch):
 def test_doctor_reports_auxiliary_blocks_that_do_not_resolve(tmp_path, monkeypatch):
     """A routed auxiliary.<task> block that the runtime resolver rejects is a doctor finding, not a
     silent fall-back to the main model (#116055); a resolvable one is not flagged."""
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     from iskra_cli import doctor_config
 
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
@@ -1640,7 +1640,7 @@ def test_profile_alias_status_follows_the_wrapper_the_profile_really_has(monkeyp
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("ISKRA_HOME", str(tmp_path / ".hermes"))
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None)
     monkeypatch.setattr(gm, "duplicate_credential_findings", list)
     for name in ("dev", "ops", "work", "old"):
         (tmp_path / ".hermes" / "profiles" / name).mkdir(parents=True)

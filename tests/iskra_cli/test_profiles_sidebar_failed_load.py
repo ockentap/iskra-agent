@@ -24,7 +24,7 @@ def _uncached_sidebar(monkeypatch):
 @pytest.fixture
 def profiles_on_disk(tmp_path, monkeypatch, _isolate_hermes_home):
     from iskra_cli import profiles
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     default_home = get_hermes_home()
     profiles_root = default_home / "profiles"

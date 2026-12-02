@@ -40,13 +40,13 @@ def server():
     # server's ``current_transport()`` never reads (first-in-process test sees ``_stdio_transport`` as caller).
     import tui_gateway.server_requests
     import tui_gateway.transport
-    import hermes_constants  # real get_process_hermes_home: a mocked one put state.db under the cwd (repo)
+    import iskra_constants  # real get_process_hermes_home: a mocked one put state.db under the cwd (repo)
     with patch.dict("sys.modules", {
-        "hermes_constants": MagicMock(get_hermes_home=MagicMock(return_value="/tmp/hermes_test"),
-                                      get_process_hermes_home=hermes_constants.get_process_hermes_home),
+        "iskra_constants": MagicMock(get_hermes_home=MagicMock(return_value="/tmp/hermes_test"),
+                                      get_process_hermes_home=iskra_constants.get_process_hermes_home),
         "iskra_cli.env_loader": MagicMock(),
         "iskra_cli.banner": MagicMock(),
-        "hermes_state": MagicMock(),
+        "iskra_state": MagicMock(),
     }):
         import importlib
         mod = importlib.import_module("tui_gateway.server")

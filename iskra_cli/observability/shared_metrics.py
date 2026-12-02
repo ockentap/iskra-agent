@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from iskra_cli.sqlite_util import add_column_if_missing, write_txn
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from utils import atomic_json_write
 
 from .shared_metrics_contract import (

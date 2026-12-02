@@ -1,6 +1,6 @@
 //! Filesystem paths + logging setup.
 //!
-//! Mirrors `hermes_constants.get_hermes_home()` from the Python CLI:
+//! Mirrors `iskra_constants.get_hermes_home()` from the Python CLI:
 //!   Windows: %LOCALAPPDATA%\hermes
 //!   macOS:   ~/.hermes
 //!   Linux:   ~/.hermes  (override via $ISKRA_HOME)
@@ -32,7 +32,7 @@ pub fn hermes_home() -> PathBuf {
 }
 
 /// Root of the profile tree that holds this process's home. Mirrors
-/// `hermes_constants.get_default_hermes_root()`: a ISKRA_HOME under the
+/// `iskra_constants.get_default_hermes_root()`: a ISKRA_HOME under the
 /// platform default resolves to the default; otherwise a
 /// `<root>/profiles/<name>` home resolves to `<root>`; any other ISKRA_HOME
 /// is its own root; unset means the platform default. Host-wide state (the
@@ -66,7 +66,7 @@ fn platform_default_home() -> PathBuf {
 }
 
 /// `suffix` is ISKRA_DATA_DIR_SUFFIX, appended literally to the leaf exactly as
-/// `hermes_constants._get_platform_default_hermes_home()` and the desktop's
+/// `iskra_constants._get_platform_default_hermes_home()` and the desktop's
 /// `platformDefaultHermesHome()` do: channel builds keep their own data dir,
 /// and with it their own update marker.
 fn platform_default_home_with(suffix: &str) -> PathBuf {

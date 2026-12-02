@@ -1287,8 +1287,8 @@ def _session_to_resume(args):
     wanted = args.resume or args.title
     if not wanted:
         return None  # a new chat: a new profile has no session store to open yet
-    from hermes_constants import get_hermes_home
-    from hermes_state import SessionDB
+    from iskra_constants import get_hermes_home
+    from iskra_state import SessionDB
 
     db = SessionDB(db_path=get_hermes_home() / "state.db", read_only=True)
     try:

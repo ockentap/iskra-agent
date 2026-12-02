@@ -25,7 +25,7 @@ async def test_authenticated_token_can_create_without_identityless_permissions(t
     from gateway.run_runtime_listener import start_gateway_runtime_api
     from gateway.runtime_ownership import process_ownership
     from gateway.session_controls import AuthorityConnection
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from iskra_cli import web_server as web
 
     # Session creation persists a restorable model policy, even without a turn.

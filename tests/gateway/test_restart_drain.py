@@ -335,7 +335,7 @@ async def test_a_failed_chat_restart_does_not_claim_the_next_restart(monkeypatch
 async def test_a_failed_chat_restart_leaves_no_restart_notice_for_the_next_boot(monkeypatch):
     """/restart writes the requester's .restart_notify.json before it asks for the restart. When that
     restart fails, the notice goes with it: the next boot would tell that chat its restart succeeded."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     runner, _adapter = make_restart_runner()
     runner._scale_to_zero_status = MagicMock()
@@ -511,7 +511,7 @@ async def test_restart_from_served_profile_chat_restarts_the_host_gateway(monkey
     profile's home it exits 78 and nothing comes back), and stop() - which flushes pending
     messages under get_hermes_home() - runs outside the requester's profile scope."""
     from agent.secret_scope import current_secret_scope
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     launch_home = get_hermes_home()
     profile_home = launch_home / "profiles" / "research"

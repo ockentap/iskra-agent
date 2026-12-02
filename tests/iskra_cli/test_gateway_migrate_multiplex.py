@@ -15,7 +15,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import hermes_constants
+import iskra_constants
 from iskra_cli import gateway_migrate as gm
 
 # Captured before any fixture fakes the seam: the one test that drives the real service leg.
@@ -36,7 +36,7 @@ def fleet(tmp_path, monkeypatch):
     monkeypatch.delenv("GATEWAY_MULTIPLEX_PROFILES", raising=False)
     for name in ("TELEGRAM_BOT_TOKEN", "DISCORD_BOT_TOKEN", "API_SERVER_KEY", "WEBHOOK_ENABLED"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None)
 
     state = SimpleNamespace(
         # profile -> installed unit(s); a tuple is one unit, a list is every installed unit.
@@ -126,7 +126,7 @@ def _pid_of_started_gateway(home: Path):
 
 
 def _name(home: Path) -> str:
-    return hermes_constants.profile_name_for_home(home) or "default"
+    return iskra_constants.profile_name_for_home(home) or "default"
 
 
 def _units(recorded) -> list:
@@ -139,7 +139,7 @@ _real_preflight = gm._preflight_apply
 
 
 def _config_flag(root: Path):
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     raw = yaml.safe_load((root / "config.yaml").read_text(encoding="utf-8")) or {}
     return (raw.get("gateway") or {}).get("multiplex_profiles")
 

@@ -194,7 +194,7 @@ def _print_section_header(title):
 
 def _print_setup_summary(config: dict, hermes_home):
     """Print the setup completion summary."""
-    from hermes_constants import display_hermes_home as _dhh
+    from iskra_constants import display_hermes_home as _dhh
     from iskra_cli import nous_subscription
     # Provider readiness — the one thing setup must produce. A user who cancelled the API-key
     # prompt mid-wizard used to exit "successfully" with NO working model; say so loudly.
@@ -205,8 +205,8 @@ def _print_setup_summary(config: dict, hermes_home):
         print()
         _setup.print_warning("No inference provider is configured — Hermes cannot chat yet.")
         _setup._info("  Finish this one step with either of:",
-              "    hermes model            (pick any provider/model)",
-              "    hermes setup --portal   (Nous Portal OAuth, no API key)")
+              "    iskra model            (pick any provider/model)",
+              "    iskra setup --portal   (Nous Portal OAuth, no API key)")
 
     print()
     _setup.print_header("Tool Availability Summary")

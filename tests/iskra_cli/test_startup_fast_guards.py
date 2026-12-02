@@ -175,7 +175,7 @@ def test_literal_tilde_hermes_home_expands_before_any_reader(tmp_path):
     assert not (cwd / "~").exists(), sorted(p.name for p in cwd.iterdir())
 
     # Raw-reader observable: the ~30 ``os.environ["ISKRA_HOME"]`` readers in iskra_cli/ never
-    # call the resolver, so the entry-point hunk in main.py (not hermes_constants) must have
+    # call the resolver, so the entry-point hunk in main.py (not iskra_constants) must have
     # rewritten the env var by the time the module import finishes.
     probe = subprocess.run(
         [sys.executable, "-c", "import iskra_cli.main, os; print(os.environ['ISKRA_HOME'])"],
@@ -214,7 +214,7 @@ def test_bootstrap_preserves_live_cwd_and_recovers_deleted_cwd(tmp_path, remove_
         "os.chdir(sys.argv[1])\n"
         "if sys.argv[2] == 'deleted':\n"
         "    os.rmdir(sys.argv[1])\n"
-        "import hermes_bootstrap\n"
+        "import iskra_bootstrap\n"
         "print(os.getcwd())\n"
     )
     env = {**os.environ, "ISKRA_HOME": str(tmp_path / ".hermes"),

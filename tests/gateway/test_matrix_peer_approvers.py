@@ -6,12 +6,12 @@ mautrix transport is replaced by the existing test fixture.
 
 from unittest.mock import AsyncMock
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 from gateway.config import PlatformConfig
 from gateway.approval_actor import answerable_request_ids
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from tests.gateway.test_approval_requester_binding import pending_from, write_approvers
 from tests.gateway.test_matrix_approval_reaction_fail_closed import _make_adapter, _MatrixApprovalPrompt
 

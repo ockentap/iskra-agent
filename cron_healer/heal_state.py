@@ -22,7 +22,7 @@ OPEN_STATES = ("detected", "alerted")
 
 def _home() -> Path:
     try:
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         return Path(get_hermes_home())
     except Exception:
         return Path.home() / ".hermes"

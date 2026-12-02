@@ -58,7 +58,7 @@ hermes-agent/
 ├── toolsets.py               # Tool groupings and platform presets
 ├── persistence/              # Storage contracts; persistence/sqlite/ is the SQLite session/state backend
 ├── persistence_assembly.py   # open_persistence(): the one entry point to a profile's store
-├── hermes_constants.py       # ISKRA_HOME, profile-aware paths
+├── iskra_constants.py       # ISKRA_HOME, profile-aware paths
 ├── batch_runner.py           # Batch trajectory generation
 │
 ├── agent/                    # Agent internals

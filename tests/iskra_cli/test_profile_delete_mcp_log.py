@@ -7,7 +7,7 @@ import pytest
 
 from iskra_cli import profiles
 from iskra_cli.mcp_config import _probe_single_server
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 from tools.mcp import config as mcp_tool_config
 
 

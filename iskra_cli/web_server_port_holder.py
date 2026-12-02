@@ -136,7 +136,7 @@ def running_gateway(home: Optional[Path] = None, *, port: Optional[int] = None,
     without that proof it is None. Never starts a gateway and never touches the home's files: anything
     it cannot prove (no gateway, one still starting, a refused or slow socket) is None.
     """
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     target = Path(home) if home is not None else get_hermes_home()
     endpoint = _live_endpoint(target)
     if endpoint is None or (port is not None and urlsplit(endpoint.api_origin).port != port):
@@ -205,7 +205,7 @@ def launcher_examples(platform: str) -> str:
 
 def _command_name(headless: Optional[bool]) -> str:
     if headless is None:
-        return "iskra dashboard / hermes serve"
+        return "iskra dashboard / iskra serve"
     return "iskra serve" if headless else "iskra dashboard"
 
 
@@ -219,11 +219,11 @@ def describe_gateway_holder(holder: GatewayHolder, host: str, port: int, *,
                  f"Webapp (the dashboard and its chats) at this address now."]
         if holder.webapp_state != "serving":
             lines.append(f"  {holder.webapp_reason}")
-        lines.append(f"  Gateway listener: {holder.listener_address}. To open it, run hermes webapp "
+        lines.append(f"  Gateway listener: {holder.listener_address}. To open it, run iskra webapp "
                      "with the same profile selection you used for the original command.")
         lines.append(f"  `{command}` is no longer needed here. Stop whatever starts it (for example its "
                      f"{launcher_examples(sys.platform)}), or pass --port <other> to run it beside the gateway.")
         return lines
     return [f"  Port {port} is held by this profile's Hermes gateway{pid} (its listener at "
             f"{holder.api_origin}). Retrying will not free it: pass --port <other> "
-            "(--port 0 picks a free ephemeral port), or stop the gateway (hermes gateway stop)."]
+            "(--port 0 picks a free ephemeral port), or stop the gateway (iskra gateway stop)."]

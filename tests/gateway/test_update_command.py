@@ -714,7 +714,7 @@ async def test_a_routed_chat_reads_the_answering_bots_registration(tmp_path, mon
     """A shared bot's plugin registers its platform in the bot owner's profile only; a chat routed to a profile
     without that plugin keeps /update (the admitting bot's registration answers, not the chat's profile)."""
     from gateway.platform_registry import PlatformEntry, platform_registry
-    from hermes_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
     owner, routed = tmp_path / "owner", tmp_path / "owner" / "profiles" / "routed"
     routed.mkdir(parents=True)
     scope = hermes_home_key(owner)

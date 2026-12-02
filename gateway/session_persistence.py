@@ -174,7 +174,7 @@ class SessionPersistenceMixin:
         Resolving here rather than once in ``__init__`` is the whole fix for #88532: it lets the scoping
         that the multiplexed inbound path already performs actually reach session storage.
         """
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
         from persistence_assembly import open_persistence, profile_scope
 
         scope = profile_scope(home=Path(home) if home is not None else Path(get_hermes_home()))

@@ -15,7 +15,7 @@ import logging
 import time
 from pathlib import Path
 
-from hermes_constants import get_process_hermes_home
+from iskra_constants import get_process_hermes_home
 from utils import atomic_json_write
 
 logger = logging.getLogger(__name__)

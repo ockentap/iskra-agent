@@ -8,7 +8,7 @@ import os
 import threading
 import time
 from contextlib import contextmanager
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket, WebSocketException
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -97,7 +97,7 @@ def _render_active_theme_bootstrap_css() -> str:
 _IMMUTABLE_ASSET_CACHE_CONTROL = "public, max-age=31536000, immutable"
 _NO_STORE = {"Cache-Control": "no-store, no-cache, must-revalidate"}
 _HEADLESS_MSG = (
-    "Headless backend (hermes serve): web UI disabled — use "
+    "Headless backend (iskra serve): web UI disabled — use "
     "`iskra dashboard` for the browser UI."
 )
 
@@ -197,7 +197,7 @@ def mount_spa(application: FastAPI):
             # Partial build / wiped dist / permissions: same JSON 404 as a fully-missing dist. The
             # Webapp's bundle is built by `iskra webapp`, not by the dashboard's web project.
             webapp = getattr(application.state, "ui_surface", "dashboard") == "webapp"
-            missing = ("The Webapp is not built. Run: hermes webapp" if webapp
+            missing = ("The Webapp is not built. Run: iskra webapp" if webapp
                        else "Frontend not built. Run: pnpm --dir web run build")
             return _bundle_unavailable(request, missing, 404)
         if getattr(application.state, "ui_surface", "dashboard") == "webapp":
@@ -557,13 +557,13 @@ def _dashboard_plugin_search_dirs() -> list[tuple]:
     User dashboard plugins are a dashboard-owned asset (like theme YAML): resolved from the
     process launch home so they don't vanish when a request is scoped to another profile.
     When the process itself is profile-scoped (``ISKRA_HOME=<root>/profiles/<name>``) the
-    launch home has no ``plugins/`` — user plugins live in the hermes root — so the default
+    launch home has no ``plugins/`` — user plugins live in the iskra root — so the default
     root is scanned too; profile-local plugins stay authoritative over same-named root ones.
     The project source is gated on shared truthy semantics (``1``/``true``/``yes``/``on``):
     a bare non-empty check let ``=0``/``=false`` silently enable it (GHSA-5qr3-c538-wm9j).
     """
     from iskra_cli.plugins import get_bundled_plugins_dir
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
 
     bundled_root = get_bundled_plugins_dir()
     # User dashboard plugins are a dashboard-owned asset (same category as theme YAML): resolve them from
@@ -571,7 +571,7 @@ def _dashboard_plugin_search_dirs() -> list[tuple]:
     # context-local ISKRA_HOME override (e.g. embedded /chat under --open-profile). #87197: when the
     # process itself is profile-scoped (``--profile <name>`` sets ``ISKRA_HOME=<root>/profiles/<name>``),
     # the launch home is the profile directory, which has no ``plugins/`` — user plugins are installed in
-    # the hermes root (``~/.hermes/plugins``). Scan the default root as well (``get_default_hermes_root()``
+    # the iskra root (``~/.hermes/plugins``). Scan the default root as well (``get_default_hermes_root()``
     # unwraps ``<root>/profiles/<name>`` → ``<root>`` and returns a custom ``ISKRA_HOME`` unchanged when it
     # *is* the root), mirroring how ``iskra_cli.plugins`` resolves plugin install locations. The
     # ``seen_names`` dedupe below keeps profile-local plugins (if any) authoritative over same-named root
@@ -893,7 +893,7 @@ def _merged_plugins_hub(force_refresh: bool = False) -> dict[str, Any]:
     from iskra_cli.web_server_memory import _discover_memory_provider_statuses, _normalize_memory_provider_name
     from iskra_cli.web_server import _get_dashboard_plugins
     from iskra_cli.config import get_hermes_home, load_config
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
 
     cache_key = hermes_home_key(get_hermes_home())
     now = time.monotonic()
@@ -1026,7 +1026,7 @@ def _launch_profile_scope():
     """Resolve config as the launch profile's, whichever profile the request is scoped to: home and
     secrets switch together, so the launch config's ``${VAR}`` refs (and its last-good copy) never
     expand through another profile's secrets."""
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
     from iskra_cli.web_server_profiles import _config_profile_scope
     token = set_hermes_home_override(None)
     try:

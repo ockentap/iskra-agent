@@ -39,7 +39,7 @@ def test_bedrock_ultrafast_is_exact_model_route_and_tier():
 
 def _configure(tmp_path, *, model=MODEL, region="us-east-1", tier="ultrafast"):
     from iskra_cli.config import atomic_config_write, load_config
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     atomic_config_write(get_hermes_home() / "config.yaml", {
         "model": {"provider": "bedrock", "default": model}, "bedrock": {"region": region},
         "agent": {"service_tier": tier}, "compression": {"enabled": False},

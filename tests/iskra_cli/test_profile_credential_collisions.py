@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-import hermes_constants
+import iskra_constants
 from iskra_cli import doctor_state, gateway, gateway_migrate as gm
 
 SECRET = "123456:shared-secret-value"
@@ -25,7 +25,7 @@ def homes(tmp_path, monkeypatch):
     monkeypatch.setenv("ISKRA_HOME", str(root))
     for name in ("TELEGRAM_BOT_TOKEN", "DISCORD_BOT_TOKEN", "OPENAI_API_KEY"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None)
     monkeypatch.setattr(gm, "_live_gateway_pid", lambda home: None)
     monkeypatch.setattr(gm, "_installed_services", lambda home: [])
     return root, root / "profiles" / "worker"

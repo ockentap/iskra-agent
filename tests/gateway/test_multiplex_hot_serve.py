@@ -333,7 +333,7 @@ async def test_deleted_profile_is_torn_down_and_unrouted_others_untouched(tmp_pa
         reconnect = asyncio.get_running_loop().create_task(asyncio.sleep(3600))
         runner._profile_failed_platforms = {"gamma": {Platform.TELEGRAM: reconnect}}
 
-        from hermes_constants import mark_named_profile_deleted
+        from iskra_constants import mark_named_profile_deleted
         mark_named_profile_deleted(gamma_dir)  # what ``delete_profile`` does before rmtree
         result = await runner.reconcile_served_profiles()
 
@@ -360,8 +360,8 @@ async def test_unserve_releases_gateway_held_log_and_mcp_handles(tmp_path, monke
     ``logs/.__agent.lock`` / ``logs/.__errors.lock`` / ``mcp-stderr.log`` (WinError 32)."""
     import logging as _logging
 
-    import hermes_logging
-    from hermes_constants import (
+    import iskra_logging
+    from iskra_constants import (
         hermes_home_key,
         mark_named_profile_deleted,
         reset_hermes_home_override,
@@ -388,10 +388,10 @@ async def test_unserve_releases_gateway_held_log_and_mcp_handles(tmp_path, monke
         "tools.mcp.lifecycle.shutdown_mcp_servers",
         lambda **kw: shutdowns.append(kw.get("scope")),
     )
-    hermes_logging._reset_queued_handlers()  # a prior test's routers would route to stale homes
+    iskra_logging._reset_queued_handlers()  # a prior test's routers would route to stale homes
     try:
-        hermes_logging.setup_logging(hermes_home=home)
-        assert hermes_logging.enable_profile_log_routing([home, alpha_dir, gamma_dir]) is True
+        iskra_logging.setup_logging(hermes_home=home)
+        assert iskra_logging.enable_profile_log_routing([home, alpha_dir, gamma_dir]) is True
         logger = _logging.getLogger("agent.unserve-handle-release")
         for profile_home in (alpha_dir, gamma_dir):
             token = set_hermes_home_override(profile_home)
@@ -399,10 +399,10 @@ async def test_unserve_releases_gateway_held_log_and_mcp_handles(tmp_path, monke
                 logger.warning("open routed handles for %s", profile_home.name)
             finally:
                 reset_hermes_home_override(token)
-        hermes_logging.flush_log_queue()
+        iskra_logging.flush_log_queue()
         routers = [
-            handler for handler in hermes_logging._queued_file_handlers
-            if isinstance(handler, hermes_logging._ProfileRoutingFileHandler)
+            handler for handler in iskra_logging._queued_file_handlers
+            if isinstance(handler, iskra_logging._ProfileRoutingFileHandler)
         ]
         assert len(routers) == 2  # agent.log and errors.log, as in test_hermes_logging
         assert all(gamma_dir.resolve() in handler._profile_handlers for handler in routers)
@@ -432,8 +432,8 @@ async def test_unserve_releases_gateway_held_log_and_mcp_handles(tmp_path, monke
         assert all(_holds_open_log_file(handler) for handler in alpha_handlers)
         assert "open routed handles for alpha" in (alpha_dir / "logs" / "agent.log").read_text()
     finally:
-        hermes_logging._reset_queued_handlers()
-        hermes_logging._logging_initialized = False
+        iskra_logging._reset_queued_handlers()
+        iskra_logging._logging_initialized = False
 
 
 @pytest.mark.asyncio

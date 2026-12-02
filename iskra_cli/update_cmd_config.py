@@ -49,7 +49,7 @@ def _migrate_sibling_profile_configs(notes: dict[str, list[str]] | None = None,
     from iskra_cli.config import check_config_version, get_missing_config_fields, migrate_config
     migrated: list[tuple[str, int, int]] = []
     with _best_effort('Sibling profile enumeration failed: %s'):
-        from hermes_constants import (
+        from iskra_constants import (
             get_process_hermes_home, reset_hermes_home_override, set_hermes_home_override)
         from iskra_cli.backup import _sibling_profile_homes
         active_home = Path(get_process_hermes_home())
@@ -251,7 +251,7 @@ def _check_and_apply_config_migration(
                 print()
                 print("✓ Configuration updated!")
             if unattended and missing_env:
-                print("  ℹ API keys require manual entry: hermes config migrate")
+                print("  ℹ API keys require manual entry: iskra config migrate")
         else:
             print()
             print("Skipped. Run 'iskra config migrate' later to configure.")

@@ -60,7 +60,7 @@ _RECOVERY_ENV = "ISKRA_UPDATE_RESTART_RECOVERY"
 _GATEWAY_MARKERS = ("_ISKRA_GATEWAY", "ISKRA_GATEWAY", "ISKRA_GATEWAY_MODE")
 _PROFILE_RESTART_TIMEOUT = 90
 _VERIFY_TIMEOUT = 15
-from hermes_constants import PROFILE_ID_RE as _PROFILE_ID_RE
+from iskra_constants import PROFILE_ID_RE as _PROFILE_ID_RE
 
 _SUPERVISOR_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
 # The unit family is structural; a profile suffix is a profile id, judged by the one owner.

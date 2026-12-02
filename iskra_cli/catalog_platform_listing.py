@@ -74,7 +74,7 @@ def refresh_platform_plugins() -> None:
     other caller loaded before this module first looked) is rediscovered once, then reads are a
     stat-cheap signature compare."""
     from iskra_cli.plugins import discover_plugins, get_plugin_manager
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
     key = hermes_home_key()
     with _refresh_lock:
         signature = _plugin_tree_signature()
@@ -150,7 +150,7 @@ def available_catalog_platforms(provided: Optional[Collection[str]] = None) -> l
     from iskra_cli.memory_provider_migration import _install_command
     from iskra_cli.plugin_catalog import load_catalog_live, match_removed, resolved_removed_entries
     from iskra_cli.plugin_catalog_presence import disclosure, first_sentence
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     home = get_hermes_home()
     have = (provided_platforms() if provided is None else frozenset(provided)) | installed_catalog_names()

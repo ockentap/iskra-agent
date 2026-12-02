@@ -26,7 +26,7 @@ DICT = {'model': PROFILE, 'providers': {'mock': {'name': 'Mock', 'api': URL, 'ke
 async def test_a_bare_custom_desktop_row_resumes_on_the_profiles_route(monkeypatch, config, model_config):
     from gateway import run
     from gateway.session_local_migration import resolve_local_target
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from tests.gateway.test_session_follow_profile_config import _owner, _route
     home = get_hermes_home()
     home.mkdir(parents=True, exist_ok=True)

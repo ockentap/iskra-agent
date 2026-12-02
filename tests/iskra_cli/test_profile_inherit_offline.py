@@ -5,7 +5,7 @@ from threading import Thread
 from typing import Any
 from unittest.mock import Mock
 
-import hermes_yaml
+import iskra_yaml
 import pytest
 
 from iskra_cli import config, models_validate, profiles
@@ -15,7 +15,7 @@ from iskra_cli.profile_provision import (
     inherit_launch_model,
     provision_profile,
 )
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from tui_gateway.launch_profile_policy import profile_config_scope
 
 
@@ -158,7 +158,7 @@ def test_inherit_source_selection_destination_secret_refs(launch, validation, le
     config.atomic_config_write(source / "config.yaml", raw)
     # The writer canonicalizes too: use the raw backend fixture boundary for legacy input.
     if legacy:
-        (source / "config.yaml").write_text(hermes_yaml.safe_dump(raw))
+        (source / "config.yaml").write_text(iskra_yaml.safe_dump(raw))
     config.atomic_config_write(target / "config.yaml", {"model": {"temperature": 0.3, "custom_model": {"extra_body": {"keep": True}}}})
     before = (source / "config.yaml").read_bytes()
     with profile_config_scope(source):
@@ -204,7 +204,7 @@ def test_inherit_destination_legacy_route(launch, validation, layout):
     if layout == "complete":
         destination["provider"] = "custom"
         model["name"] = "keep-model"
-    (target / "config.yaml").write_text(hermes_yaml.safe_dump(destination))
+    (target / "config.yaml").write_text(iskra_yaml.safe_dump(destination))
     before = (target / "config.yaml").read_bytes()
     assert inherit_launch_model(target) is (layout != "complete")
     if layout == "complete":

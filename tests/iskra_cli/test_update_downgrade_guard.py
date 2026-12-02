@@ -29,11 +29,11 @@ def repo(tmp_path):
     _git(root, "init", "-b", "main")
     _git(root, "config", "user.email", "t@example.invalid")
     _git(root, "config", "user.name", "T")
-    (root / "hermes_state_common.py").write_text("SCHEMA_SQL = 'CREATE TABLE IF NOT EXISTS sessions (id TEXT)'\n")
+    (root / "iskra_state_common.py").write_text("SCHEMA_SQL = 'CREATE TABLE IF NOT EXISTS sessions (id TEXT)'\n")
     _git(root, "add", ".")
     _git(root, "commit", "-m", "release before the cutover")
     _git(root, "tag", "old-release")
-    (root / "hermes_state_common.py").write_text(
+    (root / "iskra_state_common.py").write_text(
         "SCHEMA_SQL = '''CREATE TABLE IF NOT EXISTS session_admissions (seq INTEGER)'''\n")
     _git(root, "commit", "-am", "gateway runtime")
     return root
@@ -138,9 +138,9 @@ def test_a_runtime_target_whose_state_modules_moved_into_the_package_is_not_refu
     still defines the runtime ledger: the guard must find it there, and must not trust a no-match
     while those nested blobs are missing from a blobless clone."""
     _git(repo, "checkout", "-q", "-b", "moved", "HEAD~1")
-    package = repo / "hermes_agent" / "hermes_state"
+    package = repo / "hermes_agent" / "iskra_state"
     package.mkdir(parents=True)
-    _git(repo, "mv", "hermes_state_common.py", str(package / "common.py"))
+    _git(repo, "mv", "iskra_state_common.py", str(package / "common.py"))
     (package / "common.py").write_text(
         "SCHEMA_SQL = '''CREATE TABLE IF NOT EXISTS session_admissions (seq INTEGER)'''\n")
     _git(repo, "commit", "-qam", "state store inside the package")
@@ -161,12 +161,12 @@ def test_a_runtime_target_whose_state_modules_moved_into_the_package_is_not_refu
 
 
 def test_a_target_whose_ledger_is_only_in_the_backend_schema_is_not_refused(repo, tmp_path, monkeypatch):
-    """A checkout whose state-store modules no longer carry the ledger DDL (a stand-in ``hermes_state.py``
+    """A checkout whose state-store modules no longer carry the ledger DDL (a stand-in ``iskra_state.py``
     without it) defines the runtime in ``persistence/sqlite/_schema_ddl.py``; the update moves to it."""
     monkeypatch.setattr("iskra_cli.backup._sibling_profile_homes", lambda h: [])
     _git(repo, "checkout", "-q", "-b", "backend-schema")
-    _git(repo, "rm", "-q", "hermes_state_common.py")
-    (repo / "hermes_state.py").write_text("from persistence_assembly import open_persistence\n")
+    _git(repo, "rm", "-q", "iskra_state_common.py")
+    (repo / "iskra_state.py").write_text("from persistence_assembly import open_persistence\n")
     schema = repo / "persistence" / "sqlite" / "_schema_ddl.py"
     schema.parent.mkdir(parents=True)
     schema.write_text('SCHEMA_SQL = "CREATE TABLE IF NOT EXISTS session_admissions (seq INTEGER)"\n')
@@ -206,7 +206,7 @@ def test_present_commit_with_missing_schema_blobs_uses_remote_without_git_writes
     _git(repo, "commit", "-qm", "release version bump")
     target = _git(repo, "rev-parse", "HEAD")
     _git(repo, "checkout", "-q", "main")
-    (repo / "hermes_state_common.py").write_text(
+    (repo / "iskra_state_common.py").write_text(
         "SCHEMA_SQL = '''CREATE TABLE IF NOT EXISTS session_admissions (seq INTEGER, extra TEXT)'''\n",
         encoding="utf-8")
     _git(repo, "commit", "-qam", "newer runtime schema")
@@ -226,7 +226,7 @@ def test_present_commit_with_missing_schema_blobs_uses_remote_without_git_writes
 
     before = {p.relative_to(clone): p.read_bytes() for p in (clone / ".git").rglob("*") if p.is_file()}
     assert git("cat-file", "-e", f"{target}^{{commit}}") == 0
-    assert git("cat-file", "-e", f"{target}:hermes_state_common.py") != 0
+    assert git("cat-file", "-e", f"{target}:iskra_state_common.py") != 0
     grep = probe("grep", "-q", "-F", guard._RUNTIME_SCHEMA_MARKER, target, "--", *guard.STATE_MODULES)
     assert grep.returncode != 0 and grep.stderr
     remote = None if remote_result == "no-reader" else Mock(return_value=remote_result)

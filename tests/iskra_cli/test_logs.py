@@ -71,7 +71,7 @@ class TestLineMatchesComponent:
         # gateway prefixes (COMPONENT_PREFIXES["gateway"]) the CLI passes, not a
         # bare ("gateway",), since the logger name no longer literally starts
         # with "gateway".
-        from hermes_logging import COMPONENT_PREFIXES
+        from iskra_logging import COMPONENT_PREFIXES
         line = "2026-04-11 10:23:45 INFO plugins.platforms.telegram.adapter: msg"
         assert _line_matches_component(line, COMPONENT_PREFIXES["gateway"])
 
@@ -144,7 +144,7 @@ class TestReadTail:
             f"{new} ERROR gateway.run: new failure\n", *frames, "ValueError: new\n",
         ]))
         since = datetime.now() - timedelta(hours=1)
-        from hermes_logging import COMPONENT_PREFIXES
+        from iskra_logging import COMPONENT_PREFIXES
 
         def read(**filters):
             return "".join(_read_tail(log_file, 50, has_filters=True, **filters))
@@ -167,7 +167,7 @@ def _python_log_line(logger_name: str) -> str:
     import logging
 
     from agent.redact import RedactingFormatter
-    from hermes_logging import _LOG_FORMAT
+    from iskra_logging import _LOG_FORMAT
 
     record = logging.LogRecord(logger_name, logging.WARNING, __file__, 1, "sample", None, None)
     record.session_tag = ""
@@ -190,7 +190,7 @@ def _update_log_line() -> str:
     """The update.log run banner iskra_cli.main_dashboard writes on every update."""
     import datetime as dt
 
-    return f"\n=== hermes update started {dt.datetime.now().isoformat(timespec='seconds')} ===\n".lstrip()
+    return f"\n=== iskra update started {dt.datetime.now().isoformat(timespec='seconds')} ===\n".lstrip()
 
 
 def _handoff_log_line() -> str:
@@ -239,7 +239,7 @@ def test_update_logs_are_read_from_the_root_home_under_a_profile(tmp_path, monke
     profile = root / "profiles" / "coder"
     (root / "logs").mkdir(parents=True)
     (profile / "logs").mkdir(parents=True)
-    (root / "logs" / "update.log").write_text("=== hermes update started 2026-10-03T10:00:00 ===\n✓ Update complete!\n")
+    (root / "logs" / "update.log").write_text("=== iskra update started 2026-10-03T10:00:00 ===\n✓ Update complete!\n")
     (profile / "logs" / "agent.log").write_text("2026-10-03 10:00:00,000 INFO run_agent: hi\n")
     monkeypatch.setenv("ISKRA_HOME", str(profile))
 

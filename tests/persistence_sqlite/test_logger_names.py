@@ -25,12 +25,12 @@ _MAIN_LOGGER_NAMES = frozenset({
     "iskra_cli.backup_sqlite",
     "iskra_cli.session_lost_and_found",
     "iskra_cli.timefmt",
-    "hermes_state",
+    "iskra_state",
     "hermes_state_health",
     "hermes_state_holders",
     "hermes_state_lockowners",
     "hermes_state_reconcile",
-    "hermes_state_registry",
+    "iskra_state_registry",
     "agent.subagents.background",
 })
 

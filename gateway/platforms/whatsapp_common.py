@@ -294,7 +294,7 @@ def locate_whatsapp_bridge_dir(project_root: Optional[Path] = None) -> Path:
     writable install tree the bridge actually runs from."""
     from iskra_cli._startup_fast import project_root_str
     from iskra_cli.steward import is_bundled_payload
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     root = Path(project_root) if project_root is not None else Path(project_root_str())
     install_bridge = root / "scripts" / "whatsapp-bridge"
@@ -316,7 +316,7 @@ def resolve_whatsapp_bridge_dir() -> Path:
     import shutil
     from iskra_cli._startup_fast import project_root_str
     from iskra_cli.steward import is_bundled_payload
-    from hermes_constants import get_hermes_home, mkdir_under_hermes_home
+    from iskra_constants import get_hermes_home, mkdir_under_hermes_home
 
     project_root = Path(project_root_str())
     install_bridge = project_root / "scripts" / "whatsapp-bridge"

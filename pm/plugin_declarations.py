@@ -48,7 +48,7 @@ def _load_toml(path: Path) -> dict:
 
 
 def read_native_manifest(path: Path) -> dict:
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
 
     try:
         data = _parsed(_PARSED_MANIFESTS, path.read_text(encoding="utf-8-sig"), yaml.safe_load)

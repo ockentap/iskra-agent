@@ -70,10 +70,10 @@ def test_marker_fallback_covers_the_old_shim(status_file, tmp_path, monkeypatch)
 def test_marker_fallback_uses_the_platform_home_without_env_var(status_file, tmp_path, monkeypatch):
     """The shim without ISKRA_HOME resolved the platform default, which is not ~/.hermes
     on every host (sudo invoker, data-dir suffix); the marker must be looked up there."""
-    import hermes_constants
+    import iskra_constants
 
     monkeypatch.delenv("ISKRA_HOME", raising=False)
-    monkeypatch.setattr(hermes_constants, "_get_platform_default_hermes_home", lambda: tmp_path / "platform")
+    monkeypatch.setattr(iskra_constants, "_get_platform_default_hermes_home", lambda: tmp_path / "platform")
     (tmp_path / "platform").mkdir()
     (tmp_path / "platform" / update_stage.MARKER_NAME).write_text(
         f"80335\n{int(time.time())}\n", encoding="utf-8")

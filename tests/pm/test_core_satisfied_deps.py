@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 from pm.plugin_declarations import (

@@ -15,7 +15,7 @@ protocol). This module owns:
   (a store swapped under a live holder) and, in WAL mode, any ``(deleted)`` ``-wal``/``-shm`` — the
   kernel-level signature of a WAL generation unlinked under a live holder;
 * the invariant checks, done in the test process with short-lived bare ``sqlite3`` connections only (the
-  test process never imports ``hermes_state``, so it never becomes a foreign holder of the file).
+  test process never imports ``iskra_state``, so it never becomes a foreign holder of the file).
 
 Reuses the conformance harness's deadline polling / SIGKILL reaping (``tests/conformance/persistence``).
 """

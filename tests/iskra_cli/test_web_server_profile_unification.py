@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import gateway.status as _gw_status
 import iskra_cli.config as _cfg_mod
 import iskra_cli.web_server_chat as _web_server_chat
@@ -21,7 +21,7 @@ import iskra_cli.web_server_messaging as _web_server_messaging
 @pytest.fixture
 def isolated_profiles(tmp_path, monkeypatch, _isolate_hermes_home):
     """Isolated default home + one named profile, each with config + .env."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     from iskra_cli import profiles
 
     default_home = get_hermes_home()
@@ -305,7 +305,7 @@ class TestProfileScopedModel:
         create silently returned model_set: false. Validation must see the dashboard home's
         config; the write must still land in the new profile only."""
         import iskra_cli.profiles as profiles_mod
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         monkeypatch.setattr(profiles_mod, "create_wrapper_script", lambda name: None)
         (isolated_profiles["default"] / "config.yaml").write_text(
@@ -380,7 +380,7 @@ class TestProfileScopedGateway:
         self, client, isolated_profiles, monkeypatch
     ):
         from iskra_cli import web_server
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         seen_homes = []
 
@@ -769,7 +769,7 @@ class TestProfileScopedAudio:
         seen = {}
 
         def _fake_transcribe(path):
-            from hermes_constants import get_hermes_home
+            from iskra_constants import get_hermes_home
 
             seen["home"] = str(get_hermes_home())
             return {"success": True, "transcript": "hi", "provider": "fake"}

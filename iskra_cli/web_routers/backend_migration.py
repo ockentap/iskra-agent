@@ -133,7 +133,7 @@ class Target:
 
 def _resolve(profile: Optional[str]) -> Target:
     """The home ``?profile=`` names, resolved as every profile-scoped dashboard route resolves it."""
-    from hermes_constants import profile_name_for_home
+    from iskra_constants import profile_name_for_home
     requested = (profile or "").strip() or None
     if requested is None or requested.lower() == "current":
         home = Path(get_hermes_home())

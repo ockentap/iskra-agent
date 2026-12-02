@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from iskra_cli import profiles
-from hermes_constants import named_profile_is_deleted
+from iskra_constants import named_profile_is_deleted
 
 
 @pytest.fixture

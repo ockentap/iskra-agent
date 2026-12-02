@@ -307,7 +307,7 @@ def test_reload_env_publishes_nothing_from_a_marked_home(root):
 
 def test_a_marked_homes_env_file_does_not_set_the_redaction_policy(root):
     from agent import redact
-    from hermes_constants import hermes_home_key
+    from iskra_constants import hermes_home_key
 
     (_ops(root) / ".env").write_text("ISKRA_REDACT_SECRETS=false\n", encoding="utf-8")
     cfg.load_env()

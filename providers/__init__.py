@@ -442,7 +442,7 @@ def refresh_bound_home() -> None:
 
 def _bound_home_layer() -> tuple[_HomeLayer, Path | None, str]:
     try:
-        from hermes_constants import get_hermes_home, hermes_home_key
+        from iskra_constants import get_hermes_home, hermes_home_key
 
         home = Path(get_hermes_home())
         key = hermes_home_key(home)
@@ -524,7 +524,7 @@ def _plugin_dir_stamps_settled(stamps: tuple) -> bool:
 def _user_plugins_dir() -> Path | None:
     """Return ``$ISKRA_HOME/plugins/model-providers/`` if it exists."""
     try:
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         d = get_hermes_home() / "plugins" / "model-providers"
         return d if d.is_dir() else None
@@ -540,7 +540,7 @@ def _installed_plugins_dir() -> Path | None:
     :func:`_discover_installed_provider_plugins`.
     """
     try:
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_hermes_home
 
         d = get_hermes_home() / "plugins"
         return d if d.is_dir() else None
@@ -559,7 +559,7 @@ def _manifest_field(plugin_dir: Path, key: str) -> str | None:
             text = manifest.read_text(encoding="utf-8", errors="replace")
         except OSError:
             return None
-        from hermes_yaml import YAMLError
+        from iskra_yaml import YAMLError
         from utils import fast_safe_load
         try:
             data = fast_safe_load(text)

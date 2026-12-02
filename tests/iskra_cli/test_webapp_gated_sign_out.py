@@ -392,7 +392,7 @@ def test_a_credential_replaced_while_the_gateway_was_down_ends_its_logins_tokens
     browser = gated.browser()
     _sign_in_with_password(browser)
     access, refresh = _tokens(browser)
-    # The gateway stops, hermes webapp --sign-out replaces the stored credential, a gateway starts.
+    # The gateway stops, iskra webapp --sign-out replaces the stored credential, a gateway starts.
     _restart(gated, monkeypatch, token=browser_session_token(tmp_path / ".hermes", rotate=True))
     _signed_out(browser.get("/api/auth/me"))
     _refused_alone(gated, access, refresh)

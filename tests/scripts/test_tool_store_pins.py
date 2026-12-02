@@ -124,7 +124,7 @@ def _run_runner(tmp_path: Path, account: Path, home: Path, naming: dict, *, boot
         (root / "scripts").mkdir(parents=True)
         for name in ("run_tests.sh", "run-in-hermes-env", "_activation.sh", "tool_store_pins.py"):
             shutil.copy2(ROOT / "scripts" / name, root / "scripts" / name)
-        for name in ("pm", "hermes_constants.py", "hermes_platform"):
+        for name in ("pm", "iskra_constants.py", "hermes_platform"):
             (root / name).symlink_to(ROOT / name)
         if bootstrap:
             _executable(root / ".venv" / "bin" / "python").write_text(
@@ -207,7 +207,7 @@ def test_faked_home_whose_own_store_aliases_the_account_store_is_refused(tmp_pat
 @pytest.mark.platforms("posix")
 @pytest.mark.parametrize("named_by", ["ISKRA_RUNTIME_DIR", "ISKRA_HOME"])
 def test_suffixed_account_store_is_protected_like_the_default_one(tmp_path, named_by):
-    """ISKRA_DATA_DIR_SUFFIX selects the account's ~/.hermes<suffix> home (hermes_constants), so
+    """ISKRA_DATA_DIR_SUFFIX selects the account's ~/.hermes<suffix> home (iskra_constants), so
     its store is the account's store as much as ~/.hermes/tools is."""
     account, home = tmp_path / "account", tmp_path / "fakehome"
     store = _store_at_other_pins(account / ".hermes-isolated" / "tools")
@@ -257,7 +257,7 @@ def test_runtime_dir_naming_the_account_store_through_a_missing_component_is_rec
 
 @pytest.mark.platforms("posix")
 def test_suffix_leading_the_faked_homes_store_back_to_the_account_store_is_refused(tmp_path):
-    """ISKRA_DATA_DIR_SUFFIX is appended literally (hermes_constants), so ``/../..`` through the faked
+    """ISKRA_DATA_DIR_SUFFIX is appended literally (iskra_constants), so ``/../..`` through the faked
     home's missing ``.hermes`` reaches the account's store once pm resolves it."""
     account, home = tmp_path / "account", tmp_path / "fakehome"
     store = _store_at_other_pins(account / ".hermes" / "tools")

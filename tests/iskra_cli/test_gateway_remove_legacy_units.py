@@ -154,7 +154,7 @@ def test_systemd_install_and_setup_abort_when_legacy_removal_fails(
     tmp_path, monkeypatch, capsys, failed_action, failure
 ):
     from iskra_cli import gateway_setup_service as setup
-    import hermes_constants
+    import iskra_constants
 
     unit_path = _seed_legacy_unit(tmp_path, monkeypatch)
     new_unit = tmp_path / "hermes-gateway.service"
@@ -178,7 +178,7 @@ def test_systemd_install_and_setup_abort_when_legacy_removal_fails(
     monkeypatch.setattr(gw, "_served_profile_needs_no_service", lambda: False)
     monkeypatch.setattr(gw, "supports_systemd_services", lambda: True)
     monkeypatch.setattr(gw, "has_conflicting_systemd_units", lambda: False)
-    monkeypatch.setattr(hermes_constants, "is_container", lambda: False)
+    monkeypatch.setattr(iskra_constants, "is_container", lambda: False)
     monkeypatch.setattr(setup, "record_service_choice", lambda *a: None)
     monkeypatch.setattr(gw, "systemd_start", lambda **kw: started.append("start"))
 

@@ -22,7 +22,7 @@ import time
 import uuid
 from pathlib import Path
 from typing import Any, Dict, Optional
-from hermes_dir_acl import make_user_dir
+from iskra_dir_acl import make_user_dir
 from persistence.core.errors import PersistenceError
 
 logger = logging.getLogger(__name__)
@@ -44,9 +44,9 @@ _REPLAYED_UNREMOVABLE: set[Path] = set()
 
 def _get_flush_dir():
     """Return the pending-messages flush directory under the active ISKRA_HOME."""
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
     flush_dir = get_hermes_home() / "pending_messages"
-    from hermes_constants import assert_named_profile_home_live
+    from iskra_constants import assert_named_profile_home_live
     assert_named_profile_home_live(flush_dir)
     make_user_dir(flush_dir, parents=True, exist_ok=True, mode=0o700)
     if os.name == "posix":
@@ -457,7 +457,7 @@ def recover_gateway_pending(runner) -> int:
     holds back are marked on the session store, so their next live row drains the spool first.
     """
     from gateway.run import _multiplex_profile_homes
-    from hermes_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
 
     store = runner.session_store
 

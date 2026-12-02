@@ -91,7 +91,7 @@ def _transition(db, session_id: str, event: Event, *, persistence=None) -> Step 
 def _close_install_flag() -> None:
     from iskra_cli import config as config_mod
     from iskra_cli.onboarding_run import set_run
-    from hermes_constants import get_default_hermes_root
+    from iskra_constants import get_default_hermes_root
 
     from agent.onboarding import PROFILE_BUILD_FLAG
 

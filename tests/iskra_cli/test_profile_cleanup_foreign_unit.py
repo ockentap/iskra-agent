@@ -25,7 +25,7 @@ def test_profile_delete_from_scratch_home_leaves_the_accounts_profile_unit(tmp_p
     """``iskra profile delete|rename coder`` with HOME=<scratch>: the name resolves the ACCOUNT's real
     ``iskra-gateway-coder`` unit (account-anchored unit dir). It pins another home, so cleanup never
     disables, stops or unlinks it."""
-    import hermes_constants
+    import iskra_constants
     from iskra_cli import profiles
     account, scratch = tmp_path / "account", tmp_path / "scratch"
     profile_dir = scratch / ".hermes" / "profiles" / "coder"
@@ -37,7 +37,7 @@ def test_profile_delete_from_scratch_home_leaves_the_accounts_profile_unit(tmp_p
     monkeypatch.setenv("HOME", str(scratch))
     monkeypatch.setenv("ISKRA_REAL_HOME", str(account))
     monkeypatch.setattr(os, "geteuid", lambda: 1000)
-    monkeypatch.setattr(hermes_constants, "_account_home", lambda: account)
+    monkeypatch.setattr(iskra_constants, "_account_home", lambda: account)
     monkeypatch.setattr(gw, "_SYSTEM_UNIT_DIR", tmp_path / "no-system-units")
     calls: list = []
     monkeypatch.setattr(profiles.subprocess, "run", lambda argv, *a, **k: calls.append(list(argv)))

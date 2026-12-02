@@ -13,14 +13,14 @@ import pytest
 
 @pytest.fixture
 def sticky_profile_home(monkeypatch, tmp_path):
-    import hermes_constants
+    import iskra_constants
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.delenv("ISKRA_HOME", raising=False)
     root = tmp_path / ".hermes"
     (root / "profiles" / "coder").mkdir(parents=True)
     (root / "active_profile").write_text("coder\n", encoding="utf-8")
-    monkeypatch.setattr(hermes_constants, "_profile_fallback_warned", False)
+    monkeypatch.setattr(iskra_constants, "_profile_fallback_warned", False)
     return root
 
 

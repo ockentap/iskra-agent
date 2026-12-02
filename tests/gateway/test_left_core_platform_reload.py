@@ -42,7 +42,7 @@ async def test_a_platform_installed_by_this_start_is_in_the_runners_config(tmp_p
     monkeypatch.setattr("gateway.status.write_pid_file", lambda: None)
     monkeypatch.setattr("gateway.status.remove_pid_file", lambda: None)
     monkeypatch.setattr("gateway.status.release_gateway_runtime_lock", lambda: None)
-    monkeypatch.setattr("hermes_logging.setup_logging", lambda hermes_home, mode: None)
+    monkeypatch.setattr("iskra_logging.setup_logging", lambda hermes_home, mode: None)
     monkeypatch.setattr("gateway.run.GatewayRunner", Runner)
 
     with pytest.raises(SystemExit):
@@ -65,8 +65,8 @@ async def test_a_named_launch_stays_standalone_across_the_reload(tmp_path, monke
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("ISKRA_HOME", str(root / "profiles" / "foo"))
     monkeypatch.delenv("GATEWAY_MULTIPLEX_PROFILES", raising=False)
-    import hermes_constants
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    import iskra_constants
+    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None)
     seen = {}
     decisions = []
 
@@ -99,7 +99,7 @@ async def test_a_named_launch_stays_standalone_across_the_reload(tmp_path, monke
     monkeypatch.setattr("gateway.status.remove_pid_file", lambda: None)
     monkeypatch.setattr("gateway.status.release_gateway_runtime_lock", lambda: None)
     monkeypatch.setattr("gateway.run._write_runtime_status_quiet", lambda **kw: None)
-    monkeypatch.setattr("hermes_logging.setup_logging", lambda hermes_home, mode: None)
+    monkeypatch.setattr("iskra_logging.setup_logging", lambda hermes_home, mode: None)
     monkeypatch.setattr("gateway.run.GatewayRunner", Runner)
 
     try:
@@ -124,8 +124,8 @@ async def test_a_default_launch_keeps_its_reserved_homes_across_the_reload(tmp_p
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("ISKRA_HOME", str(root))
     monkeypatch.delenv("GATEWAY_MULTIPLEX_PROFILES", raising=False)
-    import hermes_constants
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    import iskra_constants
+    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None)
     seen = {}
 
     class Runner(gateway_run.GatewayRunner):
@@ -147,7 +147,7 @@ async def test_a_default_launch_keeps_its_reserved_homes_across_the_reload(tmp_p
     monkeypatch.setattr("gateway.status.remove_pid_file", lambda: None)
     monkeypatch.setattr("gateway.status.release_gateway_runtime_lock", lambda: None)
     monkeypatch.setattr("gateway.run._write_runtime_status_quiet", lambda **kw: None)
-    monkeypatch.setattr("hermes_logging.setup_logging", lambda hermes_home, mode: None)
+    monkeypatch.setattr("iskra_logging.setup_logging", lambda hermes_home, mode: None)
     monkeypatch.setattr("gateway.run.GatewayRunner", Runner)
 
     try:
@@ -181,13 +181,13 @@ def test_the_launch_homes_migration_reads_its_own_secrets_on_a_multiplexing_star
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("ISKRA_HOME", str(root))
     monkeypatch.delenv("YUANBAO_APP_ID", raising=False)
-    import hermes_constants
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    import iskra_constants
+    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None)
     from agent.secret_scope import get_secret, is_multiplex_active, set_multiplex_active
     read = []
 
     def recover_at_startup(*, say=None, gateway_start=False):
-        read.append((str(hermes_constants.get_hermes_home()), get_secret("YUANBAO_APP_ID")))
+        read.append((str(iskra_constants.get_hermes_home()), get_secret("YUANBAO_APP_ID")))
         return []
 
     monkeypatch.setattr("iskra_cli.left_core_migration.recover_at_startup", recover_at_startup)

@@ -98,7 +98,7 @@ async def test_idle_stop_and_new_cancel_the_queued_followup(monkeypatch, command
     from gateway.session_contract import SessionRef
     from gateway.session_ingress import admit_message
     from gateway.session_ingress_context import native_callback
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_hermes_home
 
     runner, adapter, _sent = _owner(monkeypatch)
     # The gap between turns: the slot is released and the drain has not claimed B yet.

@@ -29,7 +29,7 @@ def refresh_launch_files() -> None:
     from iskra_cli.config_backend import ConfigBackendUnavailable
     from iskra_cli.update_fleet_scope import update_scope_homes
     from iskra_cli.update_receipt import _profile_homes, record_followup
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
 
     try:
         refreshers = _refreshers()

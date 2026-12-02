@@ -6,7 +6,7 @@ winning on every read. A managed scope that pins something else must not block o
 from types import SimpleNamespace
 
 import pytest
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from iskra_cli import managed_scope
 from tui_gateway import server

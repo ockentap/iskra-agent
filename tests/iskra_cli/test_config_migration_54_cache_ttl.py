@@ -8,7 +8,7 @@ as do ``1h``, ``auto`` and an off value. Driven through ``run_migrations`` again
 import os
 from unittest.mock import patch
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 import pytest
 
 #: The block cli-config.yaml.example shipped before "auto" (9e6f34a76e24).

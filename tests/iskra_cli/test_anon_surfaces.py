@@ -28,7 +28,7 @@ from iskra_cli import (
     status_auth,
 )
 from iskra_cli.auth import _load_auth_store
-from hermes_constants import get_hermes_home
+from iskra_constants import get_hermes_home
 from tests.iskra_cli.anon_portal import as_local_desktop_backend, off_local_desktop
 
 WELCOME = "https://welcome-api.nousresearch.com/v1"

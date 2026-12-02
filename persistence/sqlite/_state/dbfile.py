@@ -30,8 +30,8 @@ from persistence.sqlite._state.common import (
 from persistence.sqlite._state.lockguard import own_descriptors
 from sqlite_support import is_zeroed_sqlite_file
 
-# Tests pin the "hermes_state" logger name.
-logger = logging.getLogger("hermes_state")
+# Tests pin the "iskra_state" logger name.
+logger = logging.getLogger("iskra_state")
 
 
 def _prepare_connection_retirement():

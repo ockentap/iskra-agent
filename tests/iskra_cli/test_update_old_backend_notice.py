@@ -176,7 +176,7 @@ def _notice_for(home, monkeypatch) -> str:
 
 def _standard_root(tmp_path, monkeypatch):
     """Point HOME (and LOCALAPPDATA) at *tmp_path* and ISKRA_HOME at its platform default root."""
-    from hermes_constants import _get_platform_default_hermes_home
+    from iskra_constants import _get_platform_default_hermes_home
     for name in ("HOME", "USERPROFILE", "LOCALAPPDATA"):
         monkeypatch.setenv(name, str(tmp_path))
     root = _get_platform_default_hermes_home()
@@ -361,12 +361,12 @@ def test_stopped_sibling_user_unit_is_not_named_while_this_homes_unit_is(tmp_pat
         "hermes-dashboard-envfile.service": (
             f"Environment=ISKRA_HOME={root}\n"
             f"EnvironmentFiles={sibling_env} (ignore_errors=no)\n"
-            "ExecStart={ path=/usr/bin/hermes ; argv[]=hermes dashboard --port 9120 ; }\n"
+            "ExecStart={ path=/usr/bin/hermes ; argv[]=iskra dashboard --port 9120 ; }\n"
         ),
         "hermes-dashboard.service": (
             f"Environment=ISKRA_HOME={root}\n"
             "EnvironmentFiles=\n"
-            "ExecStart={ path=/usr/bin/hermes ; argv[]=hermes dashboard --port 9119 ; }\n"
+            "ExecStart={ path=/usr/bin/hermes ; argv[]=iskra dashboard --port 9119 ; }\n"
         ),
     }
 
@@ -418,7 +418,7 @@ def test_a_stopped_system_unit_is_judged_by_the_planner_too(tmp_path, monkeypatc
     monkeypatch.setattr(backends, "collect_backends", lambda: [unit])
     for env_files, named in (("", True), (f"{sibling_env} (ignore_errors=no)", False)):
         show = (f"User={getpass.getuser()}\nEnvironment=ISKRA_HOME={root}\nEnvironmentFiles={env_files}\n"
-                "ExecStart={ path=/usr/bin/hermes ; argv[]=hermes dashboard --port 9119 ; }\n")
+                "ExecStart={ path=/usr/bin/hermes ; argv[]=iskra dashboard --port 9119 ; }\n")
         monkeypatch.setattr(backends_host, "_systemctl", lambda scope, args, show=show, **kwargs: (
             subprocess.CompletedProcess(args, 0, stdout="" if args[:1] == ["show-environment"] else show, stderr="")))
         assert (old_backend_notice(root) is not None) is named

@@ -51,7 +51,7 @@ def _caller(stack):
     for frame in reversed(stack):
         name = os.path.basename(frame.filename)
         folder = os.path.normcase(os.path.realpath(os.path.dirname(frame.filename)))
-        if folder == here and (name.startswith('hermes_state') or name == 'contextlib.py'):
+        if folder == here and (name.startswith('iskra_state') or name == 'contextlib.py'):
             continue
         if folder == backend or folder.startswith(backend + os.sep):
             continue
