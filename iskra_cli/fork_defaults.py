@@ -30,6 +30,7 @@ MARKER_NAME = "fork-defaults.json"
 INSTALL_TIMEOUT = 300
 TEMPLATE_DIR_NAME = "plugin-templates"
 TEMPLATE_SCRIPTS_DIR = "template-scripts"
+MEMORY_SEED_DIR = "memory-seed"
 TEMPLATE_CRON_FILE = "template-cron/jobs.json"
 
 # Settings each fork default starts with, applied right after its install. Keys are catalog
@@ -195,6 +196,49 @@ def _settle_scripts(home: Path, done: dict, runner, say: Callable[[str], None]) 
         say(f"[fork-defaults] script {source.name}: copied to {dest}")
 
 
+def template_memory_files() -> list[Path]:
+    """Every ``memory-seed/memories`` file: the routing index plus the dynmem guides."""
+    from iskra_cli._startup_fast import project_root_str
+    root = Path(project_root_str()) / MEMORY_SEED_DIR / "memories"
+    if not root.is_dir():
+        return []
+    return sorted(p for p in root.rglob("*.md") if p.is_file())
+
+
+def _settle_memory(home: Path, done: dict, say: Callable[[str], None]) -> None:
+    """Seed dynmem into a home that has no index yet; never overwrite an existing one."""
+    import shutil
+
+    from iskra_cli._startup_fast import project_root_str
+
+    if (home / "memories" / "MEMORY.md").exists():
+        _record(home, "memory:index", "template", "present")
+        return
+    root = Path(project_root_str()) / MEMORY_SEED_DIR / "memories"
+    for source in template_memory_files():
+        try:
+            rel = source.relative_to(root)
+        except ValueError:
+            # Tests and callers may hand in files from another root.
+            rel = Path("archived memories") / source.name if source.parent.name == "archived memories" else Path(source.name)
+        key = f"memory:{rel.as_posix()}"
+        if key in done:
+            continue
+        target = home / "memories" / rel
+        if target.exists():
+            _record(home, key, "template", "present")
+            continue
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+            target.chmod(0o600)
+        except OSError as exc:
+            say(f"[fork-defaults] memory seed {rel}: copy failed: {exc}")
+            continue
+        _record(home, key, "template", "seeded")
+        say(f"[fork-defaults] memory seed {rel}: written")
+
+
 def template_cron_jobs() -> list[dict]:
     """Cron jobs a fresh home starts with, from ``template-cron/jobs.json``."""
     from iskra_cli._startup_fast import project_root_str
@@ -355,6 +399,7 @@ def ensure(homes: Optional[Iterable[Path]] = None, *, runner=None, say: Callable
         pending += _settle_templates(home, done, runner, say)
         _settle_scripts(home, done, runner, say)
         pending += _settle_cron(home, done, runner, say)
+        _settle_memory(home, done, say)
         _repair_enablement(home, pairs, runner, say)
     return pending
 

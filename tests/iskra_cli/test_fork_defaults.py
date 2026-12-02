@@ -20,6 +20,7 @@ def layout(tmp_path, monkeypatch):
     monkeypatch.setattr(fork_defaults, "template_dir", lambda: tmp_path / "templates")
     monkeypatch.setattr(fork_defaults, "template_cron_jobs", list)
     monkeypatch.setattr(fork_defaults, "template_scripts", list)
+    monkeypatch.setattr(fork_defaults, "template_memory_files", list)
     entry = SimpleNamespace(name="memory-shaper", sha="a" * 40, subdir="plugin/dynmem")
     other = SimpleNamespace(name="other-plugin", sha="b" * 40, subdir="")
     import iskra_cli.plugin_catalog as pc
@@ -96,6 +97,7 @@ def test_kill_switch(layout, monkeypatch):
 def test_template_plugins_are_copied_and_enabled(tmp_path, monkeypatch):
     monkeypatch.setattr(fork_defaults, "template_cron_jobs", list)
     monkeypatch.setattr(fork_defaults, "template_scripts", list)
+    monkeypatch.setattr(fork_defaults, "template_memory_files", list)
     catalog = tmp_path / "catalog"
     catalog.mkdir()
     (catalog / fork_defaults.DEFAULTS_FILE).write_text("", encoding="utf-8")
@@ -127,6 +129,7 @@ def test_template_plugins_are_copied_and_enabled(tmp_path, monkeypatch):
 def test_template_copy_failure_is_retried(tmp_path, monkeypatch):
     monkeypatch.setattr(fork_defaults, "template_cron_jobs", list)
     monkeypatch.setattr(fork_defaults, "template_scripts", list)
+    monkeypatch.setattr(fork_defaults, "template_memory_files", list)
     catalog = tmp_path / "catalog"
     catalog.mkdir()
     (catalog / fork_defaults.DEFAULTS_FILE).write_text("", encoding="utf-8")
@@ -150,6 +153,7 @@ def test_template_copy_failure_is_retried(tmp_path, monkeypatch):
 def test_template_cron_jobs_are_created(tmp_path, monkeypatch):
     monkeypatch.setattr(fork_defaults, "template_dir", lambda: tmp_path / "templates")
     monkeypatch.setattr(fork_defaults, "template_scripts", list)
+    monkeypatch.setattr(fork_defaults, "template_memory_files", list)
     monkeypatch.setattr(fork_defaults, "template_cron_jobs", lambda: [{
         "name": "memory-integrity-nightly",
         "schedule": "0 3 * * *",
@@ -173,3 +177,27 @@ def test_template_cron_jobs_are_created(tmp_path, monkeypatch):
     calls.clear()
     assert fork_defaults.ensure([home], runner=runner) == 0
     assert [c for c in calls if c[1:3] == ["cron", "create"]] == []
+
+
+def test_memory_seed_is_written_once(tmp_path, monkeypatch):
+    seed = tmp_path / "seed"
+    (seed / "memories").mkdir(parents=True)
+    (seed / "memories" / "MEMORY.md").write_text("# index\n")
+    (seed / "memories" / "how-to-write-memories.md").write_text("guide\n")
+    monkeypatch.setattr(fork_defaults, "template_dir", lambda: tmp_path / "templates")
+    monkeypatch.setattr(fork_defaults, "template_scripts", list)
+    monkeypatch.setattr(fork_defaults, "template_cron_jobs", list)
+    monkeypatch.setattr(fork_defaults, "template_memory_files",
+                        lambda: sorted((seed / "memories").rglob("*.md")))
+    home = tmp_path / "home"
+    home.mkdir()
+    calls = []
+    fork_defaults.ensure([home], runner=lambda cmd, **kw: calls.append(cmd) or SimpleNamespace(returncode=0, stdout=""))
+    assert (home / "memories" / "MEMORY.md").is_file()
+    assert (home / "memories" / "how-to-write-memories.md").is_file()
+    assert fork_defaults.settled(home)["memory:how-to-write-memories.md"]["how"] == "seeded"
+
+    # A home that already has an index is left alone; the seed must not overwrite it.
+    (home / "memories" / "MEMORY.md").write_text("user index\n")
+    fork_defaults.ensure([home], runner=lambda cmd, **kw: SimpleNamespace(returncode=0, stdout=""))
+    assert (home / "memories" / "MEMORY.md").read_text() == "user index\n"
