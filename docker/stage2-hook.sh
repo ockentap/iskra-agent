@@ -103,8 +103,8 @@ validate_uid_gid() {
 # this alias those vars are silently ignored and the s6-setuidgid drop to
 # UID 10000 leaves the runtime unable to read the volume.  ISKRA_UID/
 # ISKRA_GID still win when both are set.  See #15290, salvages #25872.
-ISKRA_UID="${ISKRA_UID:-${PUID:-}}"
-ISKRA_GID="${ISKRA_GID:-${PGID:-}}"
+ISKRA_UID="${ISKRA_UID:-${PUID:-${HERMES_UID:-}}}"
+ISKRA_GID="${ISKRA_GID:-${PGID:-${HERMES_GID:-}}}"
 
 if [ -n "${ISKRA_UID:-}" ] && validate_uid_gid "$ISKRA_UID" && [ "$ISKRA_UID" != "$(id -u hermes)" ]; then
     echo "[stage2] Changing hermes UID to $ISKRA_UID"
