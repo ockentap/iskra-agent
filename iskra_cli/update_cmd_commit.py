@@ -437,14 +437,14 @@ def _requires_python_spec(pyproject: bytes | str | None) -> str | None:
     return spec if isinstance(spec, str) else None
 
 
-MISSING_STARTUP_FILE = "the tree lists this startup file in [tool.hermes] update-startup-files but it is missing or could not be read"
-INVALID_STARTUP_FILES = "pyproject.toml must be valid TOML whose [tool.hermes] update-startup-files is a list of file paths"
+MISSING_STARTUP_FILE = "the tree lists this startup file in [tool.iskra] update-startup-files but it is missing or could not be read"
+INVALID_STARTUP_FILES = "pyproject.toml must be valid TOML whose [tool.iskra] update-startup-files is a list of file paths"
 
 
 def startup_files(pyproject: bytes | str | None, undeclared) -> tuple[tuple[str, ...], bool] | None:
     """``(files, required)``: the startup files to compile in a tree, and whether each must exist.
 
-    A tree that declares ``[tool.hermes] update-startup-files`` is judged by its own list, so a move
+    A tree that declares ``[tool.iskra] update-startup-files`` is judged by its own list, so a move
     that relocates a startup file edits that list and an update to it is judged by the new paths. A
     declared file the tree lacks refuses the update. A tree that declares none (a release before the
     declaration) is judged by ``undeclared`` with absent files skipped, so a rollback to it still works.
@@ -454,7 +454,7 @@ def startup_files(pyproject: bytes | str | None, undeclared) -> tuple[tuple[str,
     tables = _pyproject_tables(pyproject)
     if tables is None:
         return None
-    declared = _table(tables, "tool", "hermes")
+    declared = _table(tables, "tool", "iskra") or _table(tables, "tool", "hermes")
     if "update-startup-files" not in declared:
         return tuple(undeclared), False
     listed = declared["update-startup-files"]

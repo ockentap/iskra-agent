@@ -590,7 +590,7 @@ iskra = "iskra_cli.main:main"
 iskra-agent = "agent.legacy_cli:main"
 iskra-acp = "acp_adapter.entry:main"
 
-[tool.hermes]
+[tool.iskra]
 # Extras that only an explicit selection installs (setup, sync_venv). Bundles
 # build with --all-extras and pass --no-extra for each of these, so their
 # closures never ship. KittenTTS pulls torch, transformers and spaCy through
@@ -619,7 +619,7 @@ update-startup-files = [
 # resolver needs them for --all-extras); this table is the readable
 # single-authority for WHICH extra is supported WHERE.
 
-[tool.hermes.extras-platforms]
+[tool.iskra.extras-platforms]
 # mautrix[encryption] → python-olm: linux-only wheels, no win/darwin build.
 matrix = "sys_platform == 'linux'"
 # grpcio (via google-cloud-pubsub) has no win_arm64 wheel.

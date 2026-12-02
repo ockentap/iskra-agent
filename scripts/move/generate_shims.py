@@ -22,7 +22,7 @@ Nothing for kind ``hand``: that file is hand-written. Both modes report it while
 carries the shim header; only ``--check`` fails on it, since a chunk adds it after this script writes.
 
 ``.gitattributes`` marks every written file as generated. A moved file listed in
-``[tool.hermes] update-startup-files`` at a path the tree lacks is reported in both modes, because an
+``[tool.iskra] update-startup-files`` at a path the tree lacks is reported in both modes, because an
 updater refuses an update to a tree that lacks one; only ``--check`` fails on it, since the codemod
 that fixes the list runs after this script writes. Git-ignored files (build output such as
 ``iskra_cli/web_dist``) are never strays.
@@ -169,9 +169,10 @@ def _is_shim(path: Path) -> bool:
 
 
 def missing_startup_files(files: dict[str, bytes]) -> list[str]:
-    """Moved files that ``[tool.hermes] update-startup-files`` lists at a path the tree will not have."""
+    """Moved files that ``[tool.iskra] update-startup-files`` lists at a path the tree will not have."""
     tables = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8-sig"))
-    listed = tables.get("tool", {}).get("hermes", {}).get("update-startup-files", [])
+    tool = tables.get("tool", {})
+    listed = (tool.get("iskra") or tool.get("hermes") or {}).get("update-startup-files", [])
     return [rel for rel in listed if rel not in files and not (ROOT / rel).is_file()
             and current_name(_old_module(rel, "by-path"), MOVES) is not None]
 
@@ -186,10 +187,11 @@ def hand_written_problems() -> list[str]:
     """Kind ``hand`` files of moved names that are missing, are generated shims, or that updaters do not check.
 
     A hand-written file runs before ``hermes_agent`` can be imported, so an update must refuse a tree where it
-    does not compile: ``[tool.hermes] update-startup-files`` has to list it.
+    does not compile: ``[tool.iskra] update-startup-files`` has to list it.
     """
     tables = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8-sig"))
-    listed = tables.get("tool", {}).get("hermes", {}).get("update-startup-files")
+    tool = tables.get("tool", {})
+    listed = (tool.get("iskra") or tool.get("hermes") or {}).get("update-startup-files")
     problems = []
     for rel in hand_written():
         if not (ROOT / rel).is_file():
@@ -197,7 +199,7 @@ def hand_written_problems() -> list[str]:
         elif _is_shim(ROOT / rel):
             problems.append(f"{rel}: must be hand-written (required_names kind 'hand'), not a generated shim")
         elif listed is not None and rel not in listed:
-            problems.append(f"{rel}: hand-written file is not in [tool.hermes] update-startup-files, so an update "
+            problems.append(f"{rel}: hand-written file is not in [tool.iskra] update-startup-files, so an update "
                             "would accept a tree where it does not compile")
     return problems
 
@@ -213,7 +215,7 @@ def main(argv: list[str] | None = None) -> int:
     files[ATTRIBUTES] = attributes([p for p in files if p != ATTRIBUTES])
     changed = [rel for rel, data in files.items() if not (ROOT / rel).is_file() or (ROOT / rel).read_bytes() != data]
     for rel in missing:
-        print(f"{rel}: listed in [tool.hermes] update-startup-files but not in the tree, so updaters refuse "
+        print(f"{rel}: listed in [tool.iskra] update-startup-files but not in the tree, so updaters refuse "
               f"the update; fix the list or add the old path to hermes_agent/compat/required_names.py")
     for line in hand:
         print(line)

@@ -53,7 +53,7 @@ def repo(tmp_path: Path) -> Path:
         "iskra_bootstrap.py": "import sys\nsys.stderr.write('bootstrap ran\\n')\n",
         ".gitattributes": "*.py text eol=lf\n" + BLOCK,
         ".gitignore": "__pycache__/\noldpkg/build/\n",
-        "pyproject.toml": '[tool.hermes]\nupdate-startup-files = ["oldtop.py"]\n',
+        "pyproject.toml": '[tool.iskra]\nupdate-startup-files = ["oldtop.py"]\n',
     })
     subprocess.run(["git", "init", "-q"], cwd=root, check=True)
     assert _generate(root).returncode == 0
@@ -189,13 +189,13 @@ def test_check_fails_on_drift_and_strays_but_not_on_ignored_output(repo):
 
 
 def test_startup_list_and_hand_files_fail_only_the_check(repo):
-    (repo / "pyproject.toml").write_text('[tool.hermes]\nupdate-startup-files = ["oldpkg/gone.py"]\n')
+    (repo / "pyproject.toml").write_text('[tool.iskra]\nupdate-startup-files = ["oldpkg/gone.py"]\n')
     for args, code in ((["--check"], 1), ([], 0)):
         result = _generate(repo, *args)
         assert result.returncode == code
-        assert "oldpkg/gone.py: listed in [tool.hermes] update-startup-files" in result.stdout
-        assert "oldtop.py: hand-written file is not in [tool.hermes] update-startup-files" in result.stdout
+        assert "oldpkg/gone.py: listed in [tool.iskra] update-startup-files" in result.stdout
+        assert "oldtop.py: hand-written file is not in [tool.iskra] update-startup-files" in result.stdout
 
-    (repo / "pyproject.toml").write_text('[tool.hermes]\nupdate-startup-files = ["oldtop.py"]\n')
+    (repo / "pyproject.toml").write_text('[tool.iskra]\nupdate-startup-files = ["oldtop.py"]\n')
     (repo / "oldtop.py").unlink()
     assert "oldtop.py: hand-written file (required_names kind 'hand') is missing" in _generate(repo, "--check").stdout
