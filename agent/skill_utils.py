@@ -729,7 +729,7 @@ def _hermes_metadata(frontmatter: dict[str, Any]) -> dict[str, Any]:
     """``metadata.hermes`` mapping from frontmatter, or ``{}`` when malformed."""
     metadata = frontmatter.get("metadata")
     hermes = metadata.get("hermes") if isinstance(metadata, dict) else None
-    return iskra if isinstance(hermes, dict) else {}
+    return hermes if isinstance(hermes, dict) else {}
 
 
 # ``session_platforms`` is the gateway-channel gate: session platforms the skill
