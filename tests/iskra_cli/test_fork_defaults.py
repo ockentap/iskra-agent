@@ -201,3 +201,63 @@ def test_memory_seed_is_written_once(tmp_path, monkeypatch):
     (home / "memories" / "MEMORY.md").write_text("user index\n")
     fork_defaults.ensure([home], runner=lambda cmd, **kw: SimpleNamespace(returncode=0, stdout=""))
     assert (home / "memories" / "MEMORY.md").read_text() == "user index\n"
+
+
+def test_memory_seed_resolves_the_memories_path(tmp_path, monkeypatch):
+    seed = tmp_path / "seed" / "memories"
+    seed.mkdir(parents=True)
+    (seed / "MEMORY.md").write_text(
+        "# Dynamic Memory Index — dynmem\n"
+        "# All memories are located in: <MEMORIES_DIR>\n"
+        "keyword,keyword,keyword → file.md\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(fork_defaults, "template_dir", lambda: tmp_path / "templates")
+    monkeypatch.setattr(fork_defaults, "template_scripts", list)
+    monkeypatch.setattr(fork_defaults, "template_cron_jobs", list)
+    monkeypatch.setattr(fork_defaults, "template_memory_files",
+                        lambda: sorted(seed.rglob("*.md")))
+    home = tmp_path / "home"
+    home.mkdir()
+    assert fork_defaults.ensure(
+        [home], runner=lambda cmd, **kw: SimpleNamespace(returncode=0, stdout="")) == 0
+    text = (home / "memories" / "MEMORY.md").read_text(encoding="utf-8")
+    assert "<MEMORIES_DIR>" not in text
+    assert f"# All memories are located in: {home / 'memories'}" in text
+
+
+def test_shipped_memory_seed_is_a_clean_index():
+    """The seed must not ship the retired Related-edge convention, a dead
+    example route, or a header that predates the !!! marker."""
+    memdir = Path(__file__).resolve().parents[2] / "memory-seed" / "memories"
+    text = (memdir / "MEMORY.md").read_text(encoding="utf-8")
+    assert "Related memories" not in text
+    assert "!!!" in text and "standing rule" in text
+    assert "TEMPLATE —" not in text
+
+    lines = text.splitlines()
+    template = next(
+        i for i, line in enumerate(lines)
+        if line.strip().startswith("keyword,keyword,keyword")
+    )
+    for line in lines[template + 1:]:
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        assert " → " in s, f"seed body line is not a route: {s}"
+        target = s.rsplit(" → ", 1)[1].strip()
+        assert (memdir / target).is_file(), f"seed index points at missing {target}"
+
+    archive = (memdir / "archived memories" / "archived-memories.md").read_text(encoding="utf-8")
+    in_index = False
+    for line in archive.splitlines():
+        s = line.strip()
+        if s.startswith("## "):
+            in_index = s == "## Archive index"
+            continue
+        if not in_index or not s or s.startswith("#"):
+            continue
+        assert " → " in s, f"archive body line is not a route: {s}"
+        target = s.rsplit(" → ", 1)[1].strip()
+        assert (memdir / "archived memories" / target).is_file(), \
+            f"archive index points at missing {target}"

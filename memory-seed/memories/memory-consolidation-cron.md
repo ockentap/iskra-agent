@@ -1,10 +1,11 @@
 # Monthly consolidation
 
-A scheduled pass that keeps the index from drifting, run as a scripted job with a
-dry run first.
+Cron job `memory-consolidate-monthly` (04:00 on the 1st) is an LLM pass that
+keeps the index structurally clean so the watchdog's arithmetic stays honest.
 
 ## What a pass checks
-- **Duplicate targets** — two lines pointing at one file: merge the keywords.
+
+- **Duplicate targets** — two lines pointing to one file: merge the keywords.
 - **Orphans** — files on disk with no line, and lines whose file is gone.
 - **Prose** — any non-entry line below the template line.
 - **Keyword bounds** — a line under 5 or over 20 keywords.
@@ -12,10 +13,12 @@ dry run first.
   describe it.
 
 ## Rules
+
 - Never delete content to fix a count. Move detail into the topic file, or archive
   the whole topic.
-- Back up the index before any rewrite, and report the diff.
-- Cleanup that removes entries is a deliberate action: ask first, then do it in
-  one reviewed batch.
-- Prefer a plain script over an agent prompt — no tokens, no variance, and a diff
-  you can read.
+- Archive before remove: move the file to `archived memories/` and record its
+  index line in `archived memories/archived-memories.md`.
+- Never touch `!!!` / `!!` / `!` lines except a keyword-union merge.
+- Mutate `MEMORY.md` only through the memory tool — never with shell or file
+  tools.
+- If nothing needs changing, reply nothing.

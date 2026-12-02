@@ -230,9 +230,20 @@ def _settle_memory(home: Path, done: dict, say: Callable[[str], None]) -> None:
             continue
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, target)
+            if source.name == "MEMORY.md":
+                # The seed ships a per-profile placeholder; resolve it at copy
+                # time so a fresh home has a usable path even before the dynmem
+                # plugin's first-run repair. The plugin rewrites the same line
+                # if the profile later moves.
+                text = source.read_text(encoding="utf-8")
+                target.write_text(
+                    text.replace("<MEMORIES_DIR>", str(target.parent.resolve())),
+                    encoding="utf-8",
+                )
+            else:
+                shutil.copy2(source, target)
             target.chmod(0o600)
-        except OSError as exc:
+        except (OSError, UnicodeError) as exc:
             say(f"[fork-defaults] memory seed {rel}: copy failed: {exc}")
             continue
         _record(home, key, "template", "seeded")

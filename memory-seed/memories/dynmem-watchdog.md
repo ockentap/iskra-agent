@@ -1,7 +1,7 @@
 # The access watchdog
 
-`scripts/dynmem-watchdog.py` keeps the index honest without a model in the loop.
-It runs as a scheduled job, usually once a day.
+`<home>/scripts/dynmem-watchdog.py` keeps the index honest without a model in
+the loop. It runs as a scheduled job, usually once a day.
 
 ## What it does
 1. **Tally** — scans new tool calls in the session database for arguments that
@@ -18,7 +18,7 @@ It runs as a scheduled job, usually once a day.
    of the index first.
 
 ## Protections
-- `!!` and `!` entries are never reordered or archived.
+- Lines tagged `!!!`, `!!` or `!` are never reordered or archived.
 - A grace window (default 14 days) protects new or recently touched files, so a
   new entry cannot be evicted merely for being unread.
 - If the cap is exceeded but everything is protected, it warns instead of pruning.
