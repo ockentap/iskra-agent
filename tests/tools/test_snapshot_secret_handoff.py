@@ -31,7 +31,7 @@ def env(tmp_path, monkeypatch, request):
     home = tmp_path / "home"
     home.mkdir()
     (home / ".env").write_text("PORTAL_CLIENT_SECRET=SYNTH-dotenv\nODD_CUSTOM_NAME=SYNTH-dotenv-custom\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.setenv("PORTAL_CLIENT_SECRET", "SYNTH-dotenv")
     monkeypatch.setenv("ODD_CUSTOM_NAME", "SYNTH-dotenv-custom")
     monkeypatch.setenv("TMPDIR", str(tmp_path))
@@ -51,7 +51,7 @@ def test_secret_exports_never_reach_the_snapshot_file(env):
         env.execute("export CHILD_API_KEY=SYNTH-child")
     # A name the session ever held stays a secret after it is unset, leaves .env and comes back.
     env.execute("unset ODD_CUSTOM_NAME")
-    (Path(os.environ["HERMES_HOME"]) / ".env").write_text("")
+    (Path(os.environ["ISKRA_HOME"]) / ".env").write_text("")
     env.execute("export ODD_CUSTOM_NAME=SYNTH-reintroduced")
     # A command that leaves IFS empty, then failed publishes, must neither leak nor lose them.
     env.execute("export IFS=''")

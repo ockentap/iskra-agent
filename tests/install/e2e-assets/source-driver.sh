@@ -40,7 +40,7 @@ accept_installer_marker() {
       return 0
     fi
   fi
-  node_bin="${HERMES_E2E_NODE:-$(command -v node 2>/dev/null || true)}"
+  node_bin="${ISKRA_E2E_NODE:-$(command -v node 2>/dev/null || true)}"
   if [ -n "$node_bin" ] && "$node_bin" "$SOURCE_DRIVER_ASSETS_DIR/case-collision.cjs" --only-collisions "$root"; then
     return 0
   fi
@@ -58,7 +58,7 @@ accept_installer_marker() {
 # anything, which syncs PM and publishes the launchers.
 #
 # Deliberately NOT used for `--version` probes: those stay under
-# HERMES_DISABLE_LAZY_INSTALLS so a probe can never complete an unfinished
+# ISKRA_DISABLE_LAZY_INSTALLS so a probe can never complete an unfinished
 # update. Only a real startup may heal.
 source_hermes_for_startup() {
   local root="$1" command="$1/.hermes/bin/hermes"

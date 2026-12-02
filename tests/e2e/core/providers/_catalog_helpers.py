@@ -3,7 +3,7 @@
 The provider list is NEVER hardcoded: :func:`discover_catalog` runs the real plugin discovery
 (``providers.list_providers()``) in a clean child interpreter, so a new plugin under
 ``plugins/model-providers/`` joins every matrix automatically. Each row is driven through the
-real ``python -m hermes_cli.main`` in a hermetic HOME against
+real ``python -m iskra_cli.main`` in a hermetic HOME against
 :class:`tests.fakes.providers.catalog_fake.CatalogFake`, redirected the way the product documents
 (``model.provider`` + ``model.base_url`` in config.yaml; ``/anthropic`` path for the Anthropic
 Messages dialect). Every other provider's key is present as a decoy, and all non-loopback egress
@@ -162,7 +162,7 @@ _DISCOVER = """
 import inspect, json, providers
 from pathlib import Path
 from hermes_agent.compat.paths import current_path
-from hermes_cli.providers import host_mandated_api_mode
+from iskra_cli.providers import host_mandated_api_mode
 
 root = (Path.cwd() / current_path("plugins") / "model-providers").resolve()
 plugin_dir_of = {}
@@ -206,7 +206,7 @@ def discover_catalog() -> list[Row]:
     if _CATALOG is None:
         with tempfile.TemporaryDirectory(prefix="catalog-discover-") as d:
             env = {k: v for k, v in os.environ.items() if k in _PASSTHROUGH}
-            env.update(HOME=d, HERMES_HOME=str(Path(d) / ".hermes"), PYTHONPATH=str(REPO_ROOT))
+            env.update(HOME=d, ISKRA_HOME=str(Path(d) / ".hermes"), PYTHONPATH=str(REPO_ROOT))
             proc = subprocess.run([sys.executable, "-c", _DISCOVER], env=env, capture_output=True,
                                   text=True, timeout=120, cwd=str(REPO_ROOT), check=False)
         line = next((ln for ln in proc.stdout.splitlines() if ln.startswith("CATALOG=")), None)
@@ -229,10 +229,10 @@ def hermetic_env(home: Path, extra: dict[str, str]) -> dict[str, str]:
     env = {k: v for k, v in os.environ.items()
            if (k in _PASSTHROUGH or k.startswith("LC_")) and not k.endswith(_SECRET_SUFFIXES)}
     env.update({
-        "HOME": str(home), "HERMES_HOME": str(home / ".hermes"), "PYTHONPATH": str(REPO_ROOT),
+        "HOME": str(home), "ISKRA_HOME": str(home / ".hermes"), "PYTHONPATH": str(REPO_ROOT),
         "PYTHONUNBUFFERED": "1", "NO_COLOR": "1", "TERM": "dumb",
         # The child's HOME is tmp_path; this is the state-db guard's documented child escape hatch.
-        "HERMES_STATE_DB_GUARD_BYPASS": "1",
+        "ISKRA_STATE_DB_GUARD_BYPASS": "1",
     })
     env.update(extra)
     return env
@@ -255,7 +255,7 @@ def run_hermes(home: Path, cwd: Path, env_extra: dict[str, str], *args: str,
                timeout: float = TURN_TIMEOUT) -> subprocess.CompletedProcess:
     """Run the real CLI; a child that outlives ``timeout`` is killed (rc -9, reason in stderr)."""
     with tempfile.TemporaryFile("w+", encoding="utf-8") as out, tempfile.TemporaryFile("w+", encoding="utf-8") as err:
-        proc = subprocess.Popen([sys.executable, "-m", "hermes_cli.main", *args], cwd=cwd,
+        proc = subprocess.Popen([sys.executable, "-m", "iskra_cli.main", *args], cwd=cwd,
                                 env=hermetic_env(home, env_extra), stdout=out, stderr=err, text=True,
                                 stdin=subprocess.DEVNULL)
         try:

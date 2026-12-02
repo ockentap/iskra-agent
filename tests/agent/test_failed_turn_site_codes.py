@@ -122,7 +122,7 @@ def test_empty_response_exhaustion_has_one_text_everywhere():
 
 
 def test_persistence_failure_default_copy_is_actionable_and_profile_aware(monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", "/srv/hermes-profile")
+    monkeypatch.setenv("ISKRA_HOME", "/srv/hermes-profile")
     text = TurnExplainersMixin._format_turn_completion_explanation("session_persistence_failed", "replaced")
     assert "iskra gateway stop" in text and "iskra doctor" in text
     assert "~/.hermes" not in text and "/srv/hermes-profile" in text

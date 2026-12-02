@@ -80,7 +80,7 @@ def _worker_command(spec, arguments, worker: Path, environment: dict, launch=Non
             command = launch(worker, bootstrap=False, cache=cache)
         except InstallError as cold:
             raise _refuse_cold_runtime(cold, arguments) from None
-        environment["HERMES_DISABLE_LAZY_INSTALLS"] = "1"
+        environment["ISKRA_DISABLE_LAZY_INSTALLS"] = "1"
         return command
     if spec.bootstrap == "never":
         return launch(worker, bootstrap=False, cache=cache)
@@ -263,7 +263,7 @@ def _request(operation, arguments, *, callbacks=None, pause_event=None, project_
                                   launch=session.launch if session is not None else None)
         if session is not None:
             # The shared worker was started with an earlier request's environment (another profile's
-            # HERMES_HOME): this request's own travels with it and replaces it for the request.
+            # ISKRA_HOME): this request's own travels with it and replaces it for the request.
             message["environment"] = environment
             process = session.process(command, environment)
             try:

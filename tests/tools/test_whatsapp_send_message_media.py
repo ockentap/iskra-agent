@@ -188,7 +188,7 @@ def test_standalone_send_uses_persisted_secondary_bridge_port(tmp_path, monkeypa
     record = home / "platforms" / "whatsapp" / "bridge_port"
     record.parent.mkdir(parents=True)
     record.write_text("3042", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     session_ctx, calls = _session_with([_resp(200, {"messageId": "t1"})])
     with patch("aiohttp.ClientSession", return_value=session_ctx):
         result = asyncio.run(_standalone_send(SimpleNamespace(token="", extra={}), "12345", "hello"))
@@ -212,7 +212,7 @@ def test_secondary_standalone_sends_use_active_profile_port_for_text_media_and_m
     if persisted_port is not None:
         record.parent.mkdir(parents=True)
         record.write_text(str(persisted_port), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(launch_home))
+    monkeypatch.setenv("ISKRA_HOME", str(launch_home))
     media = tmp_path / "image.png"
     media.write_bytes(b"image")
     for home, config_extra, port in (

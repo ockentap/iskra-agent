@@ -64,11 +64,11 @@ repo: https://github.com/Frihet-io/hermes-frihet
 #       CI on every push/PR = Python 3.14 tests + manifest lint, 3.11-3.13
 #       compat smoke, and manifest-validate (schema + capability
 #       cross-check). The full `hermes plugins validate --install-deps`
-#       is run locally in a clean HERMES_HOME before each tag.
+#       is run locally in a clean ISKRA_HOME before each tag.
 #     - Hard-coded "158 operations" dropped from docs: the canonical
 #       count moves with every frihet-mcp release.
 #
-# Validation recorded for v0.2.1: 88 pass + 3 skips; clean-HERMES_HOME
+# Validation recorded for v0.2.1: 88 pass + 3 skips; clean-ISKRA_HOME
 # hermes plugins validate --install-deps: 14/14 checks, security scan "safe".
 # v0.2.2 CI: 99 pass + 3 skips on Python 3.14, manifest/schema/capability
 # validation, and Python 3.11/3.12/3.13 compatibility smoke all passed.

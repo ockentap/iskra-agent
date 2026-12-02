@@ -15,7 +15,7 @@
 # No -u: macOS /bin/bash 3.2 treats an empty "${HOMES[@]}" as unbound.
 set -o pipefail
 
-OUT="" SINCE="" APP="" HERMES_HOME_DIR="" USER_DATA=""
+OUT="" SINCE="" APP="" ISKRA_HOME_DIR="" USER_DATA=""
 HOMES=()
 while [ "$#" -gt 0 ]; do
   [ "$#" -ge 2 ] || { echo "mac-update-evidence: $1 needs a value" >&2; exit 2; }
@@ -24,7 +24,7 @@ while [ "$#" -gt 0 ]; do
     --since) SINCE="$2" ;;
     --app) APP="$2" ;;
     --home) HOMES+=("$2") ;;
-    --hermes-home) HERMES_HOME_DIR="$2" ;;
+    --hermes-home) ISKRA_HOME_DIR="$2" ;;
     --user-data) USER_DATA="$2" ;;
     *) echo "mac-update-evidence: unknown argument: $1" >&2; exit 2 ;;
   esac
@@ -64,9 +64,9 @@ for dir in "${report_dirs[@]}"; do
     -newer "$SINCE" -exec cp -p {} "$OUT/crash-reports/" \;
 done
 
-if [ -n "$HERMES_HOME_DIR" ] && [ -d "$HERMES_HOME_DIR/logs" ]; then
+if [ -n "$ISKRA_HOME_DIR" ] && [ -d "$ISKRA_HOME_DIR/logs" ]; then
   mkdir -p "$OUT/hermes-logs"
-  find "$HERMES_HOME_DIR/logs" -maxdepth 1 -type f -name '*.log*' -exec cp -p {} "$OUT/hermes-logs/" \;
+  find "$ISKRA_HOME_DIR/logs" -maxdepth 1 -type f -name '*.log*' -exec cp -p {} "$OUT/hermes-logs/" \;
 fi
 if [ -n "$USER_DATA" ] && [ -d "$USER_DATA/Crashpad" ]; then
   find "$USER_DATA/Crashpad" -exec ls -ld {} + > "$OUT/crashpad-listing.txt" 2>&1

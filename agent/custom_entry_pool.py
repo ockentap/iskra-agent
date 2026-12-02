@@ -134,7 +134,7 @@ def builtin_pool_address(pool_key: Optional[str]) -> Optional[str]:
     if key == "openrouter":
         from hermes_constants import OPENROUTER_BASE_URL
         return OPENROUTER_BASE_URL
-    from hermes_cli.auth import PROVIDER_REGISTRY
+    from iskra_cli.auth import PROVIDER_REGISTRY
     pconfig = PROVIDER_REGISTRY.get(key)
     return str(pconfig.inference_base_url or "") if pconfig else None
 
@@ -204,7 +204,7 @@ def custom_entry_for_identity(provider: Optional[str], config: Optional[dict] = 
         config = _load_config_safe() or {}
     if name.startswith(CUSTOM_POOL_PREFIX):
         return named_custom_entry(name, config)
-    from hermes_cli.runtime_provider_custom import named_custom_provider_config_path
+    from iskra_cli.runtime_provider_custom import named_custom_provider_config_path
     path = named_custom_provider_config_path(name, config)
     if path is None or path[0] != "providers":
         return None if path is None else named_custom_entry(name, config)

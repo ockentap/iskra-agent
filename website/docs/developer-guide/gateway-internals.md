@@ -104,7 +104,7 @@ on the old one); the operator can alternatively resolve the unknown row from Des
 
 `prompt.submit` accepts an optional `attachments: [{path, mime}]` list beside `text`.
 The client stages image bytes in the profile image cache (`cache/images/` under the
-served `HERMES_HOME`, the same place messaging adapters stage downloads); paths must be
+served `ISKRA_HOME`, the same place messaging adapters stage downloads); paths must be
 regular files directly in that directory, `mime` must be an image type
 (`image/png`, `image/jpeg`, `image/gif`, `image/webp`), at most 10 per submission, each
 under `gateway.max_inbound_media_bytes`. The authority copies the bytes into its
@@ -396,7 +396,7 @@ the choice is recorded only after successful installation. The installers' step 
 recorded decline and asks the same question when setup never did. To be asked again during setup,
 reset the choice with `iskra config set gateway.service_install_choice null`.
 
-Setup orchestration lives in `hermes_cli/gateway_setup_service.py`. Its
+Setup orchestration lives in `iskra_cli/gateway_setup_service.py`. Its
 `ensure_gateway_service` helper is not a general runtime discovery or auto-start API:
 ordinary calls never reinstall a missing service based only on stored preference.
 
@@ -426,7 +426,7 @@ loaded launchd job rather than assuming the on-disk plist is current, and Window
 queries the actual task XML, principal, and installed launcher.
 
 - `profile_mismatch`: the installed service selects a different home or profile.
-  Inspect the selected service's `HERMES_HOME` and command-line profile selector;
+  Inspect the selected service's `ISKRA_HOME` and command-line profile selector;
   use the matching profile or explicitly repair the service configuration.
 - `service_account_mismatch`: the service belongs to another account. Run the
   client as that account, or explicitly configure a service for the intended user.
@@ -450,7 +450,7 @@ remain eligible; a successful start request still must pass live readiness check
 On POSIX, local bootstrap checks the profile directory before it trusts the
 control socket inside it. Newly reserved homes are created with mode `0700`;
 existing permissions are never changed by `ensure`. The home keeps the operator's
-mode (a symlinked `~/.hermes`, `HERMES_HOME_MODE` `0701`/`0750`, or a `0755`
+mode (a symlinked `~/.hermes`, `ISKRA_HOME_MODE` `0701`/`0750`, or a `0755`
 home all work): read and search bits grant nothing against the owner-only (`0600`)
 socket. Only write access another user could use to swap the socket is refused
 with `inaccessible / unsafe_control_permissions`: world-write always, and
@@ -591,7 +591,7 @@ pairs a client in any language can replay, run against the gateway by
 ## `iskra gateway attach`
 
 `iskra gateway attach --json` is the public attach step for a local client that has its own UI
-and dials the gateway itself. It runs `hermes_cli/gateway_runtime_attach.py::attach_gateway`, the
+and dials the gateway itself. It runs `iskra_cli/gateway_runtime_attach.py::attach_gateway`, the
 same function behind the Ink TUI's `ui-tui/scripts/gateway_bootstrap.py`, so both clients get the
 same discovery, start, recovery and verdicts.
 
@@ -750,7 +750,7 @@ Pairing state is persisted in `gateway/pairing.py` and survives restarts.
 
 All slash commands in the gateway flow through the same resolution pipeline:
 
-1. `resolve_command()` from `hermes_cli/commands.py` maps input to canonical name (handles aliases, prefix matching)
+1. `resolve_command()` from `iskra_cli/commands.py` maps input to canonical name (handles aliases, prefix matching)
 2. The canonical name is checked against `GATEWAY_KNOWN_COMMANDS`
 3. `_handle_message()` (`gateway/run_inbound.py`) looks the handler up by name — `_handle_<name>_command` on the `gateway/slash_commands_*.py` mixins — via `_command_handler_table` over `_IDLE_COMMANDS` / `_PLAIN_COMMANDS` in `gateway/run_busy.py`; there is no `if canonical == ...` chain
 4. Some commands are gated on config (`gateway_config_gate` on `CommandDef`)
@@ -805,7 +805,7 @@ gateway/platforms/                  # core base + HTTP ingress adapters
 └── api_server.py        # REST API server adapter
 ```
 
-**Deferred loading:** Bundled `kind: platform` plugins register cheap `register_deferred` loaders in `gateway/platform_registry.py` (via `hermes_cli/plugins.py`) so platform SDKs import only when the gateway starts, delivers, or runs setup/status — not on plain `iskra chat`. Resolution loads one adapter on lookup; full enumeration runs pending loaders only on paths that need every platform.
+**Deferred loading:** Bundled `kind: platform` plugins register cheap `register_deferred` loaders in `gateway/platform_registry.py` (via `iskra_cli/plugins.py`) so platform SDKs import only when the gateway starts, delivers, or runs setup/status — not on plain `iskra chat`. Resolution loads one adapter on lookup; full enumeration runs pending loaders only on paths that need every platform.
 
 Experimental connector-backed platforms use the generic relay adapter in `gateway/relay/` instead of a direct platform module. When `GATEWAY_RELAY_URL` or `gateway.relay_url` is configured, the gateway registers the `relay` platform, dials the connector over an outbound WebSocket, and receives `descriptor`, `inbound`, and `interrupt_inbound` frames on that same socket. The connector advertises a `CapabilityDescriptor`; Iskra can send normal outbound replies, token-less `follow_up` operations, and interrupt frames back through the relay. The source-grounded wire contract lives in [Relay ↔ Connector contract](relay-connector-contract.md).
 
@@ -905,7 +905,7 @@ The gateway runs as a long-lived process, managed via:
 
 `terminal(background=true, notify_on_complete=true)` starts a gateway watcher that detects
 completion and triggers a new agent turn. Verbosity: `display.background_process_notifications`
-(or `HERMES_BACKGROUND_NOTIFICATIONS`): `concise` (default; one line, failures append an output
+(or `ISKRA_BACKGROUND_NOTIFICATIONS`): `concise` (default; one line, failures append an output
 tail), `all` (running updates + final raw output), `result` (final raw output only), `error`
 (final raw output only on non-zero exit), `off`.
 
@@ -942,7 +942,7 @@ briefs are labelled user turns appended at a turn boundary, preserving role alte
 
 ## `/login` (off-turn, paired DM only)
 
-`/login` is registered in `hermes_cli/commands.py` with `busy_policy="dispatch"` and
+`/login` is registered in `iskra_cli/commands.py` with `busy_policy="dispatch"` and
 `desktop="settings"`, listed in `run_busy.py::_PLAIN_COMMANDS`, and handled by
 `GatewayLoginCommandsMixin` (`gateway/slash_commands_login.py`). It refuses outside a paired DM:
 `chat_type in {"dm","private"}`, a truthy `chat_id`, and a platform whose `"dm"` really is a paired
@@ -974,7 +974,7 @@ an expiring access token that nothing refreshes.
 
 ## Multiplexed profiles
 
-With `gateway.multiplex_profiles: true` one process serves the default profile plus every live directory under `profiles/` (`hermes_cli/profiles.py::profiles_to_serve(multiplex=True)`). `os.environ` and module globals hold the **launch** profile's values, so every activity for a secondary binds its scope explicitly — a profile is home + secret scope + terminal scope together:
+With `gateway.multiplex_profiles: true` one process serves the default profile plus every live directory under `profiles/` (`iskra_cli/profiles.py::profiles_to_serve(multiplex=True)`). `os.environ` and module globals hold the **launch** profile's values, so every activity for a secondary binds its scope explicitly — a profile is home + secret scope + terminal scope together:
 
 | Activity | Binding |
 |---|---|

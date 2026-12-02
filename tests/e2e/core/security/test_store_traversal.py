@@ -3,7 +3,7 @@
 Two operator/agent-facing name lookups must stay inside the thing they name:
 
 * ``/memory`` and ``/skills`` ``approve|reject|diff <id>`` (#119997): the id names a record staged under
-  ``<HERMES_HOME>/pending/<subsystem>/``. A ``../`` or absolute id must not read, delete or apply any
+  ``<ISKRA_HOME>/pending/<subsystem>/``. A ``../`` or absolute id must not read, delete or apply any
   file outside that directory. Driven through the real ``tui_gateway`` stdio backend (``slash.exec``),
   after real staged writes: the fake model calls the ``memory`` and ``skill_manage`` tools with
   ``memory.write_approval`` / ``skills.write_approval`` on, so the store directories exist exactly as
@@ -38,7 +38,7 @@ pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="POSIX absolute-
 _ISSUE_STORE = "#119997 pending id is used as a path: ../ or absolute ids reach files outside pending/<subsystem>/"
 _ISSUE_DELETE = "#120528 skill_manage delete skips the pin/essential guard for a category/name spelling"
 
-# scenario -> (slash command, where the victim lives). "home" victims are <HERMES_HOME>/auth.json spelled
+# scenario -> (slash command, where the victim lives). "home" victims are <ISKRA_HOME>/auth.json spelled
 # ``../../auth``; "outside" victims live outside the Hermes home and are spelled by absolute path.
 TRAVERSALS: dict[str, tuple[str, str]] = {
     "memory_reject_dotdot": ("memory reject", "home"),

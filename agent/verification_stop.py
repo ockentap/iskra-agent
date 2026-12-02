@@ -62,18 +62,18 @@ def _session_is_messaging_surface() -> bool:
 def verify_on_stop_enabled(config: dict[str, Any] | None = None) -> bool:
     """Return whether edit -> verify-before-finish behavior is enabled.
 
-    Precedence: ``HERMES_VERIFY_ON_STOP`` env var, then ``agent.verify_on_stop``
+    Precedence: ``ISKRA_VERIFY_ON_STOP`` env var, then ``agent.verify_on_stop``
     config; default OFF (opt-in). A bool forces the behavior; ``"auto"`` is the
     legacy surface-aware mode: ON for interactive coding surfaces and
     programmatic callers, OFF for messaging surfaces where the verification
     narrative is chat noise. Missing/unrecognized values fall back to OFF.
     """
-    env = os.environ.get("HERMES_VERIFY_ON_STOP")
+    env = os.environ.get("ISKRA_VERIFY_ON_STOP")
     if env is not None:
         return env.strip().lower() not in _FALSY_TOKENS
     if config is None:
         try:
-            from hermes_cli.config import load_config_readonly
+            from iskra_cli.config import load_config_readonly
 
             config = load_config_readonly()
         except Exception:

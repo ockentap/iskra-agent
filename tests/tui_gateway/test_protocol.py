@@ -28,7 +28,7 @@ def server():
     # The sys.modules mocks only need to cover the *initial* import — once
     # tui_gateway.server is cached, they are inert. Keeping them active for
     # the whole test poisons any module first imported inside a test body:
-    # e.g. hermes_cli.active_sessions would bind the mocked get_hermes_home
+    # e.g. iskra_cli.active_sessions would bind the mocked get_hermes_home
     # (a fixed shared path) forever, leaking active-session registry entries
     # across every later test in the process. Scope the patch to the import.
     #
@@ -44,8 +44,8 @@ def server():
     with patch.dict("sys.modules", {
         "hermes_constants": MagicMock(get_hermes_home=MagicMock(return_value="/tmp/hermes_test"),
                                       get_process_hermes_home=hermes_constants.get_process_hermes_home),
-        "hermes_cli.env_loader": MagicMock(),
-        "hermes_cli.banner": MagicMock(),
+        "iskra_cli.env_loader": MagicMock(),
+        "iskra_cli.banner": MagicMock(),
         "hermes_state": MagicMock(),
     }):
         import importlib
@@ -1078,13 +1078,13 @@ def test_enforce_session_cap_evicts_oldest_detached_only(server, monkeypatch):
 @pytest.mark.parametrize("closed_transport", [False, True])
 def test_idle_reaper_rearms_missing_ws_orphan_timer(server, monkeypatch, tmp_path, closed_transport):
     """A detached lane cannot keep its lease forever if initial timer setup was lost."""
-    from hermes_cli.active_sessions import (
+    from iskra_cli.active_sessions import (
         active_session_registry_snapshot,
         try_acquire_active_session,
     )
 
     home = tmp_path / ".hermes"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     sid = "detached-without-reaper"
     sibling_sid = "live-sibling"
     orphan_lease, message = try_acquire_active_session(
@@ -1143,7 +1143,7 @@ def test_idle_reaper_rearms_missing_ws_orphan_timer(server, monkeypatch, tmp_pat
 
     repo_root = Path(__file__).resolve().parents[2]
     env = os.environ.copy()
-    env["HERMES_HOME"] = str(home)
+    env["ISKRA_HOME"] = str(home)
     env["PYTHONPATH"] = os.pathsep.join(
         part for part in (str(repo_root), env.get("PYTHONPATH", "")) if part
     )
@@ -1152,7 +1152,7 @@ def test_idle_reaper_rearms_missing_ws_orphan_timer(server, monkeypatch, tmp_pat
             sys.executable,
             "-c",
             (
-                "from hermes_cli.active_sessions import try_acquire_active_session; "
+                "from iskra_cli.active_sessions import try_acquire_active_session; "
                 f"lease, refusal = try_acquire_active_session(session_id={sid!r}, surface='desktop', "
                 "config={}, track_liveness=True); "
                 "assert lease is not None and refusal is None, refusal; lease.release()"
@@ -1174,9 +1174,9 @@ def test_sync_session_key_after_compress_reanchors_active_session_lease(
     server, monkeypatch, tmp_path
 ):
     home = tmp_path / ".hermes"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
 
-    from hermes_cli.active_sessions import (
+    from iskra_cli.active_sessions import (
         active_session_registry_snapshot,
         try_acquire_active_session,
     )
@@ -1225,7 +1225,7 @@ def test_make_agent_accepts_list_system_prompt(server, monkeypatch):
     monkeypatch.setitem(sys.modules, "run_agent", types.SimpleNamespace(AIAgent=_Agent))
     monkeypatch.setitem(
         sys.modules,
-        "hermes_cli.runtime_provider",
+        "iskra_cli.runtime_provider",
         types.SimpleNamespace(
             resolve_runtime_provider=lambda **_kwargs: {
                 "provider": "test",
@@ -1295,7 +1295,7 @@ def test_slash_exec_rejects_skill_commands(server):
 
 def test_slash_exec_scopes_skill_lookup_to_session_profile(server, tmp_path):
     """slash.exec must resolve get_skill_commands() against the session's own
-    profile_home rather than the gateway process's ambient HERMES_HOME
+    profile_home rather than the gateway process's ambient ISKRA_HOME
     (#88023). A Desktop session that switches profiles mid-session shares
     the same gateway process, so a skill declared only under the new
     profile's skills.external_dirs must still be recognized here — else the
@@ -1336,7 +1336,7 @@ def test_slash_exec_scopes_skill_lookup_to_session_profile(server, tmp_path):
             "params": {"command": "b-only", "session_id": sid},
         })
 
-    # The gateway's own HERMES_HOME (the test-isolation tempdir, no
+    # The gateway's own ISKRA_HOME (the test-isolation tempdir, no
     # skills.external_dirs) has no "b-only" skill — the only way this
     # resolves is by scoping the lookup to the session's profile_home.
     assert "error" in resp
@@ -1365,7 +1365,7 @@ def test_command_dispatch_expands_stacked_skills_from_temp_home(server, tmp_path
             encoding="utf-8",
         )
 
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.setattr(skills_tool, "SKILLS_DIR", skills_dir)
     monkeypatch.setattr(skill_commands, "_skill_commands_by_key", {})
 
@@ -1411,7 +1411,7 @@ def test_command_dispatch_stacked_split_keeps_unknown_tokens_as_instruction(serv
         encoding="utf-8",
     )
 
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.setattr(skills_tool, "SKILLS_DIR", skills_dir)
     monkeypatch.setattr(skill_commands, "_skill_commands_by_key", {})
 
@@ -1452,7 +1452,7 @@ def test_sessionless_slash_palette_follows_profile_param(server, tmp_path, monke
         (root / "profiles" / name / "config.yaml").write_text(
             f"skills:\n  external_dirs:\n    - {skill_dir.parent}\n"
             f"quick_commands:\n  {name}-qc:\n    type: exec\n    command: echo {name}\n")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("ISKRA_HOME", str(root))
     monkeypatch.setattr(server, "_hermes_home", str(root))
 
     def palette(profile):
@@ -1716,7 +1716,7 @@ def test_slash_exec_routes_a_secondary_only_bundle_to_dispatch(server, tmp_path,
     import agent.skill_bundles as sb_mod
     import agent.skill_commands as sc_mod
 
-    monkeypatch.delenv("HERMES_BUNDLES_DIR", raising=False)
+    monkeypatch.delenv("ISKRA_BUNDLES_DIR", raising=False)
     profile_b = tmp_path / "profile_b"
     external_b = tmp_path / "external_b"
     for name in ("one", "two"):
@@ -1821,7 +1821,7 @@ def test_skin_live_switch_end_to_end(server, tmp_path, monkeypatch):
     """Real config + skin files: activating a skin (as `iskra config set` does)
     makes the per-tool reconcile broadcast skin.changed with the resolved palette.
     Exercises _load_cfg → _skin_sig → resolve_skin → _emit with no mocks in between."""
-    from hermes_cli import skin_engine
+    from iskra_cli import skin_engine
 
     (tmp_path / "skins").mkdir()
     (tmp_path / "skins" / "midnight.yaml").write_text(

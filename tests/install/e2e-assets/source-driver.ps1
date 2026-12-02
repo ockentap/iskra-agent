@@ -28,7 +28,7 @@ function Get-SourceHermes([string]$Root) {
 # anything, which syncs PM, publishes the launchers and re-execs.
 #
 # Deliberately NOT used for `--version` probes: those stay under
-# HERMES_DISABLE_LAZY_INSTALLS so a probe can never complete an unfinished
+# ISKRA_DISABLE_LAZY_INSTALLS so a probe can never complete an unfinished
 # update. Only a real startup may heal.
 function Get-SourceHermesForStartup([string]$Root) {
     foreach ($name in @('hermes.exe', 'hermes.cmd')) {

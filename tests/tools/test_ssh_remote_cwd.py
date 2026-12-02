@@ -17,7 +17,7 @@ import tools.file_tools_write_guards as write_guards
 from tools import terminal_tool
 from tools import file_tools
 from tools.file_tools_write_guards import _check_sensitive_path
-from hermes_cli._startup_fast import project_root_str
+from iskra_cli._startup_fast import project_root_str
 from tools import terminal_tool_config
 from tools.terminal_tool_config import coerce_ssh_remote_cwd
 
@@ -77,7 +77,7 @@ def test_ssh_cwd_never_names_the_host_subprocess_home(cwd, env_type, expected):
 
 @pytest.fixture
 def image_home(tmp_path, monkeypatch):
-    """The official image: HOME and HERMES_HOME are both the data dir, its ``home`` is the subprocess HOME."""
+    """The official image: HOME and ISKRA_HOME are both the data dir, its ``home`` is the subprocess HOME."""
     root = os.path.join(os.path.realpath(tmp_path), "data")
     os.makedirs(os.path.join(root, "home"))
     monkeypatch.setattr("hermes_constants.is_container", lambda: True)
@@ -143,8 +143,8 @@ def test_files_pane_maps_a_named_profiles_dirs_in_its_own_scope(image_home, monk
     from contextlib import contextmanager
 
     import hermes_constants
-    from hermes_cli import ssh_workspace_fs
-    from hermes_cli.web_routers import files as file_routes
+    from iskra_cli import ssh_workspace_fs
+    from iskra_cli.web_routers import files as file_routes
 
     profile = os.path.join(image_home, "profiles", "work")
     os.makedirs(os.path.join(profile, "home"))

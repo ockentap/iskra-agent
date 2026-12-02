@@ -32,7 +32,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 import plugins.dashboard_auth._shared as shared
 import plugins.dashboard_auth.nous as nous_plugin
 import plugins.dashboard_auth.self_hosted as oidc_plugin
-from hermes_cli.dashboard_auth import InvalidCodeError, ProviderError
+from iskra_cli.dashboard_auth import InvalidCodeError, ProviderError
 
 _ISSUER = "https://auth.example.com/application/o/hermes"
 _CLIENT_ID = "hermes-dashboard"
@@ -201,13 +201,13 @@ class TestParseLeeway:
 
 def _patch_oauth_config(monkeypatch, oauth_block):
     cfg = {} if oauth_block is None else {"dashboard": {"oauth": oauth_block}}
-    monkeypatch.setattr("hermes_cli.config.load_config", lambda: cfg)
+    monkeypatch.setattr("iskra_cli.config.load_config", lambda: cfg)
 
 
 class TestSelfHostedConfig:
     @pytest.fixture(autouse=True)
     def clear_env(self, monkeypatch):
-        for var in ("HERMES_DASHBOARD_OIDC_ISSUER", "HERMES_DASHBOARD_OIDC_CLIENT_ID"):
+        for var in ("ISKRA_DASHBOARD_OIDC_ISSUER", "ISKRA_DASHBOARD_OIDC_CLIENT_ID"):
             monkeypatch.delenv(var, raising=False)
 
     def test_leeway_from_config_yaml(self, monkeypatch, rsa_keypair):
@@ -243,7 +243,7 @@ class TestSelfHostedConfig:
 class TestNousConfig:
     @pytest.fixture(autouse=True)
     def clear_env(self, monkeypatch):
-        monkeypatch.delenv("HERMES_DASHBOARD_OAUTH_CLIENT_ID", raising=False)
+        monkeypatch.delenv("ISKRA_DASHBOARD_OAUTH_CLIENT_ID", raising=False)
 
     def test_leeway_from_config_yaml(self, monkeypatch):
         _patch_oauth_config(monkeypatch, {"client_id": "agent:inst123", "token_leeway": 120})

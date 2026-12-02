@@ -1,6 +1,6 @@
 """The proactive prune loses no information and never shortens the turn in progress.
 
-Every result it shortens is first written byte-exact to ``$HERMES_HOME/cache/pruned/`` and the stub
+Every result it shortens is first written byte-exact to ``$ISKRA_HOME/cache/pruned/`` and the stub
 names that file; a result whose write fails stays whole. The archive shares the spillover sweeper:
 kept while state.db points at it, retired with its session.
 """
@@ -21,7 +21,7 @@ from tools.results import archive_compaction_drops, archive_pruned_originals, cl
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     return tmp_path
 
 

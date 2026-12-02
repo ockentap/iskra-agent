@@ -17,7 +17,7 @@ import { readSourceUpdate, type SourceUpdate } from './checkout-source'
 
 const execute: typeof execFile.__promisify__ = promisify(execFile)
 const repository: string = path.resolve(import.meta.dirname, '../../../..')
-const python: string = process.env.HERMES_PYTHON || 'python3'
+const python: string = process.env.ISKRA_PYTHON || 'python3'
 
 function buildId(channel: 'stable' | 'canary'): string {
   return (channel === 'stable' ? 'a' : 'b').repeat(32)
@@ -106,7 +106,7 @@ function canonicalJson(value: FixtureManifest): string {
   return JSON.stringify(value)
 }
 
-/** R2 channel record per hermes_cli.release_channels.validate_record. */
+/** R2 channel record per iskra_cli.release_channels.validate_record. */
 function channelRecord(channel: 'stable' | 'canary', sequence: number): FixtureRecord {
   return {
     schema: 1,
@@ -135,7 +135,7 @@ function channelRecord(channel: 'stable' | 'canary', sequence: number): FixtureR
   }
 }
 
-/** Build manifest per hermes_cli.release_channels.validate_manifest. */
+/** Build manifest per iskra_cli.release_channels.validate_manifest. */
 function buildManifest(
   channel: 'stable' | 'canary',
   sha: string,
@@ -283,12 +283,12 @@ it('carries each install channel from Python publication checks into the source 
     })
     const address: AddressInfo = server.address() as AddressInfo
     // Redirect only network transport. Selection, config, tag validation and Git are real.
-    fs.cpSync(path.join(repository, 'hermes_cli'), path.join(root, 'hermes_cli'), { recursive: true })
+    fs.cpSync(path.join(repository, 'iskra_cli'), path.join(root, 'iskra_cli'), { recursive: true })
     fs.writeFileSync(
       path.join(root, 'transport.py'),
       `import sys, os
 sys.path.append(${JSON.stringify(repository)})
-assert not os.environ.get('HERMES_RUNTIME_DIR')
+assert not os.environ.get('ISKRA_RUNTIME_DIR')
 import urllib.request
 from urllib.parse import urlsplit
 # source_check.py runs this on import, and is imported twice (the CLI entry, then the module
@@ -319,19 +319,19 @@ if not getattr(urllib.request, '_hermes_loopback', False):
     install()
 `
     )
-    vi.stubEnv('HERMES_MANAGED', '')
-    vi.stubEnv('HERMES_RUNTIME_DIR', path.join(temporary, 'wrong-runtime'))
+    vi.stubEnv('ISKRA_MANAGED', '')
+    vi.stubEnv('ISKRA_RUNTIME_DIR', path.join(temporary, 'wrong-runtime'))
     vi.stubEnv('PYTHONPATH', path.join(temporary, 'wrong-checkout'))
     vi.stubEnv('PYTHONHOME', path.join(temporary, 'wrong-python'))
-    vi.stubEnv('HERMES_INSTALL_ROOT', origin)
+    vi.stubEnv('ISKRA_INSTALL_ROOT', origin)
 
     const environment: NodeJS.ProcessEnv = {
       ...process.env,
-      HERMES_HOME: home,
-      HERMES_INSTALL_ROOT: root,
+      ISKRA_HOME: home,
+      ISKRA_INSTALL_ROOT: root,
       PYTHONPATH: repository,
       PYTHONHOME: '',
-      HERMES_RUNTIME_DIR: ''
+      ISKRA_RUNTIME_DIR: ''
     }
 
     async function setChannel(channel: 'stable' | 'canary' | 'main', install: string = root): Promise<void> {
@@ -339,7 +339,7 @@ if not getattr(urllib.request, '_hermes_loopback', False):
         python,
         [
           '-c',
-          'import sys; from pathlib import Path; from hermes_cli.update_channel import set_install_channel; set_install_channel(sys.argv[1], Path(sys.argv[2]))',
+          'import sys; from pathlib import Path; from iskra_cli.update_channel import set_install_channel; set_install_channel(sys.argv[1], Path(sys.argv[2]))',
           channel,
           install
         ],
@@ -347,7 +347,7 @@ if not getattr(urllib.request, '_hermes_loopback', False):
       )
     }
 
-    const checkerPath: string = path.join(root, 'hermes_cli', 'source_check.py')
+    const checkerPath: string = path.join(root, 'iskra_cli', 'source_check.py')
     fs.writeFileSync(
       checkerPath,
       fs
@@ -396,9 +396,9 @@ if not getattr(urllib.request, '_hermes_loopback', False):
         spawned.push({ command, args, options })
         // C2: a hand-off has started only once the script takes the Desktop's
         // bridge marker in its own (live, foreign) name — do that here. Line 2
-        // echoes HERMES_UPDATE_STARTED_AT as posix.sh does; a fresh clock read
+        // echoes ISKRA_UPDATE_STARTED_AT as posix.sh does; a fresh clock read
         // misses the Desktop's stamp whenever the spawn lands in the next second.
-        fs.writeFileSync(markerPath(home), `${process.ppid}\n${options.env?.HERMES_UPDATE_STARTED_AT}\n`)
+        fs.writeFileSync(markerPath(home), `${process.ppid}\n${options.env?.ISKRA_UPDATE_STARTED_AT}\n`)
 
         return { unref: (): void => {} }
       }
@@ -438,11 +438,11 @@ if not getattr(urllib.request, '_hermes_loopback', False):
       expect(handoff?.args).not.toContain('--branch')
       expect(handoff?.args).not.toContain('-Branch')
       expect(handoff?.command).not.toBe(deps.resolveUpdaterBinary())
-      expect(handoff?.options.env?.HERMES_HOME).toBe(home)
-      expect(handoff?.options.env?.HERMES_INSTALL_ROOT).toBe(root)
+      expect(handoff?.options.env?.ISKRA_HOME).toBe(home)
+      expect(handoff?.options.env?.ISKRA_INSTALL_ROOT).toBe(root)
       expect(handoff?.options.env?.PYTHONPATH).toBe('')
       expect(handoff?.options.env?.PYTHONHOME).toBe('')
-      expect(handoff?.options.env?.HERMES_RUNTIME_DIR).toBeUndefined()
+      expect(handoff?.options.env?.ISKRA_RUNTIME_DIR).toBeUndefined()
       deps.resolveUpdaterBinary = (): null => null
       expect(git(['rev-parse', 'HEAD'], root)).toBe(commits[3])
       git(['checkout', '--detach', sha], root)

@@ -31,9 +31,9 @@ async def _owner(tmp_path, monkeypatch):
     from gateway.run_shutdown_session_end import GatewaySessionEndMixin
     from gateway.session_authority import initialize_session_authority
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('ISKRA_HOME', str(tmp_path))
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {'platform_toolsets': {'cli': []}})
-    monkeypatch.setattr('hermes_cli.lifecycle.invoke_hook', lambda name, **kwargs: None)
+    monkeypatch.setattr('iskra_cli.lifecycle.invoke_hook', lambda name, **kwargs: None)
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
 
     async def finalize(**kwargs):
@@ -203,7 +203,7 @@ async def _local(tmp_path, monkeypatch):
     from gateway.session_local import create_local_session
     from persistence_assembly import open_persistence, profile_scope
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('ISKRA_HOME', str(tmp_path))
     monkeypatch.setattr(SessionAuthority, '_schedule', lambda self, ref: None)  # admitted rows stay queued
     runner = GatewayRunner(GatewayConfig(sessions_dir=tmp_path / 'sessions'))
     # The storage interface handle on the same state.db, as the runner and its authority hold one in production.

@@ -114,7 +114,7 @@ TEAMS_ALLOWED_USERS=<your-aad-object-id>
 
 ```bash
 cd /path/to/hermes-agent
-HERMES_UID=$(id -u) HERMES_GID=$(id -g) docker compose up -d gateway
+ISKRA_UID=$(id -u) ISKRA_GID=$(id -g) docker compose up -d gateway
 ```
 
 **Native / systemd install** (typical `iskra` one-liner installer under `~/.hermes/hermes-agent`):

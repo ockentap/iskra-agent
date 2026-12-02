@@ -6,7 +6,7 @@ import asyncio
 import os
 import time
 from typing import Dict, Optional
-from hermes_cli.process_identity import is_owner_death_supervisor, release_process_groups
+from iskra_cli.process_identity import is_owner_death_supervisor, release_process_groups
 from tools.mcp.common import _core
 from tools.mcp import loop as _loop
 

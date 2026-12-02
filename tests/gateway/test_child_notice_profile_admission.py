@@ -24,13 +24,13 @@ def _build_rig(monkeypatch, tmp_path, request, surface_a, mode):
 
     from gateway.platforms.base import BasePlatformAdapter
     from gateway.run import _async_profile_runtime_scope
-    from hermes_cli.profiles import get_profile_dir
+    from iskra_cli.profiles import get_profile_dir
     from hermes_constants import get_hermes_home
     from tools import process_registry as pr_module
     from tools.process_registry import ProcessRegistry
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_BASE_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_BASE_HOME", str(tmp_path))
     import gateway.run as gw
     monkeypatch.setattr(gw, "_hermes_home", tmp_path)
     registry = ProcessRegistry()

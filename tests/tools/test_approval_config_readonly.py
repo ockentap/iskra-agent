@@ -7,14 +7,14 @@ a real config.yaml) and the guard path loaded config 2-3x per command.
 Every swapped call site was audited read-only (all callers take scalar
 reads or iterate; none mutate the returned dict or any nested structure),
 so they now use load_config_readonly() — the API built for exactly this
-(hermes_cli/config.py docstring; precedent: #74211, #74322).
+(iskra_cli/config.py docstring; precedent: #74211, #74322).
 
-These tests drive the REAL functions against a temp HERMES_HOME config
+These tests drive the REAL functions against a temp ISKRA_HOME config
 (AGENTS.md: E2E with real imports), not mocks of the seam under test.
 """
 import pytest
 
-import hermes_cli.config as hc
+import iskra_cli.config as hc
 from tools.approval import check_all_command_guards, load_permanent_allowlist
 from tools.approval_context import _get_approval_config
 from tools.approval_context import _get_cron_approval_mode
@@ -29,7 +29,7 @@ def config_home(tmp_path, monkeypatch):
         "approvals:\n  mode: manual\n  timeout: 300\n  cron_mode: deny\n"
         "command_allowlist: []\n"
     )
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     hc._LOAD_CONFIG_CACHE.clear()
     yield home
     hc._LOAD_CONFIG_CACHE.clear()

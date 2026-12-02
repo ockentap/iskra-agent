@@ -1,7 +1,7 @@
 """The generalized change watcher (#73618): cheap on-disk signatures →
 ``pet.changed`` / ``cron.changed`` / ``sessions.changed`` global broadcasts.
 
-Behavior contracts, exercised against a real temp HERMES_HOME (no mocks on the
+Behavior contracts, exercised against a real temp ISKRA_HOME (no mocks on the
 filesystem path): first sighting seeds silently, a moved signature broadcasts
 once, the sessions floor coalesces a write burst but keeps its trailing edge,
 and the pet signature only moves for a *renderable* pet.
@@ -175,7 +175,7 @@ def test_served_profile_projects_db_move_broadcasts_projects_changed(watcher_hom
     coder_home = home / "profiles" / "coder"
     coder_home.mkdir(parents=True)
     monkeypatch.setattr(server, "_served_profile_homes", set())
-    monkeypatch.setattr("hermes_cli.profiles.get_profile_dir", lambda name: home / "profiles" / name)
+    monkeypatch.setattr("iskra_cli.profiles.get_profile_dir", lambda name: home / "profiles" / name)
     assert server._profile_home("coder") == coder_home
     server._broadcast_watched_changes(now=0.0)
 
@@ -204,7 +204,7 @@ def test_served_profile_store_move_broadcasts_sessions_changed(watcher_home, mon
     bot_home = home / "profiles" / "bot"
     bot_home.mkdir(parents=True)
     monkeypatch.setattr(server, "_served_profile_homes", set())
-    monkeypatch.setattr("hermes_cli.profiles.get_profile_dir", lambda name: home / "profiles" / name)
+    monkeypatch.setattr("iskra_cli.profiles.get_profile_dir", lambda name: home / "profiles" / name)
     assert server._profile_home("bot") == bot_home
     server._broadcast_watched_changes(now=0.0)
 
@@ -513,7 +513,7 @@ def test_a_skill_installed_in_another_sessions_repo_broadcasts_skills_changed(wa
     import tools.skills_tool as st
     from agent.runtime_cwd import reset_session_cwd, set_session_cwd
     home, events = watcher_home
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     (home / "skills").mkdir()
     monkeypatch.setattr(st, "SKILLS_DIR", home / "skills")
     monkeypatch.setattr(sc, "_skill_commands_by_key", {})

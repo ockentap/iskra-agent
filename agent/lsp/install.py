@@ -1,6 +1,6 @@
 """Auto-installation of LSP server binaries.
 
-Installs go to a Hermes-owned staging dir, ``<HERMES_HOME>/lsp/bin/``, so the
+Installs go to a Hermes-owned staging dir, ``<ISKRA_HOME>/lsp/bin/``, so the
 user's global toolchain stays untouched.  Strategies: ``auto`` (install with
 the best available package manager), ``manual`` / ``off`` (probe only; a
 missing binary skips the server and ``iskra lsp status`` reports it).
@@ -18,7 +18,7 @@ import threading
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
-from hermes_cli._subprocess_compat import windows_hide_flags
+from iskra_cli._subprocess_compat import windows_hide_flags
 from hermes_constants import find_node_executable, with_hermes_node_path
 
 logger = logging.getLogger("agent.lsp.install")
@@ -44,9 +44,9 @@ TYPESCRIPT_SDK_PKG = "typescript@6.0.3"
 # registry on first use, so a bare name or a range takes whatever upstream
 # published last.  Bump by hand to a release at least 14 days old (the JS
 # minimum-release-age rule in pm/AGENTS.md).  Transitive deps still float
-# (there is no lockfile under ``<HERMES_HOME>/lsp``).
+# (there is no lockfile under ``<ISKRA_HOME>/lsp``).
 # Recipe key → {strategy, pkg, bin[, extra_pkgs]}.  After install we look for
-# ``bin`` in ``<HERMES_HOME>/lsp/bin/`` first, then on PATH.  ``extra_pkgs``
+# ``bin`` in ``<ISKRA_HOME>/lsp/bin/`` first, then on PATH.  ``extra_pkgs``
 # are sibling npm packages a server needs in the same node_modules tree.
 INSTALL_RECIPES: dict[str, dict[str, Any]] = {
     "pyright": _npm("pyright@1.1.414", "pyright-langserver"),
@@ -229,7 +229,7 @@ _NODE_PM_ARGV: dict[str, Callable[[str], list]] = {
 def _node_package_manager() -> Optional[str]:
     """``lsp.package_manager`` from config (npm default); an unknown value fails closed (``None``)."""
     try:
-        from hermes_cli.config import load_config_readonly
+        from iskra_cli.config import load_config_readonly
         lsp_cfg = load_config_readonly().get("lsp") or {}
     except Exception:
         return "npm"
@@ -263,7 +263,7 @@ def _install_npm(pkg: str, bin_name: str, extra_pkgs: Optional[list] = None) -> 
         logger.warning("[install] cannot install %s: lsp.package_manager is %r but no usable %s was found "
                        "(install it, or set lsp.package_manager: npm)", pkg, pm, pm)
         return None
-    staging = hermes_lsp_bin_dir().parent  # <HERMES_HOME>/lsp/
+    staging = hermes_lsp_bin_dir().parent  # <ISKRA_HOME>/lsp/
     install_targets = [pkg] + list(extra_pkgs or [])
     cmd = [pm_bin, *_NODE_PM_ARGV[pm](str(staging)), *install_targets]
     logger.info("[install] %s %s", pm, " ".join(cmd[1:]))

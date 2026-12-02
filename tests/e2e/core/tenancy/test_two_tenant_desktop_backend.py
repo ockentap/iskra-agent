@@ -5,7 +5,7 @@ chat showed/stored the default profile's model", "a key or setting I saved for p
 profile A's .env / config.yaml", "the Desktop cron ticker ran B's job with A's env", "creating a
 profile restarted my backend" (#85669, #101719, #105396, #107422, #107692, #111151).
 
-Harness: the real app backend, ``iskra serve --port 0`` with ``HERMES_DESKTOP=1`` (which also runs
+Harness: the real app backend, ``iskra serve --port 0`` with ``ISKRA_DESKTOP=1`` (which also runs
 the in-process cron ticker for every served profile), driven over the same ``/api/ws`` JSON-RPC
 socket the Desktop uses: ``session.create {profile}``, ``prompt.submit``, ``config.set``,
 ``model.save_key``, ``profiles.create``, ``session.resume``. Each profile owns its own loopback

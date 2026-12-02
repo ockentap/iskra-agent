@@ -29,7 +29,7 @@ def resolve_calls(monkeypatch):
 def _launch_home(tmp_path, monkeypatch):
     home = tmp_path / "launch"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     reset_hermes_home_key_cache()
     return home
 

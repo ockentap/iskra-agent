@@ -113,10 +113,10 @@ class E2EHome:
         env = {k: v for k, v in os.environ.items()
                if (k in _PASSTHROUGH_ENV or k.startswith("LC_")) and not k.endswith(_SECRET_ENV_SUFFIXES)}
         env.update({
-            "HOME": str(self.home), "HERMES_HOME": str(self.hermes_home), "PYTHONPATH": str(REPO_ROOT),
+            "HOME": str(self.home), "ISKRA_HOME": str(self.hermes_home), "PYTHONPATH": str(REPO_ROOT),
             "PYTHONUNBUFFERED": "1", "NO_COLOR": "1", "TERM": "dumb",
             "PARITY_TREE_TAG": self.tag,  # orphan-scan tag inherited by the whole tree
-            "HERMES_STATE_DB_GUARD_BYPASS": "1",  # child HOME is tmp_path by construction
+            "ISKRA_STATE_DB_GUARD_BYPASS": "1",  # child HOME is tmp_path by construction
         })
         env.update(self.extra_env)
         env.update(extra or {})

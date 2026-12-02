@@ -55,9 +55,9 @@ def hermes_home_globs() -> tuple[str, ...]:
 
 
 def gateway_service_definition_globs() -> tuple[str, ...]:
-    """This OS user's gateway service definitions, each naming the HERMES_HOME it serves."""
+    """This OS user's gateway service definitions, each naming the ISKRA_HOME it serves."""
     if _WIN:
-        return ("%APPDATA%/Microsoft/Windows/Start Menu/Programs/Startup/Hermes_Gateway*",)
+        return ("%APPDATA%/Microsoft/Windows/Start Menu/Programs/Startup/Iskra_Gateway*",)
     if sys.platform == "darwin":
         return ("~/Library/LaunchAgents/ai.hermes.gateway*.plist",)
     return ("$XDG_CONFIG_HOME/systemd/user/hermes-gateway*.service", "~/.config/systemd/user/hermes-gateway*.service")

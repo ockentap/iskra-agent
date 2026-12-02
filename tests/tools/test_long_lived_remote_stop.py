@@ -54,7 +54,7 @@ def _pidfile_words(tmp_path, timeout: float = 10.0) -> tuple:
 
 
 _REPORT = ("import json,os,sys; print(json.dumps({'argv': sys.argv[1:], 'pid': os.getpid(), "
-           "'probe': os.environ.get('HERMES_LLP_PROBE')}), flush=True); print('echo:' + sys.stdin.readline().strip(), "
+           "'probe': os.environ.get('ISKRA_LLP_PROBE')}), flush=True); print('echo:' + sys.stdin.readline().strip(), "
            "flush=True)")
 
 
@@ -62,7 +62,7 @@ _REPORT = ("import json,os,sys; print(json.dumps({'argv': sys.argv[1:], 'pid': o
 def test_the_service_gets_its_argv_environment_stdio_and_its_own_pid_recorded(tmp_path):
     env = _PrefixEnv(tmp_path)
     stream = env.start_process("svc", [sys.executable, "-c", _REPORT, "two words", "it's"],
-                               child_env={"HERMES_LLP_PROBE": "a b'c"})
+                               child_env={"ISKRA_LLP_PROBE": "a b'c"})
     try:
         seen = json.loads(stream.stdout.readline())
         assert seen["argv"] == ["two words", "it's"], "an argv word was re-split or re-quoted on the way in"

@@ -1,4 +1,4 @@
-"""Scratch dir contract: TMPDIR/TMP/TEMP follow HERMES_HOME/cache/scratch unless the user set them."""
+"""Scratch dir contract: TMPDIR/TMP/TEMP follow ISKRA_HOME/cache/scratch unless the user set them."""
 
 import contextlib
 import os
@@ -28,9 +28,9 @@ def test_boot_hook_and_prompt_hand_the_prune_to_one_child(scratch_prune_spawns, 
 
     monkeypatch.setattr(constants, "_scratch_pruned_once", False)
     home = tmp_path / "launch"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     scratch = home / "cache" / "scratch"
-    env = {"HERMES_HOME": str(home)}
+    env = {"ISKRA_HOME": str(home)}
     assert apply_scratch_tmp_env(env) is True
     hints = _local_host_hints()
     assert env["TMPDIR"] == str(scratch) and scratch.is_dir()
@@ -74,7 +74,7 @@ def test_a_short_lived_process_still_completes_its_due_prune(tmp_path):
     run = "import subprocess, sys; subprocess.run(sys.argv[1:], cwd={!r}, stdin=subprocess.DEVNULL, check=True)"
     wrapper = [sys.executable, "-c", run.format(str(tmp_path)), sys.executable, "-c", launcher, str(repo), str(routed)]
     shell = [sys.executable, "-c", run.format(str(tmp_path)) + "; import time; time.sleep(120)", *wrapper]
-    env = {**os.environ, "HERMES_HOME": str(launch)}
+    env = {**os.environ, "ISKRA_HOME": str(launch)}
     user_shell = subprocess.Popen(shell, env=env, cwd=shell_entry / "sub", stdin=subprocess.DEVNULL)
     log_file = routed / "logs" / "scratch-prune.log"
 
@@ -117,29 +117,29 @@ def test_launcher_ancestry_stamp_is_boot_relative_even_for_a_non_utf8_name(tmp_p
 
 
 def test_scratch_env_follows_home_and_respects_user_tmpdir(tmp_path):
-    """Unset temp vars → scratch of env HERMES_HOME; a Hermes-exported value re-derives for a routed
+    """Unset temp vars → scratch of env ISKRA_HOME; a Hermes-exported value re-derives for a routed
     home; a user/OS-set value (macOS ``/var/folders``, ``%TEMP%``) is never touched."""
     home_a, home_b = tmp_path / "a", tmp_path / "b"
-    env = {"HERMES_HOME": str(home_a)}
+    env = {"ISKRA_HOME": str(home_a)}
     assert apply_scratch_tmp_env(env) is True
     scratch_a = str(home_a / "cache" / "scratch")
-    assert env["TMPDIR"] == env["TMP"] == env["TEMP"] == env["HERMES_SCRATCH_DIR"] == scratch_a
+    assert env["TMPDIR"] == env["TMP"] == env["TEMP"] == env["ISKRA_SCRATCH_DIR"] == scratch_a
     assert os.path.isdir(scratch_a)
 
-    env["HERMES_HOME"] = str(home_b)  # child served under another profile's home
+    env["ISKRA_HOME"] = str(home_b)  # child served under another profile's home
     assert apply_scratch_tmp_env(env) is True
     assert env["TMPDIR"] == str(home_b / "cache" / "scratch")
 
-    user_env = {"HERMES_HOME": str(home_a), "TMPDIR": "/var/folders/zz"}
+    user_env = {"ISKRA_HOME": str(home_a), "TMPDIR": "/var/folders/zz"}
     assert apply_scratch_tmp_env(user_env) is False
-    assert user_env["TMPDIR"] == "/var/folders/zz" and "HERMES_SCRATCH_DIR" not in user_env
+    assert user_env["TMPDIR"] == "/var/folders/zz" and "ISKRA_SCRATCH_DIR" not in user_env
     assert "TMP" not in user_env  # a partially user-set triple is left exactly as found
 
 
 def test_bootstrap_import_exports_scratch_to_process_and_children(tmp_path):
     """``import hermes_bootstrap`` alone makes ``tempfile`` (this process AND a child) land in scratch."""
-    env = {k: v for k, v in os.environ.items() if k not in ("TMPDIR", "TMP", "TEMP", "HERMES_SCRATCH_DIR")}
-    env["HERMES_HOME"] = str(tmp_path)
+    env = {k: v for k, v in os.environ.items() if k not in ("TMPDIR", "TMP", "TEMP", "ISKRA_SCRATCH_DIR")}
+    env["ISKRA_HOME"] = str(tmp_path)
     code = ("import tempfile, os, subprocess, sys; import hermes_bootstrap; "
             "print(tempfile.gettempdir()); "
             "print(subprocess.run([sys.executable, '-c', 'import tempfile;print(tempfile.gettempdir())'],"
@@ -191,7 +191,7 @@ def test_prune_ignores_freshened_hardlinks_shared_with_a_live_repo(tmp_path):
 @pytest.mark.platforms("posix")  # POSIX directory modes
 class TestScratchDirPermissionPolicy:
     """get_scratch_dir must honor the home permission policy instead of a blanket 0700:
-    an explicit HERMES_HOME_MODE and a managed/shared home win (#117347)."""
+    an explicit ISKRA_HOME_MODE and a managed/shared home win (#117347)."""
 
     @staticmethod
     def _native_mode_after_chmod(path, requested=0o2770):
@@ -208,9 +208,9 @@ class TestScratchDirPermissionPolicy:
         # A known, marker-free effective home: each case below plants `.managed` in the home whose
         # scratch dir it exercises (`get_scratch_dir(home)` reads the marker there), and the real
         # home's own marker must not leak into callers that still resolve the effective home.
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
-        for var in ("HERMES_HOME_MODE", "HERMES_MANAGED", "HERMES_CONTAINER",
-                    "HERMES_SKIP_CHMOD", "HERMES_UID", "HERMES_GID"):
+        monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "home"))
+        for var in ("ISKRA_HOME_MODE", "ISKRA_MANAGED", "ISKRA_CONTAINER",
+                    "ISKRA_SKIP_CHMOD", "ISKRA_UID", "ISKRA_GID"):
             monkeypatch.delenv(var, raising=False)
 
     def test_default_is_owner_only(self, tmp_path, monkeypatch):
@@ -223,13 +223,13 @@ class TestScratchDirPermissionPolicy:
         probe = tmp_path / "mode-probe"
         probe.mkdir()
         expected = self._native_mode_after_chmod(probe)
-        monkeypatch.setenv("HERMES_HOME_MODE", "2770")
+        monkeypatch.setenv("ISKRA_HOME_MODE", "2770")
         scratch = get_scratch_dir(tmp_path, prune=False)
         assert stat.S_IMODE(os.stat(scratch).st_mode) == expected
 
     def test_managed_env_leaves_preexisting_mode_untouched(self, tmp_path, monkeypatch):
         self._isolate_env(monkeypatch, tmp_path)
-        monkeypatch.setenv("HERMES_MANAGED", "nixos")
+        monkeypatch.setenv("ISKRA_MANAGED", "nixos")
         pre = tmp_path / "cache" / "scratch"
         pre.mkdir(parents=True)
         expected = self._native_mode_after_chmod(pre)
@@ -275,7 +275,7 @@ class TestScratchDirPermissionPolicy:
     def test_effective_home_marker_does_not_govern_another_homes_scratch(self, tmp_path, monkeypatch):
         # The caller's home decides the policy. A boot caller (``export_scratch_tmp_env``) and
         # ``iskra doctor`` have already resolved theirs, so the marker lookup must not fall back
-        # to ``get_hermes_home()``: for a sticky profile with HERMES_HOME unset that lookup warns
+        # to ``get_hermes_home()``: for a sticky profile with ISKRA_HOME unset that lookup warns
         # about the default profile on every command, and it is the wrong home to judge by anyway.
         selected = tmp_path / "home"
         selected.mkdir()
@@ -288,7 +288,7 @@ class TestScratchDirPermissionPolicy:
         assert stat.S_IMODE(os.stat(get_scratch_dir(other, prune=False)).st_mode) == 0o700
 
     def test_canonical_container_signal_without_env_override_keeps_operator_mode(self, tmp_path, monkeypatch):
-        # Podman/containerd/K8s runtimes often don't export HERMES_CONTAINER; the canonical
+        # Podman/containerd/K8s runtimes often don't export ISKRA_CONTAINER; the canonical
         # _detect_container breadth (not the narrower legacy signal set) must skip the chmod.
         self._isolate_env(monkeypatch, tmp_path)
         monkeypatch.setattr("hermes_constants._detect_container", lambda: True)
@@ -303,7 +303,7 @@ class TestScratchDirPermissionPolicy:
         probe = tmp_path / "mode-probe"
         probe.mkdir()
         expected = self._native_mode_after_chmod(probe)
-        monkeypatch.setenv("HERMES_HOME_MODE", "2770")
+        monkeypatch.setenv("ISKRA_HOME_MODE", "2770")
         first = get_scratch_dir(tmp_path, prune=False)
         second = get_scratch_dir(tmp_path, prune=False)
         assert first == second
@@ -311,7 +311,7 @@ class TestScratchDirPermissionPolicy:
 
     def test_container_keeps_operator_mode_but_honors_explicit(self, tmp_path, monkeypatch):
         self._isolate_env(monkeypatch, tmp_path)
-        monkeypatch.setenv("HERMES_CONTAINER", "1")
+        monkeypatch.setenv("ISKRA_CONTAINER", "1")
         pre = tmp_path / "cache" / "scratch"
         pre.mkdir(parents=True)
         os.chmod(pre, 0o750)
@@ -319,13 +319,13 @@ class TestScratchDirPermissionPolicy:
         probe = tmp_path / "mode-probe"
         probe.mkdir()
         expected = self._native_mode_after_chmod(probe)
-        monkeypatch.setenv("HERMES_HOME_MODE", "2770")
+        monkeypatch.setenv("ISKRA_HOME_MODE", "2770")
         assert stat.S_IMODE(os.stat(get_scratch_dir(tmp_path, prune=False)).st_mode) == expected
 
     def test_hermes_uid_gid_applied_to_scratch(self, tmp_path, monkeypatch):
         self._isolate_env(monkeypatch, tmp_path)
-        monkeypatch.setenv("HERMES_UID", "1000")
-        monkeypatch.setenv("HERMES_GID", "911")
+        monkeypatch.setenv("ISKRA_UID", "1000")
+        monkeypatch.setenv("ISKRA_GID", "911")
         with patch.object(os, "chown") as mock_chown:
             get_scratch_dir(tmp_path, prune=False)
         mock_chown.assert_called_once_with(tmp_path / "cache" / "scratch", 1000, 911)
@@ -335,10 +335,10 @@ class TestScratchDirPermissionPolicy:
 def test_secure_file_skips_chmod_on_canonical_container_signal(tmp_path, monkeypatch):
     """_secure_file skips on the same canonical container signal that apply_secure_dir_policy /
     get_scratch_dir already honor (one policy implementation in hermes_constants)."""
-    from hermes_cli import config
+    from iskra_cli import config
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
-    for var in ("HERMES_MANAGED", "HERMES_CONTAINER", "HERMES_SKIP_CHMOD"):
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "home"))
+    for var in ("ISKRA_MANAGED", "ISKRA_CONTAINER", "ISKRA_SKIP_CHMOD"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr("hermes_constants._detect_container", lambda: True)
     f = tmp_path / "config.yaml"
@@ -714,7 +714,7 @@ def test_prune_keeps_entry_a_registered_hermes_process_works_in_but_reaps_orphan
     is no longer Hermes' — it is still reaped and its entry removed. Red on the cwd-only reap."""
     from tools.process_registry import ProcessRegistry
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     scratch = get_scratch_dir(tmp_path, prune=False)
     owned_dir, orphan_dir = scratch / "live-worker", scratch / "dead-lane"
     owned_dir.mkdir()
@@ -771,12 +771,12 @@ def test_prune_owner_lookup_survives_symlinked_scratch_and_drops_orphaned_mcp_he
     """#132401 review: the owning home comes from the configured scratch path even when it is a
     symlink onto another disk, and an MCP helper whose recorded spawner died is an orphan again
     (reaped, entry removed) while a live background worker keeps its entry."""
-    from hermes_cli import process_identity
+    from iskra_cli import process_identity
     from tools.process_registry import ProcessRegistry
 
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     elsewhere = tmp_path / "other-disk" / "scratch"
     elsewhere.mkdir(parents=True)
     (home / "cache").mkdir()
@@ -793,9 +793,9 @@ def test_prune_owner_lookup_survives_symlinked_scratch_and_drops_orphaned_mcp_he
     repo = str(Path(__file__).resolve().parents[1])
     spawner = subprocess.Popen(
         [sys.executable, "-c",
-         f"import sys; sys.path.insert(0, {repo!r}); from hermes_cli.process_identity import register_child; "
+         f"import sys; sys.path.insert(0, {repo!r}); from iskra_cli.process_identity import register_child; "
          f"assert register_child({helper.pid}, 'mcp-helper'); import time; time.sleep(60)"],
-        stdin=subprocess.DEVNULL, env={**os.environ, "HERMES_HOME": str(home)})
+        stdin=subprocess.DEVNULL, env={**os.environ, "ISKRA_HOME": str(home)})
     wait_until(lambda: helper.pid in {e.get("pid") for e in process_identity.ledger_entries(all_installs=True)},
                timeout=20, what="spawner registered the mcp-helper")
     spawner.kill()

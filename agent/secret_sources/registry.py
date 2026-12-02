@@ -6,7 +6,7 @@ Owns everything that must be uniform across backends: registration
 order, else registration order; first claim wins), ``override_existing``
 semantics (may beat .env/shell, never another source, never a protected var),
 cross-source conflict warnings, and provenance. Startup entry point:
-:func:`apply_all` via ``hermes_cli.env_loader``; plugins register through
+:func:`apply_all` via ``iskra_cli.env_loader``; plugins register through
 ``PluginContext.register_secret_source()`` → :func:`register_source`.
 """
 
@@ -284,7 +284,7 @@ def _active_profile_name(home_path: Optional[Path]) -> str:
         resolved = Path(home_path)
         if resolved.parent.name == "profiles" and resolved.name:
             return resolved.name
-    for env_name in ("HERMES_PROFILE_NAME", "HERMES_PROFILE"):
+    for env_name in ("ISKRA_PROFILE_NAME", "ISKRA_PROFILE"):
         value = os.environ.get(env_name, "").strip()
         if value and value != "default":
             return value

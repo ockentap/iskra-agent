@@ -196,7 +196,7 @@ def render_page(tag: str, assets_by_app: dict, base_url: str,
                 bundle_env: dict[str, str | None] | None = None,
                 commit_files: list[str] | None = None) -> str:
     """The tag/channel page: the release-body download table as HTML."""
-    from hermes_cli.update_channel import is_commit_tag
+    from iskra_cli.update_channel import is_commit_tag
 
     commit_page = is_commit_tag(tag)
     if commit_page:
@@ -273,7 +273,7 @@ def render_channel_page_from_manifest(
     repo: str = DEFAULT_REPO,
 ) -> str:
     """Render a channel downloads page purely from receipt-backed candidate manifest files."""
-    from hermes_cli.update_channel import release_version
+    from iskra_cli.update_channel import release_version
 
     tag = manifest["tag"]
     archive = manifest["archive"]
@@ -301,7 +301,7 @@ def supersedes(existing_page: str | None, tag: str) -> bool:
     recorded = recorded_build(existing_page)
     if not recorded:
         return True
-    from hermes_cli.update_channel import canary_timestamp, published_canary_timestamp
+    from iskra_cli.update_channel import canary_timestamp, published_canary_timestamp
 
     recorded_stamp = published_canary_timestamp(recorded)
     tag_stamp = canary_timestamp(tag)

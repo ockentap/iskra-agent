@@ -573,7 +573,7 @@ def gateway_lifecycle_block(
     targeting hermes-gateway would SIGTERM the gateway — and this very
     subprocess — before completing, so the service may never come back.
     Applies unconditionally (``force=True`` cannot bypass it). Gated on the
-    SUPERVISED-gateway probe, not the raw ``_HERMES_GATEWAY`` marker: that
+    SUPERVISED-gateway probe, not the raw ``_ISKRA_GATEWAY`` marker: that
     marker leaks into every process that merely imports gateway.run (hermes
     serve, CLI, web server), which must still be able to restart the gateway;
     an unsupervised foreground ``iskra gateway run`` has no KeepAlive to turn

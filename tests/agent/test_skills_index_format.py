@@ -28,7 +28,7 @@ def _skill(root, rel, desc):
 
 
 def test_index_rows_carry_each_name_once_and_never_a_half_word(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     skills = tmp_path / "skills"
     _skill(skills, "creative/ascii-art", "ASCII art banners.")
     _skill(skills, "creative/pixel-art", "Pixel art sprites.")
@@ -65,7 +65,7 @@ def test_clip_cuts_at_any_whitespace_never_inside_a_word(sep):
 def test_index_desc_limit_widens_the_index_and_rebuilds_a_stale_snapshot(monkeypatch, tmp_path):
     """skills.index_desc_limit shows the full description; flipping it back clips again even though
     no SKILL.md changed (the on-disk snapshot and LRU must not serve rows clipped at the old width)."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     _skill(tmp_path / "skills", "github/hermes-release", LONG)
     config = tmp_path / "config.yaml"
 

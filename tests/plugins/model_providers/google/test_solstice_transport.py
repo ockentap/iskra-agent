@@ -97,7 +97,7 @@ def test_a_request_the_shared_builder_would_store_still_goes_out_stateless_at_on
 
 @pytest.mark.parametrize("stream", [False, True])
 def test_headers_are_bearer_and_hermes_user_agent_only(stream):
-    from hermes_cli.version_info import hermes_user_agent
+    from iskra_cli.version_info import hermes_user_agent
 
     seen, handler = _recorder()
     _call(_client(handler, default_headers={"X-Goog-User-Project": "p", "x-goog-api-key": "AIza-x", "DPoP": "proof"}),

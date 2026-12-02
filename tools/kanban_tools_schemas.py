@@ -3,13 +3,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from hermes_cli.kanban_workflow import ARCHIVED, DEFAULT_WORKFLOW
+from iskra_cli.kanban_workflow import ARCHIVED, DEFAULT_WORKFLOW
 
 KANBAN_LIST_DEFAULT_LIMIT = 50
 KANBAN_LIST_MAX_LIMIT = 200
 
 _DESC_TASK_ID_DEFAULT = (
-    "Task id. If omitted, defaults to HERMES_KANBAN_TASK from the env — the "
+    "Task id. If omitted, defaults to ISKRA_KANBAN_TASK from the env — the "
     "task the dispatcher spawned you to work on. That default only exists for "
     "a dispatcher-spawned worker; any other caller has no default and must "
     "pass an explicit task_id (use kanban_list to discover ids)."
@@ -17,8 +17,8 @@ _DESC_TASK_ID_DEFAULT = (
 
 _DESC_BOARD = (
     "Kanban board slug to target. When omitted, the call resolves the "
-    "active board the usual way: HERMES_KANBAN_DB env → "
-    "HERMES_KANBAN_BOARD env → the 'current' symlink under the kanban "
+    "active board the usual way: ISKRA_KANBAN_DB env → "
+    "ISKRA_KANBAN_BOARD env → the 'current' symlink under the kanban "
     "home → 'default'. Pass an explicit slug only when the caller (e.g. "
     "a Telegram routing layer) needs to override the env-pinned active "
     "board for this one call."
@@ -422,7 +422,7 @@ KANBAN_CREATE_SCHEMA = _schema(
         },
         "tenant": _prop("string", (
                 "Optional namespace for multi-project isolation. "
-                "Defaults to HERMES_TENANT env if set."
+                "Defaults to ISKRA_TENANT env if set."
         )),
         "priority": _prop("integer", (
                 "Dispatcher tiebreaker. Higher = picked sooner "

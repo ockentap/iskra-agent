@@ -42,8 +42,8 @@ runtime._X_LOCK_DIR = Path({scratch!r})
 runtime._ALLOC_LOCK = runtime._X_LOCK_DIR / "alloc.lock"
 runtime.missing_binaries = list
 # The idle check runs on this interpreter, not a launcher bound to whatever tool store the host's
-# HOME holds (that launcher, under this temporary HERMES_HOME, has no dependencies to select).
-from hermes_cli import _launchers
+# HOME holds (that launcher, under this temporary ISKRA_HOME, has no dependencies to select).
+from iskra_cli import _launchers
 _launchers.resolve_store_python = lambda root, **_: None
 {prelude}
 print(runtime.start(wait_seconds=15).pid, flush=True)
@@ -69,7 +69,7 @@ def abandoned_screen(tmp_path):
         (stubs / name).chmod(0o755)
     home = tmp_path / "home"
     home.mkdir()
-    env = {**os.environ, "HERMES_HOME": str(home), "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}"}
+    env = {**os.environ, "ISKRA_HOME": str(home), "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}"}
     env.pop("PYTHONPATH", None)
     groups: list[int] = []
 
@@ -115,9 +115,9 @@ def test_a_screen_started_before_an_update_still_stops_itself(abandoned_screen, 
         f'PYTHONPATH="{_REPO}" exec "{sys.executable}" -m tools.bot_desktop.idle_watch "$@"\n', encoding="utf-8")
     hermes.chmod(0o755)
     prelude = (
-        "from hermes_cli import _launchers\n"
+        "from iskra_cli import _launchers\n"
         f"_launchers.resolve_store_python = lambda root, **_: Path({str(tmp_path / 'store/bin/python3')!r})\n"
-        f"import hermes_cli._startup_fast as _sf; _sf.project_root_str = lambda: {str(install)!r}\n"
+        f"import iskra_cli._startup_fast as _sf; _sf.project_root_str = lambda: {str(install)!r}\n"
         f"sys.executable = {str(tmp_path / 'old-env/bin/python')!r}  # removed by the update\n"
         f"import os; os.environ['PYTHONPATH'] = {str(tmp_path / 'collected-generation')!r}")
     sd, launcher = abandoned_screen(idle_stop_minutes=0.02, prelude=prelude)

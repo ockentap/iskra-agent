@@ -70,8 +70,8 @@ def _setup(monkeypatch, tmp_path):
     from agent.prompt_cache_lifecycle import tier
     from agent.usage_pricing import PricingEntry
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    for key in ("HERMES_SESSION_SOURCE", "HERMES_SESSION_SOURCE_EXPLICIT", "HERMES_SINGLE_QUERY_SESSION"):
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    for key in ("ISKRA_SESSION_SOURCE", "ISKRA_SESSION_SOURCE_EXPLICIT", "ISKRA_SINGLE_QUERY_SESSION"):
         monkeypatch.delenv(key, raising=False)
     entry = PricingEntry(**{k: Decimal(str(v)) for k, v in vars(_OPUS).items()}, source="official_docs_snapshot")
     monkeypatch.setattr("agent.usage_pricing.get_pricing_entry", lambda *a, **k: entry)

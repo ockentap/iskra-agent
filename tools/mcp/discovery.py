@@ -33,7 +33,7 @@ def _discovery_connect_concurrency() -> int:
     """``mcp.discovery_concurrency`` from config (0 = unlimited); a non-integer or negative value
     warns and falls back to the default rather than silently running unbounded."""
     try:
-        from hermes_cli.config import load_config
+        from iskra_cli.config import load_config
         raw = (load_config().get("mcp") or {}).get("discovery_concurrency", _DISCOVERY_CONNECT_CONCURRENCY)
     except Exception:
         return _DISCOVERY_CONNECT_CONCURRENCY
@@ -112,7 +112,7 @@ def _owner_secret_mapping(home: Path) -> dict[str, str]:
     + external sources only. A source that did not fully hydrate is retried at most once per
     interval per home: every retry is a helper subprocess, and connect/reconnect loops are tight."""
     from agent.secret_scope import _is_process_home, build_profile_secret_scope
-    from hermes_cli import env_loader
+    from iskra_cli import env_loader
     from hermes_constants import hermes_home_key
     key = hermes_home_key(home)
     if time.monotonic() >= _hydrate_retry_after.get(key, 0.0):

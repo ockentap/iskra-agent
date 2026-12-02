@@ -5,7 +5,7 @@ profile shared by every key). Chromium picks its own DevTools port (``--remote-d
 and writes it to ``<user-data-dir>/DevToolsActivePort``; the CDP URL comes from that file, so there
 is no port race. Every owned launch leaves a record in a private (0700) launcher state dir so a later
 Hermes process can reap the Chromium of an owner that crashed, after proving the pid is still that browser:
-a throwaway profile's in its home (``<HERMES_HOME>/cache/browser/chromium-records``), a persistent profile's
+a throwaway profile's in its home (``<ISKRA_HOME>/cache/browser/chromium-records``), a persistent profile's
 in that profile's own dir under :func:`_shared_profiles_root` (per OS user: every home pinning the dir shares
 it). A shared-profile Chromium other Hermes processes attached to is stopped only by its last holder
 (``browser/launcher_holders.py``).
@@ -131,12 +131,12 @@ def needs_chromium_sandbox_bypass() -> bool:
 
 
 def _chromium_missing_hint() -> str:
-    from hermes_cli.browser_runtime import chromium_missing_hint
+    from iskra_cli.browser_runtime import chromium_missing_hint
     return chromium_missing_hint()
 
 
 def _resolve_executable() -> Optional[str]:
-    from hermes_cli.browser_runtime import chromium_executable
+    from iskra_cli.browser_runtime import chromium_executable
     exe = chromium_executable()
     if not exe:
         return None
@@ -159,7 +159,7 @@ def _maybe_autoinstall_chromium() -> bool:
     if _autoinstall_attempted:
         return False
     _autoinstall_attempted = True
-    from hermes_cli.browser_runtime import chromium_executable
+    from iskra_cli.browser_runtime import chromium_executable
     from hermes_constants import is_termux
     if running_in_docker() or is_termux() or _explicit_executable_configured(chromium_executable):
         return False
@@ -252,7 +252,7 @@ def build_chromium_argv(executable: str, user_data_dir: str, *, packaged: bool, 
 
 def _spawn_kwargs() -> dict[str, Any]:
     if os.name == "nt":
-        from hermes_cli._subprocess_compat import windows_hide_flags
+        from iskra_cli._subprocess_compat import windows_hide_flags
         return {"creationflags": windows_hide_flags() | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)}
     # detached-spawn: ok — a shared-profile Chromium outlives its launcher for its other holders (browser_launcher_holders); a crashed owner's throwaway one is reaped from its launch record by the next Hermes
     return {"start_new_session": True}
@@ -563,13 +563,13 @@ def launch_chromium(key: str, *, executable: Optional[str] = None, user_data_dir
 
     ``executable=None`` resolves the packaged Chromium (``chromium_ready``); an explicit executable (the
     Bot Desktop's, the user's real browser) is used as given. ``user_data_dir=None`` is a fresh
-    ephemeral profile under ``<HERMES_HOME>/cache/browser/chromium/``; a persistent dir that already has
+    ephemeral profile under ``<ISKRA_HOME>/cache/browser/chromium/``; a persistent dir that already has
     a live Chromium on it is ATTACHED (``owned=False``, never killed). ``sandbox_bypass=False`` (the
     user's real browser) never gets the host's sandbox-bypass flags. ``prepare`` (a persistent dir only) runs
     right before a fresh launch, inside the same cross-process step, never when attaching: a profile copy
     written there can neither race another process's copy nor land under a browser that just came up; a
     message it returns is the launch's error, as is."""
-    from hermes_cli.profiles_run_elsewhere import run_elsewhere_refusal
+    from iskra_cli.profiles_run_elsewhere import run_elsewhere_refusal
     from hermes_constants import hermes_home_key
     if (refused := run_elsewhere_refusal()) is not None:  # that backend writes browser.executable_path
         return None, refused
@@ -858,7 +858,7 @@ def _private_dir(path: Path) -> Optional[Path]:
 
 
 def _shared_profiles_root() -> Path:
-    """Launcher state of persistent (shared) profiles, per OS user rather than per HERMES_HOME: two homes pinning
+    """Launcher state of persistent (shared) profiles, per OS user rather than per ISKRA_HOME: two homes pinning
     one ``browser.user_data_dir`` drive its one Chromium, so they must see one launch record, one lease set and
     one lock. The host rendezvous root the gateway's own cross-profile locks use."""
     from gateway.status import _get_lock_dir

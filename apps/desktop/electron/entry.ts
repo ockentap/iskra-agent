@@ -24,11 +24,11 @@ if (process.argv.includes('--hermes-sandbox-probe')) {
 
 // Run before main creates windows/IME integrations or spawns resident helpers.
 // Closing Hermes cannot release a CWD inherited by an out-of-tree process.
-releasePackagedWorkingDirectory(app.isPackaged || Boolean(process.env.HERMES_DESKTOP_IS_PACKAGED))
+releasePackagedWorkingDirectory(app.isPackaged || Boolean(process.env.ISKRA_DESKTOP_IS_PACKAGED))
 
 function configuredElectronFlags(env: NodeJS.ProcessEnv): string[] {
   // Resolve the home exactly like main.ts does, through the shared resolver:
-  // HERMES_DATA_DIR_SUFFIX channel installs and profiles/-rooted HERMES_HOME
+  // ISKRA_DATA_DIR_SUFFIX channel installs and profiles/-rooted ISKRA_HOME
   // values must pick the same config.yaml before the relaunch and inside the
   // app, or desktop.electron_flags silently never reaches the relaunch.
   const home = resolveDesktopHermesHome({

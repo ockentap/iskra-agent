@@ -8,7 +8,7 @@ import hermes_yaml as yaml
 import pytest
 
 from agent import i18n, i18n_layers
-from hermes_cli.plugins import PluginManager
+from iskra_cli.plugins import PluginManager
 
 # A bundled key every test can lean on (approval prompts ship in every locale).
 _KEY = "approval.denied"
@@ -29,16 +29,16 @@ def clean_layers():
 
 @pytest.fixture
 def home(tmp_path, monkeypatch, clean_layers):
-    """A temp HERMES_HOME with no plugins and an empty bundled plugin dir."""
-    from hermes_cli import plugins as plugins_mod
+    """A temp ISKRA_HOME with no plugins and an empty bundled plugin dir."""
+    from iskra_cli import plugins as plugins_mod
 
     home = tmp_path / "home"
     (home / "locales").mkdir(parents=True)
     empty_bundled = tmp_path / "bundled"
     empty_bundled.mkdir()
     monkeypatch.setenv("HOME", str(tmp_path / "os-home"))
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.delenv("HERMES_LANGUAGE", raising=False)
+    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.delenv("ISKRA_LANGUAGE", raising=False)
     monkeypatch.setattr(plugins_mod, "get_bundled_plugins_dir", lambda: empty_bundled)
     i18n.reset_language_cache()
     return home
@@ -100,7 +100,7 @@ def test_overlay_is_profile_scoped_across_two_homes(tmp_path, monkeypatch, clean
     (home_a / "locales").mkdir(parents=True)
     home_b.mkdir()
     (home_a / "locales" / "de.yaml").write_text(yaml.safe_dump({"approval": {"denied": "Nur A"}}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home_a))
+    monkeypatch.setenv("ISKRA_HOME", str(home_a))
     i18n.reset_language_cache()
     bundled_de = i18n_layers.parse_locale_file(i18n._locales_dir() / "de.yaml")[_KEY]
 
@@ -191,8 +191,8 @@ def test_later_pack_wins_over_earlier_pack(home):
 
 
 def test_register_locale_accepts_dicts_and_rejects_bad_ids(home):
-    from hermes_cli.plugins import PluginContext
-    from hermes_cli.plugins_manifest import PluginManifest
+    from iskra_cli.plugins import PluginContext
+    from iskra_cli.plugins_manifest import PluginManifest
 
     manager = PluginManager()
     ctx = PluginContext(PluginManifest(name="inline-pack", source="user", path=str(home)), manager)

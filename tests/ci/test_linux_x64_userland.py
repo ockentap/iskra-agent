@@ -25,7 +25,7 @@ def test_linux_workflow_shell_selects_the_right_userland(tmp_path, target):
     result = subprocess.run([arg.replace("{0}", str(step_file)) for arg in shlex.split(shell)],
                             env={**os.environ, **env, "GITHUB_WORKSPACE": str(tmp_path),
                                  "GITHUB_ENV": str(tmp_path / "env"), "GITHUB_PATH": str(tmp_path / "paths"),
-                                 "HERMES_NODE": "", "HERMES_PYTHON": "", "X64_BOOTSTRAP_PYTHON": ""},
+                                 "ISKRA_NODE": "", "ISKRA_PYTHON": "", "X64_BOOTSTRAP_PYTHON": ""},
                             capture_output=True, text=True, check=False)
     assert result.returncode != 0
     if target == "linux-arm64":

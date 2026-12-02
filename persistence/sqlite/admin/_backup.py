@@ -17,15 +17,15 @@ from pathlib import Path
 from typing import Any, Callable, Optional
 
 from persistence.sqlite._state.holders import read_only_db_uri
-from hermes_cli.sqlite_safe_read import connect_tracked, read_header_bytes_preopen
+from iskra_cli.sqlite_safe_read import connect_tracked, read_header_bytes_preopen
 
 from .._backend import translated
 
 from . import _recovery
 from ._base import AdminFile
 
-logger = logging.getLogger("hermes_cli.backup_restore")
-_backup_sqlite_logger = logging.getLogger("hermes_cli.backup_sqlite")
+logger = logging.getLogger("iskra_cli.backup_restore")
+_backup_sqlite_logger = logging.getLogger("iskra_cli.backup_sqlite")
 
 _SQLITE_HEADER = b"SQLite format 3\0"
 
@@ -379,7 +379,7 @@ def _foreign_db_holder_pids(db_path: Path) -> Optional[list[int]]:
 def _restore_epoch(path: Path) -> int:
     if not path.exists():
         return 0
-    from hermes_cli.sqlite_safe_read import connect_tracked
+    from iskra_cli.sqlite_safe_read import connect_tracked
 
     with closing(connect_tracked(read_only_db_uri(path), uri=True, tracking_path=path,
                                  connect_fn=sqlite3.connect)) as conn:
@@ -454,7 +454,7 @@ def _restore_db_pages(src: Path, dst: Path) -> bool:
     Callers go through ``restore_from``, which validates *src* and holds
     the maintenance reservation and epoch floor around this publication.
     """
-    from hermes_cli.sqlite_safe_read import connect_tracked
+    from iskra_cli.sqlite_safe_read import connect_tracked
 
     dst_conn: Optional[sqlite3.Connection] = None
     try:
@@ -492,7 +492,7 @@ def _restore_db_pages(src: Path, dst: Path) -> bool:
                 logger.debug("Closing %s before the fallback restore failed: %s", dst, close_exc)
         # Fallback: unlink+move.  This still works for
         # the common case where no other process holds the DB open.
-        from hermes_cli.sqlite_safe_read import (
+        from iskra_cli.sqlite_safe_read import (
             LiveConnectionError,
             offline_file_access,
         )
@@ -644,7 +644,7 @@ class BackupAdmin(AdminFile):
         if not path.is_file():
             return None
         try:
-            from hermes_cli.sqlite_safe_read import connect_tracked
+            from iskra_cli.sqlite_safe_read import connect_tracked
 
             conn = connect_tracked(read_only_db_uri(path), uri=True, tracking_path=path, connect_fn=sqlite3.connect)
         except sqlite3.Error:
@@ -665,7 +665,7 @@ class BackupAdmin(AdminFile):
         if not db_path.is_file():
             return False
         try:
-            from hermes_cli.sqlite_safe_read import connect_tracked
+            from iskra_cli.sqlite_safe_read import connect_tracked
 
             with closing(connect_tracked(read_only_db_uri(db_path), uri=True, timeout=5.0, tracking_path=db_path,
                                          connect_fn=sqlite3.connect)) as conn:

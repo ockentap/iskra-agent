@@ -33,9 +33,9 @@ def read_only_db_uri(db_path) -> str:
 logger = logging.getLogger("hermes_state_holders")
 
 _IS_WINDOWS = sys.platform == "win32"
-_HERMES_EXECUTABLES = frozenset({"hermes", "hermes-agent", "hermes-acp"})
-_HERMES_PYTHON_MODULES = frozenset({"acp_adapter", "hermes_cli.main"})
-_HERMES_PYTHON_SCRIPTS = frozenset({"hermes_cli/main.py", "run_agent.py"})
+_ISKRA_EXECUTABLES = frozenset({"iskra", "iskra-agent", "iskra-acp", "hermes", "hermes-agent", "hermes-acp"})
+_ISKRA_PYTHON_MODULES = frozenset({"acp_adapter", "iskra_cli.main"})
+_ISKRA_PYTHON_SCRIPTS = frozenset({"iskra_cli/main.py", "run_agent.py"})
 _PYTHON_SHORT_OPTIONS_WITH_OPERANDS = frozenset({"Q", "W", "X"})
 _PYTHON_LONG_OPTIONS_WITH_OPERANDS = frozenset(
     {"--check-hash-based-pycs", "--jit"}
@@ -124,7 +124,7 @@ def _looks_like_hermes(argv: Sequence[str]) -> bool:
     if not argv:
         return False
     program = os.path.basename(argv[0]).lower().removesuffix(".exe")
-    if program in _HERMES_EXECUTABLES:
+    if program in _ISKRA_EXECUTABLES:
         return True
     if not _looks_like_python_executable(program):
         return False
@@ -134,10 +134,10 @@ def _looks_like_hermes(argv: Sequence[str]) -> bool:
     kind, value = target
     normalized = value.lower().replace("\\", "/")
     if kind == "module":
-        return normalized in _HERMES_PYTHON_MODULES
+        return normalized in _ISKRA_PYTHON_MODULES
     return any(
         normalized == script or normalized.endswith(f"/{script}")
-        for script in _HERMES_PYTHON_SCRIPTS
+        for script in _ISKRA_PYTHON_SCRIPTS
     )
 
 
@@ -175,10 +175,10 @@ def _argv_flag_value(argv: Sequence[str], flags: Sequence[str]) -> Optional[str]
 
 
 def _argv_env_home(argv: Sequence[str]) -> Optional[str]:
-    """``HERMES_HOME=<path>`` env-style assignment on the argv (``env HERMES_HOME=… hermes …``)."""
+    """``ISKRA_HOME=<path>`` env-style assignment on the argv (``env ISKRA_HOME=… hermes …``)."""
     for token in reversed(list(argv)):
-        if isinstance(token, str) and token.startswith("HERMES_HOME="):
-            return token[len("HERMES_HOME="):]
+        if isinstance(token, str) and token.startswith("ISKRA_HOME="):
+            return token[len("ISKRA_HOME="):]
     return None
 
 
@@ -221,7 +221,7 @@ def _argv_home_selection(
     """``"ours"``/``"other"``/``None`` from the process's OWN profile/home selection.
 
     Under one process per host the shared binary path proves nothing about which home a process
-    serves; its ``--hermes-home``/``HERMES_HOME=``/``--profile``/``-p`` selection does. Same
+    serves; its ``--hermes-home``/``ISKRA_HOME=``/``--profile``/``-p`` selection does. Same
     token-exact parsers ``gateway/run.py::_argv_contradicts_home`` uses.
     """
     home_value = _argv_flag_value(argv, _HOME_FLAGS) or _argv_env_home(argv)
@@ -259,7 +259,7 @@ def _argv_path_tokens(argv: Sequence[str]) -> list[tuple[int, str]]:
 def _argv_scoped_to_other_home(argv: Sequence[str], db_path: Path) -> bool:
     """Return whether argv proves the process belongs to a DIFFERENT instance.
 
-    ``state.db`` lives at the HERMES_HOME root, so an absolute-path token
+    ``state.db`` lives at the ISKRA_HOME root, so an absolute-path token
     containing a ``/.hermes`` segment (or naming a ``state.db``/WAL/SHM under
     some other parent) identifies that token's own Hermes home.  When at least
     one such token exists AND no token references this instance's state.db,
@@ -273,14 +273,14 @@ def _argv_scoped_to_other_home(argv: Sequence[str], db_path: Path) -> bool:
     Evidence is ranked, because one host now runs ONE process for every profile:
 
     1. A token naming our state.db or a sidecar exactly — definitive, ours.
-    2. The process's own ``--hermes-home``/``HERMES_HOME=``/``--profile``/``-p``
+    2. The process's own ``--hermes-home``/``ISKRA_HOME=``/``--profile``/``-p``
        selection — that is what decides which home a multiplexer serves.
     3. Path tokens. A token under ``<install root>/profiles/<other>`` is another
        profile's store even though it sits under our root; a token that names only
        the SHARED install root is NEUTRAL (it is the same binary for every profile,
        so it can neither prove nor disprove a hold); ``argv[0]`` locates the INSTALL,
        not the home, so it is not other-home evidence for a store whose home is not
-       part of an install layout (a custom ``HERMES_HOME`` is served BY the binary
+       part of an install layout (a custom ``ISKRA_HOME`` is served BY the binary
        under ``~/.hermes`` — dismissing on it admits maintenance under a live writer).
     """
     db_path_str = os.path.abspath(os.fspath(db_path))
@@ -440,7 +440,7 @@ def foreign_state_db_holders(db_path: Path) -> list[tuple[int, str]]:
             return [(-1, f"Windows Restart Manager scan failed: {exc}")]
 
     # realpath, not abspath: psutil/libproc report the kernel-resolved pathname, so a symlinked
-    # HERMES_HOME would otherwise make every holder invisible and let maintenance proceed.
+    # ISKRA_HOME would otherwise make every holder invisible and let maintenance proceed.
     db_path_str = os.path.realpath(os.fspath(db_path))
     watched = {canonical_sqlite_path(candidate) for candidate in _sqlite_family(db_path_str)}
     holders: list[tuple[int, str]] = []

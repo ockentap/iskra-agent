@@ -19,7 +19,7 @@ providers/
 
 The **profiles themselves** live as plugins under
 `plugins/model-providers/<name>/` (bundled in this repo) and
-`$HERMES_HOME/plugins/model-providers/<name>/` (per-user overrides). The
+`$ISKRA_HOME/plugins/model-providers/<name>/` (per-user overrides). The
 registry in `providers/__init__.py` lazily discovers them the first time any
 consumer calls `get_provider_profile()` or `list_providers()`. See
 `plugins/model-providers/README.md` for the plugin contract and examples.
@@ -31,18 +31,18 @@ consumer calls `get_provider_profile()` or `list_providers()`. See
 The registry is populated on first access. After that, every downstream
 layer reads from it:
 
-- `hermes_cli/auth_plugin_providers.py` mirrors every profile it sees into
+- `iskra_cli/auth_plugin_providers.py` mirrors every profile it sees into
   `PROVIDER_REGISTRY` under its `registry_auth_type` (default `auth_type`),
   placed after `registry_after` when set (skipping `kimi-coding`,
   `kimi-coding-cn`, `zai`, `openrouter`, `custom` — those need bespoke token
   resolution).
-- `hermes_cli/models.py` extends `CANONICAL_PROVIDERS` and calls
+- `iskra_cli/models.py` extends `CANONICAL_PROVIDERS` and calls
   `profile.fetch_models()` inside `provider_model_ids()`.
-- `hermes_cli/doctor.py` adds a `/models` health check for each
+- `iskra_cli/doctor.py` adds a `/models` health check for each
   `auth_type="api_key"` profile.
-- `hermes_cli/config.py` injects every `env_var` into
+- `iskra_cli/config.py` injects every `env_var` into
   `OPTIONAL_ENV_VARS` so the setup wizard knows about it.
-- `hermes_cli/runtime_provider.py` reads `profile.api_mode` as a fallback
+- `iskra_cli/runtime_provider.py` reads `profile.api_mode` as a fallback
   when URL detection finds nothing.
 - `agent/model_metadata.py` maps hostname → provider via
   `profile.get_hostname()`.
@@ -59,7 +59,7 @@ layer reads from it:
 ## Adding a provider
 
 See `plugins/model-providers/README.md` — drop a new directory there (or
-under `$HERMES_HOME/plugins/model-providers/` for a private plugin).
+under `$ISKRA_HOME/plugins/model-providers/` for a private plugin).
 
 ---
 

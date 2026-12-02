@@ -32,9 +32,9 @@ git rev-parse -q --verify origin/main >/dev/null || {
     exit 1
 }
 # No merge base: check_common_ancestor.py fails and says why; the scans then diff nothing.
-_HERMES_PR_BASE_SHA="$(git merge-base origin/main HEAD || :)"
-_HERMES_PR_HEAD_SHA="$(git rev-parse HEAD)"
-export _HERMES_PR_BASE_SHA _HERMES_PR_HEAD_SHA
+_ISKRA_PR_BASE_SHA="$(git merge-base origin/main HEAD || :)"
+_ISKRA_PR_HEAD_SHA="$(git rev-parse HEAD)"
+export _ISKRA_PR_BASE_SHA _ISKRA_PR_HEAD_SHA
 
 scratch="$(mktemp -d)"
 trap 'rm -rf "$scratch"' EXIT

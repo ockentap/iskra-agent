@@ -7,7 +7,7 @@ drops one of them still compiles, so assert behaviour, not file contents.
 
     python scripts/verify_iskra_divergences.py
 
-Uses a throwaway HERMES_HOME; never reads or writes the live profile.
+Uses a throwaway ISKRA_HOME; never reads or writes the live profile.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def check_routing_index() -> str:
         "  index_file_by_platform:\n"
         f"    telegram: {home}/routes-tg.md\n"
     )
-    os.environ["HERMES_HOME"] = str(home)
+    os.environ["ISKRA_HOME"] = str(home)
 
     from agent import prompt_builder as pb
 

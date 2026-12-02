@@ -31,7 +31,7 @@ export const REPO_ROOT = path.resolve(DESKTOP_ROOT, '..', '..')
 const SEED = path.join(import.meta.dirname, 'seed.py')
 
 /** Where the seeded install lives. Short on purpose: the install bakes it into AF_UNIX socket paths. */
-export const UPDATE_ROOT = process.env.HERMES_E2E_UPDATE_ROOT || path.join(os.tmpdir(), 'hdu-e2e')
+export const UPDATE_ROOT = process.env.ISKRA_E2E_UPDATE_ROOT || path.join(os.tmpdir(), 'hdu-e2e')
 
 export interface InstallFacts {
   sandboxRoot: string
@@ -45,7 +45,7 @@ export interface InstallFacts {
 }
 
 function python(): string {
-  return process.env.HERMES_E2E_PYTHON || 'python3'
+  return process.env.ISKRA_E2E_PYTHON || 'python3'
 }
 
 function seed(args: string[], timeoutMs = 60_000): string {
@@ -185,8 +185,8 @@ function displayEnv(): Record<string, string> {
 
 /**
  * The environment a user's desktop session hands the app: the install's HOME /
- * HERMES_HOME / PATH (with the git URL rewrite that points "GitHub" at the
- * local origin) plus the display. No HERMES_DESKTOP_HERMES_ROOT: the app must
+ * ISKRA_HOME / PATH (with the git URL rewrite that points "GitHub" at the
+ * local origin) plus the display. No ISKRA_DESKTOP_ISKRA_ROOT: the app must
  * find the install the way it does for a real user.
  */
 export function appEnv(facts: InstallFacts, extra: Record<string, string> = {}): Record<string, string> {
@@ -200,11 +200,11 @@ export function appEnv(facts: InstallFacts, extra: Record<string, string> = {}):
   return {
     ...facts.env,
     ...displayEnv(),
-    HERMES_DESKTOP_USER_DATA_DIR: userDataDir(facts),
-    HERMES_DESKTOP_SKIP_QUIT_CONFIRM: '1',
+    ISKRA_DESKTOP_USER_DATA_DIR: userDataDir(facts),
+    ISKRA_DESKTOP_SKIP_QUIT_CONFIRM: '1',
     // Never repoint the user's OS hermes:// handler (HKCU on Windows) at a test checkout.
-    HERMES_DESKTOP_SKIP_PROTOCOL_REGISTRATION: '1',
-    HERMES_DESKTOP_CDP_PORT: 'off',
+    ISKRA_DESKTOP_SKIP_PROTOCOL_REGISTRATION: '1',
+    ISKRA_DESKTOP_CDP_PORT: 'off',
     ...extra
   }
 }
@@ -257,7 +257,7 @@ export async function launchInstalledApp(facts: InstallFacts, env: Record<string
 // ─── Observation ───────────────────────────────────────────────────────
 
 /**
- * Processes carrying this install's HERMES_HOME, plus every process of its packaged app:
+ * Processes carrying this install's ISKRA_HOME, plus every process of its packaged app:
  * Electron 44 zeroes the app's /proc environ, so only the executable path names those.
  */
 export function installProcesses(facts: InstallFacts): ProcInfo[] {
@@ -297,7 +297,7 @@ export function desktopMainProcesses(facts: InstallFacts): ProcInfo[] {
 /** The `hermes serve` backend(s) of this install (children of the backend excluded). */
 export function backendServeProcesses(facts: InstallFacts): ProcInfo[] {
   // The local backend is the gateway `hermes gateway ensure` attached to or started
-  // (`hermes_cli.main [--profile X] gateway run --quiet`); `serve` covers a pool backend.
+  // (`iskra_cli.main [--profile X] gateway run --quiet`); `serve` covers a pool backend.
   const serve = installProcesses(facts).filter(
     proc =>
       (/ serve( |$)/.test(proc.cmdline) || / gateway run( |$)/.test(proc.cmdline)) &&
@@ -379,7 +379,7 @@ export function diagnostics(facts: InstallFacts, extra = ''): string {
   return parts.filter(Boolean).join('\n')
 }
 
-/** SIGKILL every process that carries this install's HERMES_HOME (end of every spec). */
+/** SIGKILL every process that carries this install's ISKRA_HOME (end of every spec). */
 export function killInstallProcesses(facts: InstallFacts | null): void {
   if (!facts) {
     return

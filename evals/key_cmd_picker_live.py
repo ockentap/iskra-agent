@@ -24,8 +24,8 @@ TOKEN = "local-eval-token-not-a-secret"
 
 
 def rows_worker():
-    from hermes_cli.config import load_config
-    from hermes_cli.model_switch_providers import (
+    from iskra_cli.config import load_config
+    from iskra_cli.model_switch_providers import (
         _PickerBuild, _lap_custom_provider_rows, _lap_user_provider_rows,
     )
     cfg = load_config()
@@ -46,7 +46,7 @@ def cli_pty(repo, env):
     import struct
     import termios
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 45, 140, 0, 0))
-    proc = subprocess.Popen([sys.executable, "-m", "hermes_cli.main", "model"],
+    proc = subprocess.Popen([sys.executable, "-m", "iskra_cli.main", "model"],
                             cwd=repo, env=env, stdin=slave, stdout=slave, stderr=slave,
                             start_new_session=True)
     os.close(slave)
@@ -142,7 +142,7 @@ def main():
                            schema: {slug: entry} if schema == "providers" else [entry]}
                     # JSON is valid YAML; no third-party harness dependencies.
                     (state / "config.yaml").write_text(json.dumps(cfg))
-                    env = {"HOME": str(home), "HERMES_HOME": str(state),
+                    env = {"HOME": str(home), "ISKRA_HOME": str(state),
                            "PATH": "/usr/bin:/bin", "TERM": "xterm-256color", "LANG": "C.UTF-8",
                            "PYTHONPATH": str(repo), "PYTHONUNBUFFERED": "1"}
                     if surface == "cli":

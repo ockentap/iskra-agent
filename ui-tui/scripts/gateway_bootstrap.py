@@ -1,4 +1,4 @@
-"""Ink's gateway bootstrap: a thin wrapper over ``hermes_cli.gateway_runtime_attach.attach_gateway``,
+"""Ink's gateway bootstrap: a thin wrapper over ``iskra_cli.gateway_runtime_attach.attach_gateway``,
 the attach ``hermes gateway attach`` runs. The child is a client, never an agent owner.
 
 ``--start`` ensures the owner (first launch). A reconnect discovers only, except ``--recover``
@@ -17,7 +17,7 @@ import sys
 # dist/scripts/ (a separate Nix store path), so parents[2] is only right in a source tree.
 # localGatewayBootstrap.ts passes the root it put on PYTHONPATH.
 def python_root() -> Path:
-    return Path(os.environ.get("HERMES_PYTHON_SRC_ROOT") or Path(__file__).resolve().parents[2])
+    return Path(os.environ.get("ISKRA_PYTHON_SRC_ROOT") or Path(__file__).resolve().parents[2])
 
 
 sys.path.insert(0, str(python_root()))
@@ -30,7 +30,7 @@ BOOTSTRAP_REMEDY = "gateway unavailable: run `hermes pm repair`, then restart th
 def bootstrap(start: bool, recover: bool = False) -> dict:
     from pm.environments import NoCommittedEnvironment, activate_dependencies
 
-    # Ink runs this on HERMES_PYTHON with PYTHONPATH=<root> only. On a source install that is PM's
+    # Ink runs this on ISKRA_PYTHON with PYTHONPATH=<root> only. On a source install that is PM's
     # store Python, which owns no packages, and the no-owner discovery fallback already imports one
     # (gateway.status -> utils -> hermes_yaml -> ruamel): boot the committed generation first, as
     # hermes_bootstrap does for every other entry point.
@@ -42,9 +42,9 @@ def bootstrap(start: bool, recover: bool = False) -> dict:
         # client retries: a one-off read error must not end the TUI's gateway for its lifetime.
         raise ImportError(f"dependency environment unavailable: {exc}") from exc
     from hermes_constants import get_hermes_home
-    from hermes_cli.gateway_client import gateway_ws_target
-    from hermes_cli.gateway_runtime import GatewayDiscovery
-    from hermes_cli.gateway_runtime_attach import (GatewayAttach, TicketUnavailable, attach_gateway,
+    from iskra_cli.gateway_client import gateway_ws_target
+    from iskra_cli.gateway_runtime import GatewayDiscovery
+    from iskra_cli.gateway_runtime_attach import (GatewayAttach, TicketUnavailable, attach_gateway,
                                                    failure_message, scrub_client_launch_env)
 
     scrub_client_launch_env()

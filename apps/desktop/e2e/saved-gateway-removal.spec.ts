@@ -20,7 +20,7 @@ import { buildAppEnv, createSandbox, launchDesktop } from './fixtures'
 import { allowErrorBanners, expect, test } from './test'
 
 const outPath = (file: string): string =>
-  process.env.HERMES_E2E_OUT ? path.join(process.env.HERMES_E2E_OUT, file) : test.info().outputPath(file)
+  process.env.ISKRA_E2E_OUT ? path.join(process.env.ISKRA_E2E_OUT, file) : test.info().outputPath(file)
 
 interface FakeSocket {
   send: (data: string) => void
@@ -179,7 +179,7 @@ test('a removed saved gateway stays removed after relaunch with a stale connecti
     { mode: 0o600 }
   )
 
-  const env = buildAppEnv(sandbox, { HERMES_DESKTOP_DEV_SERVER: '' })
+  const env = buildAppEnv(sandbox, { ISKRA_DESKTOP_DEV_SERVER: '' })
   const report: string[] = []
   const store = path.join(sandbox.hermesHome, 'gateway-connections.json')
   const ids = (registry: any) => registry.connections.map((c: any) => c.id).join(',')

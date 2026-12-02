@@ -82,9 +82,9 @@ def homes(tmp_path, monkeypatch):
         (plugin_dir / "__init__.py").write_text(
             "# MemoryProvider\nfrom sharedmem_singleton import register\n", encoding="utf-8")
         (home / "config.yaml").write_text("memory:\n  provider: sharedmem\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("ISKRA_HOME", str(root))
     from agent.secret_scope import reset_multiplex_context, set_multiplex_context
-    from hermes_cli.plugins import _reset_plugin_managers_for_tests
+    from iskra_cli.plugins import _reset_plugin_managers_for_tests
     _reset_plugin_managers_for_tests()
     token = set_multiplex_context(True)
     try:

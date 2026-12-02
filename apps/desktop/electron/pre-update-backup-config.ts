@@ -33,7 +33,7 @@ export async function readPreUpdateBackupEnabled(
 
     const result = await run(resolvedRuntime.command, resolvedRuntime.args, {
       encoding: 'utf8',
-      env: { ...process.env, ...resolvedRuntime.env, HERMES_HOME: hermesHome },
+      env: { ...process.env, ...resolvedRuntime.env, ISKRA_HOME: hermesHome },
       shell: Boolean(resolvedRuntime.shell),
       timeout: 15_000,
       windowsHide: true

@@ -434,7 +434,7 @@ test('the hand-off counts as started only when a real legacy script process take
   const startedAt = Math.floor(Date.now() / 1000)
 
   // A real old-style "script": waits, then claims the marker in its own name,
-  // echoing HERMES_UPDATE_STARTED_AT on line 2.
+  // echoing ISKRA_UPDATE_STARTED_AT on line 2.
   const script = spawn(
     process.execPath,
     [

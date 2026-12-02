@@ -19,7 +19,7 @@ describe('local client version source', (): void => {
       expect(options.cwd).toBe('/isolated/hermes')
       expect(options.timeout).toBe(PROBE_TIMEOUT_MS)
       expect(options.maxBuffer).toBe(64 * 1024)
-      expect(options.env.HERMES_HOME).toBe('/isolated/home')
+      expect(options.env.ISKRA_HOME).toBe('/isolated/home')
 
       return 'Hermes Agent v0.21.5+6644.gb412ee9 (local)\n'
     })
@@ -60,9 +60,9 @@ describe('local client version source', (): void => {
       try {
         const root: string = path.join(base, 'checkout')
         const home: string = path.join(base, 'home')
-        fs.mkdirSync(path.join(root, 'hermes_cli'), { recursive: true })
+        fs.mkdirSync(path.join(root, 'iskra_cli'), { recursive: true })
         fs.mkdirSync(path.join(root, 'pm'))
-        fs.writeFileSync(path.join(root, 'hermes_cli', '_launchers.py'), '')
+        fs.writeFileSync(path.join(root, 'iskra_cli', '_launchers.py'), '')
         fs.mkdirSync(path.join(home, 'bin'), { recursive: true })
         fs.writeFileSync(
           path.join(home, 'bin', 'hermes'),

@@ -26,7 +26,7 @@ def store_fixture(tmp_path):
 
 
 def _deferred_room(tmp_path, monkeypatch, store):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / ".hermes"))
     monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
     (tmp_path / ".hermes" / "profiles" / "reviewer").mkdir(parents=True)
     (tmp_path / ".hermes" / "profiles" / "reviewer" / "config.yaml").write_text("{}\n")

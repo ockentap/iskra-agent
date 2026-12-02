@@ -34,7 +34,7 @@ def _build_codex_gpt5_autoraise_notice(
 
 
 def _codex_gpt55_autoraise_notice_marker():
-    """Per-profile marker path (``$HERMES_HOME`` is profile-scoped; not a config key)."""
+    """Per-profile marker path (``$ISKRA_HOME`` is profile-scoped; not a config key)."""
     return get_hermes_home() / ".codex_gpt55_autoraise_notice"
 
 

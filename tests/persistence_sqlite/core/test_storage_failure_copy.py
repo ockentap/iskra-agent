@@ -41,7 +41,7 @@ def test_action_command_is_pinned_to_the_failing_profile(monkeypatch, tmp_path):
     whose state.db is not the process default; a bare ``iskra`` follows active_profile)."""
     from hermes_constants import profile_cli_selector
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes" / "profiles" / "research"))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / ".hermes" / "profiles" / "research"))
     selector = profile_cli_selector()
     assert selector.strip()
     for exc in (sqlite3.OperationalError("database is locked"), sqlite3.DatabaseError("malformed"), None):

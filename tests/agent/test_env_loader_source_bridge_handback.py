@@ -10,11 +10,11 @@ import os
 import pytest
 
 from gateway.config_loader import load_yaml_layer
-from hermes_cli import env_loader
+from iskra_cli import env_loader
 from tests.agent.test_env_loader_reload_restore import _register_fake_source
 
 KEY = "TELEGRAM_ALLOWED_USERS"
-MARKER = "HERMES_BRIDGED_" + KEY
+MARKER = "ISKRA_BRIDGED_" + KEY
 
 
 @pytest.fixture(autouse=True)
@@ -26,7 +26,7 @@ def _isolated(tmp_path, monkeypatch):
     for name in ("_LOADED_DOTENV_KEYS", "_MANAGED_DOTENV_KEYS"):
         monkeypatch.setattr(env_loader, name, set())
     monkeypatch.setattr(env_loader, "_DOTENV_PUBLISHED", {})
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     for key in (KEY, MARKER):  # setenv first so teardown also removes what the loaders write
         monkeypatch.setenv(key, "")
         monkeypatch.delenv(key)

@@ -29,7 +29,7 @@ from persistence.conversation.search import SearchHit, SearchSort
 from persistence.conversation.sessions import BOUNDARY_END_REASONS, RecentBrowseQuery, SessionRecord
 from persistence.sqlite._state.common import _PREVIEW_MAX_CHARS
 
-# Hidden from browsing/searching — integrations (HERMES_SESSION_SOURCE=tool), delegate
+# Hidden from browsing/searching — integrations (ISKRA_SESSION_SOURCE=tool), delegate
 # subagent runs, kanban workers are not the user's history.
 _HIDDEN_SESSION_SOURCES = ("kanban", "subagent", "tool")
 # Searchable but DEMOTED below interactive sessions: cron vocabulary dominates bare
@@ -385,7 +385,7 @@ def _session_link(session_id: str, profile: str | None = None) -> str:
     emits, so it renders as a titled link. The profile segment is omitted when it
     can't be named confidently (a bare id still resolves, just not across profiles)."""
     def _active():
-        from hermes_cli.profiles import get_active_profile_name
+        from iskra_cli.profiles import get_active_profile_name
         resolved = get_active_profile_name()
         return "" if resolved == "custom" else resolved
     name = (profile or "").strip() or _quiet(_active, "", "get_active_profile_name failed for session link")
@@ -745,7 +745,7 @@ def _cross_profile_reads_confined() -> bool:
     launch profile's home.
     """
     from agent.secret_scope import serves_routed_profile
-    from hermes_cli.profiles import get_profile_dir
+    from iskra_cli.profiles import get_profile_dir
     from hermes_constants import get_hermes_home, hermes_home_key
     from tools.approval_context import is_local_interactive_session
     if not serves_routed_profile() or is_local_interactive_session():
@@ -757,7 +757,7 @@ def _resolve_profile_db(profile: str, handles: ExitStack):
     """Another profile's store opened read-only (safe on a live DB) and closed with *handles*; None = current."""
     if profile is None or not str(profile).strip():
         return None
-    from hermes_cli import profiles as profiles_mod
+    from iskra_cli import profiles as profiles_mod
     from hermes_constants import get_hermes_home, hermes_home_key
     from persistence_assembly import open_persistence_reader
     canon = profiles_mod.normalize_profile_name(profile)

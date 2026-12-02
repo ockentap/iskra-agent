@@ -27,7 +27,7 @@ Full reference: https://ockentap.github.io/iskra-agent/docs/user-guide/configura
 ### Toolsets
 
 Enable/disable via `iskra tools` (interactive) or `iskra tools enable/disable NAME`.
-Full enumeration: `TOOLSETS` dict in `toolsets.py` (`_HERMES_CORE_TOOLS` is the default bundle most platforms inherit).
+Full enumeration: `TOOLSETS` dict in `toolsets.py` (`_ISKRA_CORE_TOOLS` is the default bundle most platforms inherit).
 
 | Toolset | What it provides |
 |---------|-----------------|

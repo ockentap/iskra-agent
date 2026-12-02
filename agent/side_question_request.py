@@ -70,10 +70,10 @@ def _agent_provider_refusal(agent: Any) -> Optional[str]:
     """Why ``agent``'s runtime cannot serve a text-only side request, or None.
 
     MoA fans out to advisor models; an agent-as-provider (ACP CLI shim, external-process
-    provider, codex app-server, a client declaring ``SUPPORTS_HERMES_TOOL_CALLS = False``)
+    provider, codex app-server, a client declaring ``SUPPORTS_ISKRA_TOOL_CALLS = False``)
     runs its own tools on the remote side, which no client-side drop can stop."""
     from agent.background_review import _parent_can_emit_tool_calls
-    from hermes_cli.runtime_provider_backends import _is_external_process_provider
+    from iskra_cli.runtime_provider_backends import _is_external_process_provider
 
     if agent.provider == "moa":
         return "moa"

@@ -33,7 +33,7 @@ No admin rights required. The installer goes to `%LOCALAPPDATA%\iskra\` and adds
 
 | Parameter | Purpose |
 |---|---|
-| `-Channel stable\|main` | `stable` (default): the latest published release. `main`: every commit, saved like `iskra update --set-channel main`. `$env:HERMES_INSTALL_CHANNEL` sets it for a plain `irm \| iex`. |
+| `-Channel stable\|main` | `stable` (default): the latest published release. `main`: every commit, saved like `iskra update --set-channel main`. `$env:ISKRA_INSTALL_CHANNEL` sets it for a plain `irm \| iex`. |
 | `-Branch NAME` | Select the source branch; default `main`. Another branch is installed at its tip. |
 | `-Commit SHA` | Select a commit after the branch checkout. |
 | `-HermesHome PATH` | Select the data directory. |
@@ -165,14 +165,14 @@ process can fail to start a WindowsApps payload executable with `WinError 5`.
 Use the package's own launcher, or use conventional tools for a source checkout.
 Do not disable Windows security controls to work around that boundary.
 
-The current installer does not set `HERMES_GIT_BASH_PATH`. MinGit is not a
+The current installer does not set `ISKRA_GIT_BASH_PATH`. MinGit is not a
 replacement for Git for Windows with Bash.
 
 ## UTF-8 console on Windows
 
 Python's default stdio on Windows uses the console's active code page (usually cp1252 or cp437). Iskra's banner, slash-command list, tool feed, Rich panels, and skill descriptions all contain Unicode. Without intervention, any of that crashes with `UnicodeEncodeError: 'charmap' codec can't encode character…`.
 
-The fix is in `hermes_cli/stdio.py::configure_windows_stdio()`, called early in every entry point (`cli.py::main`, `hermes_cli/main.py::main`, `gateway/run.py::main`). It:
+The fix is in `iskra_cli/stdio.py::configure_windows_stdio()`, called early in every entry point (`cli.py::main`, `iskra_cli/main.py::main`, `gateway/run.py::main`). It:
 
 1. Flips the console code page to CP_UTF8 (65001) via `kernel32.SetConsoleCP` / `SetConsoleOutputCP`.
 2. Reconfigures `sys.stdout` / `sys.stderr` / `sys.stdin` to UTF-8 with `errors='replace'`.
@@ -181,7 +181,7 @@ The fix is in `hermes_cli/stdio.py::configure_windows_stdio()`, called early in 
 
 Idempotent. No-op on non-Windows.
 
-**Opt out:** `HERMES_DISABLE_WINDOWS_UTF8=1` in the environment falls back to the legacy cp1252 stdio path. Useful for bisecting an encoding bug; unlikely to be the right setting in normal operation.
+**Opt out:** `ISKRA_DISABLE_WINDOWS_UTF8=1` in the environment falls back to the legacy cp1252 stdio path. Useful for bisecting an encoding bug; unlikely to be the right setting in normal operation.
 
 ## The editor (`Ctrl-X Ctrl-E`, `/edit`)
 
@@ -227,9 +227,9 @@ iskra gateway install
 
 What happens under the hood:
 
-1. `schtasks /Create /TN Hermes_Gateway /XML <file>` — registers a logon-triggered task whose XML principal (`InteractiveToken`, `LeastPrivilege`) runs it at your login with standard (non-elevated) permissions. Registering it asks for UAC once; the task itself never runs elevated.
-2. If schtasks is blocked by group policy, falls back to writing a small `Hermes_Gateway.vbs` launcher (run hidden via `wscript.exe`) into `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup`. Same effect, slightly cruder. A VBScript is used rather than a `cmd.exe` shortcut because a console allocated at logon can receive a close event that kills the gateway before it finishes starting.
-   Only one of the two is ever kept: a successful task install removes any Startup-folder entry (including a legacy `Hermes_Gateway.cmd`), the fallback is skipped while a task is still registered, and `iskra update` / `iskra doctor --fix` clean up older installs that have both, since both would launch the gateway at logon.
+1. `schtasks /Create /TN Iskra_Gateway /XML <file>` — registers a logon-triggered task whose XML principal (`InteractiveToken`, `LeastPrivilege`) runs it at your login with standard (non-elevated) permissions. Registering it asks for UAC once; the task itself never runs elevated.
+2. If schtasks is blocked by group policy, falls back to writing a small `Iskra_Gateway.vbs` launcher (run hidden via `wscript.exe`) into `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup`. Same effect, slightly cruder. A VBScript is used rather than a `cmd.exe` shortcut because a console allocated at logon can receive a close event that kills the gateway before it finishes starting.
+   Only one of the two is ever kept: a successful task install removes any Startup-folder entry (including a legacy `Iskra_Gateway.cmd`), the fallback is skipped while a task is still registered, and `iskra update` / `iskra doctor --fix` clean up older installs that have both, since both would launch the gateway at logon.
 3. Spawns the gateway **detached via `pythonw.exe`** — not `python.exe`. `pythonw.exe` has no console attached, which immunizes it against `CTRL_C_EVENT` broadcasts from sibling processes (a real issue that used to kill the gateway when you Ctrl+C'd anything in the same process group).
 
 Flags used when spawning: `DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW | CREATE_BREAKAWAY_FROM_JOB`.
@@ -246,7 +246,7 @@ iskra gateway uninstall   # Removes schtasks entry, Startup shortcut, pid file
 
 `iskra gateway status` is idempotent — call it a thousand times in a row and it will never accidentally kill the gateway. (Pre-PR #21561 it silently did, via `os.kill(pid, 0)` colliding with `CTRL_C_EVENT` at the C level — see "process management internals" below if you care about the story.)
 
-Login auto-start is only ever installed on an explicit answer: `iskra gateway install`, a `Y` on a real terminal, or `HERMES_GATEWAY_INSTALL_START_ON_LOGIN=1`. A scripted or piped `iskra gateway start` (no TTY, or `HERMES_NONINTERACTIVE=1`) starts the gateway without touching the Scheduled Task or the Startup folder; set `HERMES_GATEWAY_INSTALL_START_ON_LOGIN=0` to skip the question on a terminal too.
+Login auto-start is only ever installed on an explicit answer: `iskra gateway install`, a `Y` on a real terminal, or `ISKRA_GATEWAY_INSTALL_START_ON_LOGIN=1`. A scripted or piped `iskra gateway start` (no TTY, or `ISKRA_NONINTERACTIVE=1`) starts the gateway without touching the Scheduled Task or the Startup folder; set `ISKRA_GATEWAY_INSTALL_START_ON_LOGIN=0` to skip the question on a terminal too.
 
 ### Why not a Windows Service?
 
@@ -260,7 +260,7 @@ Iskra never sets up `iskra dashboard` or `iskra serve` to start by itself, so a 
 iskra gateway migrate --backends --apply
 ```
 
-Run them one at a time, in the order printed; lines that start with `#` tell you what to do instead of being run. Every `iskra` command names the profile (`iskra -p default ...` for the default one), so a profile chosen with `iskra profile use` does not redirect it. Under a Iskra root other than the standard one, every `iskra` line also sets it (`$env:HERMES_HOME='C:\Teams\iskra'; iskra -p work ...`) and the steps start with `# these lines set HERMES_HOME for this Iskra root: run them in PowerShell, not Command Prompt`: those steps are PowerShell only. For a Task Scheduler task named `Iskra Dashboard` that runs `iskra dashboard --no-open --host 0.0.0.0 --port 9119` in the default profile, they are:
+Run them one at a time, in the order printed; lines that start with `#` tell you what to do instead of being run. Every `iskra` command names the profile (`iskra -p default ...` for the default one), so a profile chosen with `iskra profile use` does not redirect it. Under a Iskra root other than the standard one, every `iskra` line also sets it (`$env:ISKRA_HOME='C:\Teams\iskra'; iskra -p work ...`) and the steps start with `# these lines set ISKRA_HOME for this Iskra root: run them in PowerShell, not Command Prompt`: those steps are PowerShell only. For a Task Scheduler task named `Iskra Dashboard` that runs `iskra dashboard --no-open --host 0.0.0.0 --port 9119` in the default profile, they are:
 
 ```powershell
 iskra -p default webapp --build-only
@@ -290,8 +290,8 @@ The printed steps hold the real PID, the Iskra home and the full path of the sho
 
 Pick the gateway line by what `iskra gateway status` prints. Whenever it shows a gateway process running ('Gateway process running' or 'Running manually'), run `iskra -p default gateway restart`, whether or not a Scheduled Task or Startup entry is registered: `iskra gateway start` only reports a gateway that already runs, and a running gateway reads `webapp.*` only when it restarts, so it would never take the port the old backend freed. Only with no gateway process: 'Gateway is not running' (no service installed) means `install`, and 'No gateway process detected' (a task or entry, stopped) means `start`. When `iskra webapp --status` shows the gateway serving the address, open the old address in a browser (the public `https://` one when there is one) and sign in.
 
-- The sign-in stays: a username and password in `config.yaml` (`dashboard.basic_auth`) apply to the Webapp too. When the old backend got sign-in settings from its own environment, the steps name the `HERMES_DASHBOARD_*` variables to copy into the Iskra `.env` file (never their values).
-- A public address stays only if you copy it. The Webapp builds its sign-in callback on `webapp.public_url` and never reads `HERMES_DASHBOARD_PUBLIC_URL` or `dashboard.public_url`. The old backend used the first of these that is an `http://` or `https://` URL (a blank or malformed value is skipped): `HERMES_DASHBOARD_PUBLIC_URL` in the Iskra `.env` file (it overrides the environment), then `HERMES_DASHBOARD_PUBLIC_URL` in the environment the task or shortcut gave it, then `dashboard.public_url` (`iskra -p default config get dashboard.public_url`). When it had one and `webapp.public_url` is unset, the steps add a line that says to copy it: open `config.yaml` with `iskra -p default config edit` and set `webapp.public_url` under `webapp:` to that address, before the gateway line. The steps never put the address on a command line, because PowerShell expands `$` inside double quotes.
+- The sign-in stays: a username and password in `config.yaml` (`dashboard.basic_auth`) apply to the Webapp too. When the old backend got sign-in settings from its own environment, the steps name the `ISKRA_DASHBOARD_*` variables to copy into the Iskra `.env` file (never their values).
+- A public address stays only if you copy it. The Webapp builds its sign-in callback on `webapp.public_url` and never reads `ISKRA_DASHBOARD_PUBLIC_URL` or `dashboard.public_url`. The old backend used the first of these that is an `http://` or `https://` URL (a blank or malformed value is skipped): `ISKRA_DASHBOARD_PUBLIC_URL` in the Iskra `.env` file (it overrides the environment), then `ISKRA_DASHBOARD_PUBLIC_URL` in the environment the task or shortcut gave it, then `dashboard.public_url` (`iskra -p default config get dashboard.public_url`). When it had one and `webapp.public_url` is unset, the steps add a line that says to copy it: open `config.yaml` with `iskra -p default config edit` and set `webapp.public_url` under `webapp:` to that address, before the gateway line. The steps never put the address on a command line, because PowerShell expands `$` inside double quotes.
 - When a chat turn is running on the old backend, the command says how many: stopping it interrupts them, so let them finish first.
 - Afterwards the task stays disabled (or the shortcut set aside) across restarts. Started by hand later on the same address, the old `iskra dashboard` finds the port taken and its message names the gateway. See [What clients notice after the move](./features/web-dashboard.md#after-the-move).
 
@@ -305,7 +305,7 @@ Pick the gateway line by what `iskra gateway status` prints. Whenever it shows a
 | `%LOCALAPPDATA%\iskra\bin\` | Source-install CLI launchers. MSIX instead provides execution aliases. |
 | `%LOCALAPPDATA%\iskra\` | User configuration, credentials, sessions, plugins, skills, and logs. |
 
-These are default paths. `HERMES_HOME` and installer path arguments can change
+These are default paths. `ISKRA_HOME` and installer path arguments can change
 them. A full deletion of `%LOCALAPPDATA%\iskra` also deletes user data and
 can affect other installations that share it. Use the uninstall command or
 Windows package removal instead of deleting that root to repair an app.
@@ -337,7 +337,7 @@ iskra --version
 
 ### Environment variables
 
-Iskra honors both `$env:X` (process-scope) and User environment variables (permanent, set in System Properties → Environment Variables). Setting API keys in `%LOCALAPPDATA%\iskra\.env` (your `HERMES_HOME`) is the normal path — same as Linux:
+Iskra honors both `$env:X` (process-scope) and User environment variables (permanent, set in System Properties → Environment Variables). Setting API keys in `%LOCALAPPDATA%\iskra\.env` (your `ISKRA_HOME`) is the normal path — same as Linux:
 
 ```
 OPENROUTER_API_KEY=sk-or-...
@@ -352,7 +352,7 @@ These only affect native Windows installs:
 
 | Variable | Effect |
 |---|---|
-| `HERMES_DISABLE_WINDOWS_UTF8` | Set to `1` to disable the UTF-8 stdio shim and fall back to the locale code page. Useful for bisecting an encoding bug. |
+| `ISKRA_DISABLE_WINDOWS_UTF8` | Set to `1` to disable the UTF-8 stdio shim and fall back to the locale code page. Useful for bisecting an encoding bug. |
 | `EDITOR` / `VISUAL` | Your editor for `/edit` and `Ctrl-X Ctrl-E`. Iskra defaults to `notepad` if both are unset. |
 
 ## Uninstall
@@ -370,10 +370,10 @@ For MSIX or Store installations, remove the app through Windows Settings →
 Apps → Installed apps. The CLI refuses to delete package-owned code.
 
 :::caution User-data deletion
-Before deleting data, stop every Iskra process that uses the selected `HERMES_HOME` and make a backup.
+Before deleting data, stop every Iskra process that uses the selected `ISKRA_HOME` and make a backup.
 Review `iskra uninstall --dry-run` before choosing a data-removal mode.
 Do not recursively delete the default data root to repair one application or profile.
-A custom `HERMES_HOME` can be elsewhere, and package removal does not remove that data.
+A custom `ISKRA_HOME` can be elsewhere, and package removal does not remove that data.
 :::
 
 The `iskra uninstall` CLI subcommand also handles the case where the schtasks entry was registered under a different task name (older installs) — it searches by install path rather than by hardcoded task name.
@@ -400,7 +400,7 @@ You hit a shebang-script invocation that bypassed the `.cmd` shim. Iskra resolve
 Your download of `install.ps1` picked up a UTF-8 BOM. The `irm | iex` form strips BOMs automatically; `[scriptblock]::Create((irm ...))` does not. Re-run with the simple `irm | iex` form, or download the script manually and save it without a BOM via `[IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $false))`.
 
 **Gateway won't stay running after restart.**
-Check `iskra gateway status` — it merges the schtasks entry, the Startup-folder shortcut (if used), and the live PID. If schtasks is registered but not running, group policy may be blocking `ONLOGON` triggers. Run `schtasks /Query /TN Hermes_Gateway /V /FO LIST` (`Hermes_Gateway_<profile>` for a named profile) to see the task's failure reason. The Startup-folder fallback engages automatically only when `schtasks` itself fails to register the task; there is no environment variable or flag to force it.
+Check `iskra gateway status` — it merges the schtasks entry, the Startup-folder shortcut (if used), and the live PID. If schtasks is registered but not running, group policy may be blocking `ONLOGON` triggers. Run `schtasks /Query /TN Iskra_Gateway /V /FO LIST` (`Iskra_Gateway_<profile>` for a named profile) to see the task's failure reason. The Startup-folder fallback engages automatically only when `schtasks` itself fails to register the task; there is no environment variable or flag to force it.
 
 **`/edit` still does nothing after setting `$env:EDITOR`.**
 You set it in the current process only; close and reopen the shell, or set it at User scope in System Properties → Environment Variables. Verify with `echo $env:EDITOR` in a new PowerShell window.
@@ -412,7 +412,7 @@ with `browser.command_timeout` (the launch timeout floor, in seconds). Do not
 install an unrelated Playwright revision into a signed app payload.
 
 **Chinese / Japanese / Arabic characters show as `?` in the CLI.**
-The UTF-8 stdio shim didn't activate. Check that `HERMES_DISABLE_WINDOWS_UTF8` is NOT set (`Get-ChildItem env:HERMES_DISABLE_WINDOWS_UTF8`). If it's empty and you still see `?`, the console host (very old `cmd.exe`) may not support UTF-8 at all — switch to Windows Terminal.
+The UTF-8 stdio shim didn't activate. Check that `ISKRA_DISABLE_WINDOWS_UTF8` is NOT set (`Get-ChildItem env:ISKRA_DISABLE_WINDOWS_UTF8`). If it's empty and you still see `?`, the console host (very old `cmd.exe`) may not support UTF-8 at all — switch to Windows Terminal.
 
 **Gateway can't send Telegram photos — "`BadRequest: payload contains invalid characters`".**
 This is unrelated to Windows but sometimes surfaces first there. Usually it means your file path contains unescaped backslashes in a JSON body. Telegram should be receiving paths Iskra normalizes, not raw Windows paths — if you're seeing this inside a custom plugin, make sure you're passing the Iskra-provided path, not `str(Path(...))` from user input.

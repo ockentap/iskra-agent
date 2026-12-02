@@ -4,7 +4,7 @@ Tests cover:
 - Script field in job creation / storage / update
 - Script execution and output injection into prompts
 - Error handling (missing script, timeout, non-zero exit)
-- Path resolution (absolute, relative to HERMES_HOME/scripts/)
+- Path resolution (absolute, relative to ISKRA_HOME/scripts/)
 """
 
 import json
@@ -26,17 +26,17 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 @pytest.fixture
 def cron_env(tmp_path, monkeypatch):
-    """Isolated cron environment with temp HERMES_HOME."""
+    """Isolated cron environment with temp ISKRA_HOME."""
     hermes_home = tmp_path / ".hermes"
     hermes_home.mkdir()
     (hermes_home / "cron").mkdir()
     (hermes_home / "cron" / "output").mkdir()
     (hermes_home / "scripts").mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
 
     # Clear cached module-level paths
     import cron.jobs as jobs_mod
-    monkeypatch.setattr(jobs_mod, "HERMES_DIR", hermes_home)
+    monkeypatch.setattr(jobs_mod, "ISKRA_DIR", hermes_home)
     monkeypatch.setattr(jobs_mod, "CRON_DIR", hermes_home / "cron")
     monkeypatch.setattr(jobs_mod, "JOBS_FILE", hermes_home / "cron" / "jobs.json")
     monkeypatch.setattr(jobs_mod, "OUTPUT_DIR", hermes_home / "cron" / "output")
@@ -168,12 +168,12 @@ class TestRunJobScript:
 
     def test_script_subprocess_env_sanitized(self, cron_env, monkeypatch):
         """Cron scripts must not inherit Hermes provider env (SECURITY.md §2.3)."""
-        from tools.environments.local_env_policy import _HERMES_PROVIDER_ENV_BLOCKLIST
+        from tools.environments.local_env_policy import _ISKRA_PROVIDER_ENV_BLOCKLIST
         from cron.scheduler_script import _run_job_script
 
         # sorted() so the probed var is deterministic across runs
         # (frozenset iteration order varies with PYTHONHASHSEED).
-        blocked_var = min(_HERMES_PROVIDER_ENV_BLOCKLIST)
+        blocked_var = min(_ISKRA_PROVIDER_ENV_BLOCKLIST)
         monkeypatch.setenv(blocked_var, "must_not_leak")
 
         script = cron_env / "scripts" / "env_probe.py"
@@ -360,7 +360,7 @@ class TestRunJobScript:
         (deps / "snapshot.pth").write_text(f"{snapshot}\n", encoding="utf-8")
 
         monkeypatch.setattr(
-            "hermes_cli._launchers.resolve_store_python", lambda repo: Path(sys.executable)
+            "iskra_cli._launchers.resolve_store_python", lambda repo: Path(sys.executable)
         )
         monkeypatch.setattr("pm.environments.selected_venv", lambda repo: venv)
         monkeypatch.delenv("PYTHONPATH", raising=False)
@@ -401,7 +401,7 @@ class TestRunJobScript:
             raise RuntimeError("dependency environment is missing or outside this install")
 
         monkeypatch.setattr(
-            "hermes_cli._launchers.resolve_store_python", lambda repo: Path(sys.executable)
+            "iskra_cli._launchers.resolve_store_python", lambda repo: Path(sys.executable)
         )
         monkeypatch.setattr(
             "pm.environments.selected_venv",
@@ -481,7 +481,7 @@ class TestCronjobToolScript:
 
 
     def test_clear_script(self, cron_env, monkeypatch):
-        monkeypatch.setenv("HERMES_INTERACTIVE", "1")
+        monkeypatch.setenv("ISKRA_INTERACTIVE", "1")
         from tools.cronjob_tools import cronjob
 
         (cron_env / "scripts" / "some_script.py").write_text("print('hi')\n")
@@ -502,7 +502,7 @@ class TestCronjobToolScript:
         assert "script" not in update_result["job"]
 
     def test_list_shows_script(self, cron_env, monkeypatch):
-        monkeypatch.setenv("HERMES_INTERACTIVE", "1")
+        monkeypatch.setenv("ISKRA_INTERACTIVE", "1")
         from tools.cronjob_tools import cronjob
 
         (cron_env / "scripts" / "data_collector.py").write_text("print('hi')\n")
@@ -615,7 +615,7 @@ class TestCronjobToolScriptValidation:
 
 
     def test_create_with_traversal_script_rejected(self, cron_env, monkeypatch):
-        monkeypatch.setenv("HERMES_INTERACTIVE", "1")
+        monkeypatch.setenv("ISKRA_INTERACTIVE", "1")
         from tools.cronjob_tools import cronjob
 
         result = json.loads(cronjob(
@@ -635,9 +635,9 @@ class TestRunJobEnvVarCleanup:
         """Origin env vars must be cleaned up even if run_job fails early."""
         # Ensure env vars are clean before test
         for key in (
-            "HERMES_SESSION_PLATFORM",
-            "HERMES_SESSION_CHAT_ID",
-            "HERMES_SESSION_CHAT_NAME",
+            "ISKRA_SESSION_PLATFORM",
+            "ISKRA_SESSION_CHAT_ID",
+            "ISKRA_SESSION_CHAT_NAME",
         ):
             monkeypatch.delenv(key, raising=False)
 
@@ -664,9 +664,9 @@ class TestRunJobEnvVarCleanup:
             pass
 
         # Verify env vars were cleaned up by the finally block
-        assert os.environ.get("HERMES_SESSION_PLATFORM") is None
-        assert os.environ.get("HERMES_SESSION_CHAT_ID") is None
-        assert os.environ.get("HERMES_SESSION_CHAT_NAME") is None
+        assert os.environ.get("ISKRA_SESSION_PLATFORM") is None
+        assert os.environ.get("ISKRA_SESSION_CHAT_ID") is None
+        assert os.environ.get("ISKRA_SESSION_CHAT_NAME") is None
 
 
 class TestScriptTimeoutTreeKill:
@@ -799,7 +799,7 @@ class TestScriptTimeoutTreeKill:
             "time.sleep(30)\n",
             encoding="utf-8",
         )
-        monkeypatch.setenv("HERMES_CRON_SCRIPT_TIMEOUT", "2")
+        monkeypatch.setenv("ISKRA_CRON_SCRIPT_TIMEOUT", "2")
         monkeypatch.setattr(sched, "_SCRIPT_TIMEOUT", sched._DEFAULT_SCRIPT_TIMEOUT)
 
         ok, out = sched_script._run_job_script(

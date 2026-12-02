@@ -37,7 +37,7 @@ description: "如何为 Iskra 做贡献 — 开发环境配置、代码风格、
 ### PM 开发环境
 
 [PM 开发工作流](../reference/package-management.md#developer-workflow) 包含首次准备、激活、日常使用、依赖更新和当前 bootstrap 限制。
-请在准备环境前选择独立的开发 `HERMES_HOME`，避免实验代码迁移生产数据。
+请在准备环境前选择独立的开发 `ISKRA_HOME`，避免实验代码迁移生产数据。
 
 成功准备后，每次在仓库根目录的新 shell 中激活已有环境。
 
@@ -64,7 +64,7 @@ PowerShell 开头的点和空格用于 dot-source，不能省略。
 ### 独立开发和测试环境 {#manual-development-and-test-environment}
 
 先按 [PM 开发工作流](../reference/package-management.md#developer-workflow) 准备 Python 3.14。
-在该 checkout 中使用准备好的 Python，并保持相同的开发 `HERMES_HOME`。
+在该 checkout 中使用准备好的 Python，并保持相同的开发 `ISKRA_HOME`。
 PM 必须能够启动，才能构建独立测试环境：
 
 ```bash
@@ -76,11 +76,11 @@ python -m pm.build_env --source . --out .venv --group dev --group test
 PM 不会自动删除已有目录。不要通过原始 pip 或 uv 命令修改 Iskra 环境。
 
 测试 runner 自动发现仓库的 `.venv`。它会清除 `PYTHONPATH`，因此 pytest 必须安装在解释器自身的环境中。
-也可将 `--out` 指向仓库外的新路径，再将 `HERMES_PYTHON` 设为该环境的解释器。
+也可将 `--out` 指向仓库外的新路径，再将 `ISKRA_PYTHON` 设为该环境的解释器。
 Windows 上通过 Bash 运行 `scripts/run_tests.sh`，并预先准备本机 C++ 编译环境。
 
 独立测试环境不替代 PM 工具存储或应用的依赖选择。不要修改签名应用的载荷。
-运行开发实例前，选择临时的 `HERMES_HOME`，再使用 `iskra setup` 配置它。
+运行开发实例前，选择临时的 `ISKRA_HOME`，再使用 `iskra setup` 配置它。
 不要把生产凭据复制到 checkout。
 
 从仓库根目录运行 `pnpm install --frozen-lockfile` 安装 JS workspaces。网站是独立的 npm 项目：
@@ -95,7 +95,7 @@ npm run build:fast --prefix website
 `npx`、`npm exec` 和 `npm run` 仍可使用，因此 MCP 服务器和工具照常启动。但 `engine-strict` 作用于整个检出目录：这些目录本身，以及通过根目录 `.npmrc` 作用于所有没有自己 `package.json` 的位置（`agent/`、`tools/`、Docker 镜像的 `/opt/hermes`）。在这些位置，如果 `npx` 要安装的包或它带入的任一非可选依赖声明的 `engines` 与当前 Node 或 npm 不符，`npx` 会拒绝安装，而在检出目录之外只会警告。
 
 图标从 `assets/nous-girl-*.svg` 和 `assets/backgrounds/` 生成。
-`node scripts/generate-icons.mjs` 使用 Iskra 运行时 Python（`HERMES_PYTHON`，否则为 PATH 上的 `python`）渲染图标：Pillow 和 resvg-py 是核心依赖。不要提交生成的 PNG/ICO/ICNS 文件。
+`node scripts/generate-icons.mjs` 使用 Iskra 运行时 Python（`ISKRA_PYTHON`，否则为 PATH 上的 `python`）渲染图标：Pillow 和 resvg-py 是核心依赖。不要提交生成的 PNG/ICO/ICNS 文件。
 
 ### 运行测试
 
@@ -103,7 +103,7 @@ npm run build:fast --prefix website
 scripts/run_tests.sh
 ```
 
-该脚本清除凭据环境、设置 UTC 和临时 `HERMES_HOME`，并使用独立子进程运行各测试文件。
+该脚本清除凭据环境、设置 UTC 和临时 `ISKRA_HOME`，并使用独立子进程运行各测试文件。
 不同文件可并行，单个文件内的测试串行执行。不要绕过脚本直接运行 pytest。
 
 ## 代码风格

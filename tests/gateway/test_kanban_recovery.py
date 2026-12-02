@@ -18,7 +18,7 @@ from tests.fixtures.child_env import hermes_child_env
 def test_owner_board_recovery(tmp_path, mode):
     repo = Path(__file__).resolve().parents[2]
     env = hermes_child_env(('PATH', 'LANG', 'TZ', 'TIRITH_ENABLED'))
-    env.update(HOME=str(tmp_path / 'user'), HERMES_HOME=str(tmp_path / 'state'),
+    env.update(HOME=str(tmp_path / 'user'), ISKRA_HOME=str(tmp_path / 'state'),
                PYTHONPATH=str(repo), KANBAN_RECOVERY_MODE=mode)
     result = subprocess.run([sys.executable, str(repo / 'tests/gateway/fixtures/kanban_recovery_probe.py')],
                             cwd=repo, env=env, stdin=subprocess.DEVNULL,

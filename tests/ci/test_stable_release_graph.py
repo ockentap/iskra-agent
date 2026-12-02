@@ -433,7 +433,7 @@ def test_claim_custody_and_final_payload_identity_reach_every_privileged_phase()
     desktop = workflow("desktop-bundled-release.yml")
     assert "release-epoch" in desktop["jobs"]["validate"]["outputs"]
     for termux_job in ("termux-deb-release", "termux-deb-commit", "termux-deb"):
-        assert "HERMES_RELEASE_EPOCH" not in desktop["jobs"][termux_job]["env"]
+        assert "ISKRA_RELEASE_EPOCH" not in desktop["jobs"][termux_job]["env"]
     # B3: each build group stages its own receipt before its smoke, and the
     # receipt URL and digest cross the call boundary as workflow outputs.
     assert "manifest-url" not in desktop["on"]["workflow_call"]["outputs"]

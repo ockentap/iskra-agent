@@ -114,7 +114,7 @@ Build your own only if you want the packages in a custom image. The official
 `docker build .` stays lean:
 
 ```bash
-docker build --build-arg HERMES_BOT_DESKTOP=1 -t hermes-agent:screen .
+docker build --build-arg ISKRA_BOT_DESKTOP=1 -t hermes-agent:screen .
 ```
 
 It adds TigerVNC, the Xfce components and the distro `chromium` (the sandbox
@@ -184,9 +184,9 @@ controller drops back to watching.
 
 While the screen runs, the bot's browser tool and the dock's **Browser** icon are
 the same browser: the Chromium `browser_exec` drives, with one persistent
-user-data-dir per bot (`<HERMES_HOME>/bot-desktop/browser-profile`; set
+user-data-dir per bot (`<ISKRA_HOME>/bot-desktop/browser-profile`; set
 `browser.user_data_dir` to pin your own — `~` expands, and a relative path such
-as `pin` resolves against that bot's `HERMES_HOME`, i.e. `<HERMES_HOME>/pin`).
+as `pin` resolves against that bot's `ISKRA_HOME`, i.e. `<ISKRA_HOME>/pin`).
 Click Browser during a takeover and you
 are in the bot's own windows and cookie jar; what you sign in to is what the bot
 uses afterwards and in every later session, until the site expires the login.
@@ -194,7 +194,7 @@ Set `browser.headed: true` so the bot's own browsing is visible on the screen to
 
 The dock is seeded **once**, the first time the screen starts for a profile.
 The guard is the panel layout file
-`<HERMES_HOME>/bot-desktop/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml`:
+`<ISKRA_HOME>/bot-desktop/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml`:
 while it exists the launcher leaves the panel alone, so changing
 `browser.executable_path` or `browser.user_data_dir` and restarting the
 screen does not re-pin the Browser icon. Delete that file and the dock is
@@ -323,7 +323,7 @@ sandbox).
 
 Runtime state inside the sandbox (X socket, cookie, launcher log) lives under
 `<sandbox tmp>/hermes-bot-desktop/<profile>/`; the host keeps only a marker under
-`<HERMES_HOME>/bot-desktop/`. The browser profile (logins, cookies) lives in the
+`<ISKRA_HOME>/bot-desktop/`. The browser profile (logins, cookies) lives in the
 desktop user's home inside the sandbox, `~/.hermes/bot-desktop/browser-profile`,
 shared by the agent's browser and the dock's **Browser** icon. It follows the
 container's own persistence: kept across stops and restarts of a persisted
@@ -352,7 +352,7 @@ flag to `true` for a headless host that should bring its screen up the first
 time the bot calls `computer_use` or opens a headed browser (`browser.headed:
 true`) and no display is available.
 
-State lives under `<HERMES_HOME>/bot-desktop/` per profile (RFB Unix socket,
+State lives under `<ISKRA_HOME>/bot-desktop/` per profile (RFB Unix socket,
 Xauthority, launcher log, per-profile xfconf).
 
 ## How it works
@@ -373,7 +373,7 @@ Xauthority, launcher log, per-profile xfconf).
 - **Control lease.** The gateway drops keyboard, pointer and clipboard messages
   from any viewer that does not hold the lease, at the RFB byte level; noVNC's
   view-only flag is only the UI hint. The same lease gates `computer_use` and
-  the browser tools. It is a file under `<HERMES_HOME>/bot-desktop/`: no file
+  the browser tools. It is a file under `<ISKRA_HOME>/bot-desktop/`: no file
   means the bot holds control (a fresh profile); a file that exists but cannot
   be read or parsed fails closed — the bot is treated as locked out until the
   next successful hand-off rewrites it. Xvnc never pushes the screen's clipboard
@@ -388,7 +388,7 @@ Xauthority, launcher log, per-profile xfconf).
 - **"Screen packages missing"** — click **Install on host** in the pane, or run
   the printed install line on the gateway host (not on the machine running
   Iskra Desktop). The pane refuses a second install while one is running.
-- **Screen starts then stops** — read `<HERMES_HOME>/bot-desktop/launcher.log`.
+- **Screen starts then stops** — read `<ISKRA_HOME>/bot-desktop/launcher.log`.
 - **Typing produces wrong characters during a takeover** — the screen runs a
   US keymap so RFB keysyms and cua-driver agree, and noVNC sends raw keycodes
   (QEMU extended key events) once Xvnc offers them, so on a non-US physical

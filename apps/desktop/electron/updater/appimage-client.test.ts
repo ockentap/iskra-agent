@@ -145,7 +145,7 @@ describe('relaunchUpdatedAppImage', () => {
       APPDIR: mount,
       PATH: `${mount}/usr/bin:/usr/bin`,
       LD_LIBRARY_PATH: `${mount}/usr/lib`,
-      HERMES_DESKTOP_READY_FD: '5',
+      ISKRA_DESKTOP_READY_FD: '5',
       APPIMAGE_SILENT_INSTALL: 'true'
     })
 
@@ -156,7 +156,7 @@ describe('relaunchUpdatedAppImage', () => {
     expect(env).toMatchObject({ PATH: '/usr/bin', APPIMAGE_SILENT_INSTALL: 'true' })
     expect(env).not.toHaveProperty('APPDIR')
     expect(env).not.toHaveProperty('LD_LIBRARY_PATH')
-    expect(env).not.toHaveProperty('HERMES_DESKTOP_READY_FD')
+    expect(env).not.toHaveProperty('ISKRA_DESKTOP_READY_FD')
     expect(env).not.toHaveProperty('APPIMAGE_EXTRACT_AND_RUN')
   })
 

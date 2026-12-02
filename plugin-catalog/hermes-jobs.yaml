@@ -25,5 +25,5 @@ capabilities:
     - jobs
   provides_middleware: []
   requires_env:
-    - HERMES_JOBS_GOOGLE_CLIENT_ID
-    - HERMES_JOBS_GOOGLE_CLIENT_SECRET
+    - ISKRA_JOBS_GOOGLE_CLIENT_ID
+    - ISKRA_JOBS_GOOGLE_CLIENT_SECRET

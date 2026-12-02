@@ -210,7 +210,7 @@ _SESSION_GET_KEYS = ('busy', 'verbose', 'yolo', 'show_reasoning', 'service_tier'
 def test_every_config_get_reply_satisfies_the_contract_under_strict_checks(tmp_path):
     # The marker turns the owner's contract checks strict: a reply the contract does not admit
     # answers -32603 instead of a logged error.
-    with owner(tmp_path, {'agent': {'daybreak': True}}, env_extra={'HERMES_TEST_ISOLATION': '1'}) as (home, _peer, desc):
+    with owner(tmp_path, {'agent': {'daybreak': True}}, env_extra={'ISKRA_TEST_ISOLATION': '1'}) as (home, _peer, desc):
         async def probe():
             async with websocket(home, desc) as ws:
                 profile = {key: await rpc(ws, 'config.get', key=key) for key in _PROFILE_GET_KEYS}

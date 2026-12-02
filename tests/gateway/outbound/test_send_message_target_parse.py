@@ -449,7 +449,7 @@ def test_unresolved_plugin_target_requires_explicit_parser() -> None:
                  return_value=None,
              ), \
              patch(
-                 "hermes_cli.plugins.discover_plugins",
+                 "iskra_cli.plugins.discover_plugins",
                  side_effect=lambda: platform_registry.register(entry),
              ) as discover_mock, \
              patch("gateway.outbound.send.run_async", side_effect=_run_async_immediately), \
@@ -605,7 +605,7 @@ def test_unknown_platform_that_left_core_names_its_install_command(tmp_path, mon
     from gateway.outbound.targets import resolve_send_target
     from gateway.outbound.send import _resolve_platform_config
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     _, _, _, err = _resolve_platform_config("homeassistant", GatewayConfig())
     assert "unregistered plugin platform: homeassistant" in err and "`iskra plugins install homeassistant`" in err
     _, _, err = resolve_send_target("homeassistant", "living room")

@@ -36,9 +36,9 @@ def daemon(tmp_path):
     }))
     root = Path(__file__).resolve().parents[2]
     env = hermes_child_env(('PATH', 'LANG', 'TZ', 'TIRITH_ENABLED'))
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home),
+    env.update(HOME=str(user), USERPROFILE=str(user), ISKRA_HOME=str(home),
                PYTHONPATH=str(root), PYTHONUNBUFFERED='1',
-               HERMES_DASHBOARD_SESSION_TOKEN='normal-http-owner')
+               ISKRA_DASHBOARD_SESSION_TOKEN='normal-http-owner')
     with (tmp_path / 'gateway.log').open('w+') as log:
         process = subprocess.Popen([sys.executable, '-m', 'gateway.run'], cwd=root, env=env,
                                    stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
@@ -183,11 +183,11 @@ async def test_native_http_preserves_gated_auth_and_actual_socket_boundary(tmp_p
     from gateway.run_api import start_gateway_api
     from gateway.run_runtime import initialize_gateway_runtime, publish_gateway_runtime_ready
     from gateway.runtime_ownership import process_ownership
-    from hermes_cli import web_server as web
-    from hermes_cli.dashboard_auth import register_provider, clear_providers
-    from hermes_cli.dashboard_auth.cookies import SESSION_AT_COOKIE
+    from iskra_cli import web_server as web
+    from iskra_cli.dashboard_auth import register_provider, clear_providers
+    from iskra_cli.dashboard_auth.cookies import SESSION_AT_COOKIE
     from hermes_constants import get_hermes_home
-    from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider
+    from tests.iskra_cli.conftest_dashboard_auth import StubAuthProvider
 
     home = get_hermes_home()
     (home / 'config.yaml').write_text('dashboard:\n  public_url: https://gateway.example.test\n')

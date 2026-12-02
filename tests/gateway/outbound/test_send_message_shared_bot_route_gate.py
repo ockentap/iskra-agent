@@ -38,7 +38,7 @@ def satellite(tmp_path, monkeypatch):
 
     home = tmp_path / "hh"
     (home / "profiles" / "sec").mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     runner = object.__new__(GatewayRunner)
     runner.config = GatewayConfig(multiplex_profiles=True)
     runner.config.platforms = {p: PlatformConfig(enabled=True, extra={}) for p in _PLATFORMS}
@@ -54,7 +54,7 @@ def satellite(tmp_path, monkeypatch):
     runner.adapters = dict(primary)
     runner._profile_adapters = {"sec": {}}  # no bot of its own: borrows the primary's
     with patch("gateway.run._gateway_runner_ref", return_value=runner), \
-            patch("hermes_cli.profiles.get_active_profile_name", return_value="sec"):
+            patch("iskra_cli.profiles.get_active_profile_name", return_value="sec"):
         yield SimpleNamespace(runner=runner, primary=primary)
 
 

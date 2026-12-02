@@ -85,7 +85,7 @@ def resolve_interpreters(root: Path, saved: dict | None, python: str | None, cst
         found = json.loads(last_line(probe.stdout))
         omitted = {"PWD", "OLDPWD", "SHLVL", "_"}
         # The test environment's venv interpreter carries its own packages; the base interpreter does not.
-        resolved["python"] = found["env"].get("__HERMES_TEST_PYTHON") or found["python"]
+        resolved["python"] = found["env"].get("__ISKRA_TEST_PYTHON") or found["python"]
         resolved["env"] = {k: v for k, v in found["env"].items() if os.environ.get(k) != v and k not in omitted}
     if not Path(resolved["python"]).exists():
         raise Failure(f"could not resolve the repository interpreter (got {resolved['python']!r}); pass --python")

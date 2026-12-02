@@ -55,7 +55,7 @@ export const canonicalOwnerProfile = (value: object): string | undefined => cano
 
 export const recordCanonicalOwner = (value: object, profile: string): void => { canonicalOwners.set(value, profile) }
 
-// Mirrors hermes_cli/gateway_mutations.slash_mutation: the typed directives
+// Mirrors iskra_cli/gateway_mutations.slash_mutation: the typed directives
 // that are canonical mutations, not gateway-executed slash commands. `--provider`
 // (and `--session`) map onto the model mutation like the picker's value; other
 // model flags (--global/--once/--refresh) have no canonical mutation and stay on

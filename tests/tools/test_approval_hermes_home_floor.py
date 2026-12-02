@@ -14,7 +14,7 @@ from tools.approval_detection import detect_dangerous_command
 @pytest.fixture
 def home(monkeypatch, tmp_path):
     path = tmp_path / "data"
-    monkeypatch.setenv("HERMES_HOME", str(path))
+    monkeypatch.setenv("ISKRA_HOME", str(path))
     return str(path)
 
 
@@ -25,7 +25,7 @@ _DESTRUCTIVE = (
     "rm -rf ~/.hermes/*",
     "rm {h}/state.db",
     "rm {h}/state.db-wal",
-    'rm "$HERMES_HOME/state.db"',
+    'rm "$ISKRA_HOME/state.db"',
     "rm -rf ~/.hermes/sessions",
     "unlink {h}/state.db",
     "shred -u {h}/state.db",
@@ -158,7 +158,7 @@ _STORE_NEIGHBOUR_WRITES = (
     ("echo x > {p}", "sessions/new.jsonl"),
     ("cp {p} /tmp/k", "vault/vault.key"),
 )
-_SHELL_HOMES = ("~/.hermes/{}", '"$HERMES_HOME/{}"')
+_SHELL_HOMES = ("~/.hermes/{}", '"$ISKRA_HOME/{}"')
 
 
 @pytest.mark.parametrize("shell_home", _SHELL_HOMES)

@@ -14,19 +14,19 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_a_scrubbed_child_still_runs_with_lazy_installs_off(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "1")
-    env = hermes_child_env(lambda k: not k.startswith("HERMES_"), HERMES_HOME=str(tmp_path))
+    monkeypatch.setenv("ISKRA_DISABLE_LAZY_INSTALLS", "1")
+    env = hermes_child_env(lambda k: not k.startswith("ISKRA_"), ISKRA_HOME=str(tmp_path))
     probe = ("import os, json; print(json.dumps([os.environ.get(k) for k in "
-             "('HERMES_DISABLE_LAZY_INSTALLS', 'HERMES_HOME')]))")
+             "('ISKRA_DISABLE_LAZY_INSTALLS', 'ISKRA_HOME')]))")
     out = subprocess.run([sys.executable, "-c", probe], env=env, capture_output=True, text=True,
                          timeout=60, check=True).stdout
     assert json.loads(out) == ["1", str(tmp_path)]
 
 
 def test_outside_the_suite_the_opt_out_still_holds(monkeypatch):
-    monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
+    monkeypatch.delenv("ISKRA_DISABLE_LAZY_INSTALLS", raising=False)
     env = hermes_child_env(("PATH",), HOME="/nonexistent")
-    assert env["HERMES_DISABLE_LAZY_INSTALLS"] == "1"
+    assert env["ISKRA_DISABLE_LAZY_INSTALLS"] == "1"
     assert env["HOME"] == "/nonexistent"
 
 
@@ -42,15 +42,15 @@ def test_prebuilt_tui_env_resolves_node_with_lazy_installs_off(tmp_path):
     entry.write_text("", encoding="utf-8")
 
     env = hermes_child_env(
-        lambda k: not k.startswith("HERMES_"),
+        lambda k: not k.startswith("ISKRA_"),
         HOME=str(home),
-        HERMES_HOME=str(hermes_home),
+        ISKRA_HOME=str(hermes_home),
         PYTHONPATH=str(REPO_ROOT),
         **prebuilt_tui_env(tui_dir),
     )
     probe = (
         "import json, sys; from pathlib import Path; "
-        "from hermes_cli.main_tui_launch import _make_tui_argv; "
+        "from iskra_cli.main_tui_launch import _make_tui_argv; "
         "argv, cwd = _make_tui_argv(Path(sys.argv[1]), tui_dev=False); "
         "print(json.dumps({'argv': argv, 'cwd': str(cwd)}))"
     )
@@ -65,4 +65,4 @@ def test_prebuilt_tui_env_resolves_node_with_lazy_installs_off(tmp_path):
 
 def test_prebuilt_tui_env_omits_hermes_node_when_node_missing(monkeypatch, tmp_path):
     monkeypatch.setenv("PATH", str(tmp_path))
-    assert prebuilt_tui_env(tmp_path / "tui") == {"HERMES_TUI_DIR": str(tmp_path / "tui")}
+    assert prebuilt_tui_env(tmp_path / "tui") == {"ISKRA_TUI_DIR": str(tmp_path / "tui")}

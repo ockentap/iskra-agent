@@ -121,12 +121,12 @@ def canonical_home(home: Path) -> Path:
 
 
 def _canonical_hermes_home(path: Path | str) -> Path:
-    """Stable absolute HERMES_HOME path for persisted identity data."""
+    """Stable absolute ISKRA_HOME path for persisted identity data."""
     return Path(path).expanduser().resolve(strict=False)
 
 
 def _same_hermes_home(left: Path | str, right: Path | str) -> bool:
-    """Compare HERMES_HOME paths with the host platform's case semantics."""
+    """Compare ISKRA_HOME paths with the host platform's case semantics."""
     left_c = os.path.normcase(str(_canonical_hermes_home(left)))
     return left_c == os.path.normcase(str(_canonical_hermes_home(right)))
 
@@ -181,7 +181,7 @@ def _repair_command(home: Path) -> str:
         return 'iskra sessions repair'
     if label:
         return f'iskra -p {label} sessions repair'
-    return f'HERMES_HOME={home} hermes sessions repair'
+    return f'ISKRA_HOME={home} hermes sessions repair'
 
 
 def _owner_remedy(home: Path) -> tuple[str, str]:

@@ -31,7 +31,7 @@ async def headless(tmp_path, monkeypatch, api_store):
     from gateway.session import SessionStore
     from gateway.session_authority import initialize_session_authority
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('ISKRA_HOME', str(tmp_path))
     monkeypatch.chdir(tmp_path)  # symbolic profile_id is a relative home: its seeded SOUL.md stays in tmp_path
     # A following Bot Chat reads the profile config by path.
     monkeypatch.setattr(run, '_load_gateway_config',
@@ -75,7 +75,7 @@ def _api_admissions(authority):
 
 @pytest.mark.asyncio
 async def test_headless_peer_dm_creates_the_bot_chat_through_its_owner(headless):
-    # The peer client's own creation path (hermes_cli/subcommands/peer.py::_ensure_bot_chat).
+    # The peer client's own creation path (iskra_cli/subcommands/peer.py::_ensure_bot_chat).
     created = await headless.cli.post("/api/sessions", json={"title": "Bot Chat", "source": "bot_peer_dm"})
     assert created.status == 201, await created.text()
     session_id = (await created.json())["session"]["id"]

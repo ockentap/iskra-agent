@@ -10,12 +10,12 @@ from types import SimpleNamespace
 from unittest.mock import patch
 sys.path.insert(0,os.getcwd())
 home=tempfile.TemporaryDirectory(prefix='goals-probe-')
-os.environ['HERMES_HOME']=home.name
-os.environ['HERMES_TEST_MODE']='1'
-from hermes_cli import goals
+os.environ['ISKRA_HOME']=home.name
+os.environ['ISKRA_TEST_MODE']='1'
+from iskra_cli import goals
 from agent.subagents import background as ad
 from tools import process_registry as pr
-from hermes_cli.cli_loops_mixin import CLILoopsMixin
+from iskra_cli.cli_loops_mixin import CLILoopsMixin
 from gateway.run_goals import GatewayGoalsMixin
 from tui_gateway import server as pt
 out={'module':goals.__file__,'sha':subprocess.check_output(['git','rev-parse','HEAD'],text=True, encoding='utf-8', errors='replace').strip()}

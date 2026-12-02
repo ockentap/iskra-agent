@@ -37,7 +37,7 @@ MAX_FAILED_ATTEMPTS = 5             # Failed approvals before lockout
 DECLINE_DEDUPE_SECONDS = 24 * 3600  # One polite decline per (platform, sender) per window (#88028)
 
 # Default pairing directory override. Deliberately ``None``: an eagerly computed
-# path would freeze the HERMES_HOME/profile context at gateway boot, ignoring later
+# path would freeze the ISKRA_HOME/profile context at gateway boot, ignoring later
 # context-local overrides, so the gateway and ``iskra pairing`` CLI wrote different
 # directories. ``_default_pairing_dir()`` resolves fresh per call; tests patch this.
 PAIRING_DIR = None
@@ -45,7 +45,7 @@ PAIRING_DIR = None
 
 # Default (non-profile-scoped) pairing directory. Left unresolved (``None``) here rather than computed
 # eagerly: this module is imported once by the long-lived gateway process at container/process boot, and
-# computing the path eagerly freezes it to whatever HERMES_HOME/profile context existed at that exact import
+# computing the path eagerly freezes it to whatever ISKRA_HOME/profile context existed at that exact import
 # moment for the rest of the process's lifetime -- even if a context-local override (see
 # hermes_constants.set_hermes_home_override) is established afterward. A freshly-started, short-lived
 # process (e.g. the ``iskra pairing`` CLI) re-imports this module later with the final environment already
@@ -69,7 +69,7 @@ def _allowlist_env_for_platform(platform: str) -> Optional[str]:
     have loaded them yet."""
     platform = (platform or "").lower().strip()
     with contextlib.suppress(Exception):
-        from hermes_cli.plugins import discover_plugins
+        from iskra_cli.plugins import discover_plugins
         discover_plugins()  # idempotent
     with contextlib.suppress(Exception):
         from gateway.platform_env import authz_field
@@ -146,7 +146,7 @@ def _configured_allowlist(platform: str):
 def _write_allowlist_env(env_var: str, ids: list) -> None:
     """Best-effort persist (empty list removes the key); the pairing store grant still authorizes via the union."""
     with contextlib.suppress(Exception):
-        from hermes_cli.config import save_env_value, remove_env_value
+        from iskra_cli.config import save_env_value, remove_env_value
         save_env_value(env_var, ",".join(ids)) if ids else remove_env_value(env_var)
 
 
@@ -338,7 +338,7 @@ class PairingStore:
 
     Files per platform: ``{platform}-pending.json``, ``{platform}-approved.json``, plus
     shared ``_rate_limits.json``. With ``profile="<name>"`` storage resolves from that
-    profile's HERMES_HOME exactly as ``iskra -p <name> pairing ...`` does, so multiplex
+    profile's ISKRA_HOME exactly as ``iskra -p <name> pairing ...`` does, so multiplex
     gateways and profile-scoped CLI approvals share one whitelist.
     """
 
@@ -391,7 +391,7 @@ class PairingStore:
         The file lock is taken FIRST: ``is_approved`` runs on the gateway event loop under
         ``self._lock``, so holding it while waiting (up to 10 s) on another process would stall
         every chat on that loop. ``is_approved`` never takes the file lock, so the order is safe."""
-        from hermes_cli.auth import _file_lock
+        from iskra_cli.auth import _file_lock
         with _file_lock(
             self._dir / ".lock", _dir_lock_holder(self._dir), 10.0,
             f"Timed out waiting for the pairing store lock ({self._dir})",

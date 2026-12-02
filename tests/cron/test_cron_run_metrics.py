@@ -5,14 +5,14 @@ from datetime import timedelta
 import pytest
 
 from cron import executions, jobs
-from hermes_cli.observability import relay_shared_metrics as rsm
-from hermes_cli.observability import shared_metrics_contract as contract
-from hermes_cli.observability import shared_metrics_gateway as smg
+from iskra_cli.observability import relay_shared_metrics as rsm
+from iskra_cli.observability import shared_metrics_contract as contract
+from iskra_cli.observability import shared_metrics_gateway as smg
 
 
 @pytest.fixture
 def cron_rows(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     got = []
     monkeypatch.setattr(rsm, "enabled", lambda: True)
     monkeypatch.setattr(rsm, "record_process_mark", lambda mark, data: got.append((mark, dict(data))))
@@ -65,10 +65,10 @@ def test_a_stopped_run_row_validates_against_the_package_schema(tmp_path):
     import json
     from pathlib import Path
 
-    from hermes_cli.observability.shared_metrics import SharedMetricsStore
+    from iskra_cli.observability.shared_metrics import SharedMetricsStore
 
     jsonschema = pytest.importorskip("jsonschema")
-    schema = Path(__file__).resolve().parents[2] / "hermes_cli/observability/schemas/hermes.shared_metrics.v4.schema.json"
+    schema = Path(__file__).resolve().parents[2] / "iskra_cli/observability/schemas/hermes.shared_metrics.v4.schema.json"
     resource = {"architecture": "x86_64", "hermes_version": "test", "install_method": "git", "os_family": "linux"}
     store = SharedMetricsStore(tmp_path / "metrics.sqlite3", tmp_path / "outbox")
     store.record_counter(

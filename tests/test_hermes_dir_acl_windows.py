@@ -214,7 +214,7 @@ def test_elevated_update_step_makes_a_stranded_home_usable(reporters_parent, mon
     step runs from this elevated runner over a home whose nested dirs and files carry the reporters'
     Administrators-only DACL, with real grants; the filtered token must use every one afterwards.
     (The full elevated ``iskra update`` run stays a workflow_dispatch / live retest.)"""
-    from hermes_cli import update_windows_acl
+    from iskra_cli import update_windows_acl
 
     nested = reporters_parent / "sessions" / "2026"
     nested.mkdir(parents=True)
@@ -222,7 +222,7 @@ def test_elevated_update_step_makes_a_stranded_home_usable(reporters_parent, mon
     old.mkdir()
     (old / "telegram-bot-token-x.lock").write_text("{}")
     _require_faithful_probe(reporters_parent, nested)
-    monkeypatch.setenv("HERMES_HOME", str(reporters_parent))
+    monkeypatch.setenv("ISKRA_HOME", str(reporters_parent))
     update_windows_acl.repair_windows_home_acl()
     after = _child("""
         print(json.dumps({"nested": usable(sys.argv[1]), "locks": usable(sys.argv[2]),
@@ -250,7 +250,7 @@ def _w2(lock_dir):
     result = _child(r"""
         import logging
         from unittest.mock import MagicMock
-        os.environ["HERMES_GATEWAY_LOCK_DIR"] = sys.argv[1]
+        os.environ["ISKRA_GATEWAY_LOCK_DIR"] = sys.argv[1]
         records = []
         handler = logging.Handler()
         handler.emit = lambda record: records.append((record.levelname, record.getMessage()))
@@ -304,7 +304,7 @@ def home_with_junction_out(tmp_path, monkeypatch):
     subprocess.run(["icacls", str(outside), *_REPORTERS_DACL], check=True, capture_output=True)
     junction = home / "cache" / "images"
     _winapi.CreateJunction(str(outside), str(junction))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     yield home, outside, junction
     junction.rmdir()  # removes the junction itself, not the target
     subprocess.run(["icacls", str(outside), "/reset", "/t", "/c", "/q"], check=False, capture_output=True)
@@ -318,7 +318,7 @@ def _dacls(paths):
 
 def test_elevated_grants_never_reach_a_junction_target_outside_the_home(home_with_junction_out):
     import hermes_dir_acl
-    from hermes_cli import update_windows_acl
+    from iskra_cli import update_windows_acl
 
     home, outside, junction = home_with_junction_out
     assert hermes_dir_acl.is_reparse_point(junction)

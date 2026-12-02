@@ -8,9 +8,9 @@ description: >-
   Default-deny pre_tool_call hook: it allows a short explicit list (read-only tools, ls/pwd/whoami,
   a plain `curl -q -s <URL>` GET, and two narrow write_file paths gated by an owner step 0-4) and
   blocks every other tool call with a plain-English reason. A friendly first layer, not a
-  containment boundary. Disclosure — it reads the owner config file (<HERMES_HOME>/axiom-owner.json
-  or the path in AXIOM_OWNER_CONFIG) and the HERMES_HOME and AXIOM_OWNER_CONFIG environment
-  variables; it writes only one log line per refusal and one at load to <HERMES_HOME>/logs/send-lock.log
+  containment boundary. Disclosure — it reads the owner config file (<ISKRA_HOME>/axiom-owner.json
+  or the path in AXIOM_OWNER_CONFIG) and the ISKRA_HOME and AXIOM_OWNER_CONFIG environment
+  variables; it writes only one log line per refusal and one at load to <ISKRA_HOME>/logs/send-lock.log
   (tool name and block kind, never arguments); it blocks every tool call not on its allowlist; it makes
   no network calls, no subprocess calls and no model calls, and it stores no credentials and never
   updates itself.

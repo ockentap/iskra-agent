@@ -42,7 +42,7 @@ test('identity uses the production bundled variant and exact input tokens, not i
     expect(() => bundleIdentity(bad)).toThrow('commit')
   }
   expect(() => bundleIdentity(commit, 'v1.2.3 ')).toThrow('tag')
-  const hostileEnvironment = { ...process.env, HERMES_DESKTOP_VARIANT: 'store', HERMES_BUILD_COMMIT: 'b'.repeat(40), HERMES_PAYLOAD_TAG: 'v9.9.9', _HERMES_CHANNEL_REQUEST_JSON: '{"invalid":"inherited"}' }
+  const hostileEnvironment = { ...process.env, ISKRA_DESKTOP_VARIANT: 'store', ISKRA_BUILD_COMMIT: 'b'.repeat(40), ISKRA_PAYLOAD_TAG: 'v9.9.9', _ISKRA_CHANNEL_REQUEST_JSON: '{"invalid":"inherited"}' }
   const cli = path.resolve(import.meta.dirname, '../tests/install/e2e-assets/bundle-smoke-metadata.mjs')
   expect(JSON.parse(execFileSync(process.execPath, [cli, 'identity', '--commit', commit], { env: hostileEnvironment, encoding: 'utf8' }))).toEqual(tagless)
 })
@@ -68,8 +68,8 @@ test('channel smoke binds the complete admitted request, not a commit-build iden
     expect(JSON.parse(identity.stdout)).toMatchObject({ appId: request.identity.appId,
       msixIdentity: request.identity.msixAppIdWithOrg, applicationId: request.identity.appNamePascal,
       windowsVersion: request.windowsVersion })
-    const env = { ...process.env, HERMES_DESKTOP_VARIANT: 'bundled', HERMES_BUILD_COMMIT: '',
-      HERMES_PAYLOAD_TAG: '', HERMES_PAYLOAD_VERSION: '', _HERMES_CHANNEL_REQUEST_JSON: JSON.stringify(request) }
+    const env = { ...process.env, ISKRA_DESKTOP_VARIANT: 'bundled', ISKRA_BUILD_COMMIT: '',
+      ISKRA_PAYLOAD_TAG: '', ISKRA_PAYLOAD_VERSION: '', _ISKRA_CHANNEL_REQUEST_JSON: JSON.stringify(request) }
     for (const platform of ['darwin', 'win32']) {
       const stamp = buildStampPayload({ commit, dirty: false }, env, platform,
         { runtime: { commands: { hermes: 'bin/hermes' } } })
@@ -96,7 +96,7 @@ test('channel smoke binds the complete admitted request, not a commit-build iden
         }
         expect(stampAssertions(stamp, { commit, tag: null, channelRequest: request })).toEqual([])
         expect(stampAssertions(stamp, { commit, tag: null }).join(';')).toContain('channelBuild')
-        expect(stampAssertions({ ...stamp, channelBuild: { ...request, bundleEnv: { HERMES_MODEL: 'other' } } },
+        expect(stampAssertions({ ...stamp, channelBuild: { ...request, bundleEnv: { ISKRA_MODEL: 'other' } } },
           { commit, tag: null, channelRequest: request }).join(';')).toContain('channelBuild')
       }
     }
@@ -118,7 +118,7 @@ test.skipIf(process.platform === 'win32')('channel admission validates each dist
   try {
     const log = path.join(temp, 'calls'), python = path.join(temp, 'python')
     const quote = value => `'${value.replaceAll("'", "'\\''")}'`
-    fs.writeFileSync(python, `#!/bin/sh\necho x >> ${quote(log)}\nexec ${quote(process.env.HERMES_PYTHON || 'python')} "$@"\n`,
+    fs.writeFileSync(python, `#!/bin/sh\necho x >> ${quote(log)}\nexec ${quote(process.env.ISKRA_PYTHON || 'python')} "$@"\n`,
       { mode: 0o755 })
     const calls = () => fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).length : 0
     const token = randomBytes(8).toString('hex')
@@ -128,8 +128,8 @@ test.skipIf(process.platform === 'win32')('channel admission validates each dist
       identity: { token, displayName: 'Smoke Channel', appId: `com.example.preview-${token}`,
         appNamePascal: `Smoke${token}`, artifactNamePascal: `Artifact${token}`,
         msixAppIdWithOrg: `Example.Smoke${token}`, cliName: `smoke-${token}`, windowsExecutableName: `smoke-${token}` } }
-    const admit = value => channelBuildRequest({ HERMES_PYTHON: python, HERMES_DESKTOP_VARIANT: 'bundled',
-      PATH: process.env.PATH, _HERMES_CHANNEL_REQUEST_JSON: JSON.stringify(value) })
+    const admit = value => channelBuildRequest({ ISKRA_PYTHON: python, ISKRA_DESKTOP_VARIANT: 'bundled',
+      PATH: process.env.PATH, _ISKRA_CHANNEL_REQUEST_JSON: JSON.stringify(value) })
     expect(admit(request)).toEqual(request)
     expect(admit(request)).toEqual(request)
     expect(calls()).toBe(1)
@@ -176,9 +176,9 @@ test('shouldVerifyMacDmg enforces outer DMG checks on all releases/channels and 
 
   const commit = 'b'.repeat(40)
   const runtime = { commands: { hermes: 'bin/hermes' } }
-  expect(buildStampPayload({ commit, dirty: false }, { HERMES_DESKTOP_VARIANT: 'bundled' }, 'darwin', { runtime }).signedDmg).toBe(true)
-  expect(buildStampPayload({ commit, dirty: false }, { HERMES_DESKTOP_VARIANT: 'bundled' }, 'win32', { runtime }).signedDmg).toBeUndefined()
-  expect(buildStampPayload({ commit, dirty: false }, { HERMES_DESKTOP_VARIANT: 'light' }, 'darwin', { runtime }).signedDmg).toBeUndefined()
+  expect(buildStampPayload({ commit, dirty: false }, { ISKRA_DESKTOP_VARIANT: 'bundled' }, 'darwin', { runtime }).signedDmg).toBe(true)
+  expect(buildStampPayload({ commit, dirty: false }, { ISKRA_DESKTOP_VARIANT: 'bundled' }, 'win32', { runtime }).signedDmg).toBeUndefined()
+  expect(buildStampPayload({ commit, dirty: false }, { ISKRA_DESKTOP_VARIANT: 'light' }, 'darwin', { runtime }).signedDmg).toBeUndefined()
 })
 
 test('verifyMacDmg enforces codesign, team ID, stapler ticket, and spctl primary-signature open policy', () => {

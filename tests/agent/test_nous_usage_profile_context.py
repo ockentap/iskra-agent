@@ -22,7 +22,7 @@ def test_nous_account_fetch_preserves_profile_home_in_timeout_worker(
     profile_home = tmp_path / "profiles" / "secondary"
     launch_home.mkdir()
     profile_home.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(launch_home))
+    monkeypatch.setenv("ISKRA_HOME", str(launch_home))
 
     observed_homes: list[Path] = []
 
@@ -32,7 +32,7 @@ def test_nous_account_fetch_preserves_profile_home_in_timeout_worker(
         return observed_homes[-1]
 
     monkeypatch.setattr(
-        "hermes_cli.nous_account.get_nous_portal_account_info",
+        "iskra_cli.nous_account.get_nous_portal_account_info",
         fake_account_fetch,
     )
 

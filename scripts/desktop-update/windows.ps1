@@ -2,7 +2,7 @@
 #
 # WHY THIS EXISTS (the frozen-binary problem): the Desktop's Update button
 # used to hand off exclusively to the staged Tauri binary
-# (%HERMES_HOME%\hermes-setup.exe). That binary has no self-update path --
+# (%ISKRA_HOME%\hermes-setup.exe). That binary has no self-update path --
 # copy_self_to_hermes_home deliberately no-ops during --update -- so every
 # updater-side fix (cache refresh #67369, marker self-adopt #74782, straggler
 # handling) only reaches users when a new installer is built, signed, and
@@ -19,7 +19,7 @@
 # CONTRACT (keep in sync with apps/desktop/electron/main.ts):
 #   cmd /d /s /c start "" /b powershell -NoProfile -ExecutionPolicy Bypass
 #     -File scripts\desktop-update\windows.ps1
-#     -InstallRoot <path>   repo checkout (HERMES_HOME\hermes-agent)
+#     -InstallRoot <path>   repo checkout (ISKRA_HOME\hermes-agent)
 #     [-Branch <ref> | -Channel stable|canary|main]  default: branch main
 #     -DesktopPid <pid>     the Electron main process to wait out
 #     [-RelaunchExe <path>] Hermes.exe to start when done (omit = no relaunch)
@@ -48,7 +48,7 @@
 # relaunches the Desktop so the user is never left stranded. The one
 # exception is a refused run (exit 2): it changed nothing and writes no result.
 #
-# Marker (contract C1 v2 + A7, marker.ps1): claiming HERMES_HOME\.hermes-update-
+# Marker (contract C1 v2 + A7, marker.ps1): claiming ISKRA_HOME\.hermes-update-
 # in-progress is the FIRST thing the script does -- before any Add-Type, UI
 # or probe -- and every read/judge/mutate of it happens inside one hold of
 # the kernel lock on "<marker>.lock". With -HandoffRun it only adopts the
@@ -98,14 +98,14 @@ if (-not $SelfTestUi -and -not $SelfTestPipeDrain -and -not $SelfTestLogConcurre
 
 $ErrorActionPreference = "Continue"
 $TempDir = if ($env:TEMP) { $env:TEMP } else { [System.IO.Path]::GetTempPath() }
-$HermesHome = if ($env:HERMES_HOME) { $env:HERMES_HOME } elseif ($InstallRoot) { Split-Path -Parent $InstallRoot } else { $TempDir }
-$env:HERMES_HOME = $HermesHome
+$HermesHome = if ($env:ISKRA_HOME) { $env:ISKRA_HOME } elseif ($InstallRoot) { Split-Path -Parent $InstallRoot } else { $TempDir }
+$env:ISKRA_HOME = $HermesHome
 $MarkerPath = Join-Path $HermesHome ".hermes-update-in-progress"
 $LogDir = Join-Path $HermesHome "logs"
 $LogPath = Join-Path $LogDir "desktop-update-handoff.log"
 $ResultPath = Join-Path $HermesHome ".hermes-update-result.json"
 $script:HandoffLogMutex = $null
-# One mutex per log path (case-normalized: the same HERMES_HOME spelled
+# One mutex per log path (case-normalized: the same ISKRA_HOME spelled
 # differently must still serialize), hashed because a mutex name cannot carry
 # path characters.
 $handoffLogHash = ""
@@ -288,12 +288,12 @@ $script:UiState = [hashtable]::Synchronized(@{
     acknowledged_receipt = $null
 })
 $script:UiServer = $null     # @{ Listener; Runspace; PowerShell; Port; BrowserProc; Profile }
-# `hermes update` publishes its own stages (hermes_cli/update_stage.py: downloading, dependencies,
+# `hermes update` publishes its own stages (iskra_cli/update_stage.py: downloading, dependencies,
 # each app build, packaging) into this file, as it does under posix.sh. The step loop relays them
 # to the window, which otherwise read "Updating code and dependencies" for a whole 20-60 minute
 # run (#139952, #135363), and to the hand-off log, whose timestamps then name the slow stage.
 $script:ChildStageFile = Join-Path ([IO.Path]::GetTempPath()) ("hermes-update-status.{0}" -f $PID)
-$env:HERMES_UPDATE_STATUS_FILE = $script:ChildStageFile
+$env:ISKRA_UPDATE_STATUS_FILE = $script:ChildStageFile
 $script:ChildStageSeen = $null
 
 function Get-UiHtmlPath {
@@ -467,7 +467,7 @@ function Stop-UiServer([switch]$LeaveWindow) {
     }
     # Best-effort removal of the dedicated browser profile dirs: this run's
     # profile plus hermes-update-ui-<pid> leftovers whose hand-off process is
-    # gone. %TEMP% is shared by every HERMES_HOME of this user, and the marker
+    # gone. %TEMP% is shared by every ISKRA_HOME of this user, and the marker
     # only serialises one home, so a dir whose pid is still running belongs to
     # another live hand-off and is left alone. A browser that is still
     # shutting down may hold the lock; the delete then silently no-ops.
@@ -836,17 +836,17 @@ function Get-DesktopWorkingDirectory {
 
 function Restore-UserProxyEnv {
     # Port of restoreUserProxyEnv (electron/updater/system-proxy-env.ts): the Desktop handed its
-    # system proxy to the update only. HERMES_UPDATE_SYSTEM_PROXY names the variables it added and
-    # HERMES_UPDATE_USER_NO_PROXY holds the user's own NO_PROXY it extended.
-    foreach ($key in ("$env:HERMES_UPDATE_SYSTEM_PROXY" -split ',')) {
+    # system proxy to the update only. ISKRA_UPDATE_SYSTEM_PROXY names the variables it added and
+    # ISKRA_UPDATE_USER_NO_PROXY holds the user's own NO_PROXY it extended.
+    foreach ($key in ("$env:ISKRA_UPDATE_SYSTEM_PROXY" -split ',')) {
         if (@('HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY') -contains $key) { Remove-Item "Env:$key" -ErrorAction SilentlyContinue }
     }
-    $saved = [Environment]::GetEnvironmentVariable('HERMES_UPDATE_USER_NO_PROXY', 'Process')
+    $saved = [Environment]::GetEnvironmentVariable('ISKRA_UPDATE_USER_NO_PROXY', 'Process')
     if ($null -ne $saved) {
         [Environment]::SetEnvironmentVariable('NO_PROXY', $saved, 'Process')
-        Remove-Item Env:HERMES_UPDATE_USER_NO_PROXY -ErrorAction SilentlyContinue
+        Remove-Item Env:ISKRA_UPDATE_USER_NO_PROXY -ErrorAction SilentlyContinue
     }
-    Remove-Item Env:HERMES_UPDATE_SYSTEM_PROXY -ErrorAction SilentlyContinue
+    Remove-Item Env:ISKRA_UPDATE_SYSTEM_PROXY -ErrorAction SilentlyContinue
 }
 
 function Start-DesktopRelaunch {
@@ -986,7 +986,7 @@ function Start-DesktopRelaunch {
             # Fallback keeps the old behavior (console tie-in and all) --
             # a tethered Desktop beats no Desktop. Unlike the WMI and explorer rungs it inherits
             # this script's environment: the stage relay is the update's, never the app's.
-            Remove-Item Env:HERMES_UPDATE_STATUS_FILE -ErrorAction SilentlyContinue
+            Remove-Item Env:ISKRA_UPDATE_STATUS_FILE -ErrorAction SilentlyContinue
             $p = Start-Process -FilePath $RelaunchExe -WorkingDirectory (Get-DesktopWorkingDirectory) -PassThru
             Start-Sleep -Milliseconds 1500
             if ($p -and -not $p.HasExited) { $spawned = $true }
@@ -1008,7 +1008,7 @@ function Start-DesktopRelaunch {
 # every descendant that is spawned without its own redirection gets a
 # duplicate -- and the read side does not see EOF until the last of them
 # closes it. `hermes update` deliberately runs its build steps with stdout
-# inherited (hermes_cli/main.py, the tee-stderr runner), so the tree under a
+# inherited (iskra_cli/main.py, the tee-stderr runner), so the tree under a
 # step is arbitrarily deep and not something this script can enumerate. When
 # one of those descendants is a resident gateway, the pipe stays open for the
 # life of the gateway, i.e. forever.
@@ -1016,9 +1016,9 @@ function Start-DesktopRelaunch {
 # Overridable so the pipe-drain self-test does not have to sit out the real
 # grace; not documented as a user knob.
 $script:StepDrainGraceSeconds = 20
-if ($env:HERMES_UPDATE_PIPE_DRAIN_SECONDS) {
+if ($env:ISKRA_UPDATE_PIPE_DRAIN_SECONDS) {
     $parsedGrace = 0
-    if ([int]::TryParse($env:HERMES_UPDATE_PIPE_DRAIN_SECONDS, [ref]$parsedGrace) -and $parsedGrace -ge 0) {
+    if ([int]::TryParse($env:ISKRA_UPDATE_PIPE_DRAIN_SECONDS, [ref]$parsedGrace) -and $parsedGrace -ge 0) {
         $script:StepDrainGraceSeconds = $parsedGrace
     }
 }
@@ -1030,9 +1030,9 @@ if ($env:HERMES_UPDATE_PIPE_DRAIN_SECONDS) {
 # every step is assigned to a private, non-breakaway Windows job and a timed-out
 # step is retryable only after that job reports zero active processes.
 $script:StepIdleTimeoutSeconds = 600
-if ($env:HERMES_UPDATE_STEP_IDLE_SECONDS) {
+if ($env:ISKRA_UPDATE_STEP_IDLE_SECONDS) {
     $parsedIdle = 0
-    if ([int]::TryParse($env:HERMES_UPDATE_STEP_IDLE_SECONDS, [ref]$parsedIdle) -and $parsedIdle -gt 0) {
+    if ([int]::TryParse($env:ISKRA_UPDATE_STEP_IDLE_SECONDS, [ref]$parsedIdle) -and $parsedIdle -gt 0) {
         $script:StepIdleTimeoutSeconds = $parsedIdle
     }
 }
@@ -1042,16 +1042,16 @@ if ($env:HERMES_UPDATE_STEP_IDLE_SECONDS) {
 # refuses, so nothing is replaced under a live Desktop. Overridable so the
 # self-tests need not sit it out; not documented as a user knob.
 $script:DesktopExitSeconds = 150
-if ($env:HERMES_UPDATE_DESKTOP_EXIT_SECONDS) {
+if ($env:ISKRA_UPDATE_DESKTOP_EXIT_SECONDS) {
     $parsedExit = 0
-    if ([int]::TryParse($env:HERMES_UPDATE_DESKTOP_EXIT_SECONDS, [ref]$parsedExit) -and $parsedExit -gt 0) {
+    if ([int]::TryParse($env:ISKRA_UPDATE_DESKTOP_EXIT_SECONDS, [ref]$parsedExit) -and $parsedExit -gt 0) {
         $script:DesktopExitSeconds = $parsedExit
     }
 }
 
 # Silence on the pipes is NOT silence in the update. `hermes update` captures
 # the (very loud) Electron/vite build into logs/update.log instead of its own
-# stdout (hermes_cli/update_cmd.py, the update-log tee), so a real update is
+# stdout (iskra_cli/update_cmd.py, the update-log tee), so a real update is
 # routinely stdout-silent for 40+ minutes while demonstrably progressing. An
 # idle ceiling that watched only stdout/stderr would cancel every healthy
 # large update at StepIdleTimeoutSeconds. The drain therefore also counts
@@ -1059,8 +1059,8 @@ if ($env:HERMES_UPDATE_DESKTOP_EXIT_SECONDS) {
 # Overridable so the pipe-drain self-test can point it at its own file; not
 # documented as a user knob.
 $script:StepProgressLogPath = Join-Path $LogDir "update.log"
-if ($env:HERMES_UPDATE_PROGRESS_LOG) {
-    $script:StepProgressLogPath = $env:HERMES_UPDATE_PROGRESS_LOG
+if ($env:ISKRA_UPDATE_PROGRESS_LOG) {
+    $script:StepProgressLogPath = $env:ISKRA_UPDATE_PROGRESS_LOG
 }
 
 function Get-StepProgressLogStamp {
@@ -1371,8 +1371,8 @@ $script:TreeSafeToFinalize = $true
 # Manual QA for the Edge shell without a checkout or a real update. Exits
 # before the marker/desktop/venv machinery — touches nothing. Off Windows
 # (or without Edge) the loopback server still starts and the URL prints, so
-# the page can be QA'd in any browser; HERMES_SELFTEST_FAIL=1 exercises the
-# error state, HERMES_SELFTEST_HOLD_SECONDS delays the terminal event.
+# the page can be QA'd in any browser; ISKRA_SELFTEST_FAIL=1 exercises the
+# error state, ISKRA_SELFTEST_HOLD_SECONDS delays the terminal event.
 if ($SelfTestUi) {
     New-Item -ItemType Directory -Path $LogDir -Force -ErrorAction SilentlyContinue | Out-Null
     Show-ProgressWindow
@@ -1387,10 +1387,10 @@ if ($SelfTestUi) {
     }
     Write-HandoffLog "SELF-TEST: shim simulation (no update will run)"
     $hold = 6
-    if ($env:HERMES_SELFTEST_HOLD_SECONDS) { $hold = [int]$env:HERMES_SELFTEST_HOLD_SECONDS }
+    if ($env:ISKRA_SELFTEST_HOLD_SECONDS) { $hold = [int]$env:ISKRA_SELFTEST_HOLD_SECONDS }
     Publish-UiProgress "Testing quiet update"
     Start-Sleep -Seconds $hold
-    if ($env:HERMES_SELFTEST_FAIL) {
+    if ($env:ISKRA_SELFTEST_FAIL) {
         Show-ErrorFinale "self-test error state"
     } else {
         Close-ProgressWindow
@@ -1425,9 +1425,9 @@ if ($SelfTestUi) {
 if ($SelfTestPipeDrain) {
     New-Item -ItemType Directory -Path $LogDir -Force -ErrorAction SilentlyContinue | Out-Null
     $hold = 60
-    if ($env:HERMES_SELFTEST_HOLD_SECONDS) { $hold = [int]$env:HERMES_SELFTEST_HOLD_SECONDS }
+    if ($env:ISKRA_SELFTEST_HOLD_SECONDS) { $hold = [int]$env:ISKRA_SELFTEST_HOLD_SECONDS }
     $floodKb = 8192
-    if ($env:HERMES_SELFTEST_FLOOD_KB) { $floodKb = [int]$env:HERMES_SELFTEST_FLOOD_KB }
+    if ($env:ISKRA_SELFTEST_FLOOD_KB) { $floodKb = [int]$env:ISKRA_SELFTEST_FLOOD_KB }
     # $PSHOME is this interpreter's own directory -- no hardcoded system path.
     $powershell = Join-Path $PSHOME "powershell.exe"
     $stamp = [Guid]::NewGuid().ToString("N")
@@ -1714,7 +1714,7 @@ try {
 
     # StartAssigned passes a null CreateProcess currentDirectory, so children
     # inherit the hand-off process directory rather than PowerShell's $PWD.
-    # Desktop launches us from HERMES_HOME; pin the process directory to the
+    # Desktop launches us from ISKRA_HOME; pin the process directory to the
     # checkout before any update child can resolve files against the wrong tree.
     try {
         $resolvedInstallRoot = Set-InstallRootCurrentDirectory $InstallRoot
@@ -1815,8 +1815,8 @@ try {
     # close-holder consent is bound to -HandoffRun. That run id beats an inherited
     # one: a Desktop the Start-Process rung relaunched carried the previous run's
     # id, under which its next retry's consent could never match (#101789).
-    $script:UpdateCorrelation = if ($HandoffRun) { $HandoffRun } elseif ($env:HERMES_UPDATE_CORRELATION_ID) { $env:HERMES_UPDATE_CORRELATION_ID } else { $script:ResultRunId }
-    $env:HERMES_UPDATE_CORRELATION_ID = $script:UpdateCorrelation
+    $script:UpdateCorrelation = if ($HandoffRun) { $HandoffRun } elseif ($env:ISKRA_UPDATE_CORRELATION_ID) { $env:ISKRA_UPDATE_CORRELATION_ID } else { $script:ResultRunId }
+    $env:ISKRA_UPDATE_CORRELATION_ID = $script:UpdateCorrelation
     Write-HandoffLog ("running: python " + ($updateArgs -join " "))
     Publish-UiProgress "Updating code and dependencies"
     $res = Invoke-HermesStep $pythonExe $updateArgs "update"
@@ -1893,7 +1893,7 @@ try {
     if (-not $desktopBuildFailed -and $res.Output -match '(?m)^\s*Desktop app build owed: ') {
         # #101789: a program that is not part of Hermes (an IME cloud helper, an AV
         # component) has its working folder inside release\ and Windows refuses the swap.
-        # hermes_cli/desktop_release_holders.py names each one on its own line; the
+        # iskra_cli/desktop_release_holders.py names each one on its own line; the
         # relaunched Desktop offers to close exactly those and retry, never silently.
         # pid + start time identify the exact process the user is asked about; the start time
         # stays the CLI's invariant text (no locale-dependent number parsing here). An exe of
@@ -1914,12 +1914,12 @@ try {
 
     # Every other owed follow-up of the committed update (a gateway still on the old code, a
     # Windows resume, a lost completion...) prints one whole "Update follow-up '<step>' did not
-    # finish:" line (hermes_cli/update_receipt.record_followup): never a plain success either.
+    # finish:" line (iskra_cli/update_receipt.record_followup): never a plain success either.
     $owedSteps = @([regex]::Matches(($res.Output -join "`n"), "Update follow-up '([A-Za-z0-9_]+)' did not finish: ") |
         ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
     if ($owedSteps.Count -gt 0) {
         # A gateway_restart owed only for serve/dashboard units (the reason then starts with
-        # "serve/dashboard ", hermes_cli/update_cmd_fleet_verify.SERVE_ONLY_REASON_PREFIX) names their own
+        # "serve/dashboard ", iskra_cli/update_cmd_fleet_verify.SERVE_ONLY_REASON_PREFIX) names their own
         # command in the log. The hint drops only when EVERY gateway_restart line is serve-only; any other
         # reason, including a raw restart-phase error, keeps it (#141071).
         $gwReasons = @((($res.Output -join "`n") -split "`r?`n") | Where-Object { $_ -cmatch "Update follow-up 'gateway_restart' did not finish: " })
@@ -1932,7 +1932,7 @@ try {
     if (-not $desktopBuildFailed) {
         $verifyFailure = $null
         try {
-            $verifyCommand = @(Get-HermesRuntimeCommand -InstallRoot $InstallRoot -Module 'hermes_cli.desktop_update_verify')
+            $verifyCommand = @(Get-HermesRuntimeCommand -InstallRoot $InstallRoot -Module 'iskra_cli.desktop_update_verify')
             $verifyArgs = @($verifyCommand | Select-Object -Skip 1)
             $verify = Invoke-HermesStep $verifyCommand[0] $verifyArgs 'verify'
             if ($verify.Code -ne 0) { $verifyFailure = "exit $($verify.Code)" }
@@ -1982,7 +1982,7 @@ try {
 } finally {
     # This run's id is ours, not the relaunched Desktop's: the Start-Process rung
     # would hand it on to every update that Desktop starts.
-    Remove-Item -LiteralPath Env:HERMES_UPDATE_CORRELATION_ID -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath Env:ISKRA_UPDATE_CORRELATION_ID -ErrorAction SilentlyContinue
     if (@('claimed', 'adopted') -contains $script:MarkerClaim -and $InstallRoot) {
         # #101789: a Desktop "close and retry" consent belongs to this run alone. One its swap
         # never reached (a failed build) must not let a later update close the program unasked.

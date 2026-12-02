@@ -10,14 +10,14 @@ import { readSourceUpdate, type SourceUpdate } from './checkout-source'
 it('moves a checkout without a source probe to main, but surfaces a broken probe', async (): Promise<void> => {
   const root: string = fs.mkdtempSync(path.join(os.tmpdir(), 'legacy-channel-'))
   const home: string = path.join(root, 'profile')
-  const modulePath: string = path.join(root, 'hermes_cli', 'source_check.py')
+  const modulePath: string = path.join(root, 'iskra_cli', 'source_check.py')
   fs.mkdirSync(path.dirname(modulePath))
   fs.mkdirSync(home)
-  fs.writeFileSync(path.join(root, 'hermes_cli', '__init__.py'), '')
+  fs.writeFileSync(path.join(root, 'iskra_cli', '__init__.py'), '')
 
   const probe: () => Promise<SourceUpdate | null> = (): Promise<SourceUpdate | null> =>
     readSourceUpdate({
-      python: process.env.HERMES_PYTHON || 'python3',
+      python: process.env.ISKRA_PYTHON || 'python3',
       git: 'git',
       updateRoot: root,
       hermesHome: home
@@ -81,7 +81,7 @@ it.skipIf(process.platform === 'win32')(
     fs.mkdirSync(home)
     fs.writeFileSync(
       launcher,
-      '#!/bin/sh\n[ "$1" = --run-module ] && [ "$2" = hermes_cli.source_check ] || exit 5\nprintf \'%s\\n\' \'{"supported":true,"channel":"stable","behind":-1}\'\n',
+      '#!/bin/sh\n[ "$1" = --run-module ] && [ "$2" = iskra_cli.source_check ] || exit 5\nprintf \'%s\\n\' \'{"supported":true,"channel":"stable","behind":-1}\'\n',
       { mode: 0o755 }
     )
 
@@ -114,7 +114,7 @@ it.skipIf(process.platform !== 'win32')(
     fs.mkdirSync(home)
     fs.writeFileSync(
       launcher,
-      '@echo off\r\nif not "%~1"=="--run-module" exit /b 5\r\nif not "%~2"=="hermes_cli.source_check" exit /b 6\r\necho {"supported":true,"channel":"stable","behind":-1}\r\n'
+      '@echo off\r\nif not "%~1"=="--run-module" exit /b 5\r\nif not "%~2"=="iskra_cli.source_check" exit /b 6\r\necho {"supported":true,"channel":"stable","behind":-1}\r\n'
     )
 
     try {
@@ -141,10 +141,10 @@ it.skipIf(process.platform !== 'win32')(
 it('passes an empty --git value to source_check when git is null', async (): Promise<void> => {
   const root: string = fs.mkdtempSync(path.join(os.tmpdir(), 'null-git-probe-'))
   const home: string = path.join(root, 'profile')
-  const modulePath: string = path.join(root, 'hermes_cli', 'source_check.py')
+  const modulePath: string = path.join(root, 'iskra_cli', 'source_check.py')
   fs.mkdirSync(path.dirname(modulePath))
   fs.mkdirSync(home)
-  fs.writeFileSync(path.join(root, 'hermes_cli', '__init__.py'), '')
+  fs.writeFileSync(path.join(root, 'iskra_cli', '__init__.py'), '')
   fs.writeFileSync(
     modulePath,
     'import json, sys\ndef main():\n    idx = sys.argv.index("--git")\n    print(json.dumps({"supported": True, "branch": sys.argv[idx + 1]}))\n'
@@ -152,7 +152,7 @@ it('passes an empty --git value to source_check when git is null', async (): Pro
 
   try {
     const result = await readSourceUpdate({
-      python: process.env.HERMES_PYTHON || 'python3',
+      python: process.env.ISKRA_PYTHON || 'python3',
       git: null,
       updateRoot: root,
       hermesHome: home

@@ -166,7 +166,7 @@ dependencies = [
   # the kernel freed memory for a pending ConPTY write or cancels I/O on a reused
   # handle after close; on 3.1.0 a new terminal could open with its output dead.
   "pywinpty>=3.1.2,<4; sys_platform == 'win32' and python_version >= '3.14'",
-  # Desktop SSH's Windows remote runtime (hermes_cli/windows_ssh_runtime.py)
+  # Desktop SSH's Windows remote runtime (iskra_cli/windows_ssh_runtime.py)
   # imports win32security/win32file/etc. directly — declare pywin32 rather than
   # relying on the concurrent-log-handler → portalocker transitive chain.
   "pywin32>=306,<312; sys_platform == 'win32' and python_version >= '3.14'",
@@ -586,7 +586,7 @@ requires = ["setuptools==84.1.0", "wheel==0.48.0"]
 build-backend = "setuptools.build_meta"
 
 [project.scripts]
-iskra = "hermes_cli.main:main"
+iskra = "iskra_cli.main:main"
 iskra-agent = "agent.legacy_cli:main"
 iskra-acp = "acp_adapter.entry:main"
 
@@ -602,11 +602,11 @@ opt-in-extras = ["kittentts"]
 # must exist; an update to a tree that lacks one is refused. A change that moves one of these
 # files updates its path here.
 update-startup-files = [
-  "hermes_bootstrap.py", "hermes_cli/_parser.py", "hermes_cli/_launchers.py",
-  "hermes_cli/_early_recovery.py", "hermes_cli/update_lock.py", "hermes_cli/update_custody.py",
-  "hermes_cli/update_handoff.py", "hermes_cli/venv_sync.py", "pm/__init__.py", "pm/environments.py",
-  "hermes_cli/main.py", "hermes_cli/config.py", "hermes_cli/__init__.py",
-  "hermes_cli/web_server.py", "cli.py", "run_agent.py", "model_tools.py", "toolsets.py",
+  "hermes_bootstrap.py", "iskra_cli/_parser.py", "iskra_cli/_launchers.py",
+  "iskra_cli/_early_recovery.py", "iskra_cli/update_lock.py", "iskra_cli/update_custody.py",
+  "iskra_cli/update_handoff.py", "iskra_cli/venv_sync.py", "pm/__init__.py", "pm/environments.py",
+  "iskra_cli/main.py", "iskra_cli/config.py", "iskra_cli/__init__.py",
+  "iskra_cli/web_server.py", "cli.py", "run_agent.py", "model_tools.py", "toolsets.py",
   "hermes_constants.py", "hermes_agent/__init__.py", "hermes_agent/compat/__init__.py",
   "hermes_agent/compat/finder.py", "hermes_agent/compat/moves.py",
 ]
@@ -705,8 +705,8 @@ include = [
   "agent.*",
   "tools",
   "tools.*",
-  "hermes_cli",
-  "hermes_cli.*",
+  "iskra_cli",
+  "iskra_cli.*",
   "gateway",
   "gateway.*",
   "tui_gateway",
@@ -739,7 +739,7 @@ include = [
 ]
 
 [tool.setuptools.package-data]
-hermes_cli = [
+iskra_cli = [
   "observability/schemas/*.json",
   "data/*.json",
   "local_runtime/*.json",

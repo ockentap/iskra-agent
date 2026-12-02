@@ -2,7 +2,7 @@
 
 Invariant under test
 --------------------
-When a non-default profile is active (``HERMES_HOME`` points at
+When a non-default profile is active (``ISKRA_HOME`` points at
 ``<root>/profiles/testprof``), NO subsystem write may land anywhere under the
 default profile's tree — ``<root>/state.db``, ``<root>/config.yaml``,
 ``<root>/memories/``, ``<root>/cron/``, or any other path directly under
@@ -120,7 +120,7 @@ def profile_tripwire(tmp_path, monkeypatch):
        files a real install has (config.yaml, memories/, cron/jobs.json) so
        both "new file created" and "existing file modified" leaks are
        detectable.
-    2. ``HERMES_HOME`` (env var AND the context-local override) pointed at
+    2. ``ISKRA_HOME`` (env var AND the context-local override) pointed at
        the testprof home — the exact activation shape ``--profile`` uses.
 
     Yields a :class:`ProfileTripwire`; teardown re-asserts the invariant so
@@ -138,7 +138,7 @@ def profile_tripwire(tmp_path, monkeypatch):
     (root / "cron" / "jobs.json").write_text("[]\n")
     (root / ".env").write_text("")
 
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("ISKRA_HOME", str(profile))
     token = set_hermes_home_override(str(profile))
 
     tripwire = ProfileTripwire(root, profile)
@@ -169,7 +169,7 @@ def _exercise_session_db(tripwire: ProfileTripwire) -> None:
 
 def _exercise_config_save(tripwire: ProfileTripwire) -> None:
     """save_config()/load_config() while a profile is active (#92662, #89190)."""
-    from hermes_cli.config import load_config, save_config
+    from iskra_cli.config import load_config, save_config
 
     cfg = load_config()
     cfg["model"] = "testprof-model"  # bare-string alias form is canonical

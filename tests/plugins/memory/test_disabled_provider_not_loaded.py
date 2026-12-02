@@ -40,7 +40,7 @@ def homes(tmp_path, monkeypatch):
             "name: fakemem-manifest\nkind: exclusive\n", encoding="utf-8"
         )
         (provider_dir / "__init__.py").write_text(_PROVIDER, encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(enabled))
+    monkeypatch.setenv("ISKRA_HOME", str(enabled))
     return enabled, disabled
 
 

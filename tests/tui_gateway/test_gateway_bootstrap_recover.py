@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import gateway_runtime
+from iskra_cli import gateway_runtime
 import hermes_constants
 
 
@@ -103,18 +103,18 @@ def test_failure_names_the_reason_and_its_remedy(monkeypatch, tmp_path):
 
 
 def test_started_daemon_does_not_inherit_the_launch_time_kanban_board(monkeypatch, tmp_path):
-    """`iskra --tui` pins HERMES_KANBAN_BOARD for its own launch; the shared daemon this bootstrap
+    """`iskra --tui` pins ISKRA_KANBAN_BOARD for its own launch; the shared daemon this bootstrap
     starts (spawn_unmanaged_gateway copies os.environ) must keep the profile's current board."""
     module = _load_bootstrap()
     home = (tmp_path / "home").resolve()
     home.mkdir()
     monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: home)
-    monkeypatch.setenv("HERMES_KANBAN_BOARD", "launch-board")
+    monkeypatch.setenv("ISKRA_KANBAN_BOARD", "launch-board")
     seen = []
 
     def ensure(h, timeout=30, idle_exit=False):
         import os
-        seen.append(os.environ.get("HERMES_KANBAN_BOARD"))
+        seen.append(os.environ.get("ISKRA_KANBAN_BOARD"))
         return SimpleNamespace(state="starting", endpoint=None, reason_code="deadline", detail=None)
 
     monkeypatch.setattr(gateway_runtime, "ensure_gateway_runtime", ensure)
@@ -147,7 +147,7 @@ def test_restart_wait_owner_is_attachable_on_start_and_recover(monkeypatch, tmp_
         import gateway.runtime_bootstrap_windows as windows_bootstrap
         monkeypatch.setattr(windows_bootstrap, "query_runtime_control", lambda h, req, timeout: reply)
     else:
-        import hermes_cli.gateway_runtime_discovery as discovery
+        import iskra_cli.gateway_runtime_discovery as discovery
         stream = io.BytesIO(reply)
 
         class Peer:
@@ -180,7 +180,7 @@ def test_recover_starts_no_gateway_for_a_marked_profile_whose_directory_is_a_lin
     a link that leads out of the Hermes root: the home is asked about as the environment names it."""
     import os
 
-    from hermes_cli import profiles_run_elsewhere as pre
+    from iskra_cli import profiles_run_elsewhere as pre
 
     module = _load_bootstrap()
     root = tmp_path / ".hermes"

@@ -149,7 +149,7 @@ class TestReasoningChoicePicker:
         default_home.mkdir(parents=True)
         named_home.mkdir(parents=True)
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        monkeypatch.setenv("HERMES_HOME", str(default_home))
+        monkeypatch.setenv("ISKRA_HOME", str(default_home))
         default_cfg = {"marker": "default"}
         named_cfg = {"marker": "named"}
         (default_home / "config.yaml").write_text(
@@ -199,7 +199,7 @@ class TestFastChoicePicker:
         # ``_resolve_session_agent_runtime``; with no session override that path
         # calls runtime provider resolution, so stub it (no real credentials in CI).
         monkeypatch.setattr(gateway_run, "_resolve_runtime_agent_kwargs", dict)
-        import hermes_cli.models as models_mod
+        import iskra_cli.models as models_mod
         monkeypatch.setattr(models_mod, "model_supports_fast_mode", lambda m: True)
 
     @pytest.mark.asyncio

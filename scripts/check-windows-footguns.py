@@ -867,7 +867,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     p.add_argument(
         "--all",
         action="store_true",
-        help="Scan the full repository (hermes_cli/, gateway/, tools/, cron/, etc.).",
+        help="Scan the full repository (iskra_cli/, gateway/, tools/, cron/, etc.).",
     )
     p.add_argument(
         "--diff",
@@ -910,7 +910,7 @@ def main(argv: list[str]) -> int:
         # Scan main Python packages + scripts
         roots = [
             REPO_ROOT / current_path(top)
-            for top in ("hermes_cli", "gateway", "tools", "browser", "speech", "cron", "agent", "plugins", "scripts", "acp_adapter")
+            for top in ("iskra_cli", "gateway", "tools", "browser", "speech", "cron", "agent", "plugins", "scripts", "acp_adapter")
         ]
         roots = [r for r in roots if r.exists()]
     elif args.diff:

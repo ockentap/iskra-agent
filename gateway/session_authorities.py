@@ -72,7 +72,7 @@ class SessionAuthorities:
     def starting(self, profile):
         """``(key, started)`` for the reserved slot *profile* names while its authority is still being
         built, else None. ``started`` is set once the build ends: filled, or dropped because it failed."""
-        from hermes_cli.profiles import profile_matches_home
+        from iskra_cli.profiles import profile_matches_home
         return next(((key, started) for key, started in list(self._starting.items())
                      if profile_matches_home(profile, Path(key))), None)
 
@@ -183,7 +183,7 @@ def local_bots(runner) -> list[LocalBot]:
 def served_profile_name(home) -> str:
     """Canonical profile id of a served home: ``default`` for the root, the directory name for
     ``profiles/<name>`` (via ``hermes_constants.profile_name_for_home``, the resolver main uses).
-    Any other custom HERMES_HOME is the process's own single profile and keeps the ``default``
+    Any other custom ISKRA_HOME is the process's own single profile and keeps the ``default``
     label the CLI reports for it (``iskra -p`` never targets such a home by name)."""
     from hermes_constants import profile_name_for_home
     return profile_name_for_home(home) or 'default'

@@ -397,7 +397,7 @@ async def _exec_buzz(
     """Run the buzz CLI (argv, never a shell) -> ``(rc, stdout, stderr)``. Key travels via env only."""
     from tools.environments.local import hermes_subprocess_env
     env = hermes_subprocess_env()  # a third-party CLI: its own key only, never Hermes' credentials
-    env["HOME"] = env["HERMES_REAL_HOME"]  # its own config and credentials file live under the user's HOME
+    env["HOME"] = env["ISKRA_REAL_HOME"]  # its own config and credentials file live under the user's HOME
     env["BUZZ_RELAY_URL"] = relay_url
     env["BUZZ_PRIVATE_KEY"] = private_key
     env.pop("BUZZ_AUTH_TAG", None)
@@ -1769,7 +1769,7 @@ def _profile_buzz_extra() -> dict:
     try:
         from gateway.config_loader import platform_section
         from hermes_constants import get_hermes_home
-        from hermes_cli.config import read_user_config_raw
+        from iskra_cli.config import read_user_config_raw
         cfg = read_user_config_raw(Path(get_hermes_home()) / "config.yaml")
     except Exception:
         return {}
@@ -1898,10 +1898,10 @@ async def _standalone_send(
 
 def interactive_setup() -> None:
     """Interactive ``iskra gateway setup`` flow (lazy CLI imports keep the plugin importable elsewhere)."""
-    from hermes_cli.setup import (
+    from iskra_cli.setup import (
         prompt, prompt_yes_no, save_env_value, get_env_value, print_header, print_info, print_warning, print_success,
     )
-    from hermes_cli.setup_platforms import declines_reconfigure
+    from iskra_cli.setup_platforms import declines_reconfigure
     def ask(label: str, env: str) -> str:
         return prompt(label, default=get_env_value(env) or "")
 

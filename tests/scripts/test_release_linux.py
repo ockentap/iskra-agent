@@ -30,7 +30,7 @@ def _inputs(
     archive: str | None = None,
     salt: str = "",
 ) -> tuple[dict[str, str], dict[str, bytes]]:
-    from hermes_cli.update_channel import release_version
+    from iskra_cli.update_channel import release_version
 
     version = release_version(tag)
     assert version

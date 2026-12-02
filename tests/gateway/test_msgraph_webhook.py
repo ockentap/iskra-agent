@@ -288,8 +288,8 @@ class TestMSGraphUnboundMeetingPipeline:
         (home / "config.yaml").write_text(plugins, encoding="utf-8")
         managed = tmp_path / "managed"
         managed.mkdir()
-        monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("ISKRA_MANAGED_DIR", str(managed))
+        monkeypatch.setenv("ISKRA_HOME", str(home))
         adapter = _make_adapter(port=0, allowed_source_cidrs=[])
         turns = []
 
@@ -322,8 +322,8 @@ class TestMSGraphUnboundMeetingPipeline:
         (home / "config.yaml").write_text("plugins:\n  enabled: [teams-pipeline]\n", encoding="utf-8")
         managed = tmp_path / "managed"
         managed.mkdir()
-        monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("ISKRA_MANAGED_DIR", str(managed))
+        monkeypatch.setenv("ISKRA_HOME", str(home))
         adapter = _make_adapter(port=0, allowed_source_cidrs=[])
         turns = []
 

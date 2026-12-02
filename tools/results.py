@@ -19,7 +19,7 @@ read_file pagination) are different products and stay separate.
 **Storage.** Tool result persistence -- preserves large outputs instead of truncating. Layers against
 context overflow: (1) per-tool caps inside each tool; (2) ``maybe_persist_tool_result`` —
 output over the tool's threshold is persisted and replaced by a preview + path; canonical home
-is ALWAYS host-side ``$HERMES_HOME/cache/spillover/{id}.txt`` (works for sessions that never
+is ALWAYS host-side ``$ISKRA_HOME/cache/spillover/{id}.txt`` (works for sessions that never
 ran a terminal), remote backends get the translated in-sandbox path (probed for readability)
 else a copy in the sandbox temp dir; (3) ``enforce_turn_budget``.
 
@@ -75,7 +75,7 @@ def _configured_mcp_result_size() -> int:
     can merge without a key rename.
     """
     try:
-        from hermes_cli.config import load_config_readonly
+        from iskra_cli.config import load_config_readonly
         data = load_config_readonly()
         block = data.get("tool_budget") if isinstance(data, dict) else None
         raw = block.get("mcp_result_size_chars") if isinstance(block, dict) else None
@@ -188,7 +188,7 @@ def get_tool_output_limits() -> dict[str, int]:
     if cached is not None:
         return cached
     try:
-        from hermes_cli.config import load_config
+        from iskra_cli.config import load_config
         cfg = load_config() or {}
         section = cfg.get("tool_output") if isinstance(cfg, dict) else None
     except Exception:
@@ -263,7 +263,7 @@ _spillover_pruned_homes: set = set()  # profile home keys already swept this pro
 
 
 def get_spillover_dir():
-    """Return $HERMES_HOME/cache/spillover as a Path (not created)."""
+    """Return $ISKRA_HOME/cache/spillover as a Path (not created)."""
     from hermes_constants import get_hermes_home
     return get_hermes_home() / SPILLOVER_SUBDIR
 
@@ -274,7 +274,7 @@ def _spillover_retention_hours() -> int:
     days later must still find what the ``<persisted-output>`` pointer promises (#126351).
     Falls back to the legacy 24h cache age when the config is unreadable."""
     try:
-        from hermes_cli.config import load_config_readonly
+        from iskra_cli.config import load_config_readonly
         days = float((load_config_readonly().get("sessions") or {}).get("retention_days", 90))
         if not math.isfinite(days):  # YAML ``.inf`` / ``.nan`` parse as floats; int() would raise
             return SPILLOVER_MAX_AGE_HOURS
@@ -409,7 +409,7 @@ def _is_host_side_env(env) -> bool:
 
 
 def _write_to_spillover(content: str, filename: str, subdir: str = SPILLOVER_SUBDIR, exclusive: bool = False):
-    """Write host-side to $HERMES_HOME/<subdir> (default cache/spillover); returns path str or None.
+    """Write host-side to $ISKRA_HOME/<subdir> (default cache/spillover); returns path str or None.
 
     The write is read back and compared byte-for-byte before the caller tells the model "Full
     output saved": a partially-flushed or corrupted file (quota, ENOSPC race) fails closed to the
@@ -546,7 +546,7 @@ def _archive_stub_path(host_path: str) -> str:
 def write_pruned_original(content: str, session_id: str, tool_name: str, tool_call_id: str) -> tuple[str, str] | None:
     """Archive one tool result's full original before the proactive prune shortens it.
 
-    Writes ``$HERMES_HOME/cache/pruned/<session>_<UTC stamp>_<tool>_<short id>.<json|txt>`` (``.json``
+    Writes ``$ISKRA_HOME/cache/pruned/<session>_<UTC stamp>_<tool>_<short id>.<json|txt>`` (``.json``
     when the body parses as JSON), read back and compared byte-for-byte like a spill. Returns
     ``(host path, stub path)``; the stub path is the ``~/``-relative display path, always ``/``-separated so
     the reference scan finds ``cache/pruned/<name>``; on a sandboxed backend it is the path the sandbox reads
@@ -577,7 +577,7 @@ def write_pruned_original(content: str, session_id: str, tool_name: str, tool_ca
 
 # ── Archive-before-stub: compaction / proactive-prune originals under cache/pruned/ ──
 # Every tool result a prune or compaction is about to shorten is first written, byte-verified, to
-# ``$HERMES_HOME/cache/pruned/`` and its stub names that file, so ``read_file`` gets the exact output
+# ``$ISKRA_HOME/cache/pruned/`` and its stub names that file, so ``read_file`` gets the exact output
 # back. A result whose write fails keeps its full body; the files share the spillover sweeper above.
 
 ARCHIVE_POINTER_SEP = " — full result: "

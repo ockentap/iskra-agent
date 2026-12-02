@@ -42,7 +42,7 @@ def smoke_fetch_script():
 
 
 def transport_env(tmp_path, server, *, commit=False):
-    return dict(HERMES_PAYLOAD_TAG='' if commit else TAG, HERMES_BUILD_COMMIT=SHA if commit else '',
+    return dict(ISKRA_PAYLOAD_TAG='' if commit else TAG, ISKRA_BUILD_COMMIT=SHA if commit else '',
                 RELEASE_TAG='' if commit else TAG, RELEASE_COMMIT=SHA, COMMIT_BUILD=str(commit).lower(),
                 PUBLIC_BASE=f'http://127.0.0.1:{server.server_port}/hermes-releases',
                 CLOUDFLARE_R2_PUBLIC_URL=f'http://127.0.0.1:{server.server_port}/hermes-releases',
@@ -105,7 +105,7 @@ def test_public_smoke_fetches_the_receipt_bound_linux_appimage(tmp_path, r2_serv
     jobs = _workflow()['jobs']
     (stage,) = [step for step in jobs[linux_builds(jobs)[target]]['steps']
                 if 'scripts.releases.handoff stage' in step.get('run', '')]
-    staged = shell_step(tmp_path, r2_server, '', '', {**env, 'HERMES_ARCHIVE_TAG': TAG, 'TARGET': target},
+    staged = shell_step(tmp_path, r2_server, '', '', {**env, 'ISKRA_ARCHIVE_TAG': TAG, 'TARGET': target},
                         script=stage['run'])
     assert staged.returncode == 0, staged.stdout + staged.stderr
 

@@ -575,7 +575,7 @@ def atomic_roundtrip_yaml_update(path: str | Path, key_path: str, value: Any) ->
     # /model + TUI persistence wrote ``glm-5: {'3': ...}`` phantom siblings.
     # See #91607.
     # health: allow HX018 -- the config writer's round-trip YAML path; it leaves utils when the YAML helpers get an owner
-    from hermes_cli.config import _greedy_literal_match, _split_key_path
+    from iskra_cli.config import _greedy_literal_match, _split_key_path
 
     path = Path(path)
     from hermes_constants import mkdir_under_hermes_home
@@ -635,7 +635,7 @@ def atomic_roundtrip_yaml_save(path: str | Path, new_state: dict, *,
     """Persist a full config-state dict while preserving comments and ordering.
 
     THE on-disk primitive for ``config.yaml`` (production callers reach it through
-    ``hermes_cli.config.atomic_config_write`` or ``atomic_config_replace``): the document is
+    ``iskra_cli.config.atomic_config_write`` or ``atomic_config_replace``): the document is
     loaded through ruamel round-trip mode and *new_state* is merged onto it, so comments, key order, quotes, blank
     lines and readable Unicode survive. Only nodes whose value actually changed are reassigned;
     an untouched scalar or list keeps its inline comments and formatting. Keys absent from
@@ -646,7 +646,7 @@ def atomic_roundtrip_yaml_save(path: str | Path, new_state: dict, *,
     """
     from ruamel.yaml.comments import CommentedMap, CommentedSeq
     # health: allow HX018 -- the config writer's round-trip YAML path; it leaves utils when the YAML helpers get an owner
-    from hermes_cli.config import require_readable_config_before_write
+    from iskra_cli.config import require_readable_config_before_write
 
     path = Path(path)
     from hermes_constants import mkdir_under_hermes_home

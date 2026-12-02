@@ -9,7 +9,7 @@ prerequisites:
   env_vars: [MSGRAPH_TENANT_ID, MSGRAPH_CLIENT_ID, MSGRAPH_CLIENT_SECRET]
   commands: [iskra]
 metadata:
-  iskra:
+  hermes:
     tags: [Teams, Microsoft Graph, Meetings, Productivity, Operations]
     # Channel-gated: this pipeline only makes sense on the Teams gateway
     # channel (and in cron jobs, where its scheduled summary/replay work
@@ -50,7 +50,7 @@ The `iskra teams-pipeline` CLI comes from the official `teams-pipeline` catalog 
 iskra plugins install teams-pipeline --enable
 ```
 
-Then verify these are set in `${HERMES_HOME:-~/.hermes}/.env`:
+Then verify these are set in `${ISKRA_HOME:-~/.hermes}/.env`:
 
 ```bash
 MSGRAPH_TENANT_ID=...

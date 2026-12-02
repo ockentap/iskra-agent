@@ -24,9 +24,9 @@ from gateway.config import Platform, PlatformConfig
 from gateway.kanban_watchers_notifier import _adapter_for_subscription
 from gateway.profile_routing import parse_profile_routes
 from gateway.run import GatewayRunner, _profile_runtime_scope
-from hermes_cli import kanban_db as kb
-from hermes_cli import kanban_db_connect as kbc
-from hermes_cli import kanban_db_notify as kbn
+from iskra_cli import kanban_db as kb
+from iskra_cli import kanban_db_connect as kbc
+from iskra_cli import kanban_db_notify as kbn
 from hermes_constants import get_hermes_home
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_messages, seed_session
@@ -106,8 +106,8 @@ def served(tmp_path, monkeypatch):
     (root / "profiles" / "builder" / "config.yaml").write_text("{}\n", encoding="utf-8")
     # A route-only profile owns no API-server credential of its own.
     (root / "profiles" / "builder" / ".env").write_text("", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
-    monkeypatch.setenv("HERMES_KANBAN_DB", str(tmp_path / "board.db"))
+    monkeypatch.setenv("ISKRA_HOME", str(root))
+    monkeypatch.setenv("ISKRA_KANBAN_DB", str(tmp_path / "board.db"))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
     return SimpleNamespace(root=root, builder=root / "profiles" / "builder", atlas=root / "profiles" / "atlas")

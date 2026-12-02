@@ -80,7 +80,7 @@ The legacy `iskra honcho setup` command still works (it now redirects to `iskra 
 
 **Headless / remote machines:** for cloud auth on a box without a browser (SSH, remote VM), pick **device** at the wizard's auth-method prompt. The CLI prints a short code and a verification link; open the link in a browser on any other machine, approve, and setup completes — no API key copy-paste. The wizard defaults to this option automatically when it detects no usable local browser.
 
-**Config:** `$HERMES_HOME/honcho.json` (profile-local) or `~/.honcho/config.json` (global). Resolution order: `$HERMES_HOME/honcho.json` > `~/.hermes/honcho.json` > `~/.honcho/config.json`. See the [plugin README](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho) and the [Honcho integration guide](https://docs.honcho.dev/v3/guides/integrations/hermes).
+**Config:** `$ISKRA_HOME/honcho.json` (profile-local) or `~/.honcho/config.json` (global). Resolution order: `$ISKRA_HOME/honcho.json` > `~/.hermes/honcho.json` > `~/.honcho/config.json`. See the [plugin README](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho) and the [Honcho integration guide](https://docs.honcho.dev/v3/guides/integrations/hermes).
 
 <details>
 <summary>Full config reference</summary>
@@ -286,7 +286,7 @@ See the [plugin README](https://github.com/plastic-labs/honcho/tree/main/hermes-
 
 #### Upgrading from the bundled Honcho
 
-Earlier Iskra releases shipped Honcho in-tree. If a profile still has `memory.provider: honcho`, Iskra installs the catalog plugin automatically the next time it starts or runs `iskra update` — your `~/.honcho/config.json` (or `$HERMES_HOME/honcho.json`), host blocks, peers and session mappings are read exactly as before, so no memory is lost. To do it by hand, or on a machine without network access at startup, run `iskra plugins install honcho`.
+Earlier Iskra releases shipped Honcho in-tree. If a profile still has `memory.provider: honcho`, Iskra installs the catalog plugin automatically the next time it starts or runs `iskra update` — your `~/.honcho/config.json` (or `$ISKRA_HOME/honcho.json`), host blocks, peers and session mappings are read exactly as before, so no memory is lost. To do it by hand, or on a machine without network access at startup, run `iskra plugins install honcho`.
 
 
 ---
@@ -448,7 +448,7 @@ or in `mem0.json`:
 
 The plugin authenticates with `X-API-Key` and uses the server's `/search` / `/memories` routes. `api_key` is optional (omit only for `AUTH_DISABLED` servers). Don't set `mode: oss` — it takes precedence over `host`.
 
-**Config:** `$HERMES_HOME/mem0.json` (behavioral settings). Only the secret `MEM0_API_KEY` belongs in `~/.hermes/.env`.
+**Config:** `$ISKRA_HOME/mem0.json` (behavioral settings). Only the secret `MEM0_API_KEY` belongs in `~/.hermes/.env`.
 
 | Key | Default | Description |
 |-----|---------|-------------|
@@ -477,7 +477,7 @@ Mem0 used to ship inside the Iskra tree (and as the `hermes-agent[mem0]` pip ext
 - If the plugin is still missing on the first agent start (`iskra chat`, the gateway, Desktop), Iskra installs it and tells you it did.
 - With `security.allow_lazy_installs: false` the agent-start path does not install anything; it prints the exact `iskra plugins install mem0` command instead.
 
-`memory.provider`, `$HERMES_HOME/mem0.json`, the `MEM0_*` keys in `.env` and the memories stored in Mem0 Cloud, your Mem0 server or the local OSS store are untouched. Verify with `iskra memory status` and `iskra plugins list`.
+`memory.provider`, `$ISKRA_HOME/mem0.json`, the `MEM0_*` keys in `.env` and the memories stored in Mem0 Cloud, your Mem0 server or the local OSS store are untouched. Verify with `iskra memory status` and `iskra plugins list`.
 
 ---
 
@@ -511,7 +511,7 @@ The plugin lands in `~/.hermes/plugins/hindsight/` (per profile home). A memory 
 
 **Local mode UI:** `hindsight-embed -p iskra ui start`
 
-**Config:** `$HERMES_HOME/hindsight/config.json`
+**Config:** `$ISKRA_HOME/hindsight/config.json`
 
 | Key | Default | Description |
 |-----|---------|-------------|
@@ -540,10 +540,10 @@ Hindsight used to ship inside the Iskra tree (and as the `hermes-agent[hindsight
 - When the agent-start install cannot happen, you see why instead of silently running without external memory: with `security.allow_lazy_installs: false` the warning names the install command for that profile; offline or declined installs show the error and the same command. After a failed attempt, agent starts in the next hour skip the install and only repeat the command; `iskra update` always retries.
 - Agent start never asks a question (the chat prompt owns the terminal). A catalog provider that never shipped with Iskra (for example `mnemosyne`) is therefore not installed on agent start: the warning names `iskra plugins install <name>` for that profile, or install it from the dashboard/Desktop Plugins page.
 
-What changes on disk: the plugin appears in `~/.hermes/plugins/hindsight/` and `config.yaml` gains `plugins.enabled: [hindsight]`. `memory.provider`, `$HERMES_HOME/hindsight/config.json`, `HINDSIGHT_API_KEY` in `.env` and your memory bank data are untouched. Verify with `iskra memory status` (provider active) and `iskra plugins list` (plugin installed and enabled).
+What changes on disk: the plugin appears in `~/.hermes/plugins/hindsight/` and `config.yaml` gains `plugins.enabled: [hindsight]`. `memory.provider`, `$ISKRA_HOME/hindsight/config.json`, `HINDSIGHT_API_KEY` in `.env` and your memory bank data are untouched. Verify with `iskra memory status` (provider active) and `iskra plugins list` (plugin installed and enabled).
 
 :::warning Where the plugin reads its config
-Hindsight reads `$HERMES_HOME/hindsight/config.json` (per profile home), `~/.hindsight/config.json` (legacy shared), and the `HINDSIGHT_*` variables in `.env`. It does not read a `memory.hindsight` section of `config.yaml`: a `memory.hindsight.*` key there is ignored. Edit the plugin's own `config.json` (key table above) or use `iskra memory setup`.
+Hindsight reads `$ISKRA_HOME/hindsight/config.json` (per profile home), `~/.hindsight/config.json` (legacy shared), and the `HINDSIGHT_*` variables in `.env`. It does not read a `memory.hindsight` section of `config.yaml`: a `memory.hindsight.*` key there is ignored. Edit the plugin's own `config.json` (key table above) or use `iskra memory setup`.
 :::
 
 ---
@@ -577,7 +577,7 @@ iskra config set memory.provider holographic
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `db_path` | `$HERMES_HOME/memory_store.db` | SQLite database path |
+| `db_path` | `$ISKRA_HOME/memory_store.db` | SQLite database path |
 | `auto_extract` | `false` | Auto-extract facts at session end |
 | `default_trust` | `0.5` | Default trust score (0.0–1.0) |
 
@@ -597,7 +597,7 @@ Holographic used to ship inside the Iskra tree. If your `config.yaml` already ha
 - If the plugin is still missing on the first agent start (`iskra chat`, the gateway, Desktop), Iskra installs it and tells you it did.
 - With `security.allow_lazy_installs: false` the agent-start path does not install anything; it prints the exact `iskra plugins install holographic` command instead.
 
-Your facts (`$HERMES_HOME/memory_store.db`, or the `db_path` you set) and your `plugins.hermes-memory-store` settings are read exactly as before, so no memory is lost. Verify with `iskra memory status` and `iskra plugins list`.
+Your facts (`$ISKRA_HOME/memory_store.db`, or the `db_path` you set) and your `plugins.hermes-memory-store` settings are read exactly as before, so no memory is lost. Verify with `iskra memory status` and `iskra plugins list`.
 
 If you installed Ockentap's interim copy by URL (`Ockentap/hermes-plugin-holographic`, now archived), `iskra plugins update holographic` moves it onto the catalog entry; your data stays where it is.
 
@@ -636,7 +636,7 @@ npx supermemory local
 ```
 
 After `iskra plugins install supermemory` and before running `iskra memory setup`, set `base_url` in
-`$HERMES_HOME/supermemory.json`:
+`$ISKRA_HOME/supermemory.json`:
 
 ```json
 {
@@ -648,7 +648,7 @@ Then run `iskra memory setup` and enter the API key printed by the local
 server. Configuring the endpoint first ensures the setup connection probe also
 stays local.
 
-**Config:** `$HERMES_HOME/supermemory.json`
+**Config:** `$ISKRA_HOME/supermemory.json`
 
 | Key | Default | Description |
 |-----|---------|-------------|
@@ -699,7 +699,7 @@ Supermemory used to ship inside the Iskra tree (and as the `hermes-agent[superme
 - If the plugin is still missing on the first agent start (`iskra chat`, the gateway, …), Iskra installs it and prints `✓ Memory provider 'supermemory' moved out of core — installed its plugin from the catalog (your memory.supermemory settings and data are unchanged).`
 - With `security.allow_lazy_installs: false`, the agent-start path instead logs one line — ``Memory provider 'supermemory' is not installed; security.allow_lazy_installs is off — run `iskra plugins install supermemory`.`` — and you run `iskra plugins install supermemory` yourself.
 
-What changes on disk: the plugin appears in `~/.hermes/plugins/supermemory/` and `config.yaml` gains `plugins.enabled: [supermemory]`. The Supermemory SDK is installed from the plugin's own package metadata, so the `hermes-agent[supermemory]` extra is no longer needed. `memory.provider`, `$HERMES_HOME/supermemory.json`, the `SUPERMEMORY_*` keys in `.env` and the memories stored in your Supermemory account are untouched. Verify with `iskra memory status` (provider active) and `iskra plugins list` (plugin installed and enabled).
+What changes on disk: the plugin appears in `~/.hermes/plugins/supermemory/` and `config.yaml` gains `plugins.enabled: [supermemory]`. The Supermemory SDK is installed from the plugin's own package metadata, so the `hermes-agent[supermemory]` extra is no longer needed. `memory.provider`, `$ISKRA_HOME/supermemory.json`, the `SUPERMEMORY_*` keys in `.env` and the memories stored in your Supermemory account are untouched. Verify with `iskra memory status` (provider active) and `iskra plugins list` (plugin installed and enabled).
 
 ### ByteRover and RetainDB (Iskra Labs)
 
@@ -717,7 +717,7 @@ or newer.
 **ByteRover** — persistent memory via the external `brv` CLI: a hierarchical knowledge tree with
 tiered retrieval (fuzzy text, then LLM-driven search), local-first with optional cloud sync
 (`BRV_API_KEY`). Tools: `brv_query`, `brv_curate`, `brv_status`. Knowledge tree at
-`$HERMES_HOME/byterover/`.
+`$ISKRA_HOME/byterover/`.
 
 ```bash
 npm install -g byterover-cli          # the brv CLI (installed separately)
@@ -791,8 +791,8 @@ package command. Restart Iskra after successful dependency preparation.
 
 Each provider's data is isolated per [profile](../profiles.md):
 
-- **Local storage providers** (Holographic, ByteRover) use `$HERMES_HOME/` paths which differ per profile
-- **Config file providers** (Honcho, Mem0, Hindsight, Supermemory) store config in `$HERMES_HOME/` so each profile has its own credentials
+- **Local storage providers** (Holographic, ByteRover) use `$ISKRA_HOME/` paths which differ per profile
+- **Config file providers** (Honcho, Mem0, Hindsight, Supermemory) store config in `$ISKRA_HOME/` so each profile has its own credentials
 - **Cloud providers** (RetainDB) auto-derive profile-scoped project names
 - **Env var providers** (OpenViking) are configured via each profile's `.env` file
 

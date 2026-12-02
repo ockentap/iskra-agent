@@ -42,7 +42,7 @@ export interface BackendMigrationStatus {
 }
 
 /** `hermes [-p NAME] gateway migrate --backends --status|--restore`, as the server spells them for this
- *  home: a profile outside the standard root needs `HERMES_HOME=ROOT` pinned, which only the engine knows. */
+ *  home: a profile outside the standard root needs `ISKRA_HOME=ROOT` pinned, which only the engine knows. */
 export interface MigrateCommands {
   status: string;
   restore: string;
@@ -273,7 +273,7 @@ export function isFileNote(step: string): boolean {
 
 /** An engine step to read, not to run: the planners' prose lines (they start with `#`), the rollback's
  *  per-file notes, and its "start the old backend again the way you started it before …". Every other
- *  step the engine emits starts with the program to run (or the HERMES_HOME pin in front of `hermes`). */
+ *  step the engine emits starts with the program to run (or the ISKRA_HOME pin in front of `hermes`). */
 export function isProseStep(step: string): boolean {
   return step.startsWith("#") || isFileNote(step)
     || step.startsWith("start the old backend again the way you started it before");

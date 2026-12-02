@@ -17,14 +17,14 @@ It imports one module — `@hermes/plugin-sdk` — and gets everything: the app'
 live state, the gateway JSON-RPC door, a scoped REST/socket backend namespace,
 React Query, and the app's own UI kit so plugin UI looks native by default. No
 repo clone, no `pnpm run build`, no patching app source. Drop the file in
-`$HERMES_HOME/desktop-plugins/<id>/plugin.js` and the app loads it within seconds
+`$ISKRA_HOME/desktop-plugins/<id>/plugin.js` and the app loads it within seconds
 and hot-reloads every save.
 
 :::warning This is not the web-dashboard plugin SDK
 "Plugin" means several unrelated things across Iskra. This page is the **native
 desktop app** (`iskra desktop`) SDK — the `@hermes/plugin-sdk` module and
-`$HERMES_HOME/desktop-plugins/`. The **web dashboard** (`iskra dashboard`) has
-its own, unrelated plugin system on `window.__HERMES_PLUGIN_SDK__` with a
+`$ISKRA_HOME/desktop-plugins/`. The **web dashboard** (`iskra dashboard`) has
+its own, unrelated plugin system on `window.__ISKRA_PLUGIN_SDK__` with a
 `manifest.json` — documented at
 [Extending the Dashboard](../user-guide/features/extending-the-dashboard.md). Python
 CLI/gateway plugins are documented at [Build a Iskra Plugin](./plugins/index.md).
@@ -69,8 +69,8 @@ plugin, and fail to resolve in a disk plugin). Capability comes in tiers:
 
 | Mode | Where | Who | Build step |
 |------|-------|-----|------------|
-| **Disk** (recommended) | `$HERMES_HOME/desktop-plugins/<id>/plugin.js` | users, agents | none — plain ESM, loaded uncompiled |
-| **Unified package** | `$HERMES_HOME/plugins/<id>/desktop/plugin.js` | plugins that also ship agent-side code | none — same disk pipeline |
+| **Disk** (recommended) | `$ISKRA_HOME/desktop-plugins/<id>/plugin.js` | users, agents | none — plain ESM, loaded uncompiled |
+| **Unified package** | `$ISKRA_HOME/plugins/<id>/desktop/plugin.js` | plugins that also ship agent-side code | none — same disk pipeline |
 | **Bundled** | `apps/desktop/src/plugins/<id>/plugin.tsx` | in-tree, shipped with the app | the app's own Vite build |
 
 All three take the same `HermesPlugin` contract, appear in **Capabilities → Plugins**,
@@ -88,7 +88,7 @@ repo.
 
 ## Quick start — your first plugin
 
-Create `$HERMES_HOME/desktop-plugins/hello/plugin.js` (that's `~/.hermes/...`
+Create `$ISKRA_HOME/desktop-plugins/hello/plugin.js` (that's `~/.hermes/...`
 by default). Desktop plugins are app-level — one root for every profile, gateway,
 or remote machine the window connects to. The folder name must equal the plugin `id`.
 
@@ -2204,7 +2204,7 @@ A feature that needs a desktop UI **and** agent-side code (a Python plugin, its
 backend routes, skills) doesn't have to ship as two co-dependent installs. Put a
 `desktop/plugin.js` inside the agent package. When the package lands in any
 local `plugins/` root (default home or a profile), the Electron main process
-copies that half into `$HERMES_HOME/desktop-plugins/<id>/` beside a
+copies that half into `$ISKRA_HOME/desktop-plugins/<id>/` beside a
 `.hermes-package.json` marker, and the renderer loads it through the exact same
 pipeline as the standalone disk door (hot reload included):
 
@@ -2332,7 +2332,7 @@ async def action(body: dict):
 
 Routes mount under `/api/plugins/<id>/` (`GET /api/plugins/<id>/board`, …).
 Backend code runs inside the gateway process, so it can import from the
-hermes-agent codebase directly (`persistence_assembly`, `hermes_cli.config`, …). See
+hermes-agent codebase directly (`persistence_assembly`, `iskra_cli.config`, …). See
 [Extending the Dashboard → Backend API routes](../user-guide/features/extending-the-dashboard.md#backend-api-routes)
 for the full backend reference — the mount is identical.
 
@@ -2352,7 +2352,7 @@ own desktop half over the app's global event stream — the same stream
 `host.onEvent` subscribes to:
 
 ```python
-from hermes_cli.plugin_events import broadcast_plugin_event
+from iskra_cli.plugin_events import broadcast_plugin_event
 
 broadcast_plugin_event("rss-reader", "feed.updated", {"count": 3})
 # → event "plugin.rss-reader.feed.updated" reaches every connected desktop client
@@ -2576,7 +2576,7 @@ human/developer reference; the skill is the working checklist.
 ## Troubleshooting
 
 **My plugin doesn't appear.** Confirm the file is at
-`$HERMES_HOME/desktop-plugins/<id>/plugin.js` and the folder name matches the
+`$ISKRA_HOME/desktop-plugins/<id>/plugin.js` and the folder name matches the
 export `id`. Run ⌘K → **Reload desktop plugins**. Check the app for an error
 toast naming the failure, and tail `iskra logs gui -f`.
 

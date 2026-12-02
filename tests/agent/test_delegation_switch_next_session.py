@@ -2,7 +2,7 @@
 
 A session routes on the backend its ``delegate_task`` schema was built from, so routing and schema switch
 together. Real AIAgent turns against a recording fake provider, a real delegation backend plugin discovered from
-a temp HERMES_HOME and the real session DB: each test reads the schema Hermes actually sent and the backend a
+a temp ISKRA_HOME and the real session DB: each test reads the schema Hermes actually sent and the backend a
 task with no choice routes on.
 """
 
@@ -24,10 +24,10 @@ from tests.tools.test_delegation_backends import OPTIONS, PROBE_PLUGIN, REPO_PLU
 def options_backend(monkeypatch):
     """``delegation.backend: probe-options`` (adds a per-task ``option``) on a fake provider."""
     import hermes_yaml as yaml
-    from hermes_cli import plugins as plugins_mod
-    from hermes_cli.plugins import PluginManager
+    from iskra_cli import plugins as plugins_mod
+    from iskra_cli.plugins import PluginManager
 
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["ISKRA_HOME"])
     plugin_dir = home / "plugins" / "probe-options"
     plugin_dir.mkdir(parents=True)
     (plugin_dir / "plugin.yaml").write_text(yaml.safe_dump({"name": "probe-options", "version": "1.0"}))

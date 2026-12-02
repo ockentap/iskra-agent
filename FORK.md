@@ -5,8 +5,8 @@ is retained in `LICENSE`; the project lives at `ockentap/iskra-agent`.
 
 ## What this fork changes (surface rebrand)
 
-Everything below is user-facing naming only. Internal module names (`hermes_cli/`,
-`hermes_state_*`, `hermes_constants.py`), environment variables (`HERMES_*`), config
+Everything below is user-facing naming only. Internal module names (`iskra_cli/`,
+`hermes_state_*`, `hermes_constants.py`), environment variables (`ISKRA_*`), config
 keys, database schema and skill/plugin APIs are deliberately **unchanged**, so this
 fork can still merge upstream and can still load existing skills and plugins.
 
@@ -16,7 +16,7 @@ fork can still merge upstream and can still load existing skills and plugins.
 | CLI entry points | `iskra`, `iskra-agent`, `iskra-acp` (was `iskra`, `hermes-agent`, `hermes-acp`) |
 | Launcher | `./iskra` at repo root |
 | Agent identity | `agent/prompt_builder.py`: "You are Iskra." |
-| Version banner | `hermes_cli/banner.py`, `agent/legacy_cli.py`, `hermes_cli/status.py` |
+| Version banner | `iskra_cli/banner.py`, `agent/legacy_cli.py`, `iskra_cli/status.py` |
 | Data directory | default `~/.iskra` (was `~/.hermes`), `hermes_constants.py` |
 | Gateway header | WhatsApp default reply prefix → `☤ *Iskra*` |
 | Copy | Backticked and bare `iskra <cmd>` hints → `iskra`, across code, root modules and tests (~3,900) |
@@ -31,13 +31,13 @@ fork can still merge upstream and can still load existing skills and plugins.
 
 ## Compatibility notes
 
-- `HERMES_HOME` still overrides the data directory. Set `HERMES_HOME=~/.hermes`
+- `ISKRA_HOME` still overrides the data directory. Set `ISKRA_HOME=~/.hermes`
   to share an existing installation's config, sessions and skills.
 - The systemd unit and Windows task names remain `hermes-gateway*`. Renaming them
   means touching the update-pause, journal and health-check paths that match on
   that prefix; deferred on purpose so an Iskra gateway can coexist with an upstream
   one during migration.
-- `HERMES_*` environment variables are unchanged.
+- `ISKRA_*` environment variables are unchanged.
 
 ## Website / GitHub Pages
 
@@ -64,13 +64,13 @@ other local commit:
 
 | Feature | Files |
 |---|---|
-| `skills.index_file` / `index_file_by_platform` routing table in the `## Skills` slot | `agent/prompt_builder.py`, `agent/system_prompt.py`, `hermes_cli/config_defaults.py` |
+| `skills.index_file` / `index_file_by_platform` routing table in the `## Skills` slot | `agent/prompt_builder.py`, `agent/system_prompt.py`, `iskra_cli/config_defaults.py` |
 | Runtime footer `plan_usage` (provider subscription window) | `gateway/runtime_footer.py`, `gateway/provider_usage.py`, `gateway/run_turn_persistence.py`, `tests/gateway/test_runtime_footer.py` |
-| `gateway.message_timestamps` format/position options (epoch, suffix, bracket) | `gateway/message_timestamps.py`, `gateway/run.py`, `gateway/run_turn_prepare.py`, `gateway/run_turn_runner.py`, `hermes_cli/config_defaults.py` |
-| Low-token timestamp styles (`short`/`date`/`iso`/`epoch_bracket`) | `gateway/message_timestamps.py`, `hermes_cli/config_defaults.py` |
+| `gateway.message_timestamps` format/position options (epoch, suffix, bracket) | `gateway/message_timestamps.py`, `gateway/run.py`, `gateway/run_turn_prepare.py`, `gateway/run_turn_runner.py`, `iskra_cli/config_defaults.py` |
+| Low-token timestamp styles (`short`/`date`/`iso`/`epoch_bracket`) | `gateway/message_timestamps.py`, `iskra_cli/config_defaults.py` |
 
 Behavioural proof after a merge: `python scripts/verify_iskra_divergences.py`
-(reads a temp `HERMES_HOME`, does not touch the live profile).
+(reads a temp `ISKRA_HOME`, does not touch the live profile).
 
 ## Not done yet (deliberately out of scope for the base pass)
 

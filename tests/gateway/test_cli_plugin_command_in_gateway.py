@@ -43,9 +43,9 @@ def register(ctx):
         from agent.runtime_cwd import resolve_agent_cwd
         from gateway.session_context import get_session_env
         return "WHERE=" + json.dumps({"cwd": str(resolve_agent_cwd()), "getcwd": os.getcwd(),
-                                      "source": get_session_env("HERMES_SESSION_SOURCE"),
-                                      "platform": get_session_env("HERMES_SESSION_PLATFORM"),
-                                      "key": get_session_env("HERMES_SESSION_KEY")})
+                                      "source": get_session_env("ISKRA_SESSION_SOURCE"),
+                                      "platform": get_session_env("ISKRA_SESSION_PLATFORM"),
+                                      "key": get_session_env("ISKRA_SESSION_KEY")})
     ctx.register_command("probe-cwd", where, description="Where the handler runs")
 
     def sid(arg):  # the session a background job started from the handler records as its parent
@@ -53,8 +53,8 @@ def register(ctx):
         from tools.process_registry import process_registry
         started = json.loads(ctx.dispatch_tool("terminal", {"command": "true", "background": True}))
         job = process_registry.get(started.get("session_id") or "")
-        return "SID=" + json.dumps({"id": get_session_env("HERMES_SESSION_ID"),
-                                    "key": get_session_env("HERMES_SESSION_KEY"),
+        return "SID=" + json.dumps({"id": get_session_env("ISKRA_SESSION_ID"),
+                                    "key": get_session_env("ISKRA_SESSION_KEY"),
                                     "parent": getattr(job, "parent_session_id", None), "started": started})
     ctx.register_command("probe-sid", sid, description="The calling session")
     ctx.register_command("probe-args", lambda arg: "ARGS=" + json.dumps(arg), description="Echo the argument")
@@ -92,7 +92,7 @@ def _plugin_home(tmp_path, source):
         'plugins': {'enabled': ['probe-cmd'], 'entries': {'probe-cmd': {'mcp_allowlist': ['probe-mcp']}}},
     }))
     env = child_env()
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(root),
+    env.update(HOME=str(user), USERPROFILE=str(user), ISKRA_HOME=str(home), PYTHONPATH=str(root),
                OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url, PYTHONUNBUFFERED='1',
                PYTHONDONTWRITEBYTECODE='1')
     try:
@@ -107,7 +107,7 @@ def _no_local_plugins(monkeypatch):
     def no_local_plugin(*_a, **_k):
         pytest.fail('the CLI process loaded or ran plugin code')
     for name in ('get_plugin_command_handler', 'discover_plugins', 'get_plugin_commands'):
-        monkeypatch.setattr(f'hermes_cli.plugins.{name}', no_local_plugin)
+        monkeypatch.setattr(f'iskra_cli.plugins.{name}', no_local_plugin)
 
 
 class _Wire:
@@ -134,7 +134,7 @@ class _Wire:
         return self.listeners
 
     def call(self, method, **params):
-        from hermes_cli.gateway_client import GatewayRPCError
+        from iskra_cli.gateway_client import GatewayRPCError
         self.calls.append(method)
         reply = self._run(rpc(self.ws, method, **params))
         if 'error' in reply:  # an owner refusal, as gateway_client raises it
@@ -174,7 +174,7 @@ def test_cli_plugin_command_runs_in_the_gateway_and_reaches_its_mcp_registry(tmp
             try:
                 sid = wire.call('session.create', request_id='plugin-cli', source='cli', toolsets=[],
                                 cwd=str(work))['session_id']
-                monkeypatch.setattr('hermes_cli.gateway_side.connection_for', lambda _cli: wire)
+                monkeypatch.setattr('iskra_cli.gateway_side.connection_for', lambda _cli: wire)
                 c = HermesCLI.__new__(HermesCLI)
                 c.config, c.session_id = {}, sid
                 capsys.readouterr()
@@ -216,8 +216,8 @@ def test_cli_plugin_command_runs_in_the_gateway_and_reaches_its_mcp_registry(tmp
 def _dial_running(home):
     """The production dial pinned to an owner already running (``connect_gateway(endpoint)``), so a
     redial while none is up fails instead of starting one the test does not own."""
-    from hermes_cli.gateway_client import GatewayClientError, connect_gateway
-    from hermes_cli.gateway_runtime import discover_gateway_endpoint
+    from iskra_cli.gateway_client import GatewayClientError, connect_gateway
+    from iskra_cli.gateway_runtime import discover_gateway_endpoint
 
     @asynccontextmanager
     async def dial():
@@ -237,15 +237,15 @@ def test_a_redial_to_a_restarted_gateway_and_slash_new_reread_the_plugin_command
     command. /new through the gateway session store re-reads B's catalog for the new session."""
     import cli as cli_mod
     from cli import HermesCLI
-    from hermes_cli.gateway_connection import GatewayConnection
-    from hermes_cli.gateway_session_store import GatewaySessionStore
+    from iskra_cli.gateway_connection import GatewayConnection
+    from iskra_cli.gateway_session_store import GatewaySessionStore
     _no_local_plugins(monkeypatch)
     skills, ran_skill = {'/alpha': {'name': 'alpha'}}, []
     monkeypatch.setattr(cli_mod, '_ensure_skill_commands', lambda: dict(skills))
     monkeypatch.setattr(cli_mod, 'get_skill_bundles', dict)
     monkeypatch.setattr(HermesCLI, '_run_skill_slash_command', lambda self, *a: ran_skill.append(a[0]))
     with _plugin_home(tmp_path, _LIFE.replace('NAME', 'alpha')) as (root, home, env):
-        monkeypatch.setenv('HERMES_HOME', str(home))
+        monkeypatch.setenv('ISKRA_HOME', str(home))
         conn = GatewayConnection(connect=_dial_running(home))
         sent, real, real_until = [], conn.call_tagged, conn.call_until
 
@@ -341,7 +341,7 @@ def test_a_command_a_plugin_reload_removed_is_dispatched_again(tmp_path, monkeyp
             try:
                 sid = wire.call('session.create', request_id='plugin-reload', source='cli', toolsets=[],
                                 cwd=str(work))['session_id']
-                monkeypatch.setattr('hermes_cli.gateway_side.connection_for', lambda _cli: wire)
+                monkeypatch.setattr('iskra_cli.gateway_side.connection_for', lambda _cli: wire)
                 c = HermesCLI.__new__(HermesCLI)
                 c.config, c.session_id = {}, sid
 
@@ -412,7 +412,7 @@ def test_a_plugin_whose_register_fails_leaves_its_name_to_a_same_named_skill(tmp
                 sid = wire.call('session.create', request_id='plugin-broken', source='cli', toolsets=[],
                                 cwd=str(work))['session_id']
                 catalog = wire.call('commands.catalog', session_id=sid)
-                monkeypatch.setattr('hermes_cli.gateway_side.connection_for', lambda _cli: wire)
+                monkeypatch.setattr('iskra_cli.gateway_side.connection_for', lambda _cli: wire)
                 c = HermesCLI.__new__(HermesCLI)
                 c.config, c.session_id = {}, sid
                 capsys.readouterr()
@@ -468,9 +468,9 @@ def test_a_plugin_command_outliving_the_rpc_limit_prints_its_reply_and_ctrl_c_st
     from types import SimpleNamespace
     from prompt_toolkit.buffer import Buffer
     from cli import HermesCLI
-    from hermes_cli import gateway_plugin_commands
-    from hermes_cli.gateway_connection import GatewayConnection
-    from hermes_cli.gateway_session_store import GatewaySessionStore
+    from iskra_cli import gateway_plugin_commands
+    from iskra_cli.gateway_connection import GatewayConnection
+    from iskra_cli.gateway_session_store import GatewaySessionStore
     _no_local_plugins(monkeypatch)
     monkeypatch.setattr(cli_mod, '_ensure_skill_commands', dict)
     monkeypatch.setattr(cli_mod, 'get_skill_bundles', dict)
@@ -479,7 +479,7 @@ def test_a_plugin_command_outliving_the_rpc_limit_prints_its_reply_and_ctrl_c_st
     marks.mkdir()
     source = _SLOW.replace('GATE', repr(str(gate))).replace('MARKS', repr(str(marks)))
     with _plugin_home(tmp_path, source) as (root, home, env):
-        monkeypatch.setenv('HERMES_HOME', str(home))
+        monkeypatch.setenv('ISKRA_HOME', str(home))
         conn = GatewayConnection(connect=_dial_running(home))
         c = HermesCLI()
         c.agent, c._session_db, c._gateway_session_open = None, GatewaySessionStore(conn), False
@@ -487,7 +487,7 @@ def test_a_plugin_command_outliving_the_rpc_limit_prints_its_reply_and_ctrl_c_st
             with daemon(root, home, env, barrier=True, fixture='plugin_mcp_daemon.py') as (proc, _desc):
                 c._ensure_gateway_session()
                 assert 'ppslow' in (gateway_plugin_commands.names(c) or {})  # cached: no catalog read below
-                monkeypatch.setattr('hermes_cli.gateway_connection.DEFAULT_RPC_TIMEOUT', 0)
+                monkeypatch.setattr('iskra_cli.gateway_connection.DEFAULT_RPC_TIMEOUT', 0)
                 capsys.readouterr()
                 waiting = _typed_in_thread(c, '/ppslow long')
                 wait_until(lambda: (marks / 'started-long').exists(), timeout=30, what='the handler to start')

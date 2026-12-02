@@ -27,7 +27,7 @@ def served(tmp_path, monkeypatch):
     root = tmp_path / ".hermes"
     root.mkdir(mode=0o700)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("ISKRA_HOME", str(root))
     alpha = root / "profiles" / "alpha"
     alpha.mkdir(parents=True, mode=0o700)
     (alpha / "config.yaml").write_text("{}")
@@ -42,7 +42,7 @@ def served(tmp_path, monkeypatch):
     runner._served_profile_homes = {"alpha": alpha}
     runner._served_profile_signatures = {"alpha": profile_serve_signature(alpha)}
     try:
-        with patch("hermes_cli.profiles.get_active_profile_name", return_value="default"):
+        with patch("iskra_cli.profiles.get_active_profile_name", return_value="default"):
             yield runner, alpha
     finally:
         for authority in list(getattr(runner, "session_authorities", None) or []):

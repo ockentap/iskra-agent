@@ -12,7 +12,7 @@ Do not use `--ignore-scripts` or `ELECTRON_SKIP_BINARY_DOWNLOAD`: Electron's nat
 
 `build.mjs` uses the locked esbuild to bundle `electron-main.ts` plus the actual production `local-gateway.ts` and `local-gateway-python.ts`. It runs in **Electron main** (`process.type === 'browser'` and a real `process.versions.electron`), not Node with a forged platform. The Windows callback uses production `mintGatewayTicketWithPython`; POSIX retains the production Unix socket implementation. HTTP requests call production `nativeGatewayHttpHeaders`, and WS requests call production `mintLocalGatewayTicket`.
 
-The driver launches two ordinary `python -m gateway.run` processes, using temporary HOME/USERPROFILE/HERMES_HOME and an allowlisted child environment without provider credentials. No service installation/start commands, live user profiles, model requests, or production patches are used. The sibling profile has its own live control listener. Daemons and owned descendants are terminated before their temporary state is deleted. Linux uses actual Electron's headless Ozone backend (no visible desktop required).
+The driver launches two ordinary `python -m gateway.run` processes, using temporary HOME/USERPROFILE/ISKRA_HOME and an allowlisted child environment without provider credentials. No service installation/start commands, live user profiles, model requests, or production patches are used. The sibling profile has its own live control listener. Daemons and owned descendants are terminated before their temporary state is deleted. Linux uses actual Electron's headless Ozone backend (no visible desktop required).
 
 Assertions:
 - Config GET returns 200; replaying the same native HTTP grant returns 401/403.

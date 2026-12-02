@@ -28,7 +28,7 @@ _REPO = Path(__file__).resolve().parents[2]
 _SESSION = textwrap.dedent("""\
     import json, os, sys, time
     from unittest.mock import patch
-    import hermes_cli.browser_connect as bc
+    import iskra_cli.browser_connect as bc
     from browser import lightpanda as browser_lightpanda, session as browser_session, session_cloud as browser_session_cloud
     from browser import session_real_profile as rp
     chrome, src, log, gate = sys.argv[1:5]
@@ -94,7 +94,7 @@ def test_only_one_process_of_a_profile_copies_its_real_profile_at_a_time(tmp_pat
         home.mkdir(exist_ok=True)
         sessions.append(subprocess.Popen(
             [sys.executable, "-c", _SESSION, str(chrome), str(src), str(log), str(gate)], cwd=_REPO,
-            env={**os.environ, "HERMES_HOME": str(home)}, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True))
+            env={**os.environ, "ISKRA_HOME": str(home)}, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True))
     try:
         gate.touch()
         results = [json.loads(session.stdout.readline()) for session in sessions]

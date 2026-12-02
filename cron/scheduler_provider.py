@@ -97,8 +97,8 @@ def routed_profile_fire(home=None) -> bool:
 
     Derived from the fire's home itself (``home``, else the task's active ``get_hermes_home()``), never from
     a marker one entry point sets: the desktop ticker (``_profile_cron_scope``), the dashboard's
-    manual Run now (``hermes_cli.web_server_cron._cron_store_scope``) and any other caller that
-    binds a HERMES_HOME override for a sibling profile all reach ``run_one_job`` the same way, and a
+    manual Run now (``iskra_cli.web_server_cron._cron_store_scope``) and any other caller that
+    binds a ISKRA_HOME override for a sibling profile all reach ``run_one_job`` the same way, and a
     marker set only in the ticker left the manual path with the original cross-profile leak.
 
     The desktop backend fires every local profile from one process without setting the
@@ -200,10 +200,10 @@ class CronScheduler(ABC):
     def claim_fire(self, job_id: str, *, force: bool = False, manual: bool = False) -> dict | None:
         """Durably claim one fire + create its audit attempt. Transports call this synchronously
         before acknowledging, then pass the exact snapshot to ``fire_claimed`` off-thread. Nothing
-        is claimed for a profile a plugin runs elsewhere (``hermes_cli.profiles_run_elsewhere``)."""
+        is claimed for a profile a plugin runs elsewhere (``iskra_cli.profiles_run_elsewhere``)."""
         from cron.executions import create_execution, finish_execution, set_execution_occurrence
         from cron.jobs import claim_job_for_fire
-        from hermes_cli.profiles_run_elsewhere import run_elsewhere_for_home
+        from iskra_cli.profiles_run_elsewhere import run_elsewhere_for_home
         from hermes_constants import get_hermes_home
 
         if run_elsewhere_for_home(get_hermes_home()) is not None:
@@ -286,7 +286,7 @@ def provider_supports_split_fire(provider: Any) -> bool:
 def _misfire_grace_minutes() -> float:
     """``cron.misfire_grace_minutes`` from config; non-positive disables the catch-up sweep."""
     try:
-        from hermes_cli.config import cfg_get, load_config
+        from iskra_cli.config import cfg_get, load_config
 
         config = load_config()
         return float(
@@ -395,7 +395,7 @@ def resolve_cron_scheduler() -> CronScheduler:
     with a warning — cron must never be left without a trigger."""
     name = ""
     try:
-        from hermes_cli.config import cfg_get, load_config
+        from iskra_cli.config import cfg_get, load_config
         name = (cfg_get(load_config(), "cron", "provider", default="") or "").strip()
     except Exception:
         pass
@@ -459,7 +459,7 @@ class InProcessCronScheduler(CronScheduler):
         # ── Multiplex profiles ──────────────────────────────────────────── When profile_homes is set
         # (multiplex_profiles on), tick EACH profile's cron store on every tick cycle so secondary-profile
         # jobs actually fire instead of languishing in a store no ticker owns (#69377). Without this, only
-        # the process-global HERMES_HOME (the default profile) is ticked. Heartbeats and recovery are also
+        # the process-global ISKRA_HOME (the default profile) is ticked. Heartbeats and recovery are also
         # scoped per profile so `iskra cron status` reflects liveness for every profile independently.
         if profile_homes is not None and (callable(profile_homes) or profile_homes):
             self._start_multiplex(

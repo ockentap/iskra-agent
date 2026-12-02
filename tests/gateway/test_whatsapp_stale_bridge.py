@@ -286,7 +286,7 @@ class TestStaleBridgeHandshake:
 
         mock_popen.assert_called_once()
         # The fresh bridge gets a fresh token (persisted for cron), so whatever the impostor saw is already dead.
-        spawned_token = mock_popen.call_args.kwargs["env"]["HERMES_WHATSAPP_BRIDGE_TOKEN"]
+        spawned_token = mock_popen.call_args.kwargs["env"]["ISKRA_WHATSAPP_BRIDGE_TOKEN"]
         assert spawned_token != _TEST_TOKEN and len(spawned_token) >= 32
         assert (tmp_path / "session" / ".bridge-token").read_text(encoding="utf-8") == spawned_token
         assert all("Authorization" not in headers for _url, headers in mock_client.requests), mock_client.requests
@@ -412,9 +412,9 @@ class TestCacheDirEnvPassthrough:
             get_document_cache_dir,
             get_image_cache_dir,
         )
-        assert env["HERMES_IMAGE_CACHE_DIR"] == str(get_image_cache_dir())
-        assert env["HERMES_AUDIO_CACHE_DIR"] == str(get_audio_cache_dir())
-        assert env["HERMES_DOCUMENT_CACHE_DIR"] == str(get_document_cache_dir())
+        assert env["ISKRA_IMAGE_CACHE_DIR"] == str(get_image_cache_dir())
+        assert env["ISKRA_AUDIO_CACHE_DIR"] == str(get_audio_cache_dir())
+        assert env["ISKRA_DOCUMENT_CACHE_DIR"] == str(get_document_cache_dir())
         assert env["WHATSAPP_SEND_READ_RECEIPTS"] == "true"
 
 
@@ -596,7 +596,7 @@ class TestConfigFingerprintAdoption:
         "WHATSAPP_MODE", "WHATSAPP_DM_POLICY", "WHATSAPP_GROUP_POLICY", "WHATSAPP_ALLOWED_USERS",
         "WHATSAPP_GROUP_ALLOWED_USERS", "WHATSAPP_REPLY_PREFIX", "WHATSAPP_SEND_READ_RECEIPTS", "WHATSAPP_DEBUG",
         "WHATSAPP_FORWARD_OWNER_MESSAGES", "WHATSAPP_MAX_MESSAGE_LENGTH", "WHATSAPP_CHUNK_DELAY_MS",
-        "WHATSAPP_SEND_TIMEOUT_MS", "HERMES_IMAGE_CACHE_DIR", "HERMES_AUDIO_CACHE_DIR", "HERMES_DOCUMENT_CACHE_DIR",
+        "WHATSAPP_SEND_TIMEOUT_MS", "ISKRA_IMAGE_CACHE_DIR", "ISKRA_AUDIO_CACHE_DIR", "ISKRA_DOCUMENT_CACHE_DIR",
     ])
     def test_every_key_bridge_js_reads_at_startup_is_fingerprinted(self, key):
         from plugins.platforms.whatsapp.adapter import _bridge_config_fingerprint

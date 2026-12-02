@@ -20,7 +20,7 @@ def homes(request, tmp_path, monkeypatch):
     (work / "config.yaml").write_text("terminal:\n  backend: docker\n", encoding="utf-8")
     (work / ".env").write_text("WORK_KEY=work\nSHARED_KEY=work\n", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("ISKRA_HOME", str(launch))
     monkeypatch.setenv("LAUNCH_ENV_ONLY", "env-only")
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setattr(policy, "_snapshot", None)

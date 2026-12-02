@@ -1,7 +1,7 @@
 """Profile-declared provider key holders never reach a child or the snapshot (#147329).
 
 A custom endpoint's API key lives under a name that no registry can enumerate: Hermes mints it
-itself (``custom_endpoint_key_env`` -> ``HERMES_CUSTOM_<SLUG>_API_KEY``), or the operator picks it
+itself (``custom_endpoint_key_env`` -> ``ISKRA_CUSTOM_<SLUG>_API_KEY``), or the operator picks it
 in ``providers:`` / ``model:`` / ``fallback_providers:`` via ``key_env``. Both reached every terminal
 child and were written in plaintext into the persisted session snapshot, while built-in provider keys
 such as COHERE_API_KEY stayed out. Expectations here come from independent config declarations and
@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.config import custom_endpoint_key_env
+from iskra_cli.config import custom_endpoint_key_env
 from tests.tools._child_env_fixtures import child_env as _isolated_child_env
 from tests.tools._child_env_fixtures import observe_child, observe_terminal
 from tools.environments import local
@@ -36,11 +36,11 @@ MINTED = [custom_endpoint_key_env("my endpoint"), custom_endpoint_key_env("127.0
 # Names an operator chose themselves — the half the minted-name shape cannot cover.
 DECLARED = ["THETA_PROXY_KEY", "CORP_LLM_TOKEN", "CAMEL_GW_KEY", "REF_GW_KEY"]
 # Operator vars that only resemble either form: not Hermes credentials, so they must pass.
-OPERATOR_VARS = ["HERMES_CUSTOM_BANNER", "MY_CUSTOM_API_KEY", "THETA_PROXY_URL", "CORP_TEAM_ID"]
+OPERATOR_VARS = ["ISKRA_CUSTOM_BANNER", "MY_CUSTOM_API_KEY", "THETA_PROXY_URL", "CORP_TEAM_ID"]
 
 
 def _write_profile_config(home: Path, monkeypatch) -> None:
-    """Point HERMES_HOME at a profile whose config declares DECLARED as credential holders."""
+    """Point ISKRA_HOME at a profile whose config declares DECLARED as credential holders."""
     home.mkdir(parents=True, exist_ok=True)
     (home / "config.yaml").write_text(
         "model:\n"
@@ -63,7 +63,7 @@ def _write_profile_config(home: Path, monkeypatch) -> None:
         f"  - name: ref\n"
         f"    api_key: ${{{DECLARED[3]}}}\n",
         encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
 
 
 BLOCKED = MINTED + DECLARED
@@ -120,7 +120,7 @@ def test_declared_name_is_case_folded_and_follows_config_edits(isolated_home, mo
     home.mkdir(parents=True, exist_ok=True)
     config = home / "config.yaml"
     config.write_text("providers:\n  theta:\n    key_env: theta_proxy_key\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.setenv(DECLARED[0], SECRET)
     assert DECLARED[0] not in local._sanitize_subprocess_env(dict(os.environ))
     config.write_text("providers:\n  theta:\n    base_url: https://example.invalid/v1\n", encoding="utf-8")
@@ -162,7 +162,7 @@ def test_declaring_a_key_mid_session_drops_it_from_the_live_snapshot(isolated_ho
     home.mkdir(parents=True, exist_ok=True)
     config = home / "config.yaml"
     config.write_text("model:\n  provider: theta\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.setenv(DECLARED[0], SECRET)
     env = local.LocalEnvironment(cwd=str(isolated_home), timeout=30)
     try:
@@ -184,7 +184,7 @@ def test_expanded_key_env_pointer_is_denied(isolated_home, monkeypatch):
     home = isolated_home / "hermes"
     home.mkdir(parents=True, exist_ok=True)
     (home / "config.yaml").write_text("model:\n  provider: theta\n  key_env: \"${KEY_SLOT}\"\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.setenv("KEY_SLOT", DECLARED[1])
     monkeypatch.setenv(DECLARED[1], SECRET)
     assert DECLARED[1] not in local._sanitize_subprocess_env(dict(os.environ))

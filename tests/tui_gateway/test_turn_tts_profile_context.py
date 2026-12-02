@@ -10,7 +10,7 @@ from hermes_constants import get_hermes_home, reset_hermes_home_override, set_he
 @pytest.fixture
 def profile_b(tmp_path, monkeypatch):
     from tui_gateway import server
-    monkeypatch.setenv("HERMES_VOICE_TTS", "1")
+    monkeypatch.setenv("ISKRA_VOICE_TTS", "1")
     monkeypatch.setattr(server, "_arm_barge_listener_if_enabled", lambda: None)
     home = tmp_path / "profiles" / "b"
     home.mkdir(parents=True)
@@ -23,7 +23,7 @@ def profile_b(tmp_path, monkeypatch):
 
 def _speaker(monkeypatch):
     """Replace the real speaker with one that records the home it runs under."""
-    from hermes_cli import voice
+    from iskra_cli import voice
     seen, done = {}, threading.Event()
 
     def speak_text(text, stop_event=None):
@@ -58,7 +58,7 @@ def test_voice_tts_rpc_speaks_as_the_requested_profile(tmp_path, monkeypatch):
     launch.mkdir()
     worker.mkdir(parents=True)
     monkeypatch.setattr(server, "_hermes_home", launch)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("ISKRA_HOME", str(launch))
     monkeypatch.setattr(server, "_profile_home", lambda name: worker if name == "b" else None)
     monkeypatch.setattr(server, "_arm_barge_listener_if_enabled", lambda: None)
     for params, expected in (({"text": "hi", "profile": "b"}, worker), ({"text": "hi"}, launch)):
@@ -77,8 +77,8 @@ def two_profiles(tmp_path, monkeypatch):
     home.mkdir(parents=True)
     (home / ".env").write_text("VOICE_PROFILE_PROBE=b\n")
     monkeypatch.setenv("VOICE_PROFILE_PROBE", "launch")
-    monkeypatch.setenv("HERMES_VOICE", "1")
-    monkeypatch.setenv("HERMES_VOICE_TTS", "1")
+    monkeypatch.setenv("ISKRA_VOICE", "1")
+    monkeypatch.setenv("ISKRA_VOICE_TTS", "1")
     monkeypatch.setattr(server, "_arm_barge_listener_if_enabled", lambda: None)
     return home, {"profile_home": str(home)}
 
@@ -143,7 +143,7 @@ def test_voice_toggle_leases_tts_as_the_requested_profile(two_profiles, monkeypa
     from tui_gateway import server
     home, _session = two_profiles
     seen, done, record = _recorder()
-    monkeypatch.setenv("HERMES_VOICE_TTS", "1" if tts_on else "0")
+    monkeypatch.setenv("ISKRA_VOICE_TTS", "1" if tts_on else "0")
     monkeypatch.setattr(lifecycle, "acquire_tts_lease" if not tts_on else "release_tts_lease", record)
     monkeypatch.setattr(server, "_profile_home", lambda name: home if name == "b" else None)
     resp = server.handle_request({"id": "1", "method": "voice.toggle",

@@ -105,7 +105,7 @@ Dashboard 已有 Windows ConPTY 实现，依赖 `pywinpty`。SDK 缺失或损坏
 Iskra 的终端工具通过 **Git Bash** 运行命令，与 Claude Code 采用相同策略。这在不重写每个工具的情况下绕过了 POSIX 与 Windows 的差异。
 
 `pm.shell()` 先读取 PM facts 中的 Git/Bash，再检查 PATH。
-当前脚本不再设置 `HERMES_GIT_BASH_PATH`。MinGit 不能替代带 Bash 的 Git for Windows。
+当前脚本不再设置 `ISKRA_GIT_BASH_PATH`。MinGit 不能替代带 Bash 的 Git for Windows。
 
 WindowsApps 软件包中的可执行文件可能无法由包外 Python 启动，并返回 `WinError 5`。
 请使用包自己的入口，或为源码环境使用常规工具安装，不要关闭系统安全控制。
@@ -114,7 +114,7 @@ WindowsApps 软件包中的可执行文件可能无法由包外 Python 启动，
 
 Python 在 Windows 上的默认 stdio 使用控制台的活动代码页（通常是 cp1252 或 cp437）。Iskra 的横幅、斜杠命令列表、工具输出、Rich 面板和技能描述均包含 Unicode 字符。若不加干预，任何此类内容都会导致 `UnicodeEncodeError: 'charmap' codec can't encode character…` 崩溃。
 
-修复逻辑位于 `hermes_cli/stdio.py::configure_windows_stdio()`，在每个入口点（`cli.py::main`、`hermes_cli/main.py::main`、`gateway/run.py::main`）的早期调用。它会：
+修复逻辑位于 `iskra_cli/stdio.py::configure_windows_stdio()`，在每个入口点（`cli.py::main`、`iskra_cli/main.py::main`、`gateway/run.py::main`）的早期调用。它会：
 
 1. 通过 `kernel32.SetConsoleCP` / `SetConsoleOutputCP` 将控制台代码页切换为 CP_UTF8（65001）。
 2. 使用 `errors='replace'` 将 `sys.stdout` / `sys.stderr` / `sys.stdin` 重新配置为 UTF-8。
@@ -123,7 +123,7 @@ Python 在 Windows 上的默认 stdio 使用控制台的活动代码页（通常
 
 此函数是幂等的，在非 Windows 系统上为空操作。
 
-**禁用方式：** 在环境中设置 `HERMES_DISABLE_WINDOWS_UTF8=1` 可回退到旧版 cp1252 stdio 路径。用于排查编码 bug；正常使用中不建议设置。
+**禁用方式：** 在环境中设置 `ISKRA_DISABLE_WINDOWS_UTF8=1` 可回退到旧版 cp1252 stdio 路径。用于排查编码 bug；正常使用中不建议设置。
 
 ## 编辑器（`Ctrl-X Ctrl-E`、`/edit`）
 
@@ -201,7 +201,7 @@ iskra gateway uninstall   # 移除 schtasks 条目、Startup 快捷方式、pid 
 | `%LOCALAPPDATA%\iskra\bin\` | 源码安装启动器；MSIX 使用执行别名。 |
 | `%LOCALAPPDATA%\iskra\` | 用户配置、密钥、会话、插件、技能和日志。 |
 
-这些是默认路径，`HERMES_HOME` 可以更改数据位置。
+这些是默认路径，`ISKRA_HOME` 可以更改数据位置。
 不要删除整个 `%LOCALAPPDATA%\iskra` 来修复应用，否则会丢失共享数据。
 
 ## 浏览器工具
@@ -226,7 +226,7 @@ iskra --version
 
 ### 环境变量
 
-Iskra 同时支持 `$env:X`（进程作用域）和用户环境变量（永久，在系统属性 → 环境变量中设置）。将 API key 放在所选 `HERMES_HOME` 的 `.env` 中（默认 `%LOCALAPPDATA%\iskra\.env`）——与 Linux 相同：
+Iskra 同时支持 `$env:X`（进程作用域）和用户环境变量（永久，在系统属性 → 环境变量中设置）。将 API key 放在所选 `ISKRA_HOME` 的 `.env` 中（默认 `%LOCALAPPDATA%\iskra\.env`）——与 Linux 相同：
 
 ```
 OPENROUTER_API_KEY=sk-or-...
@@ -241,7 +241,7 @@ TELEGRAM_BOT_TOKEN=...
 
 | 变量                          | 效果                                                                                                                                |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `HERMES_DISABLE_WINDOWS_UTF8` | 设为 `1` 可禁用 UTF-8 stdio 垫片，回退到区域设置代码页。用于排查编码 bug。                                                          |
+| `ISKRA_DISABLE_WINDOWS_UTF8` | 设为 `1` 可禁用 UTF-8 stdio 垫片，回退到区域设置代码页。用于排查编码 bug。                                                          |
 | `EDITOR` / `VISUAL`           | 用于 `/edit` 和 `Ctrl-X Ctrl-E` 的编辑器。如果两者均未设置，Iskra 默认使用 `notepad`。                                             |
 
 ## 卸载
@@ -255,10 +255,10 @@ iskra uninstall
 源码安装可先用 `iskra uninstall --dry-run` 查看范围。`--full` 同时删除数据，`--data` 只删除数据。MSIX/Store 应通过 Windows 设置的“已安装的应用”移除，CLI 不删除包所有的代码。
 
 :::caution 删除用户数据
-删除前先停止使用所选 `HERMES_HOME` 的全部进程，并备份数据。
+删除前先停止使用所选 `ISKRA_HOME` 的全部进程，并备份数据。
 通过 `iskra uninstall --dry-run` 检查范围，再选择数据删除模式。
 不要为了修复一个应用或 profile 而递归删除默认数据根目录。
-自定义 `HERMES_HOME` 可以位于其他位置，移除应用包也不会删除这些数据。
+自定义 `ISKRA_HOME` 可以位于其他位置，移除应用包也不会删除这些数据。
 :::
 
 `iskra uninstall` CLI 子命令还能处理 schtasks 条目以不同任务名注册的情况（旧版安装）——它通过安装路径而非硬编码任务名来搜索。
@@ -285,7 +285,7 @@ iskra uninstall
 你下载的 `install.ps1` 携带了 UTF-8 BOM。`irm | iex` 形式会自动剥离 BOM；`[scriptblock]::Create((irm ...))` 不会。请改用简单的 `irm | iex` 形式，或手动下载脚本并通过 `[IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $false))` 保存为不带 BOM 的纯 UTF-8。
 
 **重启后 gateway 无法持续运行。**
-运行 `iskra gateway status`——它会合并 schtasks 条目、Startup 文件夹快捷方式（如有）和运行中的 PID。如果 schtasks 已注册但未运行，组策略可能阻止了 `ONLOGON` 触发器。运行 `schtasks /Query /TN HermesGateway /V /FO LIST` 查看任务失败原因，或通过卸载后使用 `HERMES_GATEWAY_FORCE_STARTUP=1` 重新安装来回退到 Startup 文件夹路径。
+运行 `iskra gateway status`——它会合并 schtasks 条目、Startup 文件夹快捷方式（如有）和运行中的 PID。如果 schtasks 已注册但未运行，组策略可能阻止了 `ONLOGON` 触发器。运行 `schtasks /Query /TN HermesGateway /V /FO LIST` 查看任务失败原因，或通过卸载后使用 `ISKRA_GATEWAY_FORCE_STARTUP=1` 重新安装来回退到 Startup 文件夹路径。
 
 **设置 `$env:EDITOR` 后 `/edit` 仍然无响应。**
 你只在当前进程中设置了它；请关闭并重新打开 shell，或在系统属性 → 环境变量中以用户作用域设置。在新 PowerShell 窗口中用 `echo $env:EDITOR` 验证。
@@ -294,7 +294,7 @@ iskra uninstall
 运行 `iskra doctor` 和 `iskra pm doctor`，并通过 `iskra tools` 检查所选浏览器提供商。首次启动 Chromium 较慢时，可通过 `browser.command_timeout`（启动超时下限，单位秒）放宽时间。不要向签名包写入另一个 Playwright 版本。
 
 **CLI 中中文/日文/阿拉伯文字符显示为 `?`。**
-UTF-8 stdio 垫片未激活。检查 `HERMES_DISABLE_WINDOWS_UTF8` 是否**未**设置（`Get-ChildItem env:HERMES_DISABLE_WINDOWS_UTF8`）。如果该变量为空但仍然看到 `?`，控制台宿主（非常旧的 `cmd.exe`）可能完全不支持 UTF-8——请切换到 Windows Terminal。
+UTF-8 stdio 垫片未激活。检查 `ISKRA_DISABLE_WINDOWS_UTF8` 是否**未**设置（`Get-ChildItem env:ISKRA_DISABLE_WINDOWS_UTF8`）。如果该变量为空但仍然看到 `?`，控制台宿主（非常旧的 `cmd.exe`）可能完全不支持 UTF-8——请切换到 Windows Terminal。
 
 **Gateway 无法发送 Telegram 图片——"`BadRequest: payload contains invalid characters`"。**
 这与 Windows 无关，但有时首先在 Windows 上暴露。通常意味着 JSON 请求体中的文件路径包含未转义的反斜杠。Telegram 应该收到 Iskra 规范化后的路径，而非原始 Windows 路径——如果你在自定义插件中看到此问题，请确保传递的是 Iskra 提供的路径，而非来自用户输入的 `str(Path(...))`。

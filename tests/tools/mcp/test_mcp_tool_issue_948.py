@@ -377,7 +377,7 @@ def test_bare_python3_steps_past_the_managed_runtime_to_the_user_hit(tmp_path, m
     the hermes home — everything under it counts as managed."""
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     home = tmp_path / "home"
-    managed_bin = home / "bin"  # <HERMES_HOME>/bin — a managed dir by definition
+    managed_bin = home / "bin"  # <ISKRA_HOME>/bin — a managed dir by definition
     managed_bin.mkdir(parents=True)
     user_bin = tmp_path / "user-bin"
     user_bin.mkdir()

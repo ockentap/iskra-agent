@@ -169,7 +169,7 @@ def _scope():
     # Launch home, not get_hermes_home(): a multiplexed gateway records a served profile's replies
     # under that profile's home override, but the boot sweep reads from the launch context, so both
     # must open the one shared store (adapter_profile tells the bots apart). No get_hermes_home()
-    # fallback for an unset HERMES_HOME: a default gateway run in the foreground has none.
+    # fallback for an unset ISKRA_HOME: a default gateway run in the foreground has none.
     from persistence_assembly import profile_scope
     return profile_scope(home=get_process_hermes_home())
 
@@ -394,7 +394,7 @@ def ledger_enabled(config: Optional[dict[str, Any]] = None) -> bool:
     """Read the ``gateway.delivery_ledger`` config gate (default on)."""
     try:
         if config is None:
-            from hermes_cli.config import load_config
+            from iskra_cli.config import load_config
             config = load_config()
         value = (config.get("gateway") or {}).get("delivery_ledger", True)
         return value.strip().lower() not in {"false", "0", "no", "off"} if isinstance(value, str) else bool(value)

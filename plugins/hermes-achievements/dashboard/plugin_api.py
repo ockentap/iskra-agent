@@ -367,7 +367,7 @@ def analyze_messages(session_id: str, title: str, messages: list[dict[str, Any]]
         "tiny_patch_after_errors_events": 1 if error_count >= 5 and re.search(r"one character|single character|typo", full_text, re.IGNORECASE) else 0,
         "context_events": hits(r"compress|context window|token|cache"),
         "gateway_events": hits(r"gateway|discord|telegram|slack|api_server"),
-        "plugin_events": hits(r"plugin|dashboard-plugins|__HERMES_PLUGIN|manifest\.json"),
+        "plugin_events": hits(r"plugin|dashboard-plugins|__ISKRA_PLUGIN|manifest\.json"),
         "rollback_events": hits(r"rollback|checkpoint"),
         "docs_activity_events": hits(r"docs|documentation|docusaurus|README"),
         "model_events": hits(r"model|provider|openrouter|codex|gemini|claude|anthropic|openai|mistral|qwen|deepseek|llama|ollama|vllm|gguf"),

@@ -124,8 +124,8 @@ class TestBuildSessionContextPrompt:
         token = ss.set_secret_scope(_ExplodingScope())
         try:
             with patch("tools.mcp.discovery.get_registered_mcp_server_names", return_value=[]), \
-                    patch("hermes_cli.config.load_config", return_value={}), \
-                    patch("hermes_cli.tools_config._get_platform_tools", return_value=["slack"]):
+                    patch("iskra_cli.config.load_config", return_value={}), \
+                    patch("iskra_cli.tools_config._get_platform_tools", return_value=["slack"]):
                 assert _slack_tools_loaded() is False
         finally:
             ss.reset_secret_scope(token)
@@ -517,7 +517,7 @@ class TestWhatsAppSessionKeyConsistency:
             json.dumps("15551234567@s.whatsapp.net"),
             encoding="utf-8",
         )
-        monkeypatch.setenv("HERMES_HOME", str(tmp_home))
+        monkeypatch.setenv("ISKRA_HOME", str(tmp_home))
 
         lid_source = SessionSource(
             platform=Platform.WHATSAPP,
@@ -856,7 +856,7 @@ class TestWhatsAppIdentifierPublicHelpers:
             json.dumps("15551234567@s.whatsapp.net"),
             encoding="utf-8",
         )
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
 
         canonical = canonical_whatsapp_identifier("999999999999999@lid")
         assert canonical == "15551234567"
@@ -1438,7 +1438,7 @@ class TestGatewaySessionDbRecovery:
         from types import SimpleNamespace
         import hermes_constants
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
         monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: tmp_path)
         store = object.__new__(SessionStore)
         store._db = None

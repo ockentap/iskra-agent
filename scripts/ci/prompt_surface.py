@@ -15,7 +15,7 @@ both through the production code into ``tests/fixtures/prompt_surface/``, which 
     python scripts/ci/prompt_surface.py render            # regenerate the committed snapshot
     python scripts/ci/prompt_surface.py diff BASE HEAD --output FILE   # Markdown summary
 
-``render`` runs in a throwaway ``HERMES_HOME`` (stock config, bundled skills synced) with the clock,
+``render`` runs in a throwaway ``ISKRA_HOME`` (stock config, bundled skills synced) with the clock,
 host OS, network, tool availability and machine paths pinned, so a laptop and the CI runner produce
 the same bytes. ``diff`` is stdlib-only: the PR job runs it on two snapshot directories.
 """
@@ -122,13 +122,13 @@ class _ImportFailures(logging.Handler):
 def _scrub(text: str, home: Path) -> str:
     import platform as _platform
     for raw, token in sorted({
-        str(home / ".hermes"): "<HERMES_HOME>",
+        str(home / ".hermes"): "<ISKRA_HOME>",
         str(home): "<HOME>",
         f"{_platform.system()} ({_platform.release()})": "<HOST_OS>",
     }.items(), key=lambda kv: -len(kv[0])):
         text = text.replace(raw, token)
     # A scrubbed path's tail uses the host separator; render it POSIX so every host matches.
-    return re.sub(r"<(?:HERMES_HOME|HOME)>[^\s\"'`]*", lambda m: m.group(0).replace("\\", "/"), text)
+    return re.sub(r"<(?:ISKRA_HOME|HOME)>[^\s\"'`]*", lambda m: m.group(0).replace("\\", "/"), text)
 
 
 def _scrub_obj(obj, home: Path):
@@ -147,13 +147,13 @@ def _enabled_toolsets(platform: str) -> list[str]:
     if platform in TUI_GATEWAY_PLATFORMS:
         from tui_gateway.server import _load_enabled_toolsets
         return list(_load_enabled_toolsets(platform) or [])
-    from hermes_cli.config import load_config
-    from hermes_cli.tools_config import _get_platform_tools
+    from iskra_cli.config import load_config
+    from iskra_cli.tools_config import _get_platform_tools
     return sorted(_get_platform_tools(load_config(), platform))
 
 
 def _render_surface(home: Path, platform: str, model: str, code: bool) -> tuple[dict[str, str], dict]:
-    from hermes_cli.config import load_config, save_config
+    from iskra_cli.config import load_config, save_config
     from agent.system_prompt import build_system_prompt_parts
     from run_agent import AIAgent
 
@@ -230,13 +230,13 @@ def render(out: Path) -> int:
         home.mkdir()
         staging = Path(tmp) / "out"
         env = {
-            "PATH": os.environ.get("PATH", ""), "HOME": str(home), "HERMES_HOME": str(home / ".hermes"),
+            "PATH": os.environ.get("PATH", ""), "HOME": str(home), "ISKRA_HOME": str(home / ".hermes"),
             "TZ": "UTC", "LANG": "C.UTF-8", "PYTHONHASHSEED": "0", "PYTHONPATH": str(ROOT),
             "TMPDIR": tmp, "PYTHONDONTWRITEBYTECODE": "1",
             # Windows resolves ``Path.home()`` from USERPROFILE, never HOME.
             "USERPROFILE": str(home),
         }
-        for key in ("HERMES_RUNTIME_DIR", "SYSTEMROOT"):
+        for key in ("ISKRA_RUNTIME_DIR", "SYSTEMROOT"):
             if os.environ.get(key):
                 env[key] = os.environ[key]
         proc = subprocess.run(

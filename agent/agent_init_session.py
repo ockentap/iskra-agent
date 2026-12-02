@@ -21,7 +21,7 @@ def _publish_session_id(session_id: str) -> None:
         except Exception:
             delegated_child = False
         if not delegated_child:
-            os.environ["HERMES_SESSION_ID"] = session_id
+            os.environ["ISKRA_SESSION_ID"] = session_id
 
 
 def writer_interface(persistence, store):

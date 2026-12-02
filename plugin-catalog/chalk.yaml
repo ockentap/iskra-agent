@@ -9,7 +9,7 @@ description: >-
   models produce clean boards; full boards are wiped by an eraser and continue on a fresh one.
   Other surfaces receive the narration as one audio file. Disclosure: narration text goes to the
   user's configured TTS provider through Hermes' own text_to_speech tool (ctx.dispatch_tool);
-  lessons and audio are stored under $HERMES_HOME/plugin-data/chalk; Save video uploads the
+  lessons and audio are stored under $ISKRA_HOME/plugin-data/chalk; Save video uploads the
   recording to the plugin over plugin RPC and writes it to ~/Videos/Chalk (or ~/Downloads/Chalk
   when the OS blocks Videos), converting with ffmpeg when it is on PATH (fixed argument lists).
   A transform_llm_output hook appends the lesson's MEDIA line once if the reply left it out.

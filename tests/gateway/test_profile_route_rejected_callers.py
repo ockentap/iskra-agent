@@ -24,7 +24,7 @@ def homes(tmp_path, monkeypatch):
     served.mkdir(parents=True)
     (served / "config.yaml").write_text("{}\n", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("ISKRA_HOME", str(default_home))
     return default_home, served
 
 

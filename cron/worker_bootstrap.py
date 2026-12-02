@@ -25,7 +25,7 @@ the worker's stderr. PM's legitimate no-ops (no committed generation under a ven
 return normally.
 
 That boot covers dependencies only. ``hermes_bootstrap`` also finishes a pending source update
-and may relaunch the process into a fresh one (``hermes_cli/venv_sync.py::relaunch_command``, an
+and may relaunch the process into a fresh one (``iskra_cli/venv_sync.py::relaunch_command``, an
 ``-I`` interpreter that ignores the pinned ``PYTHONPATH``), and re-executes it after restoring a
 tree a killed ``iskra update`` half-wrote. ``finish_worker_boot()`` runs it from
 the worker's ``__main__`` before the payload is read, so a relaunch replays the whole worker: the
@@ -42,8 +42,8 @@ from pathlib import Path
 # Set by ``_launch_external_cron_worker`` in the child's env and consumed by
 # ``finish_worker_boot()`` -- after any relaunch, before the ack -- so it never reaches the
 # worker's own children; they inherit the activated PYTHONPATH instead.
-# Distinct from ``_HERMES_CRON_EXTERNAL_WORKER`` (the owning execution id) in scheduler.py.
-WORKER_MARKER = "_HERMES_CRON_WORKER_BOOT"
+# Distinct from ``_ISKRA_CRON_EXTERNAL_WORKER`` (the owning execution id) in scheduler.py.
+WORKER_MARKER = "_ISKRA_CRON_WORKER_BOOT"
 
 
 def worker_bootstrap() -> None:
@@ -52,7 +52,7 @@ def worker_bootstrap() -> None:
         return
     from pm.environments import activate_dependencies
 
-    from hermes_cli._startup_fast import project_root_str
+    from iskra_cli._startup_fast import project_root_str
     activate_dependencies(Path(project_root_str()))
 
 

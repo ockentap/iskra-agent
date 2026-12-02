@@ -28,7 +28,7 @@ description: "如何向 Iskra 添加新工具——schema、handler、注册与 
 
 1. **`tools/your_tool.py`** — handler、schema、check 函数、`registry.register()` 调用
 2. **`tools/registry.py`** — 将模块名添加到 `_TOOL_MODULES`（启动时导入的工具模块列表）
-3. **`toolsets.py`** — 将工具名称添加到 `_HERMES_CORE_TOOLS`（或特定 toolset）
+3. **`toolsets.py`** — 将工具名称添加到 `_ISKRA_CORE_TOOLS`（或特定 toolset）
 
 如果 `tools/` 下某个文件在顶层调用了 `registry.register()` 却不在 `_TOOL_MODULES` 中，`just check` 会失败。
 
@@ -123,7 +123,7 @@ registry.register(
 
 ```python
 # If it should be available on all platforms (CLI + messaging):
-_HERMES_CORE_TOOLS = [
+_ISKRA_CORE_TOOLS = [
     ...
     "weather",  # <-- add here
 ]
@@ -193,7 +193,7 @@ registry.register(
 
 ## 可选：Setup Wizard 集成
 
-如果你的工具需要 API 密钥，将其添加到 `hermes_cli/config.py`：
+如果你的工具需要 API 密钥，将其添加到 `iskra_cli/config.py`：
 
 ```python
 OPTIONAL_ENV_VARS = {
@@ -214,6 +214,6 @@ OPTIONAL_ENV_VARS = {
 - [ ] 已在 `toolsets.py` 中添加到适当的 toolset
 - [ ] 已确认该工具确实应为内置/核心工具而非插件
 - [ ] Handler 返回 JSON 字符串，错误以 `{"error": "..."}` 形式返回
-- [ ] 可选：已将 API 密钥添加到 `hermes_cli/config.py` 的 `OPTIONAL_ENV_VARS`
+- [ ] 可选：已将 API 密钥添加到 `iskra_cli/config.py` 的 `OPTIONAL_ENV_VARS`
 - [ ] 可选：已添加到 `toolset_distributions.py` 以支持批量处理
 - [ ] 已通过 `iskra chat -q "Use the weather tool for London"` 测试

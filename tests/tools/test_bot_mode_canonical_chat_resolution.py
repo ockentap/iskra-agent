@@ -49,7 +49,7 @@ CANON = "Bot Chat"
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    """Temp HERMES_HOME so the gateway resolvers read a throwaway state.db.
+    """Temp ISKRA_HOME so the gateway resolvers read a throwaway state.db.
 
     ``session.list`` reaches the DB through the gateway's shared launch
     handle (``srv._get_db``), which is bound at process launch — so, like
@@ -59,7 +59,7 @@ def home(tmp_path, monkeypatch):
     """
     h = tmp_path / ".hermes"
     h.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(h))
+    monkeypatch.setenv("ISKRA_HOME", str(h))
 
     from persistence_assembly import open_persistence, profile_scope
 

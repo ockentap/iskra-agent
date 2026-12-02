@@ -28,8 +28,8 @@ def runtime_environment() -> dict[str, str]:
     from pm.environment import _base_environment  # noqa: TID251
 
     env = _base_environment()
-    env["HERMES_HOME"] = str(get_hermes_home())
-    env["HERMES_RUNTIME_DIR"] = native(store_root())
+    env["ISKRA_HOME"] = str(get_hermes_home())
+    env["ISKRA_RUNTIME_DIR"] = native(store_root())
     return env
 
 
@@ -45,7 +45,7 @@ def _inputs(project: Path, python: Path, *, as_spelled: bool = False) -> str:
         digest.update((project / name).read_bytes())
         digest.update(b"\0")
     # A different interpreter must not reuse a venv pointing at the old one, but
-    # the same one reached through a symlinked store (a per-task HERMES_HOME whose
+    # the same one reached through a symlinked store (a per-task ISKRA_HOME whose
     # tools/ links back) must. Only the directories resolve: the pinned
     # bin/python3 is itself a symlink, so resolving it would re-key every install.
     # A store spells its root extended-length on Windows; the identity must not.
@@ -130,7 +130,7 @@ _HELD: dict[Path, Callable[[], None]] = {}
 
 
 def _hold_for_children(environment: Path) -> None:
-    from hermes_cli.runtime_state import lease_directory
+    from iskra_cli.runtime_state import lease_directory
 
     if environment not in _HELD:
         _HELD[environment] = lease_directory(environment)
@@ -185,7 +185,7 @@ def prepare_runtime(uv: Path, python: Path, root: Path, *, offline: bool = False
 def lease_current_runtime() -> None:
     """Pin the PM runtime this process runs from so the collector leaves it alone."""
     if (Path(sys.prefix) / "pm-runtime.json").is_file():
-        from hermes_cli.runtime_state import lease_directory
+        from iskra_cli.runtime_state import lease_directory
 
         lease_directory(Path(sys.prefix))
 
@@ -198,7 +198,7 @@ def collect_runtime_generations(root: Path) -> list[Path]:
     once every worker launched from it has exited; generations published before leases
     existed stay, as the application collector keeps its own.
     """
-    from hermes_cli.runtime_state import collect_lease_dirs, leases_held
+    from iskra_cli.runtime_state import collect_lease_dirs, leases_held
 
     generations = root / "generations"
     removed: list[Path] = []

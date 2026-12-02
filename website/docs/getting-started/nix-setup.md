@@ -160,7 +160,7 @@ services.hermes-agent.environmentFiles = [ "/var/lib/hermes/env" ];
 :::
 
 :::tip addToSystemPackages
-Setting `addToSystemPackages = true` does two things: puts the `iskra` CLI on your system PATH **and** sets `HERMES_HOME` system-wide so the interactive CLI shares state (sessions, skills, cron) with the gateway service. Without it, running `iskra` in your shell creates a separate `~/.hermes/` directory.
+Setting `addToSystemPackages = true` does two things: puts the `iskra` CLI on your system PATH **and** sets `ISKRA_HOME` system-wide so the interactive CLI shares state (sessions, skills, cron) with the gateway service. Without it, running `iskra` in your shell creates a separate `~/.hermes/` directory.
 :::
 
 ### Container-aware CLI
@@ -171,7 +171,7 @@ When `container.enable = true` and `addToSystemPackages = true`, **every** `iskr
 - The routing is transparent: `iskra chat`, `iskra sessions list`, `iskra --version`, etc. all exec into the container under the hood
 - All CLI flags are forwarded as-is
 - If the container isn't running, the CLI retries briefly (5s with a spinner for interactive use, 10s silently for scripts) then fails with a clear error — no silent fallback
-- For developers working on the iskra codebase, set `HERMES_DEV=1` to bypass container routing and run the local checkout directly
+- For developers working on the iskra codebase, set `ISKRA_DEV=1` to bypass container routing and run the local checkout directly
 
 Set `container.hostUsers` to create a `~/.hermes` symlink to the service state directory, so the host CLI and the container share sessions, config, and memories:
 
@@ -313,7 +313,7 @@ Run `nix build .#configKeys && cat result` to see every leaf config key extracte
     environmentFiles = [ config.sops.secrets."hermes-env".path ];
 
     # ── Documents ──────────────────────────────────────────────────────
-    # USER.md is memory, so it goes to HERMES_HOME. Workspace files use
+    # USER.md is memory, so it goes to ISKRA_HOME. Workspace files use
     # `documents`, and that option needs an explicit `workingDirectory`.
     hermesHomeFiles = {
       "memories/USER.md" = ./documents/USER.md;
@@ -353,7 +353,7 @@ If you'd rather manage `config.yaml` entirely outside Nix, use `configFile`:
 services.hermes-agent.configFile = /etc/hermes/config.yaml;
 ```
 
-This bypasses `settings` entirely — no merge, no generation. The file is copied as-is to `$HERMES_HOME/config.yaml` on each activation.
+This bypasses `settings` entirely — no merge, no generation. The file is copied as-is to `$ISKRA_HOME/config.yaml` on each activation.
 
 ### Customization Cheatsheet
 
@@ -387,7 +387,7 @@ Quick reference for the most common things Nix users want to customize:
 Values in Nix expressions end up in `/nix/store`, which is world-readable. Always use `environmentFiles` with a secrets manager.
 :::
 
-Both `environment` (non-secret vars) and `environmentFiles` (secret files) are merged into `$HERMES_HOME/.env` at activation time (`nixos-rebuild switch`). Iskra reads this file on every startup, so changes take effect with a `systemctl restart hermes-agent` — no container recreation needed.
+Both `environment` (non-secret vars) and `environmentFiles` (secret files) are merged into `$ISKRA_HOME/.env` at activation time (`nixos-rebuild switch`). Iskra reads this file on every startup, so changes take effect with a `systemctl restart hermes-agent` — no container recreation needed.
 
 ### sops-nix
 
@@ -471,7 +471,7 @@ files in a directory that you did not select. A directory with the same path as
 the default is a correct selection, and it satisfies the rule.
 :::
 
-`hermesHomeFiles` installs into **`HERMES_HOME`**. Iskra reads the identity file and the memory files of the agent from that directory. `SOUL.md` and `memories/` work only from there. A `SOUL.md` in `documents` makes a workspace file. Iskra does not load that file as the identity:
+`hermesHomeFiles` installs into **`ISKRA_HOME`**. Iskra reads the identity file and the memory files of the agent from that directory. `SOUL.md` and `memories/` work only from there. A `SOUL.md` in `documents` makes a workspace file. Iskra does not load that file as the identity:
 
 ```nix
 {
@@ -484,7 +484,7 @@ the default is a correct selection, and it satisfies the rule.
 
 Each value is a string or a path. A key in either option can contain subdirectories, and the module makes the parent directories. Each activation installs the files again.
 
-`hermesHomeFiles` needs no `workingDirectory`, because the module owns the `HERMES_HOME` directory. Most users want `hermesHomeFiles`.
+`hermesHomeFiles` needs no `workingDirectory`, because the module owns the `ISKRA_HOME` directory. Most users want `hermesHomeFiles`.
 
 ---
 
@@ -511,7 +511,7 @@ The `mcpServers` option declaratively configures [MCP (Model Context Protocol)](
 ```
 
 :::tip
-Environment variables in `env` values are resolved from `$HERMES_HOME/.env` at runtime. Use `environmentFiles` to inject secrets — never put tokens directly in Nix config.
+Environment variables in `env` values are resolved from `$ISKRA_HOME/.env` at runtime. Use `environmentFiles` to inject secrets — never put tokens directly in Nix config.
 :::
 
 ### HTTP Transport (Remote Servers)
@@ -539,7 +539,7 @@ Set `auth = "oauth"` for servers using OAuth 2.1. Iskra implements the full PKCE
 }
 ```
 
-Tokens are stored in `$HERMES_HOME/mcp-tokens/<server-name>.json` and persist across restarts and rebuilds.
+Tokens are stored in `$ISKRA_HOME/mcp-tokens/<server-name>.json` and persist across restarts and rebuilds.
 
 <details>
 <summary><strong>Initial OAuth authorization on headless servers</strong></summary>
@@ -554,7 +554,7 @@ docker exec -it hermes-agent \
   iskra mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
 
 # Native mode
-sudo -u iskra HERMES_HOME=/var/lib/hermes/.hermes \
+sudo -u iskra ISKRA_HOME=/var/lib/hermes/.hermes \
   iskra mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
 ```
 
@@ -607,8 +607,8 @@ When iskra runs via the NixOS module, the following CLI commands are **blocked**
 
 This prevents drift between what Nix declares and what's on disk. Detection uses two signals:
 
-1. **The `HERMES_MANAGED` environment variable.** The service sets it, and the gateway process reads it.
-2. **The `.managed` marker file** in `HERMES_HOME`. The activation script writes it, and an interactive shell reads it. Thus the CLI also blocks a command such as `docker exec -it hermes-agent iskra config set ...`.
+1. **The `ISKRA_MANAGED` environment variable.** The service sets it, and the gateway process reads it.
+2. **The `.managed` marker file** in `ISKRA_HOME`. The activation script writes it, and an interactive shell reads it. Thus the CLI also blocks a command such as `docker exec -it hermes-agent iskra config set ...`.
 
 Both signals hold the name of the system that manages the install. Thus the refusal names the correct rebuild command. The NixOS module gives `sudo nixos-rebuild switch`. The Home Manager module gives `home-manager switch`.
 
@@ -625,7 +625,7 @@ The option set is the same set that the NixOS module uses. It is `services.herme
 | Runs as | a system user that you declare, with `user`, `group` and `createUser` | you |
 | State directory | `stateDir` and `/.hermes` | `hermesHome`, set directly. The default is `~/.hermes`. |
 | Service | `systemd.services` | `systemd.user.services` on Linux, `launchd.agents` on macOS |
-| CLI on the PATH | `addToSystemPackages`, which exports `HERMES_HOME` for the full system | `programs.hermes-agent.enable`, which exports it for your session only |
+| CLI on the PATH | `addToSystemPackages`, which exports `ISKRA_HOME` for the full system | `programs.hermes-agent.enable`, which exports it for your session only |
 | Desktop application | not supported, because a system service cannot own a user session | `programs.hermes-agent.desktop.enable` |
 | Container mode | supported | not supported, because it needs root and the Docker socket |
 
@@ -690,7 +690,7 @@ macOS has no equivalent option. A `launchd` agent with `RunAtLoad` starts at log
 }
 ```
 
-`serve` runs without a user interface. It gives the `/api/ws` and `/api/pty` sockets that Iskra Desktop connects to, and it does not build the web application. `dashboard` gives all of that, and also serves the browser admin panel. Both processes use one `HERMES_HOME` with the gateway. Thus the sessions, the skills, the memory and the cron jobs are the same for all of them. `backend.mode` works in the same way on the NixOS module, but not in container mode.
+`serve` runs without a user interface. It gives the `/api/ws` and `/api/pty` sockets that Iskra Desktop connects to, and it does not build the web application. `dashboard` gives all of that, and also serves the browser admin panel. Both processes use one `ISKRA_HOME` with the gateway. Thus the sessions, the skills, the memory and the cron jobs are the same for all of them. `backend.mode` works in the same way on the NixOS module, but not in container mode.
 
 :::warning Binding to an address other than loopback
 The default address is `127.0.0.1`. Each other address starts the authentication gate of the dashboard. The server also refuses each request with a `Host` header that is different from the address that the server bound to. This is a defence against DNS rebinding. Bind to the name or the address that your client uses.
@@ -714,7 +714,7 @@ The package ships the [Webapp](../user-guide/desktop.md#use-the-desktop-workspac
 }
 ```
 
-Open it with `iskra webapp`. A non-loopback `host` or a `public_url` needs one of the [dashboard's sign-in providers](../user-guide/features/web-dashboard.md#authentication-gated-mode), as for the dashboard. `nix build .#webapp` builds the bundle on its own. The wrapper points `HERMES_WEBAPP_DIST` at it, so `iskra webapp --force-build` has nothing to rebuild and says so.
+Open it with `iskra webapp`. A non-loopback `host` or a `public_url` needs one of the [dashboard's sign-in providers](../user-guide/features/web-dashboard.md#authentication-gated-mode), as for the dashboard. `nix build .#webapp` builds the bundle on its own. The wrapper points `ISKRA_WEBAPP_DIST` at it, so `iskra webapp --force-build` has nothing to rebuild and says so.
 
 ### Moving the Backend to the Gateway {#moving-the-backend-to-the-gateway}
 
@@ -753,11 +753,11 @@ launchctl kickstart -k gui/$(id -u)/org.nix-community.home.hermes-agent
 
 Check it with `iskra webapp --status` (a gateway that has just restarted takes a few seconds to serve the address: if it prints "The gateway is not running", wait 5 seconds and run it again) and `iskra gateway migrate --backends --dry-run` (no backend left), then open the old address in a browser (the public `https://` one when there is one) and sign in.
 
-- **A public address.** A backend reached through a proxy or tunnel at its own `https://` hostname has that address in `HERMES_DASHBOARD_PUBLIC_URL` or `settings.dashboard.public_url`. The Webapp reads neither: it builds its sign-in callback on `webapp.public_url`. When `settings.webapp.public_url` is unset, set it to the address the backend actually used, the first of these that is an `http://` or `https://` URL (a blank or malformed value is skipped): `HERMES_DASHBOARD_PUBLIC_URL` (from `environment` or `environmentFiles`, which the module writes into the Iskra home's `.env`), then `settings.dashboard.public_url`. `settings.dashboard.trusted_proxies` already applies to the Webapp.
+- **A public address.** A backend reached through a proxy or tunnel at its own `https://` hostname has that address in `ISKRA_DASHBOARD_PUBLIC_URL` or `settings.dashboard.public_url`. The Webapp reads neither: it builds its sign-in callback on `webapp.public_url`. When `settings.webapp.public_url` is unset, set it to the address the backend actually used, the first of these that is an `http://` or `https://` URL (a blank or malformed value is skipped): `ISKRA_DASHBOARD_PUBLIC_URL` (from `environment` or `environmentFiles`, which the module writes into the Iskra home's `.env`), then `settings.dashboard.public_url`. `settings.dashboard.trusted_proxies` already applies to the Webapp.
 
-- **Sign-in.** Keep the sign-in the backend used, in `environmentFiles` (`HERMES_DASHBOARD_BASIC_AUTH_*`, `HERMES_DASHBOARD_OAUTH_CLIENT_ID`, `HERMES_DASHBOARD_OIDC_*`) or in `settings.dashboard`: the Webapp signs in with the same providers, and a non-loopback `host` needs one.
+- **Sign-in.** Keep the sign-in the backend used, in `environmentFiles` (`ISKRA_DASHBOARD_BASIC_AUTH_*`, `ISKRA_DASHBOARD_OAUTH_CLIENT_ID`, `ISKRA_DASHBOARD_OIDC_*`) or in `settings.dashboard`: the Webapp signs in with the same providers, and a non-loopback `host` needs one.
 - **The address.** `settings.webapp.host` takes `127.0.0.1`, `::1`, `localhost`, `0.0.0.0`, `::` or one IP address of this machine, not a hostname. A backend bound to a name (such as a Tailscale MagicDNS name) moves to that name's IP address. `settings.webapp` has no counterpart to `backend.waitFor` or `backend.interfaceName`: the gateway service waits up to 20 seconds for the address to be assigned to an interface, then keeps running without the Webapp until it restarts.
-- **Desktop.** With `backend.mode = "none"`, the `programs.hermes-agent.desktop` wrapper no longer points the app at the backend (`HERMES_DESKTOP_REMOTE_URL`), and `backend.sessionTokenFile` has no effect. The app attaches to the gateway on this machine instead.
+- **Desktop.** With `backend.mode = "none"`, the `programs.hermes-agent.desktop` wrapper no longer points the app at the backend (`ISKRA_DESKTOP_REMOTE_URL`), and `backend.sessionTokenFile` has no effect. The app attaches to the gateway on this machine instead.
 
 See [What clients notice after the move](../user-guide/features/web-dashboard.md#after-the-move).
 
@@ -795,7 +795,7 @@ Host                                    Container
   ├── current-package -> /nix/store/...    (symlink, updated each rebuild)
   ├── .gc-root -> /nix/store/...           (prevents nix-collect-garbage)
   ├── .container-identity                  (sha256 hash, triggers recreation)
-  ├── .hermes/                             (HERMES_HOME)
+  ├── .hermes/                             (ISKRA_HOME)
   │   ├── .env                             (merged from environment + environmentFiles)
   │   ├── config.yaml                      (Nix-generated, deep-merged by activation)
   │   ├── .managed                         (marker file)
@@ -857,7 +857,7 @@ services.hermes-agent.extraPlugins = [
 ];
 ```
 
-Plugins are symlinked into `$HERMES_HOME/plugins/` at activation time. Iskra discovers them via its normal directory scan. Removing a plugin from the list and running `nixos-rebuild switch` removes the symlink.
+Plugins are symlinked into `$ISKRA_HOME/plugins/` at activation time. Iskra discovers them via its normal directory scan. Removing a plugin from the list and running `nixos-rebuild switch` removes the symlink.
 
 ### Entry-Point Plugins (`extraPythonPackages`)
 
@@ -981,22 +981,22 @@ A build-time collision check prevents plugin packages from shadowing core iskra 
 ### Dev Shell
 
 The flake provides an editable Python venv with the `dev` dependency group, running
-on the interpreter `pm/lock.json` pins. `HERMES_PYTHON` and `VIRTUAL_ENV` point at it,
+on the interpreter `pm/lock.json` pins. `ISKRA_PYTHON` and `VIRTUAL_ENV` point at it,
 and it needs no `PYTHONPATH`. It does not install
 Python dependencies into a repository-local `.venv`. The shell also provides
 Node.js and runtime tools. Its pnpm hook refreshes JS workspaces when their inputs change.
 
 The shell does not change which `iskra` runs. `iskra` stays your installed Iskra, so you
 can keep using it while you work on the checkout. `hermes-checkout` runs this checkout's code
-and takes the same arguments. Give it a separate `HERMES_HOME` when a change touches stored
+and takes the same arguments. Give it a separate `ISKRA_HOME` when a change touches stored
 state, because both commands read the same one by default.
 
 ```bash
 cd hermes-agent
 nix develop
-"$HERMES_PYTHON" -c "import sys; print(sys.executable); print(sys.version)"
+"$ISKRA_PYTHON" -c "import sys; print(sys.executable); print(sys.version)"
 hermes-checkout --version
-HERMES_HOME="$PWD/.scratch/home" hermes-checkout chat
+ISKRA_HOME="$PWD/.scratch/home" hermes-checkout chat
 ```
 
 ### direnv (Recommended)
@@ -1039,7 +1039,7 @@ nix flake check
 nix build .#checks.x86_64-linux.package-contents   # binaries exist + version
 nix build .#checks.x86_64-linux.entry-points-sync  # pyproject.toml ↔ Nix package sync
 nix build .#checks.x86_64-linux.cli-commands        # gateway/config subcommands
-nix build .#checks.x86_64-linux.managed-guard       # HERMES_MANAGED blocks mutation
+nix build .#checks.x86_64-linux.managed-guard       # ISKRA_MANAGED blocks mutation
 nix build .#checks.x86_64-linux.bundled-skills      # skills present in package
 nix build .#checks.x86_64-linux.config-roundtrip    # merge script preserves user keys
 ```
@@ -1052,8 +1052,8 @@ nix build .#checks.x86_64-linux.config-roundtrip    # merge script preserves use
 | `package-contents` | `iskra` and `hermes-agent` binaries exist and `iskra --version` runs |
 | `entry-points-sync` | Every `[project.scripts]` entry in `pyproject.toml` has a wrapped binary in the Nix package |
 | `cli-commands` | `iskra --help` exposes `gateway` and `config` subcommands |
-| `managed-guard` | `HERMES_MANAGED=true iskra config set ...` prints the NixOS error |
-| `bundled-skills` | Skills directory exists, contains SKILL.md files, `HERMES_BUNDLED_SKILLS` is set in wrapper |
+| `managed-guard` | `ISKRA_MANAGED=true iskra config set ...` prints the NixOS error |
+| `bundled-skills` | Skills directory exists, contains SKILL.md files, `ISKRA_BUNDLED_SKILLS` is set in wrapper |
 | `config-roundtrip` | 7 merge scenarios: fresh install, Nix override, user key preservation, mixed merge, MCP additive merge, nested deep merge, idempotency |
 
 </details>
@@ -1071,9 +1071,9 @@ nix build .#checks.x86_64-linux.config-roundtrip    # merge script preserves use
 | `user` | `str` | `"iskra"` | System user |
 | `group` | `str` | `"iskra"` | System group |
 | `createUser` | `bool` | `true` | Auto-create user/group |
-| `stateDir` | `str` | `"/var/lib/hermes"` | State directory (`HERMES_HOME` parent) |
+| `stateDir` | `str` | `"/var/lib/hermes"` | State directory (`ISKRA_HOME` parent) |
 | `workingDirectory` | `str` | `"${stateDir}/workspace"` | Agent working directory |
-| `addToSystemPackages` | `bool` | `false` | Add `iskra` CLI to system PATH and set `HERMES_HOME` system-wide |
+| `addToSystemPackages` | `bool` | `false` | Add `iskra` CLI to system PATH and set `ISKRA_HOME` system-wide |
 
 ### Configuration
 
@@ -1086,7 +1086,7 @@ nix build .#checks.x86_64-linux.config-roundtrip    # merge script preserves use
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `environmentFiles` | `listOf str` | `[]` | Paths to env files with secrets. Merged into `$HERMES_HOME/.env` at activation time |
+| `environmentFiles` | `listOf str` | `[]` | Paths to env files with secrets. Merged into `$ISKRA_HOME/.env` at activation time |
 | `environment` | `attrsOf str` | `{}` | Non-secret env vars. **Visible in Nix store** — do not put secrets here |
 | `authFile` | `null` or `path` | `null` | OAuth credentials seed. Only copied on first deploy |
 | `authFileForceOverwrite` | `bool` | `false` | Always overwrite `auth.json` from `authFile` on activation |
@@ -1096,7 +1096,7 @@ nix build .#checks.x86_64-linux.config-roundtrip    # merge script preserves use
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `documents` | `attrsOf (either str path)` | `{}` | Workspace files. Each key is a path relative to `workingDirectory`. You must set that option to use this one. |
-| `hermesHomeFiles` | `attrsOf (either str path)` | `{}` | Files that go into `HERMES_HOME`. `SOUL.md` and `memories/` must be here, or Iskra does not load them. |
+| `hermesHomeFiles` | `attrsOf (either str path)` | `{}` | Files that go into `ISKRA_HOME`. `SOUL.md` and `memories/` must be here, or Iskra does not load them. |
 
 ### MCP Servers
 
@@ -1121,7 +1121,7 @@ nix build .#checks.x86_64-linux.config-roundtrip    # merge script preserves use
 |---|---|---|---|
 | `extraArgs` | `listOf str` | `[]` | Extra args for `iskra gateway` |
 | `extraPackages` | `listOf package` | `[]` | Extra packages available to the agent. Added to the iskra user's per-user profile so terminal commands, skills, and cron jobs all see them |
-| `extraPlugins` | `listOf package` | `[]` | Directory plugin packages to symlink into `$HERMES_HOME/plugins/`. Each must contain `plugin.yaml` |
+| `extraPlugins` | `listOf package` | `[]` | Directory plugin packages to symlink into `$ISKRA_HOME/plugins/`. Each must contain `plugin.yaml` |
 | `extraPythonPackages` | `listOf package` | `[]` | Python packages added to the sealed venv for entry-point plugin discovery. Use the selected package’s `python.pkgs` |
 | `extraDependencyGroups` | `listOf str` | `[]` | pyproject.toml optional extras added to the groups `package` already ships (e.g. `["mistral"]`). Resolved by uv — no collisions |
 | `restart` | `str` | `"always"` | The systemd `Restart=` policy. macOS does not use it. |
@@ -1142,7 +1142,7 @@ This option runs the process that a remote Iskra Desktop connection and the web 
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `hermesHome` | `str` | `"${config.home.homeDirectory}/.hermes"` | `HERMES_HOME` directly. The NixOS module builds it from `stateDir`. |
+| `hermesHome` | `str` | `"${config.home.homeDirectory}/.hermes"` | `ISKRA_HOME` directly. The NixOS module builds it from `stateDir`. |
 | `gateway.enable` | `bool` | `false` | Run the messaging gateway. On the NixOS module the gateway is the service, so that module has no such option. |
 
 ### `programs.hermes-agent` (Home Manager only)
@@ -1154,7 +1154,7 @@ daemons. `programs.hermes-agent` installs what you use, and reads
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `enable` | `bool` | `false` | Add the `iskra` CLI to `home.packages`, and export `HERMES_HOME` for your shells |
+| `enable` | `bool` | `false` | Add the `iskra` CLI to `home.packages`, and export `ISKRA_HOME` for your shells |
 | `package` | `package` | `services.hermes-agent.package` | The package to install. The default applies `extraPythonPackages` and `extraDependencyGroups` from the services, so both are one build. |
 | `desktop.enable` | `bool` | `false` | Add the Iskra Desktop application, with a launcher entry on Linux |
 | `desktop.package` | `package` | `package.hermesDesktop` | The desktop package. The default follows `package`, so the application and the services run one Iskra runtime. |
@@ -1172,7 +1172,7 @@ services.hermes-agent = {
 };
 ```
 
-The launcher carries `HERMES_HOME` itself. A desktop menu reads no shell
+The launcher carries `ISKRA_HOME` itself. A desktop menu reads no shell
 profile, so the value that `programs.hermes-agent.enable` exports with
 `home.sessionVariables` reaches an interactive shell only. Without the
 value in the launcher, the application opens `~/.hermes` while the
@@ -1206,7 +1206,7 @@ replacement.
 
 ```
 /var/lib/hermes/                     # stateDir (owned by iskra:iskra, 0750)
-├── .hermes/                         # HERMES_HOME
+├── .hermes/                         # ISKRA_HOME
 │   ├── SOUL.md                      # from hermesHomeFiles: the agent identity
 │   ├── config.yaml                  # Nix-generated (deep-merged each rebuild)
 │   ├── .managed                     # Marker: CLI config mutation blocked
@@ -1229,7 +1229,7 @@ replacement.
 ### Home Manager
 
 ```
-~/.hermes/                           # hermesHome (HERMES_HOME), 0700
+~/.hermes/                           # hermesHome (ISKRA_HOME), 0700
 ├── SOUL.md                          # from hermesHomeFiles
 ├── config.yaml                      # written by Nix, merged at each activation
 ├── .managed                         # marker: names the system that manages this

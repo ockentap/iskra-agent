@@ -47,7 +47,7 @@ def _fake_bin(tmp_path: Path, log: Path, names: dict[str, str], sub: str = "fake
 
 
 def _run(script: Path, bindir: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    env = {k: v for k, v in os.environ.items() if k != "HERMES_DASHBOARD"}
+    env = {k: v for k, v in os.environ.items() if k != "ISKRA_DASHBOARD"}
     env["PATH"] = f"{bindir}{os.pathsep}{os.environ.get('PATH', '')}"
     return subprocess.run([_sh(), str(script), *args], capture_output=True, text=True, env=env, check=False)
 
@@ -81,7 +81,7 @@ def test_reconcile_cont_init_leaves_root_scandir_root_owned(tmp_path: Path) -> N
     for args in _calls(log, "chown") + _calls(log, "chmod"):
         assert not any(_under_root_scandir(a) for a in args), args
     # The reconciler itself still runs, dropped to hermes.
-    assert any(args[:1] == ["hermes"] and "hermes_cli.container_boot" in args
+    assert any(args[:1] == ["hermes"] and "iskra_cli.container_boot" in args
                for args in _calls(log, "s6-setuidgid"))
 
 
@@ -89,7 +89,7 @@ def test_reconcile_cont_init_leaves_root_scandir_root_owned(tmp_path: Path) -> N
 def test_profile_gateway_scandir_is_supervised_unprivileged(tmp_path: Path) -> None:
     """Per-profile gateway slots are hermes-writable, so the s6-svscan watching them must run as
     hermes (never as root), and on the same directory the service manager registers into."""
-    from hermes_cli.service_manager import S6ServiceManager
+    from iskra_cli.service_manager import S6ServiceManager
 
     gateway_scandir = str(S6ServiceManager().scandir)
     log = tmp_path / "calls.log"

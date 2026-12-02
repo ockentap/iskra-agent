@@ -723,7 +723,7 @@ def test_thread_transcript_prunes_committed_message_and_settlement_together(
 
 
 def test_service_derives_room_deadline_from_agent_timeout(tmp_path: Path, monkeypatch, store):
-    monkeypatch.setenv("HERMES_AGENT_TIMEOUT", "90")
+    monkeypatch.setenv("ISKRA_AGENT_TIMEOUT", "90")
 
     service = HostedRoomService(_server(), store=store, placement="profile")
 

@@ -44,7 +44,7 @@ _cached: dict[str, str] = {}
 
 
 def _default_home() -> str:
-    """Ambient process HERMES_HOME (env, else the platform default) as a string."""
+    """Ambient process ISKRA_HOME (env, else the platform default) as a string."""
     from hermes_constants import get_process_hermes_home
     return str(get_process_hermes_home())
 
@@ -223,7 +223,7 @@ def _peers(root: Path) -> list[str]:
     """Registered peer gateway names (``iskra peer``) from config.yaml, read
     directly (no config-loader import; the section is absent on most installs). Never raises."""
     def _names() -> list[str]:
-        from hermes_cli.config_backend import read_config_doc_readonly
+        from iskra_cli.config_backend import read_config_doc_readonly
         doc = read_config_doc_readonly(root / "config.yaml")
         peers = doc.get("bot_peers") if isinstance(doc, dict) else None
         return sorted(str(n) for n in peers if str(n).strip()) if isinstance(peers, dict) else []
@@ -336,7 +336,7 @@ def _build_section(home: Path) -> str:
 
 def get_bot_mode_protocol_section(home: str | os.PathLike | None = None, *, force_refresh: bool = False) -> str:
     """Cached probe entry point — one filesystem pass per (process, home). ``home`` should be
-    the AGENT'S OWN resolved home (session-db derived), not ambient HERMES_HOME — build threads
+    the AGENT'S OWN resolved home (session-db derived), not ambient ISKRA_HOME — build threads
     can lose the ContextVar override and the env var would then name the wrong profile."""
     resolved = str(_resolve_home(home))
     with _lock:
@@ -401,7 +401,7 @@ def capability_fingerprint(home: str | os.PathLike | None = None) -> str:
         # Canonical loader (managed overlay + env expansion + normalization),
         # scoped to the bot's home via the override the loaders already honor.
         from agent.skill_utils import parse_config_string_list
-        from hermes_cli.config import load_config_readonly
+        from iskra_cli.config import load_config_readonly
         from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
         token = set_hermes_home_override(str(resolved))

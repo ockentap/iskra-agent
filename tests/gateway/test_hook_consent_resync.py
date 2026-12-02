@@ -13,7 +13,7 @@ from tests.waiting import async_wait_until
 
 
 def _hooks_in(home: Path) -> list:
-    from hermes_cli.plugins import get_plugin_manager
+    from iskra_cli.plugins import get_plugin_manager
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     token = set_hermes_home_override(str(home))
     try:
@@ -38,8 +38,8 @@ async def test_consent_change_registers_and_revokes_hook_without_restart(tmp_pat
     launch = tmp_path / ".hermes"
     profile = launch / "profiles" / "guarded"
     profile.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
-    monkeypatch.delenv("HERMES_ACCEPT_HOOKS", raising=False)
+    monkeypatch.setenv("ISKRA_HOME", str(launch))
+    monkeypatch.delenv("ISKRA_ACCEPT_HOOKS", raising=False)
     shell_hooks.reset_for_tests()
     command = str(tmp_path / "guard.sh")
     hook_cfg = f"hooks:\n  pre_tool_call:\n    - command: {command}\n      fail_closed: true\n"

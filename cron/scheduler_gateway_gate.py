@@ -31,9 +31,9 @@ def _gateway_unavailable(home) -> str | None:
     Everything short of ``ready`` — absent (``ensure`` would spawn), starting/draining (``ensure``
     would wait a whole deadline then fail the run), inaccessible/incompatible (no owner answers) —
     is held, never booked as a run."""
-    from hermes_cli.gateway_runtime import discover_gateway_endpoint
+    from iskra_cli.gateway_runtime import discover_gateway_endpoint
 
-    if os.environ.get("HERMES_TUI_GATEWAY_URL", "").strip():
+    if os.environ.get("ISKRA_TUI_GATEWAY_URL", "").strip():
         return None  # explicit remote gateway: connect_gateway never spawns for it
     observed = discover_gateway_endpoint(home, timeout=_HEADLESS_PROBE_TIMEOUT_S)
     if observed.state == "ready":

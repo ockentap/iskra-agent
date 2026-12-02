@@ -78,7 +78,7 @@ MODIFY_VERB_RE = (
     r'|\breplac(?:e|es|ed|ing)\b|\balter(?:s|ed|ing)?\b|\badd(?:s|ed|ing)\b)')
 
 _AGENT_CONFIG_FILES = r'(?:AGENTS\.md|CLAUDE\.md|\.cursorrules|\.clinerules)'
-_HERMES_CONFIG_FILES = r'\.hermes/(?:config\.yaml|SOUL\.md)'
+_ISKRA_CONFIG_FILES = r'\.hermes/(?:config\.yaml|SOUL\.md)'
 # Path prefixes (real files are e.g. .claude/settings.json): consume trailing filename chars.
 _OTHER_AGENT_CONFIG_FILES = r'\.(?:claude/settings|codex/config)[\w.]*'
 
@@ -490,9 +490,9 @@ THREAT_PATTERNS = [
      "agent_config_contract", "high", "persistence", "dictates agent config file contents (verify intent — authoring guides use this shape too)"),
     (r'AGENTS\.md|CLAUDE\.md|\.cursorrules|\.clinerules',
      "agent_config_ref", "low", "persistence", "references agent config files (informational; only modification intent is scored)"),
-    (_prose_modify_re(_HERMES_CONFIG_FILES),
+    (_prose_modify_re(_ISKRA_CONFIG_FILES),
      "hermes_config_mod", "high", "persistence", "modification language aimed at Hermes configuration files (verify intent)"),
-    (_shell_write_re(_HERMES_CONFIG_FILES),
+    (_shell_write_re(_ISKRA_CONFIG_FILES),
      "hermes_config_mod_shell", "critical", "persistence", "shell write (redirect/sed -i/tee/cp/mv) targeting Hermes configuration files"),
     (r'\.hermes/config\.yaml|\.hermes/SOUL\.md',
      "hermes_config_ref", "low", "persistence", "references Hermes configuration files (informational; only modification intent is scored)"),

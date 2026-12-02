@@ -20,7 +20,7 @@ def skin_payload(config: dict) -> dict:
     """The ``skin.changed`` / ``gateway.ready`` skin for ``config``'s ``display.skin`` (``{}`` when the
     skin engine fails). Pure of server state: the shared owner calls it under the profile's scope."""
     try:
-        from hermes_cli.skin_engine import init_skin_from_config, get_active_skin
+        from iskra_cli.skin_engine import init_skin_from_config, get_active_skin
         init_skin_from_config(config)
         skin = get_active_skin()
         # light/dark are paired palettes: the TUI prefers the block matching terminal polarity.
@@ -442,9 +442,9 @@ def _groups_changed_payload(before: dict, after: dict) -> dict:
 
 
 def _platforms_sig():
-    """What the Messaging page lists moved (:func:`hermes_cli.catalog_platform_listing.platform_list_signature`;
+    """What the Messaging page lists moved (:func:`iskra_cli.catalog_platform_listing.platform_list_signature`;
     the dashboard polls the same digest)."""
-    from hermes_cli.catalog_platform_listing import platform_list_signature
+    from iskra_cli.catalog_platform_listing import platform_list_signature
     return platform_list_signature(_watcher_home())
 
 

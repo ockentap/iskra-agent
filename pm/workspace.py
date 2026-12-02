@@ -204,8 +204,8 @@ def _copy_core_inputs(source: Path, destination: Path) -> None:
                 or name in published or name.endswith(".egg-info") or (Path(directory) / name).is_symlink()]
 
     # Runtime data dirs ride the same one-pass directory sweep: they are read beside the
-    # project root (agent/i18n.py, tools/skills_sync.py, hermes_cli/plugin_catalog.py,
-    # hermes_cli/mcp_catalog.py), not as package data, and are deliberately not setuptools
+    # project root (agent/i18n.py, tools/skills_sync.py, iskra_cli/plugin_catalog.py,
+    # iskra_cli/mcp_catalog.py), not as package data, and are deliberately not setuptools
     # packages. Naming them here keeps a single copy even when the include patterns (or their
     # ["*"] default) already match — a second pass would collide with the copied directory.
     for entry in source.iterdir():
@@ -451,10 +451,10 @@ def enabled_plugin_entries(*, proposed_home=None, enabled=None, disabled=None,
 
 def selected_plugin_dir(plugins_dir: Path, name: str, *, installing: Path | None = None) -> Path | None:
     """The tree a home's selection key names: the first installed tree in *plugins_dir* the key names
-    (``hermes_cli.plugin_identity``, the loader's rule), else the dir it names by path there
+    (``iskra_cli.plugin_identity``, the loader's rule), else the dir it names by path there
     (``plugin_identity.path_tree``: a manifest-less or staged tree, the home's own ``<name>`` before a core-era
     key's catalog dir), then core's, else None."""
-    from hermes_cli.plugin_identity import installed_trees, path_tree
+    from iskra_cli.plugin_identity import installed_trees, path_tree
     from pm.plugins_state import _is_directory
 
     relative = Path(name)
@@ -691,7 +691,7 @@ def core_requirement_error(declaration, extras: Iterable[str] | None = None,
     from packaging.markers import default_environment
     from packaging.version import InvalidVersion, Version
 
-    from hermes_cli.plugins_manifest import running_hermes_version
+    from iskra_cli.plugins_manifest import running_hermes_version
     from pm.install import _extra_key
 
     if declaration.external:
@@ -722,7 +722,7 @@ def hermes_fit_error(declaration, extras: Iterable[str] | None = None) -> Option
     ``iskra-agent`` requirement rejects the running version. Either verdict is only as good as
     our version identity, so a selected misfit sits out of the build (config untouched) and
     rejoins once it flips; admission refuses it."""
-    from hermes_cli.plugins_manifest import requires_hermes_error
+    from iskra_cli.plugins_manifest import requires_hermes_error
 
     return requires_hermes_error(declaration.manifest) or core_requirement_error(declaration, extras)
 

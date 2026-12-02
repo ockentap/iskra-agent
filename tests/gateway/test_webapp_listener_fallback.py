@@ -5,7 +5,7 @@ race to listen on the port, or the browser credential in the home cannot be read
 gateway comes up on main's private loopback listener instead: native Desktop, CLI and TUI clients still
 connect, the mount carries none of the Webapp's state, and ``iskra webapp --status`` says why the
 Webapp is not served. Each case runs a real gateway listener in a child process
-(``fixtures/webapp_fallback_peer.py``) with its own ``HERMES_HOME``.
+(``fixtures/webapp_fallback_peer.py``) with its own ``ISKRA_HOME``.
 """
 import ipaddress
 from urllib.parse import urlsplit
@@ -162,7 +162,7 @@ def test_a_webapp_whose_browser_credential_cannot_be_kept_leaves_native_clients_
 
 
 def test_a_webapp_bound_to_localhost_publishes_a_numeric_loopback_origin_native_clients_accept(tmp_path):
-    from hermes_cli.gateway_runtime import _endpoint
+    from iskra_cli.gateway_runtime import _endpoint
 
     report = _run(tmp_path, {"webapp": {"enabled": True, "host": "localhost", "port": _free_port()}})
     assert report["start_error"] is None, report.get("start_traceback")

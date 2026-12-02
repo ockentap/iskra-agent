@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 def ctx_bound(fn: Callable[..., Any]) -> Callable[..., Any]:
     """Bind ``fn`` to the CALLER's contextvars for another thread/executor. Profile isolation
-    is a ContextVar-scoped HERMES_HOME override plus the per-turn secret scope; a worker started
+    is a ContextVar-scoped ISKRA_HOME override plus the per-turn secret scope; a worker started
     with an empty context silently lands on the default profile (or fails closed on secrets)."""
     ctx = contextvars.copy_context()
     return lambda *args, **kwargs: ctx.run(fn, *args, **kwargs)
@@ -96,7 +96,7 @@ class MemoryProvider(ABC):
 
     The manager runs tool calls and lifecycle hooks only from the profile the instance was initialized
     for (refusing callers that name another profile, or none on a multiplexed process), runs its
-    background hooks under that profile's ``HERMES_HOME``, and passes ``hermes_home`` /
+    background hooks under that profile's ``ISKRA_HOME``, and passes ``hermes_home`` /
     ``agent_identity`` / ``caller_gsk`` to ``handle_tool_call`` when it accepts ``**kwargs``. Those
     keywords name the same profile the instance is bound to; they are not a reason to rebind. Core
     cannot see inside a provider: one that keeps a process-wide binding still breaks this contract.
@@ -234,7 +234,7 @@ class MemoryProvider(ABC):
         """
 
     def backup_paths(self) -> list[str]:
-        """Absolute paths of provider state OUTSIDE HERMES_HOME for ``iskra backup``/``import``
+        """Absolute paths of provider state OUTSIDE ISKRA_HOME for ``iskra backup``/``import``
         (paths outside the home dir are skipped). MUST work without ``initialize()`` or network."""
         return []
 

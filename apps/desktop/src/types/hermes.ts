@@ -160,7 +160,7 @@ export interface OAuthPollResponse {
 }
 
 /** The free tier's apps moving to the account that replaced it
- *  (`hermes_cli/guest_handoff.py`, `wire_status`). `lines` is the backend's
+ *  (`iskra_cli/guest_handoff.py`, `wire_status`). `lines` is the backend's
  *  own copy for this state, the same lines the terminal prints. */
 export interface AppHandoffStatus {
   account_email?: null | string
@@ -190,7 +190,7 @@ export interface FreeTierStatus {
   notice_pending: boolean
   /** Present only while `enabled` and no identity exists: why the last attempt
    *  to create one failed. `error_code` is one of the backend's `anon_*` codes
-   *  (`hermes_cli/anon_auth.py`), `error` its sentence, `retryable` whether a
+   *  (`iskra_cli/anon_auth.py`), `error` its sentence, `retryable` whether a
    *  later attempt can succeed, `retry_after` the seconds still to wait. */
   error?: string
   error_code?: string
@@ -222,7 +222,7 @@ export interface EnvVarInfo {
   is_password: boolean
   is_set: boolean
   // Backend-derived provider grouping hints (from the unified provider catalog
-  // in hermes_cli/provider_catalog.py). When present, the Keys tab groups by
+  // in iskra_cli/provider_catalog.py). When present, the Keys tab groups by
   // this provider identity — the SAME one `hermes model` uses — instead of
   // desktop-only env-var prefix guesses. Empty for non-provider env vars.
   provider?: string
@@ -1227,7 +1227,7 @@ export interface ProfileDesktopOverlay {
 
 // ── Projects ───────────────────────────────────────────────────────────────
 // A first-class, per-profile, human-named workspace spanning one or more
-// folders. Mirrors hermes_cli/projects_db.Project.to_dict().
+// folders. Mirrors iskra_cli/projects_db.Project.to_dict().
 export interface ProjectFolder {
   path: string
   label: null | string

@@ -12,12 +12,12 @@ from pm.store import current_target
 
 
 def _seed_pm_python(tmp_path, monkeypatch):
-    """Stage a pm bundled-install layout: HERMES_RUNTIME_DIR -> store with a
+    """Stage a pm bundled-install layout: ISKRA_RUNTIME_DIR -> store with a
     manifest sibling (bundled), a python entry, and facts recording it."""
     payload = tmp_path / "payload"
     store = payload / "tools"
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(store))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("ISKRA_RUNTIME_DIR", str(store))
     lock = Lockfile(paths.lockfile_path())
     package = get_package("python")
     target = current_target()

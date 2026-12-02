@@ -184,7 +184,7 @@ class TestStdioReconfigureErrorHandling:
 
 
 @pytest.mark.parametrize("path", [current_path(entry) for entry in (
-    "hermes_cli/main.py", "run_agent.py", "acp_adapter/entry.py",
+    "iskra_cli/main.py", "run_agent.py", "acp_adapter/entry.py",
     "gateway/run.py", "batch_runner.py", "cli.py",
 )])
 def test_entrypoint_executes_bootstrap_before_application_imports(tmp_path, path):
@@ -227,19 +227,19 @@ else:
     raise AssertionError('entrypoint never reached the application import boundary')
 """
     result = subprocess.run([sys.executable, "-I", "-S", "-c", program, str(root), str(entry)],
-                            cwd=tmp_path, env={**os.environ, "HERMES_HOME": str(tmp_path / "home")},
+                            cwd=tmp_path, env={**os.environ, "ISKRA_HOME": str(tmp_path / "home")},
                             capture_output=True, text=True, timeout=30, check=False)
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "bootstrap-before-app"
 
 
-# "any": the OS lanes select only platforms-marked tests, and Windows is where hermes_cli's
+# "any": the OS lanes select only platforms-marked tests, and Windows is where iskra_cli's
 # stdio repair fires on a cp1252 pipe.
 @pytest.mark.platforms("any")
 def test_library_imports_of_dual_use_entry_modules_stay_side_effect_free(tmp_path):
     # The codex hermes-tools MCP server and the compute host are ``python -m`` entry points
     # that agent/gateway code and tests also import; there the bootstrap exported TMPDIR and
-    # HERMES_SCRATCH_DIR into every importer (gateway.relay's read-only routing included).
+    # ISKRA_SCRATCH_DIR into every importer (gateway.relay's read-only routing included).
     code = textwrap.dedent("""
         import json, os, sys
         before = dict(os.environ)
@@ -250,7 +250,7 @@ def test_library_imports_of_dual_use_entry_modules_stay_side_effect_free(tmp_pat
     repo = Path(__file__).resolve().parents[1]
     env = hermes_child_env(("PATH", "SYSTEMROOT", "WINDIR"))
     env.update({"HOME": str(tmp_path), "USERPROFILE": str(tmp_path), "PYTHONPATH": str(repo),
-                "HERMES_HOME": str(tmp_path / "home"), "PYTHONDONTWRITEBYTECODE": "1"})
+                "ISKRA_HOME": str(tmp_path / "home"), "PYTHONDONTWRITEBYTECODE": "1"})
     child = subprocess.run([sys.executable, "-c", code], cwd=str(tmp_path), env=env,
                            capture_output=True, text=True, timeout=120, check=False)
     assert child.returncode == 0, child.stderr
@@ -262,7 +262,7 @@ def test_pre_pm_editable_venv_reaches_pm_through_the_bootstrap(tmp_path):
 
     setuptools' flat-layout editable finder maps only the top-level names it saw at
     install time (no ``pm``) and never puts the checkout on ``sys.path``. The console
-    script imports ``hermes_cli`` first, then ``hermes_cli.main`` imports the bootstrap;
+    script imports ``iskra_cli`` first, then ``iskra_cli.main`` imports the bootstrap;
     both must load, and the bootstrap must reach ``pm``, or PM adoption never runs.
     """
     root = Path(__file__).resolve().parents[1]
@@ -272,8 +272,8 @@ from importlib.abc import MetaPathFinder
 root = sys.argv[1]
 class PrePMEditableFinder(MetaPathFinder):
     def find_spec(self, name, path=None, target=None):
-        if name == 'hermes_cli':
-            pkg = os.path.join(root, 'hermes_cli')
+        if name == 'iskra_cli':
+            pkg = os.path.join(root, 'iskra_cli')
             return importlib.util.spec_from_file_location(
                 name, os.path.join(pkg, '__init__.py'), submodule_search_locations=[pkg])
         if name == 'hermes_bootstrap':
@@ -281,22 +281,22 @@ class PrePMEditableFinder(MetaPathFinder):
         return None
 sys.meta_path.append(PrePMEditableFinder())
 sys.argv = ['hermes', 'pm', 'repair']
-import hermes_cli
+import iskra_cli
 import hermes_bootstrap
 assert hermes_bootstrap._pm_repair is True
 print('reached-pm')
 """
     result = subprocess.run([sys.executable, "-I", "-S", "-c", program, str(root)],
-                            cwd=tmp_path, env={**os.environ, "HERMES_HOME": str(tmp_path / "home")},
+                            cwd=tmp_path, env={**os.environ, "ISKRA_HOME": str(tmp_path / "home")},
                             capture_output=True, text=True, timeout=30, check=False)
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "reached-pm"
 
 
 @pytest.mark.parametrize("path", [current_path(entry) for entry in (
-    "hermes_cli/main.py", "run_agent.py", "acp_adapter/entry.py",
+    "iskra_cli/main.py", "run_agent.py", "acp_adapter/entry.py",
     "gateway/run.py", "batch_runner.py", "cli.py",
-    "agent/managed_worker.py", "hermes_cli/kanban_worker_client.py",
+    "agent/managed_worker.py", "iskra_cli/kanban_worker_client.py",
 )])
 @pytest.mark.parametrize("bootstrap,expected", [
     (None, "proceeded"),
@@ -347,21 +347,21 @@ class TestHardenImportPath:
 
     def _run(self, hb, path_seed, env=None):
         original = sys.path[:]
-        original_env = os.environ.get("HERMES_PYTHON_SRC_ROOT")
+        original_env = os.environ.get("ISKRA_PYTHON_SRC_ROOT")
         try:
             sys.path[:] = path_seed
             if env is not None:
-                os.environ["HERMES_PYTHON_SRC_ROOT"] = env
-            elif "HERMES_PYTHON_SRC_ROOT" in os.environ:
-                del os.environ["HERMES_PYTHON_SRC_ROOT"]
+                os.environ["ISKRA_PYTHON_SRC_ROOT"] = env
+            elif "ISKRA_PYTHON_SRC_ROOT" in os.environ:
+                del os.environ["ISKRA_PYTHON_SRC_ROOT"]
             hb.harden_import_path(src_root="/opt/hermes")
             return sys.path[:]
         finally:
             sys.path[:] = original
             if original_env is None:
-                os.environ.pop("HERMES_PYTHON_SRC_ROOT", None)
+                os.environ.pop("ISKRA_PYTHON_SRC_ROOT", None)
             else:
-                os.environ["HERMES_PYTHON_SRC_ROOT"] = original_env
+                os.environ["ISKRA_PYTHON_SRC_ROOT"] = original_env
 
     def test_relative_cwd_forms_removed(self):
         hb = _fresh_import()
@@ -387,23 +387,23 @@ class TestHardenImportPath:
 
 
     def test_inherited_src_root_never_redirects_imports(self):
-        """A checkout's dev shell exports HERMES_PYTHON_SRC_ROOT; an install started from it
+        """A checkout's dev shell exports ISKRA_PYTHON_SRC_ROOT; an install started from it
         must still put its own tree first."""
         hb = _fresh_import()
         original = sys.path[:]
-        original_env = os.environ.get("HERMES_PYTHON_SRC_ROOT")
+        original_env = os.environ.get("ISKRA_PYTHON_SRC_ROOT")
         try:
             sys.path[:] = ["", "/cwd/proj", "/usr/lib"]
-            os.environ["HERMES_PYTHON_SRC_ROOT"] = "/env/hermes"
+            os.environ["ISKRA_PYTHON_SRC_ROOT"] = "/env/hermes"
             hb.harden_import_path()
             assert sys.path[0] == os.path.dirname(os.path.abspath(hb.__file__))
             assert "/env/hermes" not in sys.path
         finally:
             sys.path[:] = original
             if original_env is None:
-                os.environ.pop("HERMES_PYTHON_SRC_ROOT", None)
+                os.environ.pop("ISKRA_PYTHON_SRC_ROOT", None)
             else:
-                os.environ["HERMES_PYTHON_SRC_ROOT"] = original_env
+                os.environ["ISKRA_PYTHON_SRC_ROOT"] = original_env
 
 
 
@@ -617,14 +617,14 @@ class TestNeverFreeEnviron:
             seen, junk = {}, []
             for i in range(80):
                 seen.setdefault(environ.value, snapshot(environ.value))
-                os.environ[f"HERMES_ENVIRON_PROBE_{i}"] = "1"
+                os.environ[f"ISKRA_ENVIRON_PROBE_{i}"] = "1"
                 junk.append(os.urandom(40))  # interleave heap chunks so a realloc must move
             assert len(seen) > 1, "environ never moved; the probe proves nothing"
             # Compare raw words only: dereferencing a freed slot would crash the probe itself.
             for addr, entries in seen.items():
                 words = ctypes.cast(addr, ctypes.POINTER(ctypes.c_void_p))
                 assert [words[i] for i in range(len(entries))] == entries, "a superseded environ array was freed"
-            assert os.environ["HERMES_ENVIRON_PROBE_79"] == "1"
+            assert os.environ["ISKRA_ENVIRON_PROBE_79"] == "1"
         """)], check=True, cwd=str(Path(__file__).resolve().parents[1]), timeout=60)
 
     def test_concurrent_writers_lose_no_name_in_the_c_environ(self):
@@ -634,7 +634,7 @@ class TestNeverFreeEnviron:
             getenv = ctypes.CDLL(None).getenv
             getenv.restype, getenv.argtypes = ctypes.c_char_p, [ctypes.c_char_p]
             sys.setswitchinterval(1e-6)
-            batches = [[f"HERMES_ENVIRON_RACE_{t}_{i}" for i in range(200)] for t in range(8)]
+            batches = [[f"ISKRA_ENVIRON_RACE_{t}_{i}" for i in range(200)] for t in range(8)]
             barrier = threading.Barrier(len(batches))
             def write(batch):
                 barrier.wait()
@@ -653,9 +653,9 @@ class TestNeverFreeEnviron:
             def churn(cycles):
                 for _ in range(cycles):
                     for k in range(4):
-                        os.environ[f"HERMES_ENVIRON_CHURN_{k}"] = "1"
+                        os.environ[f"ISKRA_ENVIRON_CHURN_{k}"] = "1"
                     for k in range(4):
-                        del os.environ[f"HERMES_ENVIRON_CHURN_{k}"]
+                        del os.environ[f"ISKRA_ENVIRON_CHURN_{k}"]
             churn(50)
             tracemalloc.start()
             before = tracemalloc.get_traced_memory()[0]

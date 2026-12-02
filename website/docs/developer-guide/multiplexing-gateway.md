@@ -8,7 +8,7 @@ description: "Design of the one-gateway-for-all-profiles mode: scope composition
 One gateway process can serve every profile in the install. The mode is on by
 default (`gateway.multiplex_profiles`, default `true`), and everything it
 changes reverts the moment the flag is off. An *unset* flag is settled at boot
-by `hermes_cli/gateway_multiplex_mode.py::resolve_multiplex_mode`, which runs
+by `iskra_cli/gateway_multiplex_mode.py::resolve_multiplex_mode`, which runs
 the `iskra gateway migrate` preflight and keeps the gateway standalone when a
 secondary still runs its own gateway, a blocker exists, or the host cannot be
 migrated (see "The mode flag"). This document is the design rationale
@@ -55,7 +55,7 @@ is documented as a known limitation at the end of this document.
   not a per-task value. Its only job is to arm the fail-closed behavior in
   `get_secret()`.
 - The dashboard / remote-Desktop backend (`iskra serve`) has no such flag, so
-  `hermes_cli/web_server.py::start_server` calls
+  `iskra_cli/web_server.py::start_server` calls
   `tui_gateway.launch_profile_policy.activate_multi_profile_hosting_eagerly()`
   as its LAST boot step: the host arms the guard when the machine has more than
   one servable profile home, instead of waiting for the first
@@ -185,7 +185,7 @@ B's turns and into every subprocess spawned with `env=dict(os.environ)`.
     rather than silently reading the process environment. An un-migrated call
     site fails loud at that exact line instead of leaking another profile's
     value.
-- A small allowlist (`HERMES_HOME`, `HERMES_PROFILE`, proxy settings,
+- A small allowlist (`ISKRA_HOME`, `ISKRA_PROFILE`, proxy settings,
   `API_SERVER_*` listener settings — but deliberately not `API_SERVER_KEY`)
   stays global because those describe the process, not a profile.
 - Cloud SDK *default credential chains* are ambient by construction
@@ -199,7 +199,7 @@ B's turns and into every subprocess spawned with `env=dict(os.environ)`.
 Because the per-turn `.env` reload is a no-op under multiplexing, rotated
 credentials are picked up through the profile scope on the next turn — never
 via `os.environ`. This holds at the loader boundary, not just the gateway's
-reload helper: `hermes_cli.env_loader.load_hermes_dotenv` skips the
+reload helper: `iskra_cli.env_loader.load_hermes_dotenv` skips the
 process-global load whenever multiplexing is active *and* a profile-home
 override is installed (import-time and cron callers hit it mid-turn), while
 still hydrating the profile's external secret sources into its private
@@ -212,10 +212,10 @@ routed turn can reach: `${VAR}` / `${env:VAR}` references in a profile's
 `/pair` grant mirror) update the installed scope mapping instead of the
 process environment (`#88441`).
 
-## The HERMES_HOME override
+## The ISKRA_HOME override
 
 `hermes_constants.py` holds a context-local override consulted by
-`get_hermes_home()` before the `HERMES_HOME` env var. Everything that resolves
+`get_hermes_home()` before the `ISKRA_HOME` env var. Everything that resolves
 paths through it — config, `state.db`, skills, memory, SOUL, sessions, kanban,
 goals, plugin discovery, MCP startup — follows the active profile
 automatically. `get_process_hermes_home()` exists for the few machine-level
@@ -234,7 +234,7 @@ dropped, not misdelivered). Full schema and matching rules:
 
 ## Serving selected profiles
 
-`profiles_to_serve(multiplex, profile_allowlist)` in `hermes_cli/profiles.py`
+`profiles_to_serve(multiplex, profile_allowlist)` in `iskra_cli/profiles.py`
 is the single chokepoint for which profiles a multiplexer serves: default plus
 every valid profile directory, optionally filtered by allowlist. A malformed
 allowlist fails safe to default-only. The served set gates adapter startup,
@@ -245,7 +245,7 @@ still run its own standalone gateway.
 ## Per-profile persistence
 
 `SessionStore` binds no database handle at construction (`#88532`). Session
-DB handles are resolved at call time through the active HERMES_HOME override —
+DB handles are resolved at call time through the active ISKRA_HOME override —
 one cached handle per resolved `profiles/<name>/state.db` — so sessions land
 in the owning profile's store even when the store object itself is shared.
 Pairing stores are constructed per served profile.
@@ -338,7 +338,7 @@ profile enumeration and configuration live in
 `tui_gateway/methods_profiles.py`: `profiles.list`, `profiles.create`,
 `profiles.describe`, `profiles.configure`, `profiles.set_asset`,
 `profiles.get_asset`. Reads and writes run under the target profile's
-HERMES_HOME override. Asset writes are atomic, type- and size-capped.
+ISKRA_HOME override. Asset writes are atomic, type- and size-capped.
 
 ## Failure modes
 
@@ -390,5 +390,5 @@ out of scope for this document.
 - [Multi-profile gateways](../user-guide/multi-profile-gateways.md) — user-facing guide, including `profile_routes`
   and the standalone one-gateway-per-profile alternative.
 - `agent/secret_scope.py`, `hermes_constants.py`, `gateway/profile_routing.py`,
-  `gateway/run.py` (`_profile_runtime_scope`), `hermes_cli/profiles.py`
+  `gateway/run.py` (`_profile_runtime_scope`), `iskra_cli/profiles.py`
   (`profiles_to_serve`), `gateway/session.py`, `tui_gateway/methods_profiles.py`.

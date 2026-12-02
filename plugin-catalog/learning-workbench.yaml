@@ -13,7 +13,7 @@ description: >-
   in chat or after a revealed solution. Drafts and attempts survive restarts and compaction, a
   contest keeps the earlier verdict, and a study exports as a Markdown record. /study covers the
   CLI and messaging.
-  Disclosure: studies are stored locally in $HERMES_HOME/plugin-data/learning-workbench/ (SQLite)
+  Disclosure: studies are stored locally in $ISKRA_HOME/plugin-data/learning-workbench/ (SQLite)
   until you delete them, including after uninstall; while an exercise is open in a chat, the
   pre_llm_call hook adds a short reminder with that exercise's question to the turn's user message
   and records that the turn happened (not its text); chats without an open exercise are untouched.

@@ -85,8 +85,8 @@ def clean_env(monkeypatch):
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.delenv("MISTRAL_API_KEY", raising=False)
     monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
-    monkeypatch.delenv("HERMES_LOCAL_STT_COMMAND", raising=False)
-    monkeypatch.delenv("HERMES_LOCAL_STT_LANGUAGE", raising=False)
+    monkeypatch.delenv("ISKRA_LOCAL_STT_COMMAND", raising=False)
+    monkeypatch.delenv("ISKRA_LOCAL_STT_LANGUAGE", raising=False)
 
 
 # ============================================================================
@@ -173,7 +173,7 @@ class TestExplicitProviderRespected:
     def test_explicit_local_uses_local_command_fallback(self, monkeypatch):
         """Local-to-local_command fallback is fine — both are local."""
         monkeypatch.setenv(
-            "HERMES_LOCAL_STT_COMMAND",
+            "ISKRA_LOCAL_STT_COMMAND",
             "whisper {input_path} --output_dir {output_dir} --language {language}",
         )
         with patch("speech.transcription.transcriber._HAS_FASTER_WHISPER", False):
@@ -223,7 +223,7 @@ class TestOpenAIClientConfig:
         self, monkeypatch, tmp_path, sample_wav, openai_config, expected_timeout, expected_retries
     ):
         monkeypatch.setenv("GROQ_API_KEY", "gsk-test")
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
         config_lines = ["stt:", "  openai:"]
         config_lines.extend(f"    {key}: {value}" for key, value in openai_config.items())
         (tmp_path / "config.yaml").write_text("\n".join(config_lines) + "\n", encoding="utf-8")
@@ -243,7 +243,7 @@ class TestOpenAIClientConfig:
     def test_null_groq_subsection_is_safe(self, monkeypatch, sample_wav):
         """`stt.groq: null` in YAML yields None; must not raise, auto-detect stays intact."""
         monkeypatch.setenv("GROQ_API_KEY", "gsk-test")
-        monkeypatch.delenv("HERMES_LOCAL_STT_LANGUAGE", raising=False)
+        monkeypatch.delenv("ISKRA_LOCAL_STT_LANGUAGE", raising=False)
 
         mock_client = MagicMock()
         mock_client.audio.transcriptions.create.return_value = "hi"
@@ -317,7 +317,7 @@ class TestTranscribeLocalCommand:
         monkeypatch.setenv("OPENAI_API_KEY", "sk-openai")
         monkeypatch.setenv("MY_SAFE_LOCAL_STT", "keep")
         monkeypatch.setenv(
-            "HERMES_LOCAL_STT_COMMAND",
+            "ISKRA_LOCAL_STT_COMMAND",
             "whisper {input_path} --model {model} --output_dir {output_dir} --language {language}",
         )
 
@@ -364,10 +364,10 @@ class TestTranscribeLocalCommand:
         out_dir.mkdir()
 
         monkeypatch.setenv(
-            "HERMES_LOCAL_STT_COMMAND",
+            "ISKRA_LOCAL_STT_COMMAND",
             "whisper {input_path} --model {model} --output_dir {output_dir} --language {language}",
         )
-        monkeypatch.setenv("HERMES_LOCAL_STT_LANGUAGE", "en")
+        monkeypatch.setenv("ISKRA_LOCAL_STT_LANGUAGE", "en")
 
         def fake_tempdir(prefix=None):
             class _TempDir:
@@ -834,9 +834,9 @@ class TestTranscribeAudioMistralDispatch:
 
 @pytest.fixture
 def mock_xai_http_module():
-    """Inject a fake hermes_cli.auth_xai module for testing."""
+    """Inject a fake iskra_cli.auth_xai module for testing."""
     fake_module = MagicMock()
-    with patch.dict("sys.modules", {"hermes_cli.auth_xai": fake_module}), \
+    with patch.dict("sys.modules", {"iskra_cli.auth_xai": fake_module}), \
          patch("speech.transcription.cloud.hermes_user_agent", return_value="hermes-xai/test"):
         yield fake_module
 
@@ -922,7 +922,7 @@ class TestTranscribeXAI:
         monkeypatch.setenv("XAI_API_KEY", "xai-test-key")
         # Explicitly set language via env to exercise the override chain
         # (config > env > DEFAULT_LOCAL_STT_LANGUAGE)
-        monkeypatch.setenv("HERMES_LOCAL_STT_LANGUAGE", "fr")
+        monkeypatch.setenv("ISKRA_LOCAL_STT_LANGUAGE", "fr")
 
         mock_response = MagicMock()
         mock_response.status_code = 200
@@ -1274,7 +1274,7 @@ class TestShellSafety:
     def test_auto_detected_template_is_shlex_safe(self, monkeypatch):
         """Auto-detected whisper command should be safely splittable."""
         import shlex
-        monkeypatch.delenv("HERMES_LOCAL_STT_COMMAND", raising=False)
+        monkeypatch.delenv("ISKRA_LOCAL_STT_COMMAND", raising=False)
         monkeypatch.setattr(
             "speech.transcription.local._find_whisper_binary",
             lambda: "/usr/bin/whisper",

@@ -1,7 +1,7 @@
 """Gateway control socket — the gateway-owned local coordination surface: a local-only socket answering
 versioned JSON verbs (``identify``, ``status``, ``resolve-profile``, ``session-ticket``, ...). A connectable socket with a well-formed ``identify``
 answer IS liveness — no PID-reuse heuristics. Never a TCP port: filesystem/pipe ACLs are the auth
-boundary. POSIX: ``$HERMES_HOME/gateway.sock`` (or a temp-dir socket + ``gateway.sock.path`` pointer
+boundary. POSIX: ``$ISKRA_HOME/gateway.sock`` (or a temp-dir socket + ``gateway.sock.path`` pointer
 file when the home path exceeds ``sun_path`` or its filesystem refuses sockets); Windows: named pipe ``\\\\.\\pipe\\hermes-gateway-<hash>``.
 Wire contract: ONE request per connection — one JSON line in, one out, then the server closes.
 Consumers PREFER the socket and fall back to the state-file/scan layer when it doesn't answer.
@@ -51,7 +51,7 @@ def _home_hash(home: Path) -> str:
 
 
 def windows_pipe_name(home: Path) -> str:
-    """Per-HERMES_HOME named pipe path (Windows transport)."""
+    """Per-ISKRA_HOME named pipe path (Windows transport)."""
     return rf"\\.\pipe\hermes-gateway-{_home_hash(home)}"
 
 
@@ -134,7 +134,7 @@ def resolve_client_socket_path(home: Path) -> Optional[Path]:
                 # A shared mount can retain the unusable direct inode after fallback. Without a valid
                 # pointer, keep answering with the direct path: a "no gateway" answer would let
                 # lifecycle guards skip the live-work check of an older gateway still serving there.
-                from hermes_cli.gateway_runtime_discovery import resolve_private_socket_path
+                from iskra_cli.gateway_runtime_discovery import resolve_private_socket_path
                 with contextlib.suppress(OSError, ValueError):
                     return resolve_private_socket_path(Path(home).resolve())
             return direct
@@ -159,7 +159,7 @@ def _detect_supervisor() -> str:
     from gateway.restart import launchd_job_label
     if sys.platform == "darwin" and (launchd_job_label(env) or env.get("LAUNCHD_SOCKET")):
         return "launchd"
-    if env.get("HERMES_DESKTOP_MANAGED"):
+    if env.get("ISKRA_DESKTOP_MANAGED"):
         return "desktop"
     return "external" if "--external-supervisor" in sys.argv else "manual"
 
@@ -452,7 +452,7 @@ class GatewayControlServer:
         if os.name == "nt":
             return None
         try:
-            from hermes_cli.gateway_runtime_discovery import home_mode_unsafe, socket_peer_uid
+            from iskra_cli.gateway_runtime_discovery import home_mode_unsafe, socket_peer_uid
             home = self._home
             info = home.lstat()
             if (home.absolute() != home.resolve() or not stat.S_ISDIR(info.st_mode)

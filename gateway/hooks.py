@@ -16,8 +16,8 @@ from typing import Any, Callable, Dict, List, Optional
 
 import hermes_yaml as yaml
 
-from hermes_cli.config import get_hermes_home
-from hermes_cli.plugin_isolation import import_user_code
+from iskra_cli.config import get_hermes_home
+from iskra_cli.plugin_isolation import import_user_code
 from hermes_constants import hermes_home_key
 
 
@@ -127,13 +127,13 @@ class HookRegistry:
 
 
 class ProfileHookRegistries:
-    """``HookRegistry`` per served profile home, picked at emit time from the active HERMES_HOME.
+    """``HookRegistry`` per served profile home, picked at emit time from the active ISKRA_HOME.
 
     The gateway holds ONE of these. Every hook emit already runs inside the routed profile's
     ``_profile_runtime_scope`` (message handlers, /new, turn wiring), so resolving the registry by
     ``get_hermes_home()`` there gives each profile its own ``hooks/`` and keeps the default
     profile's handlers from seeing other profiles' messages. Each home's registry is loaded on its
-    first emit, i.e. inside that profile's scope (handler imports see its HERMES_HOME); multiplexing off
+    first emit, i.e. inside that profile's scope (handler imports see its ISKRA_HOME); multiplexing off
     means a single entry for the launch home, i.e. exactly the old behaviour.
     """
 

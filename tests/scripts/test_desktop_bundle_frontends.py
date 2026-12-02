@@ -57,8 +57,8 @@ def test_every_payload_bundle_plants_the_prebuilt_webapp(tmp_path, monkeypatch, 
     desktop._build_prepared(prepared, [], variant)
 
     assert (payload / "apps/desktop/dist-webapp/index.html").read_text(encoding="utf-8") == "webapp.mjs"
-    assert (payload / "hermes_cli/web_dist/index.html").read_text(encoding="utf-8") == "web.mjs"
-    assert (payload / "hermes_cli/tui_dist/entry.js").read_text(encoding="utf-8") == "tui.mjs"
+    assert (payload / "iskra_cli/web_dist/index.html").read_text(encoding="utf-8") == "web.mjs"
+    assert (payload / "iskra_cli/tui_dist/entry.js").read_text(encoding="utf-8") == "tui.mjs"
 
 
 def test_source_bundle_staging_plants_the_prebuilt_webapp(tmp_path, monkeypatch):
@@ -88,4 +88,4 @@ def test_source_bundle_staging_plants_the_prebuilt_webapp(tmp_path, monkeypatch)
     assert stage.main(["--out", str(tmp_path / "out")]) == 0
 
     assert (payload / "apps/desktop/dist-webapp/index.html").read_text(encoding="utf-8") == "webapp.mjs"
-    assert (payload / "hermes_cli/web_dist/index.html").read_text(encoding="utf-8") == "web.mjs"
+    assert (payload / "iskra_cli/web_dist/index.html").read_text(encoding="utf-8") == "web.mjs"

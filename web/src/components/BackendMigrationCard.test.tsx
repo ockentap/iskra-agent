@@ -392,7 +392,7 @@ describe("BackendMigrationCard", () => {
       await confirmMove();
       await wait(5000);
       const refusal = container.querySelector('[data-slot="backend-migration-refusal"]')?.textContent ?? "";
-      expect(refusal).toContain("HERMES_CONFIG_BACKEND=remote keeps the settings outside config.yaml");
+      expect(refusal).toContain("ISKRA_CONFIG_BACKEND=remote keeps the settings outside config.yaml");
       expect(container.querySelector('[data-slot="backend-migration-progress"]')).toBeNull();
       expect(calls.filter((c) => c.includes("/status"))).toHaveLength(0);
       expect(moveButton()).toBeDefined();
@@ -532,8 +532,8 @@ describe("BackendMigrationCard", () => {
     );
   });
 
-  it("shows the server's commands as given: a profile outside the standard root keeps its HERMES_HOME pin", async () => {
-    const pinned = "HERMES_HOME=/srv/team hermes -p work gateway migrate --backends";
+  it("shows the server's commands as given: a profile outside the standard root keeps its ISKRA_HOME pin", async () => {
+    const pinned = "ISKRA_HOME=/srv/team hermes -p work gateway migrate --backends";
     await render({
       ...planWith({ nothing_to_do: true }, { ...none, state: "done", started_at: 100, new_address: "0.0.0.0:9119" }),
       commands: { status: `${pinned} --status`, restore: `${pinned} --restore` },
@@ -785,9 +785,9 @@ describe("blockerAdvice and rolledBackReason on a home whose path holds the engi
 
 describe("isProseStep", () => {
   it("tells every step the engine can emit apart: prose to read, or a command to run", () => {
-    // A command starts with a program the engine names (or the HERMES_HOME pin in front of `hermes`); the
+    // A command starts with a program the engine names (or the ISKRA_HOME pin in front of `hermes`); the
     // engine's prose is its `#` lines, its per-file notes and "start the old backend again …".
-    const command = /^(\$env:HERMES_HOME=\S.*?; hermes |HERMES_HOME=\S+ hermes |HERMES_HOME='[^']+' hermes |hermes |(cp|rm|mv|mkdir|move|launchctl|schtasks|sudo|systemctl|taskkill) )/;
+    const command = /^(\$env:ISKRA_HOME=\S.*?; hermes |ISKRA_HOME=\S+ hermes |ISKRA_HOME='[^']+' hermes |hermes |(cp|rm|mv|mkdir|move|launchctl|schtasks|sudo|systemctl|taskkill) )/;
     for (const step of engineStepStrings) {
       expect([step, isProseStep(step)]).toEqual([step, !command.test(step)]);
     }

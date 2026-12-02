@@ -119,11 +119,11 @@ def test_same_named_server_with_other_credentials_is_a_separate_connection(two_p
     # A routed profile reconciles with NO ambient secret scope (``discover_mcp_tools`` binds the
     # owner scope only around the config load, #113746): with a source-tagged secret the adopter's
     # stdio identity still resolves in ITS OWN scope. A stdio child is pinned to its owner's
-    # HERMES_HOME, so even an equal secret value never shares another profile's child: the
+    # ISKRA_HOME, so even an equal secret value never shares another profile's child: the
     # adopter gets its own connection running in its own home.
     import sys
     from agent import secret_scope
-    from hermes_cli import env_loader
+    from iskra_cli import env_loader
     monkeypatch.setattr(secret_scope, "_MULTIPLEX_ACTIVE", True)
     monkeypatch.setattr(env_loader, "_SECRET_SOURCES", {"FIXTURE_TOKEN": "op"})
     for profile in ("a", "b"):
@@ -295,7 +295,7 @@ def test_parallel_safe_opt_in_is_per_profile(two_profiles):
 
 
 def test_served_profile_without_multiplex_flag_gets_its_own_connection(two_profiles, monkeypatch):
-    """A dashboard/desktop backend serves profiles through the HERMES_HOME override with
+    """A dashboard/desktop backend serves profiles through the ISKRA_HOME override with
     ``gateway.multiplex_profiles`` off; a same-named server with other credentials must still be a
     separate connection there, or profile B calls the server as profile A (#111151). The launch
     profile itself (no override) keeps the bare, unscoped key."""
@@ -401,7 +401,7 @@ def test_launch_profile_pruning_a_server_keeps_served_profiles_same_named_connec
 
 def test_adopter_scope_setup_failure_leaks_no_override_and_continues(two_profiles, monkeypatch):
     """A corrupt/removed adopter home raising inside ``build_profile_secret_scope`` must
-    not leak that adopter's HERMES_HOME override into the caller's context, and the
+    not leak that adopter's ISKRA_HOME override into the caller's context, and the
     remaining adopters still get their re-registration pass."""
     import agent.secret_scope as ss
     import tools.mcp.client as core

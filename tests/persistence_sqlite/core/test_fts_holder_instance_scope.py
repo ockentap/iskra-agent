@@ -2,8 +2,8 @@
 
 Field-verified 2026-09-07 on a production host running TWO independent
 Hermes instances: a main gateway (user ``ubuntu``,
-HERMES_HOME=/home/ubuntu/.hermes) and a demo gateway (user ``demo``,
-HERMES_HOME=/home/demo/.hermes).  The demo gateway runs as another user, so
+ISKRA_HOME=/home/ubuntu/.hermes) and a demo gateway (user ``demo``,
+ISKRA_HOME=/home/demo/.hermes).  The demo gateway runs as another user, so
 its ``/proc/<pid>/fd`` table is unreadable from the main instance and the
 holder scan falls back to ``/proc/<pid>/cmdline`` + ``_looks_like_hermes``.
 The demo process's argv matches the Hermes patterns exactly, so the fallback
@@ -14,7 +14,7 @@ across 6 gateway restarts, the ``fts_stale`` breadcrumb never cleared, and
 FTS self-repair stayed permanently disabled.
 
 PR #92419 fixed substring false positives (journalctl/grep mentioning
-hermes); a genuine second instance with a DIFFERENT HERMES_HOME is still
+hermes); a genuine second instance with a DIFFERENT ISKRA_HOME is still
 misjudged on current main (issue #92401).
 
 Behavior contract: an uninspectable holder identified only by argv must be
@@ -49,7 +49,7 @@ DEMO_HOME_ARGV = [
 # Same, spelled through the venv interpreter + hermes launcher script.
 DEMO_VENV_ARGV = [
     "/home/demo/.hermes/hermes-agent/venv/bin/python",
-    "/home/demo/.hermes/hermes-agent/hermes_cli/main.py",
+    "/home/demo/.hermes/hermes-agent/iskra_cli/main.py",
     "gateway",
 ]
 
@@ -225,7 +225,7 @@ class TestUninspectableHolderInstanceScope:
         assert state_holders.foreign_state_db_holders(db_path) == []
 
     def test_custom_home_is_not_dismissed_by_the_install_location(self, tmp_path, monkeypatch):
-        """A store at a custom HERMES_HOME is SERVED BY the binary under ``~/.hermes``.
+        """A store at a custom ISKRA_HOME is SERVED BY the binary under ``~/.hermes``.
 
         Dismissing on that argv[0] admitted auto-VACUUM and the FTS rebuild under the live
         multiplexer that holds the store. argv[0] locates the install, never the home.

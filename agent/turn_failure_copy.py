@@ -111,7 +111,7 @@ def failed_turn_notice(turn_messages: Any) -> str:
 
 def provider_label_for(provider: Any) -> str:
     """Human-friendly provider name for chat copy (``"OpenRouter"``, ``"Nous Portal"``…)."""
-    from hermes_cli.models import provider_label
+    from iskra_cli.models import provider_label
 
     return provider_label(str(provider or ""))
 
@@ -472,7 +472,7 @@ def oauth_relogin_command(provider: Any) -> str:
     if _login_owned_by_external_cli(slug):
         # `auth add` refuses a plugin with no auth_handler. The plugin's own CLI login comes first:
         # `iskra model` runs it too, but then saves the provider as the default.
-        from hermes_cli.auth_plugin_providers import plugin_profile
+        from iskra_cli.auth_plugin_providers import plugin_profile
 
         return declared_login_command(plugin_profile(slug)) or f"iskra {profile_cli_selector()}model"
     return f"iskra {profile_cli_selector()}auth add {slug} --type oauth"
@@ -486,7 +486,7 @@ def declared_login_command(profile: Any) -> str:
     login_args = tuple(getattr(profile, "login_args", ()) or ())
     if profile is None or not login_args:
         return ""
-    from hermes_cli.auth_external_process import external_process_command, resolve_external_process_command
+    from iskra_cli.auth_external_process import external_process_command, resolve_external_process_command
 
     command = external_process_command(profile)
     binary = resolve_external_process_command(command) or command
@@ -509,7 +509,7 @@ def render_login_command(argv: list[str]) -> str:
 
 
 def _login_owned_by_external_cli(slug: str) -> bool:
-    from hermes_cli.auth_plugin_providers import plugin_auth_handler, plugin_profile
+    from iskra_cli.auth_plugin_providers import plugin_auth_handler, plugin_profile
 
     return getattr(plugin_profile(slug), "auth_type", "") == "external_process" and plugin_auth_handler(slug) is None
 

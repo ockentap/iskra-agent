@@ -185,7 +185,7 @@ def test_multiplexed_call_without_a_caller_scope_is_refused_even_for_the_process
     # The manager serves the process's own (launch) profile, but on a multiplexed process a call that
     # names no profile is not proof it came from that profile's turn.
     alpha_home, _ = homes
-    monkeypatch.setenv("HERMES_HOME", str(alpha_home))
+    monkeypatch.setenv("ISKRA_HOME", str(alpha_home))
     alpha = _agent(alpha_home, "agent:alpha:api_server:dm:1")
     for dispatch in (_sequential, _concurrent):
         token = set_hermes_home_override(None)
@@ -332,7 +332,7 @@ def test_lifecycle_hooks_from_another_profiles_scope_are_refused(homes, caplog):
 
 def test_multiplexed_lifecycle_hooks_without_a_caller_scope_are_refused(homes, multiplexed, monkeypatch, caplog):
     alpha_home, _ = homes
-    monkeypatch.setenv("HERMES_HOME", str(alpha_home))
+    monkeypatch.setenv("ISKRA_HOME", str(alpha_home))
     alpha = _manager(alpha_home)
     for hook in _HOOKS.values():
         hook(alpha)
@@ -375,7 +375,7 @@ def test_refusals_are_written_to_gateway_log():
 
 
 def test_background_hook_runs_under_the_owning_profile_explicitly(homes, multiplexed):
-    # The turn proves its profile through the secret scope alone (no HERMES_HOME override): the
+    # The turn proves its profile through the secret scope alone (no ISKRA_HOME override): the
     # background worker must still run the provider under the owner's home, not the process's.
     from agent.secret_scope import reset_secret_scope, set_secret_scope
     alpha_home, _ = homes

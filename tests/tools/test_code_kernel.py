@@ -177,15 +177,15 @@ class TestKernelLifecycle(unittest.TestCase):
         repo_root = str(Path(__file__).resolve().parents[2])
         host_src = textwrap.dedent(f"""
             import json, os, sys, time
-            os.environ["HERMES_HOME"] = sys.argv[1]
+            os.environ["ISKRA_HOME"] = sys.argv[1]
             sys.path.insert(0, {repo_root!r})
             from tools.code_kernel import SessionKernel, _spawn
             k = SessionKernel(("parent-death",))
             _spawn(k, task_id="parent-death", child_python=sys.executable,
                    child_cwd="", sandbox_tools=frozenset(), max_tool_calls=1)
             cell = json.dumps({{"id": "x", "code": "import os, time\\n"
-                "assert 'HERMES_KERNEL_PARENT_PROCESS_HANDLE' not in os.environ\\n"
-                "assert 'HERMES_KERNEL_PARENT_DEATH_FD' not in os.environ\\n"
+                "assert 'ISKRA_KERNEL_PARENT_PROCESS_HANDLE' not in os.environ\\n"
+                "assert 'ISKRA_KERNEL_PARENT_DEATH_FD' not in os.environ\\n"
                 "time.sleep(300)"}}) + "\\n"
             k.proc.stdin.write(cell.encode()); k.proc.stdin.flush()
             print(k.proc.pid, flush=True)
@@ -700,7 +700,7 @@ class TestCellStdoutSpill(unittest.TestCase):
         secret = "ghp_" + "0123456789abcdef"
         masked = redact_sensitive_text(secret, code_file=True)
         with _kernel_config():
-            probe = _run("import os\nprint(os.environ['HERMES_KERNEL_SPILL_DIR'])")
+            probe = _run("import os\nprint(os.environ['ISKRA_KERNEL_SPILL_DIR'])")
             kernel_tmp = probe["output"].strip()
             # The secret lands PAST the runner's 1MB clip: the host-side spill of the
             # clipped head cannot contain it, so a masked remnant in the published file
@@ -764,7 +764,7 @@ class TestCellStdoutSpill(unittest.TestCase):
             with _kernel_config():
                 result = _run(
                     "import os\n"
-                    "d = os.environ['HERMES_KERNEL_SPILL_DIR']\n"
+                    "d = os.environ['ISKRA_KERNEL_SPILL_DIR']\n"
                     "os.symlink(" + repr(str(target)) + ", os.path.join(d, 'cell_000001_stdout.txt'))\n"
                     "print('x' * 1_100_000)")
             self.assertEqual(result["status"], "success", result)

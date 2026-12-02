@@ -13,6 +13,13 @@ import sys
 from collections.abc import Callable, Mapping, MutableMapping
 from pathlib import Path
 
+# Branding: accept legacy HERMES_* environment names as aliases for ISKRA_* so existing
+# shells, systemd units and compose files keep working after the prefix rename.
+_LEGACY_ENV_PREFIX = "HER" "MES_"
+for _legacy_key, _legacy_value in list(os.environ.items()):
+    if _legacy_key.startswith(_LEGACY_ENV_PREFIX):
+        os.environ.setdefault("ISKRA_" + _legacy_key[len(_LEGACY_ENV_PREFIX):], _legacy_value)
+
 _profile_fallback_warned: bool = False
 
 # TUI busy-indicator styles (CLI /statusbar indicator, TUI gateway config, /help registry).
@@ -70,7 +77,7 @@ def _expand_hermes_home(path: str) -> Path:
 
 def _platform_default_hermes_home(environ: Mapping[str, str], user_home: Callable[[], Path]) -> Path:
     """The platform default that *environ* names, with the literal data-directory suffix."""
-    suffix = environ.get("HERMES_DATA_DIR_SUFFIX", "")
+    suffix = environ.get("ISKRA_DATA_DIR_SUFFIX", "")
     if sys.platform == "win32":
         local_appdata = environ.get("LOCALAPPDATA", "").strip()
         base = Path(local_appdata) if local_appdata else user_home() / "AppData" / "Local"
@@ -116,7 +123,7 @@ def _hermes_root_of(native_home: Path, env_path: Path | None) -> Path:
         return native_home
     try:
         env_path.resolve().relative_to(native_home.resolve())  # under ~/.hermes (normal or profile mode)
-    except ValueError:  # Docker/custom root: <root>/profiles/<name> -> <root>, else HERMES_HOME itself
+    except ValueError:  # Docker/custom root: <root>/profiles/<name> -> <root>, else ISKRA_HOME itself
         return env_path.parent.parent if env_path.parent.name == "profiles" else env_path
     return native_home
 
@@ -131,7 +138,7 @@ def hermes_root_for_environment(environ: Mapping[str, str]) -> Path | None:
     environment. ``%NAME%``, ``${NAME}`` and ``$NAME`` references and a leading
     ``~`` expand from *environ* alone, never from this process. Returns None
     when the answer depends on anything outside *environ*: a relative
-    HERMES_HOME, an undefined variable, or a missing user profile folder.
+    ISKRA_HOME, an undefined variable, or a missing user profile folder.
     """
     names = {key.upper(): value for key, value in environ.items()}
     profile = names.get("USERPROFILE" if sys.platform == "win32" else "HOME", "").strip()
@@ -141,7 +148,7 @@ def hermes_root_for_environment(environ: Mapping[str, str]) -> Path | None:
             raise LookupError("no user profile folder")
         return Path(profile)
 
-    raw = names.get("HERMES_HOME", "").strip()
+    raw = names.get("ISKRA_HOME", "").strip()
     try:
         native_home = _platform_default_hermes_home(names, user_home)
         if not raw:
@@ -158,7 +165,7 @@ def hermes_root_for_environment(environ: Mapping[str, str]) -> Path | None:
 def sudo_invoker_default_home() -> Path | None:
     """The invoking user's native ``~/.hermes`` when this process is root under ``sudo``, else None.
 
-    sudo strips HERMES_HOME and sets HOME=/root, so the process's own default is root's; the profile
+    sudo strips ISKRA_HOME and sets HOME=/root, so the process's own default is root's; the profile
     store and the system service being operated on belong to SUDO_USER.
     """
     if not hasattr(os, "geteuid") or os.geteuid() != 0:
@@ -175,7 +182,7 @@ def sudo_invoker_default_home() -> Path | None:
 
 
 def _warn_profile_fallback_once() -> None:
-    """Warn once when HERMES_HOME is unset but a non-default profile is sticky-active (wrong fallback)."""
+    """Warn once when ISKRA_HOME is unset but a non-default profile is sticky-active (wrong fallback)."""
     global _profile_fallback_warned
     if _profile_fallback_warned:
         return
@@ -193,11 +200,11 @@ def _warn_profile_fallback_once() -> None:
         # Direct stderr, not logging: runs at import time (often before logging is
         # configured) and root-logger propagation would double-emit.
         msg = (
-            f"[HERMES_HOME fallback] HERMES_HOME is unset but active "
+            f"[ISKRA_HOME fallback] ISKRA_HOME is unset but active "
             f"profile is {active!r}. Falling back to {fallback_home}, which "
             f"is the DEFAULT profile — not {active!r}. Any data this "
             f"process writes will land in the wrong profile. The "
-            f"subprocess spawner should pass HERMES_HOME explicitly "
+            f"subprocess spawner should pass ISKRA_HOME explicitly "
             f"(see issue #18594)."
         )
         with contextlib.suppress(Exception):
@@ -206,11 +213,11 @@ def _warn_profile_fallback_once() -> None:
 
 
 def get_hermes_home() -> Path:
-    """Hermes home: context-local override → ``HERMES_HOME`` env var → platform default."""
+    """Hermes home: context-local override → ``ISKRA_HOME`` env var → platform default."""
     override = get_hermes_home_override()
     if override:
         return Path(override)  # Bound profile directories are literal; expand at the input boundary.
-    if not os.environ.get("HERMES_HOME", "").strip():
+    if not os.environ.get("ISKRA_HOME", "").strip():
         _warn_profile_fallback_once()
     return get_process_hermes_home()
 
@@ -259,43 +266,43 @@ def get_process_hermes_home() -> Path:
 
     For process-level assets (theme YAML, dashboard plugin manifests) that must stay visible while a
     request is scoped to another profile (e.g. embedded ``/chat`` under ``--open-profile``). Follows
-    ``HERMES_HOME`` live on purpose: routed-profile DECISIONS compare against
+    ``ISKRA_HOME`` live on purpose: routed-profile DECISIONS compare against
     :func:`get_routing_process_hermes_home` instead (#119242).
     """
-    val = os.environ.get("HERMES_HOME", "").strip()
+    val = os.environ.get("ISKRA_HOME", "").strip()
     return _expand_hermes_home(val) if val else _get_platform_default_hermes_home()
 
 
-# Host-pinned identity of the profile this process serves as its own (None: follow HERMES_HOME).
-_PINNED_PROCESS_HERMES_HOME: str | None = None
+# Host-pinned identity of the profile this process serves as its own (None: follow ISKRA_HOME).
+_PINNED_PROCESS_ISKRA_HOME: str | None = None
 
 
 def pin_process_hermes_home(path: str | Path | None) -> None:
     """Pin the home this process serves as its own profile, for "is this task routed?" decisions.
 
     An embedding host that serves several profiles and mirrors the active turn's profile into
-    ``os.environ["HERMES_HOME"]`` for legacy readers (Hermes WebUI) otherwise makes every turn's own
+    ``os.environ["ISKRA_HOME"]`` for legacy readers (Hermes WebUI) otherwise makes every turn's own
     profile look like the launch profile: ``agent.secret_scope.serves_routed_profile()`` turns
     False and that turn's MCP connections fall back to bare, cross-profile names; the sibling
     launch-home checks (``secret_scope._is_process_home``, ``tools.environments.local._is_routed_home``,
-    ``hermes_cli.env_loader._process_hermes_home``) misjudge the same way. ``None`` clears the pin.
+    ``iskra_cli.env_loader._process_hermes_home``) misjudge the same way. ``None`` clears the pin.
 
     Process-global on purpose: it names the process's own identity, not a per-task value. It is NOT
     folded into :func:`get_process_hermes_home`: :func:`get_hermes_home` falls back to that for
     tasks carrying no override, and the host's mirror exists precisely so those readers see the
-    served profile. Hosts that never mutate ``HERMES_HOME`` need not call this (no-op).
+    served profile. Hosts that never mutate ``ISKRA_HOME`` need not call this (no-op).
     """
-    global _PINNED_PROCESS_HERMES_HOME
-    _PINNED_PROCESS_HERMES_HOME = None if path is None else str(path)
+    global _PINNED_PROCESS_ISKRA_HOME
+    _PINNED_PROCESS_ISKRA_HOME = None if path is None else str(path)
 
 
 def process_hermes_home_is_pinned() -> bool:
-    return _PINNED_PROCESS_HERMES_HOME is not None
+    return _PINNED_PROCESS_ISKRA_HOME is not None
 
 
 def get_routing_process_hermes_home() -> Path:
     """Launch home for routed-profile decisions: the pinned home, else :func:`get_process_hermes_home`."""
-    pinned = _PINNED_PROCESS_HERMES_HOME
+    pinned = _PINNED_PROCESS_ISKRA_HOME
     return _expand_hermes_home(pinned) if pinned else get_process_hermes_home()
 
 
@@ -308,7 +315,7 @@ LOCAL_RUNTIME_ROOT_DIRS: frozenset[str] = frozenset({"models", "runtimes", "node
 # Where connector tool results save the files they return, under each profile's home.
 CONNECTOR_DOWNLOADS_SUBDIR = Path("downloads", "connectors")
 
-# get_default_hermes_root() memo keyed on (native home, expanded HERMES_HOME) so it stays
+# get_default_hermes_root() memo keyed on (native home, expanded ISKRA_HOME) so it stays
 # fresh when a test or plugin mutates either input; saves ~80us/call at 31+ sites.
 _default_hermes_root_memo: tuple[str, str, Path] | None = None
 
@@ -317,7 +324,7 @@ def get_default_hermes_root(*, home: str | Path | None = None) -> Path:
     """Root of an explicit home, or the process home when none is supplied."""
     global _default_hermes_root_memo
     native_home = _get_platform_default_hermes_home()
-    env_home = str(home).strip() if home is not None else os.environ.get("HERMES_HOME", "").strip()
+    env_home = str(home).strip() if home is not None else os.environ.get("ISKRA_HOME", "").strip()
     env_path = _expand_hermes_home(env_home) if env_home else None
     memo_key = (str(native_home), str(env_path) if env_path is not None else "")
     memo = _default_hermes_root_memo
@@ -331,7 +338,7 @@ def get_default_hermes_root(*, home: str | Path | None = None) -> Path:
 # Tombstone lives beside the profile dir (not inside) so a stale mkdir or rmtree cannot erase it.
 _DELETED_PROFILES_DIR = ".deleted"
 # Files marking a real Hermes home; arbitrary dirs with a ``profiles`` segment lack them.
-_HERMES_HOME_MARKERS = ("config.yaml", ".env", "state.db")
+_ISKRA_HOME_MARKERS = ("config.yaml", ".env", "state.db")
 
 
 def _is_hermes_profiles_root(profiles_dir: Path) -> bool:
@@ -345,7 +352,7 @@ def _is_hermes_profiles_root(profiles_dir: Path) -> bool:
         return True
     try:
         if (profiles_dir / _DELETED_PROFILES_DIR).is_dir() or any(
-            (root / marker).exists() for marker in _HERMES_HOME_MARKERS
+            (root / marker).exists() for marker in _ISKRA_HOME_MARKERS
         ):
             return True
     except OSError:
@@ -537,7 +544,7 @@ def _packaged_dir(env_var: str, default: Path | None, subdir: str) -> Path:
     """Resolve a package-manager-relocatable directory.
 
     Order: *env_var* (Nix wrapper / explicit override) → caller ``default`` (source checkout) →
-    ``<HERMES_HOME>/<subdir>``.
+    ``<ISKRA_HOME>/<subdir>``.
     """
     override = os.getenv(env_var, "").strip()
     return Path(override) if override else default if default is not None else get_hermes_home() / subdir
@@ -545,17 +552,17 @@ def _packaged_dir(env_var: str, default: Path | None, subdir: str) -> Path:
 
 def get_optional_skills_dir(default: Path | None = None) -> Path:
     """Return the optional-skills directory, honoring package-manager wrappers."""
-    return _packaged_dir("HERMES_OPTIONAL_SKILLS", default, "optional-skills")
+    return _packaged_dir("ISKRA_OPTIONAL_SKILLS", default, "optional-skills")
 
 
 def get_optional_mcps_dir(default: Path | None = None) -> Path:
-    """Return the optional-mcps directory, honoring package-manager wrappers (``HERMES_OPTIONAL_MCPS``)."""
-    return _packaged_dir("HERMES_OPTIONAL_MCPS", default, "optional-mcps")
+    """Return the optional-mcps directory, honoring package-manager wrappers (``ISKRA_OPTIONAL_MCPS``)."""
+    return _packaged_dir("ISKRA_OPTIONAL_MCPS", default, "optional-mcps")
 
 
 def get_bundled_skills_dir(default: Path | None = None) -> Path:
-    """Return the bundled skills directory, honoring package-manager wrappers (``HERMES_BUNDLED_SKILLS``)."""
-    return _packaged_dir("HERMES_BUNDLED_SKILLS", default, "skills")
+    """Return the bundled skills directory, honoring package-manager wrappers (``ISKRA_BUNDLED_SKILLS``)."""
+    return _packaged_dir("ISKRA_BUNDLED_SKILLS", default, "skills")
 
 
 def get_hermes_dir(new_subpath: str, old_name: str, *, home: Path | None = None) -> Path:
@@ -595,7 +602,7 @@ def _run_version_probe(argv: list[str], **kwargs):
     """Run a hidden ``--version`` probe; ``None`` when it cannot run."""
     import subprocess
     try:
-        from hermes_cli._subprocess_compat import windows_hide_flags
+        from iskra_cli._subprocess_compat import windows_hide_flags
         return subprocess.run(  # noqa: PLW1510 -- forwarding wrapper: callers pass subprocess kwargs via **kwargs (check may arrive through it); an explicit check=False would raise TypeError
             argv, capture_output=True, timeout=10, creationflags=windows_hide_flags(), **kwargs,
         
@@ -641,7 +648,7 @@ def find_node_executable(command: str) -> str | None:
     Never falls back to the user's PATH copy (callers ``pm.ensure`` on ``None``):
     mixing toolchains breaks native-addon ABIs and npm caches. Explicit
     executable paths remain caller-owned. Discovery never installs, probes,
-    repairs, or activates the retired ``HERMES_HOME/node`` layout.
+    repairs, or activates the retired ``ISKRA_HOME/node`` layout.
     """
     command = str(command)
     if any(sep in command for sep in ("/", "\\")):
@@ -709,7 +716,7 @@ def _legacy_path_has_content(path: Path) -> bool:
 
 
 def display_hermes_home(home: Path | None = None) -> str:
-    """User-facing ``~/`` display string for HERMES_HOME (``~/.hermes/profiles/coder``).
+    """User-facing ``~/`` display string for ISKRA_HOME (``~/.hermes/profiles/coder``).
 
     ``home`` overrides the lookup for callers that run before the CLI has applied the sticky
     ``active_profile`` (``get_hermes_home()`` would emit the wrong-profile fallback warning there).
@@ -726,18 +733,18 @@ def profile_cli_selector() -> str:
     """``-p <name> `` (trailing space) pinning copy-pasteable ``iskra ...`` guidance to the
     active NAMED profile, else ``""``: a bare ``iskra`` follows the sticky ``active_profile``
     file, which can name a different database than the one that failed (#105887). A custom
-    home outside the profile tree has no selector (only HERMES_HOME names it)."""
+    home outside the profile tree has no selector (only ISKRA_HOME names it)."""
     name = profile_name_for_home(get_hermes_home())
     return f"-p {name} " if name and name != "default" else ""
 
 
 def secure_parent_dir(path: Path) -> None:
-    """Chmod ``0o700`` on *path*'s parent, refusing ``/`` and top-level dirs (misresolved HERMES_HOME)."""
+    """Chmod ``0o700`` on *path*'s parent, refusing ``/`` and top-level dirs (misresolved ISKRA_HOME)."""
     parent = path.parent.resolve()
     if parent == Path("/") or len(parent.parts) < 3:
         return
     # Refuse the install tree: chmod 0700 breaks hermes-user traversal in Docker (UID 10000).
-    # A credential file here means HERMES_HOME misresolved; surface it (caused production lockouts).
+    # A credential file here means ISKRA_HOME misresolved; surface it (caused production lockouts).
     # See #25821, #93050.
     if parent == _INSTALL_ROOT or _INSTALL_ROOT in parent.parents:
         import logging
@@ -764,8 +771,8 @@ def _norm_home_path(path: str | None) -> str:
 
 
 def _profile_home_path(env: dict[str, str] | None = None) -> str | None:
-    """Return ``{HERMES_HOME}/home`` when the profile-home directory exists."""
-    hermes_home = get_hermes_home_override() or (env or {}).get("HERMES_HOME") or os.getenv("HERMES_HOME")
+    """Return ``{ISKRA_HOME}/home`` when the profile-home directory exists."""
+    hermes_home = get_hermes_home_override() or (env or {}).get("ISKRA_HOME") or os.getenv("ISKRA_HOME")
     if not hermes_home:
         return None
     profile_home = str(_expand_hermes_home(hermes_home) / "home")
@@ -784,7 +791,7 @@ def _env_get(env: dict[str, str], key: str, default: str = "") -> str:
 def _iter_real_home_candidates(env: dict[str, str] | None = None) -> list[str]:
     """Return likely OS-user home candidates in trust order."""
     env = env or {}
-    candidates = [_env_get(env, "HERMES_REAL_HOME"), _env_get(env, "HOME")]
+    candidates = [_env_get(env, "ISKRA_REAL_HOME"), _env_get(env, "HOME")]
     with contextlib.suppress(Exception):
         import pwd
         candidates.append(pwd.getpwuid(os.getuid()).pw_dir.strip())  # windows-footgun: ok — POSIX-only module inside try/except
@@ -802,7 +809,7 @@ def get_real_home(env: dict[str, str] | None = None) -> str:
     """The OS user's real home, avoiding the Hermes profile HOME.
 
     ``HOME`` belongs to the OS account and external CLIs keeping credentials under ``~``; a parent
-    already running with ``HOME={HERMES_HOME}/home`` is repaired back when possible.
+    already running with ``HOME={ISKRA_HOME}/home`` is repaired back when possible.
     """
     profile_home = _profile_home_path(env)
     seen: set[str] = set()
@@ -841,7 +848,7 @@ def get_subprocess_home(env: dict[str, str] | None = None) -> str | None:
     """Subprocess ``HOME`` override, or ``None``.
 
     ``auto``: hosts keep real HOME (repairing a profile-home parent), containers use
-    ``{HERMES_HOME}/home``; ``real``: always real HOME; ``profile``: always the profile home.
+    ``{ISKRA_HOME}/home``; ``real``: always real HOME; ``profile``: always the profile home.
     """
     env = env or {}
     profile_home = _profile_home_path(env)
@@ -864,11 +871,11 @@ def get_subprocess_home(env: dict[str, str] | None = None) -> str | None:
 
 
 def apply_subprocess_home_env(env: MutableMapping[str, str]) -> None:
-    """Apply Hermes' subprocess HOME contract to *env* in-place: ``HOME``/``HERMES_REAL_HOME``
-    per the home mode, and the temp vars re-pointed at ``env["HERMES_HOME"]``'s scratch dir."""
+    """Apply Hermes' subprocess HOME contract to *env* in-place: ``HOME``/``ISKRA_REAL_HOME``
+    per the home mode, and the temp vars re-pointed at ``env["ISKRA_HOME"]``'s scratch dir."""
     real_home = get_real_home(env)
     if real_home:
-        env["HERMES_REAL_HOME"] = real_home
+        env["ISKRA_REAL_HOME"] = real_home
     home = get_subprocess_home(env)
     if home:
         env["HOME"] = home
@@ -878,14 +885,14 @@ def apply_subprocess_home_env(env: MutableMapping[str, str]) -> None:
 # --- Scratch dir: Hermes' own temp space, never the system /tmp ---
 # System temp is tmpfs on most Linux distros and containers, so browser profiles, PTY probes,
 # download spools and every ``tempfile.mkdtemp()`` a Hermes-launched script performs eat RAM
-# and vanish on reboot. ``HERMES_HOME/cache/scratch`` is real storage with an IDLE retention:
+# and vanish on reboot. ``ISKRA_HOME/cache/scratch`` is real storage with an IDLE retention:
 # an entry lives while anything inside it is still being written and goes 24h after the last
 # write anywhere in its subtree. A fixed age was wrong both ways — a directory's own mtime only
 # moves when a direct child is added or removed, so a lane writing deep inside a tree looked
 # untouched and lost its worktree at the deadline, while finished trees (a 7 GB clone with its
 # own venv per campaign lane) sat for three days and filled the disk.
 SCRATCH_TMP_ENV_VARS = ("TMPDIR", "TMP", "TEMP")
-SCRATCH_DIR_MARKER_ENV = "HERMES_SCRATCH_DIR"
+SCRATCH_DIR_MARKER_ENV = "ISKRA_SCRATCH_DIR"
 SCRATCH_MAX_IDLE_HOURS = 24
 _SCRATCH_PRUNE_STAMP = ".last_prune"
 _SCRATCH_PRUNE_INTERVAL_SECONDS = 3600
@@ -914,32 +921,32 @@ def socket_safe_tmpdir() -> str:
 # ---- Launch-only env vars ----
 # Only the real launch environment (service unit ``Environment=``, container image, operator
 # export) may set these. Every Hermes user-writable layer skips them, so a user ``.env`` or a
-# user-configured secret source cannot repoint a deployment bootstrap value. ``HERMES_MANAGED_DIR``
-# would void administrator policy at a directory the user controls (#135200); ``HERMES_HOME``
+# user-configured secret source cannot repoint a deployment bootstrap value. ``ISKRA_MANAGED_DIR``
+# would void administrator policy at a directory the user controls (#135200); ``ISKRA_HOME``
 # moves identity, policy and plugin scope wholesale — one write to ``~/.hermes/.env`` would
 # otherwise relocate SOUL.md, config.yaml, plugins, skills and cron on the next start (#144685).
 # ``GATEWAY_STATUS_REPORT_URL`` turns on gateway status reports to a URL the hosting deployment
 # chose (``gateway/status_report``): the launch stamp is its opt-in, so no user-writable layer may
-# turn reports on or point them somewhere else. ``HERMES_INSTALL_STATE_DIR`` names the folder a
+# turn reports on or point them somewhere else. ``ISKRA_INSTALL_STATE_DIR`` names the folder a
 # launcher gave its process for install state (``pm.environments.named_install_state_dir``): a value
 # read from a file after start-up would move every later lock and marker somewhere else.
-# Skipped by ``hermes_cli.env_loader._load_dotenv_with_fallback``,
-# ``hermes_cli.config.reload_env``, ``agent.secret_sources.registry.apply_all`` (reported as
+# Skipped by ``iskra_cli.env_loader._load_dotenv_with_fallback``,
+# ``iskra_cli.config.reload_env``, ``agent.secret_sources.registry.apply_all`` (reported as
 # ``skipped_protected``) and ``onepassword.apply_onepassword_secrets``; refused by the ``.env``
 # writers (``validate_env_var_name_for_write``) and never mirrored by ``_publish_env_value``.
-LAUNCH_ONLY_ENV_KEYS = frozenset({"HERMES_MANAGED_DIR", "HERMES_HOME", "GATEWAY_STATUS_REPORT_URL",
-                                  "HERMES_INSTALL_STATE_DIR"})
+LAUNCH_ONLY_ENV_KEYS = frozenset({"ISKRA_MANAGED_DIR", "ISKRA_HOME", "GATEWAY_STATUS_REPORT_URL",
+                                  "ISKRA_INSTALL_STATE_DIR"})
 
 
 def is_launch_only_env_key(name: str) -> bool:
     """True when ``name`` is a launch-only key in any letter case. Windows env names are
-    case-insensitive, so ``hermes_managed_dir=`` in a ``.env`` would set ``HERMES_MANAGED_DIR``;
+    case-insensitive, so ``hermes_managed_dir=`` in a ``.env`` would set ``ISKRA_MANAGED_DIR``;
     folding on POSIX too is harmless (a lowercase name there is a distinct var nothing reads)."""
     return name.upper() in LAUNCH_ONLY_ENV_KEYS
 
 
 # ---- Managed mode (NixOS declarative config) ----
-# Canonical home of "is this install package-manager managed": ``hermes_cli.config`` re-exports
+# Canonical home of "is this install package-manager managed": ``iskra_cli.config`` re-exports
 # these, and :func:`apply_secure_dir_policy` below reads them. Lives here because constants
 # must stay import-safe from the CLI.
 _MANAGED_TRUE_VALUES = ("true", "1", "yes")
@@ -948,21 +955,21 @@ _LEGACY_MANAGED_SYSTEM = "nixos"
 # Homebrew is no longer a supported distribution: these markers fall through to git/unknown
 # detection instead of blocking config writes.
 _IGNORED_MANAGED_VALUES = frozenset({"brew", "homebrew"})
-# Explicit opt-out (``HERMES_MANAGED=false``): without this a bool-shaped value became a package
+# Explicit opt-out (``ISKRA_MANAGED=false``): without this a bool-shaped value became a package
 # manager literally named "false" and is_managed() blocked `iskra update` (#12864).
 _MANAGED_FALSE_VALUES = frozenset({"false", "0", "no", "off"})
 
 
 def get_managed_system(home: str | Path | None = None) -> str | None:
     """Return the package manager owning this install, if any.
-    Signals: HERMES_MANAGED env var (systemd service) or a ``.managed`` marker file in
-    HERMES_HOME (NixOS activation script — interactive shells don't see the service env).
+    Signals: ISKRA_MANAGED env var (systemd service) or a ``.managed`` marker file in
+    ISKRA_HOME (NixOS activation script — interactive shells don't see the service env).
     An unreadable or empty marker still counts as managed (the legacy NixOS shape).
 
     ``home`` names the home whose marker file is read, for callers that already resolved it
     (:func:`get_scratch_dir` at boot, before ``--profile`` re-homes the process).
     Defaults to the effective home."""
-    marker = os.getenv("HERMES_MANAGED", "").strip().lower() or None
+    marker = os.getenv("ISKRA_MANAGED", "").strip().lower() or None
     managed_marker = (Path(home) if home is not None else get_hermes_home()) / ".managed"
     if marker is None and managed_marker.exists():
         try:
@@ -977,21 +984,21 @@ def get_managed_system(home: str | Path | None = None) -> str | None:
 
 
 def _container_or_chmod_skipped() -> bool:
-    """Container/chmod-skip detection: the ``HERMES_CONTAINER``/``HERMES_SKIP_CHMOD`` operator
+    """Container/chmod-skip detection: the ``ISKRA_CONTAINER``/``ISKRA_SKIP_CHMOD`` operator
     overrides on top of the canonical :func:`_detect_container` signals (same breadth as
     :func:`is_container` — Docker/Podman/LXC/Kubernetes, cgroup and root-mountinfo). The cached
     :func:`is_container` itself is deliberately avoided: it ignores these env overrides and is
     computed only once per process, so tests could not flip it. Volume-mounted config is not
     forced to owner-only in containers: gateway and dashboard may run as different UIDs, or
     the mount itself needs broader permissions."""
-    if os.environ.get("HERMES_CONTAINER") or os.environ.get("HERMES_SKIP_CHMOD"):
+    if os.environ.get("ISKRA_CONTAINER") or os.environ.get("ISKRA_SKIP_CHMOD"):
         return True
     return _detect_container()
 
 
 def _resolve_hermes_uid_gid() -> tuple[int | None, int | None]:
-    """Read HERMES_UID / HERMES_GID (set by Docker deployments); (None, None) if unset/invalid/Windows.
-    The entrypoint chowns HERMES_HOME once, but subdirs created at runtime (``profiles/<name>/``)
+    """Read ISKRA_UID / ISKRA_GID (set by Docker deployments); (None, None) if unset/invalid/Windows.
+    The entrypoint chowns ISKRA_HOME once, but subdirs created at runtime (``profiles/<name>/``)
     need the same chown or they land root:root and block later uid-mapped workers.
 
     Docker containers running Hermes commonly set these to map the in-container user to a host user so
@@ -1006,11 +1013,11 @@ def _resolve_hermes_uid_gid() -> tuple[int | None, int | None]:
         except (TypeError, ValueError):
             return None
 
-    return _env_int("HERMES_UID"), _env_int("HERMES_GID")
+    return _env_int("ISKRA_UID"), _env_int("ISKRA_GID")
 
 
 def _chown_to_hermes_uid(path) -> None:
-    """Chown ``path`` to ``HERMES_UID:HERMES_GID`` when set; EPERM/ENOENT are non-fatal (the
+    """Chown ``path`` to ``ISKRA_UID:ISKRA_GID`` when set; EPERM/ENOENT are non-fatal (the
     entrypoint's startup chown -R fixes ownership on the next restart).
 
     Used by :func:`apply_secure_dir_policy` to keep ownership consistent across all directories
@@ -1030,23 +1037,23 @@ def apply_secure_dir_policy(path, *, home: str | Path | None = None) -> None:
 
     Owner-only ``0700`` by default, but the operator's explicit and managed sharing choices
     win (#117347): managed installs are left exactly as the package manager / activation
-    script set them (#77579); in a container only an explicit ``HERMES_HOME_MODE`` is applied
+    script set them (#77579); in a container only an explicit ``ISKRA_HOME_MODE`` is applied
     (a bind-mounted data dir is often shared with sibling containers, #10757); elsewhere
-    ``HERMES_HOME_MODE`` (e.g. ``0701``, ``2770``) is passed to the host's ``chmod``. Special
+    ``ISKRA_HOME_MODE`` (e.g. ``0701``, ``2770``) is passed to the host's ``chmod``. Special
     bits may be cleared by the host filesystem (macOS commonly clears setgid on directories
-    whose group the caller does not belong to). ``HERMES_UID`` / ``HERMES_GID`` ownership is
+    whose group the caller does not belong to). ``ISKRA_UID`` / ``ISKRA_GID`` ownership is
     applied when those env vars are set (#34107).
 
     ``home`` (keyword-only: both arguments are path-likes) names the home whose managed-mode
     marker is read, for callers that already resolved it; without it the effective home is
     consulted.
 
-    Import-safe twin of ``hermes_cli.config._secure_dir`` (which delegates here), so callers
+    Import-safe twin of ``iskra_cli.config._secure_dir`` (which delegates here), so callers
     outside the CLI package — like :func:`get_scratch_dir` — share one policy implementation.
     """
     if get_managed_system(home) is not None:
         return
-    explicit_mode = os.environ.get("HERMES_HOME_MODE", "").strip()
+    explicit_mode = os.environ.get("ISKRA_HOME_MODE", "").strip()
     if _container_or_chmod_skipped() and not explicit_mode:
         _chown_to_hermes_uid(path)
         return
@@ -1068,9 +1075,9 @@ def ensure_private_store(path: str | Path, *, home: str | Path | None = None) ->
     cannot otherwise reach). An existing store is tightened too: files written before this policy
     keep their mode, so the directory is what closes them off.
 
-    Managed installs (group-share by design, #77579) and containers / ``HERMES_SKIP_CHMOD``
+    Managed installs (group-share by design, #77579) and containers / ``ISKRA_SKIP_CHMOD``
     (mounts shared across UIDs) keep the inherited modes and get ``-1`` (inherit the umask): the
-    carve-outs ``hermes_cli.config._secure_file`` makes. ``HERMES_HOME_MODE`` is not applied: it
+    carve-outs ``iskra_cli.config._secure_file`` makes. ``ISKRA_HOME_MODE`` is not applied: it
     opens the home for traversal to a served subdirectory, never to a credential store.
     """
     from hermes_dir_acl import make_user_dir
@@ -1096,7 +1103,7 @@ def get_scratch_dir(home: str | Path | None = None, *, prune: bool = True) -> Pa
     included) waits on the idle scan or the ``rmtree`` of a multi-GB entry, and the pass still
     finishes when the caller is a ``iskra`` command that exits a moment later.
 
-    Permissions follow :func:`apply_secure_dir_policy`, so an explicit ``HERMES_HOME_MODE`` or
+    Permissions follow :func:`apply_secure_dir_policy`, so an explicit ``ISKRA_HOME_MODE`` or
     a managed/shared home is honored instead of a blanket ``0700`` (#117347).
     """
     base = Path(home) if home is not None else get_hermes_home()
@@ -1158,11 +1165,11 @@ def scratch_dir_usage_bytes(scratch: Path | None = None) -> int:
 
 
 def apply_scratch_tmp_env(env: MutableMapping[str, str]) -> bool:
-    """Point ``TMPDIR``/``TMP``/``TEMP`` in *env* at the scratch dir of ``env["HERMES_HOME"]``.
+    """Point ``TMPDIR``/``TMP``/``TEMP`` in *env* at the scratch dir of ``env["ISKRA_HOME"]``.
 
     A temp var the user (or the OS: macOS ``/var/folders``, Windows ``%TEMP%``) set is
     respected and nothing changes. A value Hermes itself exported earlier — recognisable
-    because it equals ``HERMES_SCRATCH_DIR`` — is re-derived, so a child running under another
+    because it equals ``ISKRA_SCRATCH_DIR`` — is re-derived, so a child running under another
     profile's home gets that home's scratch dir rather than its parent's. Returns True when
     the vars were (re)written.
     """
@@ -1171,11 +1178,11 @@ def apply_scratch_tmp_env(env: MutableMapping[str, str]) -> bool:
         value = env.get(key, "").strip()
         if value and value != ours:
             return False
-    home = env.get("HERMES_HOME", "").strip()
+    home = env.get("ISKRA_HOME", "").strip()
     try:
         scratch = str(get_scratch_dir(_expand_hermes_home(home) if home else get_process_hermes_home()))
     except (RuntimeError, OSError):
-        # No HERMES_HOME and no resolvable user home (a child env built from nothing on
+        # No ISKRA_HOME and no resolvable user home (a child env built from nothing on
         # Windows): there is no scratch dir to point at; the child keeps the OS default.
         return False
     for key in SCRATCH_TMP_ENV_VARS:
@@ -1392,17 +1399,17 @@ def translate_cwd_for_wsl_backend(cwd: str) -> str:
 
 
 def get_config_path() -> Path:
-    """Return the path to ``config.yaml`` under HERMES_HOME."""
+    """Return the path to ``config.yaml`` under ISKRA_HOME."""
     return get_hermes_home() / "config.yaml"
 
 
 def get_skills_dir() -> Path:
-    """Return the path to the skills directory under HERMES_HOME."""
+    """Return the path to the skills directory under ISKRA_HOME."""
     return get_hermes_home() / "skills"
 
 
 def get_env_path() -> Path:
-    """Return the path to the ``.env`` file under HERMES_HOME."""
+    """Return the path to the ``.env`` file under ISKRA_HOME."""
     return get_hermes_home() / ".env"
 
 
@@ -1458,7 +1465,7 @@ def openrouter_variant_base(model_id: str) -> str | None:
     OpenRouter routing-variant suffix (e.g. ``x-ai/grok-4:nitro`` →
     ``x-ai/grok-4``), else ``None``.
 
-    Lives here rather than in ``hermes_cli.models`` so the metadata layer
+    Lives here rather than in ``iskra_cli.models`` so the metadata layer
     (``agent.model_metadata``) can share one definition without importing the
     CLI — this module is dependency-free by contract.
 
@@ -1496,7 +1503,7 @@ def project_venv_dir(project_root) -> Path | None:
     Windows shim-lock preflight skipped itself entirely (#79542). ``venv`` wins when both exist, matching
     what the installers write.
 
-    Installers that keep the interpreter out of the checkout (``$HERMES_HOME/venvs/<name>``, the layout the
+    Installers that keep the interpreter out of the checkout (``$ISKRA_HOME/venvs/<name>``, the layout the
     shipped Windows launchers assume) have neither, and the ``project_venv_dir(root) or root / "venv"``
     idiom those call sites share then handed ``uv`` a ``VIRTUAL_ENV`` that does not exist: that one invented
     path skipped the import probe, reclassified every ``iskra tools`` dependency as missing and failed the

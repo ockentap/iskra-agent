@@ -75,8 +75,8 @@ def _assert_local_commit_parked(repo: Path, local_sha: str, output: str) -> None
 def test_install_sh_repository_stage_parks_local_commits_before_reset(tmp_path: Path) -> None:
     managed, local_sha = _diverged_managed_checkout(tmp_path)
     env = os.environ | {
-        "HERMES_HOME": str(tmp_path / "hermes-home"),
-        "HERMES_INSTALL_DIR": str(managed),
+        "ISKRA_HOME": str(tmp_path / "hermes-home"),
+        "ISKRA_INSTALL_DIR": str(managed),
     }
 
     result = subprocess.run(
@@ -110,7 +110,7 @@ def test_install_ps1_repository_stage_parks_local_commits_before_reset(tmp_path:
         assert git is not None
         (cmd / "git.exe").symlink_to(git)
         (cmd / "git").symlink_to(git)
-        env["HERMES_RUNTIME_DIR"] = str(store)
+        env["ISKRA_RUNTIME_DIR"] = str(store)
         env["PATH"] = str(cmd) + os.pathsep + env["PATH"]
 
     result = subprocess.run(

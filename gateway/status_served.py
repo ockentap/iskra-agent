@@ -42,7 +42,7 @@ def served_profile_runtime(
     if gateway_pid is not None and mux_pid != gateway_pid:
         return None
     # Fold on the profile NAME, never ``home.name``: the default root's basename is ``.hermes`` (or
-    # any custom HERMES_HOME), so its flat keys never matched (#123088).
+    # any custom ISKRA_HOME), so its flat keys never matched (#123088).
     name = status.profile_name_for_home(home) or "default"
     return {**record, "platforms": status.profile_platforms_from_multiplexer(record, name)}
 

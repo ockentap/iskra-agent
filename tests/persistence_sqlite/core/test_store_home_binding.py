@@ -42,14 +42,14 @@ def test_a_store_opening_under_its_own_home_keeps_the_callers_scope(caller_scope
 
 def test_the_delete_hook_runs_under_the_stores_whole_profile_and_restores_the_callers_scope(caller_scope, monkeypatch):
     caller_home, scope = caller_scope
-    store_home = Path(os.environ["HERMES_HOME"]) / "profiles" / "coder"
+    store_home = Path(os.environ["ISKRA_HOME"]) / "profiles" / "coder"
     store_home.mkdir(parents=True, exist_ok=True)
     seen: list = []
 
     def _invoke(name, **payload):
         seen.append((name, payload["profile"], str(get_hermes_home()), current_scope()))
 
-    monkeypatch.setattr("hermes_cli.lifecycle.invoke_hook", _invoke)
+    monkeypatch.setattr("iskra_cli.lifecycle.invoke_hook", _invoke)
     session_retention.emit_session_deleted(store_home, ["s1"], reason="delete")
     assert len(seen) == 1
     name, profile, home, during = seen[0]

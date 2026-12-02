@@ -1,7 +1,7 @@
 """Bind a runtime scope and the profile state derived from it.
 
 The value types and the state slot live in ``hermes_scope`` (stdlib-only). This module is the one
-place that turns a scope into profile state: the ``HERMES_HOME`` override, the secret scope and
+place that turns a scope into profile state: the ``ISKRA_HOME`` override, the secret scope and
 the terminal policy, installed as ONE change to the scope state so they cannot describe different
 profiles. Code that needs another profile's state uses :func:`bind_profile_scope`, not the legacy
 setters (``set_hermes_home_override``, ``set_secret_scope``, ``install_profile_terminal_scope``);
@@ -123,7 +123,7 @@ def bind_state(
         # name whichever profile is bound now. Only the home moves, for these reads alone.
         with push_state(home=home):
             if hydrate_secrets:
-                from hermes_cli.env_loader import hydrate_profile_secret_sources
+                from iskra_cli.env_loader import hydrate_profile_secret_sources
                 hydrate_profile_secret_sources(Path(home))
             secrets = owner_secret_scope(Path(home))
     kept = current_state()
@@ -154,7 +154,7 @@ def _bind_whole_profile(
     unstamped), so systemd / ``op run`` injection still resolves; any other home gets its own
     ``.env`` and sources only, stamped as routed. A caller's *env_overlay* replaces the default."""
     from agent.secret_scope import _is_process_home
-    if _is_process_home(Path(scope.agent)):  # the pinned launch identity, not a mirrored HERMES_HOME
+    if _is_process_home(Path(scope.agent)):  # the pinned launch identity, not a mirrored ISKRA_HOME
         from tui_gateway.launch_profile_policy import launch_secret_scope, launch_terminal_env
         return bind_state(scope, secrets=launch_secret_scope(Path(scope.agent)) if secrets is None else secrets,
                           stamp_home=False, env_overlay=launch_terminal_env() if env_overlay is None else env_overlay,

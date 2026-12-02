@@ -113,7 +113,7 @@ def _owner_policies(home, monkeypatch):
     from dataclasses import replace
     from gateway import run as gateway_run
     from gateway import session_policy
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.setattr(gateway_run, "_hermes_home", home)  # frozen at import by an earlier test
     policies = {label: session_policy.build_policy({"source": label}, {}, private_secrets={})
                 for label in ("gui", "cli", "tui", "oneshot", "tool", "acp")}
@@ -194,8 +194,8 @@ def test_delegation_sees_the_owners_gateway_chat_with_the_switch_off(tmp_path, m
 
 
 def test_model_menu_capability_marks_only_listed_subscription_models(catalog, monkeypatch):
-    from hermes_cli import auth_codex
-    from hermes_cli.inventory import _apply_capabilities
+    from iskra_cli import auth_codex
+    from iskra_cli.inventory import _apply_capabilities
 
     monkeypatch.setattr(auth_codex, "resolve_codex_runtime_credentials", lambda **kw: {"api_key": token("A")})
 

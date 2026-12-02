@@ -26,7 +26,7 @@ SAME invariants:
   open/close churner's fd counts stay bounded.
 
 Randomness (ack thresholds, kill points) is seeded per episode; the seed is in every failure message and
-``HERMES_SQLITE_TORTURE_SEED`` replays a run.
+``ISKRA_SQLITE_TORTURE_SEED`` replays a run.
 """
 
 from __future__ import annotations

@@ -34,7 +34,7 @@ select an agent payload.
 ## Build and packaging entrypoints
 
 Source updates and source UI launches use the same dependency provider and
-product builders. `hermes_cli/source_build.py` selects the workspace union,
+product builders. `iskra_cli/source_build.py` selects the workspace union,
 prepares it once, then invokes the shared recipes. An update builds TUI and
 web, plus the local desktop app when one was present before the update.
 Desktop packaging still belongs to the local desktop adapter.
@@ -248,7 +248,7 @@ admission, generation selection, and transaction state. Both paths use
 
 Native payloads contain `hermes-agent`, `tools`, `venv`, `pm-runtime`, `bin`,
 `uv-cache`, and their manifests/facts. Copied frontend assets live at
-`hermes-agent/hermes_cli/tui_dist/` and `hermes-agent/hermes_cli/web_dist/`;
+`hermes-agent/iskra_cli/tui_dist/` and `hermes-agent/iskra_cli/web_dist/`;
 desktop bundles also carry the Webapp at `hermes-agent/apps/desktop/dist-webapp/`,
 which `iskra webapp` serves as shipped and never rebuilds.
 The TUI asset directory contains `entry.js` and module-mode package metadata.
@@ -258,8 +258,8 @@ because Squirrel.Mac before Electron 44.7 cannot download an update ZIP of 1 GiB
 or more, and v0.22.0 ships Electron 40.
 
 Docker keeps its existing TUI product at `/opt/hermes/ui-tui` and web output
-at `/opt/hermes/hermes_cli/web_dist`. The assembler also plants its shared TUI
-asset layout beneath `hermes_cli/tui_dist`. Venv command symlinks preserve the
+at `/opt/hermes/iskra_cli/web_dist`. The assembler also plants its shared TUI
+asset layout beneath `iskra_cli/tui_dist`. Venv command symlinks preserve the
 paths used by s6 and the privilege-drop shim.
 
 The Docker frontend stage owns pnpm workspace dependencies and compilation. The
@@ -274,7 +274,7 @@ filters keep frontend, Python, and resource inputs separate. Nix wrappers
 consume the assembler's command map and retain their PATH and extra-Python
 collision policies.
 
-**Nix wheel policy:** `nix/python.nix:128–135` sets `HERMES_NIX_BUILD=1` only
+**Nix wheel policy:** `nix/python.nix:128–135` sets `ISKRA_NIX_BUILD=1` only
 for the Iskra derivation. `setup.py:34–72` rejects general Iskra wheel/sdist
 builds. The shared assembler uses the installed Nix code without another copy.
 Other providers use source-layout code and metadata, not a public Iskra wheel.

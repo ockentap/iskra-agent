@@ -175,7 +175,7 @@ async def test_restart_update_ids_are_scoped_to_receiving_bot(tmp_path, monkeypa
     for name in ("alpha", "beta", "shared"):
         (home / "profiles" / name).mkdir(parents=True)
         (home / "profiles" / name / "config.yaml").write_text("{}\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setattr(gateway_run, "_hermes_home", home)
     runner, _ = make_restart_runner()

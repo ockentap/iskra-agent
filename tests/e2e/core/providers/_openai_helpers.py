@@ -4,7 +4,7 @@ Every test drives REAL Hermes processes (``iskra -z`` oneshot, ``--resume``, the
 ``tui_gateway`` stdio server) against a loopback fake of the vendor HTTP API
 (``tests/fakes/providers``) and asserts on the next wire request Hermes sends, the
 user-visible answer, and persisted ``state.db`` rows. Homes are hermetic: a fake HOME
-whose ``.hermes`` is the HERMES_HOME, an allowlisted env with no credentials.
+whose ``.hermes`` is the ISKRA_HOME, an allowlisted env with no credentials.
 """
 
 from __future__ import annotations
@@ -118,7 +118,7 @@ class Home:
         return self.hermes_home / "state.db"
 
     def env(self, extra: dict[str, str] | None = None) -> dict[str, str]:
-        """Allowlisted env: the runner may itself be a Hermes process whose HERMES_* or
+        """Allowlisted env: the runner may itself be a Hermes process whose ISKRA_* or
         credential env would silently reroute the child."""
         import pwd  # the suite is Linux-gated
 
@@ -128,10 +128,10 @@ class Home:
         env = {k: v for k, v in os.environ.items()
                if (k in _PASSTHROUGH_ENV or k.startswith("LC_")) and not k.endswith(_SECRET_ENV_SUFFIXES)}
         env.update({
-            "HOME": str(self.home), "HERMES_HOME": str(self.hermes_home), "PYTHONPATH": str(REPO_ROOT),
+            "HOME": str(self.home), "ISKRA_HOME": str(self.hermes_home), "PYTHONPATH": str(REPO_ROOT),
             "PYTHONUNBUFFERED": "1", "NO_COLOR": "1", "TERM": "dumb",
             # The child's state.db lives under tmp_path; the live-DB guard's documented child escape hatch.
-            "HERMES_STATE_DB_GUARD_BYPASS": "1",
+            "ISKRA_STATE_DB_GUARD_BYPASS": "1",
         })
         env.update(extra or {})
         return env
@@ -204,7 +204,7 @@ class Run:
 
 
 def hermes_argv(*args: str) -> list[str]:
-    return [sys.executable, "-m", "hermes_cli.main", *args]
+    return [sys.executable, "-m", "iskra_cli.main", *args]
 
 
 def oneshot(h: Home, prompt: str, *args: str, resume: str | None = None, timeout: float = TURN_TIMEOUT,

@@ -96,10 +96,10 @@ On Windows x64, the first `pnpm run dev` (and `profile:main`) fetches `get-windo
 Point the app at a specific source checkout, or sandbox it away from your real config:
 
 ```bash
-# throwaway HERMES_HOME, separate Electron userData, distinct app name to avoid the single-instance lock
+# throwaway ISKRA_HOME, separate Electron userData, distinct app name to avoid the single-instance lock
 ../../scripts/dev-sandbox.sh pnpm run dev
-HERMES_DESKTOP_HERMES_ROOT=/path/to/clone pnpm run dev
-HERMES_HOME=$HOME/.hermes/cache/scratch/throwaway pnpm run dev
+ISKRA_DESKTOP_ISKRA_ROOT=/path/to/clone pnpm run dev
+ISKRA_HOME=$HOME/.hermes/cache/scratch/throwaway pnpm run dev
 pnpm run dev:fake-boot   # exercise the startup overlay with deterministic delays
 ```
 
@@ -122,7 +122,7 @@ unpublished diagnostic artifacts.
 
 The bundled app carries the Electron shell, native React chat surface, and
 local agent payload. It runs the payload directly from resources. User data
-lives in `HERMES_HOME` outside the app. Bootstrap builds instead provision a
+lives in `ISKRA_HOME` outside the app. Bootstrap builds instead provision a
 source installation. A remote-only Light variant exists as a build target but
 is not published.
 
@@ -141,7 +141,7 @@ reports damage rather than installing a second checkout. It does not adopt
 an arbitrary `hermes` command on PATH or a system Python installation.
 
 Non-bundled builds can use the explicit source-root override, development
-checkout, completed managed install, or `HERMES_DESKTOP_HERMES` deployment
+checkout, completed managed install, or `ISKRA_DESKTOP_HERMES` deployment
 override before offering bootstrap. Candidates are probed before use.
 A runtime that predates `serve` falls back to headless
 `dashboard --no-open`. This is compatibility for the backend command only and
@@ -234,7 +234,7 @@ release-path changes.
 
 ### Troubleshooting
 
-Boot logs land in `HERMES_HOME/logs/desktop.log` (includes backend output and recent Python tracebacks) — check it first if the app reports a boot failure.
+Boot logs land in `ISKRA_HOME/logs/desktop.log` (includes backend output and recent Python tracebacks) — check it first if the app reports a boot failure.
 
 **macOS / Linux:**
 
@@ -256,7 +256,7 @@ Remove-Item "$env:LOCALAPPDATA\hermes\hermes-agent\.hermes-bootstrap-complete"
 Remove-Item -Recurse -Force "$env:LOCALAPPDATA\hermes\hermes-agent\venv"
 ```
 
-> The default Hermes home on Windows is `%LOCALAPPDATA%\hermes`. Set the `HERMES_HOME` env var if you've relocated it.
+> The default Hermes home on Windows is `%LOCALAPPDATA%\hermes`. Set the `ISKRA_HOME` env var if you've relocated it.
 
 ---
 

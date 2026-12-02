@@ -8,7 +8,7 @@ like every other entry point dies on its first third-party import. Live, every l
 came back ``Live admission outcome unknown: No module named 'ruamel'. Do not resend.``
 
 Each test launches the real script under ``-I -S`` (no site-packages, no ``PYTHON*`` env), with a
-PM-committed dependency record in a temp ``HERMES_HOME`` as the only way to reach the packages.
+PM-committed dependency record in a temp ``ISKRA_HOME`` as the only way to reach the packages.
 """
 
 import json
@@ -33,14 +33,14 @@ BARE = [sys.executable, "-I", "-S"]
 
 @pytest.fixture
 def committed_home(tmp_path, monkeypatch):
-    """A temp ``HERMES_HOME`` whose install state commits a dependency generation for REPO.
+    """A temp ``ISKRA_HOME`` whose install state commits a dependency generation for REPO.
 
     The generation's site-packages carries a ``.pth`` naming this interpreter's own package
     directories, so activating it (and only activating it) makes the real dependencies importable.
     """
     home = tmp_path / "hermes-home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     venv = install_state_dir(REPO) / "environments" / "gen" / "venv"
     venv.mkdir(parents=True)
     (venv / "pyvenv.cfg").write_text(
@@ -54,10 +54,10 @@ def committed_home(tmp_path, monkeypatch):
 
 @pytest.fixture
 def uncommittable_home(tmp_path, monkeypatch):
-    """A temp ``HERMES_HOME`` whose committed generation is gone, so activation cannot succeed."""
+    """A temp ``ISKRA_HOME`` whose committed generation is gone, so activation cannot succeed."""
     home = tmp_path / "hermes-home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     install_state_dir(REPO).mkdir(parents=True)
     return home, _commit(home, install_state_dir(REPO) / "environments" / "missing" / "venv")
 
@@ -66,7 +66,7 @@ def _commit(home, venv):
     runtime_facts_path(REPO).write_text(
         json.dumps({"packages": {"venv": {"environment": str(venv)}}}), encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV")}
-    env["HERMES_HOME"] = str(home)
+    env["ISKRA_HOME"] = str(home)
     return env
 
 

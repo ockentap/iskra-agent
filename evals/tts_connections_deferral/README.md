@@ -5,7 +5,7 @@ Does the model still reach `text_to_speech` and `manage_connections` when their 
 
 ## Layout
 
-- `worker.py`: one (arm, model, task, rep) cell in its own process: temp `HERMES_HOME`, `isolate_host`,
+- `worker.py`: one (arm, model, task, rep) cell in its own process: temp `ISKRA_HOME`, `isolate_host`,
   a real `AIAgent` loop on a real model. Both tools, the hosted connector search/describe legs and the
   hosted connector call are deterministic stubs, so a cell measures tool selection and arguments.
 - `run.py`: battery runner (resume-safe) and the readout (`--report`).
@@ -23,7 +23,7 @@ TCD_... python3 run.py qwen/qwen3.8-27b 3
 python3 run.py --report
 ```
 
-Inference defaults to the Nous Portal agent key, read fresh from `$HERMES_HOME/auth.json` for every
+Inference defaults to the Nous Portal agent key, read fresh from `$ISKRA_HOME/auth.json` for every
 cell and passed as a `custom` provider; set `TCD_INFERENCE_URL` + `TCD_INFERENCE_KEY` for another endpoint.
 
 ## Sandboxed multi-arm battery (manage_connections only)

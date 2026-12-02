@@ -118,14 +118,14 @@ This writes [ATOF events](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-p
 On macOS or Linux:
 
 ```bash
-export HERMES_NEMO_RELAY_PLUGINS_TOML="$PWD/relay-plugins.toml"
+export ISKRA_NEMO_RELAY_PLUGINS_TOML="$PWD/relay-plugins.toml"
 iskra chat --oneshot -q "Use the terminal tool to run pwd, then report the result."
 ```
 
 On Windows PowerShell:
 
 ```powershell
-$env:HERMES_NEMO_RELAY_PLUGINS_TOML = Join-Path (Get-Location) "relay-plugins.toml"
+$env:ISKRA_NEMO_RELAY_PLUGINS_TOML = Join-Path (Get-Location) "relay-plugins.toml"
 iskra chat --oneshot -q "Use the terminal tool to run pwd, then report the result."
 ```
 
@@ -292,7 +292,7 @@ Iskra can continue without Relay plugins after initialization fails. It also ski
 ## How configuration is applied
 
 - Without an override, Relay reads its user file and then its system file.
-- With `HERMES_NEMO_RELAY_PLUGINS_TOML`, the selected file replaces the user file. The system file still takes precedence.
+- With `ISKRA_NEMO_RELAY_PLUGINS_TOML`, the selected file replaces the user file. The system file still takes precedence.
 - Dynamic plugin records follow Relay's configuration and policy rules, not a separate Iskra loader.
 - The first hosted profile initializes one Relay plugin host for the process. Other profiles in that process share its middleware, exporter destinations, plugin code, and plugin credentials.
 - Sessions remain separately scoped, but that is not separate plugin policy. Use separate Iskra processes when profiles need different destinations or trust settings.
@@ -339,7 +339,7 @@ This example enables local collection, not remote sending by the shared-metrics 
 
 ## Migrate an older setup
 
-The former Iskra `observability/nemo_relay` plugin and the old `HERMES_NEMO_RELAY_ATOF_*` / `HERMES_NEMO_RELAY_ATIF_*` exporter variables are no longer the configuration path.
+The former Iskra `observability/nemo_relay` plugin and the old `ISKRA_NEMO_RELAY_ATOF_*` / `ISKRA_NEMO_RELAY_ATIF_*` exporter variables are no longer the configuration path.
 
 `iskra update` migrates supported legacy exporter variables in Iskra's `.env`. To run the migration yourself:
 

@@ -21,7 +21,7 @@ ERROR = f"provider auth failed OPENAI_API_KEY={SECRET}"
 
 
 async def _post(tmp_path, monkeypatch, stream, *, create_agent):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     adapter = APIServerAdapter(PlatformConfig(enabled=True, extra={"key": "test-local-key"}))
     app = web.Application()
     app.router.add_post("/v1/chat/completions", adapter._handle_chat_completions)

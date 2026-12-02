@@ -75,7 +75,7 @@ def test_root_written_install_state_repaired_on_boot(
     start_container(built_image, container_name)
     take_lock = (
         "import shutil, sys; from pathlib import Path; "
-        "from hermes_cli.runtime_state import install_lock_paths, runtime_lock; "
+        "from iskra_cli.runtime_state import install_lock_paths, runtime_lock; "
         "from pm.environments import install_state_dir; root = Path('/opt/hermes')\n"
         "state = install_state_dir(root)\n"
         "if sys.argv[1:] == ['fresh']: shutil.rmtree(state, ignore_errors=True); assert not state.exists()\n"
@@ -120,7 +120,7 @@ def test_non_allowlisted_host_file_not_touched(
 ) -> None:
     """A non-allowlisted host-owned file must NOT be chowned, even if
     root-owned. Regression guard for #19788 / #19795: a bind-mounted
-    $HERMES_HOME may contain host-owned files Hermes does not manage."""
+    $ISKRA_HOME may contain host-owned files Hermes does not manage."""
     start_container(built_image, container_name)
 
     # Create a non-allowlisted file as root

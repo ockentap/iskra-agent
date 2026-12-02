@@ -15,7 +15,7 @@ description: >-
   which wp-manager runs as a subprocess (argument list, no shell) to read op:// references, list
   vault names and, only when you choose it, create a new Login item (password passed on stdin).
   Stores site addresses, usernames and credential references (never passwords) plus an action log
-  in its own folder under HERMES_HOME. Never reads or writes the Hermes .env. No telemetry.
+  in its own folder under ISKRA_HOME. Never reads or writes the Hermes .env. No telemetry.
 maintainer: danieljwonder
 tier: community
 category: tools

@@ -41,7 +41,7 @@ test.beforeAll(async () => {
   })
   await server.listen()
   url = `${server.resolvedUrls!.local[0]}statusbar-viewport-test`
-  browser = await chromium.launch({ executablePath: process.env.HERMES_E2E_CHROMIUM || undefined })
+  browser = await chromium.launch({ executablePath: process.env.ISKRA_E2E_CHROMIUM || undefined })
 })
 
 test.afterAll(async () => {

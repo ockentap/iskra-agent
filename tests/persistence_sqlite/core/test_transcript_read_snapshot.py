@@ -42,7 +42,7 @@ def test_a_delete_journal_store_is_not_pinned_and_any_write_makes_it_inconsisten
     home = tmp_path / "hermes-home"
     home.mkdir()
     (home / "config.yaml").write_text(yaml.safe_dump({"database": {"journal_mode": "delete"}}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     store = open_persistence(profile_scope(home=home))
     try:
         seed_session(store, "s1", "cli")

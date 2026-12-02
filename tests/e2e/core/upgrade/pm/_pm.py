@@ -6,10 +6,10 @@ user entry points (``iskra update``, ``iskra pm ...``, ``iskra doctor``, ``iskra
 
 What a PM install looks like on disk, and what the cells read back:
 
-* ``$HERMES_HOME/installs/<key>/facts.json`` names the selected dependency generation
+* ``$ISKRA_HOME/installs/<key>/facts.json`` names the selected dependency generation
   (``packages.venv.environment``) and its recorded extras;
-* ``$HERMES_HOME/installs/<key>/environments/<gen>/{venv,workspace}`` are the generations;
-* ``$HERMES_HOME/installs/<key>/source-completion-pending`` is the owed update tail.
+* ``$ISKRA_HOME/installs/<key>/environments/<gen>/{venv,workspace}`` are the generations;
+* ``$ISKRA_HOME/installs/<key>/source-completion-pending`` is the owed update tail.
 
 A PM generation is keyed on the bytes of ``uv.lock`` (plus extras, Python, plugin members), so a
 release that changes ``uv.lock`` is what makes ``iskra update`` build a NEW generation.
@@ -54,7 +54,7 @@ def configure(sb: I.Sandbox, base_url: str, extra: str = "", env_extra: str = ""
     official-origin checkout on stable: an update check would then ask the live GitHub API for
     the latest release. Re-pin main, as a user who chose it at install keeps it."""
     ver = ok(sb.run([sb.python, "-c",
-                     "from hermes_cli.config_defaults import DEFAULT_CONFIG as D; print(D['_config_version'])"]))
+                     "from iskra_cli.config_defaults import DEFAULT_CONFIG as D; print(D['_config_version'])"]))
     version = int(ver.stdout.strip().splitlines()[-1])
     (sb.hermes_home / "config.yaml").write_text(I.provider_config(base_url, version, extra), encoding="utf-8")
     (sb.hermes_home / ".env").write_text(f"OPENAI_API_KEY={I.FAKE_KEY}\n{env_extra}", encoding="utf-8")
@@ -86,10 +86,10 @@ def pending_marker(sb: I.Sandbox) -> Path:
 
 
 def lazy_env(sb: I.Sandbox) -> dict[str, str]:
-    """The sandbox env WITHOUT the suite-wide ``HERMES_DISABLE_LAZY_INSTALLS``: a real user's
+    """The sandbox env WITHOUT the suite-wide ``ISKRA_DISABLE_LAZY_INSTALLS``: a real user's
     launch, which finishes an owed source-update tail before it imports the app."""
     env = dict(sb.env)
-    env["HERMES_DISABLE_LAZY_INSTALLS"] = "0"  # explicit: the suite's child fence re-adds a popped switch
+    env["ISKRA_DISABLE_LAZY_INSTALLS"] = "0"  # explicit: the suite's child fence re-adds a popped switch
     return env
 
 

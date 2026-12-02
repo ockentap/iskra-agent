@@ -18,7 +18,7 @@ const { copyFiles } = await import(
   pathToFileURL(path.join(path.dirname(require.resolve('app-builder-lib')), 'fileMatcher.js')).href
 )
 
-process.env.HERMES_DESKTOP_VARIANT = 'bundled'
+process.env.ISKRA_DESKTOP_VARIANT = 'bundled'
 const config = require('../electron-builder.config.cjs')
 
 const roots = []
@@ -63,7 +63,7 @@ function packContext(platform = 'linux') {
   write(asar, 'stub archive')
   write(
     path.join(`${asar}.unpacked`, 'dist', 'electron-main.mjs'),
-    'const re = /HERMES_(?:BACKEND|DASHBOARD)_READY[^\\n]*port=(\\d+)/m\n'
+    'const re = /ISKRA_(?:BACKEND|DASHBOARD)_READY[^\\n]*port=(\\d+)/m\n'
   )
   const resources = path.dirname(asar)
   return { context, prepared, resources, packaged: path.join(resources, 'agent-payload') }
@@ -109,7 +109,7 @@ it('fails a bundled pack whose payload never arrived but leaves Hermes Light alo
   expect(failure).toBeInstanceOf(Error)
   expect(failure.message).toContain(`packaged payload ${missing.packaged} is missing`)
 
-  vi.stubEnv('HERMES_DESKTOP_VARIANT', 'light')
+  vi.stubEnv('ISKRA_DESKTOP_VARIANT', 'light')
   for (const module of ['../electron-builder.config.cjs', '../product-identity.cjs']) {
     delete require.cache[require.resolve(module)]
   }

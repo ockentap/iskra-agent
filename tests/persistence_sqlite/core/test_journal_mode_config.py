@@ -14,7 +14,7 @@ from persistence_assembly import store_location
 def _write_config(monkeypatch: pytest.MonkeyPatch, tmp_path, config: object) -> None:
     home = tmp_path / "hermes-home"
     home.mkdir(exist_ok=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     (home / "config.yaml").write_text(
         yaml.safe_dump(config),
         encoding="utf-8",
@@ -99,7 +99,7 @@ def test_new_nonsecret_hermes_env_override_is_not_exposed(monkeypatch, tmp_path)
     from sqlite_support import resolve_journal_mode
 
     _configure_mode(monkeypatch, tmp_path, "wal")
-    monkeypatch.setenv("HERMES_JOURNAL_MODE", "delete")
+    monkeypatch.setenv("ISKRA_JOURNAL_MODE", "delete")
     assert resolve_journal_mode() == "wal"
 
 
@@ -283,8 +283,8 @@ def test_real_db_openers_honor_configured_delete(monkeypatch, tmp_path):
     from cron import executions
     from gateway import delivery_ledger
     from gateway.platforms.api_server import ResponseStore
-    from hermes_cli import projects_db
-    from hermes_cli import kanban_db_connect as kbc
+    from iskra_cli import projects_db
+    from iskra_cli import kanban_db_connect as kbc
     from persistence.sqlite._holder import StoreHolder
     from persistence_assembly import open_persistence_reader
     from plugins.platforms.discord.recovery import DiscordRecoveryStore

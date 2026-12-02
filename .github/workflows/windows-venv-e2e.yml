@@ -61,16 +61,16 @@ jobs:
 
       - name: Run venv-holder live E2E
         # Canonical runner (scripts/run_tests.sh) — never bare pytest: it
-        # enforces credential hygiene, TZ, temp HERMES_HOME and subprocess
+        # enforces credential hygiene, TZ, temp ISKRA_HOME and subprocess
         # isolation. The live files are host-marked windows-only, so the
         # runner collects them on this runner instead of skipping them.
         shell: bash
         run: |
           set -uo pipefail
           bash scripts/run_tests.sh \
-            tests/hermes_cli/test_venv_holder_windows_live.py \
-            tests/hermes_cli/test_taskkill_identity_windows_live.py \
-            tests/hermes_cli/test_git_trampoline_windows_live.py \
+            tests/iskra_cli/test_venv_holder_windows_live.py \
+            tests/iskra_cli/test_taskkill_identity_windows_live.py \
+            tests/iskra_cli/test_git_trampoline_windows_live.py \
             tests/pm/test_held_entry_windows_live.py
 
       - name: Run Telegram CLOSE-WAIT reconnect live E2E (#87057)

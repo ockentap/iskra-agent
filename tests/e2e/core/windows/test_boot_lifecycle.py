@@ -27,7 +27,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.version_info import get_version_info
+from iskra_cli.version_info import get_version_info
 from tests.e2e.core.windows._helpers import (
     WinHome,
     db_rows,
@@ -47,7 +47,7 @@ from tests.e2e.core.windows._helpers import (
 from tests.fakes.fake_llm_provider import FakeLLMServer, Text
 
 # Real process-tree kills (taskkill /T /F, psutil) of children this test spawned with a
-# scratch USERPROFILE/HERMES_HOME; the live-system guard would refuse the taskkill argv.
+# scratch USERPROFILE/ISKRA_HOME; the live-system guard would refuse the taskkill argv.
 pytestmark = [pytest.mark.platforms("windows"), pytest.mark.integration, pytest.mark.live_system_guard_bypass]
 
 READY_TIMEOUT = 120.0
@@ -91,7 +91,7 @@ def _port_open(port: int) -> bool:
 
 def _spawn_serve(home: WinHome) -> subprocess.Popen:
     # Desktop spawn shape (electron/main.ts): token + desktop flag in env, stdin closed.
-    env = {"HERMES_DESKTOP": "1", "HERMES_DASHBOARD_SESSION_TOKEN": nonce("tok"),
+    env = {"ISKRA_DESKTOP": "1", "ISKRA_DASHBOARD_SESSION_TOKEN": nonce("tok"),
            "TERMINAL_CWD": str(home.project)}
     return subprocess.Popen(
         hermes_argv("serve", "--host", "127.0.0.1", "--port", "0"), cwd=home.profile, env=home.env(env),
@@ -112,7 +112,7 @@ def _serve_ready(home: WinHome) -> tuple[subprocess.Popen, int]:
         for raw in proc.stdout:
             line = raw.decode("utf-8", errors="replace")
             seen.append(line)
-            m = None if announced else re.search(r"HERMES_BACKEND_READY port=(\d+)", line)
+            m = None if announced else re.search(r"ISKRA_BACKEND_READY port=(\d+)", line)
             if m:
                 announced = True
                 found.put(int(m.group(1)))
@@ -143,7 +143,7 @@ def test_serve_tree_kill_leaves_no_orphans_and_reboots(tmp_path: Path) -> None:
             assert killed.returncode == 0, killed.stderr
             # Ownership, not ancestry: anything the backend spawned detached (a broken
             # parent link taskkill /T cannot follow) still carries this profile's
-            # HERMES_HOME / cwd, and is an orphan the Desktop quit leaves behind.
+            # ISKRA_HOME / cwd, and is an orphan the Desktop quit leaves behind.
             left = owned_survivors(home, since=started, timeout=30)
             assert not left, f"processes of the killed backend outlived taskkill /T /F: {left}"
             wait_until(lambda: not _port_open(port), 30, f"port {port} to be released")

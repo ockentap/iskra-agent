@@ -15,7 +15,7 @@ logger = logging.getLogger("tools.environments.docker")
 
 _EGRESS_LABEL_KEY = "hermes-egress"
 _CONTAINER_CA = "/etc/ssl/certs/hermes-egress-ca.crt"
-_NODE_OPTIONS_SENTINEL = "_HERMES_EGRESS_NODE_OPTIONS_APPEND"
+_NODE_OPTIONS_SENTINEL = "_ISKRA_EGRESS_NODE_OPTIONS_APPEND"
 _CA_MODE_FLAGS = {"--use-openssl-ca", "--use-bundled-ca"}
 
 # Env names whose override would weaken or bypass enforced egress.
@@ -33,7 +33,7 @@ def _egress_proxy_args_for_docker() -> tuple[list[str], dict[str, str], list[str
     otherwise it warns and continues. Only ImportError is swallowed — a broken config must
     fail visibly rather than silently disable enforcement."""
     try:
-        from hermes_cli.config import load_config
+        from iskra_cli.config import load_config
         from agent.proxy_sources import iron_proxy as ip
     except ImportError as exc:
         logger.debug("Egress proxy plumbing unavailable: %s", exc)
@@ -97,14 +97,14 @@ def _egress_proxy_args_for_docker() -> tuple[list[str], dict[str, str], list[str
         "SSL_CERT_FILE": _CONTAINER_CA,
         "CURL_CA_BUNDLE": _CONTAINER_CA,
         "NODE_EXTRA_CA_CERTS": _CONTAINER_CA,
-        "HERMES_EGRESS_PROXY": "1",  # lets the in-sandbox agent know it is proxy-aware
+        "ISKRA_EGRESS_PROXY": "1",  # lets the in-sandbox agent know it is proxy-aware
         _NODE_OPTIONS_SENTINEL: "--use-openssl-ca"}
 
     # Proxy tokens under the standard provider env names (and their aliases) so
-    # SDKs work unchanged; HERMES_PROXY_TOKEN_* copies are for diagnostics.
+    # SDKs work unchanged; ISKRA_PROXY_TOKEN_* copies are for diagnostics.
     for m in mappings:
         env_overrides[m.real_env_name] = m.proxy_token
-        env_overrides[f"HERMES_PROXY_TOKEN_{m.real_env_name}"] = m.proxy_token
+        env_overrides[f"ISKRA_PROXY_TOKEN_{m.real_env_name}"] = m.proxy_token
         for alias in getattr(m, "alias_env_names", ()) or ():
             env_overrides[alias] = m.proxy_token
 
@@ -127,7 +127,7 @@ def _egress_reuse_fingerprint(
 def _egress_enforce_on_docker(default: bool = True) -> bool:
     """Read proxy.enforce_on_docker; any config failure fails safe to *default*."""
     try:
-        from hermes_cli.config import load_config
+        from iskra_cli.config import load_config
         return bool((load_config().get("proxy") or {}).get("enforce_on_docker", default))
     except (ImportError, OSError):
         return default

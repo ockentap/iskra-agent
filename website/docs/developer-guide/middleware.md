@@ -130,12 +130,12 @@ Middleware only runs for enabled plugins. For a bundled plugin:
 iskra plugins enable <plugin-name>
 ```
 
-For isolated local testing, use one `HERMES_HOME` for plugin enablement and the
+For isolated local testing, use one `ISKRA_HOME` for plugin enablement and the
 agent run:
 
 ```bash
-export HERMES_HOME=$HOME/.hermes/cache/scratch/hermes-middleware-test
-mkdir -p "$HERMES_HOME"
+export ISKRA_HOME=$HOME/.hermes/cache/scratch/hermes-middleware-test
+mkdir -p "$ISKRA_HOME"
 iskra plugins enable <plugin-name>
 iskra chat --query 'Reply exactly ok'
 ```
@@ -145,8 +145,8 @@ and a separate development home so the runtime sees plugins and middleware from
 the working tree:
 
 ```bash
-export HERMES_HOME="$HOME/hermes-middleware-test"
-export HERMES_RUNTIME_DIR="$HERMES_HOME/tools"
+export ISKRA_HOME="$HOME/hermes-middleware-test"
+export ISKRA_RUNTIME_DIR="$ISKRA_HOME/tools"
 source ./activate
 python iskra plugins enable <plugin-name>
 python iskra chat --query 'Reply exactly ok'
@@ -253,7 +253,7 @@ payload to later middleware and the base tool dispatcher.
 Plugin-specific examples should live with the plugin that owns the behavior.
 NeMo Relay execution middleware is installed through Relay's discovered user
 and system configuration, or through an explicit `plugins.toml` selected with
-`HERMES_NEMO_RELAY_PLUGINS_TOML`; see
+`ISKRA_NEMO_RELAY_PLUGINS_TOML`; see
 [Relay shared metrics](relay-shared-metrics.md).
 
 ## Safety Notes

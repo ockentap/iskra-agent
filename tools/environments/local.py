@@ -20,12 +20,12 @@ from pathlib import Path
 from hermes_constants import get_process_hermes_home
 from tools.environments.base import BaseEnvironment, _SHELL_ENV_NAME_RE
 from tools.environments.base_output import _pipe_stdin
-from hermes_cli._subprocess_compat import windows_hide_flags
-from hermes_cli.process_identity import own_process_groups, release_process_groups
+from iskra_cli._subprocess_compat import windows_hide_flags
+from iskra_cli.process_identity import own_process_groups, release_process_groups
 from gateway.bridged_env import BRIDGED_ENV_MARKER_PREFIX, bridged_env_digest, drop_bridge_markers
 from tools.environments.local_env_policy import (
-    _ALWAYS_STRIP_FOLDED, _ALWAYS_STRIP_KEYS, _HERMES_PROVIDER_ENV_BLOCKLIST,
-    _HERMES_PROVIDER_ENV_FORCE_PREFIX,
+    _ALWAYS_STRIP_FOLDED, _ALWAYS_STRIP_KEYS, _ISKRA_PROVIDER_ENV_BLOCKLIST,
+    _ISKRA_PROVIDER_ENV_FORCE_PREFIX,
     _is_hermes_internal_secret, _is_provider_env_blocklisted, _is_terminal_first_party_env,
     _home_adapter_secret_env, _home_declared_key_env, _matches_terminal_first_party_prefix,
     _plugin_terminal_env_strip_keys,
@@ -36,7 +36,7 @@ from tools.environments.local_pythonpath import (
 from tools.environments.base_session_env import (
     _secret_fd_token, _secret_gen_token, _secret_restore_token, _secret_src_token)
 from tools.environments.local_secret_handoff import SecretHandoff, profile_secret_names
-from hermes_cli._startup_fast import project_root_str
+from iskra_cli._startup_fast import project_root_str
 
 
 _IS_WINDOWS = platform.system() == "Windows"
@@ -44,7 +44,7 @@ _IS_WINDOWS = platform.system() == "Windows"
 logger = logging.getLogger(__name__)
 
 # --- Terminal temp-cache pruning ---
-# get_temp_dir() defaults to HERMES_HOME/cache/terminal (real storage, not tmpfs), so
+# get_temp_dir() defaults to ISKRA_HOME/cache/terminal (real storage, not tmpfs), so
 # stale artifacts don't vanish on reboot: the gateway housekeeping loop prunes hourly
 # and a once-per-process sweep covers CLI-only installs. Retention is idle-based like
 # the scratch dir: an entry goes 24h after the last write anywhere inside it.
@@ -58,7 +58,7 @@ _BG_GROUP_RE = re.compile(r"^(hermes_bg_[A-Za-z0-9_-]+)\.(log|pid|exit)$")
 
 
 def _default_terminal_temp_dir() -> Path | None:
-    """Return HERMES_HOME/cache/terminal, or None if unresolvable."""
+    """Return ISKRA_HOME/cache/terminal, or None if unresolvable."""
     try:
         from hermes_constants import get_hermes_home
         return get_hermes_home() / "cache" / "terminal"
@@ -239,18 +239,18 @@ def _resolve_safe_cwd(cwd: str) -> str:
 
 # --- Child-process environment construction ---
 def _apply_profile_home(env: dict) -> None:
-    """Bridge the context-local HERMES_HOME override, then the subprocess HOME contract."""
+    """Bridge the context-local ISKRA_HOME override, then the subprocess HOME contract."""
     from hermes_constants import apply_subprocess_home_env, get_hermes_home_override
     try:
         if value := get_hermes_home_override():
-            env["HERMES_HOME"] = value
+            env["ISKRA_HOME"] = value
     except Exception:
         pass
     apply_subprocess_home_env(env)
 
 
 def _inject_session_context_env(env: dict) -> None:
-    """Bridge gateway session ContextVars (HERMES_SESSION_*) into a child env.
+    """Bridge gateway session ContextVars (ISKRA_SESSION_*) into a child env.
     Cross-session leak guard: the vars' last-writer-wins ``os.environ`` mirror may
     belong to another turn on a concurrent multi-session host, so once the session
     context is engaged ContextVars are authoritative — a bound value (incl. "") wins
@@ -270,8 +270,8 @@ def _inject_session_context_env(env: dict) -> None:
             env[var_name] = "" if value is None else str(value)
         elif _engaged:
             env.pop(var_name, None)
-    from hermes_cli.plugins_session_env import resolve_session_env
-    if plugin_env := resolve_session_env(env.get("HERMES_SESSION_ID", "")):
+    from iskra_cli.plugins_session_env import resolve_session_env
+    if plugin_env := resolve_session_env(env.get("ISKRA_SESSION_ID", "")):
         for name, value in _scrub_credentials(plugin_env, inherit_credentials=False).items():
             if value is None:
                 env.pop(name, None)
@@ -282,7 +282,7 @@ def _inject_session_context_env(env: dict) -> None:
 def _filter_secret_env(
     items: Mapping[str, str], out: dict, *, unwrap_force: bool,
     plugin_strip: frozenset = frozenset()) -> None:
-    """Copy *items* into *out*, dropping Hermes-managed secrets. ``_HERMES_FORCE_<NAME>``
+    """Copy *items* into *out*, dropping Hermes-managed secrets. ``_ISKRA_FORCE_<NAME>``
     unwraps to ``NAME`` when ``unwrap_force`` (caller extras / terminal env), else is
     dropped. Blocklisted names survive only via env_passthrough registration or as
     context-entitled first-party ``BUZZ_*`` vars; the latter are used directly, never
@@ -294,10 +294,10 @@ def _filter_secret_env(
     plugin_strip_folded = frozenset(k.upper() for k in plugin_strip)
     registered = _registered_adapter_secret_env() | _home_declared_key_env()
     for key, value in items.items():
-        if key.startswith(_HERMES_PROVIDER_ENV_FORCE_PREFIX):
+        if key.startswith(_ISKRA_PROVIDER_ENV_FORCE_PREFIX):
             if not unwrap_force:
                 continue
-            key = key[len(_HERMES_PROVIDER_ENV_FORCE_PREFIX):]
+            key = key[len(_ISKRA_PROVIDER_ENV_FORCE_PREFIX):]
             if not _is_hermes_internal_secret(key):
                 out[key] = value
             continue
@@ -392,7 +392,7 @@ def _scrub_credentials(env: dict, *, inherit_credentials: bool) -> dict:
     for key in list(env):
         if (key.upper() in strip_folded
                 or (not inherit_credentials and _is_provider_env_blocklisted(key, registered))
-                or key.startswith(_HERMES_PROVIDER_ENV_FORCE_PREFIX)
+                or key.startswith(_ISKRA_PROVIDER_ENV_FORCE_PREFIX)
                 or _is_hermes_internal_secret(key)):
             del env[key]
     return env
@@ -406,7 +406,7 @@ def build_subprocess_env(
     ``scrub_secrets=True`` -> :func:`_sanitize_subprocess_env` (profile home inherent,
     ``inherit_profile_home`` ignored). ``scrub_secrets=False`` keeps the base's secrets
     (git credential flows, ``bws``/``op``); ``inherit_profile_home``
-    bridges HERMES_HOME + HOME and ``extra`` is applied last so caller overrides win. Both modes
+    bridges ISKRA_HOME + HOME and ``extra`` is applied last so caller overrides win. Both modes
     drop the supervised process's own identity (:func:`strip_supervised_process_identity`).
     ``strip_launch_profile`` drops the LAUNCH profile's ``.env`` residue from the base first
     (:func:`strip_launch_profile_env`; a no-op unless a routed home is active) so a child that
@@ -485,7 +485,7 @@ def _profile_child_env(
     target = str(target_home or get_hermes_home_override() or "")
     routed = bool(target) and (_is_routed_home(target) if own_profile is None else not own_profile)
     if target:
-        env["HERMES_HOME"] = target
+        env["ISKRA_HOME"] = target
         apply_scratch_tmp_env(env)  # TMPDIR follows the served home, like HOME does
         if routed:
             strip_launch_profile_env(env, target, routed=True)
@@ -565,7 +565,7 @@ def _is_routed_home(target_home: str | Path) -> bool:
     """True when ``target_home`` is not the process's own (launch) home.
 
     Same launch-home identity as ``agent.secret_scope.serves_routed_profile()``: under a host that
-    mirrors the served profile into ``HERMES_HOME``, the live env var names the served home and the
+    mirrors the served profile into ``ISKRA_HOME``, the live env var names the served home and the
     launch residue would never be stripped from that profile's child env. Compares through
     ``hermes_home_key`` like ``secret_scope._is_process_home`` (one identity seam, one cache, no
     per-call ``Path.resolve()``; #145022)."""
@@ -579,13 +579,13 @@ def _is_routed_home(target_home: str | Path) -> bool:
 def strip_launch_profile_env(env: dict, target_home: str | Path | None = None, *, routed: bool | None = None) -> dict:
     """Drop the LAUNCH profile's residue from a child env built for another served profile.
     ``os.environ`` holds the default profile's ``.env`` and its bridged ``TERMINAL_*`` settings;
-    the secret scrub removes credentials but not settings (``HERMES_MODEL``, ``TERMINAL_ENV``,
-    ``HERMES_LANGUAGE``...), so a standalone ``iskra -p X`` worker and a served one saw different
+    the secret scrub removes credentials but not settings (``ISKRA_MODEL``, ``TERMINAL_ENV``,
+    ``ISKRA_LANGUAGE``...), so a standalone ``iskra -p X`` worker and a served one saw different
     envs. The child re-loads X's own ``.env`` and bridges X's config itself. ``target_home``
     defaults to the active home override; no-op when there is no target or the target IS the
     launch profile. The authority test is "does this task serve a routed home", not "is the
     gateway-wide multiplex flag on": the Desktop/dashboard backend serves ``?profile=B`` by
-    installing a HERMES_HOME override without that flag. *routed* is that answer from a caller that
+    installing a ISKRA_HOME override without that flag. *routed* is that answer from a caller that
     decided it by another rule (``served_profile_child_env``'s *own_profile*)."""
     from agent.secret_scope import _is_global_env, load_env_file
     from hermes_constants import get_hermes_home_override, get_routing_process_hermes_home
@@ -593,7 +593,7 @@ def strip_launch_profile_env(env: dict, target_home: str | Path | None = None, *
     if not target or not (_is_routed_home(target) if routed is None else routed):
         return env
     launch_home = get_routing_process_hermes_home()
-    from hermes_cli.config import TERMINAL_CONFIG_ENV_MAP
+    from iskra_cli.config import TERMINAL_CONFIG_ENV_MAP
     # Folded strip: on Windows the env block is case-insensitive, so residue
     # stored under a variant casing is the same variable and must go too. The
     # selection folds the same way so a lowercase ``path`` in .env is still
@@ -608,8 +608,8 @@ def strip_launch_profile_env(env: dict, target_home: str | Path | None = None, *
     # it last, with override, so it beats the user's own .env) — leave them in place. Neither is
     # the config backend's deployment (which backend, which plane, which instance): it is the
     # instance's, and a child without it reads the target profile's config from another backend.
-    from hermes_cli.config_backend import deployment_env_names
-    from hermes_cli.env_loader import launch_dotenv_keys, managed_dotenv_keys, source_supplied_names
+    from iskra_cli.config_backend import deployment_env_names
+    from iskra_cli.env_loader import launch_dotenv_keys, managed_dotenv_keys, source_supplied_names
     managed_names = {key.upper() for key in managed_dotenv_keys()} | set(deployment_env_names())
     residue_names = {
         key.upper() for key in
@@ -630,7 +630,7 @@ def restore_managed_env(env: dict) -> dict:
     has been overlaid. ``_apply_managed_env`` gives those keys precedence over the user's own ``.env`` in
     the launch process; a routed child must see the same precedence, or the routed user's value for a
     managed key (``ORG_POLICY_FLAG=user-value``) silently wins over policy."""
-    from hermes_cli.env_loader import managed_dotenv_keys
+    from iskra_cli.env_loader import managed_dotenv_keys
     for key in managed_dotenv_keys():
         if key in os.environ:
             env[key] = os.environ[key]
@@ -729,9 +729,9 @@ _SANE_PATH = ("/opt/homebrew/bin:/opt/homebrew/sbin:"
 # Cached directory containing the ``iskra`` console-script.
 # ``_SENTINEL`` distinguishes "not resolved yet" from a resolved ``None``.
 _SENTINEL = object()
-_HERMES_BIN_DIR: str | None | object = _SENTINEL
+_ISKRA_BIN_DIR: str | None | object = _SENTINEL
 # True when the cached dir is a sealed payload's own launcher dir (see below).
-_HERMES_BIN_DIR_IS_PAYLOAD = False
+_ISKRA_BIN_DIR_IS_PAYLOAD = False
 
 
 def _resolve_hermes_bin_dir() -> str | None:
@@ -740,17 +740,17 @@ def _resolve_hermes_bin_dir() -> str | None:
     ``iskra`` exits 127. Order: a sealed payload's own launcher dir; ``which``; absolute
     ``sys.argv[0]`` naming a real hermes executable; ``sys.executable``'s dir if it holds
     the shim."""
-    global _HERMES_BIN_DIR, _HERMES_BIN_DIR_IS_PAYLOAD
-    if _HERMES_BIN_DIR is not _SENTINEL:
-        return _HERMES_BIN_DIR  # type: ignore[return-value]
+    global _ISKRA_BIN_DIR, _ISKRA_BIN_DIR_IS_PAYLOAD
+    if _ISKRA_BIN_DIR is not _SENTINEL:
+        return _ISKRA_BIN_DIR  # type: ignore[return-value]
     from pm.environments import payload_command_dir
 
     # A payload's venv also holds a `iskra`, but on Windows its redirector names the
     # build machine's interpreter, so PATH order must not decide which copy children get.
     payload_dir = payload_command_dir(Path(project_root_str()))
     if payload_dir is not None and payload_dir.is_dir():
-        _HERMES_BIN_DIR, _HERMES_BIN_DIR_IS_PAYLOAD = str(payload_dir), True
-        return _HERMES_BIN_DIR
+        _ISKRA_BIN_DIR, _ISKRA_BIN_DIR_IS_PAYLOAD = str(payload_dir), True
+        return _ISKRA_BIN_DIR
     which = shutil.which("hermes")
     argv0 = sys.argv[0] if sys.argv else ""
     base = os.path.basename(argv0).lower()
@@ -763,9 +763,9 @@ def _resolve_hermes_bin_dir() -> str | None:
         candidate = os.path.dirname(argv0)
     else:
         candidate = exe_dir if exe_dir and os.path.isfile(os.path.join(exe_dir, shim)) else None
-    _HERMES_BIN_DIR = candidate if candidate and os.path.isdir(candidate) else None
-    _HERMES_BIN_DIR_IS_PAYLOAD = False
-    return _HERMES_BIN_DIR
+    _ISKRA_BIN_DIR = candidate if candidate and os.path.isdir(candidate) else None
+    _ISKRA_BIN_DIR_IS_PAYLOAD = False
+    return _ISKRA_BIN_DIR
 
 
 def _prepend_hermes_bin_dir(existing_path: str) -> str:
@@ -773,7 +773,7 @@ def _prepend_hermes_bin_dir(existing_path: str) -> str:
     launcher dir moves to the front even when already listed: a login PATH can list
     another install's ``iskra`` ahead of it."""
     bin_dir = _resolve_hermes_bin_dir()
-    if bin_dir and _HERMES_BIN_DIR_IS_PAYLOAD:
+    if bin_dir and _ISKRA_BIN_DIR_IS_PAYLOAD:
         rest = [entry for entry in existing_path.split(os.pathsep) if entry and entry != bin_dir]
         return os.pathsep.join([bin_dir, *rest])
     return _prepend_missing_path_entries(existing_path, [bin_dir] if bin_dir else [])
@@ -789,7 +789,7 @@ def _managed_runtime_path_entries() -> list[str]:
 
     - the pm store's node/npm entries — installed to satisfy the desktop
       toolchain; the agent's shell deserves the same.
-    - ``$HERMES_HOME/bin`` — the managed ``uv``. ``install.sh`` writes it there
+    - ``$ISKRA_HOME/bin`` — the managed ``uv``. ``install.sh`` writes it there
       and nothing has ever put that directory on PATH, so an install whose only
       uv is the managed one looks uv-less to both the agent and the model.
 
@@ -919,7 +919,7 @@ def _make_run_env(env: dict) -> dict:
 # The Electron app prepends the repo root to PYTHONPATH so the backend can ``import
 # tools``; other subprocesses must not inherit it. Aliases: launchers may emit other
 # spellings — the Windows gateway launcher renders Hermes-owned paths under the
-# configured HERMES_HOME spelling (possibly a junction to another drive).
+# configured ISKRA_HOME spelling (possibly a junction to another drive).
 _hermes_repo_root: Path = Path(project_root_str())
 _hermes_repo_root_aliases: tuple[Path, ...] = _build_hermes_repo_root_aliases(
     # The repo root as this file's own path spells it: one parent per dot in the module name.
@@ -934,7 +934,7 @@ def _read_terminal_shell_init_config() -> tuple[list[str], bool]:
     """(shell_init_files, auto_source_bashrc) from config.yaml; defaults on any
     failure so terminal execution never breaks."""
     try:
-        from hermes_cli.config import load_config
+        from iskra_cli.config import load_config
         terminal_cfg = (load_config() or {}).get("terminal") or {}
         files = terminal_cfg.get("shell_init_files") or []
         if not isinstance(files, list):
@@ -1174,7 +1174,7 @@ class LocalEnvironment(BaseEnvironment):
     def _snapshot_excluded_passthrough_names(self) -> tuple[str, ...]:
         """Plus the plugins' session env names: each command gets its own session's values. Plus the
         config-declared key holders: a key the snapshot captured before its declaration stays out."""
-        from hermes_cli.plugins_session_env import session_env_names
+        from iskra_cli.plugins_session_env import session_env_names
         declared = (n for n in _home_declared_key_env() if _SHELL_ENV_NAME_RE.fullmatch(n))
         return tuple(sorted({*super()._snapshot_excluded_passthrough_names(), *session_env_names(), *declared}))
 
@@ -1197,11 +1197,11 @@ class LocalEnvironment(BaseEnvironment):
 
     def get_temp_dir(self) -> str:
         """Shell-safe writable temp dir. Precedence: ``TERMINAL_TEMP_DIR``, TMPDIR/TMP/TEMP
-        (Termux has no system temp dir), ``HERMES_HOME/cache/terminal`` (real storage: a
+        (Termux has no system temp dir), ``ISKRA_HOME/cache/terminal`` (real storage: a
         tmpfs system temp dir fills under Hermes load; pruned by ``cleanup_terminal_temp_cache``),
         ``tempfile.gettempdir()``; backend env before process env so terminal.env
         overrides work. Windows: ``%TEMP%`` often has spaces that break unquoted bash,
-        so always the HERMES_HOME cache dir with forward slashes (bash- and Python-valid)."""
+        so always the ISKRA_HOME cache dir with forward slashes (bash- and Python-valid)."""
         if _IS_WINDOWS:
             for key in ("TERMINAL_TEMP_DIR", "TMPDIR"):
                 candidate = self.env.get(key) or os.environ.get(key)
@@ -1348,7 +1348,7 @@ class LocalEnvironment(BaseEnvironment):
         """A long-lived process on this host: the same run environment as a command, owned so it and
         its group die with Hermes however Hermes dies (``spawn_owned``), stdin/stdout as byte pipes.
         ``_stop_long_lived`` kills the group and releases it."""
-        from hermes_cli.process_identity import spawn_owned
+        from iskra_cli.process_identity import spawn_owned
         proc = spawn_owned(  # windows-footgun: ok — argv list, no shell; group kill gated on _IS_WINDOWS
             list(argv), purpose="long-lived environment process",
             env=_make_run_env({**self.env, **(child_env or {})}), cwd=self.cwd,

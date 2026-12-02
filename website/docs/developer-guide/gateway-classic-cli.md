@@ -9,10 +9,10 @@ Normal `iskra --cli`, `iskra chat`, `iskra chat -q '…' -Q`, and top-level
 `iskra -z '…'` use the gateway authority. Direct `cli.main` chat launches also
 hand off before constructing a local agent. Local bootstrap uses the canonical
 ensure lifecycle and a single-use private control ticket, not service installation.
-An explicit `HERMES_TUI_GATEWAY_URL` remains remote-only: failed connection or
+An explicit `ISKRA_TUI_GATEWAY_URL` remains remote-only: failed connection or
 authentication never launches a local replacement.
 
-`iskra profile create` uses the same dial (`hermes_cli/profile_provision_gateway.py`): a ready
+`iskra profile create` uses the same dial (`iskra_cli/profile_provision_gateway.py`): a ready
 owner for the terminal's profile (discovery only, never started for this) or the URL's gateway
 runs `profiles.create` in the connection's profile and returns the receipt the CLI prints
 (`report`). With no owner, or a local one that predates those fields (`-32601` / `4000`), the CLI
@@ -31,13 +31,13 @@ uses `/answer ID TEXT`. The client uses the displayed prompt ID and its captured
 generation, not a locally reconstructed waiter. `/discard ID` acknowledges an
 admission lost across an owner restart (`prompt.resolve_unknown`). `/branch [title]`,
 `/model <model> [--provider name]` and `/compress [here [N] | <focus>] [--preview]`
-are revision-fenced `session.mutate` operations (`hermes_cli/gateway_mutations.py`);
+are revision-fenced `session.mutate` operations (`iskra_cli/gateway_mutations.py`);
 `/yolo [on|off]` toggles this session's approval bypass on the owner (`config.set`
 key `yolo`). `/title [name]` (`session.mutate rename`), `/undo [N]` and `/retry`
 (`session.mutate rewind`; `/undo` puts the removed message back in the composer),
 `/new [title]` / `/reset` (`session.create` with this session's frozen launch
 request), `/usage` (the owner's report plus the last committed turn) and `/tools`
-(launch toolsets) run in the view (`hermes_cli/gateway_chat_commands.py`). Every
+(launch toolsets) run in the view (`iskra_cli/gateway_chat_commands.py`). Every
 other command goes to the owner as `slash.exec`: the reviewed reads run there and the
 rest print `/x is not available on the shared gateway yet` with a link to the
 [command parity table](gateway-command-parity.md), which lists what every local
@@ -66,10 +66,10 @@ rejects. A resume may repeat the exact creation flags the session was frozen wit
 rejects.
 
 **Accepted and frozen into the session at creation** (`_POLICY` in
-`hermes_cli/gateway_chat.py`): `--model`, `--provider`, `--base-url`, `--api-key`
+`iskra_cli/gateway_chat.py`): `--model`, `--provider`, `--base-url`, `--api-key`
 (memory-only, never persisted), `--reasoning`, `--toolsets`, `--max-turns`,
 `--skills` (rendered once into the frozen prompt), `--checkpoints`, `--yolo`,
-`--accept-hooks` (also `HERMES_ACCEPT_HOOKS=1`), `--pass-session-id`,
+`--accept-hooks` (also `ISKRA_ACCEPT_HOOKS=1`), `--pass-session-id`,
 `--ignore-rules`, `--ignore-user-config` and `--safe-mode` (both need an explicit
 `--model`; safe mode runs the turn in an isolated worker that never reads the
 profile). Also accepted: `--source <label>`, `--resume <id-or-title>`, `-c <title>`,
@@ -103,9 +103,9 @@ bootstrap, cold-owner resume and native Windows/macOS QA remain outstanding.
 The client preserves an explicit remote URL's existing authentication mechanism;
 it does not acquire or mint remote credentials.
 
-`tests/hermes_cli/test_gateway_chat_native.py` exercises native tmux/PTY classic
+`tests/iskra_cli/test_gateway_chat_native.py` exercises native tmux/PTY classic
 fresh input, detach, persisted-ID resume and one-shot through the ordinary daemon
-with a loopback model, isolated HOME/HERMES_HOME and caller cwd. Constructor
+with a loopback model, isolated HOME/ISKRA_HOME and caller cwd. Constructor
 instrumentation records no client AIAgent, writable session store or GatewayRunner. The test
 also denies an invalid approval choice, then reconnects and consents before a real
 terminal effect on an owned fixture. Stale-control/active-Stop native coverage and
@@ -116,8 +116,8 @@ plugin and specify the disposable gateway peer's checkout (the normal runner's
 hermetic environment deliberately removes arbitrary environment overrides):
 
 ```sh
-scripts/run_tests.sh -j 1 --file-retries 0 tests/hermes_cli/test_gateway_chat_native.py \
-  -p tests.hermes_cli.gateway_client_options --client-test-runtime-root=/path/to/runtime-checkout
+scripts/run_tests.sh -j 1 --file-retries 0 tests/iskra_cli/test_gateway_chat_native.py \
+  -p tests.iskra_cli.gateway_client_options --client-test-runtime-root=/path/to/runtime-checkout
 ```
 
 The receipt explicitly reports `caller_cwd_effect_verified`. On a cwd-capable

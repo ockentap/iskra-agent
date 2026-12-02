@@ -68,7 +68,7 @@ def test_retained_result_lookup_does_not_initialize_session_store(tmp_path, monk
     from tools import process_registry_results as receipts
 
     db_path = tmp_path / "state.db"
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     monkeypatch.setattr(receipts, "get_hermes_home", lambda: tmp_path)
     directory = tmp_path / "logs" / "process-results"
     directory.mkdir(parents=True)
@@ -170,7 +170,7 @@ def test_headless_terminal_result_survives_cli_exit(tmp_path, request):
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     url = f"http://127.0.0.1:{server.server_port}/v1"
-    env = {**os.environ, "HERMES_HOME": str(home), "HOME": str(tmp_path),
+    env = {**os.environ, "ISKRA_HOME": str(home), "HOME": str(tmp_path),
            "USERPROFILE": str(tmp_path), "TERMINAL_CWD": str(tmp_path),
            "OPENAI_BASE_URL": url, "OPENAI_API_KEY": "local-test-only",
            "PYTHONPATH": str(REPO_ROOT)}
@@ -237,14 +237,14 @@ def test_headless_terminal_result_survives_cli_exit(tmp_path, request):
     ''')
     def read_result(profile):
         result = subprocess.run([sys.executable, "-c", consumer, process_id],
-                                cwd=tmp_path, env={**env, "HERMES_HOME": str(profile)},
+                                cwd=tmp_path, env={**env, "ISKRA_HOME": str(profile)},
                                 check=True, stdin=subprocess.DEVNULL, capture_output=True,
                                 text=True, encoding="utf-8", timeout=30)
         return json.loads(result.stdout)
 
     receipt = json.loads((home / "logs" / "process-results" / f"{process_id}.json").read_text(encoding="utf-8"))
     assert receipt["parent_session_id"]  # CLI owner must be stamped before its reader starts.
-    env["HERMES_SESSION_ID"] = receipt["parent_session_id"]
+    env["ISKRA_SESSION_ID"] = receipt["parent_session_id"]
     recovered = read_result(home)
     assert recovered["result"]["status"] == "exited", recovered
     assert recovered["status"]["exit_code"] == 7, recovered
@@ -265,7 +265,7 @@ def test_receipts_are_bounded_redacted_and_session_scoped(tmp_path, monkeypatch)
     secret = "sk-" + "aB2cD3eF4gH5iJ6kL7mN8pQ9rS0tU1vW2xY3zA4bC5dE6fG7"
     from gateway.session_context import scoped_current_session_id
     from tools.process_registry_results import load_completed_results
-    monkeypatch.setenv("HERMES_SESSION_ID", "owner-session")
+    monkeypatch.setenv("ISKRA_SESSION_ID", "owner-session")
     sessions = []
     registry = ProcessRegistry()
     for index in range(3):

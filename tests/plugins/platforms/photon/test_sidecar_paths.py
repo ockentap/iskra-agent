@@ -2,7 +2,7 @@
 
 Hosted/managed images keep the plugin tree under an immutable
 ``/opt/hermes``; ``resolve_sidecar_dir`` must run in place when the deps are
-baked and current, and mirror the sidecar to the writable ``HERMES_HOME``
+baked and current, and mirror the sidecar to the writable ``ISKRA_HOME``
 volume when a runtime install is unavoidable.
 """
 
@@ -68,7 +68,7 @@ def test_mirror_refresh_updates_changed_files_and_keeps_node_modules(
     """Image update changes index.mjs → re-copied; installed deps survive."""
     monkeypatch.delenv("PHOTON_SIDECAR_DIR", raising=False)
     home = tmp_path / "home"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     source = tmp_path / "src"
     _seed_source(source)
     _freeze_writability(monkeypatch, writable=False)
@@ -106,7 +106,7 @@ def test_adapter_import_does_not_resolve_sidecar_dir(monkeypatch) -> None:
     """Importing the adapter must not probe the filesystem or mirror files.
 
     resolve_sidecar_dir() touch/unlink-probes the source tree and may copy
-    files to HERMES_HOME; the adapter and CLI resolve lazily on first use so
+    files to ISKRA_HOME; the adapter and CLI resolve lazily on first use so
     a bare import (plugin discovery, `iskra --help`, test collection) has
     no filesystem side effects.
     """
@@ -145,7 +145,7 @@ def test_mirror_carries_npmrc_release_age_gate(tmp_path, monkeypatch) -> None:
     """The read-only-tree mirror is where `npm ci`/`npm install` actually runs, so the
     sidecar's .npmrc (min-release-age, #134019) must be mirrored next to the lockfile."""
     monkeypatch.delenv("PHOTON_SIDECAR_DIR", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "home"))
     source = tmp_path / "src"
     _seed_source(source)
     (source / ".npmrc").write_text("min-release-age=14\n", encoding="utf-8")
@@ -174,7 +174,7 @@ def test_mirror_falls_back_to_the_source_for_a_deleted_or_renamed_profile_home(t
 
 
 def test_sealed_bundle_sidecar_mirrors_without_probing_source(tmp_path, monkeypatch) -> None:
-    """A user-writable sealed desktop bundle (macOS .app) must mirror to HERMES_HOME
+    """A user-writable sealed desktop bundle (macOS .app) must mirror to ISKRA_HOME
     without touching .hermes-write-probe inside the bundle."""
     import json
 
@@ -187,7 +187,7 @@ def test_sealed_bundle_sidecar_mirrors_without_probing_source(tmp_path, monkeypa
     )
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
 
     touches: list[Path] = []
     real_touch = Path.touch
@@ -241,7 +241,7 @@ def test_mirror_of_the_shipped_sidecar_carries_every_module(tmp_path, monkeypatc
     import shutil
 
     monkeypatch.delenv("PHOTON_SIDECAR_DIR", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "home"))
     source = tmp_path / "src"
     shutil.copytree(sidecar_paths.SOURCE_SIDECAR_DIR, source, ignore=shutil.ignore_patterns("node_modules"))
     _freeze_writability(monkeypatch, writable=False)
@@ -294,7 +294,7 @@ def test_install_sidecar_never_runs_npm_inside_a_sealed_bundle(tmp_path, monkeyp
     assert sorted(p.relative_to(bundle) for p in bundle.rglob("*")) == before
     assert rc == (0 if baked else 1)
     if not baked:
-        assert "HERMES_HOME" in capsys.readouterr().err
+        assert "ISKRA_HOME" in capsys.readouterr().err
 
 
 def test_sealed_bundle_without_deps_reports_the_failed_mirror_not_an_in_bundle_install(tmp_path, monkeypatch) -> None:
@@ -308,4 +308,4 @@ def test_sealed_bundle_without_deps_reports_the_failed_mirror_not_an_in_bundle_i
         photon_adapter._ensure_sidecar_deps_blocking()
 
     assert "npm ci" not in str(excinfo.value)
-    assert "HERMES_HOME" in str(excinfo.value)
+    assert "ISKRA_HOME" in str(excinfo.value)

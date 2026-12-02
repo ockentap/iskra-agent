@@ -40,7 +40,7 @@ def _fresh_memo():
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     def snapshot(config):  # fresh per call, like the real reader: the export extends its list
         return type("S", (), {"metrics": [GatewayMetric("hermes.gateway.up", 1, dict(_BASE))], "events": []})()
 

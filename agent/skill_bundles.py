@@ -1,6 +1,6 @@
 """Skill bundles — aliases that load multiple skills under one slash command.
 
-YAML files in ``<HERMES_HOME>/skill-bundles/`` (``name``, ``description``,
+YAML files in ``<ISKRA_HOME>/skill-bundles/`` (``name``, ``description``,
 ``skills: [...]``, optional ``instruction``; file stem = fallback name).
 ``/<bundle>`` loads every member skill into one user message. If a bundle and a
 skill share a slug, the bundle wins — slash dispatch checks bundles first, on purpose.
@@ -27,8 +27,8 @@ _bundles_cache_mtime: Optional[tuple] = None  # _bundles_sig() (content digests)
 
 
 def _bundles_dir() -> Path:
-    """Bundles directory: ``HERMES_BUNDLES_DIR`` override (tests) or ``<HERMES_HOME>/skill-bundles``."""
-    override = os.environ.get("HERMES_BUNDLES_DIR")
+    """Bundles directory: ``ISKRA_BUNDLES_DIR`` override (tests) or ``<ISKRA_HOME>/skill-bundles``."""
+    override = os.environ.get("ISKRA_BUNDLES_DIR")
     return Path(override).expanduser() if override else get_hermes_home() / "skill-bundles"
 
 

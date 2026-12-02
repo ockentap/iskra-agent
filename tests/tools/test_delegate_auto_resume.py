@@ -2,7 +2,7 @@
 ``MAX_AUTO_ATTEMPTS`` times, and never once its parent moved on (the parent wins).
 
 Only the model is scripted; the child build, registry, SessionDB, async dispatch, durable records and the scheduler's
-own tick are real, against a temp HERMES_HOME.
+own tick are real, against a temp ISKRA_HOME.
 """
 
 import json

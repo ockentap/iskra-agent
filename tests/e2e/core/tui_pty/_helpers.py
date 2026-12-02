@@ -9,7 +9,7 @@ Every transcript word the fake provider streams is a unique token (``<tag>w<NNN>
 *word ledger* over the captured text tells lost, duplicated and reordered words apart.
 
 Isolation: the tmux server has its own socket and a config written into the test's tmp dir;
-the TUI gets a sandbox HOME/HERMES_HOME wired only to the loopback fake provider; cleanup kills
+the TUI gets a sandbox HOME/ISKRA_HOME wired only to the loopback fake provider; cleanup kills
 the tmux server and every process of the pane's session by session id, never by pattern.
 """
 
@@ -73,13 +73,13 @@ def require_tui() -> None:
     ) if not ok]
     if not missing:
         return
-    if os.environ.get("HERMES_E2E_REQUIRE_TUI") == "1" and missing != ["tmux"]:
-        pytest.fail(f"{missing} missing but HERMES_E2E_REQUIRE_TUI=1")
+    if os.environ.get("ISKRA_E2E_REQUIRE_TUI") == "1" and missing != ["tmux"]:
+        pytest.fail(f"{missing} missing but ISKRA_E2E_REQUIRE_TUI=1")
     pytest.skip(f"needs {missing}")
 
 
 def private_tui_dir(root: Path) -> Path:
-    """A private copy of the prebuilt bundle for ``HERMES_TUI_DIR``.
+    """A private copy of the prebuilt bundle for ``ISKRA_TUI_DIR``.
 
     A checkout launch of ``iskra --tui`` re-runs esbuild on ``ui-tui/dist/entry.js`` every
     time, non-atomically, so a TUI started by another worker (or another e2e suite) while it
@@ -247,14 +247,14 @@ class TmuxTui:
             # window-size manual must be set after the session exists (tmux 3.3 dies on it here).
             "set -g history-limit 100000\nset -g status off\nset -g remain-on-exit on\n"
             "set -g default-terminal tmux-256color\nset -g escape-time 10\n", encoding="utf-8")
-        env = hermes_child_env(lambda k: not k.startswith(("HERMES_", "TMUX", "OPENAI_", "OPENROUTER_", "ANTHROPIC_")))
-        env.update(HOME=str(self.home), HERMES_HOME=str(self.hermes_home), PYTHONPATH=str(REPO_ROOT),
+        env = hermes_child_env(lambda k: not k.startswith(("ISKRA_", "TMUX", "OPENAI_", "OPENROUTER_", "ANTHROPIC_")))
+        env.update(HOME=str(self.home), ISKRA_HOME=str(self.hermes_home), PYTHONPATH=str(REPO_ROOT),
                    TMPDIR=str(root / "tmp"), LANG="C.UTF-8", LC_ALL="C.UTF-8", PYTHONUNBUFFERED="1",
-                   HERMES_STATE_DB_GUARD_BYPASS="1", HERMES_TUI_INLINE="1" if inline else "0",
+                   ISKRA_STATE_DB_GUARD_BYPASS="1", ISKRA_TUI_INLINE="1" if inline else "0",
                    **prebuilt_tui_env(tui_dir or private_tui_dir(root)))
         env.update(env_extra or {})
-        self._gateway_home = env["HERMES_HOME"]  # env_extra may point several TUIs at one home
-        argv = [sys.executable, "-m", "hermes_cli.main", "--tui", *args]
+        self._gateway_home = env["ISKRA_HOME"]  # env_extra may point several TUIs at one home
+        argv = [sys.executable, "-m", "iskra_cli.main", "--tui", *args]
         subprocess.run(["tmux", "-S", self.sock, "-f", str(conf), "new-session", "-d", "-s", "p",
                         "-x", str(cols), "-y", str(rows), "-c", str(root / "work"), *argv],
                        env=env, check=True, timeout=30)

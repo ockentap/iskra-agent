@@ -122,7 +122,7 @@ def _detect_kanban() -> bool:
     # Mirror tools/kanban_tools.py: a dispatcher-spawned worker (env vars, but
     # only when this execution OWNS the task — delegate children / in-process
     # cron see the worker's vars) or a profile opted into the kanban toolset.
-    if os.getenv("HERMES_KANBAN_TASK") or os.getenv("HERMES_KANBAN_BOARD"):
+    if os.getenv("ISKRA_KANBAN_TASK") or os.getenv("ISKRA_KANBAN_BOARD"):
         try:
             from agent.delegation_context import is_dispatcher_owned_worker_context
             owned = is_dispatcher_owned_worker_context()
@@ -214,15 +214,15 @@ def _raw_config_cache_clear() -> None:
 
 def _config_cache_key(config_path: Path) -> Optional[tuple[Any, ...]]:
     """``(path, *backend cache version)`` identity of config.yaml, or None when unreadable/absent."""
-    from hermes_cli.config_backend import config_cache_version_or_none
+    from iskra_cli.config_backend import config_cache_version_or_none
     version = config_cache_version_or_none(config_path)
     return None if version is None else (str(config_path), *version)
 
 
 def _load_raw_config() -> dict[str, Any]:
-    """Read config.yaml with a version-keyed cache (no hermes_cli.config import)."""
+    """Read config.yaml with a version-keyed cache (no iskra_cli.config import)."""
     from agent.safe_worker_policy import worker_config_snapshot
-    from hermes_cli.config_backend import config_exists, read_config_doc
+    from iskra_cli.config_backend import config_exists, read_config_doc
 
     snapshot = worker_config_snapshot()
     if snapshot is not None:
@@ -268,7 +268,7 @@ def _expand_path(entry: str) -> Path:
 
 
 def _home_relative(p: Path) -> Path:
-    """Anchor a relative config path at HERMES_HOME; absolute paths pass through."""
+    """Anchor a relative config path at ISKRA_HOME; absolute paths pass through."""
     from hermes_constants import get_hermes_home
     return p if p.is_absolute() else get_hermes_home() / p
 
@@ -280,12 +280,12 @@ ESSENTIAL_SKILLS: frozenset = frozenset({"hermes-agent"})
 
 def get_disabled_skill_names(platform: str | None = None) -> set[str]:
     """Disabled skill names from config.yaml: global list ∪ platform list
-    (*platform* defaults to ``HERMES_PLATFORM`` / ``HERMES_SESSION_PLATFORM``)."""
+    (*platform* defaults to ``ISKRA_PLATFORM`` / ``ISKRA_SESSION_PLATFORM``)."""
     skills_cfg = _skills_cfg()
     if skills_cfg is None:
         return set()
     from gateway.session_context import get_session_env
-    resolved_platform = platform or os.getenv("HERMES_PLATFORM") or get_session_env("HERMES_SESSION_PLATFORM")
+    resolved_platform = platform or os.getenv("ISKRA_PLATFORM") or get_session_env("ISKRA_SESSION_PLATFORM")
     disabled = _normalize_string_set(skills_cfg.get("disabled"))
     platform_disabled = (skills_cfg.get("platform_disabled") or {}).get(resolved_platform) if resolved_platform else None
     if platform_disabled is not None:
@@ -339,8 +339,8 @@ def _config_str_list(raw) -> list[str]:
 
 def get_external_skills_dirs() -> list[Path]:
     """Validated, deduplicated ``skills.external_dirs`` (existing dirs only). Entries
-    are ``~``/``${VAR}`` expanded, relative to HERMES_HOME; the local skills dir is skipped."""
-    from hermes_cli.config_backend import config_exists
+    are ``~``/``${VAR}`` expanded, relative to ISKRA_HOME; the local skills dir is skipped."""
+    from iskra_cli.config_backend import config_exists
     config_path = get_config_path()
     if not config_exists(config_path):
         return []
@@ -369,7 +369,7 @@ def get_external_skills_dirs() -> list[Path]:
 
 def get_skill_create_dir() -> Optional[Path]:
     """Configured ``skills.create_dir`` (need not exist yet), or None when unset;
-    relative to HERMES_HOME; a value equal to the local skills dir counts as unset."""
+    relative to ISKRA_HOME; a value equal to the local skills dir counts as unset."""
     raw = _skills_cfg_get("create_dir")
     entry = str(raw).strip() if raw and isinstance(raw, (str, os.PathLike)) else ""
     if not entry:
@@ -574,7 +574,7 @@ def is_project_root_trusted(root: Path) -> bool:
 
 def _candidate_project_skills_dirs(root: Path) -> list[Path]:
     """Existing skill dirs under *root*, excluding the profile's own skills dir
-    (HERMES_HOME itself may live inside a git checkout)."""
+    (ISKRA_HOME itself may live inside a git checkout)."""
     local_skills = get_skills_dir().resolve()
     dirs: list[Path] = []
     for cand in (root / sub for sub in PROJECT_SKILLS_SUBDIRS):
@@ -615,7 +615,7 @@ def get_untrusted_project_skills_root() -> Optional[tuple[Path, int]]:
 # Scan-time injection defense: trust is a repo-level decision made once, but a
 # `git pull` could inject a malicious skill into an already-trusted repo. Every
 # project SKILL.md is scanned with the hub's skills_guard scanner (content-hash
-# cached under HERMES_HOME, never inside the repo); "dangerous" excludes the
+# cached under ISKRA_HOME, never inside the repo); "dangerous" excludes the
 # skill from index, list, view and slash commands ("caution" loads, as on the hub).
 
 # ── Project skill quarantine (scan-time injection defense) ──────────────── Trust (`iskra skills trust`)
@@ -626,7 +626,7 @@ def get_untrusted_project_skills_root() -> Optional[tuple[Path, int]]:
 # hub uses (content-hash cached, so the cost is one scan per skill per content change). A "dangerous"
 # verdict quarantines the skill: it is excluded from the index, skills_list, skill_view, and slash commands.
 # "caution" loads (matches hub behavior for prose-level keyword hits) — the quarantine is for
-# high-confidence findings only. The scan cache lives under HERMES_HOME, never inside the repo (we don't
+# high-confidence findings only. The scan cache lives under ISKRA_HOME, never inside the repo (we don't
 # write artifacts into the user's checkout).
 _PROJECT_SCAN_SOURCE = "project-local"
 _PROJECT_QUARANTINE_CACHE: dict[str, bool] = {}  # skill_dir -> quarantined
@@ -676,7 +676,7 @@ def normalize_skill_lookup_name(identifier: str) -> str:
         return raw_identifier.lstrip("/")
     # Resolve the primary root via tools.skills_tool at CALL time: tests patch
     # ``tools.skills_tool.SKILLS_DIR`` and skill_view() enforces ``_skills_dir()``
-    # (which follows the live profile-scoped HERMES_HOME), so normalization
+    # (which follows the live profile-scoped ISKRA_HOME), so normalization
     # must agree with that exact root. Import deferred (cycle).
     try:
         # See #67277.
@@ -812,7 +812,7 @@ def _expand_skill_config_path(value: str) -> str:
     """Expand ``~`` / ``$HOME`` against the HOME Hermes injects into tool subprocesses.
 
     Skill config defaults describe paths the agent hands to tools, so in a container where the
-    control process HOME (``/opt/data``) differs from the tool HOME (``{HERMES_HOME}/home``) a
+    control process HOME (``/opt/data``) differs from the tool HOME (``{ISKRA_HOME}/home``) a
     plain ``expanduser`` pointed the prompt at a path no tool would ever read (#12260).
     """
     subprocess_home = get_subprocess_home()

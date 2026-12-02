@@ -79,6 +79,9 @@ def _sandbox(tmp_path, *, hermes=None, before_stage=""):
         """))
     _script(stubs / "mktemp", f"{before_stage}\nexec {shlex.quote(shutil.which('mktemp'))} \"$@\"\n")
     if hermes is not None:
+        # The shipped docs invoke the `iskra` entry point; stub it (and the legacy
+        # name) so the block resolves the same interpreter either way.
+        _script(stubs / "iskra", f"echo {hermes}\n")
         _script(stubs / "hermes", f"echo {hermes}\n")
     return home, {"HOME": str(home), "PATH": f"{stubs}{os.pathsep}{system_path}", "LC_ALL": "C"}
 

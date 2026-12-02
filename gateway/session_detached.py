@@ -114,7 +114,7 @@ def chat_running_key(runner, route, entry) -> str:
 
 
 def session_env_source(runner, source):
-    """The source a turn's session variables (``HERMES_SESSION_PLATFORM``, ``_CHAT_ID``, ...) name.
+    """The source a turn's session variables (``ISKRA_SESSION_PLATFORM``, ``_CHAT_ID``, ...) name.
     A conversation its chat moved past binds the local view a Desktop session's turn binds
     (``local_source``): whatever it schedules for "here" reaches the apps, never the chat."""
     key = detached_route_of(source)
@@ -122,7 +122,7 @@ def session_env_source(runner, source):
         if getattr(source, 'shared_session', False) and source.chat_type != 'dm':
             # A shared chat's route has no user (Telegram observe commands keep the sender only for
             # slash access): kanban/cron/send_message rebuild routes from these vars. The sender
-            # still reaches tools as HERMES_SESSION_ACTOR_*, bound from the SessionContext.
+            # still reaches tools as ISKRA_SESSION_ACTOR_*, bound from the SessionContext.
             return dataclasses.replace(source, user_id=None, user_id_alt=None, user_name=None)
         return source
     from gateway.session_authorities import active_authority

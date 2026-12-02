@@ -16,9 +16,9 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from hermes_cli import kanban_db as kb
-from hermes_cli import kanban_db_connect as kbc
-from hermes_cli import projects_db as pdb
+from iskra_cli import kanban_db as kb
+from iskra_cli import kanban_db_connect as kbc
+from iskra_cli import projects_db as pdb
 
 
 def _load_plugin_router():
@@ -35,7 +35,7 @@ def _load_plugin_router():
 def kanban_home(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     kb.init_db()
     return home

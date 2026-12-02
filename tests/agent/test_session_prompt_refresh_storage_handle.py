@@ -17,7 +17,7 @@ from tests.fakes.fake_llm_provider import FakeLLMServer
 
 @pytest.fixture
 def profile(monkeypatch, tmp_path):
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["ISKRA_HOME"])
     project = tmp_path / "project"
     with FakeLLMServer() as srv:
         _write_profile(home, srv.base_url, project)

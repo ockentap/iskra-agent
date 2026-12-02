@@ -16,7 +16,7 @@ pytestmark = pytest.mark.platforms("windows")
 
 @pytest.mark.parametrize("channel", ["stable", "main"])
 def test_installer_reads_the_channel_hermes_recorded(tmp_path, monkeypatch, channel):
-    from hermes_cli.update_channel import set_install_channel
+    from iskra_cli.update_channel import set_install_channel
 
     powershell = shutil.which("powershell")
     if not powershell:
@@ -24,7 +24,7 @@ def test_installer_reads_the_channel_hermes_recorded(tmp_path, monkeypatch, chan
     home = tmp_path / "home"
     install = home / "hermes-agent"
     install.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     set_install_channel(channel, install)
     script = (f". '{ROOT / 'scripts' / 'install.ps1'}' -InstallDir '{install}' -HermesHome '{home}'\n"
               "Write-Output \"channel=$(Get-ChosenChannel)\"\n")

@@ -432,7 +432,7 @@ def _register_child(
     if owner_session_id is None:
         with _quiet(None):
             from gateway.session_context import get_session_env
-            owner_session_id = get_session_env("HERMES_UI_SESSION_ID", "") or None
+            owner_session_id = get_session_env("ISKRA_UI_SESSION_ID", "") or None
     if owner_session_id and (owner_transport is None or owner_session_record is None):
         owner_transport, owner_session_record = _capture_gateway_steer_authority(owner_session_id)
     _raw_depth = getattr(child, "_delegate_depth", 1)
@@ -577,7 +577,7 @@ def _validate_child_output_schema(
     _history = result.get("messages") if isinstance(result.get("messages"), list) else None
     try:
         # Same identity as the main child turn: this runs on the parent worker's thread, and an
-        # unmarked turn is misread as the dispatcher-owned worker by every HERMES_KANBAN_* gate.
+        # unmarked turn is misread as the dispatcher-owned worker by every ISKRA_KANBAN_* gate.
         from agent.delegation_context import delegated_child_context
         from agent.subagents.routes import child_profile_scope
         with child_profile_scope(child), delegated_child_context(str(getattr(child, "session_id", "") or "")):
@@ -774,7 +774,7 @@ def _build_child_goal_message(goal: str, images: list[str], child) -> Any:
         from agent.image_routing import build_native_content_parts, decide_image_input_mode
         cfg = None
         with _quiet(None):
-            from hermes_cli.config import load_config_readonly
+            from iskra_cli.config import load_config_readonly
             cfg = load_config_readonly()
         mode = decide_image_input_mode(
             str(getattr(child, "provider", "") or ""), str(getattr(child, "model", "") or ""), cfg,

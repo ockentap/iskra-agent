@@ -11,7 +11,7 @@ interface BrowserSettingsOptions {
 
 /** This page's hosted gateway, the same scope `createBrowserSettings` keys on. */
 export function browserPageBasePath(): string {
-  return normalizeBasePath((window as Window & BrowserHostGlobals).__HERMES_BASE_PATH__)
+  return normalizeBasePath((window as Window & BrowserHostGlobals).__ISKRA_BASE_PATH__)
 }
 
 /**

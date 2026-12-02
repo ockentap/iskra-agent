@@ -3,7 +3,7 @@
   RL_TREE=<tree> RL_URL=... RL_KEY=... python worker.py <arm> <out.jsonl> <rep>
 Each child is a subagent-shaped AIAgent (platform="subagent", no context files, no memory) whose
 ephemeral system prompt is a per-session tail that differs between A/C and B, and does
-a small real task with real tools in a temp HERMES_HOME. Per-call usage is taken from the agent's own
+a small real task with real tools in a temp ISKRA_HOME. Per-call usage is taken from the agent's own
 usage accounting.
 """
 import json, os, sys, tempfile, time, uuid
@@ -12,7 +12,7 @@ ARM, OUT, REP = sys.argv[1], sys.argv[2], int(sys.argv[3])
 TREE, URL, KEY = os.environ["RL_TREE"], os.environ["RL_URL"], os.environ.pop("RL_KEY")
 MODEL = os.environ.get("RL_MODEL", "anthropic/claude-fable-5.2")
 for var in list(os.environ):
-    if var.endswith(("_API_KEY", "_TOKEN")) or var.startswith(("HERMES_", "TERMINAL_")):
+    if var.endswith(("_API_KEY", "_TOKEN")) or var.startswith(("ISKRA_", "TERMINAL_")):
         os.environ.pop(var, None)
 sys.path.insert(0, os.path.join(TREE, "evals", "core_tool_deferral"))
 from sandbox import isolate_host
@@ -33,7 +33,7 @@ with open(os.path.join(ws, "AGENTS.md"), "w", encoding="utf-8") as f:
 for name, n in (("alpha", 4127), ("beta", 9310), ("gamma", 5586)):
     with open(os.path.join(ws, f"{name}.txt"), "w", encoding="utf-8") as f:
         f.write(f"The {name} number is {n}.\n")
-os.environ["HERMES_HOME"] = home
+os.environ["ISKRA_HOME"] = home
 os.environ["TERMINAL_CWD"] = ws
 os.chdir(ws)
 sys.path.insert(0, TREE)

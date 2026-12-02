@@ -18,7 +18,7 @@ _KEY = "sk-ant-api03-" + "Zq7Wm2Xr9Lk4Pv8Ty3Nb6Hc1Jd5Fg0Se" * 2
 def test_exhausted_error_message_is_redacted_on_disk_even_with_redaction_disabled(tmp_path, monkeypatch):
     home = tmp_path / "hermes"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.setattr("agent.redact._REDACT_ENABLED", False)
     (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"anthropic": [
         {"id": "k1", "label": "a", "auth_type": "api_key", "priority": 0, "source": "manual",
@@ -43,7 +43,7 @@ def test_string_error_body_reason_is_redacted_on_disk(tmp_path, monkeypatch):
 
     home = tmp_path / "hermes"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.setattr("agent.redact._REDACT_ENABLED", False)
     (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"anthropic": [
         {"id": "k1", "label": "a", "auth_type": "api_key", "priority": 0, "source": "manual",

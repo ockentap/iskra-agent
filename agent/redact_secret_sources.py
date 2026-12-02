@@ -2,7 +2,7 @@
 command sources, ...).
 
 The shape-based passes in ``agent.redact`` cannot recognise an arbitrary vault value (a
-``DATABASE_URL``, an opaque field with no vendor prefix), so ``hermes_cli.env_loader`` publishes
+``DATABASE_URL``, an opaque field with no vendor prefix), so ``iskra_cli.env_loader`` publishes
 each home's applied values here whenever it publishes that home's snapshot, and every
 ``redact_sensitive_text`` caller plus the tool-result builder scrub them by exact substring.
 
@@ -46,7 +46,7 @@ _SECRET_LINE_RE = re.compile(r"[A-Za-z0-9+/=]{16,}")
 
 # home key -> its registered exact values, longest first; or, until a scrub first reads it, the applied
 # ``{name: value}`` map. Classifying imports agent.redact, which latches security.redact_secrets at import,
-# and startup publishes from load_hermes_dotenv BEFORE hermes_cli/main.py bridges that setting.
+# and startup publishes from load_hermes_dotenv BEFORE iskra_cli/main.py bridges that setting.
 _VALUES_BY_HOME: dict[str, tuple[str, ...] | dict[str, str]] = {}
 _LOCK = threading.Lock()
 

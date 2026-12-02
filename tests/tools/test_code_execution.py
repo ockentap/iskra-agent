@@ -169,11 +169,11 @@ class TestExecuteCodeRemoteTempDir(unittest.TestCase):
         self.assertIn(". ./sandbox.env", run_cmd)
         env_ship = next(c for c in ship_mock.call_args_list
                         if c.args[1].endswith("sandbox.env"))
-        self.assertIn("HERMES_RPC_DIR=/data/data/com.termux/files/usr/tmp/hermes_exec_",
+        self.assertIn("ISKRA_RPC_DIR=/data/data/com.termux/files/usr/tmp/hermes_exec_",
                       env_ship.args[2])
 
     def test_timezone_shell_quoted_in_remote_execution(self):
-        """HERMES_TIMEZONE must be shell-quoted in the sourced sandbox.env file
+        """ISKRA_TIMEZONE must be shell-quoted in the sourced sandbox.env file
         to prevent injection at source time."""
         class FakeEnv:
             def __init__(self):
@@ -203,7 +203,7 @@ class TestExecuteCodeRemoteTempDir(unittest.TestCase):
              patch("tools.code_kernel_remote._remote_write"), \
              patch("tools.code_execution_tool.threading.Thread",
                    return_value=fake_thread), \
-             patch.dict(os.environ, {"HERMES_TIMEZONE": malicious_tz}):
+             patch.dict(os.environ, {"ISKRA_TIMEZONE": malicious_tz}):
             result = json.loads(_execute_remote("print('hello')", "task-1", ["terminal"]))
 
         self.assertEqual(result["status"], "success")
@@ -265,14 +265,14 @@ class TestRemoteSharedHostLockdown(unittest.TestCase):
                              if c.args[1].endswith(env_name)), None)
             self.assertIsNotNone(env_ship, f"{env_name} was not shipped")
             token_line = next(l for l in env_ship.args[2].splitlines()
-                              if l.startswith("HERMES_RPC_TOKEN="))
+                              if l.startswith("ISKRA_RPC_TOKEN="))
             token = token_line.split("=", 1)[1].strip("'\"")
             self.assertTrue(token)
             self.assertFalse(any(token in c for c in commands),
                              f"{env_name} token appeared in a remote command line")
             ships[env_name], tokens[env_name] = env_ship, token
         run_cmd = next(c for c in commands if "python3 script.py" in c)
-        self.assertNotIn("HERMES_RPC_TOKEN=", run_cmd)
+        self.assertNotIn("ISKRA_RPC_TOKEN=", run_cmd)
         if sys.platform == "win32":
             return
         # Behaviour, not command text: replay the recorded setup + launch
@@ -295,11 +295,11 @@ class TestRemoteSharedHostLockdown(unittest.TestCase):
         with open(f"{local}/sandbox.env", "w") as fh:
             fh.write(env_ship.args[2])
         with open(f"{local}/script.py", "w") as fh:
-            fh.write("import os, sys\nprint(os.environ['HERMES_RPC_TOKEN'])\nsys.exit(7)\n")
+            fh.write("import os, sys\nprint(os.environ['ISKRA_RPC_TOKEN'])\nsys.exit(7)\n")
         # The env reaches the child, its exit code is the command's, and the
         # token never leaks into the outer shell (the backend's session
         # snapshot dump; issue #71296 class).
-        run = sh(run_cmd + ' ; echo "[${HERMES_RPC_TOKEN:-}]"')
+        run = sh(run_cmd + ' ; echo "[${ISKRA_RPC_TOKEN:-}]"')
         self.assertEqual(run.stdout.splitlines(), [token, "[]"], run.stderr)
         self.assertEqual(sh(run_cmd).returncode, 7)
 
@@ -653,7 +653,7 @@ class TestEnvVarFiltering(unittest.TestCase):
     def test_timezone_injected_when_set(self):
         env_backup = os.environ.copy()
         try:
-            os.environ["HERMES_TIMEZONE"] = "America/New_York"
+            os.environ["ISKRA_TIMEZONE"] = "America/New_York"
             child_env = self._get_child_env()
             if sys.platform == "win32":
                 # The MSVC runtime only parses POSIX-form TZ; an IANA name yields a wrong
@@ -837,7 +837,7 @@ class TestLoadConfig(unittest.TestCase):
         mock_cli = MagicMock()
         mock_cli.CLI_CONFIG = {"code_execution": {"timeout": 999}}
         with patch.dict("sys.modules", {"cli": mock_cli}), \
-             patch("hermes_cli.config.load_config_readonly", return_value={}):
+             patch("iskra_cli.config.load_config_readonly", return_value={}):
             result = _load_config()
         self.assertEqual(result, {})
 
@@ -990,7 +990,7 @@ class TestHeadTailTruncation(unittest.TestCase):
     @pytest.mark.platforms("posix")
     def test_spill_keeps_group_bits_of_existing_cache_dir(self):
         """Tightening an existing cache/exec drops world bits only: a shared-group home
-        (HERMES_HOME_MODE=2770) keeps group access; the spill file itself is 0600."""
+        (ISKRA_HOME_MODE=2770) keeps group access; the spill file itself is 0600."""
         import stat as stat_mod
         from hermes_constants import get_hermes_dir
         from tools.code_execution_tool import _spill_full_stdout
@@ -1010,7 +1010,7 @@ class TestRpcTokenAuthorization(unittest.TestCase):
     """The per-session RPC token must gate socket dispatch (fail-closed).
 
     Regression coverage for the execute_code tool-socket hardening: a
-    request without the matching HERMES_RPC_TOKEN must be rejected before
+    request without the matching ISKRA_RPC_TOKEN must be rejected before
     the tool is dispatched, while a request carrying the correct token
     round-trips normally.
     """

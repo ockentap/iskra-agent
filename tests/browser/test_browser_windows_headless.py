@@ -23,8 +23,8 @@ def home(monkeypatch, tmp_path):
     home = tmp_path / ".hermes"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("ISKRA_RUNTIME_DIR", str(tmp_path / "tools"))
     monkeypatch.setattr("browser.session_cloud.chromium_args", list)
     bs_cloud.reset_caches()
     yield home

@@ -6,7 +6,7 @@ Covers:
 - search() error paths — HTTP error, request error, missing creds, mutually-exclusive domain filters,
   200-OK error envelope
 - Request payload shape — model, tools list, allowed_domains/excluded_domains filters
-- OAuth credential resolution end-to-end through hermes_cli.auth_xai
+- OAuth credential resolution end-to-end through iskra_cli.auth_xai
 - _is_backend_available("xai") integration with tools.web_tools
 - _get_backend() accepts "xai" as a configured backend
 """
@@ -65,7 +65,7 @@ class TestXAIProviderIsAvailable:
     def test_unavailable_when_auth_store_corrupted(self, monkeypatch, tmp_path):
         """A malformed auth.json must not crash availability scans."""
         monkeypatch.delenv("XAI_API_KEY", raising=False)
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
         (tmp_path / "auth.json").write_text("not json at all }{")
 
         from plugins.web.xai.provider import XAIWebSearchProvider
@@ -396,7 +396,7 @@ class TestXAIBackendWiring:
 
         monkeypatch.setenv("XAI_API_KEY", "sk-xai-test")
         with patch(
-            "hermes_cli.auth_xai.resolve_xai_http_credentials",
+            "iskra_cli.auth_xai.resolve_xai_http_credentials",
             side_effect=AssertionError("must not call resolver"),
         ):
             assert web_tools._is_backend_available("xai") is True
@@ -430,14 +430,14 @@ class TestXAIBackendWiring:
 
 
 # ---------------------------------------------------------------------------
-# OAuth credential resolution (end-to-end through hermes_cli.auth_xai)
+# OAuth credential resolution (end-to-end through iskra_cli.auth_xai)
 # ---------------------------------------------------------------------------
 
 
 class TestXAIProviderOAuthPath:
     """Verifies the provider works when credentials come from the OAuth
     credential pool (``iskra auth`` sign-in) rather than an env-var key.
-    The full ``hermes_cli.auth_xai.resolve_xai_http_credentials`` chain is exercised
+    The full ``iskra_cli.auth_xai.resolve_xai_http_credentials`` chain is exercised
     against a temporary auth store.
     """
 
@@ -446,8 +446,8 @@ class TestXAIProviderOAuthPath:
 
         # Force the env-var fallback to fail so resolution must go via OAuth.
         monkeypatch.delenv("XAI_API_KEY", raising=False)
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-        monkeypatch.setenv("HERMES_XAI_BASE_URL", "https://proxy.x.ai/v1/")
+        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("ISKRA_XAI_BASE_URL", "https://proxy.x.ai/v1/")
         (tmp_path / "auth.json").write_text(json.dumps({
             "version": 1,
             "active_provider": "xai-oauth",
@@ -483,10 +483,10 @@ class TestXAIProviderOAuthPath:
         pair only to ``providers.xai-oauth`` leaves the manual row stale and
         breaks the next main-runtime load.
         """
-        from hermes_cli.runtime_provider import resolve_runtime_provider
-        from hermes_cli.auth_xai import resolve_xai_http_credentials
+        from iskra_cli.runtime_provider import resolve_runtime_provider
+        from iskra_cli.auth_xai import resolve_xai_http_credentials
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
         monkeypatch.delenv("XAI_API_KEY", raising=False)
         monkeypatch.delenv("XAI_OAUTH_ACCESS_TOKEN", raising=False)
         (tmp_path / "config.yaml").write_text(
@@ -531,7 +531,7 @@ class TestXAIProviderOAuthPath:
             }
 
         monkeypatch.setattr(
-            "hermes_cli.auth.refresh_xai_oauth_pure",
+            "iskra_cli.auth.refresh_xai_oauth_pure",
             fake_refresh,
         )
 

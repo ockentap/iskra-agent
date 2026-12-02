@@ -178,7 +178,7 @@ lsp:
 For "manual" entries, install the server through whatever toolchain
 manager makes sense for that language (rustup, ghcup, opam, brew,
 …). Iskra auto-detects the binary on PATH or in
-`<HERMES_HOME>/lsp/bin/`.
+`<ISKRA_HOME>/lsp/bin/`.
 
 ### PowerShell
 
@@ -195,7 +195,7 @@ host. Setup:
    `PowerShellEditorServices/Start-EditorServices.ps1`. Either:
    - set `lsp.servers.powershell.command: ["/path/to/bundle"]` in
      `config.yaml`, or
-   - extract it to `<HERMES_HOME>/lsp/PowerShellEditorServices`, or
+   - extract it to `<ISKRA_HOME>/lsp/PowerShellEditorServices`, or
    - export `PSES_BUNDLE_PATH=/path/to/bundle`.
 
 `iskra lsp status` reports `installed` once `pwsh` is found; if the
@@ -232,7 +232,7 @@ line only works behind a client-hosted `tsserver` tunnel (the VS Code /
 Neovim setup) that Iskra's generic client does not run, so it never
 publishes diagnostics. If an earlier Iskra installed 3.x, the log shows a
 one-time `vue-language-server: ... 3.x` warning; delete
-`<HERMES_HOME>/lsp/node_modules/@vue` and `<HERMES_HOME>/lsp/bin/vue-language-server*`,
+`<ISKRA_HOME>/lsp/node_modules/@vue` and `<ISKRA_HOME>/lsp/bin/vue-language-server*`,
 then run `iskra lsp install vue-language-server` (the recipe co-installs the
 TypeScript SDK).
 
@@ -306,22 +306,22 @@ lsp:
   # trusted_workspaces: ["~/code/my-app"]
 
   # How to handle missing server binaries.
-  #   auto    — install via npm/pip/go install into <HERMES_HOME>/lsp/bin
+  #   auto    — install via npm/pip/go install into <ISKRA_HOME>/lsp/bin
   #   manual  — only use binaries already on PATH
   install_strategy: auto
 
   # Node package manager for the npm-based servers: npm (default), pnpm
-  # or yarn. Installs still land in <HERMES_HOME>/lsp/node_modules; a
+  # or yarn. Installs still land in <ISKRA_HOME>/lsp/node_modules; a
   # manager that is configured but not installed — or a value outside
   # npm|pnpm|yarn — skips the install with a warning instead of silently
   # using npm, so a pnpm/yarn supply-chain policy (minimumReleaseAge,
   # allowBuilds, …) is never bypassed. Yarn Berry (2+): its default PnP
   # linker writes no node_modules/.bin, so set `nodeLinker: node-modules`
-  # in <HERMES_HOME>/lsp/.yarnrc.yml. pnpm 11 blocks git-hosted transitive
+  # in <ISKRA_HOME>/lsp/.yarnrc.yml. pnpm 11 blocks git-hosted transitive
   # deps by default (ERR_PNPM_EXOTIC_SUBDEP); @vue/language-server 2.x pulls
   # one in, so under pnpm that server is skipped with the pnpm error in the
   # log — install it once with npm, or relax block-exotic-subdeps in
-  # <HERMES_HOME>/lsp/.npmrc if your policy allows it.
+  # <ISKRA_HOME>/lsp/.npmrc if your policy allows it.
   package_manager: npm
 
   # How long an unused language-server client stays alive (seconds).
@@ -388,8 +388,8 @@ affecting the other servers.
 ## Installation locations
 
 When `install_strategy: auto`, Iskra installs binaries into
-`<HERMES_HOME>/lsp/bin/`. NPM packages land in
-`<HERMES_HOME>/lsp/node_modules/` with bin symlinks one level up.
+`<ISKRA_HOME>/lsp/bin/`. NPM packages land in
+`<ISKRA_HOME>/lsp/node_modules/` with bin symlinks one level up.
 Go binaries come from `go install` with `GOBIN` pointed at the
 staging dir.
 
@@ -479,7 +479,7 @@ lsp:
 
 **`iskra lsp status` shows a server as "missing"**
 
-The binary isn't on PATH and isn't in `<HERMES_HOME>/lsp/bin/`. Run
+The binary isn't on PATH and isn't in `<ISKRA_HOME>/lsp/bin/`. Run
 `iskra lsp install <server_id>` to attempt an auto-install, or
 install the binary manually through the language's normal toolchain.
 

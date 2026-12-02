@@ -183,7 +183,7 @@ _FACTORIES = {"modal": _modal_env, "managed_modal": _managed_modal_env, "daytona
 def make_backend(tmp_path, monkeypatch):
     """``make_backend(name, accepts_askpass=True, password=True)`` -> (env, runner)."""
     monkeypatch.delenv("SUDO_PASSWORD", raising=False)
-    monkeypatch.delenv("HERMES_INTERACTIVE", raising=False)
+    monkeypatch.delenv("ISKRA_INTERACTIVE", raising=False)
     terminal_tool.set_sudo_password_callback(None)
     stops = []
 
@@ -300,7 +300,7 @@ def test_local_backend_sudo_rejecting_askpass_falls_back_to_stdin_form(tmp_path,
     from tools.environments.local import LocalEnvironment
 
     monkeypatch.delenv("SUDO_PASSWORD", raising=False)
-    monkeypatch.delenv("HERMES_INTERACTIVE", raising=False)
+    monkeypatch.delenv("ISKRA_INTERACTIVE", raising=False)
     terminal_tool.set_sudo_password_callback(None)
     temp_dir = tmp_path / "tmp"
     temp_dir.mkdir()

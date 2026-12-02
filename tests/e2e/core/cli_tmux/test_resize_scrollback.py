@@ -99,10 +99,10 @@ def test_resizes_keep_each_transcript_line_once_in_tmux_scrollback(tmp_path: Pat
 
     with llm:
         write_hermes_home(home / ".hermes", llm.base_url)
-        env = hermes_child_env(lambda k: not k.startswith(("HERMES_", "TMUX")))
-        env.update(HOME=str(home), HERMES_HOME=str(home / ".hermes"), PYTHONPATH=str(REPO_ROOT),
-                   TERM="xterm-256color", HERMES_STATE_DB_GUARD_BYPASS="1", PYTHONFAULTHANDLER="1")
-        argv = [sys.executable, "-m", "hermes_cli.main", "chat", "--cli", "--yolo"]
+        env = hermes_child_env(lambda k: not k.startswith(("ISKRA_", "TMUX")))
+        env.update(HOME=str(home), ISKRA_HOME=str(home / ".hermes"), PYTHONPATH=str(REPO_ROOT),
+                   TERM="xterm-256color", ISKRA_STATE_DB_GUARD_BYPASS="1", PYTHONFAULTHANDLER="1")
+        argv = [sys.executable, "-m", "iskra_cli.main", "chat", "--cli", "--yolo"]
         subprocess.run(["tmux", "-L", sock, "-f", os.devnull, "new-session", "-d", "-s", "p", "-x", "120",
                         "-y", "24", "-c", str(tmp_path / "work"), *argv], env=env, check=True, timeout=30)
         try:

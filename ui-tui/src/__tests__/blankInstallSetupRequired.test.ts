@@ -141,8 +141,8 @@ describe('an unconfigured profile with a working route', () => {
     ['the launch', 'qwen', null],
     ['the profile', undefined, 'qwen']
   ])('creates on the launch provider with a model from %s', async (_from, launchModel, profileModel) => {
-    vi.stubEnv('HERMES_TUI_PROVIDER', 'local')
-    vi.stubEnv('HERMES_MODEL', launchModel)
+    vi.stubEnv('ISKRA_TUI_PROVIDER', 'local')
+    vi.stubEnv('ISKRA_MODEL', launchModel)
 
     const { api, created, panel } = mountCanonicalLifecycle({
       providerConfigured: false,
@@ -162,8 +162,8 @@ describe('an unconfigured profile with a working route', () => {
     ['does not resolve', 'local', 'qwen', { model: null, ok: false }],
     ['is not named', undefined, 'qwen', { model: 'qwen', ok: true }]
   ])('opens Setup Required when the launch provider %s', async (_case, provider, model, runtimeCheck) => {
-    vi.stubEnv('HERMES_TUI_PROVIDER', provider)
-    vi.stubEnv('HERMES_MODEL', model)
+    vi.stubEnv('ISKRA_TUI_PROVIDER', provider)
+    vi.stubEnv('ISKRA_MODEL', model)
 
     const { api, methods, panel } = mountCanonicalLifecycle({ providerConfigured: false, runtimeCheck })
 

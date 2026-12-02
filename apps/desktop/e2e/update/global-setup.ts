@@ -11,7 +11,7 @@ import { seedInstall, UPDATE_ROOT } from './harness'
  * bus hidden), where PID 1 is not the host's init.
  */
 function assertIsolated(): void {
-  if (process.env.CI === 'true' || process.env.HERMES_E2E_UPDATE_ISOLATED === '1') {
+  if (process.env.CI === 'true' || process.env.ISKRA_E2E_UPDATE_ISOLATED === '1') {
     return
   }
 
@@ -32,14 +32,14 @@ function assertIsolated(): void {
 }
 
 /**
- * Build the real install every spec starts from. HERMES_E2E_UPDATE_REUSE=1
+ * Build the real install every spec starts from. ISKRA_E2E_UPDATE_REUSE=1
  * keeps an existing one (local iteration only: it must have been built from
  * the current HEAD, which is what the install clones).
  */
 export default function globalSetup(): void {
   assertIsolated()
 
-  if (process.env.HERMES_E2E_UPDATE_REUSE === '1' && fs.existsSync(path.join(UPDATE_ROOT, 'install.json'))) {
+  if (process.env.ISKRA_E2E_UPDATE_REUSE === '1' && fs.existsSync(path.join(UPDATE_ROOT, 'install.json'))) {
     return
   }
 

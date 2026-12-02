@@ -26,7 +26,7 @@ class TestSandboxFailureHint:
 
 class TestLiveSandboxHint:
     def test_bad_import_produces_hint_field(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+        monkeypatch.setenv("ISKRA_HOME", str(tmp_path / ".hermes"))
         r = json.loads(execute_code(
             "from hermes_tools import totally_fake_tool\nprint('unreachable')",
             task_id="t-sbhint",
@@ -37,7 +37,7 @@ class TestLiveSandboxHint:
 
 
     def test_successful_script_has_no_hint(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+        monkeypatch.setenv("ISKRA_HOME", str(tmp_path / ".hermes"))
         r = json.loads(execute_code("print('fine')", task_id="t-sbhint"))
         assert r["status"] == "success"
         assert "hint" not in r

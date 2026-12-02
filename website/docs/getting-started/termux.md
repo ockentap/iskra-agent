@@ -101,7 +101,7 @@ They do not require Termux's `python` or `nodejs` packages.
 | --- | --- |
 | Package files | `$PREFIX/lib/hermes-agent/` |
 | Command symlinks | `$PREFIX/bin/hermes`, `$PREFIX/bin/hermes-agent`, `$PREFIX/bin/hermes-acp` |
-| Configuration and user data | `~/.hermes/`, or the selected `HERMES_HOME` |
+| Configuration and user data | `~/.hermes/`, or the selected `ISKRA_HOME` |
 
 Update through APT:
 
@@ -129,8 +129,8 @@ iskra gateway run
 For a background process:
 
 ```bash
-mkdir -p "${HERMES_HOME:-$HOME/.hermes}/logs"
-nohup iskra gateway run >> "${HERMES_HOME:-$HOME/.hermes}/logs/gateway.log" 2>&1 &
+mkdir -p "${ISKRA_HOME:-$HOME/.hermes}/logs"
+nohup iskra gateway run >> "${ISKRA_HOME:-$HOME/.hermes}/logs/gateway.log" 2>&1 &
 ```
 
 :::warning Android process limits

@@ -20,7 +20,7 @@ def _staged_plugin(tmp_path, monkeypatch):
     (staged / "plugin.yaml").write_text("name: acl-probe\n", encoding="utf-8")
     (staged / "pkg" / "__init__.py").write_text("def register(ctx):\n    pass\n", encoding="utf-8")
     target.parent.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     project = tmp_path / "project"
     project.mkdir()
     plugin = StagedPlugin({

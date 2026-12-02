@@ -1,7 +1,7 @@
 """Multiplex interactive-auth regressions (#86296, #92840, #72657, #87240 egress).
 
 Real ``GatewayRunner`` methods on an ``object.__new__`` runner, real
-``PairingStore`` files under a temp HERMES_HOME, multiplex active.
+``PairingStore`` files under a temp ISKRA_HOME, multiplex active.
 """
 
 from pathlib import Path
@@ -22,7 +22,7 @@ def mux_home(tmp_path, monkeypatch):
     (home / "profiles" / "secondary").mkdir(parents=True)
     (home / ".env").write_text("", encoding="utf-8")
     (home / "profiles" / "secondary" / ".env").write_text("", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     for key in (
         "TELEGRAM_ALLOWED_USERS",
         "TELEGRAM_ALLOW_BOTS",
@@ -117,7 +117,7 @@ def test_secondary_owned_callback_reads_own_profile_allowlist(mux_home, monkeypa
     any profile runtime scope, straight off the adapter's event loop. The
     default profile's allowlist never leaks in, and the sync check never
     hydrates external secret sources on that loop (#99519 class)."""
-    from hermes_cli import env_loader
+    from iskra_cli import env_loader
 
     hydrated = []
     monkeypatch.setattr(env_loader, "hydrate_profile_secret_sources", hydrated.append)

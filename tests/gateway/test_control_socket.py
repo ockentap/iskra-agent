@@ -130,7 +130,7 @@ def test_identify_answers_from_identity_resolved_before_accepting(home: Path, mo
     """A fresh process's first ``identify`` must not pay the code-identity git walk inside the
     client's deadline: the listener warms it before it accepts (a loaded Windows runner
     stretched that walk past the 5 s identify budget)."""
-    from hermes_cli import version_info
+    from iskra_cli import version_info
 
     resolved = []
 
@@ -342,7 +342,7 @@ def test_home_refusing_sockets_listens_on_private_fallback_both_clients_reach(sh
     import os
     import stat
 
-    from hermes_cli.gateway_runtime_discovery import query_identify
+    from iskra_cli.gateway_runtime_discovery import query_identify
 
     home = short_home.resolve()  # the server resolves its home; macOS /tmp is a symlink to /private/tmp
     home.chmod(0o700)
@@ -419,7 +419,7 @@ def test_no_socket_returns_none_fast(home: Path):
 
 def test_default_identify_payload_shape(home: Path, monkeypatch):
     """The real identify handler carries the fleet-consumer contract fields."""
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
 
     async def scenario():
         server = GatewayControlServer(home)  # default handlers
@@ -462,20 +462,20 @@ def _fake_identity(pid: int, sha: str):
 
 
 def test_collect_fleet_versions_prefers_socket(tmp_path: Path, monkeypatch):
-    import hermes_cli.update_receipt as ur
+    import iskra_cli.update_receipt as ur
 
     home = tmp_path / ".hermes"
     home.mkdir()
 
     monkeypatch.setattr(
-        "hermes_cli.version_info.get_code_identity",
+        "iskra_cli.version_info.get_code_identity",
         lambda refresh=False: {"sha": "HEADSHA", "version": "1.0"},
     )
     monkeypatch.setattr(
-        "hermes_cli.profiles._get_default_hermes_home", lambda: home
+        "iskra_cli.profiles._get_default_hermes_home", lambda: home
     )
     monkeypatch.setattr(
-        "hermes_cli.profiles._get_profiles_root", lambda: tmp_path / "no-profiles"
+        "iskra_cli.profiles._get_profiles_root", lambda: tmp_path / "no-profiles"
     )
     # stale state file that would report a WRONG pid — socket must win
     (home / "gateway_state.json").write_text(
@@ -504,20 +504,20 @@ def test_collect_fleet_versions_falls_back_to_state_file(tmp_path: Path, monkeyp
     """
     import os
 
-    import hermes_cli.update_receipt as ur
+    import iskra_cli.update_receipt as ur
 
     home = tmp_path / ".hermes"
     home.mkdir()
 
     monkeypatch.setattr(
-        "hermes_cli.version_info.get_code_identity",
+        "iskra_cli.version_info.get_code_identity",
         lambda refresh=False: {"sha": "HEADSHA", "version": "1.0"},
     )
     monkeypatch.setattr(
-        "hermes_cli.profiles._get_default_hermes_home", lambda: home
+        "iskra_cli.profiles._get_default_hermes_home", lambda: home
     )
     monkeypatch.setattr(
-        "hermes_cli.profiles._get_profiles_root", lambda: tmp_path / "no-profiles"
+        "iskra_cli.profiles._get_profiles_root", lambda: tmp_path / "no-profiles"
     )
     monkeypatch.setattr(
         "gateway.control_socket.identify_gateway", lambda h, **kw: None
@@ -554,7 +554,7 @@ def test_collect_fleet_versions_falls_back_to_state_file(tmp_path: Path, monkeyp
 def test_runtime_inventory_dedupes_same_pid_across_homes(tmp_path: Path, monkeypatch):
     """One multiplex gateway answering identify for two profile homes must
     yield exactly ONE runtime record (reviewer point on #92447)."""
-    import hermes_cli.update_inventory as ui
+    import iskra_cli.update_inventory as ui
 
     home = tmp_path / ".hermes"
     home.mkdir()
@@ -562,16 +562,16 @@ def test_runtime_inventory_dedupes_same_pid_across_homes(tmp_path: Path, monkeyp
     (profiles_root / "coder").mkdir(parents=True)
 
     monkeypatch.setattr(
-        "hermes_cli.profiles._get_default_hermes_home", lambda: home
+        "iskra_cli.profiles._get_default_hermes_home", lambda: home
     )
     monkeypatch.setattr(
-        "hermes_cli.profiles._get_profiles_root", lambda: profiles_root
+        "iskra_cli.profiles._get_profiles_root", lambda: profiles_root
     )
     monkeypatch.setattr(
-        "hermes_cli.gateway._get_service_pids", lambda all_profiles=False: set()
+        "iskra_cli.gateway._get_service_pids", lambda all_profiles=False: set()
     )
     monkeypatch.setattr(
-        "hermes_cli.gateway.find_profile_gateway_processes", list
+        "iskra_cli.gateway.find_profile_gateway_processes", list
     )
     monkeypatch.setattr(
         "gateway.control_socket.identify_gateway",
@@ -585,22 +585,22 @@ def test_runtime_inventory_dedupes_same_pid_across_homes(tmp_path: Path, monkeyp
 
 
 def test_runtime_inventory_prefers_socket_supervisor(tmp_path: Path, monkeypatch):
-    import hermes_cli.update_inventory as ui
+    import iskra_cli.update_inventory as ui
 
     home = tmp_path / ".hermes"
     home.mkdir()
 
     monkeypatch.setattr(
-        "hermes_cli.profiles._get_default_hermes_home", lambda: home
+        "iskra_cli.profiles._get_default_hermes_home", lambda: home
     )
     monkeypatch.setattr(
-        "hermes_cli.profiles._get_profiles_root", lambda: tmp_path / "no-profiles"
+        "iskra_cli.profiles._get_profiles_root", lambda: tmp_path / "no-profiles"
     )
     monkeypatch.setattr(
-        "hermes_cli.gateway._get_service_pids", lambda all_profiles=False: set()
+        "iskra_cli.gateway._get_service_pids", lambda all_profiles=False: set()
     )
     monkeypatch.setattr(
-        "hermes_cli.gateway.find_profile_gateway_processes", list
+        "iskra_cli.gateway.find_profile_gateway_processes", list
     )
     monkeypatch.setattr(
         "gateway.control_socket.identify_gateway",

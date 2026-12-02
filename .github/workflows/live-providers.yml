@@ -47,7 +47,7 @@ jobs:
       HAS_OPENAI: ${{ secrets.LIVE_OPENAI_API_KEY != '' }}
       HAS_GEMINI: ${{ secrets.LIVE_GEMINI_API_KEY != '' }}
       HAS_XAI: ${{ secrets.LIVE_XAI_API_KEY != '' }}
-      HERMES_LIVE_USAGE_FILE: ${{ github.workspace }}/live-usage.jsonl
+      ISKRA_LIVE_USAGE_FILE: ${{ github.workspace }}/live-usage.jsonl
     steps:
       - name: Check that at least one provider secret is configured
         id: gate
@@ -114,7 +114,7 @@ jobs:
           rows = ["### Live provider canary usage", "",
                   "| case | model | calls | input | output | cache read | cache write | est. $ | ceiling $ |",
                   "|---|---|---|---|---|---|---|---|---|"]
-          path = os.environ["HERMES_LIVE_USAGE_FILE"]
+          path = os.environ["ISKRA_LIVE_USAGE_FILE"]
           if os.path.exists(path):
               for line in open(path, encoding="utf-8"):
                   u = json.loads(line)

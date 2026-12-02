@@ -2,7 +2,7 @@
 stays pinned after it leaves that repository, a late record write never recreates a removed profile, and boot
 recovery names the continuable children on the ledger row that reports them (independent completions on or off).
 
-Real SQLite, real git, real sweep, real dispatch and boot recovery against a temp HERMES_HOME; only the model is
+Real SQLite, real git, real sweep, real dispatch and boot recovery against a temp ISKRA_HOME; only the model is
 scripted.
 """
 
@@ -67,7 +67,7 @@ def _backdate(*paths):
 
 
 def test_a_running_continuation_pins_the_tree_it_moved_to_not_only_where_it_last_stopped(tmp_path):
-    from hermes_cli.worktree_sweep import run_sweep, sweep_settings
+    from iskra_cli.worktree_sweep import run_sweep, sweep_settings
     from agent.subagents import resumable as r
     parent = _parent()
     repo = _repo(tmp_path / "repo")

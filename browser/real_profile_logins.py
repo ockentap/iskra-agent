@@ -78,7 +78,7 @@ def read_login_metadata(copy_dir: str) -> list[dict[str, str]]:
             # Build the file: URI from the path with pathlib so a '#', '?' or space in any directory
             # component is percent-escaped — a bare f"file:{db}" truncates at the first '#' and the
             # query string, silently opening the wrong (or an empty) database.
-            # ``as_uri()`` raises ValueError on a RELATIVE path, and ``HERMES_HOME=./root`` (a
+            # ``as_uri()`` raises ValueError on a RELATIVE path, and ``ISKRA_HOME=./root`` (a
             # supported setting) makes the copy dir relative — resolve to absolute first so the
             # picker still lists instead of the ValueError escaping the sqlite3.Error handler.
             con = sqlite3.connect(f"{db.absolute().as_uri()}?mode=ro", uri=True)

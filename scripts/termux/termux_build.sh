@@ -122,8 +122,8 @@ if [ "${1:-}" = "--in-container" ]; then
     mkdir -p "$PREFIX/tmp"
     BUILD_ROOT="$(mktemp -d "$PREFIX/tmp/hermes-build-XXXXXX")"
     BUILD_VENV="$BUILD_ROOT/venv"
-    export HERMES_HOME="$BUILD_ROOT/home"
-    export HERMES_RUNTIME_DIR="$BUILD_ROOT/tools"
+    export ISKRA_HOME="$BUILD_ROOT/home"
+    export ISKRA_RUNTIME_DIR="$BUILD_ROOT/tools"
     PYTHONPATH="$(cd "$HERE/../.." && pwd)"
     export PYTHONPATH
     "$PY" "$HERE/build_environment.py" prepare-tools \

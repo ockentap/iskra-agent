@@ -61,7 +61,7 @@ a release that predates the session stores the checkout already uses. Over an
 install that chose a channel other than `main`, a rerun keeps its checkout where
 it is: only `iskra update` moves it.
 To install the tip of `main` instead, pass `--channel main` (`-Channel main`
-for `install.ps1`, or set `HERMES_INSTALL_CHANNEL=main` before an
+for `install.ps1`, or set `ISKRA_INSTALL_CHANNEL=main` before an
 `irm | iex` one-liner); the installer saves that choice the way
 `iskra update --set-channel main` does. An explicit `--commit` pin still applies.
 Windows Store, MSIX and bundled desktop installs are unaffected; their channel
@@ -295,18 +295,18 @@ one, or when markers were lost. `iskra update` marks those packs and retries the
 an installer rerun marks them before it fetches. An install whose own updater predates that fix
 can't fetch it: rerun the installer, or mark the packs by hand (with Iskra closed) and update again.
 
-The checkout is `hermes-agent` under your Iskra home (`~/.hermes`, or `HERMES_HOME` when set;
-on Windows `%LOCALAPPDATA%\iskra` unless `HERMES_HOME` is set).
+The checkout is `hermes-agent` under your Iskra home (`~/.hermes`, or `ISKRA_HOME` when set;
+on Windows `%LOCALAPPDATA%\iskra` unless `ISKRA_HOME` is set).
 
 ```bash
 # macOS / Linux
-repo="${HERMES_HOME:-$HOME/.hermes}/hermes-agent"
+repo="${ISKRA_HOME:-$HOME/.hermes}/hermes-agent"
 for p in "$repo"/.git/objects/pack/pack-*.pack; do [ -e "${p%.pack}.promisor" ] || : > "${p%.pack}.promisor"; done
 ```
 
 ```powershell
 # Windows
-$repo = Join-Path ($(if ($env:HERMES_HOME) { $env:HERMES_HOME } else { "$env:LOCALAPPDATA\iskra" })) 'hermes-agent'
+$repo = Join-Path ($(if ($env:ISKRA_HOME) { $env:ISKRA_HOME } else { "$env:LOCALAPPDATA\iskra" })) 'hermes-agent'
 Get-ChildItem "$repo\.git\objects\pack\pack-*.pack" | ForEach-Object {
   $m = [IO.Path]::ChangeExtension($_.FullName, '.promisor')
   if (-not (Test-Path -LiteralPath $m)) { New-Item -ItemType File -Path $m | Out-Null }
@@ -422,7 +422,7 @@ Commits made directly on the update target (`main`) stop fast-forwards once upst
 
 When you run `iskra update` in a terminal, Iskra stashes any uncommitted source-tree changes, pulls, then **asks** whether to restore them — exactly as it always has. Nothing changes for interactive updates.
 
-The autostash only ever covers *source-tree* changes. On a **flat install** — where the git checkout root is also `$HERMES_HOME` (for example an install made with `HERMES_INSTALL_DIR=$HERMES_HOME`, or one created by an older installer) — the profile's runtime state (`state.db` and its WAL/SHM sidecars, `state-snapshots/`, `backups/`, `sessions/`, `cron/jobs.json`, the `cron/*.db` stores, `config.yaml`, `auth.json`, `memories/`, lock/pid files, …) lives inside the checkout as untracked files. Those paths are git-ignored, so the autostash never touches them and the running gateway keeps its database through the update. If you keep other untracked files in a flat install's root, move them out of the checkout or add them to `.git/info/exclude`; anything untracked and not ignored is swept into the autostash like a source edit.
+The autostash only ever covers *source-tree* changes. On a **flat install** — where the git checkout root is also `$ISKRA_HOME` (for example an install made with `ISKRA_INSTALL_DIR=$ISKRA_HOME`, or one created by an older installer) — the profile's runtime state (`state.db` and its WAL/SHM sidecars, `state-snapshots/`, `backups/`, `sessions/`, `cron/jobs.json`, the `cron/*.db` stores, `config.yaml`, `auth.json`, `memories/`, lock/pid files, …) lives inside the checkout as untracked files. Those paths are git-ignored, so the autostash never touches them and the running gateway keeps its database through the update. If you keep other untracked files in a flat install's root, move them out of the checkout or add them to `.git/info/exclude`; anything untracked and not ignored is swept into the autostash like a source edit.
 
 When the update runs **without a terminal** — from the desktop/chat app's "Update" button or a gateway-triggered update — there's no prompt to answer. The `updates.non_interactive_local_changes` setting decides what happens to your stashed changes:
 
@@ -466,7 +466,7 @@ The same inventory is embedded in every real update's receipt (`~/.hermes/logs/u
 
 Every `iskra update` run writes a machine-readable receipt to `~/.hermes/logs/update_receipts/` (last 20 kept, `latest.json` always points at the most recent): the pre-update fleet plan, each step taken, anything skipped and why, the gateway restart outcome, and the final fleet version matrix. The SQLite runtime repair is one of those steps (`sqlite_runtime_repair`): a failed repair records the actual reason (for example the `uv sync` error) and the SQLite version pair, a deferred or not-applicable repair lands in the skips with its reason. After the restart phase the updater compares each live gateway's running code against the freshly updated checkout and prints a per-profile matrix — a gateway still serving pre-update code is reported loudly with the exact restart command and recorded as a `gateway_restart` follow-up in the receipt; the code is already in place, so the update still exits 0, and every later command warns until the fleet serves the new code, so a mixed-version fleet is never silently healthy. Both `--plan` and the fleet check ask each running gateway directly over its local control socket (`gateway.sock` in the profile's data directory, a named pipe on Windows) when available, so version and supervisor information comes from the gateway itself; gateways from older versions are still discovered through their state files as before.
 
-A multiplexed default gateway is one process serving several profiles, so it appears once in the matrix and vouches for every profile in its `served_profiles` record. The same coverage clears the "A previous `iskra update` pulled new code but did not restart running gateways" hint: once that gateway (or, after a manual `git pull`, every gateway an update restarted) runs the current code, `iskra gateway restart` is enough — the hint no longer waits for the next `iskra update` to write a fresh receipt. The same is true of the restart obligation left by an update that died before recording which gateways it owed (or by an older updater that never recorded them): once every live gateway runs the current checkout, the obligation is retired and the hint stops. On a host that runs no gateway at all (the Desktop app alone), it is retired once no profile has a gateway that went away without a clean stop and every running backend is restarted by its own supervisor or has its own reminder. That obligation is recorded once per HOST, in the cross-profile rendezvous directory (`$HERMES_GATEWAY_LOCK_DIR`, else `$XDG_STATE_HOME/hermes/gateway-locks`) as `host-update-restart-<install key>.json` (one per installation, so a second Iskra checkout for the same user keeps its own; an older release's unkeyed `host-update-restart.json` is honoured and cleared only by an installation that has no record of its own, so another checkout still on that release keeps its debt), so every profile's CLI sees the same one: `iskra -p coder update` and `iskra -p writer update` restart the shared multiplexed gateway once between them, not once each. An obligation left behind by an older per-profile updater (`fleet_restart_pending` in one profile's Iskra home) is still read and cleared. An update whose pre-update plan found no gateway at all owes nothing and leaves no breadcrumb. A backend supervised by Desktop, systemd or launchd is restarted by its supervisor and never blocks this settlement; only a manual backend whose reminder could not be saved keeps the obligation open.
+A multiplexed default gateway is one process serving several profiles, so it appears once in the matrix and vouches for every profile in its `served_profiles` record. The same coverage clears the "A previous `iskra update` pulled new code but did not restart running gateways" hint: once that gateway (or, after a manual `git pull`, every gateway an update restarted) runs the current code, `iskra gateway restart` is enough — the hint no longer waits for the next `iskra update` to write a fresh receipt. The same is true of the restart obligation left by an update that died before recording which gateways it owed (or by an older updater that never recorded them): once every live gateway runs the current checkout, the obligation is retired and the hint stops. On a host that runs no gateway at all (the Desktop app alone), it is retired once no profile has a gateway that went away without a clean stop and every running backend is restarted by its own supervisor or has its own reminder. That obligation is recorded once per HOST, in the cross-profile rendezvous directory (`$ISKRA_GATEWAY_LOCK_DIR`, else `$XDG_STATE_HOME/hermes/gateway-locks`) as `host-update-restart-<install key>.json` (one per installation, so a second Iskra checkout for the same user keeps its own; an older release's unkeyed `host-update-restart.json` is honoured and cleared only by an installation that has no record of its own, so another checkout still on that release keeps its debt), so every profile's CLI sees the same one: `iskra -p coder update` and `iskra -p writer update` restart the shared multiplexed gateway once between them, not once each. An obligation left behind by an older per-profile updater (`fleet_restart_pending` in one profile's Iskra home) is still read and cleared. An update whose pre-update plan found no gateway at all owes nothing and leaves no breadcrumb. A backend supervised by Desktop, systemd or launchd is restarted by its supervisor and never blocks this settlement; only a manual backend whose reminder could not be saved keeps the obligation open.
 
 ### Manual backend restart reminders
 
@@ -503,7 +503,7 @@ Legacy markers without an inventory, and malformed or unsupported inventories, c
 
 ### Full pre-update backup: `--backup`
 
-For high-value profiles (production gateways, shared team installs) you can opt into a full pre-pull backup of `HERMES_HOME` (config, auth, sessions, skills, pairing):
+For high-value profiles (production gateways, shared team installs) you can opt into a full pre-pull backup of `ISKRA_HOME` (config, auth, sessions, skills, pairing):
 
 ```bash
 iskra update --backup
@@ -583,7 +583,7 @@ A few situations stop with a message rather than carry on, because carrying on c
 - **Another launch is repairing an interrupted update.** When an update was killed while git moved the checkout, the next `iskra` launch puts the checkout back first. Launches that start together (a restarting gateway or Desktop backend next to your CLI) take turns. A launch that waits more than 10 seconds for another one's repair exits with status 1: `iskra: another Iskra launch is finishing an interrupted 'iskra update'; launch again in a moment.` Launch again once the other one finishes. A backend started by Iskra Desktop at that moment shows up as a failed start; reopening it is enough.
 - **Windows git failure → ZIP fallback.** On Windows, a git error during `iskra update` falls back to downloading the release ZIP only when git has not touched the checkout yet: same commit and branch as when the update started, no stash taken, no tree move begun. Once git has stashed, switched branch or started moving files, the update reports the git error and exits 1 instead, because the ZIP overlay would bury that state. Re-run `iskra update` after fixing the git problem.
 - **Desktop builds need a writable `.git`.** Building Iskra Desktop from a checkout with `iskra desktop` takes the same checkout lock as `iskra update` (which needs it too), kept in the checkout's git directory. If that directory is not writable for your user (for example a checkout owned by another account), the build refuses with `.../.git/hermes-update.lock is not writable` instead of building alongside a possible update. Fix the ownership or permissions of `.git`. On macOS/Linux, a lock file left read-only by a `sudo iskra update` is still usable.
-- **Restart record not writable.** `iskra update` records the owed gateway restart before it moves the checkout, in the host state directory (`$HERMES_GATEWAY_LOCK_DIR`, else `$XDG_STATE_HOME/hermes/gateway-locks`). If that directory cannot be written, the record goes into the current profile's Iskra home instead. Only that profile reads it, so the update goes ahead only on an install with no other profile. If other profiles exist, or the profile list cannot be read, the update refuses before moving anything. Make the state directory writable and run it again.
+- **Restart record not writable.** `iskra update` records the owed gateway restart before it moves the checkout, in the host state directory (`$ISKRA_GATEWAY_LOCK_DIR`, else `$XDG_STATE_HOME/hermes/gateway-locks`). If that directory cannot be written, the record goes into the current profile's Iskra home instead. Only that profile reads it, so the update goes ahead only on an install with no other profile. If other profiles exist, or the profile list cannot be read, the update refuses before moving anything. Make the state directory writable and run it again.
 
 ### Checking your current version
 

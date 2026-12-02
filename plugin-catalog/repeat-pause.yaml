@@ -12,7 +12,7 @@ description: >-
   observed tool error is never held. /repeats lists and resets streaks. Roadmap item 5 in #158538.
   Disclosure — a transform_llm_output hook appends the notice and rewrites held cron replies to
   [SILENT], which Hermes does not deliver; interactive and gateway chat replies are never changed;
-  writes <HERMES_HOME>/repeat-pause/streaks.json and a .lock file (or the state_dir setting; 0700
+  writes <ISKRA_HOME>/repeat-pause/streaks.json and a .lock file (or the state_dir setting; 0700
   dir, 0600 file) holding job ids, SHA-256 fingerprints of normalized replies and counts, never
   reply text; uses one in-process storage thread; makes no network calls, runs no subprocesses,
   stores no credentials and sends no telemetry.

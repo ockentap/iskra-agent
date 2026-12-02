@@ -202,7 +202,7 @@ later. A clean tree whose commits are pushed is removed without asking.
 
 Every repository Iskra creates a worktree in (`iskra -w`, `/worktree new`,
 subagent worktree isolation, the desktop app's git pane) is recorded in
-`<HERMES_HOME>/worktree_repos.json` for the active profile. At `iskra -w`
+`<ISKRA_HOME>/worktree_repos.json` for the active profile. At `iskra -w`
 startup and every 6 hours from the cron ticker, Iskra sweeps each of those
 repositories' `.worktrees/`:
 

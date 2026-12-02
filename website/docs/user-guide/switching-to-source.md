@@ -17,7 +17,7 @@ User data normally lives outside the application:
 | Native Windows | `%LOCALAPPDATA%\iskra\` |
 | Official Docker container | `/opt/data/`, mapped to host storage |
 
-`HERMES_HOME` and the selected profile can override these defaults. Record the
+`ISKRA_HOME` and the selected profile can override these defaults. Record the
 actual source and destination homes before changing installations.
 
 ## 1. Back up and stop the old runtime
@@ -56,7 +56,7 @@ Do not clone into a signed app package or overwrite the packaged runtime.
 
 Read the [developer workflow](../reference/package-management.md#developer-workflow)
 for native build prerequisites and current bootstrap limitations. Select your
-intended `HERMES_HOME` before preparation, then activate. Activation runs the
+intended `ISKRA_HOME` before preparation, then activate. Activation runs the
 bootstrap itself:
 
 ```bash
@@ -89,14 +89,14 @@ generations and writable tool storage.
 
 ## 4. Select data deliberately
 
-For normal use on the same host, select the same `HERMES_HOME` and profile as
+For normal use on the same host, select the same `ISKRA_HOME` and profile as
 the previous installation. For development, a separate home is safer because
 new code can migrate stored data.
 
 POSIX example:
 
 ```bash
-export HERMES_HOME="$HOME/hermes-source-data"
+export ISKRA_HOME="$HOME/hermes-source-data"
 iskra setup
 iskra
 ```
@@ -104,7 +104,7 @@ iskra
 PowerShell example:
 
 ```powershell
-$env:HERMES_HOME = Join-Path $HOME 'hermes-source-data'
+$env:ISKRA_HOME = Join-Path $HOME 'hermes-source-data'
 iskra setup
 iskra
 ```
@@ -119,7 +119,7 @@ checkout. Opening the old packaged app still starts its packaged backend.
 ## Docker users
 
 `/opt/data` is a container path, not necessarily a usable host path. For a bind
-mount, use the host-side directory as the source process's `HERMES_HOME`.
+mount, use the host-side directory as the source process's `ISKRA_HOME`.
 For a named volume or Docker Desktop VM storage, stop the old gateway first.
 Then export/import a backup or copy data through a controlled mount.
 Check ownership and permissions on the destination.

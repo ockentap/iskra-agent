@@ -382,7 +382,7 @@ observability for turns, provider requests, and tool calls.
 
 The native NeMo Relay SDK integration maps Iskra session, turn, LLM, and tool
 lifecycles to Relay. Relay's discovered user and system configuration, or an
-explicit file selected with `HERMES_NEMO_RELAY_PLUGINS_TOML`, can add
+explicit file selected with `ISKRA_NEMO_RELAY_PLUGINS_TOML`, can add
 [ATOF, ATIF, or OTEL](https://docs.nvidia.com/nemo/relay/configure-plugins/observability/about)
 exporters and execution middleware; see
 [Relay shared metrics](relay-shared-metrics.md).

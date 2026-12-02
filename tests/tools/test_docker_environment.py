@@ -114,7 +114,7 @@ def _make_execute_only_env(forward_env=None):
     env._session_id = "test123"
     env._snapshot_path = "/tmp/hermes-snap-test123.sh"
     env._cwd_file = "/tmp/hermes-cwd-test123.txt"
-    env._cwd_marker = "__HERMES_CWD_test123__"
+    env._cwd_marker = "__ISKRA_CWD_test123__"
     env._snapshot_ready = True
     env._last_sync_time = None
     env._init_env_args = []
@@ -123,7 +123,7 @@ def _make_execute_only_env(forward_env=None):
 
 def test_init_env_args_uses_hermes_dotenv_for_allowlisted_env(monkeypatch):
     """_build_init_env_args picks up forwarded env vars from .env file at init time."""
-    # Use a var that is NOT in _HERMES_PROVIDER_ENV_BLOCKLIST (GITHUB_TOKEN
+    # Use a var that is NOT in _ISKRA_PROVIDER_ENV_BLOCKLIST (GITHUB_TOKEN
     # is in the copilot provider's api_key_env_vars and gets stripped).
     env = _make_execute_only_env(["DATABASE_URL"])
 
@@ -377,7 +377,7 @@ def test_egress_node_options_overrides_conflicting_ca_flag(monkeypatch):
     monkeypatch.setattr(docker_env, "find_docker", lambda: "/usr/bin/docker")
     monkeypatch.setattr(
         docker_env, "_egress_proxy_args_for_docker",
-        lambda: ([], {"_HERMES_EGRESS_NODE_OPTIONS_APPEND": "--use-openssl-ca"}, []),
+        lambda: ([], {"_ISKRA_EGRESS_NODE_OPTIONS_APPEND": "--use-openssl-ca"}, []),
     )
     calls = _mock_subprocess_run(monkeypatch)
 
@@ -775,7 +775,7 @@ def test_symlinked_skills_tree_reuses_container_across_processes(monkeypatch, tm
     (skills_dir / "some-skill").mkdir(parents=True)
     (skills_dir / "some-skill" / "SKILL.md").write_text("# skill")
     (skills_dir / "link").symlink_to(tmp_path / "outside")  # forces the safe-copy path
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
     _mock_subprocess_run(monkeypatch)
 
     config = {"image": "python:3.11", "volumes": ["volume-a:/workspace"]}
@@ -822,7 +822,7 @@ def test_reuse_probe_filters_on_environment_fingerprint(monkeypatch, tmp_path, c
     """Reuse and recovery must select the requested configuration, not stale mounts."""
     monkeypatch.setattr(docker_env, "find_docker", lambda: "/usr/bin/docker")
     monkeypatch.setattr(docker_env, "_get_active_profile_name", lambda: "default")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "alpha"))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "alpha"))
     # Keep the auto-mounted skills directory present from the first startup.
     for name in ("alpha", "beta"):
         (tmp_path / name / "skills").mkdir(parents=True)
@@ -843,7 +843,7 @@ def test_reuse_probe_filters_on_environment_fingerprint(monkeypatch, tmp_path, c
     assert reuse_filters() == original_filters
 
     if changed_setting == "hermes_home":
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "beta"))
+        monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "beta"))
     else:
         config[changed_setting] = {"image": "python:3.12", "volumes": ["volume-b:/workspace"]}[changed_setting]
     calls.clear()
@@ -864,10 +864,10 @@ def test_shared_container_key_replaces_profile_identity(monkeypatch, tmp_path):
     monkeypatch.setattr(docker_env, "_get_active_profile_name", lambda: "research")
     _mock_subprocess_run(monkeypatch)
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "research"))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "research"))
     a = _make_dummy_env(task_id="abc", shared_container_key="team/workspace")
     monkeypatch.setattr(docker_env, "_get_active_profile_name", lambda: "coding")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "coding"))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "coding"))
     b = _make_dummy_env(
         task_id="abc", shared_container_key="team/workspace",
         image="python:3.12", volumes=["team-volume:/workspace"],

@@ -44,7 +44,7 @@ def live_transcript_root(home: Optional[Path] = None) -> Path:
     (e.g. the parent agent's SessionDB path). Ambient ``get_hermes_home()``
     consults a ContextVar that raw ``threading.Thread`` boundaries drop, so
     in a multi-profile process an ambient resolve can land transcripts under
-    whatever profile the process-wide ``HERMES_HOME`` names at that moment
+    whatever profile the process-wide ``ISKRA_HOME`` names at that moment
     (#91996).
     """
     from hermes_constants import get_hermes_dir

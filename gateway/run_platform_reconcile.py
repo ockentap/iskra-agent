@@ -89,7 +89,7 @@ def platform_build_print(platform: Any, platform_config: Any, home: Optional[Pat
     """The :class:`BuildPrint` of building ``platform`` from ``platform_config`` with ``home``'s ``.env``
     (None: config only). Blocking (reads ``.env``, may resolve a deferred plugin entry): run off-loop."""
     from gateway.platform_registry import platform_registry
-    from hermes_cli.plugins import settled_plugin_registrations
+    from iskra_cli.plugins import settled_plugin_registrations
     # Read between sweeps: mid force-reload (another plugin installed or enabled) every plugin platform is
     # briefly unregistered, which read as "changed" and restarted live adapters nothing touched.
     with settled_plugin_registrations():
@@ -102,7 +102,7 @@ def platform_build_print(platform: Any, platform_config: Any, home: Optional[Pat
     if home is None:
         return BuildPrint(config)
     from agent.secret_scope import load_env_file
-    from hermes_cli.profile_channels import platform_env_prefixes
+    from iskra_cli.profile_channels import platform_env_prefixes
     skip = _runner_read_env(entry)
     prefixes = platform_env_prefixes(platform.value)
     owned = {k: v for k, v in load_env_file(Path(home) / ".env").items()
@@ -797,7 +797,7 @@ class GatewayPlatformReconcileMixin:
         """Wait until no in-flight turn is answered by ``adapter`` (the bot that received it, whatever
         profile it routed to), bounded by ``agent.restart_drain_timeout``: a retired adapter delivers the
         reply it owes. A turn with no known source counts when it runs on the same platform."""
-        from hermes_cli.gateway import _get_restart_drain_timeout
+        from iskra_cli.gateway import _get_restart_drain_timeout
         deadline = time.monotonic() + await asyncio.to_thread(_get_restart_drain_timeout)
 
         def _answers(key: str) -> bool:

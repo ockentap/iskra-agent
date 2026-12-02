@@ -1,7 +1,7 @@
 /**
  * Provider setup must keep the Settings owner's gateway AND profile.
  * Two real serve backends; only OpenAI-compatible model discovery is a fixture.
- * Build dist/ separately, then run this spec with HERMES_DESKTOP_PYTHON pointing
+ * Build dist/ separately, then run this spec with ISKRA_DESKTOP_PYTHON pointing
  * at a dependency-complete interpreter. No OAuth account or inference is used.
  */
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process'
@@ -44,7 +44,7 @@ function isolatedEnv(home: string, hermesHome: string): Record<string, string> {
     PATH: process.env.PATH ?? '',
     HOME: home,
     USERPROFILE: home,
-    HERMES_HOME: hermesHome,
+    ISKRA_HOME: hermesHome,
     PYTHONPATH: REPO_ROOT,
     PYTHONNOUSERSITE: '1',
     PYTHONDONTWRITEBYTECODE: '1',
@@ -72,11 +72,11 @@ function isolatedEnv(home: string, hermesHome: string): Record<string, string> {
 
 function pythonBinary(): string {
   const python =
-    process.env.HERMES_DESKTOP_PYTHON ??
+    process.env.ISKRA_DESKTOP_PYTHON ??
     path.join(REPO_ROOT, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
 
   if (!fs.existsSync(python)) {
-    throw new Error('Set HERMES_DESKTOP_PYTHON to an isolated dependency-complete interpreter')
+    throw new Error('Set ISKRA_DESKTOP_PYTHON to an isolated dependency-complete interpreter')
   }
 
   return python
@@ -89,9 +89,9 @@ function verifyImports(python: string, env: Record<string, string>): string {
       '-c',
       [
         'import json, pathlib, sys',
-        'import hermes_cli.main, hermes_cli.web_server, tui_gateway.server',
+        'import iskra_cli.main, iskra_cli.web_server, tui_gateway.server',
         'root = pathlib.Path.cwd().resolve()',
-        'paths = {name: str(pathlib.Path(sys.modules[name].__file__).resolve()) for name in ("hermes_cli.main", "hermes_cli.web_server", "tui_gateway.server")}',
+        'paths = {name: str(pathlib.Path(sys.modules[name].__file__).resolve()) for name in ("iskra_cli.main", "iskra_cli.web_server", "tui_gateway.server")}',
         'assert all(pathlib.Path(p).is_relative_to(root) for p in paths.values()), paths',
         'sys.__stdout__.write(json.dumps(paths))'
       ].join('\n')
@@ -167,10 +167,10 @@ async function startRemote(python: string, env: Record<string, string>, logPath:
 
   const child = spawn(
     python,
-    ['-m', 'hermes_cli.main', 'serve', '--isolated', '--host', '127.0.0.1', '--port', String(port), '--skip-build'],
+    ['-m', 'iskra_cli.main', 'serve', '--isolated', '--host', '127.0.0.1', '--port', String(port), '--skip-build'],
     {
       cwd: REPO_ROOT,
-      env: { ...env, HERMES_DASHBOARD_SESSION_TOKEN: REMOTE_TOKEN },
+      env: { ...env, ISKRA_DASHBOARD_SESSION_TOKEN: REMOTE_TOKEN },
       stdio: ['ignore', log, log]
     }
   )
@@ -335,12 +335,12 @@ test('Settings provider setup stays on its gateway/profile across A → B → A'
         : {}),
       env: {
         ...localEnv,
-        HERMES_DESKTOP_PYTHON: python,
-        HERMES_DESKTOP_USER_DATA_DIR: sandbox.userDataDir,
-        HERMES_DESKTOP_IGNORE_EXISTING: '1',
-        HERMES_DESKTOP_HERMES_ROOT: REPO_ROOT,
-        HERMES_DESKTOP_APP_NAME: `ProviderOwnerE2E-${Date.now()}`,
-        HERMES_DESKTOP_SKIP_QUIT_CONFIRM: '1'
+        ISKRA_DESKTOP_PYTHON: python,
+        ISKRA_DESKTOP_USER_DATA_DIR: sandbox.userDataDir,
+        ISKRA_DESKTOP_IGNORE_EXISTING: '1',
+        ISKRA_DESKTOP_ISKRA_ROOT: REPO_ROOT,
+        ISKRA_DESKTOP_APP_NAME: `ProviderOwnerE2E-${Date.now()}`,
+        ISKRA_DESKTOP_SKIP_QUIT_CONFIRM: '1'
       }
     })
     page = await app.firstWindow()

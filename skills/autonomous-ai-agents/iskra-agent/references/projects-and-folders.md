@@ -6,7 +6,7 @@ workspaces the desktop sidebar groups chats by, and a kanban task linked to a pr
 primary folder defaults to a worktree and branch under that repo.
 
 Projects are **not** git concepts and not config keys: they live in their own SQLite store,
-one per profile (`$HERMES_HOME/projects.db`; `~/.hermes` by default, `%LOCALAPPDATA%\iskra`
+one per profile (`$ISKRA_HOME/projects.db`; `~/.hermes` by default, `%LOCALAPPDATA%\iskra`
 on Windows), created on first use. `iskra -p <profile> project list` shows another
 profile's projects.
 

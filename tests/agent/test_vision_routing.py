@@ -39,11 +39,11 @@ import pytest
 
 @pytest.fixture
 def isolated_home(monkeypatch):
-    """Temp HERMES_HOME with config + clean credential env vars."""
+    """Temp ISKRA_HOME with config + clean credential env vars."""
     test_home = tempfile.mkdtemp(prefix="hermes_test_31179_")
     hermes_home = os.path.join(test_home, ".hermes")
     os.makedirs(hermes_home)
-    monkeypatch.setenv("HERMES_HOME", hermes_home)
+    monkeypatch.setenv("ISKRA_HOME", hermes_home)
 
     # Strip all credential-shaped env vars so each scenario starts hermetic.
     for k in list(os.environ.keys()):
@@ -60,7 +60,7 @@ def _write_config(home: str, text: str) -> None:
 
 
 _RELOAD_PREFIXES = ("agent.auxiliary_client", "agent.image_routing",
-                    "tools.vision_tools", "hermes_cli.config")
+                    "tools.vision_tools", "iskra_cli.config")
 
 
 def _drop_reload_targets():

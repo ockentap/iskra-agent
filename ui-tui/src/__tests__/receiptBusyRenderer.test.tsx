@@ -24,9 +24,9 @@ function deferred() {
 
 function mount() {
   // macOS: tmpdir() is /var/..., a symlink to /private/var; captureDestination() realpaths
-  // HERMES_HOME, so receipts must carry the canonical home or target_profile_home never matches.
+  // ISKRA_HOME, so receipts must carry the canonical home or target_profile_home never matches.
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'ink-receipt-busy-')))
-  vi.stubEnv('HERMES_HOME', home)
+  vi.stubEnv('ISKRA_HOME', home)
   resetUiState()
 
   const info = { model: 'test', skills: {}, tools: {}, profile_name: 'default',

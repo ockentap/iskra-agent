@@ -35,7 +35,7 @@ logger = logging.getLogger("speech.transcription.transcriber")
 # Mirrors the TTS command-provider registry (same placeholder grammar, quote-aware
 # rendering, process-tree termination on timeout). Resolution order: built-in name
 # (always wins) > stt.providers.<name> command > plugin TranscriptionProvider >
-# "No STT provider available". The single-env-var HERMES_LOCAL_STT_COMMAND escape
+# "No STT provider available". The single-env-var ISKRA_LOCAL_STT_COMMAND escape
 # hatch stays untouched via the built-in ``local_command`` path.
 # Lets any whisper CLI / ASR CLI / curl pipeline become an STT backend with zero Python. 1. Built-in
 # (``local``, ``local_command``, ``groq``, ``openai``, ``mistral``, ``xai``)              → native handler.
@@ -169,7 +169,7 @@ def _dispatch_to_plugin_provider(
         return None
     try:
         from agent.transcription_registry import get_provider
-        from hermes_cli.plugins import _ensure_plugins_discovered
+        from iskra_cli.plugins import _ensure_plugins_discovered
         _ensure_plugins_discovered()
         plugin_provider = get_provider(key)
         if plugin_provider is None:
@@ -248,7 +248,7 @@ def _apply_pre_transcription_hook(
     wins). ``language_override`` is None unless a hook explicitly set ``language``, so backends keep
     their own config/env resolution."""
     try:
-        from hermes_cli.plugins import has_hook, invoke_hook
+        from iskra_cli.plugins import has_hook, invoke_hook
         if not has_hook("pre_transcription"):
             return model, None, prompt
         hook_results = invoke_hook(

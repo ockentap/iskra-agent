@@ -47,7 +47,7 @@ _AWS_SCOPED_CREDENTIAL_VARS: tuple[tuple[str, str], ...] = (
 def scoped_aws_session_kwargs() -> dict[str, str]:
     """``boto3.session.Session`` kwargs from the routed profile's secret scope, ``{}`` when unscoped.
 
-    Under a HERMES_HOME override the process env holds the LAUNCH profile's ``AWS_*`` (or nothing), so
+    Under a ISKRA_HOME override the process env holds the LAUNCH profile's ``AWS_*`` (or nothing), so
     every Bedrock client for a served profile must be built from that profile's own ``.env`` values.
     Under multiplexing a profile that sets none of its own must NOT get ``{}`` — ``boto3.Session()``
     would then resolve the ambient default chain (process env, ~/.aws, instance metadata), i.e. the
@@ -169,7 +169,7 @@ def _get_bedrock_runtime_client(region: str, model: Optional[str] = None):
     request timeout (``providers.bedrock.models.<model>.timeout_seconds`` over
     ``providers.bedrock.request_timeout_seconds``). Resolved per call, so a model switch or a
     fallback to another Bedrock model gets that model's budget, not the one the session started with."""
-    from hermes_cli.timeouts import get_provider_request_timeout
+    from iskra_cli.timeouts import get_provider_request_timeout
     return _cached_client(_bedrock_runtime_client_cache, "bedrock-runtime", region,
                           read_timeout=get_provider_request_timeout("bedrock", model))
 
@@ -263,7 +263,7 @@ def is_bedrock_openai_base_url(base_url: str) -> bool:
 def resolve_bedrock_bearer_token(env: Optional[dict[str, str]] = None) -> str:
     """Return AWS_BEARER_TOKEN_BEDROCK when Bedrock API-key auth is configured.
 
-    Under a HERMES_HOME override the read goes through the profile secret scope so a
+    Under a ISKRA_HOME override the read goes through the profile secret scope so a
     served profile never inherits the launch profile's bearer from the process env."""
     if env is not None:
         return (env.get("AWS_BEARER_TOKEN_BEDROCK", "") or "").strip()
@@ -433,7 +433,7 @@ def resolve_bedrock_runtime_region(config: Optional[dict[str, Any]] = None) -> s
     endpoint must use this so auxiliary calls never leave the primary runtime's region. *config* skips disk."""
     if config is None:
         with suppress(Exception):
-            from hermes_cli.config import load_config_readonly
+            from iskra_cli.config import load_config_readonly
             config = load_config_readonly()
     cfg_region = str(((config or {}).get("bedrock") or {}).get("region") or "").strip()
     return cfg_region or resolve_bedrock_region()
@@ -450,7 +450,7 @@ def bedrock_guardrail_config(config: Optional[dict[str, Any]] = None) -> Optiona
     if config is None:
         config = {}
         with suppress(Exception):
-            from hermes_cli.config import load_config_readonly
+            from iskra_cli.config import load_config_readonly
             config = load_config_readonly()
     gr = ((config or {}).get("bedrock") or {}).get("guardrail") or {}
     if not (gr.get("guardrail_identifier") and gr.get("guardrail_version")):
@@ -504,7 +504,7 @@ def bind_bedrock_runtime(agent, base_url: str, api_mode: str) -> None:
     agent._is_anthropic_oauth = False
     if api_mode == "anthropic_messages":
         from agent.anthropic_adapter import build_anthropic_bedrock_client
-        from hermes_cli.timeouts import get_provider_request_timeout
+        from iskra_cli.timeouts import get_provider_request_timeout
         agent._anthropic_client = build_anthropic_bedrock_client(
             agent._bedrock_region, timeout=get_provider_request_timeout("bedrock", getattr(agent, "model", None)))
     else:

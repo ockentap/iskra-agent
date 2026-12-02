@@ -13,12 +13,12 @@ import { BACKEND_BOOT_WAIT_TIMEOUT_MS, withTimeout } from '@/lib/with-timeout'
 
 /**
  * This machine's saved gateway connections, browser side: the ONE list native Desktop keeps
- * (`hermes_cli/gateway_connections.py`), read and written over `/api/gateway-connections`, so the
+ * (`iskra_cli/gateway_connections.py`), read and written over `/api/gateway-connections`, so the
  * Webapp's Settings → Gateways is Desktop's own Saved connections page and both see every change.
  *
  * Every request to a saved gateway goes to this same origin under `/api/relay/<connection id>`; the
  * serving gateway sends it on with the credential saved for that connection, as Desktop sends it
- * (`hermes_cli/webapp_relay_target.py`). So a saved connection is a bootstrap with that base path:
+ * (`iskra_cli/webapp_relay_target.py`). So a saved connection is a bootstrap with that base path:
  * REST, file links and uploads reuse the serving gateway's transport unchanged. A relayed socket
  * carries only this gateway's one-use `relay_ticket`; the serving gateway mints the other gateway's
  * credential for each dial. The ids are the registry's own, the ones native Desktop routes by, so

@@ -10,7 +10,7 @@ import pytest
 
 @pytest.mark.no_isolate
 def test_parked_self_probe_skips_disabled_or_deleted_entry(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
 
     from tools.mcp import client as mcp_tool
     from tools.mcp import config as _config

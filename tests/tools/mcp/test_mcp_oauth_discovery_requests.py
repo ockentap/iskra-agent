@@ -36,11 +36,11 @@ async def _make_flow(tmp_path, monkeypatch, *, registered=True):
     from pydantic import AnyUrl
 
     from tools.mcp.oauth import HermesTokenStorage
-    from tools.mcp.oauth_manager import _HERMES_PROVIDER_CLS, reset_manager_for_tests
+    from tools.mcp.oauth_manager import _ISKRA_PROVIDER_CLS, reset_manager_for_tests
 
-    assert _HERMES_PROVIDER_CLS is not None
+    assert _ISKRA_PROVIDER_CLS is not None
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     reset_manager_for_tests()
 
     storage = HermesTokenStorage("srv")
@@ -57,7 +57,7 @@ async def _make_flow(tmp_path, monkeypatch, *, registered=True):
                 token_endpoint_auth_method="none",
             )
         )
-    provider = _HERMES_PROVIDER_CLS(
+    provider = _ISKRA_PROVIDER_CLS(
         server_name="srv",
         server_url="https://example.com/mcp",
         client_metadata=OAuthClientMetadata(

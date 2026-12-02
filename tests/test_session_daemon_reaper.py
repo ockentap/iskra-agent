@@ -18,7 +18,7 @@ from tests.waiting import wait_until
 
 def _detached(env_home, marker):
     code = "import time\nwhile True: time.sleep(0.2)\n"
-    env = {**os.environ, "HERMES_HOME": str(env_home), "LIVE_REAP_MARKER": marker}
+    env = {**os.environ, "ISKRA_HOME": str(env_home), "LIVE_REAP_MARKER": marker}
     return subprocess.Popen([sys.executable, "-c", code], env=env, start_new_session=True,
                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
@@ -32,7 +32,7 @@ def test_session_teardown_terminates_daemons_under_the_session_basetemp_only(tmp
     inside = _detached(basetemp / "t0" / "hermes", "inside")
     outside = _detached(elsewhere, "outside")
     try:
-        # Both children have exec'd with their HERMES_HOME (what the reaper reads via psutil environ()).
+        # Both children have exec'd with their ISKRA_HOME (what the reaper reads via psutil environ()).
         wait_until(lambda: {inside.pid, outside.pid} <= set(suite_conftest._processes_with_hermes_home_under(
             [basetemp, elsewhere])), timeout=10, what='both detached children started')
         config = SimpleNamespace(_tmp_path_factory=SimpleNamespace(_basetemp=basetemp))

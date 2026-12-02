@@ -23,7 +23,7 @@ async def test_a_turn_on_an_adopted_legacy_row_keeps_its_source(tmp_path, monkey
     from gateway.session_contract import SessionActor
     from gateway.session_local_title import resolve_titled_session
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('ISKRA_HOME', str(tmp_path))
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {'platform_toolsets': {'cli': []}})
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
     db = store.persistence

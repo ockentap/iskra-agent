@@ -84,7 +84,7 @@ _SLOW_DEPS = f"""    {_DEPS_MARK}
 
 @pytest.fixture(scope="module")
 def w() -> Iterator[G.World]:
-    """A SHORT root: the gateway's AF_UNIX control socket lives under ``$HERMES_HOME``."""
+    """A SHORT root: the gateway's AF_UNIX control socket lives under ``$ISKRA_HOME``."""
     base = os.environ.get("TMPDIR") or tempfile.gettempdir()
     root = Path(tempfile.mkdtemp(prefix="hz", dir=base))
     try:
@@ -95,7 +95,7 @@ def w() -> Iterator[G.World]:
             cfg_path.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
             yield world
     finally:
-        if not os.environ.get("HERMES_E2E_KEEP_ROOT"):
+        if not os.environ.get("ISKRA_E2E_KEEP_ROOT"):
             shutil.rmtree(root, ignore_errors=True)
 
 
@@ -453,18 +453,18 @@ def test_sigkill_after_commit_before_restart_next_launch_restarts_on_new_code(w)
 def test_deps_failure_after_commit_holds_the_paused_set_until_a_launch_syncs(w):
     w.reset_clean()
     toggle = w.sb.home / BREAK_DEPS
-    # As users run: the suite-wide HERMES_DISABLE_LAZY_INSTALLS also turns off each launch's
+    # As users run: the suite-wide ISKRA_DISABLE_LAZY_INSTALLS also turns off each launch's
     # dependency sync (venv_sync.prepare_launch), and with it the tree gate's dependency hold.
     # The suite's child fence re-adds a popped switch, so this launch opts in explicitly.
-    lazy = w.sb.env.get("HERMES_DISABLE_LAZY_INSTALLS")
-    w.sb.env["HERMES_DISABLE_LAZY_INSTALLS"] = "0"
+    lazy = w.sb.env.get("ISKRA_DISABLE_LAZY_INSTALLS")
+    w.sb.env["ISKRA_DISABLE_LAZY_INSTALLS"] = "0"
     try:
         _deps_failure_cell(w, toggle)
     finally:
         if lazy is None:
-            w.sb.env.pop("HERMES_DISABLE_LAZY_INSTALLS", None)
+            w.sb.env.pop("ISKRA_DISABLE_LAZY_INSTALLS", None)
         else:
-            w.sb.env["HERMES_DISABLE_LAZY_INSTALLS"] = lazy
+            w.sb.env["ISKRA_DISABLE_LAZY_INSTALLS"] = lazy
 
 
 def _deps_failure_cell(w: G.World, toggle: Path) -> None:

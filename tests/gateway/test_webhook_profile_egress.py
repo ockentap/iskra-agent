@@ -3,7 +3,7 @@
 A ``/p/<profile>/`` route's reply, deliver_only message, home-channel fallback and
 ``github_comment`` credential all belong to THAT profile; a default-bound route never
 borrows a secondary's adapter. Real ``GatewayAuthorizationMixin`` resolver, real
-``load_gateway_config`` against a temp HERMES_HOME — no patched predicates.
+``load_gateway_config`` against a temp ISKRA_HOME — no patched predicates.
 """
 import os
 from unittest.mock import AsyncMock, MagicMock
@@ -15,7 +15,7 @@ from gateway.config import GatewayConfig, HomeChannel, Platform, PlatformConfig
 from gateway.platforms.api_server import APIServerAdapter, _api_request_profile
 from gateway.platforms.base import SendResult
 from gateway.platforms.webhook import WebhookAdapter
-from hermes_cli.left_core_migration import LEFT_CORE
+from iskra_cli.left_core_migration import LEFT_CORE
 
 
 class _Runner(GatewayAuthorizationMixin):
@@ -44,9 +44,9 @@ def profile_homes(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     sec = home / "profiles" / "sec"
     sec.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setattr("hermes_cli.profiles._get_default_hermes_home", lambda: home)
-    monkeypatch.setattr("hermes_cli.profiles._get_profiles_root", lambda: home / "profiles")
+    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setattr("iskra_cli.profiles._get_default_hermes_home", lambda: home)
+    monkeypatch.setattr("iskra_cli.profiles._get_profiles_root", lambda: home / "profiles")
     (sec / "config.yaml").write_text(
         "gateway:\n  multiplex_profiles: true\nplatforms:\n  slack:\n    enabled: true\n"
         "    home_channel:\n      platform: slack\n      chat_id: SEC-HOME\n")
@@ -295,7 +295,7 @@ def test_moved_platform_refusal_keeps_the_whole_install_command_for_a_longest_pr
     name = "p" * 64  # PROFILE_ID_RE's longest id
     long_home = tmp_path / ".hermes" / "profiles" / name
     long_home.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(long_home))
+    monkeypatch.setenv("ISKRA_HOME", str(long_home))
     adapter = _webhook(_Runner({}, {}, profile_homes))
     with pytest.raises(AuthorityRefusal) as refused:
         snapshot_destination(adapter, {"deliver": feature.platform, "deliver_extra": {}})

@@ -41,7 +41,7 @@ Add `kind` only when the owner also lists `client-identity-v1` in its capabiliti
 
 The name is stored with the frozen creation request, so it is part of the exact-retry identity
 and survives a restart. `session.info` returns it as `client` (absent when none was sent), and
-plugins read it through `hermes_cli.plugin_session.session_client()` and the `client` /
+plugins read it through `iskra_cli.plugin_session.session_client()` and the `client` /
 `client_version` keys of prompt-section session info. It is attribution only: `source` still
 picks the session policy (send `source: "tui"` for terminal-client behaviour), and no toolset,
 approval, permission, prompt text or telemetry reads `client`. Iskra does not verify the name,
@@ -77,7 +77,7 @@ nothing.
 
 Each turn a connection submits is stamped with its label (`surface_v1.client` on the admission,
 never a `prompt.submit` field; a retry from another or no label is the same request). Plugins read
-the turn's label with `hermes_cli.plugin_session.turn_client()`, the Iskra producer of a turn no
+the turn's label with `iskra_cli.plugin_session.turn_client()`, the Iskra producer of a turn no
 connection submitted (a process notification or a delegation result) with `turn_origin()`, and the
 attached connections with their idle data with `session_viewers()`.
 
@@ -117,7 +117,7 @@ The server issues `session:operator` only at these existing trusted boundaries:
   bearer token or a socket's `?token=`, and renews a refresh token, only when it gave that token to a
   native app's RFC 8252 sign-in (digests kept in `webapp/native-sign-in-tokens.json` in the gateway home until they
   expire), so native apps stay signed in across a sign-out and a restart. The deployment session
-  token (`HERMES_DASHBOARD_SESSION_TOKEN`) also works there as a bearer token or `?token=` while the
+  token (`ISKRA_DASHBOARD_SESSION_TOKEN`) also works there as a bearer token or `?token=` while the
   session-token provider is enabled; it has no refresh token.
 - The HTTP mutation gate, after a verified dashboard Session, native HTTP owner grant,
   or permitted legacy session token has been accepted.
@@ -151,7 +151,7 @@ listener keeps working.
   The native local routing identity remains server-owned `Platform.LOCAL`; source never
   grants messaging/native trust. Default TUI selection folds in `project`; GUI folds in
   the client-surface toolsets (`project`, `desktop_ui`, `catalog`). GUI policy is
-  independent of `HERMES_DESKTOP` and of the attaching viewer's identity. Without explicit
+  independent of `ISKRA_DESKTOP` and of the attaching viewer's identity. Without explicit
   `toolsets`, the gateway applies the coding posture (`agent.coding_context: focus` in a
   code workspace, `agent/coding_context.py`) from the `cwd` a `session.create` names,
   decided once at creation; clients never send it as a pick. Only `session.create` applies
@@ -319,7 +319,7 @@ fixtures described below provide separate coverage; their results must not be pr
 a new end-to-end cross-authentication gateway-crash test.
 
 `tests/gateway/test_local_session.py` launches a disposable process with temporary HOME
-and HERMES_HOME, the production composed HTTP/WS listener, real single-use authenticated
+and ISKRA_HOME, the production composed HTTP/WS listener, real single-use authenticated
 tickets, a loopback OpenAI-compatible model, the real TurnRunner/AIAgent, and the real
 terminal tool. It proves persisted identity and same-agent reattachment; closes both
 viewers while approval is pending; reconnects and consents before deleting only an owned

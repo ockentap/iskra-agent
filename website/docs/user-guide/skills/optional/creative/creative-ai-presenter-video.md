@@ -50,11 +50,11 @@ the whisper/STT tooling, ffmpeg for everything deterministic).
 ## Iskra adaptations (read first)
 
 - **Skill dir resolution** — upstream hardcoded its own agent's skills path.
-  In Iskra the loader expands `${HERMES_SKILL_DIR}` to this skill's installed
+  In Iskra the loader expands `${ISKRA_SKILL_DIR}` to this skill's installed
   directory, so every command below uses that token directly:
 
   ```bash
-  SKILL_DIR="${HERMES_SKILL_DIR}"
+  SKILL_DIR="${ISKRA_SKILL_DIR}"
   ```
 
   Shell variables do not persist between tool calls — re-paste the assignment

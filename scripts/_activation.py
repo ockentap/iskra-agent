@@ -33,7 +33,7 @@ from __future__ import annotations
 import os
 import sys
 
-ACTIVATION_ENV_VAR = "__HERMES_ACTIVATED"
+ACTIVATION_ENV_VAR = "__ISKRA_ACTIVATED"
 POSIX_COMMAND = "source ./activate"
 WINDOWS_COMMAND = ". .\\activate.ps1"
 

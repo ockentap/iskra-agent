@@ -32,7 +32,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable, Union
 
-from hermes_cli.observability.shared_metrics_consent import OFFER_VERSION
+from iskra_cli.observability.shared_metrics_consent import OFFER_VERSION
 
 MODEL_ID = "fake-model"
 
@@ -414,7 +414,7 @@ def _message_for(
     return message, "tool_calls", usage
 
 
-# HERMES_HOME wiring ---------------------------------------------------------
+# ISKRA_HOME wiring ---------------------------------------------------------
 
 
 def write_hermes_home(

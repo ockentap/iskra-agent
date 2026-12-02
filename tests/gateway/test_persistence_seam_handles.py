@@ -39,7 +39,7 @@ def test_runner_without_a_session_store_reads_its_own_handle_per_profile(tmp_pat
 
     other = tmp_path / "other"
     other.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(other))
+    monkeypatch.setenv("ISKRA_HOME", str(other))
     secondary = runner.persistence
     assert secondary is not launch and secondary.scope.profile_dir == other.resolve()
     runner.close_all_session_db_handles()
@@ -57,7 +57,7 @@ def test_session_store_owns_a_handle_per_path_that_the_runner_borrows(tmp_path, 
     assert store.persistence is launch and connects[before:] == []
     other = tmp_path / "other"
     other.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(other))  # the scope a multiplexed turn binds
+    monkeypatch.setenv("ISKRA_HOME", str(other))  # the scope a multiplexed turn binds
     secondary = store.persistence
     assert secondary is not launch and secondary.scope.profile_dir == other.resolve()
     assert (other / "state.db").exists()  # the scope's handle opens eagerly

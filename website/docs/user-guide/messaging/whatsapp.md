@@ -104,7 +104,7 @@ fails WhatsApp with `whatsapp_bridge_foreign_session`. Every newly spawned
 bridge gets a fresh secret. Cron and `iskra send` deliveries read the same
 file; they never create it, and a session that has not yet been started by the
 gateway reports `No WhatsApp bridge token`. A bridge launched by hand without
-`HERMES_WHATSAPP_BRIDGE_TOKEN` refuses to serve.
+`ISKRA_WHATSAPP_BRIDGE_TOKEN` refuses to serve.
 
 ## Two Modes
 

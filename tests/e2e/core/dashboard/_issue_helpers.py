@@ -66,11 +66,11 @@ class PtyDashboard(Dashboard):
             self.pty_master, slave = os.openpty()
         else:
             self.pty_master, slave = -1, os.open(os.devnull, os.O_RDONLY)
-        env = sb.env({"HERMES_WEB_DIST": str(sb.root / "web_dist"), "TERM": "xterm-256color",
+        env = sb.env({"ISKRA_WEB_DIST": str(sb.root / "web_dist"), "TERM": "xterm-256color",
                       **(extra_env or {})})
         try:
             self.proc = subprocess.Popen(
-                [sys.executable, "-m", "hermes_cli.main", "dashboard", "--no-open", "--skip-build",
+                [sys.executable, "-m", "iskra_cli.main", "dashboard", "--no-open", "--skip-build",
                  "--host", "127.0.0.1", "--port", "0"],
                 cwd=str(sb.home), env=env, stdin=slave, stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT, text=True, bufsize=1, start_new_session=True,
@@ -172,7 +172,7 @@ class GatewayApiServer:
                 "API_SERVER_HOST": "127.0.0.1", "API_SERVER_PORT": str(port)}.items()), encoding="utf-8")
             self._log = open(log_path, "a", encoding="utf-8")
             self.proc = subprocess.Popen(
-                [sys.executable, "-m", "gateway.run"], cwd=str(sb.home), env=sb.env({"HERMES_HOME": str(hermes_home)}),
+                [sys.executable, "-m", "gateway.run"], cwd=str(sb.home), env=sb.env({"ISKRA_HOME": str(hermes_home)}),
                 stdin=subprocess.DEVNULL, stdout=self._log, stderr=subprocess.STDOUT, start_new_session=True,
             )
             self.base = f"http://127.0.0.1:{port}"

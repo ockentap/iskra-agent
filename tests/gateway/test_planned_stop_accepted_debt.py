@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 from gateway import status
-from hermes_cli import update_pause_record as pause_record
+from iskra_cli import update_pause_record as pause_record
 
 pytestmark = [
     pytest.mark.skipif(sys.platform == "win32", reason="POSIX modes stand in for Windows refusals"),
@@ -29,7 +29,7 @@ pytestmark = [
 def _home(tmp_path: Path, monkeypatch) -> tuple[Path, Path]:
     root, home = tmp_path / "root", tmp_path / "root" / "profiles" / "p"
     home.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     return root, home
 
 

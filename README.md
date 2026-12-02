@@ -145,7 +145,7 @@ python scripts/iskra_update.py --dry-run   # how far behind
 python scripts/iskra_update.py             # fetch, merge, reapply rebrand, commit
 ```
 
-Internals (`hermes_*` modules, `HERMES_*` env vars, config keys, DB schema) are deliberately kept
+Internals (`hermes_*` modules, `ISKRA_*` env vars, config keys, DB schema) are deliberately kept
 so upstream merges stay cheap. See [FORK.md](FORK.md) for the full surface map.
 
 ---

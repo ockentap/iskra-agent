@@ -36,15 +36,15 @@ def test_bypass_session_freezes_code_defaults_without_reading_profile(tmp_path, 
     (possibly malformed) config.yaml, .env and plugin toolsets are never consulted."""
     from types import SimpleNamespace
     from gateway.session_local import _bypass_policy
-    from hermes_cli.config_defaults import DEFAULT_CONFIG
-    import gateway.session_policy, hermes_cli.tools_config, toolsets, tools.terminal_scope
-    from hermes_cli.plugins import discover_plugins
+    from iskra_cli.config_defaults import DEFAULT_CONFIG
+    import gateway.session_policy, iskra_cli.tools_config, toolsets, tools.terminal_scope
+    from iskra_cli.plugins import discover_plugins
 
     home = tmp_path / 'home'
     home.mkdir()
     (home / 'config.yaml').write_text('model: [unterminated\n  terminal: {backend: docker}\n', encoding='utf-8')
     (home / '.env').write_text('TERMINAL_ENV=docker\n', encoding='utf-8')
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('ISKRA_HOME', str(home))
     # The ordinary owner discovered plugins at startup, long before this launch (contract J:
     # an owner that boots against broken config is a separate limitation).
     discover_plugins()
@@ -70,8 +70,8 @@ def test_bypass_session_freezes_code_defaults_without_reading_profile(tmp_path, 
     config = policy.config()
     assert config['model']['provider'] == 'custom' and config['model']['base_url'] == params['base_url']
     assert config.get('plugins', {}).get('enabled', DEFAULT_CONFIG.get('plugins', {}).get('enabled')) in (None, [])
-    from hermes_cli.plugins import get_plugin_toolset_keys_nowait
+    from iskra_cli.plugins import get_plugin_toolset_keys_nowait
     assert 'terminal' in policy.toolsets and not set(policy.toolsets) & get_plugin_toolset_keys_nowait()
     terminal = json.loads(policy.terminal_json)
     assert terminal['TERMINAL_ENV'] == 'local' and terminal['TERMINAL_CWD'] == str(cwd)
-    assert dict(os.environ).get('HERMES_SAFE_MODE') is None
+    assert dict(os.environ).get('ISKRA_SAFE_MODE') is None

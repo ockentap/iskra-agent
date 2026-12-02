@@ -16,7 +16,7 @@ from contextvars import ContextVar
 from pathlib import Path
 from typing import Callable, Dict, Iterator, List, Optional, Tuple
 
-from hermes_cli.config import cfg_get
+from iskra_cli.config import cfg_get
 from hermes_constants import get_hermes_dir, get_hermes_home
 
 from agent.provider_media import GENERATED_SUBDIR, MEDIA_CACHE_MAX_AGE_HOURS
@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 
 # Skill service tokens that are read-denied to the agent (agent.file_safety) yet stay mountable:
 # the google-workspace skill's own sandboxed scripts are their intended consumer. Exact names
-# relative to HERMES_HOME; master stores (.env, auth.json, mcp-tokens/) must never appear here.
+# relative to ISKRA_HOME; master stores (.env, auth.json, mcp-tokens/) must never appear here.
 _MOUNTABLE_SERVICE_TOKENS = frozenset({"google_token.json", "google_client_secret.json"})
 
 # Session-scoped registry; ContextVar prevents cross-session bleed in the gateway.
@@ -55,7 +55,7 @@ def _mount(host_path: Path | str, container_path: str) -> dict[str, str]:
 
 
 def _contained_host_path(rel: str, hermes_home: Path, abs_msg: str, traversal_msg: str) -> Optional[Path]:
-    """Resolve *rel* under HERMES_HOME, refusing absolute paths and escapes."""
+    """Resolve *rel* under ISKRA_HOME, refusing absolute paths and escapes."""
     if os.path.isabs(rel):
         logger.warning(abs_msg, rel)
         return None
@@ -70,7 +70,7 @@ def _contained_host_path(rel: str, hermes_home: Path, abs_msg: str, traversal_ms
 
 def _is_mountable_service_token(resolved: Path, hermes_home: Path) -> bool:
     """True when *resolved* (symlinks already followed) is itself a ``_MOUNTABLE_SERVICE_TOKENS`` file at the
-    HERMES_HOME root. Comparing against ``(hermes_home / name).resolve()`` would follow the same planted link,
+    ISKRA_HOME root. Comparing against ``(hermes_home / name).resolve()`` would follow the same planted link,
     so a ``google_token.json`` symlinked at ``.env`` would pass as the token."""
     return resolved.parent == hermes_home.resolve() and resolved.name in _MOUNTABLE_SERVICE_TOKENS
 
@@ -93,10 +93,10 @@ _CONFIG_REFUSALS = (
 
 
 def _read_guard_allows_mount(rel: str, resolved: Path, hermes_home: Path, refusals: tuple[str, str, str]) -> bool:
-    """Whether *resolved* (inside HERMES_HOME, symlinks followed) may be mounted: the one decision for a
+    """Whether *resolved* (inside ISKRA_HOME, symlinks followed) may be mounted: the one decision for a
     skill's registration and a ``terminal.credential_files`` entry, logged with the caller's *refusals*.
 
-    Master credential stores are never mountable, even though they sit inside HERMES_HOME and therefore
+    Master credential stores are never mountable, even though they sit inside ISKRA_HOME and therefore
     pass the containment check. Fails CLOSED: if the canonical guard can't be consulted we refuse the
     mount rather than risk bind-mounting auth.json into a sandbox. The import lives at module top (no
     circular-import concern — file_safety is stdlib-only); the sentinel + logger.exception keep guard
@@ -118,16 +118,16 @@ def _read_guard_allows_mount(rel: str, resolved: Path, hermes_home: Path, refusa
 
 
 def register_credential_file(relative_path: str, container_base: str = "/root/.hermes") -> bool:
-    """Register a HERMES_HOME-relative credential file for mounting; True if it exists and was registered.
+    """Register a ISKRA_HOME-relative credential file for mounting; True if it exists and was registered.
 
-    Rejects absolute paths and traversal out of HERMES_HOME. Containment alone is not
-    enough: HERMES_HOME holds the MASTER stores (``.env``, ``auth.json``, ``mcp-tokens/``),
+    Rejects absolute paths and traversal out of ISKRA_HOME. Containment alone is not
+    enough: ISKRA_HOME holds the MASTER stores (``.env``, ``auth.json``, ``mcp-tokens/``),
     which are refused via the canonical read deny-list so the mount surface cannot hand a
     skill what the read surface denies. Fails CLOSED (logged) if the guard is unavailable or raises.
     """
     resolved = _contained_host_path(
         relative_path, get_hermes_home(),
-        "credential_files: rejected absolute path %r (must be relative to HERMES_HOME)",
+        "credential_files: rejected absolute path %r (must be relative to ISKRA_HOME)",
         "credential_files: rejected path traversal %r (%s)")
     if resolved is None:
         return False
@@ -171,7 +171,7 @@ def _load_config_files() -> list[dict[str, str]]:
     try:
         # Effective user config: an administrator may pin the mount list in the managed
         # scope (/etc/hermes/config.yaml), which read_raw_config() does not see.
-        from hermes_cli.config_effective import load_user_config_effective
+        from iskra_cli.config_effective import load_user_config_effective
         hermes_home = get_hermes_home()
         cred_files = cfg_get(load_user_config_effective(), "terminal", "credential_files")
         for item in cred_files if isinstance(cred_files, list) else []:
@@ -359,7 +359,7 @@ def map_cache_path_to_container(host_path: str, container_base: str = "/root/.he
     """POSIX container path for a host path under an auto-mounted cache dir, else None.
 
     Also matches through symlinks: ``@file:`` expansion hands over RESOLVED paths while the mount roots keep
-    HERMES_HOME's configured spelling, so a symlinked home (``~/.hermes`` -> dotfiles, macOS ``/var`` ->
+    ISKRA_HOME's configured spelling, so a symlinked home (``~/.hermes`` -> dotfiles, macOS ``/var`` ->
     ``/private/var``) left a staged attachment's host path in front of the sandboxed agent (#103147)."""
     def join(root: str, rel: Path) -> str:
         return posixpath.join(root, rel.as_posix())

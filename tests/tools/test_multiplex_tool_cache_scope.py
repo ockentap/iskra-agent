@@ -47,7 +47,7 @@ class _scoped:
 def two_homes(tmp_path, monkeypatch):
     a = _make_home(tmp_path / "A", {})
     b = _make_home(tmp_path / "A" / "profiles" / "B", {})
-    monkeypatch.setenv("HERMES_HOME", str(a))
+    monkeypatch.setenv("ISKRA_HOME", str(a))
     return a, b
 
 
@@ -61,7 +61,7 @@ def test_home_keyed_caches_serve_each_profile_its_own_config(tmp_path, monkeypat
     b = _make_home(tmp_path / "A" / "profiles" / "B", {**main,
                                                        "auxiliary": {"vision": {"provider": "openai", "model": "gpt-4o-mini"},
                                                                      "summary": {"max_concurrency": 7}}})
-    monkeypatch.setenv("HERMES_HOME", str(a))
+    monkeypatch.setenv("ISKRA_HOME", str(a))
     (a / "cache" / "image_token_costs.json").write_text(json.dumps({"m@gw.example": 1000}), encoding="utf-8")
     (b / "cache" / "image_token_costs.json").write_text(json.dumps({"m@gw.example": 3000}), encoding="utf-8")
 

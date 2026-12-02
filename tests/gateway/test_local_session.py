@@ -16,7 +16,7 @@ def test_fresh_local_session_owns_execution_across_viewers(tmp_path, kind):
     home.mkdir()
     state.mkdir()
     env = hermes_child_env(('PATH', 'SYSTEMROOT', 'LANG', 'TZ'))
-    env.update(HOME=str(home), USERPROFILE=str(home), HERMES_HOME=str(state), PYTHONPATH=str(repo))
+    env.update(HOME=str(home), USERPROFILE=str(home), ISKRA_HOME=str(state), PYTHONPATH=str(repo))
     result = subprocess.run(
         [sys.executable, str(Path(__file__).parent / 'fixtures' / 'local_session_peer.py'), kind],
         cwd=tmp_path, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=100, check=False)

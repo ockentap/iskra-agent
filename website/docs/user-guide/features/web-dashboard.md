@@ -87,7 +87,7 @@ a **separate container**. See [SECURITY.md](https://github.com/ockentap/iskra-ag
 :::
 
 The **Chat** tab follows the switcher too: a scoped chat spawns its PTY
-child with the selected profile's `HERMES_HOME`, so the conversation runs
+child with the selected profile's `ISKRA_HOME`, so the conversation runs
 with that profile's model, skills, memory, and session history. Switching
 profiles starts a fresh terminal session.
 
@@ -198,7 +198,7 @@ Set a username and password, then run the dashboard bound to a reachable address
 ```ini
 [Service]
 EnvironmentFile=%h/.hermes/.env
-ExecStart=/path/to/venv/bin/python -m hermes_cli.main dashboard \
+ExecStart=/path/to/venv/bin/python -m iskra_cli.main dashboard \
     --host 0.0.0.0 --port 9119 --no-open
 Restart=always
 RestartSec=10
@@ -215,9 +215,9 @@ loopback backends never claim host ownership, so the two can coexist without eit
 with `~/.hermes/.env` containing:
 
 ```bash
-HERMES_DASHBOARD_BASIC_AUTH_USERNAME=admin
-HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=choose-a-strong-password
-HERMES_DASHBOARD_BASIC_AUTH_SECRET=<32+ random bytes; openssl rand -base64 32>
+ISKRA_DASHBOARD_BASIC_AUTH_USERNAME=admin
+ISKRA_DASHBOARD_BASIC_AUTH_PASSWORD=choose-a-strong-password
+ISKRA_DASHBOARD_BASIC_AUTH_SECRET=<32+ random bytes; openssl rand -base64 32>
 ```
 
 Then in Desktop enter the **Remote URL** (e.g. `http://VM_IP:9119`) and **Sign in** with that username and password. See the [username/password provider](#usernamepassword-provider-no-oauth-idp) section for the full configuration surface.
@@ -458,13 +458,13 @@ iskra gateway migrate --backends --dry-run --json   # the same report as JSON
 
 For each backend the report shows its supervisor (systemd unit name, scope and unit file; launchd
 label and plist; Nix-managed; s6 slot; container; Desktop; detached process; or unknown), the
-`HERMES_HOME` it serves, and its ownership. The report itself changes nothing; when one of them
+`ISKRA_HOME` it serves, and its ownership. The report itself changes nothing; when one of them
 serves this home, the report ends with the command that shows the plan for moving it (see
 [Planning a move to the gateway](#planning-a-move-to-the-gateway-dry-run)). The report never
 stops, restarts or kills anything, never edits or writes a service file, unit, plist or ledger, and opens no network
 connection; it exits 0 even when a scan fails. Normal Iskra startup still runs first, as for any
-`iskra` command: it creates the `HERMES_HOME` layout and a default `SOUL.md` if missing, records the
-install under `HERMES_HOME/installs/`, opens `logs/agent.log` and `logs/errors.log`, and prunes
+`iskra` command: it creates the `ISKRA_HOME` layout and a default `SOUL.md` if missing, records the
+install under `ISKRA_HOME/installs/`, opens `logs/agent.log` and `logs/errors.log`, and prunes
 `cache/scratch`. Running backends are found by what they run, whatever the unit is called; units
 that are enabled but not running are listed only when they are named `hermes-serve*`,
 `hermes-dashboard*` or `hermes-backend*`. On macOS a backend started through the install's `iskra`
@@ -488,7 +488,7 @@ stops and says to restart that backend with the updated iskra, then run the dry 
 
 The plan names the old backend (its supervisor, pid and address) and the address the Webapp would
 take: the same bind and port (loopback stays loopback, a wildcard stays a wildcard, one IP address
-stays that address). It says whether sign-in is required, which `HERMES_DASHBOARD_*` settings would be
+stays that address). It says whether sign-in is required, which `ISKRA_DASHBOARD_*` settings would be
 copied into `.env` (names only; values are never printed; one `.env` already sets is not copied, and a
 `.env` line that sets a sign-in setting as a `${VAR}` template reading a VAR from outside the `.env` blocks
 the move when the gateway's service would not start with the value VAR has for the old backend (a gateway
@@ -498,7 +498,7 @@ the old unit's `env` launcher sets VAR: put the literal value in `.env`, or set 
 runs), the public URL it would copy into
 `webapp.public_url` (only one the gateway accepts; a refused one is a blocker and is not printed — and
 when an external secret source is enabled under `secrets:`, the planner never reads vault values to
-guess whether it sets `HERMES_DASHBOARD_PUBLIC_URL`, so it blocks until `webapp.public_url` is set;
+guess whether it sets `ISKRA_DASHBOARD_PUBLIC_URL`, so it blocks until `webapp.public_url` is set;
 "public" here just means the browser-facing `http://` or `https://` address used for sign-in
 callbacks and Host/Origin checks, so a LAN hostname/IP or a loopback URL such as
 `http://127.0.0.1:9119` works for local or Desktop-only setups without exposing anything to the
@@ -518,8 +518,8 @@ gateway would refuse, a public URL it would refuse, or the Webapp already enable
 system unit, Windows, or a host where the gateway cannot be a service). Exit 6 prints the steps to do
 it by hand, one per line, each `iskra` command naming this home (`iskra -p PROFILE ...`; for the default
 home `iskra -p default ...`, so a profile chosen with `iskra profile use` does not redirect it; under a
-Iskra root other than the standard one they also set it, e.g. `HERMES_HOME=/srv/team-hermes iskra -p work ...`, or
-`$env:HERMES_HOME='C:\Teams\iskra'; iskra -p work ...` in PowerShell). They stop the old backend first, then install, start or restart the gateway by the line `iskra
+Iskra root other than the standard one they also set it, e.g. `ISKRA_HOME=/srv/team-hermes iskra -p work ...`, or
+`$env:ISKRA_HOME='C:\Teams\iskra'; iskra -p work ...` in PowerShell). They stop the old backend first, then install, start or restart the gateway by the line `iskra
 gateway status` prints (the steps quote it), and end with `iskra webapp --status`. A gateway that has just
 started takes a few seconds to serve the address; until then that prints "The gateway is not running", so
 wait a few seconds and run it again. A by-hand move passes the same checks as an automatic one: an address the gateway
@@ -532,13 +532,13 @@ and containers the steps say what to change in the Nix configuration or the cont
 instead (Nix refuses `iskra config set` on a managed install; the image ships the Webapp built). Where
 the gateway cannot be a service, the last step is `iskra gateway run`, for the supervisor you use. A
 stopped system unit counts for this home only when it runs as you (`User=`) and pins no other
-`HERMES_HOME`, judged by the environment systemd gives it (`Environment=`, then each `EnvironmentFile=`
+`ISKRA_HOME`, judged by the environment systemd gives it (`Environment=`, then each `EnvironmentFile=`
 in order, the later value winning); when a file it needs cannot be read, the dry run is blocked instead
-of guessing. An `env` launcher in its ExecStart (`/usr/bin/env HERMES_HOME=/srv/other iskra dashboard`)
+of guessing. An `env` launcher in its ExecStart (`/usr/bin/env ISKRA_HOME=/srv/other iskra dashboard`)
 runs after that environment, and `systemctl show` joins its arguments with spaces, so the planner does
-not read values on that line: one that sets or unsets a home variable (`HERMES_HOME`, `HOME`), uses an
+not read values on that line: one that sets or unsets a home variable (`ISKRA_HOME`, `HOME`), uses an
 option that changes the environment as a whole (`-i`, `-S`) or one it does not know, or has a `$` anywhere
-but inside another variable's value (`-u ${DROP}`), blocks the dry run for that unit. Put `HERMES_HOME` in the unit's `Environment=` instead, or stop and disable that unit by
+but inside another variable's value (`-u ${DROP}`), blocks the dry run for that unit. Put `ISKRA_HOME` in the unit's `Environment=` instead, or stop and disable that unit by
 hand. A line that sets or unsets only other variables leaves the home to the unit's environment. A `.env`
 sign-in template that reads a variable from outside the `.env` blocks the move when that line sets that
 variable, or has a `-u`, `-C` or `-S` option at all, because the joined line does not show what those
@@ -562,7 +562,7 @@ iskra gateway migrate --backends --status [--json]   # state of the last or ongo
 loopback, a wildcard stays a wildcard, one IP address stays that address, plus the loopback socket the
 gateway adds beside it for this machine's own clients) and same port. Before changing anything it records
 the current state in `backend_migration.json` in the home, with mode-600 backups of `config.yaml` and
-`.env`. Then it builds the Webapp bundle if it is missing, copies `HERMES_DASHBOARD_*` sign-in settings
+`.env`. Then it builds the Webapp bundle if it is missing, copies `ISKRA_DASHBOARD_*` sign-in settings
 that exist only in the old unit's environment into `.env` (names are printed, values never), installs the
 gateway as a user service (`iskra gateway install`, which also tries to enable lingering; a launchd agent
 on macOS), stops and disables the old unit (its file is kept; a drop-in `UNIT.d/hermes-migrated.conf` with
@@ -586,10 +586,10 @@ backups would land outside the home; put a real folder or file in its place), wh
 LaunchAgent of the same name belongs to another Iskra home, when a legacy `hermes.service` cannot be
 replaced (a system-wide one, or one that serves another home or whose home cannot be read: remove it from the
 home it serves first), when a config backend other than the file one is selected
-(`HERMES_CONFIG_BACKEND`, for example `remote`: the backups and the undo cover `config.yaml` only; `--apply
+(`ISKRA_CONFIG_BACKEND`, for example `remote`: the backups and the undo cover `config.yaml` only; `--apply
 --detach` checks it before it starts the background run), when the
 old backend requires sign-in but its `/api/auth/providers` list cannot be read (the check after the move compares
-it), when an administrator's managed config (`HERMES_MANAGED_DIR` or `/etc/hermes`) sets a `webapp.*` key
+it), when an administrator's managed config (`ISKRA_MANAGED_DIR` or `/etc/hermes`) sets a `webapp.*` key
 that would keep the gateway's Webapp off or elsewhere after the move (the gateway applies it last), when a
 hand-started backend was launched by a relative path, a relative Python script or `python -m` and its working
 directory cannot be read (the installed launcher's `python -c` bootstrap is not a script), when a hand-started
@@ -626,7 +626,7 @@ backend:
 - **A legacy `hermes.service`** (a user unit from a pre-rename install that serves this home) is replaced by
   the gateway service. Its own `Environment=` and `EnvironmentFile=` lines are kept in a mode-600
   `hermes-gateway.service.d/hermes-legacy-environment.conf` drop-in (without the ones the gateway unit sets
-  itself: `HOME`, `PATH`, `HERMES_HOME`, ...), and a private copy of its unit file is kept in
+  itself: `HOME`, `PATH`, `ISKRA_HOME`, ...), and a private copy of its unit file is kept in
   `backend_migration/`. Bot tokens and pairings live in the home, so no messaging platform signs in again. A
   rollback or `--restore` removes the drop-in and puts the unit back, enabled and running as it was.
 - **A gateway of this home running outside its service** (one a dashboard chat window started, which ends
@@ -699,7 +699,7 @@ unfinished, a home already migrated, and a run that could not be started outside
 matches the server's fresh plan (`plan_changed`, with that plan); the background run gets the same token
 as `--expect` and checks it again before it changes anything. A `running` status also says whether the run's process is still
 `alive`. Commands in the answers name the profile, spelled as the CLI prints them (a profile outside
-the standard root keeps its `HERMES_HOME=…` pin; plan and status carry the status and restore commands
+the standard root keeps its `ISKRA_HOME=…` pin; plan and status carry the status and restore commands
 as `commands`), and no answer carries a URL's user name or password.
 
 Where the command exits 6, the move is done by hand: [Docker and Compose](../docker.md#moving-a-dashboard-backend-to-the-gateway),
@@ -753,7 +753,7 @@ The management endpoint families — `/api/config`, `/api/env`, `/api/skills`,
 `/api/ops/debug-share`, `/api/learning/{graph,node}`, and `/api/dashboard/plugins/hub` —
 accept an optional `?profile=<name>` query parameter (or `"profile"` in the
 JSON body for writes) that scopes the read/write to that profile's
-`HERMES_HOME`. Omitted = the dashboard's own profile. Unknown profile names
+`ISKRA_HOME`. Omitted = the dashboard's own profile. Unknown profile names
 return `404`. The `/api/pty` WebSocket accepts the same parameter to spawn
 a chat under the selected profile.
 :::
@@ -1006,15 +1006,15 @@ Because every login is verified against Nous Portal and protected by your Nous a
 
 To use the Nous provider you need an OAuth client ID (shape `agent:{id}`). There are two ways to get one:
 
-- **CLI — `iskra dashboard register`.** Run it on the host where the dashboard lives. It resolves your existing Nous login (run `iskra setup` first if you're not logged in), registers a self-hosted OAuth client with the Portal, and writes `HERMES_DASHBOARD_OAUTH_CLIENT_ID` into `~/.hermes/.env` for you. Optional flags: `--name` (a human-readable label, otherwise auto-generated) and `--redirect-uri` (a public HTTPS callback URL for an internet-facing host).
+- **CLI — `iskra dashboard register`.** Run it on the host where the dashboard lives. It resolves your existing Nous login (run `iskra setup` first if you're not logged in), registers a self-hosted OAuth client with the Portal, and writes `ISKRA_DASHBOARD_OAUTH_CLIENT_ID` into `~/.hermes/.env` for you. Optional flags: `--name` (a human-readable label, otherwise auto-generated) and `--redirect-uri` (a public HTTPS callback URL for an internet-facing host).
 
   ```bash
   iskra dashboard register
   # ✓ Registered dashboard "swift_falcon"
-  # …writes HERMES_DASHBOARD_OAUTH_CLIENT_ID to ~/.hermes/.env
+  # …writes ISKRA_DASHBOARD_OAUTH_CLIENT_ID to ~/.hermes/.env
   ```
 
-- **GUI — the Local Dashboards page.** Open [`/local-dashboards`](https://portal.nousresearch.com/local-dashboards) in the Nous Portal to register, name, manage, and revoke self-hosted dashboards from the browser. Copy the resulting `agent:{id}` client ID into `HERMES_DASHBOARD_OAUTH_CLIENT_ID` (env) or `dashboard.oauth.client_id` (config.yaml). This is also where you revoke a dashboard registered via the CLI.
+- **GUI — the Local Dashboards page.** Open [`/local-dashboards`](https://portal.nousresearch.com/local-dashboards) in the Nous Portal to register, name, manage, and revoke self-hosted dashboards from the browser. Copy the resulting `agent:{id}` client ID into `ISKRA_DASHBOARD_OAUTH_CLIENT_ID` (env) or `dashboard.oauth.client_id` (config.yaml). This is also where you revoke a dashboard registered via the CLI.
 
 #### Configuration
 
@@ -1033,7 +1033,7 @@ dashboard:
 
 | Env var | Overrides | Format | Provisioned by |
 |---------|-----------|--------|----------------|
-| `HERMES_DASHBOARD_OAUTH_CLIENT_ID` | `dashboard.oauth.client_id` | `agent:{instance_id}` | `iskra dashboard register` |
+| `ISKRA_DASHBOARD_OAUTH_CLIENT_ID` | `dashboard.oauth.client_id` | `agent:{instance_id}` | `iskra dashboard register` |
 
 Per the Iskra convention (`~/.hermes/.env` is for API keys / secrets only), **`config.yaml` is the recommended place to set these values** for local dev, on-prem, and any deployment you control directly. The environment-variable path exists so a hosting platform's secret injection can push per-deploy `client_id`s without anyone having to edit `config.yaml` inside the image — that's its primary purpose.
 
@@ -1048,7 +1048,7 @@ Refusing to bind dashboard to 0.0.0.0 — the auth gate engages on
 non-loopback binds, but no auth providers are registered.
 
 Bundled providers reported these issues:
-  • nous: HERMES_DASHBOARD_OAUTH_CLIENT_ID is not set (and
+  • nous: ISKRA_DASHBOARD_OAUTH_CLIENT_ID is not set (and
     dashboard.oauth.client_id in config.yaml is empty). …
 
 Configure an auth provider before exposing the dashboard:
@@ -1063,13 +1063,13 @@ There is no unauthenticated public-bind option — to keep it local, bind
 
 From a logged-in Iskra install to a Nous-gated dashboard in three steps.
 
-**1. Log in and register the dashboard.** `iskra dashboard register` uses your existing Nous login to provision an OAuth client and writes `HERMES_DASHBOARD_OAUTH_CLIENT_ID` into `~/.hermes/.env` for you:
+**1. Log in and register the dashboard.** `iskra dashboard register` uses your existing Nous login to provision an OAuth client and writes `ISKRA_DASHBOARD_OAUTH_CLIENT_ID` into `~/.hermes/.env` for you:
 
 ```bash
 iskra setup            # if you're not already logged into Nous Portal
 iskra dashboard register
 # ✓ Registered dashboard "swift_falcon"
-# …writes HERMES_DASHBOARD_OAUTH_CLIENT_ID to ~/.hermes/.env
+# …writes ISKRA_DASHBOARD_OAUTH_CLIENT_ID to ~/.hermes/.env
 ```
 
 **2. Run the dashboard on a reachable address.** A non-loopback bind engages the OAuth gate, and the `client_id` just written activates the `nous` provider:
@@ -1086,7 +1086,7 @@ curl -s http://<host>:9119/api/status | jq '.auth_required, .auth_providers'
 # ["nous"]
 ```
 
-`GET /api/auth/me` then returns the verified session (`provider: nous`). For an internet-facing host, register with `--redirect-uri https://hermes.example.com/auth/callback` and set `HERMES_DASHBOARD_PUBLIC_URL` so the OAuth callback resolves to your public URL (see [Public URL override](#public-url-override)).
+`GET /api/auth/me` then returns the verified session (`provider: nous`). For an internet-facing host, register with `--redirect-uri https://hermes.example.com/auth/callback` and set `ISKRA_DASHBOARD_PUBLIC_URL` so the OAuth callback resolves to your public URL (see [Public URL override](#public-url-override)).
 
 ### Username/password provider (no OAuth IDP)
 
@@ -1121,11 +1121,11 @@ dashboard:
 
 | Env var | Overrides | Notes |
 |---------|-----------|-------|
-| `HERMES_DASHBOARD_BASIC_AUTH_USERNAME` | `dashboard.basic_auth.username` | required to activate |
-| `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH` | `dashboard.basic_auth.password_hash` | preferred (no plaintext at rest) |
-| `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD` | `dashboard.basic_auth.password` | plaintext; **wins over a config `password_hash`** so you can rotate via env |
-| `HERMES_DASHBOARD_BASIC_AUTH_SECRET` | `dashboard.basic_auth.secret` | token-signing key |
-| `HERMES_DASHBOARD_BASIC_AUTH_TTL_SECONDS` | `dashboard.basic_auth.session_ttl_seconds` | access-token lifetime |
+| `ISKRA_DASHBOARD_BASIC_AUTH_USERNAME` | `dashboard.basic_auth.username` | required to activate |
+| `ISKRA_DASHBOARD_BASIC_AUTH_PASSWORD_HASH` | `dashboard.basic_auth.password_hash` | preferred (no plaintext at rest) |
+| `ISKRA_DASHBOARD_BASIC_AUTH_PASSWORD` | `dashboard.basic_auth.password` | plaintext; **wins over a config `password_hash`** so you can rotate via env |
+| `ISKRA_DASHBOARD_BASIC_AUTH_SECRET` | `dashboard.basic_auth.secret` | token-signing key |
+| `ISKRA_DASHBOARD_BASIC_AUTH_TTL_SECONDS` | `dashboard.basic_auth.session_ttl_seconds` | access-token lifetime |
 
 :::caution Set an explicit `secret` for stable sessions
 When `secret` is empty, a random per-process signing key is generated. That's fine for a single process, but it means **every session is invalidated on restart** and sessions **don't span multiple workers**. Set an explicit `secret` for restart-surviving / multi-worker deployments.
@@ -1154,9 +1154,9 @@ From nothing to a password-gated dashboard on a trusted network in three steps.
 HASH=$(python -c "from plugins.dashboard_auth.basic import hash_password; print(hash_password('choose-a-strong-password'))")
 
 cat >> ~/.hermes/.env <<EOF
-HERMES_DASHBOARD_BASIC_AUTH_USERNAME=admin
-HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH=$HASH
-HERMES_DASHBOARD_BASIC_AUTH_SECRET=$(openssl rand -base64 32)
+ISKRA_DASHBOARD_BASIC_AUTH_USERNAME=admin
+ISKRA_DASHBOARD_BASIC_AUTH_PASSWORD_HASH=$HASH
+ISKRA_DASHBOARD_BASIC_AUTH_SECRET=$(openssl rand -base64 32)
 EOF
 chmod 600 ~/.hermes/.env
 ```
@@ -1183,7 +1183,7 @@ curl -s http://<host>:9119/api/status | jq '.auth_required, .auth_providers'
 
 ### Deployment session-token provider (token-only deployments)
 
-The bundled `plugins/dashboard_auth/session_token` plugin makes the **deployment session token** (`HERMES_DASHBOARD_SESSION_TOKEN`) a first-class gated-mode credential. This is the shape secret-managed deployments already provision — a single shared token (nix/agenix hands it over as a decrypted file; the Nix modules set `HERMES_DASHBOARD_SESSION_TOKEN=file:<path>` from `backend.sessionTokenFile`) that Iskra Desktop's remote-gateway **"Session token"** field presents. Without this provider, a non-loopback bind with only a provisioned token hit the fail-closed gate and pushed the operator into basic-auth or OAuth credentials the deployment never asked for.
+The bundled `plugins/dashboard_auth/session_token` plugin makes the **deployment session token** (`ISKRA_DASHBOARD_SESSION_TOKEN`) a first-class gated-mode credential. This is the shape secret-managed deployments already provision — a single shared token (nix/agenix hands it over as a decrypted file; the Nix modules set `ISKRA_DASHBOARD_SESSION_TOKEN=file:<path>` from `backend.sessionTokenFile`) that Iskra Desktop's remote-gateway **"Session token"** field presents. Without this provider, a non-loopback bind with only a provisioned token hit the fail-closed gate and pushed the operator into basic-auth or OAuth credentials the deployment never asked for.
 
 When the env var is provisioned, the provider registers automatically and `verify_session` constant-time-compares the presented credential against it. Both legs a token-mode client uses run through that seam — REST, where Desktop's "Session token" connection sends the token in the `X-Iskra-Session-Token` header (a bearer token in the `Authorization` header works too and wins when both are sent; only this provider's token works in the dedicated header), and the `/api/ws` `?token=` upgrade credential — so one provisioned token authorizes both. There is **no browser sign-in flow**: `/login` renders a note explaining the credential channel instead of sign-in buttons, and the provider is never offered by the auto-SSO redirect.
 
@@ -1191,7 +1191,7 @@ When the env var is provisioned, the provider registers automatically and `verif
 The provisioned token grants full dashboard access to whoever holds it. Provision it from a secret manager (never a Nix store path), rotate by redeploying the secret — rotation invalidates every saved client copy, which surfaces as "HTTP reachable but the WebSocket fails" in Desktop until the new token is pasted in. There is no per-user identity behind it: for shared or internet-facing deployments prefer the [Ockentap](#default-provider-nous-research) or [self-hosted OIDC](#self-hosted-oidc-provider) provider.
 :::
 
-**Activation and opt-out.** Registering is driven by the credential itself: the provider is a no-op until `HERMES_DASHBOARD_SESSION_TOKEN` is set (env wins; `file:<path>` is read at startup and fails loudly when missing/empty). To keep the token internal-only (loopback SPA use, desktop-spawned backends) while authenticating the gate with basic-auth/OAuth instead, disable the provider:
+**Activation and opt-out.** Registering is driven by the credential itself: the provider is a no-op until `ISKRA_DASHBOARD_SESSION_TOKEN` is set (env wins; `file:<path>` is read at startup and fails loudly when missing/empty). To keep the token internal-only (loopback SPA use, desktop-spawned backends) while authenticating the gate with basic-auth/OAuth instead, disable the provider:
 
 ```yaml
 dashboard:
@@ -1240,9 +1240,9 @@ dashboard:
 
 | Env var | Overrides | Notes |
 |---------|-----------|-------|
-| `HERMES_DASHBOARD_OIDC_ISSUER` | `dashboard.oauth.self_hosted.issuer` | OIDC issuer URL — required |
-| `HERMES_DASHBOARD_OIDC_CLIENT_ID` | `dashboard.oauth.self_hosted.client_id` | Public client id — required |
-| `HERMES_DASHBOARD_OIDC_SCOPES` | `dashboard.oauth.self_hosted.scopes` | Defaults to `openid profile email` |
+| `ISKRA_DASHBOARD_OIDC_ISSUER` | `dashboard.oauth.self_hosted.issuer` | OIDC issuer URL — required |
+| `ISKRA_DASHBOARD_OIDC_CLIENT_ID` | `dashboard.oauth.self_hosted.client_id` | Public client id — required |
+| `ISKRA_DASHBOARD_OIDC_SCOPES` | `dashboard.oauth.self_hosted.scopes` | Defaults to `openid profile email` |
 
 In your IDP, register a **public** application/client with the authorization-code + PKCE (S256) grant and add the dashboard's callback as an allowed redirect URI. The callback is `<dashboard public URL>/auth/callback` (see [Public URL override](#public-url-override) for how the dashboard derives its public URL behind a proxy).
 
@@ -1321,13 +1321,13 @@ Once it's up, the realm advertises standard OIDC discovery at
 **2. Point the dashboard at it.** The self-hosted plugin permits a loopback `http://` issuer (HTTPS is required for any non-loopback issuer), so the local Keycloak works as-is:
 
 ```bash
-export HERMES_DASHBOARD_OIDC_ISSUER="http://localhost:8080/realms/hermes"
-export HERMES_DASHBOARD_OIDC_CLIENT_ID="hermes-dashboard"
-export HERMES_DASHBOARD_PUBLIC_URL="http://localhost:9119"
+export ISKRA_DASHBOARD_OIDC_ISSUER="http://localhost:8080/realms/hermes"
+export ISKRA_DASHBOARD_OIDC_CLIENT_ID="hermes-dashboard"
+export ISKRA_DASHBOARD_PUBLIC_URL="http://localhost:9119"
 iskra dashboard --host 0.0.0.0 --port 9119 --no-open
 ```
 
-`HERMES_DASHBOARD_PUBLIC_URL` tells the dashboard its OAuth callback is
+`ISKRA_DASHBOARD_PUBLIC_URL` tells the dashboard its OAuth callback is
 `http://localhost:9119/auth/callback` — the redirect URI the realm registered
 above. Binding to `0.0.0.0` (a non-loopback bind) is what
 engages the OAuth gate.
@@ -1344,7 +1344,7 @@ engages the OAuth gate.
 
 By default, the dashboard reconstructs the OAuth callback URL from the request — `X-Forwarded-Host` + `X-Forwarded-Proto` + `X-Forwarded-Prefix` (when uvicorn is configured with `proxy_headers=True`, which `start_server` enables under the gate). This works out of the box behind a reverse proxy that sets all three headers correctly.
 
-For deploys behind reverse proxies that don't reliably forward those headers (manual nginx setups, on-prem ingresses, custom-domain deploys with partial proxy chains), set `dashboard.public_url` (or `HERMES_DASHBOARD_PUBLIC_URL`) to the **complete public URL** the dashboard is reached at:
+For deploys behind reverse proxies that don't reliably forward those headers (manual nginx setups, on-prem ingresses, custom-domain deploys with partial proxy chains), set `dashboard.public_url` (or `ISKRA_DASHBOARD_PUBLIC_URL`) to the **complete public URL** the dashboard is reached at:
 
 ```yaml
 dashboard:
@@ -1407,8 +1407,8 @@ Same precedence as the other dashboard settings — env wins over `config.yaml`:
 
 | Surface | Override path | When to use |
 |---------|---------------|-------------|
-| `dashboard.public_url` in `config.yaml` | `HERMES_DASHBOARD_PUBLIC_URL` | Local dev / on-prem (canonical) |
-| `HERMES_DASHBOARD_PUBLIC_URL` env var | — | Hosting-platform secrets / CI |
+| `dashboard.public_url` in `config.yaml` | `ISKRA_DASHBOARD_PUBLIC_URL` | Local dev / on-prem (canonical) |
+| `ISKRA_DASHBOARD_PUBLIC_URL` env var | — | Hosting-platform secrets / CI |
 | (unset) | — | Default — reconstruct from `X-Forwarded-*` headers |
 
 Validation rejects values without `http://` / `https://` scheme, without a host, or containing quote / angle / whitespace / control characters. A malformed value silently falls through to header reconstruction so the login flow keeps working rather than dispatching the user to a hostile URL.
@@ -1444,7 +1444,7 @@ The sidebar widget shows `Logged in as <user_id…> via nous` with a logout icon
 
 ### Audit log
 
-Every login start, success, failure, and session-verify failure is written as a JSON line to `$HERMES_HOME/logs/dashboard-auth.log`. Sensitive fields (`access_token`, `refresh_token`, `code`, `code_verifier`, `state`, `Authorization` header) are redacted before logging.
+Every login start, success, failure, and session-verify failure is written as a JSON line to `$ISKRA_HOME/logs/dashboard-auth.log`. Sensitive fields (`access_token`, `refresh_token`, `code`, `code_verifier`, `state`, `Authorization` header) are redacted before logging.
 
 ### Custom providers
 
@@ -1452,7 +1452,7 @@ To plug a non-Nous OAuth provider (e.g. Google, GitHub, custom OIDC), create a p
 
 ```python
 # ~/.hermes/plugins/dashboard-auth-myidp/__init__.py
-from hermes_cli.dashboard_auth import DashboardAuthProvider, Session, LoginStart
+from iskra_cli.dashboard_auth import DashboardAuthProvider, Session, LoginStart
 
 class MyIdPProvider(DashboardAuthProvider):
     name = "myidp"
@@ -1476,7 +1476,7 @@ Two optional hooks cover logout for providers whose tokens are not revoked at th
 
 Alongside interactive human login (session cookies + refresh), the `DashboardAuthProvider` ABC supports a **non-interactive, service-to-service** capability via `supports_token = True` + `verify_token(token=...)`. When a provider opts in, an inbound `Authorization: Bearer <token>` is verified and, on success, a `TokenPrincipal` is attached to the request (`request.state.token_principal`) for the endpoints that provider marks token-authable — no cookie, no redirect, no refresh.
 
-The bundled first consumer is the **drain** provider (`plugins/dashboard_auth/drain`): `nous-account-service` provisions a per-agent secret via `HERMES_DASHBOARD_DRAIN_SECRET`, and the provider verifies inbound bearer tokens against it with a constant-time compare, registering `/api/gateway/drain` as token-authable. It **fails closed** — a weak/short secret (< 256 bits) is rejected at registration and the endpoint stays disabled; it's a no-op when the env var is unset. Behavioural knobs (`scope`, `min_secret_chars`) live under `dashboard.drain_auth` in `config.yaml`.
+The bundled first consumer is the **drain** provider (`plugins/dashboard_auth/drain`): `nous-account-service` provisions a per-agent secret via `ISKRA_DASHBOARD_DRAIN_SECRET`, and the provider verifies inbound bearer tokens against it with a constant-time compare, registering `/api/gateway/drain` as token-authable. It **fails closed** — a weak/short secret (< 256 bits) is rejected at registration and the endpoint stays disabled; it's a no-op when the env var is unset. Behavioural knobs (`scope`, `min_secret_chars`) live under `dashboard.drain_auth` in `config.yaml`.
 
 Custom providers can implement `supports_token`/`verify_token` the same way to expose their own machine-authable endpoints.
 
@@ -1505,7 +1505,7 @@ A Portal token without `agent_dashboard:access`, including one with no `scope` c
 
 ```bash
 # Quick env-var path.
-HERMES_DASHBOARD_OAUTH_CLIENT_ID=agent:test \
+ISKRA_DASHBOARD_OAUTH_CLIENT_ID=agent:test \
   iskra dashboard --host 0.0.0.0
 
 # Or the equivalent via config.yaml (recommended for local dev / on-prem):
@@ -1538,12 +1538,12 @@ The recipe below uses the username/password path because it's the quickest to st
 ```bash
 # 1. Set the dashboard login credentials in ~/.hermes/.env (secrets file, 0600).
 cat >> ~/.hermes/.env <<'EOF'
-HERMES_DASHBOARD_BASIC_AUTH_USERNAME=admin
-HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=choose-a-strong-password
+ISKRA_DASHBOARD_BASIC_AUTH_USERNAME=admin
+ISKRA_DASHBOARD_BASIC_AUTH_PASSWORD=choose-a-strong-password
 EOF
 # Recommended: a stable signing secret so sessions survive restarts.
 # This runs openssl, so the secret is unique to you.
-echo "HERMES_DASHBOARD_BASIC_AUTH_SECRET=$(openssl rand -base64 32)" >> ~/.hermes/.env
+echo "ISKRA_DASHBOARD_BASIC_AUTH_SECRET=$(openssl rand -base64 32)" >> ~/.hermes/.env
 chmod 600 ~/.hermes/.env
 
 # 2. Run the dashboard bound to a reachable address. The non-loopback bind
@@ -1553,7 +1553,7 @@ iskra dashboard --no-open --host 0.0.0.0 --port 9119
 
 An earlier version of this recipe wrote the secret line inside the quoted heredoc, which stores the text `$(openssl rand -base64 32)` instead of a random value. If `grep BASIC_AUTH_SECRET ~/.hermes/.env` shows that text, replace the line with a freshly generated secret and restart the dashboard.
 
-Prefer no plaintext at rest? Use `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH` with a scrypt hash instead — see [Username/password provider](#usernamepassword-provider-no-oauth-idp) for the full surface.
+Prefer no plaintext at rest? Use `ISKRA_DASHBOARD_BASIC_AUTH_PASSWORD_HASH` with a scrypt hash instead — see [Username/password provider](#usernamepassword-provider-no-oauth-idp) for the full surface.
 
 If you run the dashboard as a systemd service, `~/.hermes/.env` is picked up automatically when the unit has `EnvironmentFile=%h/.hermes/.env`, so the credentials are in the environment at boot.
 
@@ -1569,22 +1569,22 @@ The dashboard reads and writes your `.env` (API keys, secrets) and can run agent
 - **Sign in** — the app detects the username/password gateway and shows a **Sign in** button; click it and enter the credentials from step 1
 - **Save and reconnect** — switches the desktop shell onto the remote backend
 
-The session refreshes automatically and survives restarts when `HERMES_DASHBOARD_BASIC_AUTH_SECRET` is set on the backend.
+The session refreshes automatically and survives restarts when `ISKRA_DASHBOARD_BASIC_AUTH_SECRET` is set on the backend.
 
 ### Environment-variable override
 
-Instead of the in-app setting, you can point the desktop at a backend with an env var before launching it. When `HERMES_DESKTOP_REMOTE_URL` is set, it overrides the saved in-app URL (the Gateway settings panel shows an "env override" badge and disables editing); you still **Sign in** with your username and password from the panel.
+Instead of the in-app setting, you can point the desktop at a backend with an env var before launching it. When `ISKRA_DESKTOP_REMOTE_URL` is set, it overrides the saved in-app URL (the Gateway settings panel shows an "env override" badge and disables editing); you still **Sign in** with your username and password from the panel.
 
 | Env var | Value |
 |---------|-------|
-| `HERMES_DESKTOP_REMOTE_URL` | `http://<backend-host>:9119` |
+| `ISKRA_DESKTOP_REMOTE_URL` | `http://<backend-host>:9119` |
 
 ### Troubleshooting
 
 - **"Remote gateway incomplete"** — you haven't entered a remote URL.
-- **Sign-in fails with 401 / "Invalid credentials"** — the username or password doesn't match the backend's `HERMES_DASHBOARD_BASIC_AUTH_USERNAME` / `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD`. The backend returns the same generic error for unknown user and wrong password, so check both. Confirm the gate with `curl -s http://<host>:9119/api/status | jq '.auth_required, .auth_providers'` — it should report `true` and include `"basic"`.
+- **Sign-in fails with 401 / "Invalid credentials"** — the username or password doesn't match the backend's `ISKRA_DASHBOARD_BASIC_AUTH_USERNAME` / `ISKRA_DASHBOARD_BASIC_AUTH_PASSWORD`. The backend returns the same generic error for unknown user and wrong password, so check both. Confirm the gate with `curl -s http://<host>:9119/api/status | jq '.auth_required, .auth_providers'` — it should report `true` and include `"basic"`.
 - **No "Sign in" button — it asks for a session token instead** — the username/password provider isn't active (`/api/status` won't list `"basic"`). Make sure the username and a password (or password hash) are set and the dashboard process loaded them.
-- **Signed out on every restart** — set `HERMES_DASHBOARD_BASIC_AUTH_SECRET` to a stable value; otherwise the signing key is regenerated per boot.
+- **Signed out on every restart** — set `ISKRA_DASHBOARD_BASIC_AUTH_SECRET` to a stable value; otherwise the signing key is regenerated per boot.
 - **Connection refused / times out** — the backend bound to `127.0.0.1` (the default) instead of a reachable address, or a firewall/VPN is blocking the port. Bind to `0.0.0.0` or the tailscale IP and open the port to your trusted network.
 
 ## CORS
@@ -1595,7 +1595,7 @@ loopback origin (`localhost`, `127.0.0.1`, `[::1]`) on the port the server is bo
 port a Desktop backend binds. The packaged desktop app loads from `file://` and is not affected.
 
 A backend spawned by a desktop dev build also trusts that build's own renderer (the loopback
-`HERMES_DESKTOP_DEV_SERVER` it inherits, such as an [`hgui` slot](../../developer-guide/worktree-ui-dev.md#hgui--desktop-app-from-the-worktree)
+`ISKRA_DESKTOP_DEV_SERVER` it inherits, such as an [`hgui` slot](../../developer-guide/worktree-ui-dev.md#hgui--desktop-app-from-the-worktree)
 on `5174+N`). No fixed dev-server port is trusted: pages served from any other local port, including
 Vite apps on `5173` or `5174`, get no CORS headers and their WebSocket upgrades are refused, so they
 cannot read the session token or open the terminal.
@@ -1616,7 +1616,7 @@ machine are one-use, ticketed native dials that carry no Origin, so a dev build 
 gateway that is already running without restarting it, and it does not pass the variable to a
 gateway it starts (that gateway outlives the dev session). Only a connection that presents the dev
 renderer's Origin to a backend Desktop did not start (for example a remote backend you start
-yourself and reach directly) needs that backend started with `HERMES_DESKTOP_DEV_SERVER` set to the
+yourself and reach directly) needs that backend started with `ISKRA_DESKTOP_DEV_SERVER` set to the
 build's renderer URL.
 
 ## Development
@@ -1633,11 +1633,11 @@ pnpm install
 pnpm run dev
 ```
 
-The Vite dev server at `http://localhost:5173` proxies `/api` requests, WebSockets included, to the FastAPI backend at `http://127.0.0.1:9119` (set `HERMES_DASHBOARD_URL` to use another backend). It reads the session token from the backend server-side. It forwards WebSocket upgrades with their `Host` and `Origin` unchanged, so the page's Origin names the host and port it dialled and the backend admits it as same-origin without trusting port `5173`. This holds when `HERMES_DASHBOARD_URL` points at a port forward to the backend (for example `http://127.0.0.1:8000` through `ssh -L 8000:localhost:9119`). Vite's own CORS is turned off, so other local pages cannot read the token from the dev server either.
+The Vite dev server at `http://localhost:5173` proxies `/api` requests, WebSockets included, to the FastAPI backend at `http://127.0.0.1:9119` (set `ISKRA_DASHBOARD_URL` to use another backend). It reads the session token from the backend server-side. It forwards WebSocket upgrades with their `Host` and `Origin` unchanged, so the page's Origin names the host and port it dialled and the backend admits it as same-origin without trusting port `5173`. This holds when `ISKRA_DASHBOARD_URL` points at a port forward to the backend (for example `http://127.0.0.1:8000` through `ssh -L 8000:localhost:9119`). Vite's own CORS is turned off, so other local pages cannot read the token from the dev server either.
 
-The frontend is built with React 19, TypeScript, Tailwind CSS v4, and shadcn/ui-style components. Production builds output to `hermes_cli/web_dist/` which the FastAPI server serves as a static SPA.
+The frontend is built with React 19, TypeScript, Tailwind CSS v4, and shadcn/ui-style components. Production builds output to `iskra_cli/web_dist/` which the FastAPI server serves as a static SPA.
 
-The build is CPU- and memory-intensive (Vite 8's Rust-native Rolldown bundler parallelizes across cores), so it is **resource-bounded by default**: the V8 heap is capped (`--max-old-space-size`, sized from the container's memory limit) and the native bundler's thread pool is limited to half the available cores (`RAYON_NUM_THREADS`), preventing the 200%+ CPU spikes and OOMs small VPS hosts otherwise hit during a build (#63338). Override with `HERMES_WEB_BUILD_MAX_OLD_SPACE_SIZE` / `HERMES_WEB_BUILD_THREADS`; set `HERMES_WEB_BUILD_LIGHT=1` to tighten the caps (1 thread, 1 GB heap) when the host cannot spare full CPU.
+The build is CPU- and memory-intensive (Vite 8's Rust-native Rolldown bundler parallelizes across cores), so it is **resource-bounded by default**: the V8 heap is capped (`--max-old-space-size`, sized from the container's memory limit) and the native bundler's thread pool is limited to half the available cores (`RAYON_NUM_THREADS`), preventing the 200%+ CPU spikes and OOMs small VPS hosts otherwise hit during a build (#63338). Override with `ISKRA_WEB_BUILD_MAX_OLD_SPACE_SIZE` / `ISKRA_WEB_BUILD_THREADS`; set `ISKRA_WEB_BUILD_LIGHT=1` to tighten the caps (1 thread, 1 GB heap) when the host cannot spare full CPU.
 
 ## Automatic Build on Update
 

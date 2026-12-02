@@ -102,7 +102,7 @@ def profiles(tmp_path, monkeypatch):
     for label, home in homes.items():
         home.mkdir(parents=True, exist_ok=True)
         (home / "config.yaml").write_text("{}\n")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("ISKRA_HOME", str(root))
     monkeypatch.setenv("MODAL_TOKEN_ID", "ak-A")
     monkeypatch.setenv("MODAL_TOKEN_SECRET", "as-A")
     was_active = secret_scope.is_multiplex_active()
@@ -162,7 +162,7 @@ def test_routed_profile_without_its_own_pair_never_borrows_the_launch_account(
 def test_single_profile_keeps_the_sdks_own_credentials(modal_sdk, tmp_path, monkeypatch):
     """Outside multiplexing the SDK keeps resolving the process env or the ``modal`` CLI login."""
     modal_env, calls = modal_sdk
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / ".hermes"))
     (tmp_path / ".hermes").mkdir()
     monkeypatch.setenv("MODAL_TOKEN_ID", "ak-shell")
     monkeypatch.setenv("MODAL_TOKEN_SECRET", "as-shell")
@@ -214,7 +214,7 @@ def test_routed_direct_mode_refusal_names_the_profile_tokens(profiles, tmp_path,
 def test_single_profile_direct_mode_refusal_is_unchanged(tmp_path, monkeypatch):
     from tools.terminal_tool_backends import _get_modal_backend_state, _modal_unavailable_reason
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / ".hermes"))
     monkeypatch.delenv("MODAL_TOKEN_ID", raising=False)
     monkeypatch.delenv("MODAL_TOKEN_SECRET", raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))
@@ -226,7 +226,7 @@ def test_single_profile_direct_mode_refusal_is_unchanged(tmp_path, monkeypatch):
 def test_single_profile_host_login_still_selects_direct(tmp_path, monkeypatch):
     from tools.tool_backend_helpers import has_direct_modal_credentials
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / ".hermes"))
     monkeypatch.delenv("MODAL_TOKEN_ID", raising=False)
     monkeypatch.delenv("MODAL_TOKEN_SECRET", raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))

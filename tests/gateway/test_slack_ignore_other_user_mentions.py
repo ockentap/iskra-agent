@@ -236,7 +236,7 @@ def test_config_bridges_slack_ignore_other_user_mentions(monkeypatch, tmp_path):
         "slack:\n  ignore_other_user_mentions: true\n",
         encoding="utf-8",
     )
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
     monkeypatch.delenv("SLACK_IGNORE_OTHER_USER_MENTIONS", raising=False)
 
     load_gateway_config()
@@ -254,8 +254,8 @@ def test_ignore_other_user_mentions_env_wins_over_yaml(monkeypatch, tmp_path):
         "slack:\n  ignore_other_user_mentions: true\n",
         encoding="utf-8",
     )
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-    from hermes_cli import env_loader
+    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+    from iskra_cli import env_loader
     monkeypatch.setattr(env_loader, "_LOADED_DOTENV_KEYS", {"SLACK_IGNORE_OTHER_USER_MENTIONS"})  # set in .env
     monkeypatch.setenv("SLACK_IGNORE_OTHER_USER_MENTIONS", "false")
 

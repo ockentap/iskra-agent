@@ -5,7 +5,7 @@ version: 1.0.0
 author: Hermes Agent
 license: MIT
 metadata:
-  iskra:
+  hermes:
     tags: [self-improvement, daily-audit, skill-maintenance, memory-hygiene, pattern-learning]
 triggers:
   - self improvement loop daily audit

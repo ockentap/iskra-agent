@@ -1,7 +1,7 @@
 /**
- * The update marker `HERMES_HOME/.hermes-update-in-progress` (#50238), format v2.
+ * The update marker `ISKRA_HOME/.hermes-update-in-progress` (#50238), format v2.
  *
- * One file, shared by every updater (Python `hermes_cli/update_lock.py`, the Rust
+ * One file, shared by every updater (Python `iskra_cli/update_lock.py`, the Rust
  * `UpdateMarkerGuard`, `scripts/desktop-update/{windows.ps1,posix.sh}`) and this
  * Desktop. While it names a LIVE owner, a Desktop reopened mid-update must not
  * spawn a backend on the runtime being replaced, and no second update may start.
@@ -748,7 +748,7 @@ export async function claimBridgeMarker(
 export interface HandoffClaimOptions extends MarkerProbeDeps {
   /** Protocol 2: the run id passed to the script; the claim must carry it. */
   runId?: string
-  /** Legacy scripts: the HERMES_UPDATE_STARTED_AT they echo on line 2. */
+  /** Legacy scripts: the ISKRA_UPDATE_STARTED_AT they echo on line 2. */
   startedAt?: number
   timeoutMs?: number
   pollMs?: number

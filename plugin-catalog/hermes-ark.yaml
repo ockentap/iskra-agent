@@ -13,7 +13,7 @@ description: >-
   Disclosure — reads the Hermes home and its profiles; Hermes credential files (.env, auth.json, vault,
   pairing, browser logins, Webapp session token) are never read, captured or restored; ARK_PASSPHRASE and
   the S3 keys come only through the secret scope and are never stored. Writes snapshots to the configured
-  repository folder (default $HERMES_HOME/plugin-data/hermes-ark/repo) and restores into the Hermes home
+  repository folder (default $ISKRA_HOME/plugin-data/hermes-ark/repo) and restores into the Hermes home
   only on an explicit user command or Desktop confirmation (the agent has no restore tool).
   tool_execution middleware on every tool call: snapshots before memory/skill writes and adds a note when
   the guard fires; refuses tool calls that would delete, rewrite or reconfigure Ark's backups or settings

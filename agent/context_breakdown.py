@@ -234,7 +234,7 @@ def compute_context_details(agent: Any) -> dict[str, Any]:
     Reuses the ``iskra prompt-size`` attribution (index-line bytes from the
     live skills block; schema bytes via the registry's tool→toolset map).
     """
-    from hermes_cli.prompt_size import _compute_skills_breakdown, _compute_toolsets_breakdown
+    from iskra_cli.prompt_size import _compute_skills_breakdown, _compute_toolsets_breakdown
     from agent.system_prompt import build_system_prompt_parts
 
     skills_block = _skills_block(build_system_prompt_parts(agent).get("stable", "") or "")

@@ -68,7 +68,7 @@ Iskra 的 Termux 软件包适用于 aarch64（arm64-v8a）设备，目前处于�
 软件包位于 `$PREFIX/lib/hermes-agent/`。
 `$PREFIX/bin/` 中的 `iskra`、`hermes-agent` 和 `hermes-acp` 链接使用包内运行时。
 它们不依赖 Termux 的 Python 或 Node.js 软件包。
-数据位于 `~/.hermes/`，或所选 `HERMES_HOME`。
+数据位于 `~/.hermes/`，或所选 `ISKRA_HOME`。
 
 ```bash
 pkg update

@@ -79,14 +79,14 @@ def test_native_cli_consumes_real_minimal_preparation_without_bootstrap(tmp_path
         tools=out / "tools", pm_runtime=runtime, features=features, ref="fixture",
         resources={name: code / name for name in RESOURCE_ENV},
     ))
-    env = {**os.environ, "UV_OFFLINE": "1", "HERMES_HOME": str(tmp_path / "private")}
+    env = {**os.environ, "UV_OFFLINE": "1", "ISKRA_HOME": str(tmp_path / "private")}
     command = [sys.executable, "-S", "-B", str(SCRIPT), "--prepared", str(prepared)]
     result = subprocess.run(command, cwd=tmp_path, env=env, capture_output=True, text=True, timeout=30, check=False)
     assert result.returncode == 0, result.stderr
     manifest = json.loads((out / "manifest.json").read_text())
     assert manifest["runtime"]["commands"] == {"probe": "bin/probe"}
-    assert not (code / "hermes_cli/tui_dist").exists()
-    assert not (code / "hermes_cli/web_dist").exists()
+    assert not (code / "iskra_cli/tui_dist").exists()
+    assert not (code / "iskra_cli/web_dist").exists()
     probe = subprocess.run([str(out / "bin/probe")], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=30, check=False)
     assert probe.returncode == 0, probe.stderr
     assert probe.stdout.strip() == "native fixture"

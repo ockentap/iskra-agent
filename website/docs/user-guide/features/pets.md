@@ -18,7 +18,7 @@ the agent's behavior** — the sprite is a display concern only. The feature is
 ## How it works
 
 - Pets are installed into your profile's `pets/` directory
-  (`<HERMES_HOME>/pets/<slug>/`), so each [profile](../profiles.md) keeps its
+  (`<ISKRA_HOME>/pets/<slug>/`), so each [profile](../profiles.md) keeps its
   own set.
 - Selecting a pet writes `display.pet.slug` and `display.pet.enabled` to
   `config.yaml` — nothing is stored as a secret or env var.
@@ -121,7 +121,7 @@ Generation uses the active [image-generation provider](./image-generation.md), b
 
 - Resolution order prefers Nous Portal → OpenAI → OpenRouter.
 - If no reference-capable backend is configured, generation surfaces an actionable error pointing you to `iskra tools` → Image Generation. (Installing/adopting existing gallery pets needs no image backend.)
-- Override the backend with the `HERMES_PET_IMAGE_PROVIDER` env var (e.g. `HERMES_PET_IMAGE_PROVIDER=openrouter`).
+- Override the backend with the `ISKRA_PET_IMAGE_PROVIDER` env var (e.g. `ISKRA_PET_IMAGE_PROVIDER=openrouter`).
 
 ## Desktop app
 
@@ -227,7 +227,7 @@ Common gotchas:
 - A pet only shows once one is **installed AND selected** (`enabled: true`).
 - Inside a pipe/redirect (no TTY), terminal rendering is disabled by design.
 - The petdex npm CLI installs to `~/.codex/pets`; Iskra uses its own
-  profile-scoped `<HERMES_HOME>/pets/` instead — install through `iskra pets`.
+  profile-scoped `<ISKRA_HOME>/pets/` instead — install through `iskra pets`.
 
 ## See also
 

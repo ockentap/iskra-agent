@@ -10,7 +10,7 @@ description: >-
   are profiled against ReDoS before install, verifier commands gate "done", and a ledger
   counts every catch (/teach, /trust, /verify). Disclosure — local only: stores rules,
   tasks and a catch ledger (matched snippets, redacted, no full arguments) under
-  <HERMES_HOME>/plugin-data/trust-ladder/; no network, no telemetry, no credentials or env
+  <ISKRA_HOME>/plugin-data/trust-ladder/; no network, no telemetry, no credentials or env
   vars read; verifier commands run only through Hermes's terminal tool (normal approvals
   apply); the model can add rules but only the user can disable or remove them; guards are
   best-effort pattern matches, not a sandbox.

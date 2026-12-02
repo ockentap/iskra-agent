@@ -62,7 +62,7 @@ Dashboard 终端使用 `pywinpty`/ConPTY，不再是尚未实现的 POSIX-only �
 | Docker | `/opt/hermes/` | 镜像入口和 `iskra` | 挂载的 `/opt/data/` |
 | Termux APT | `$PREFIX/lib/hermes-agent/` | `$PREFIX/bin/` 符号链接 | `~/.hermes/` |
 
-`HERMES_HOME` 选择数据目录。POSIX 的 `--dir` 单独选择源码目录。
+`ISKRA_HOME` 选择数据目录。POSIX 的 `--dir` 单独选择源码目录。
 以 root 身份运行不再自动选择 `/usr/local/lib` 的 FHS 布局。
 PM 的工具和 Python 环境代际位于独立目录，详见 [包管理](../reference/package-management.md)。
 不要为了修复应用而删除整个数据目录。

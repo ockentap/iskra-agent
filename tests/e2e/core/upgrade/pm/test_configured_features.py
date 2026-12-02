@@ -178,7 +178,7 @@ def hand_pulled(tmp_path_factory, provider):
 
     A ``git pull`` by hand: the tree runs HEAD's code from its old venv. Its launch migration never
     runs, since this install carries no self-update stamp (a custom ``--dir``, not a blessed root)
-    and the harness sets ``HERMES_DISABLE_LAZY_INSTALLS``, so the update's own completion bootstrap
+    and the harness sets ``ISKRA_DISABLE_LAZY_INSTALLS``, so the update's own completion bootstrap
     builds the first PM generation.
     """
     leg, pre = _main_era_leg(tmp_path_factory, provider, "pm-legacy-pulled")

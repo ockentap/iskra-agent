@@ -39,7 +39,7 @@ SOURCE = "api_server"
 @pytest.fixture
 def adapter(tmp_path, monkeypatch):
     """An adapter whose lazy store opens a scratch state.db (the profile home is ``tmp_path``)."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     a = APIServerAdapter(
         PlatformConfig(enabled=True, extra={"host": "127.0.0.1", "port": 0, "key": "k"})
     )
@@ -258,7 +258,7 @@ API_KEY = "test-api-key"
 @pytest.fixture
 def live(tmp_path, monkeypatch):
     """A real adapter behind real routes, its lazy store on a scratch state.db."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     adapter = APIServerAdapter(
         PlatformConfig(enabled=True, extra={"host": "127.0.0.1", "port": 0, "key": API_KEY})
     )

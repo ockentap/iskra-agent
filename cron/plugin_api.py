@@ -1,6 +1,6 @@
 """Cron calls for plugins: schedule one named job, and read where cron delivers a job's output.
 
-Published as a whole module (``hermes_cli/data/plugin_api.json``), so a dashboard route or a
+Published as a whole module (``iskra_cli/data/plugin_api.json``), so a dashboard route or a
 standalone process without a ``ctx`` can use it too. Each function uses the scheduler's own job
 and delivery logic. Guide: plugins/index.md § Schedule a job once and read where cron
 delivers it.
@@ -37,7 +37,7 @@ def _home_scope(home: _Optional[str | _Path]):
 
     ``home`` is bound whole (home, secrets and terminal policy, as core binds a profile) with its
     cron store. A profile other than this process's own also runs under multiplex semantics, as a
-    cron fire for it does, so a process-wide setting (``HERMES_TIMEZONE``) never speaks for it."""
+    cron fire for it does, so a process-wide setting (``ISKRA_TIMEZONE``) never speaks for it."""
     if home is None:
         yield
         return

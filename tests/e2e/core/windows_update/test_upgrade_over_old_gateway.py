@@ -44,7 +44,7 @@ pytestmark = [pytest.mark.platforms("windows"), pytest.mark.integration,
               pytest.mark.live_system_guard_bypass, REQUIRES_OPT_IN]
 
 # The first parent of the #106742 merge (eb75627faf5): the last main before the unified runtime.
-PRE_RUNTIME_RELEASE = os.environ.get("HERMES_E2E_W4_BASE", "d04056d609bb53530843a6c630493243b2ebdc24")
+PRE_RUNTIME_RELEASE = os.environ.get("ISKRA_E2E_W4_BASE", "d04056d609bb53530843a6c630493243b2ebdc24")
 _STATUS_LINE = re.compile(r"^.*[✓✗].*[Gg]ateway.*$", re.MULTILINE)
 _RESTART_FAILURE = re.compile(
     r"^.*(recovery failed|restart could not be verified|restart incomplete|not verified alive).*$", re.MULTILINE)

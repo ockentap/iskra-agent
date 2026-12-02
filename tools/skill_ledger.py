@@ -103,7 +103,7 @@ def _skills_cfg(key: str, default):
     """``skills.<key>`` from the read-only merged config (no deepcopy), or *default* when the
     read fails. Lazy import keeps this module importable without the CLI."""
     try:
-        from hermes_cli.config import cfg_get, load_config_readonly  # read-only hot path: no deepcopy
+        from iskra_cli.config import cfg_get, load_config_readonly  # read-only hot path: no deepcopy
         return cfg_get(load_config_readonly(), "skills", key, default=default)
     except Exception as e:  # pragma: no cover — best-effort config read
         logger.debug("skill_ledger: config read failed (%s); skills.%s defaults to %r", e, key, default)
@@ -246,7 +246,7 @@ def fill_snapshot_from_curator_backup(
     where rollback must restore them: under *root* when known (for purge that is
     ``.archive/<name>/``, NOT the live tree), else the live skills dir; the tar's leading
     package-dir segment is stripped when *root* already names the package. Every target must stay
-    under ``skills/`` and HERMES_HOME."""
+    under ``skills/`` and ISKRA_HOME."""
     out = list(existing or [])
     prefixes = package_prefixes(root, skill, out)
     if not prefixes:
@@ -555,7 +555,7 @@ def get_entry(entry_id: str) -> Optional[dict[str, Any]]:
 
 
 def _validate_entry_paths(entry: dict[str, Any]) -> Optional[str]:
-    """Every entry path must be under HERMES_HOME — a hand-edited ledger must not
+    """Every entry path must be under ISKRA_HOME — a hand-edited ledger must not
     become a write-anywhere primitive."""
     home = get_hermes_home()
     for section in ("before", "after"):

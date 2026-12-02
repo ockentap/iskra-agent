@@ -1,5 +1,5 @@
 """#77464 repro: under a multiplexed host, a cron job for a secondary profile whose agent runs a
-terminal command must see THAT profile's HERMES_HOME — through the real owner bridge
+terminal command must see THAT profile's ISKRA_HOME — through the real owner bridge
 (``gateway.session_cron.execute`` -> ``_profile_runtime_scope`` -> ``asyncio.to_thread(run_job)``)
 and the real terminal tool / local backend."""
 
@@ -25,8 +25,8 @@ def two_profiles(tmp_path, monkeypatch):
         (home / "config.yaml").write_text("model:\n  default: test-model\n  provider: test\n")
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "user")
     monkeypatch.setenv("HOME", str(tmp_path / "user"))
-    monkeypatch.setenv("HERMES_HOME", str(root))
-    monkeypatch.setenv("HERMES_CRON_TIMEOUT", "0")
+    monkeypatch.setenv("ISKRA_HOME", str(root))
+    monkeypatch.setenv("ISKRA_CRON_TIMEOUT", "0")
     from agent.secret_scope import set_multiplex_active
     set_multiplex_active(True)
     from tools.terminal_tool import cleanup_all_environments
@@ -40,7 +40,7 @@ def two_profiles(tmp_path, monkeypatch):
 def _install_agent(monkeypatch, seen):
     import cron.scheduler as sched
     from cron import scheduler_delivery as sched_delivery
-    from hermes_cli import runtime_provider as rtp
+    from iskra_cli import runtime_provider as rtp
 
     class TerminalAgent:
         def __init__(self, **_kw):
@@ -48,7 +48,7 @@ def _install_agent(monkeypatch, seen):
 
         def run_conversation(self, *_a, task_id=None, **_kw):
             from tools.terminal_tool import terminal_tool
-            out = json.loads(terminal_tool("echo HH=$HERMES_HOME", task_id=task_id))
+            out = json.loads(terminal_tool("echo HH=$ISKRA_HOME", task_id=task_id))
             seen.append(out["output"].strip().rpartition("HH=")[2])
             return {"final_response": "done", "messages": [{"role": "assistant", "content": "done"}]}
 
@@ -95,7 +95,7 @@ def test_secondary_profile_cron_terminal_sees_its_own_hermes_home(two_profiles, 
     seen: list[str] = []
     _install_agent(monkeypatch, seen)
     # Launch profile first, then two secondaries, then back. A lost scope at any hop, or two homes
-    # sharing one terminal environment (its bash snapshot pins the FIRST creator's HERMES_HOME and
+    # sharing one terminal environment (its bash snapshot pins the FIRST creator's ISKRA_HOME and
     # is sourced over the per-command env), shows up as a repeated, wrong home.
     for home, job_id in ((root, "j-root"), (beta, "j-beta"), (gamma, "j-gamma"), (beta, "j-beta2")):
         _fire(home, job_id)

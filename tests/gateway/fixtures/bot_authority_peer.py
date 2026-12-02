@@ -27,7 +27,7 @@ def probe(base):
         'model': {'provider': 'custom', 'default': 'local-fixture', 'base_url': url},
         'auxiliary': {'title_generation': {'enabled': False}}}))
     env = hermes_child_env(('PATH', 'LANG', 'TZ', 'TIRITH_ENABLED'))
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(root),
+    env.update(HOME=str(user), USERPROFILE=str(user), ISKRA_HOME=str(home), PYTHONPATH=str(root),
                OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url)
 
     def rows():

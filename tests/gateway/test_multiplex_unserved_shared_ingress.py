@@ -38,8 +38,8 @@ def _install_secondary(monkeypatch, runner, stamps):
 
     monkeypatch.setattr(gateway_run, "_profile_runtime_scope", fake_scope)
     monkeypatch.setattr(gateway_run, "_load_gateway_config", dict)
-    monkeypatch.setattr("hermes_cli.env_loader.hydrate_profile_secret_sources", lambda home: {})
-    monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
+    monkeypatch.setattr("iskra_cli.env_loader.hydrate_profile_secret_sources", lambda home: {})
+    monkeypatch.setattr("iskra_cli.plugins.discover_plugins", lambda: None)
     monkeypatch.setattr(
         "gateway.config.load_gateway_config",
         lambda: GatewayConfig(
@@ -77,7 +77,7 @@ async def test_secondary_relay_without_primary_is_reported_unserved(monkeypatch,
     }) in stamps
     # ...and the CLI reader turns that stamp into the status line.
     from gateway.status import write_runtime_status
-    from hermes_cli import gateway_multiplex_served as served
+    from iskra_cli import gateway_multiplex_served as served
     key, kw = next(s for s in stamps if s[0] == "work:relay")
     write_runtime_status(platform=key, **kw)
     monkeypatch.setattr(served, "live_default_gateway_pid", lambda: 4242)
@@ -117,7 +117,7 @@ async def test_boot_replays_the_launch_ledger_before_secondaries_and_watchers(mo
     be queued by the boot hook — in the LAUNCH scope, before any secondary is bound (#123265)."""
     from agent.subagents import background as async_delegation
     from tools import process_registry as pr_mod
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "launch"))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "launch"))
     monkeypatch.setattr(pr_mod.process_registry, "_completions_restored", False)
     order = []
     monkeypatch.setattr(async_delegation, "restore_undelivered_completions",

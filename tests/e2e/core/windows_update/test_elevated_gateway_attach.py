@@ -33,7 +33,7 @@ from pathlib import Path
 from gateway.control_socket import windows_pipe_name
 from gateway import runtime_bootstrap_windows as native
 from hermes_dir_acl import process_is_elevated
-from hermes_cli.gateway_runtime import discover_gateway_endpoint
+from iskra_cli.gateway_runtime import discover_gateway_endpoint
 home = Path(sys.argv[1])
 out = {"pipe": windows_pipe_name(home), "elevated": process_is_elevated()}
 try:
@@ -60,7 +60,7 @@ def test_a_standard_user_client_gets_the_named_refusal_from_an_elevated_gateway(
     temp.mkdir()
     hand_to_user(tmp_path)  # the user's own home, as on a real machine
     env = {**os.environ, "PYTHONPATH": str(_REPO), "TEMP": str(temp), "TMP": str(temp),
-           "HERMES_HOME": str(home), "HERMES_STATE_DB_GUARD_BYPASS": "1"}
+           "ISKRA_HOME": str(home), "ISKRA_STATE_DB_GUARD_BYPASS": "1"}
     # Harness control: the child really is a standard user (Medium, Administrators deny-only).
     assert probe_token_elevation(tmp_path, env, tmp_path / "token.log") == "elevated=False admin=False"
 

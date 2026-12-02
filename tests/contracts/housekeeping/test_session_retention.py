@@ -57,7 +57,7 @@ def events(monkeypatch, sessions_dir):
     def hook(name, **payload):
         seen.append(["hook", name, payload, str(get_hermes_home()), _files(sessions_dir)])
 
-    monkeypatch.setattr("hermes_cli.lifecycle.invoke_hook", hook)
+    monkeypatch.setattr("iskra_cli.lifecycle.invoke_hook", hook)
     monkeypatch.setattr(session_retention, "collect_retired_media", lambda store, home: seen.append(["collect", _files(sessions_dir)]))
     return seen
 
@@ -149,7 +149,7 @@ def test_a_failing_hook_never_breaks_the_delete(monkeypatch, caplog, scope_a):
     def boom(name, **payload):
         raise RuntimeError("hook boom")
 
-    monkeypatch.setattr("hermes_cli.lifecycle.invoke_hook", boom)
+    monkeypatch.setattr("iskra_cli.lifecycle.invoke_hook", boom)
     caplog.set_level(logging.DEBUG, logger="hermes_state")
     session_retention.emit_session_deleted(scope_a.profile_dir, ["s-j"], reason="delete", primary="s-j")
     # CONTRACT: the dispatch fails open with one warning.

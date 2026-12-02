@@ -23,7 +23,7 @@ Usage:
   python -m evals.postmortem.live_ab.cache_concurrency_probe --repo . --provider nous \
       --workers 20 --calls 6 --out probe.jsonl [--wire chat|native] [--model ID] \
       [--pin anthropic] [--settle 2] [--ttl 5m]
-  providers: nous (Portal creds from HERMES_HOME), openrouter (OPENROUTER_API_KEY or --api-key),
+  providers: nous (Portal creds from ISKRA_HOME), openrouter (OPENROUTER_API_KEY or --api-key),
              anthropic (ANTHROPIC_API_KEY or --api-key)
 Cost: ~$50 per 20x6 arm on Fable 5.1 at the 5m tier. Every run starts from the real Hermes request
 path; the only patch is a read-only wrapper on the SDK stream that records usage and headers.
@@ -63,7 +63,7 @@ ARGS = _parse()
 REPO, PROVIDER, N, CALLS, OUT = ARGS.repo, ARGS.provider, ARGS.workers, ARGS.calls, ARGS.out
 SETTLE_S = ARGS.settle
 sys.path.insert(0, os.path.abspath(REPO))
-os.environ.setdefault("HERMES_HOME", os.path.expanduser("~/.hermes"))
+os.environ.setdefault("ISKRA_HOME", os.path.expanduser("~/.hermes"))
 import anthropic
 from anthropic.resources.messages import Messages
 _orig_stream = Messages.stream
@@ -156,7 +156,7 @@ MODEL = ARGS.model or ("claude-fable-5.1" if PROVIDER == "anthropic" else "anthr
 if ARGS.wire:
     API_MODE = "chat_completions" if ARGS.wire == "chat" else "anthropic_messages"
 elif PROVIDER == "nous":
-    from hermes_cli.providers import nous_api_mode
+    from iskra_cli.providers import nous_api_mode
     API_MODE = nous_api_mode(MODEL)
 else:
     API_MODE = "chat_completions" if PROVIDER == "openrouter" else "anthropic_messages"
@@ -175,7 +175,7 @@ def creds():
     if PROVIDER == "anthropic":
         key = ARGS.api_key or os.environ.get("ANTHROPIC_API_KEY") or sys.exit("ANTHROPIC_API_KEY or --api-key required")
         return dict(api_key=key, base_url="https://api.anthropic.com", provider="anthropic")
-    from hermes_cli.auth_nous import resolve_nous_runtime_credentials
+    from iskra_cli.auth_nous import resolve_nous_runtime_credentials
     c = resolve_nous_runtime_credentials()
     return dict(api_key=c["api_key"], base_url=c.get("base_url") or "https://inference-api.nousresearch.com/v1", provider="nous")
 CRED = creds()

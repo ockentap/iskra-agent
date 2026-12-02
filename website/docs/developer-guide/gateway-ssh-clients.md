@@ -15,7 +15,7 @@ would. Two commands on the host give it everything it needs:
 | `iskra gateway tickets --probe --json` | Whether this host has the `tickets` command, which ticket purposes it mints, and whether this login is a Windows service session. |
 | `iskra gateway tickets --serve --json` | Single-use tickets over one long-lived SSH channel: one per HTTP request, and (on a host that lists `interactive`) the WebSocket's ticket for every profile. |
 
-Both commands work for the profile the command runs in (`HERMES_HOME`, or `iskra -p <name>`).
+Both commands work for the profile the command runs in (`ISKRA_HOME`, or `iskra -p <name>`).
 A `--serve` request can name another profile that the same gateway serves.
 A non-interactive SSH command often does not have `iskra` on its `PATH`; the client has to
 locate the binary.

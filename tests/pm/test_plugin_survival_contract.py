@@ -9,7 +9,7 @@ resolves offline local path-source fixtures):
    pyproject belonging to a nested or external sidecar dir must NOT
    join the pm workspace union, because pm scans only plugin roots.
 2. Conflict admission. Through the PUBLIC admission authority
-   (hermes_cli.plugins_admission.admit_plugin_set_change — the one path
+   (iskra_cli.plugins_admission.admit_plugin_set_change — the one path
    `iskra plugins enable/install` use), a candidate union with no
    valid solution is REFUSED before anything is published: the
    candidate stays unenabled (so the loader never imports it), the
@@ -82,7 +82,7 @@ def test_sidecar_no_root_pyproject_excludes_nested_and_external(tmp_path, monkey
     )
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
 
     assert ws._is_member_candidate(wrapper) is False, (
         "a wrapper root without pyproject/dep keys must never be a member candidate"
@@ -134,7 +134,7 @@ def _local_conflict_members(home: Path) -> tuple[Path, Path, Path, Path]:
 
 @pytest.fixture
 def admission_env(tmp_path, monkeypatch):
-    """Fake core repo + temp HERMES_HOME so the REAL pm.install.sync_venv
+    """Fake core repo + temp ISKRA_HOME so the REAL pm.install.sync_venv
     transaction (lock, receipts, config publication) runs entirely under
     tmp — the production path, temp homes."""
     core = tmp_path / "core"
@@ -160,11 +160,11 @@ def admission_env(tmp_path, monkeypatch):
     import pm.paths
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.setattr(pm.paths, "repo_root", lambda: core)
     monkeypatch.setattr(ws.paths, "repo_root", lambda: core)
     monkeypatch.setattr(ensure, "lazy_installs_allowed", lambda: True)
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
+    monkeypatch.setenv("ISKRA_RUNTIME_DIR", str(tmp_path / "tools"))
     # Exercise the real dependency transaction in-process so the local uv
     # fixture owns provisioning; worker transport is covered separately. The
     # facade's project_root selects a foreign checkout for the worker; this
@@ -191,7 +191,7 @@ def test_conflicting_candidate_refused_unenabled_and_unimported(admission_env):
     plugin identity + resolver reason; the candidate is NOT published to
     config (so the plugin loader never imports it); plugin trees and
     configs survive; the receipt records the failure."""
-    from hermes_cli import plugins_admission as admission
+    from iskra_cli import plugins_admission as admission
 
     tmp_path, home = admission_env
     plug_a, plug_b, *_ = _local_conflict_members(home)
@@ -306,12 +306,12 @@ def test_malformed_secondary_cannot_evict_recorded_member(admission_env, monkeyp
 
     home_b = tmp_path / "home-b"
     _write_enabled(home_b, [])
-    monkeypatch.setenv("HERMES_HOME", str(home_b))
+    monkeypatch.setenv("ISKRA_HOME", str(home_b))
     sync_venv(explicit=True)
     assert selected_venv(core).is_dir()
     assert Facts(runtime_facts_path(core), strict=True).get("venv")["stamp"] != recorded["stamp"]
 
-    monkeypatch.setenv("HERMES_HOME", str(home_a))
+    monkeypatch.setenv("ISKRA_HOME", str(home_a))
     with pytest.raises(ValueError, match="config.yaml"):
         sync_venv(explicit=True)
     assert selected_venv(core) == selected
@@ -330,7 +330,7 @@ def test_plugin_whose_pyproject_installs_nothing_keeps_the_environment(admission
     of locking and syncing a new one. A plugin with a real dependency still joins the workspace."""
     import tomllib
 
-    from hermes_cli import plugins_admission as admission
+    from iskra_cli import plugins_admission as admission
     from pm.environments import runtime_facts_path, selected_venv
     from pm.install import sync_venv, venv_is_current
     from pm.lock import Facts
@@ -570,7 +570,7 @@ def test_plugin_our_version_rejects_sits_out_without_being_disabled(admission_en
     from pm.install import sync_venv, venv_is_current
     from pm.lock import Facts
 
-    from hermes_cli import plugins_manifest
+    from iskra_cli import plugins_manifest
 
     tmp_path, home = admission_env
     core = tmp_path / "core"
@@ -614,7 +614,7 @@ def test_plugin_requiring_a_newer_hermes_sits_out_until_hermes_fits(admission_en
     from pm.install import sync_venv, venv_is_current
     from pm.lock import Facts
 
-    from hermes_cli import plugins_manifest
+    from iskra_cli import plugins_manifest
 
     tmp_path, home = admission_env
     core = tmp_path / "core"
@@ -659,8 +659,8 @@ def test_only_enabling_a_plugin_that_requires_a_newer_hermes_is_refused(admissio
     as it refuses a failing requires_hermes, although it installs nothing and is no workspace
     member. One enabled before sits out as the build leaves it out, so enabling another plugin
     beside it is admitted."""
-    from hermes_cli import plugins_admission as admission
-    from hermes_cli import plugins_manifest
+    from iskra_cli import plugins_admission as admission
+    from iskra_cli import plugins_manifest
 
     _tmp_path, home = admission_env
     monkeypatch.setattr(plugins_manifest, "running_hermes_version", lambda: "1.0.0")
@@ -841,14 +841,14 @@ def test_active_context_home_exported_to_wrapper_subprocess(monkeypatch, tmp_pat
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     from tools.environments.local import build_subprocess_env
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "ambient"))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "ambient"))
     active = tmp_path / "custom-root/profiles/worker"
     active.mkdir(parents=True)
     token = set_hermes_home_override(active)
     try:
         child_env = build_subprocess_env()
         child = subprocess.run(
-            [sys.executable, "-c", "import os; print(os.environ['HERMES_HOME'], end='')"],
+            [sys.executable, "-c", "import os; print(os.environ['ISKRA_HOME'], end='')"],
             env=child_env, capture_output=True, text=True, check=True, timeout=60,
         )
         assert child.stdout == str(active)

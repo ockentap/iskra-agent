@@ -7,7 +7,7 @@ from gateway.restart import GATEWAY_FATAL_CONFIG_EXIT_CODE
 
 class TestServedProfilesStatus:
     def test_write_and_read_served_profiles(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
         import importlib
         from gateway import status
         importlib.reload(status)
@@ -26,7 +26,7 @@ def test_cron_profile_homes_serve_every_live_profile(tmp_path, monkeypatch):
     a tombstoned profile dir is skipped."""
     monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
     default_home = tmp_path / ".hermes"
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("ISKRA_HOME", str(default_home))
     for name in ("worker", "guest", "gone"):
         (default_home / "profiles" / name).mkdir(parents=True)
         (default_home / "profiles" / name / "config.yaml").write_text("{}\n")  # identity marker
@@ -48,7 +48,7 @@ def test_cron_tick_homes_include_active_named_host(tmp_path, monkeypatch):
     for name in ("host", "worker"):
         (default_home / "profiles" / name).mkdir(parents=True)
         (default_home / "profiles" / name / "config.yaml").write_text("{}\n")  # identity marker
-    monkeypatch.setenv("HERMES_HOME", str(default_home / "profiles" / "host"))
+    monkeypatch.setenv("ISKRA_HOME", str(default_home / "profiles" / "host"))
 
     import gateway.run as gateway_run
 
@@ -69,7 +69,7 @@ class TestNamedProfileMultiplexerGuard:
 
 
     def test_inert_when_no_default_gateway_running(self, monkeypatch, tmp_path):
-        from hermes_cli import gateway as gw
+        from iskra_cli import gateway as gw
         monkeypatch.setattr(gw, "_profile_suffix", lambda: "coder")
         monkeypatch.setattr(
             "hermes_constants.get_default_hermes_root", lambda: tmp_path
@@ -79,7 +79,7 @@ class TestNamedProfileMultiplexerGuard:
 
     def _fake_running_default_gateway(self, monkeypatch, tmp_path):
         """Make the guard believe a live default gateway exists at tmp_path."""
-        from hermes_cli import gateway as gw
+        from iskra_cli import gateway as gw
         from gateway import status
 
         monkeypatch.setattr(gw, "_profile_suffix", lambda: "coder")
@@ -102,7 +102,7 @@ class TestNamedProfileMultiplexerGuard:
             encoding="utf-8",
         )
 
-        from hermes_cli import gateway as gw
+        from iskra_cli import gateway as gw
 
         with pytest.raises(SystemExit) as excinfo:
             gw._guard_named_profile_under_multiplexer(force=False)
@@ -122,7 +122,7 @@ class TestNamedProfileMultiplexerGuard:
             "pid": os.getpid(), "hermes_home": str(tmp_path), "gateway_state": "running",
             "served_profiles": ["default", "worker"]}))
 
-        from hermes_cli import gateway as gw
+        from iskra_cli import gateway as gw
 
         gw._guard_named_profile_under_multiplexer(force=False)
         assert gw.named_profile_served_by_running_multiplexer("worker") is True
@@ -134,7 +134,7 @@ class TestNamedProfileMultiplexerGuard:
             encoding="utf-8",
         )
 
-        from hermes_cli import gateway as gw
+        from iskra_cli import gateway as gw
 
         gw._guard_named_profile_under_multiplexer(force=False)
 
@@ -145,7 +145,7 @@ class TestNamedProfileMultiplexerGuard:
             encoding="utf-8",
         )
 
-        from hermes_cli import gateway as gw
+        from iskra_cli import gateway as gw
 
         assert gw.named_profile_served_by_running_multiplexer() is True
 

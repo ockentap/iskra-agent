@@ -78,7 +78,7 @@ def _patch_no_routed_client(monkeypatch):
         "agent.auxiliary_client.resolve_provider_client", lambda *a, **k: (None, None)
     )
     monkeypatch.setattr(
-        "hermes_cli.fallback_config.resolve_entry_api_key", lambda entry: None
+        "iskra_cli.fallback_config.resolve_entry_api_key", lambda entry: None
     )
 
 
@@ -183,7 +183,7 @@ def test_openrouter_quota_cooldown_still_reports_the_cooldown(monkeypatch, tmp_p
     """
     from agent import agent_init
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     reset_at = time.time() + 3 * 3600
     (tmp_path / "auth.json").write_text(

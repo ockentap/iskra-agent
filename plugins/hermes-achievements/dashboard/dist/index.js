@@ -5,8 +5,8 @@
   // Bundled into hermes-agent. Upstream repo remains the staging ground for new
   // badges and UI iteration; the in-progress scan banner below is a small addition
   // layered on top of the original dist bundle.
-  const SDK = window.__HERMES_PLUGIN_SDK__;
-  if (!SDK || !window.__HERMES_PLUGINS__) return;
+  const SDK = window.__ISKRA_PLUGIN_SDK__;
+  if (!SDK || !window.__ISKRA_PLUGINS__) return;
 
   const React = SDK.React;
   const hooks = SDK.hooks;
@@ -52,7 +52,7 @@
     // Delegate to the host SDK's fetchJSON so auth is handled correctly in
     // BOTH dashboard modes: loopback (X-Hermes-Session-Token header) and
     // gated OAuth (hermes_session_at cookie via credentials:'include').
-    // Hand-rolling fetch + reading window.__HERMES_SESSION_TOKEN__ directly
+    // Hand-rolling fetch + reading window.__ISKRA_SESSION_TOKEN__ directly
     // 401s in gated mode (the token isn't injected there). fetchJSON throws
     // Error("<status>: <body>") on non-2xx — the call sites' .catch() relies
     // on that to surface errors, so we let it propagate (don't swallow).
@@ -722,5 +722,5 @@
     );
   }
 
-  window.__HERMES_PLUGINS__.register("hermes-achievements", AchievementsPage);
+  window.__ISKRA_PLUGINS__.register("hermes-achievements", AchievementsPage);
 })();

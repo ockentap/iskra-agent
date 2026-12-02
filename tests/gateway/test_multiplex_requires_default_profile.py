@@ -17,7 +17,7 @@ def test_named_profile_launch_with_multiplex_is_a_config_verdict(tmp_path, monke
     from gateway import run_bootstrap
 
     root = _root(tmp_path)
-    monkeypatch.setenv('HERMES_HOME', str(root / 'profiles' / 'foo'))
+    monkeypatch.setenv('ISKRA_HOME', str(root / 'profiles' / 'foo'))
     import hermes_constants
     hermes_constants._default_hermes_root_memo = None
     written = []
@@ -32,7 +32,7 @@ def test_default_profile_launch_may_multiplex(tmp_path, monkeypatch):
     from gateway import run_bootstrap
 
     root = _root(tmp_path)
-    monkeypatch.setenv('HERMES_HOME', str(root))
+    monkeypatch.setenv('ISKRA_HOME', str(root))
     import hermes_constants
     hermes_constants._default_hermes_root_memo = None
     assert run_bootstrap._launch_home_may_multiplex() is True
@@ -46,10 +46,10 @@ async def test_verdict_precedes_replacing_a_running_gateway(tmp_path, monkeypatc
     from gateway.config import GatewayConfig
 
     root = _root(tmp_path)
-    monkeypatch.setenv('HERMES_HOME', str(root / 'profiles' / 'foo'))
+    monkeypatch.setenv('ISKRA_HOME', str(root / 'profiles' / 'foo'))
     import hermes_constants
     hermes_constants._default_hermes_root_memo = None
-    monkeypatch.setattr('hermes_cli.resource_limits.apply_nofile_soft_limit', lambda: None)
+    monkeypatch.setattr('iskra_cli.resource_limits.apply_nofile_soft_limit', lambda: None)
     monkeypatch.setattr('gateway.code_skew.record_boot_fingerprint', lambda: None)
     monkeypatch.setattr('gateway.status.get_running_pid', lambda: 4242)
     monkeypatch.setattr('gateway.run._write_runtime_status_quiet', lambda **kw: None)
@@ -70,7 +70,7 @@ async def test_verdict_precedes_replacing_a_running_gateway(tmp_path, monkeypatc
 
 def test_cloned_profile_does_not_inherit_the_multiplex_flag(tmp_path, monkeypatch):
     import hermes_yaml as yaml
-    from hermes_cli.profiles import _strip_multiplex_flag
+    from iskra_cli.profiles import _strip_multiplex_flag
 
     nested = tmp_path / 'nested.yaml'
     nested.write_text('model: {default: m}\ngateway:\n  multiplex_profiles: true\n  service_install_choice: skip\n')

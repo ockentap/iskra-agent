@@ -154,7 +154,7 @@ jobs:
         run: python3 scripts/ci/check_lazy_deps_imports.py
 
       # Every retired updater shim must be listed in tests/fixtures/retired_updater_shims.json,
-      # the data tests/hermes_cli/test_retired_shims_runtime.py calls for real (tests never read
+      # the data tests/iskra_cli/test_retired_shims_runtime.py calls for real (tests never read
       # source). AST-based; an empty scan fails.
       - name: Check the retired updater shim manifest
         if: ${{ !cancelled() }}
@@ -170,7 +170,7 @@ jobs:
         name: Reject PRs with no common ancestor on main
         if: ${{ !cancelled() && inputs.event_name == 'pull_request' }}
         env:
-          _HERMES_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          _ISKRA_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python3 scripts/ci/check_common_ancestor.py
 
       - name: Upload review status artifact (history check)
@@ -287,8 +287,8 @@ jobs:
         if: ${{ !cancelled() && inputs.event_name == 'pull_request' && inputs.scan }}
         env:
           GH_TOKEN: ${{ github.token }}
-          _HERMES_PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          _HERMES_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          _ISKRA_PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          _ISKRA_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python3 scripts/ci/scan_supply_chain.py patterns
 
       - name: Emit review_status (supply-chain scan)
@@ -308,8 +308,8 @@ jobs:
         id: bounds
         if: ${{ !cancelled() && inputs.event_name == 'pull_request' && inputs.deps }}
         env:
-          _HERMES_PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          _HERMES_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          _ISKRA_PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          _ISKRA_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python3 scripts/ci/scan_supply_chain.py dependency-bounds
 
       - name: Emit review_status (dependency bounds)
@@ -367,7 +367,7 @@ jobs:
 
       # ── Always: icon assets freshness (needs a Hermes runtime interpreter) ────────────────
 
-      # The generator runs on a Hermes runtime interpreter; [] exports one as HERMES_PYTHON.
+      # The generator runs on a Hermes runtime interpreter; [] exports one as ISKRA_PYTHON.
       # Its dependency phase also runs the frozen-lock check, so a stale uv.lock fails this step;
       # the uv.lock step below still runs and says why.
       - uses: ./.github/actions/setup-pm

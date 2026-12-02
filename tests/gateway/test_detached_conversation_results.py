@@ -133,7 +133,7 @@ async def test_a_secondary_profiles_old_conversation_gets_its_result_after_the_s
     profile = root / 'profiles' / 'fitness'
     profile.mkdir(parents=True)
     (profile / 'config.yaml').write_text('{}\n', encoding='utf-8')
-    monkeypatch.setenv('HERMES_HOME', str(root))
+    monkeypatch.setenv('ISKRA_HOME', str(root))
     runner = GatewayRunner(GatewayConfig(multiplex_profiles=True))
     launch = await initialize_session_authority(runner, profile_id=str(root), instance_id='owner',
                                                 persistence=storage_handle(root))

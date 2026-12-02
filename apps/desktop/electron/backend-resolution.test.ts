@@ -20,8 +20,8 @@ describe('installed runtime gate', () => {
     expect(probe).toHaveBeenCalledOnce()
   })
 
-  it('skips the installed runtime without probing it when HERMES_DESKTOP_IGNORE_EXISTING=1', async () => {
-    const { log, runtime } = gate({ HERMES_DESKTOP_IGNORE_EXISTING: '1' })
+  it('skips the installed runtime without probing it when ISKRA_DESKTOP_IGNORE_EXISTING=1', async () => {
+    const { log, runtime } = gate({ ISKRA_DESKTOP_IGNORE_EXISTING: '1' })
     const probe = vi.fn(async () => active)
 
     await expect(runtime.resolve(ROOT, probe)).resolves.toBeNull()
@@ -31,16 +31,16 @@ describe('installed runtime gate', () => {
 
   it('honours only the value the CLI exports', async () => {
     for (const value of ['0', 'true', '']) {
-      const { runtime } = gate({ HERMES_DESKTOP_IGNORE_EXISTING: value })
+      const { runtime } = gate({ ISKRA_DESKTOP_IGNORE_EXISTING: value })
 
       await expect(runtime.resolve(ROOT, async () => active)).resolves.toBe(active)
     }
   })
 
   it('uses the runtime this launch installed so the post-install re-resolve does not reinstall', async () => {
-    const { runtime } = gate({ HERMES_DESKTOP_IGNORE_EXISTING: '1' })
+    const { runtime } = gate({ ISKRA_DESKTOP_IGNORE_EXISTING: '1' })
     const probe = vi.fn(async () => active)
-    // main.ts: resolveHermesBackend's ACTIVE_HERMES_ROOT rung, else bootstrap-needed.
+    // main.ts: resolveHermesBackend's ACTIVE_ISKRA_ROOT rung, else bootstrap-needed.
     const resolveHermesBackend = async () => (await runtime.resolve(ROOT, probe)) ?? 'bootstrap-needed'
 
     await expect(resolveHermesBackend()).resolves.toBe('bootstrap-needed')
@@ -56,7 +56,7 @@ describe('installed runtime gate', () => {
     const env: NodeJS.ProcessEnv = {}
     const { runtime } = gate(env)
 
-    env.HERMES_DESKTOP_IGNORE_EXISTING = '1'
+    env.ISKRA_DESKTOP_IGNORE_EXISTING = '1'
     await expect(runtime.resolve(ROOT, async () => active)).resolves.toBeNull()
   })
 })

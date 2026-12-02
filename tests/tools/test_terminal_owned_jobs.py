@@ -70,9 +70,9 @@ def _read(path):
 def _run_owners(tmp_path, roles):
     script = tmp_path / "disposable owner.py"
     script.write_text(_OWNER, encoding="utf-8")
-    env = dict(os.environ, HOME=str(tmp_path), HERMES_HOME=str(tmp_path / "home"),
+    env = dict(os.environ, HOME=str(tmp_path), ISKRA_HOME=str(tmp_path / "home"),
                PYTHONPATH=str(Path(__file__).resolve().parents[2]))
-    env.pop("_HERMES_GATEWAY", None)
+    env.pop("_ISKRA_GATEWAY", None)
     log = (tmp_path / "owners.log").open("w", encoding="utf-8")
     owners = {role: subprocess.Popen([sys.executable, str(script), str(tmp_path), role], env=env,
                                      stdin=subprocess.DEVNULL, stdout=log, stderr=log)
@@ -139,9 +139,9 @@ def _record_calls(monkeypatch):
     for mod in (registry_mod, local_mod):
         monkeypatch.setattr(mod, "own_process_groups", lambda pgids: calls.append(("own", list(pgids))))
         monkeypatch.setattr(mod, "release_process_groups", lambda pgids: calls.append(("release", list(pgids))))
-    monkeypatch.setattr("hermes_cli.process_identity.own_process_groups",
+    monkeypatch.setattr("iskra_cli.process_identity.own_process_groups",
                         lambda pgids: calls.append(("own", list(pgids))))
-    monkeypatch.setattr("hermes_cli.process_identity.register_child", lambda pid, purpose: None)
+    monkeypatch.setattr("iskra_cli.process_identity.register_child", lambda pid, purpose: None)
     return calls
 
 

@@ -86,11 +86,11 @@ async def _run_flow(tmp_path, monkeypatch, issuer_doc, advertised=ADVERTISED, is
     from pydantic import AnyUrl
 
     from tools.mcp.oauth import HermesTokenStorage, _authorization_code_result
-    from tools.mcp.oauth_manager import _HERMES_PROVIDER_CLS, reset_manager_for_tests
+    from tools.mcp.oauth_manager import _ISKRA_PROVIDER_CLS, reset_manager_for_tests
     from tools.mcp.client import sdk_httpx
 
     httpx = sdk_httpx()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     reset_manager_for_tests()
     seen = {}
 
@@ -102,7 +102,7 @@ async def _run_flow(tmp_path, monkeypatch, issuer_doc, advertised=ADVERTISED, is
         return _authorization_code_result("code-1", seen["state"], iss=iss)
 
     storage = HermesTokenStorage("srv")
-    provider = _HERMES_PROVIDER_CLS(
+    provider = _ISKRA_PROVIDER_CLS(
         server_name="srv", server_url=RESOURCE, storage=storage,
         client_metadata=OAuthClientMetadata(redirect_uris=[AnyUrl("http://127.0.0.1:1/cb")], client_name="Hermes Agent"),
         redirect_handler=redirect, callback_handler=callback)

@@ -44,14 +44,14 @@ the feature.
 
 ### Relocating the directory
 
-The location can be relocated with the `HERMES_MANAGED_DIR` environment variable
+The location can be relocated with the `ISKRA_MANAGED_DIR` environment variable
 (for containers or non-`/etc` deployments). This is a deployment/bootstrap path
-knob — like `HERMES_HOME` — set by the same administrator who owns the managed
+knob — like `ISKRA_HOME` — set by the same administrator who owns the managed
 files. Iskra ignores the variable (in any letter case) in every `.env`, secret
 source and top-level `config.yaml` key, and logs a warning when it skips one: set
 it in the launch environment (service unit `Environment=`, container image), not
 in `~/.hermes/.env`. On NixOS, `services.hermes-agent.environment` is written to
-`$HERMES_HOME/.env`, so it can't carry this variable: use
+`$ISKRA_HOME/.env`, so it can't carry this variable: use
 `systemd.services.hermes-agent.environment` (and
 `systemd.services.hermes-backend.environment` when the backend runs),
 `environment.variables` for interactive shells, or, in container mode, an `--env`
@@ -65,11 +65,11 @@ on macOS.
 
 ```bash
 # Point managed scope at a custom directory (set by IT / the deployment, not the user)
-export HERMES_MANAGED_DIR=/opt/org/hermes-policy
+export ISKRA_MANAGED_DIR=/opt/org/hermes-policy
 ```
 
 :::warning
-A user who can set `HERMES_MANAGED_DIR` can repoint managed scope at a directory
+A user who can set `ISKRA_MANAGED_DIR` can repoint managed scope at a directory
 they control, defeating it. In a real deployment this variable should be fixed
 by the administrator (e.g. baked into the service unit / container image), not
 left user-settable. `iskra doctor` reports the *resolved* managed directory so

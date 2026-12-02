@@ -304,7 +304,7 @@ def test_scan_sessions_never_opens_a_writable_session_db(plugin_api, tmp_path, m
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_messages, seed_session
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     with open_persistence(profile_scope(home=tmp_path)) as seed:
         seed_session(seed, "s1", "cli")
         seed_messages(seed, "s1", {"role": "user", "content": "hello"})
@@ -345,7 +345,7 @@ def test_data_dir_refuses_a_deleted_or_renamed_profile_home(plugin_api, tmp_path
     from tests.fixtures.dead_profile_home import dead_named_home
 
     home = dead_named_home(tmp_path / "dead", move)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     with pytest.raises(FileNotFoundError, match="Named profile home does not exist"):
         plugin_api._data_dir()
     assert not home.exists()
@@ -359,7 +359,7 @@ def test_data_dir_falls_back_only_when_plugin_storage_is_missing(plugin_api, tmp
     from tests.fixtures.dead_profile_home import dead_named_home
 
     home = dead_named_home(tmp_path / "dead", move)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     fallback = []
     monkeypatch.setattr(plugin_api, "mkdir_under_hermes_home", lambda path: fallback.append(path) or path)
     with pytest.raises(FileNotFoundError, match="Named profile home does not exist"):
@@ -387,7 +387,7 @@ def test_write_json_does_not_recreate_a_home_removed_after_its_dir_resolved(plug
     home = tmp_path / "live" / ".hermes" / "profiles" / "b"
     home.mkdir(parents=True)
     (home / "config.yaml").write_text("{}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     resolve = plugin_api._data_file
 
     def resolve_then_move(name):

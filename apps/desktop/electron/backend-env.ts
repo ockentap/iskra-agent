@@ -61,7 +61,7 @@ function appendUniquePathEntries(entries, { delimiter = path.delimiter } = {}) {
 
 function resolveHermesHomePath(hermesHome, { pathModule, homedir = os.homedir() }: any) {
   // fish (and any shell when the value is quoted) hands a literal `~` through; path.resolve()
-  // would pin it under cwd and the Python backend inherits that absolute path via HERMES_HOME.
+  // would pin it under cwd and the Python backend inherits that absolute path via ISKRA_HOME.
   let raw = String(hermesHome)
 
   if (raw === '~' || raw.startsWith('~/') || (pathModule === path.win32 && raw.startsWith('~\\'))) {
@@ -93,8 +93,8 @@ function normalizeHermesHomeRoot(
 const PROCESS_ENV_NAMES = new Set([
   'APPDATA',
   'COMSPEC',
-  'HERMES_HOME',
-  'HERMES_MANAGED_DIR',
+  'ISKRA_HOME',
+  'ISKRA_MANAGED_DIR',
   'HOME',
   'LANG',
   'LC_ALL',
@@ -160,7 +160,7 @@ function profileBackendParentEnv({
   }
 
   const fold = platform === 'win32' ? (value: string) => value.toUpperCase() : (value: string) => value
-  const inheritedHome = currentEnv?.HERMES_HOME ? resolveHermesHomePath(currentEnv.HERMES_HOME, { pathModule }) : null
+  const inheritedHome = currentEnv?.ISKRA_HOME ? resolveHermesHomePath(currentEnv.ISKRA_HOME, { pathModule }) : null
   const launchHome = inheritedHome && isProfileHome(inheritedHome, pathModule) ? inheritedHome : hermesHome
   const name = profile || readTextOrEmpty(fsModule, pathModule.join(hermesHome, 'active_profile')).trim()
   const targetHome = !name || name === 'default' ? hermesHome : pathModule.join(hermesHome, 'profiles', name)
@@ -186,7 +186,7 @@ function profileBackendParentEnv({
 }
 
 /**
- * PATH with the entries under the PM store (HERMES_RUNTIME_DIR, else
+ * PATH with the entries under the PM store (ISKRA_RUNTIME_DIR, else
  * <hermes home>/tools, as pm.environments.store_root resolves it) moved to the
  * front, every other entry kept in order. Hermes's own children must run the
  * store's uv/node/npm, but shell-path.ts puts the user's login-shell entries
@@ -200,7 +200,7 @@ function storeFirstPath(
   const pathModule = pathModuleForPlatform(platform)
   const delimiter = delimiterForPlatform(platform)
   const hermesHome = resolveDesktopHermesHome({ home: homedir, env: currentEnv, platform })
-  const roots = [currentEnv?.HERMES_RUNTIME_DIR, pathModule.join(hermesHome, 'tools')].filter(Boolean)
+  const roots = [currentEnv?.ISKRA_RUNTIME_DIR, pathModule.join(hermesHome, 'tools')].filter(Boolean)
 
   const owned = (entry: string) =>
     roots.some(root => {

@@ -62,7 +62,7 @@ Model:      Iskra-4-70B    # 或 Iskra-4.3-36B、Iskra-4-405B
 iskra proxy providers
 ```
 
-当前已内置：`nous`（Nous Portal）。更多 OAuth 提供商可通过在 `hermes_cli/proxy/adapters/` 中实现 `UpstreamAdapter` 接口来添加。
+当前已内置：`nous`（Nous Portal）。更多 OAuth 提供商可通过在 `iskra_cli/proxy/adapters/` 中实现 `UpstreamAdapter` 接口来添加。
 
 ## 检查状态
 
@@ -160,4 +160,4 @@ iskra proxy start --host 0.0.0.0 --port 8645
 
 ## 未来：更多 OAuth 提供商
 
-适配器系统是可插拔的。添加新提供商（例如 HuggingFace、通过 OAuth 接入的 Anthropic）需要在 `hermes_cli/proxy/adapters/<provider>.py` 中实现 `UpstreamAdapter`，并在 `adapters/__init__.py` 中注册。协议层面不兼容 OpenAI 的提供商（例如 Anthropic Messages API）需要额外的转换层，这超出了当前版本的范围。
+适配器系统是可插拔的。添加新提供商（例如 HuggingFace、通过 OAuth 接入的 Anthropic）需要在 `iskra_cli/proxy/adapters/<provider>.py` 中实现 `UpstreamAdapter`，并在 `adapters/__init__.py` 中注册。协议层面不兼容 OpenAI 的提供商（例如 Anthropic Messages API）需要额外的转换层，这超出了当前版本的范围。

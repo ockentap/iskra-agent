@@ -80,7 +80,7 @@ def _env_disconnect_budget_s() -> float:
     gateway/run.py:_adapter_disconnect_timeout_secs), apportioned by callers
     across go_idle / monitor teardown / drain."""
     budget = 5.0
-    raw = os.getenv("HERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT", "").strip()
+    raw = os.getenv("ISKRA_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT", "").strip()
     if raw:
         with contextlib.suppress(ValueError):
             budget = max(0.0, float(raw))
@@ -141,7 +141,7 @@ def _normalize_slack_parent_command(text: str, message_type: MessageType) -> tup
     if not parent_parts or parent_parts[0] != "/hermes":
         return text, message_type
 
-    from hermes_cli.commands_platforms import slack_subcommand_map
+    from iskra_cli.commands_platforms import slack_subcommand_map
 
     payload = parent_parts[1].strip() if len(parent_parts) > 1 else ""
     subcommand_map = slack_subcommand_map()

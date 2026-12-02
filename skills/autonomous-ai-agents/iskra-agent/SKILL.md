@@ -6,7 +6,7 @@ author: Ockentap
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  iskra:
+  hermes:
     tags: [iskra, setup, configuration, multi-agent, spawning, cli, gateway, bots, bot-mode, features, themes, skins, desktop-plugins, tui-widgets, petdex, development]
     homepage: https://github.com/ockentap/iskra-agent
     related_skills: [claude-code, codex, opencode]
@@ -37,7 +37,7 @@ This skill is a concise operating guide, not the complete source of truth for ev
 Good verification targets, cheapest first:
 
 - **Every shipped feature, one line each: https://ockentap.github.io/iskra-agent/llms.txt.** Start here for any "can Hermes do X?" or "how do I do X?" — it indexes the entire documentation set with a link to the page that answers. It is generated from the docs tree on every build, so it is never behind the product. Fetch it with `web_extract`, or `curl -s https://ockentap.github.io/iskra-agent/llms.txt` when web tools are off. The whole documentation set in one file is at `/docs/llms-full.txt`.
-- CLI commands: `iskra --help`, `iskra <command> --help`, and `hermes_cli/main.py`
+- CLI commands: `iskra --help`, `iskra <command> --help`, and `iskra_cli/main.py`
 - Source tree: https://github.com/NousResearch/hermes-agent
 
 Never answer "Hermes can't do that" from memory. Hermes ships far more than this skill body describes, and the index exists so a negative answer is always checkable.
@@ -69,8 +69,8 @@ iskra proxy                   # OpenAI-compatible local proxy backed by your OAu
 
 ```
 ~/.hermes/config.yaml       Main configuration (settings — never secrets)
-~/.hermes/.env              API keys and secrets ONLY (under $HERMES_HOME if set)
-$HERMES_HOME/skills/        Installed skills
+~/.hermes/.env              API keys and secrets ONLY (under $ISKRA_HOME if set)
+$ISKRA_HOME/skills/        Installed skills
 ~/.hermes/skins/            Custom themes (see references/themes.md)
 ~/.hermes/desktop-plugins/  Desktop app UI plugins (see references/desktop-plugins.md)
 ~/.hermes/tui-widgets/      TUI widget apps (see references/tui-widgets.md)
@@ -82,7 +82,7 @@ $HERMES_HOME/skills/        Installed skills
 ~/.hermes/hermes-agent/     Source code (if git-installed)
 ```
 
-Profiles use `~/.hermes/profiles/<name>/` with the same layout. When a profile is active, resolve the real home from `$HERMES_HOME` — never hardcode `~/.hermes`.
+Profiles use `~/.hermes/profiles/<name>/` with the same layout. When a profile is active, resolve the real home from `$ISKRA_HOME` — never hardcode `~/.hermes`.
 
 ## Routing Table — load the reference for the task
 
@@ -224,5 +224,5 @@ terminal(command="tmux new-session -d -s resumed 'iskra --resume 20260225_143052
 - **Never break prompt caching** — don't change past context, toolsets, or the system prompt mid-conversation. The only exception is context compression.
 - **Message role alternation** — never two assistant or two user messages in a row; only `tool` results can repeat.
 - **Secrets in `.env`, settings in `config.yaml`** — never tell a user to put a non-credential setting in `.env`.
-- **Profile-safe paths** — `get_hermes_home()` in code, `$HERMES_HOME` when resolving paths in a session.
+- **Profile-safe paths** — `get_hermes_home()` in code, `$ISKRA_HOME` when resolving paths in a session.
 - **Never hand-edit `config.yaml` for the user** — use `iskra config set KEY VAL`; a stray indent can corrupt the file and break the live gateway.

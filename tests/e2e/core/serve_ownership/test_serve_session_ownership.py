@@ -206,11 +206,11 @@ def scenario(tmp_path_factory: pytest.TempPathFactory):
                 "XDG_CACHE_HOME", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"):
         env.pop(key, None)
     # Host rendezvous stays inside the tmp root: the developer's live gateway is never seen.
-    env.update(HERMES_GATEWAY_LOCK_DIR=str(root / "locks"), HERMES_GATEWAY_MAX_STARTS="0")
+    env.update(ISKRA_GATEWAY_LOCK_DIR=str(root / "locks"), ISKRA_GATEWAY_MAX_STARTS="0")
     out, sinks, facts = open(log, "wb"), [], {}
 
     def spawn(*argv: str, **extra: str) -> subprocess.Popen:
-        return subprocess.Popen([python_exe(), "-m", "hermes_cli.main", *argv], cwd=str(home),
+        return subprocess.Popen([python_exe(), "-m", "iskra_cli.main", *argv], cwd=str(home),
                                 env={**env, **extra}, stdin=subprocess.DEVNULL, stdout=out,
                                 stderr=subprocess.STDOUT)
     try:
@@ -237,7 +237,7 @@ def scenario(tmp_path_factory: pytest.TempPathFactory):
         # serve beside the owner: one prompt, held at the model, then SIGTERM to serve mid-turn.
         token = secrets.token_urlsafe(24)
         serve = model.procs["serve"] = spawn("serve", "--host", "127.0.0.1", "--port", "0",
-                                             HERMES_DASHBOARD_SESSION_TOKEN=token)
+                                             ISKRA_DASHBOARD_SESSION_TOKEN=token)
         port = int(_poll(lambda: (m := re.search(rb"backend listening on [\d.]+:(\d+)", log.read_bytes()))
                          and m.group(1) or (serve.poll() is not None and b"-1"), BOOT_S, "serve port", log))
         assert port > 0, f"serve exited rc={serve.returncode}\n{log.read_text(errors='replace')}"

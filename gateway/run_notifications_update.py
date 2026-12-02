@@ -48,7 +48,7 @@ class GatewayUpdateNotificationsMixin:
 
     @dataclasses.dataclass
     class _UpdatePaths:
-        """Marker files ``iskra update --gateway`` and its watcher exchange under HERMES_HOME."""
+        """Marker files ``iskra update --gateway`` and its watcher exchange under ISKRA_HOME."""
 
         pending: Path
         claimed: Path

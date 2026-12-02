@@ -8,7 +8,7 @@ and autostart resumed the box. The dashboard runs in a separate process on
 hosted instances, so the signal crosses over as a marker-file mtime.
 
 These tests exercise the REAL seams — the pure helpers with a real temp
-HERMES_HOME, GatewayRunner._scale_to_zero_is_idle's composition, and
+ISKRA_HOME, GatewayRunner._scale_to_zero_is_idle's composition, and
 tui_gateway.ws.handle_ws — rather than stubbing the collection under test
 (the F25 / #84327 lesson: bugs live at the call site, not in the pure predicate).
 """
@@ -27,7 +27,7 @@ from gateway.run import GatewayRunner
 
 @pytest.fixture
 def hermes_home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     return tmp_path
 
 
@@ -381,7 +381,7 @@ def test_stalled_marker_write_coalesces_later_touches(hermes_home, monkeypatch):
 
 def test_marker_write_lands_in_the_launch_home_under_a_profile_override(hermes_home, monkeypatch):
     """The gateway's idle watcher reads the launch home's marker, so a socket running in another
-    profile's HERMES_HOME override must still stamp the launch home."""
+    profile's ISKRA_HOME override must still stamp the launch home."""
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     from tui_gateway import ws as ws_mod
 

@@ -106,7 +106,7 @@ def snapshot_shutdown_context(received_signal: Any = None) -> dict[str, Any]:
     # --replace instance is killing us". Filenames mirror gateway.status; literals keep the signal-
     # handler path import-light.
     with contextlib.suppress(Exception):
-        hermes_home_str = os.path.expanduser(os.environ.get("HERMES_HOME", ""))
+        hermes_home_str = os.path.expanduser(os.environ.get("ISKRA_HOME", ""))
         if hermes_home_str:
             raw = _read_marker(Path(hermes_home_str) / ".gateway-takeover.json")
             if raw is not None:
@@ -255,7 +255,7 @@ def _systemd_timeout_stop_us(unit_name: str) -> Optional[int]:
 def parse_systemd_duration_to_us(raw: str) -> Optional[int]:
     """Parse 'TimeoutStopUSec=1min 30s' / '90s' style values to microseconds. Covers us, ms, s, min,
     h, d, w, month, y; a bare number is seconds. None on anything unexpected; never raises. Public: also consumed by
-    hermes_cli.gateway's restart-wait sizing.
+    iskra_cli.gateway's restart-wait sizing.
     """
     if not raw:
         return None

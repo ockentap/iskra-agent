@@ -16,7 +16,7 @@ def test_full_observer_cannot_block_real_authority_execution(tmp_path):
     home.mkdir()
     state.mkdir()
     env = hermes_child_env(('PATH', 'LANG', 'TZ'))
-    env.update(HOME=str(home), USERPROFILE=str(home), HERMES_HOME=str(state),
+    env.update(HOME=str(home), USERPROFILE=str(home), ISKRA_HOME=str(state),
                PYTHONPATH=str(repo), PYTHONUNBUFFERED='1')
     result = subprocess.run(
         [sys.executable, str(Path(__file__).parent / 'fixtures' / 'authority_events_peer.py')],
@@ -44,7 +44,7 @@ async def test_replay_matches_subscription_watermark_or_requires_snapshot(tmp_pa
     # the runner's answer boundary is deliberately deterministic here.
     monkeypatch.setattr(event_replay, '_REPLAY_BUFFER_MAX', 5)
     monkeypatch.setattr(event_replay, '_REPLAY_SESSIONS_MAX', 1)
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('ISKRA_HOME', str(tmp_path))
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
     db = store.persistence
     async def answer(event):

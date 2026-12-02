@@ -63,11 +63,11 @@ function handoffFixture(remote: boolean, scriptText: string = ''): { root: strin
 
 /**
  * A legacy (pre-protocol-2) script's first act: it claims the marker in its
- * own name, echoing HERMES_UPDATE_STARTED_AT on line 2 (origin/main shape).
+ * own name, echoing ISKRA_UPDATE_STARTED_AT on line 2 (origin/main shape).
  * The vitest parent stands in for the live script process.
  */
 function scriptTakesMarker(home: string, options: Parameters<typeof updaterProcess.spawnUpdaterProcess>[2]): void {
-  fs.writeFileSync(markerPath(home), `${process.ppid}\n${options.env?.HERMES_UPDATE_STARTED_AT}\n`)
+  fs.writeFileSync(markerPath(home), `${process.ppid}\n${options.env?.ISKRA_UPDATE_STARTED_AT}\n`)
 }
 
 // One gateway per host (#117529): a Desktop served by a remote gateway must
@@ -325,7 +325,7 @@ function mockProtocol2Spawn(home: string, script: 'adopts' | 'adopts-then-dies' 
       }
 
       const run = argAfter(args, '--handoff-run')
-      const startedAt = Number(options.env?.HERMES_UPDATE_STARTED_AT)
+      const startedAt = Number(options.env?.ISKRA_UPDATE_STARTED_AT)
 
       const claimant: Promise<void> =
         script === 'adopts'
@@ -547,7 +547,7 @@ it('the Windows protocol-2 hand-off passes -HandoffRun with the bridged run id',
     }
   )
   // This Desktop was relaunched by the previous hand-off and inherited its run id.
-  vi.stubEnv('HERMES_UPDATE_CORRELATION_ID', 'desk-1-previous-run')
+  vi.stubEnv('ISKRA_UPDATE_CORRELATION_ID', 'desk-1-previous-run')
 
   try {
     await createCheckoutStrategy({ ...deps, isWindows: true, markerHelper: helper, handoffClaimTimeoutMs: 200 }).apply()
@@ -555,7 +555,7 @@ it('the Windows protocol-2 hand-off passes -HandoffRun with the bridged run id',
     expect(runId).toMatch(/^desk-\d+-[0-9a-z]+-[0-9a-f]{4}$/)
     expect(parseUpdateMarker(bridge ?? '')?.run).toBe(runId)
     // The update runs under THIS run's id, the one its close-holder consent is bound to.
-    expect(envs[0]!.HERMES_UPDATE_CORRELATION_ID).toBe(runId)
+    expect(envs[0]!.ISKRA_UPDATE_CORRELATION_ID).toBe(runId)
     expect(argAfter(runs[0]!, '-DesktopPid')).toBe(String(process.pid))
     // Nothing adopted it: the bridge is withdrawn through the helper, with the run.
     expect(helper).toHaveBeenCalledWith(

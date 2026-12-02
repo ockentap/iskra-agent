@@ -18,10 +18,10 @@ as a no-op compatibility alias for existing installation commands.
 > This removes the Iskra `observability/nemo_relay` plugin. Existing users
 > must remove `observability/nemo_relay` (or its legacy `nemo_relay` alias)
 > from `plugins.enabled` and move exporter configuration into a Relay
-> `plugins.toml`. `HERMES_NEMO_RELAY_PLUGINS_TOML` can select an explicit
+> `plugins.toml`. `ISKRA_NEMO_RELAY_PLUGINS_TOML` can select an explicit
 > file, and `iskra update` or `iskra migrate relay` creates one when
-> migrating legacy `HERMES_NEMO_RELAY_ATOF_*` and
-> `HERMES_NEMO_RELAY_ATIF_*` settings. Those legacy variables no longer
+> migrating legacy `ISKRA_NEMO_RELAY_ATOF_*` and
+> `ISKRA_NEMO_RELAY_ATIF_*` settings. Those legacy variables no longer
 > configure Relay exporters themselves.
 
 On supported platforms, Iskra requires NeMo Relay 0.11 for managed provider
@@ -89,7 +89,7 @@ files, lowest precedence first:
 | User | `$XDG_CONFIG_HOME/nemo-relay/plugins.toml`, or `~/.config/nemo-relay/plugins.toml` | `%USERPROFILE%\.config\nemo-relay\plugins.toml` (`XDG_CONFIG_HOME` and then `HOME` take precedence when set) |
 | System | `/etc/nemo-relay/plugins.toml` | `%ProgramData%\nemo-relay\plugins.toml` |
 
-`HERMES_NEMO_RELAY_PLUGINS_TOML` replaces the user file with an explicit file;
+`ISKRA_NEMO_RELAY_PLUGINS_TOML` replaces the user file with an explicit file;
 the system file still applies above it. Repository-local configuration is
 ignored. If an explicitly selected file cannot be loaded, Iskra reports the
 error and continues without Relay plugins rather than falling back to another
@@ -356,14 +356,14 @@ and `hermes.session.count`) says who dispatched the run, from a closed set:
 |---|---|
 | `interactive` | A person in a chat UI: the `iskra` REPL, a `iskra chat -q` that seeds the REPL on a TTY, `--tui`, Desktop, ACP editors. |
 | `one_shot` | A finite CLI run that answers one prompt and exits: `iskra -z` / `--oneshot`, `iskra chat -q` off a TTY or with `--oneshot`, `-Q` / `--quiet`. A person's shell line and a script looping it look the same, so both read `one_shot`. Bot Chat delivery turns (`iskra -p <profile> chat -c "Bot Chat" -Q`) are one-shot runs too: their author may be a person on another connection. Surface stays `cli`. |
-| `background` | An unattended run a Iskra dispatcher spawned: a kanban worker (`HERMES_SESSION_SOURCE=kanban`) or an A2A forward (`--source a2a`). |
+| `background` | An unattended run a Iskra dispatcher spawned: a kanban worker (`ISKRA_SESSION_SOURCE=kanban`) or an A2A forward (`--source a2a`). |
 | `delegated` | A subagent run under a parent task or session (wins over the values above). |
 | `gateway_message` | A messaging-platform message. |
 | `scheduled_task`, `batch`, `api`, `python` | Cron, batch runner, API server, Python embedding. |
 | `other`, `unknown` | Unattributable. |
 
 A run is `one_shot` or `background` when its process carries the
-`HERMES_SINGLE_QUERY_SESSION` marker that the one-shot paths set (the same marker the
+`ISKRA_SINGLE_QUERY_SESSION` marker that the one-shot paths set (the same marker the
 session source and `cache_ttl: auto` read). Engagement (`hermes.engagement.*`) and the
 attended-only rows (task cost, tool usage per session, model friction) treat `one_shot`
 like `interactive`, as they did before the value existed; `background` and `delegated`
@@ -483,7 +483,7 @@ offline (no network call, no subprocess):
   A group chat created and disbanded inside the window is not counted as created.
   Room ids, names, members, link targets and message text are never read into the event.
 - `hosting` (`self_hosted`, `nous_cloud`): who hosts the install.
-  It reads `nous_cloud` only when the `HERMES_HOSTING` environment variable says so (Iskra Cloud sets it on
+  It reads `nous_cloud` only when the `ISKRA_HOSTING` environment variable says so (Iskra Cloud sets it on
   the agents it runs); anything else, or nothing, reads `self_hosted`, and the variable's raw value is never
   recorded.
   It carries no account, agent or machine identifier.
@@ -621,7 +621,7 @@ local database, so each fires once per install however many processes reach it.
 Provider and model follow the model-route rules: a provider Iskra ships (built in,
 an in-tree `plugins/model-providers/` profile or a public models.dev id) and its
 model id; custom endpoints, provider plugins installed under
-`$HERMES_HOME/plugins/model-providers/` or from pip (names and aliases included),
+`$ISKRA_HOME/plugins/model-providers/` or from pip (names and aliases included),
 the local-server aliases of `custom` (`ollama`, `local`, `vllm`, `llamacpp`,
 `llama-cpp`, `llama.cpp`) and loopback servers read `custom`. A shipped provider
 whose endpoint is a loopback server (`lmstudio`, under any of its aliases) keeps its
@@ -765,14 +765,14 @@ two existing metrics say why they failed. Rows recorded before the change keep t
 
 | Metric | Dimensions | Question it answers |
 |---|---|---|
-| `hermes.install.run` | installer (`install_sh`, `install_ps1`, `other`), outcome (`success`, `failed`), failed_stage (`prerequisites`, `repository`, `venv`, `python_deps`, `config`, `products`, `setup`, `gateway`, `complete`, `other`; `none` on success), failure_class (`unsupported_platform`, `download_failed`, `download_digest_mismatch`, `uv_unusable`, `git_missing`, `curl_missing`, `libstdcxx_missing`, `git_extract_failed`, `dir_not_checkout`, `git_clone_failed`, `git_fetch_failed`, `local_changes_blocked`, `git_checkout_failed`, `git_reset_failed`, `commit_not_on_branch`, `filesystem_error`, `python_install_failed`, `deps_install_failed`, `products_build_failed`, `setup_failed`, `gateway_failed`, `interrupted`, `other`; `none` on success), duration bucket (`lt_30s` … `gte_15m`) | How often a fresh `install.sh` / `install.ps1` run succeeds, and at which stage and for which closed reason it fails. The installer runs before the consent question and never sends anything: a full run (not a single `--stage` / `-Stage` call, so the Desktop bootstrap installer's per-stage calls are not counted) leaves one small local file under `$HERMES_HOME/telemetry/shared_metrics/pending_installs/` holding only these tokens, a random id and the start/finish times (never the error text, paths, URLs or host names). A later Iskra start in that profile counts it once, and only when collection is on at that moment; a start with collection off, or any opt-out answer, deletes the files unreported. With sending on, the row is recorded only on a UTC day whose package the send consent gate can pass, that is when a send consent window opened at or before 00:00 UTC that day: an opt-in given during the install itself (the setup stage) opens the window mid-day, so the receipt waits for the first start on a later day instead of landing in the opt-in day's package, which is never sent. With collection on and sending off the row is recorded at the first start and stays on this machine. A receipt that no start counted within 7 days is deleted unreported, so an old install is never counted under a later Iskra version; an unreadable receipt is deleted too. A Ctrl-C, SIGTERM or closed terminal (SIGHUP) that stops the install reads `interrupted`, even when the stage's child caught it and exited with its own error; a Ctrl-C a stage handles and recovers from (setup's provider picker) does not stop the install. So a failed install is counted only once a later install or Iskra start in the same profile succeeds with collection on; a failed install that is never followed by one is never counted. |
+| `hermes.install.run` | installer (`install_sh`, `install_ps1`, `other`), outcome (`success`, `failed`), failed_stage (`prerequisites`, `repository`, `venv`, `python_deps`, `config`, `products`, `setup`, `gateway`, `complete`, `other`; `none` on success), failure_class (`unsupported_platform`, `download_failed`, `download_digest_mismatch`, `uv_unusable`, `git_missing`, `curl_missing`, `libstdcxx_missing`, `git_extract_failed`, `dir_not_checkout`, `git_clone_failed`, `git_fetch_failed`, `local_changes_blocked`, `git_checkout_failed`, `git_reset_failed`, `commit_not_on_branch`, `filesystem_error`, `python_install_failed`, `deps_install_failed`, `products_build_failed`, `setup_failed`, `gateway_failed`, `interrupted`, `other`; `none` on success), duration bucket (`lt_30s` … `gte_15m`) | How often a fresh `install.sh` / `install.ps1` run succeeds, and at which stage and for which closed reason it fails. The installer runs before the consent question and never sends anything: a full run (not a single `--stage` / `-Stage` call, so the Desktop bootstrap installer's per-stage calls are not counted) leaves one small local file under `$ISKRA_HOME/telemetry/shared_metrics/pending_installs/` holding only these tokens, a random id and the start/finish times (never the error text, paths, URLs or host names). A later Iskra start in that profile counts it once, and only when collection is on at that moment; a start with collection off, or any opt-out answer, deletes the files unreported. With sending on, the row is recorded only on a UTC day whose package the send consent gate can pass, that is when a send consent window opened at or before 00:00 UTC that day: an opt-in given during the install itself (the setup stage) opens the window mid-day, so the receipt waits for the first start on a later day instead of landing in the opt-in day's package, which is never sent. With collection on and sending off the row is recorded at the first start and stays on this machine. A receipt that no start counted within 7 days is deleted unreported, so an old install is never counted under a later Iskra version; an unreadable receipt is deleted too. A Ctrl-C, SIGTERM or closed terminal (SIGHUP) that stops the install reads `interrupted`, even when the stage's child caught it and exited with its own error; a Ctrl-C a stage handles and recovers from (setup's provider picker) does not stop the install. So a failed install is counted only once a later install or Iskra start in the same profile succeeds with collection on; a failed install that is never followed by one is never counted. |
 <!-- ---- end iuf c2 ---- -->
 
 Local state is written under:
 
 ```text
-$HERMES_HOME/telemetry/shared_metrics/metrics.sqlite3
-$HERMES_HOME/telemetry/shared_metrics/outbox/*.json
+$ISKRA_HOME/telemetry/shared_metrics/metrics.sqlite3
+$ISKRA_HOME/telemetry/shared_metrics/outbox/*.json
 ```
 
 The database keeps transactional aggregate and package-outbox state. Package
@@ -810,11 +810,11 @@ which now ship as the `spotify` catalog plugin and report `plugin` / `custom`.
 A value a stable release shipped never leaves the contract.
 
 Each package contains an `install_id` generated as a random UUID. Despite the
-schema field name, its current scope is one `HERMES_HOME`, so it is more
+schema field name, its current scope is one `ISKRA_HOME`, so it is more
 precisely a persistent pseudonymous profile identifier. It is not derived from
 hardware, account, host, path, or credential data. It remains stable across
 packages from that profile and can therefore link those local packages.
-Deleting `$HERMES_HOME/telemetry/shared_metrics` resets the identifier together
+Deleting `$ISKRA_HOME/telemetry/shared_metrics` resets the identifier together
 with all aggregates and package files.
 
 Remote delivery is opt-in and off by default. Reusing the persistent local
@@ -830,8 +830,8 @@ decision has been made.
 > 2026-08-27 — see A.2 for the record, including the superseded
 > HMAC-pseudonym design).
 
-The install identity is scoped to one `HERMES_HOME`. To reset it, stop Iskra
-processes and remove `$HERMES_HOME/telemetry/shared_metrics`. This deliberately
+The install identity is scoped to one `ISKRA_HOME`. To reset it, stop Iskra
+processes and remove `$ISKRA_HOME/telemetry/shared_metrics`. This deliberately
 removes the old identity, aggregate database, and queued local packages
 together; the next consented session creates a new identity. Disabling shared
 metrics stops new collection but does not silently delete previously collected
@@ -867,7 +867,7 @@ Sending is off by default and requires both `telemetry.shared_metrics.enabled`
 and `telemetry.shared_metrics.send`.
 
 The exporter sends the package files already written under
-`$HERMES_HOME/telemetry/shared_metrics/outbox/` to the Iskra telemetry ingest
+`$ISKRA_HOME/telemetry/shared_metrics/outbox/` to the Iskra telemetry ingest
 service. That service validates only the envelope (`schema_version` plus a UUID
 `package_id`) and stores the body verbatim in S3.
 
@@ -1011,7 +1011,7 @@ identifier anywhere in the pipeline.
 
 ### A.4 Reset behavior
 
-Removing `$HERMES_HOME/telemetry/shared_metrics` still resets local identity,
+Removing `$ISKRA_HOME/telemetry/shared_metrics` still resets local identity,
 aggregates, and package files, exactly as documented above. Two honest
 qualifications now apply:
 

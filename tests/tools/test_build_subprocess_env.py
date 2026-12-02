@@ -21,12 +21,12 @@ def test_factory_child_policy_and_profile_home(child_env, monkeypatch, scrub, in
     try:
         env = build_subprocess_env(scrub_secrets=scrub, inherit_profile_home=inherit_home,
                                    extra={"MY_HARMLESS_VAR": "caller", "ANTHROPIC_API_KEY": "fake-extra"})
-        result = observe_child(env, ["HERMES_HOME", "ANTHROPIC_API_KEY", "AUXILIARY_FAKE_API_KEY",
+        result = observe_child(env, ["ISKRA_HOME", "ANTHROPIC_API_KEY", "AUXILIARY_FAKE_API_KEY",
                                      "GATEWAY_RELAY_FOO_TOKEN", "MY_HARMLESS_VAR"])
     finally:
         reset_hermes_home_override(token)
     assert result == {
-        "HERMES_HOME": str(routed) if scrub or inherit_home else before["HERMES_HOME"],
+        "ISKRA_HOME": str(routed) if scrub or inherit_home else before["ISKRA_HOME"],
         "ANTHROPIC_API_KEY": None if scrub else "fake-extra",
         "AUXILIARY_FAKE_API_KEY": None if scrub else "fake-auxiliary",
         "GATEWAY_RELAY_FOO_TOKEN": None if scrub else "fake-relay", "MY_HARMLESS_VAR": "caller",
@@ -36,9 +36,9 @@ def test_factory_child_policy_and_profile_home(child_env, monkeypatch, scrub, in
 
 def test_no_scrub_is_byte_preserving_except_explicit_extra():
     base = {"PATH": "/bin", "PYTHONHOME": "/poison", "VIRTUAL_ENV": "/venv",
-            "CONDA_PREFIX": "/conda", "SERVICE_TOKEN": "fake", "HERMES_HOME": "/original"}
+            "CONDA_PREFIX": "/conda", "SERVICE_TOKEN": "fake", "ISKRA_HOME": "/original"}
     assert build_subprocess_env(base, scrub_secrets=False, inherit_profile_home=False) == base
-    assert build_subprocess_env(base, scrub_secrets=False, extra={"HERMES_HOME": "/caller"})["HERMES_HOME"] == "/caller"
+    assert build_subprocess_env(base, scrub_secrets=False, extra={"ISKRA_HOME": "/caller"})["ISKRA_HOME"] == "/caller"
 
 
 def test_e2e_scrubbed_env_resolves_bare_hermes_under_minimal_parent_path(monkeypatch, tmp_path):

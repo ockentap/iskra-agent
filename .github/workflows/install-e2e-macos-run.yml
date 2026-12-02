@@ -81,7 +81,7 @@ permissions:
 
 env:
   # A stable run is on the default branch, so GITHUB_SHA is not the commit under test.
-  HERMES_TESTED_COMMIT: ${{ inputs.commit || github.sha }}
+  ISKRA_TESTED_COMMIT: ${{ inputs.commit || github.sha }}
 
 jobs:
   # ---- arm 1: script installs (the shared OS-agnostic driver) --------------
@@ -151,7 +151,7 @@ jobs:
             --update-ref '${{ inputs.update-ref }}' \
             --dmg-url '${{ inputs.dmg-url }}'
         env:
-          HERMES_E2E_LOG_DIR: ${{ runner.temp }}/e2e-logs
+          ISKRA_E2E_LOG_DIR: ${{ runner.temp }}/e2e-logs
 
       - name: Install ${{ inputs.install-ref }} via Hermes-Setup.dmg
         run: |
@@ -161,7 +161,7 @@ jobs:
             --install-ref '${{ inputs.install-ref }}' \
             --dmg-url '${{ inputs.dmg-url }}'
         env:
-          HERMES_E2E_LOG_DIR: ${{ runner.temp }}/e2e-logs
+          ISKRA_E2E_LOG_DIR: ${{ runner.temp }}/e2e-logs
 
       - name: Update ${{ inputs.install-ref }} -> ${{ inputs.update-ref }} (${{ inputs.update-method }})
         id: update
@@ -172,7 +172,7 @@ jobs:
             --install-ref '${{ inputs.install-ref }}' \
             --dmg-url '${{ inputs.dmg-url }}'
         env:
-          HERMES_E2E_LOG_DIR: ${{ runner.temp }}/e2e-logs
+          ISKRA_E2E_LOG_DIR: ${{ runner.temp }}/e2e-logs
 
       # Only the classifier's receipt (tests/install/KNOWN_FAILURES.md) turns
       # a failed update into a non-red known-failure cell in the report.
@@ -274,7 +274,7 @@ jobs:
           BUNDLE_MANIFEST: ${{ inputs.bundle-manifest-url }}
           BUNDLE_MANIFEST_SHA256: ${{ inputs.bundle-manifest-sha256 }}
           BUNDLE_ARCH: ${{ inputs.bundle-arch }}
-          HERMES_E2E_LOG_DIR: ${{ runner.temp }}/e2e-logs
+          ISKRA_E2E_LOG_DIR: ${{ runner.temp }}/e2e-logs
 
       - name: Update to NEW via About -> Update now (${{ inputs.bundle-arch }})
         run: |
@@ -285,7 +285,7 @@ jobs:
           BUNDLE_MANIFEST: ${{ inputs.bundle-manifest-url }}
           BUNDLE_MANIFEST_SHA256: ${{ inputs.bundle-manifest-sha256 }}
           BUNDLE_ARCH: ${{ inputs.bundle-arch }}
-          HERMES_E2E_LOG_DIR: ${{ runner.temp }}/e2e-logs
+          ISKRA_E2E_LOG_DIR: ${{ runner.temp }}/e2e-logs
 
       - name: Stop screen recording
         if: always()

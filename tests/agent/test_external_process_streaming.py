@@ -109,8 +109,8 @@ def test_discovered_process_provider_delivers_progress_before_completion(tmp_pat
         yield chunk(usage=SimpleNamespace(prompt_tokens=7, completion_tokens=3, total_tokens=10))
 
     class FixtureClient:
-        HERMES_SKIP_TRANSPORT_WRAP = True
-        HERMES_SKIP_ASYNC_WRAP = True
+        ISKRA_SKIP_TRANSPORT_WRAP = True
+        ISKRA_SKIP_ASYNC_WRAP = True
 
         def __init__(self):
             self.chat = SimpleNamespace(completions=self)

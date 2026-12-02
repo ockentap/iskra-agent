@@ -6,11 +6,11 @@
 # quits; because it lives in the checkout, every update refreshes the code
 # that drives the next one. Replaces the in-app updater
 # (applyUpdatesPosixInApp) -- with the app gone before the update starts,
-# the HERMES_DESKTOP_CHILD_PID reaper-exclusion dance dies with it.
+# the ISKRA_DESKTOP_CHILD_PID reaper-exclusion dance dies with it.
 #
 # CONTRACT (keep in sync with apps/desktop/electron/main.ts):
 #   bash scripts/desktop-update/posix.sh
-#     --install-root <path>    repo checkout (HERMES_HOME/hermes-agent)
+#     --install-root <path>    repo checkout (ISKRA_HOME/hermes-agent)
 #     [--branch <ref> | --channel stable|canary|main]  default: branch main
 #     --desktop-pid <pid>      the Electron main process to wait out
 #     [--handoff-run <id>]     hand-off protocol 2: adopt ONLY the Desktop's
@@ -95,13 +95,13 @@ TARGET_ARGS=(--branch "$BRANCH")
 [ -z "$CHANNEL" ] || TARGET_ARGS=(--channel "$CHANNEL")
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-HERMES_HOME="${HERMES_HOME:-${INSTALL_ROOT:+$(dirname "$INSTALL_ROOT")}}"
-HERMES_HOME="${HERMES_HOME:-${TMPDIR:-/tmp}}"
-export HERMES_HOME
-MARKER="$HERMES_HOME/.hermes-update-in-progress"
-LOG_DIR="$HERMES_HOME/logs"; mkdir -p "$LOG_DIR" 2>/dev/null || true
+ISKRA_HOME="${ISKRA_HOME:-${INSTALL_ROOT:+$(dirname "$INSTALL_ROOT")}}"
+ISKRA_HOME="${ISKRA_HOME:-${TMPDIR:-/tmp}}"
+export ISKRA_HOME
+MARKER="$ISKRA_HOME/.hermes-update-in-progress"
+LOG_DIR="$ISKRA_HOME/logs"; mkdir -p "$LOG_DIR" 2>/dev/null || true
 LOG="$LOG_DIR/desktop-update-handoff.log"
-RESULT="$HERMES_HOME/.hermes-update-result.json"
+RESULT="$ISKRA_HOME/.hermes-update-result.json"
 STATUS="${TMPDIR:-/tmp}/hermes-update-status.$$"
 STARTED_AT="$(date +%s)"  # the shim's elapsed clock; see serve-ui.py
 # Separate identity from both heartbeat time and adopt-only HANDOFF_RUN.
@@ -125,7 +125,7 @@ log() {
 }
 
 owed_followup_steps() { # $OUT -> the distinct owed steps, space-separated, in print order
-  # hermes_cli/update_receipt.record_followup prints each as one whole line.
+  # iskra_cli/update_receipt.record_followup prints each as one whole line.
   printf '%s\n' "$OUT" | sed -n "s/^.*Update follow-up '\([A-Za-z0-9_]*\)' did not finish: .*$/\1/p" \
     | awk '!seen[$0]++' | tr '\n' ' ' | sed 's/ *$//'
 }
@@ -284,13 +284,13 @@ on_signal() {
 # hand it, finalized (finished_at set) -- with outcome success | partial (the
 # user still has to act) | interrupted (Ctrl-C after the code moved). A
 # reconciled "interrupted" record keeps finished_at null, so it never matches.
-UPDATE_CORRELATION="${HERMES_UPDATE_CORRELATION_ID:-$RESULT_RUN_ID}"
+UPDATE_CORRELATION="${ISKRA_UPDATE_CORRELATION_ID:-$RESULT_RUN_ID}"
 UPDATE_COMMITTED=0 RECEIPT_OUTCOME=""
 receipt_json_field() { # file key -> the top-level string value (json.dumps indent=2 layout)
   sed -n "s/^  \"$2\": \"\([A-Za-z0-9._:+-]*\)\",\{0,1\}\$/\1/p" "$1" 2>/dev/null | head -n 1
 }
 update_committed_after_exit() { # -> 0 iff this run's receipt shows the commit point passed
-  local root="$HERMES_HOME" f outcome
+  local root="$ISKRA_HOME" f outcome
   # hermes_constants.get_default_hermes_root: a <root>/profiles/<name> home files under <root>
   [ "$(basename "$(dirname "$root")")" != profiles ] || root="$(dirname "$(dirname "$root")")"
   f="$root/logs/update_receipts/latest.json"
@@ -498,7 +498,7 @@ stop_ui() { # error/manual outcomes keep the window up briefly so a watching
   # before this, each aborted update left another orphan browser window on
   # screen until the user closed it by hand.
   if [ "${1:-}" = "leave-window" ]; then
-    sleep "${HERMES_UPDATE_SHIM_GRACE_SECONDS:-15}"
+    sleep "${ISKRA_UPDATE_SHIM_GRACE_SECONDS:-15}"
   fi
   if [ -n "$UI_SERVER_PID" ]; then
     # The server ignores TERM/HUP (see start_ui) — KILL is its off switch.
@@ -572,7 +572,7 @@ linux_gate() {
   if [ -u "$sb" ] && [ "$(stat -c %u "$sb" 2>/dev/null)" = "0" ]; then GATE=relaunch; return; fi
   # Namespace sandbox usable => Electron never consults the setuid helper,
   # so a non-root chrome-sandbox does not block relaunch (mirrors the
-  # _desktop_linux_userns_sandbox_available() probe in hermes_cli/main.py).
+  # _desktop_linux_userns_sandbox_available() probe in iskra_cli/main.py).
   if unshare --user --map-root-user true 2>/dev/null; then GATE=relaunch; return; fi
 
   case "${ELECTRON_DISABLE_SANDBOX:-}" in 1|true|TRUE|True) GATE=relaunch; return ;; esac
@@ -686,15 +686,15 @@ deliver_outcome() { # the truth-determining half: swap bundles / gate the relaun
 restore_user_proxy_env() { # port of restoreUserProxyEnv (electron/updater/system-proxy-env.ts):
   # the Desktop gave its system proxy to the update only; the relaunched app gets the user's own env.
   local key saved keys
-  IFS=, read -r -a keys <<< "${HERMES_UPDATE_SYSTEM_PROXY:-}"
+  IFS=, read -r -a keys <<< "${ISKRA_UPDATE_SYSTEM_PROXY:-}"
   for key in ${keys[@]+"${keys[@]}"}; do
     case "$key" in HTTPS_PROXY|https_proxy|HTTP_PROXY|http_proxy|NO_PROXY|no_proxy) unset "$key" ;; esac
   done
   for key in NO_PROXY no_proxy; do
-    saved="HERMES_UPDATE_USER_$key"
+    saved="ISKRA_UPDATE_USER_$key"
     if printenv "$saved" >/dev/null; then export "$key=$(printenv "$saved")"; unset "$saved"; fi
   done
-  unset HERMES_UPDATE_SYSTEM_PROXY
+  unset ISKRA_UPDATE_SYSTEM_PROXY
 }
 
 launch_app() { # attempted BEFORE the terminal event (launch acceptance is
@@ -723,7 +723,7 @@ launch_app() { # attempted BEFORE the terminal event (launch acceptance is
     (cd "${RELAUNCH_CWD:-/}" 2>/dev/null || cd /
      # The relaunched app must not inherit the hand-off's update env.
      restore_user_proxy_env
-     env -u HERMES_UPDATE_STATUS_FILE -u HERMES_UPDATE_STARTED_AT -u HERMES_UPDATE_HANDOFF_PID -u PYTHONUNBUFFERED \
+     env -u ISKRA_UPDATE_STATUS_FILE -u ISKRA_UPDATE_STARTED_AT -u ISKRA_UPDATE_HANDOFF_PID -u PYTHONUNBUFFERED \
        setsid "$RELAUNCH_TARGET" ${RELAUNCH_ARGS[@]+"${RELAUNCH_ARGS[@]}"} >/dev/null 2>&1 &
      echo $! > "$STATUS.launchpid") || { log "WARNING: relaunch spawn failed"; return 1; }
     local lp
@@ -821,7 +821,7 @@ trap finish EXIT
 # #96231; heal-point observation by @ahrazzle / @tokenfires on #95759).
 #
 # Ping-pong coherence with the re-landed forward anchor
-# (hermes_cli/macos_tcc_anchor.ensure_tcc_anchor, which re-anchors whenever
+# (iskra_cli/macos_tcc_anchor.ensure_tcc_anchor, which re-anchors whenever
 # `venv/bin/python` is a uv-managed symlink): this heal is gated on the
 # interpreter FAILING its boot probe, so a healthy anchored install is never
 # touched; and when it does restore symlinks, the very `hermes update` run it
@@ -935,12 +935,12 @@ EOF_ALIASES
 
 tcc_pick_update_invoke() { # sets UPDATE_INVOKE; safety net past a failed heal
   # Last-resort class: aliases still dead but the anchored copy boots. The
-  # launchd gateway proves `venv/bin/python -m hermes_cli.main` works when
+  # launchd gateway proves `venv/bin/python -m iskra_cli.main` works when
   # every alias entrypoint is bricked — drive the update the same way.
   local bin="$1"
   UPDATE_INVOKE=("$bin/hermes")
   if ! tcc_probe_python "$bin/python3" && tcc_probe_python "$bin/python"; then
-    UPDATE_INVOKE=("$bin/python" -m hermes_cli.main)
+    UPDATE_INVOKE=("$bin/python" -m iskra_cli.main)
   fi
 }
 
@@ -979,9 +979,9 @@ fi
 if [ "$SELF_TEST_UI" -eq 1 ]; then
   start_ui
   log "SELF-TEST: shim simulation (no update will run)"
-  sleep "${HERMES_SELFTEST_HOLD_SECONDS:-6}"
+  sleep "${ISKRA_SELFTEST_HOLD_SECONDS:-6}"
   RELAUNCH_TARGET=""
-  if [ -n "${HERMES_SELFTEST_FAIL:-}" ]; then FINAL_MSG="self-test error state"
+  if [ -n "${ISKRA_SELFTEST_FAIL:-}" ]; then FINAL_MSG="self-test error state"
   else FINAL_CODE=0 FINAL_MSG="self-test complete"; fi
   exit "$FINAL_CODE"
 fi
@@ -1054,7 +1054,7 @@ trap '' TERM
 # probe. The Desktop supplies one acquisition time for the whole ownership
 # chain; a bridge marker owned by --desktop-pid is adopted.
 NOW="$(date +%s)"
-STARTED_AT="${HERMES_UPDATE_STARTED_AT:-$NOW}"
+STARTED_AT="${ISKRA_UPDATE_STARTED_AT:-$NOW}"
 case "$STARTED_AT" in ''|*[!0-9]*) STARTED_AT="$NOW" ;; esac
 MIN_STARTED_AT=$((NOW - 1200))
 # Compare the validated decimal strings before doing arithmetic. Shell integer
@@ -1115,7 +1115,7 @@ done
 # can first join a managed SSH update it is running, which legitimately outlasts
 # a short fixed wait; past the ceiling the hand-off still refuses. Overridable
 # only so tests need not sit it out.
-DESKTOP_EXIT_SECONDS="${HERMES_UPDATE_DESKTOP_EXIT_SECONDS:-150}"
+DESKTOP_EXIT_SECONDS="${ISKRA_UPDATE_DESKTOP_EXIT_SECONDS:-150}"
 case "$DESKTOP_EXIT_SECONDS" in ''|*[!0-9]*|0) DESKTOP_EXIT_SECONDS=150 ;; esac
 if [ "$DESKTOP_PID" -gt 0 ] 2>/dev/null; then
   _exit_deadline=$(( $(date +%s) + DESKTOP_EXIT_SECONDS ))
@@ -1138,28 +1138,28 @@ start_ui
 LEGACY_INSTALL=0
 [ -d "$INSTALL_ROOT/pm" ] || LEGACY_INSTALL=1
 select_update_invoke() {
-  HERMES_BIN="$INSTALL_ROOT/.hermes/bin/hermes"
-  if [ -x "$HERMES_BIN" ]; then
-    UPDATE_INVOKE=("$HERMES_BIN")
+  ISKRA_BIN="$INSTALL_ROOT/.hermes/bin/hermes"
+  if [ -x "$ISKRA_BIN" ]; then
+    UPDATE_INVOKE=("$ISKRA_BIN")
     return 0
   fi
-  if [ -f "$INSTALL_ROOT/hermes_cli/_launchers.py" ]; then
+  if [ -f "$INSTALL_ROOT/iskra_cli/_launchers.py" ]; then
     local candidate version reported expected
     expected="$(cd "$INSTALL_ROOT" && pwd -P)" || return 1
-    for candidate in "$HOME/.local/bin/hermes" "$HERMES_HOME/bin/hermes"; do
+    for candidate in "$HOME/.local/bin/hermes" "$ISKRA_HOME/bin/hermes"; do
       [ -x "$candidate" ] || continue
       version="$(run_bounded 60 "$candidate" --version)" || continue
       reported="$(printf '%s\n' "$version" | sed -n 's/^Install directory: //p')"
       [ -d "$reported" ] || continue
       [ "$(cd "$reported" && pwd -P)" = "$expected" ] || continue
-      HERMES_BIN="$candidate"
+      ISKRA_BIN="$candidate"
       UPDATE_INVOKE=("$candidate")
       return 0
     done
   fi
   if [ "$LEGACY_INSTALL" -eq 1 ] && [ ! -d "$INSTALL_ROOT/pm" ]; then
-    HERMES_BIN="$INSTALL_ROOT/venv/bin/hermes"
-    [ -x "$HERMES_BIN" ] || return 1
+    ISKRA_BIN="$INSTALL_ROOT/venv/bin/hermes"
+    [ -x "$ISKRA_BIN" ] || return 1
     if [ "$(uname)" = Darwin ]; then
       tcc_anchor_heal "$INSTALL_ROOT/venv/bin" || log "TCC anchor rescue failed ($TCC_HEAL_STATE)"
     fi
@@ -1168,7 +1168,7 @@ select_update_invoke() {
   fi
   return 1
 }
-select_update_invoke || { FINAL_CODE=3 FINAL_MSG="Update aborted: the installation launcher at $HERMES_BIN is missing. Repair this installation."; log "$FINAL_MSG"; exit 3; }
+select_update_invoke || { FINAL_CODE=3 FINAL_MSG="Update aborted: the installation launcher at $ISKRA_BIN is missing. Repair this installation."; log "$FINAL_MSG"; exit 3; }
 
 # Run FROM the install root: `hermes update` resolves the tree it mutates
 # from the working directory, and we inherit the Desktop's cwd (which can be
@@ -1185,7 +1185,7 @@ export PYTHONUNBUFFERED=1
 # the PM sync / build stages they drive) publish their stages back into the
 # shim's UI through this file; without a watching UI the variable is simply
 # absent and the helper no-ops.
-export HERMES_UPDATE_STATUS_FILE="$STATUS"
+export ISKRA_UPDATE_STATUS_FILE="$STATUS"
 # `hermes update` runs under OUR marker claim (contract C1 rule 4/6).
 # The claim's owner is not this script. marker_refresher_start hands line 1 to a custodian
 # subshell that outlives us, so the owner is a *sibling* of this script: never our own pid,
@@ -1194,10 +1194,10 @@ export HERMES_UPDATE_STATUS_FILE="$STATUS"
 # every desktop-initiated update refused its own claim with exit code 2
 # ("Another Hermes update is already running (started Ns ago, process <custodian>)").
 # $MY_PID is the custodian once the handover succeeded, and our own pid when it did not.
-export HERMES_UPDATE_HANDOFF_PID="$MY_PID"
+export ISKRA_UPDATE_HANDOFF_PID="$MY_PID"
 # The update's receipt carries this id (update_receipt._launcher_correlation_id),
 # which is how update_committed_after_exit finds THIS run's receipt.
-export HERMES_UPDATE_CORRELATION_ID="$UPDATE_CORRELATION"
+export ISKRA_UPDATE_CORRELATION_ID="$UPDATE_CORRELATION"
 # --keep-stash: never re-apply local source edits after the update (they stay
 # parked in git stash). Probe --help first: older installed backends don't
 # know the flag and argparse would abort with exit 2, which collides with the
@@ -1307,7 +1307,7 @@ if [ "$CODE" -eq 0 ]; then FINAL_CODE=0 FINAL_MSG="Update complete." UPDATE_COMM
   OWED_STEPS="$(owed_followup_steps)"
   if [ -n "$OWED_STEPS" ]; then
     # A gateway_restart owed only for serve/dashboard units (the reason then starts with
-    # "serve/dashboard ", hermes_cli/update_cmd_fleet_verify.SERVE_ONLY_REASON_PREFIX) names their own
+    # "serve/dashboard ", iskra_cli/update_cmd_fleet_verify.SERVE_ONLY_REASON_PREFIX) names their own
     # command in the log. The hint drops only when EVERY gateway_restart line is serve-only; any other
     # reason, including a raw restart-phase error, keeps it (#141071).
     case " $OWED_STEPS " in *" gateway_restart "*) OWED_HINT=" Run hermes gateway restart to move the messaging gateway onto the new code now." ;; *) OWED_HINT="" ;; esac

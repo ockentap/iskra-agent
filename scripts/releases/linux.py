@@ -22,7 +22,7 @@ from typing import Any, Literal
 
 import hermes_yaml as yaml
 
-from hermes_cli.update_channel import is_canary_tag, release_version
+from iskra_cli.update_channel import is_canary_tag, release_version
 from scripts.releases import handoff, r2
 from scripts.releases.semver import compare as semver_compare, is_valid_version
 

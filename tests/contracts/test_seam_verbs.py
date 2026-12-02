@@ -531,7 +531,7 @@ def remaining(root: Path) -> set:
 
 @pytest.fixture
 def transcript_dir(tmp_path: Path) -> Path:
-    # A dedicated directory: the test harness parks HERMES_HOME inside tmp_path itself.
+    # A dedicated directory: the test harness parks ISKRA_HOME inside tmp_path itself.
     return tmp_path / "sessions"
 
 

@@ -27,15 +27,15 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _isolate_env(tmp_path, monkeypatch):
-    """Isolate HERMES_HOME for each test.
+    """Isolate ISKRA_HOME for each test.
 
-    The global hermetic fixture already redirects HERMES_HOME to a tempdir,
+    The global hermetic fixture already redirects ISKRA_HOME to a tempdir,
     but we want the plugin to work with a predictable subpath. We reset
-    HERMES_HOME here for clarity.
+    ISKRA_HOME here for clarity.
     """
     hermes_home = tmp_path / ".hermes"
     hermes_home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
     yield hermes_home
 
 
@@ -235,7 +235,7 @@ class TestProfileUserTreesNeverCleaned:
 
     def test_session_end_hook_leaves_workspace_files_alone(self, _isolate_env):
         """End-to-end: write_file into a project tree, then session end. A scratch file at
-        the HERMES_HOME root is the control: it is still tracked and removed."""
+        the ISKRA_HOME root is the control: it is still tracked and removed."""
         pi = _load_plugin_init()
         dg = _load_lib()
         keep = _isolate_env / "workspace" / "proj" / "tests" / "test_parse.py"
@@ -324,7 +324,7 @@ class TestGitWorktreeFilesNeverCleaned:
     git trees still are."""
 
     def test_quick_drops_stale_tracked_worktree_entry_instead_of_deleting(self, _isolate_env):
-        """A test_* file inside a linked git worktree ($HERMES_HOME/worktrees/, .git is a
+        """A test_* file inside a linked git worktree ($ISKRA_HOME/worktrees/, .git is a
         pointer FILE) is not classified as disposable, and a stale pre-fix tracked entry
         (category "test") is dropped by quick()'s re-validation, not deleted."""
         dg = _load_lib()
@@ -342,9 +342,9 @@ class TestGitWorktreeFilesNeverCleaned:
         assert dg.load_tracked() == [], "stale entry is dropped from tracking, not kept"
 
     def test_scratch_outside_git_trees_still_cleaned(self, _isolate_env):
-        """Control: root-level test_* scratch is still auto-deleted — even when HERMES_HOME
-        itself lives inside a git checkout (dotfiles repo); a bare .git at or above HERMES_HOME
-        does not make untracked scratch git-owned — only a .git strictly below HERMES_HOME, or
+        """Control: root-level test_* scratch is still auto-deleted — even when ISKRA_HOME
+        itself lives inside a git checkout (dotfiles repo); a bare .git at or above ISKRA_HOME
+        does not make untracked scratch git-owned — only a .git strictly below ISKRA_HOME, or
         git actually tracking the file, does."""
         dg = _load_lib()
         (_isolate_env.parent / ".git").mkdir()
@@ -358,11 +358,11 @@ class TestGitWorktreeFilesNeverCleaned:
         assert result["deleted"] == 1
 
     def test_tracked_file_in_hermes_home_checkout_is_never_disposable(self, _isolate_env, monkeypatch):
-        """HERMES_HOME itself is a git checkout: a file git TRACKS is Git-owned, so a
+        """ISKRA_HOME itself is a git checkout: a file git TRACKS is Git-owned, so a
         ``test_*``/``tmp_*`` name must not classify it as disposable.
 
         Observed live: ``~/.hermes`` is the userfiles repo, so ``~/.hermes/scripts/`` sits
-        inside a worktree but is not *below* HERMES_HOME — the parent-chain probe found no
+        inside a worktree but is not *below* ISKRA_HOME — the parent-chain probe found no
         ``.git`` and the bundled disk-cleanup plugin deleted two committed regression tests
         (``scripts/test_analyze_upstream_opportunities.py``,
         ``scripts/test_customization_protocol_v2.py``), committing the deletion."""
@@ -404,14 +404,14 @@ class TestGitWorktreeFilesNeverCleaned:
         subprocess.run(["git", "-C", str(_isolate_env), "add", "test_untracked.py"], check=True)
         assert dg.guess_category(scratch) is None
 
-        # HERMES_HOME nested in an enclosing repo (a ~/.git dotfiles repo) that tracks it.
+        # ISKRA_HOME nested in an enclosing repo (a ~/.git dotfiles repo) that tracks it.
         outer = _isolate_env.parent / "outer"
         (outer / ".hermes" / "scripts").mkdir(parents=True)
         subprocess.run(["git", "init", "-q", str(outer)], check=True)
         nested = outer / ".hermes" / "scripts" / "test_x.py"
         nested.write_text("x")
         subprocess.run(["git", "-C", str(outer), "add", "."], check=True)
-        monkeypatch.setenv("HERMES_HOME", str(outer / ".hermes"))
+        monkeypatch.setenv("ISKRA_HOME", str(outer / ".hermes"))
         assert dg.guess_category(nested) is None
 
 
@@ -669,7 +669,7 @@ class TestBundledDiscovery:
 
     def test_disk_cleanup_discovered_but_not_loaded_by_default(self, _isolate_env):
         """Bundled plugins are discovered but NOT loaded without opt-in."""
-        from hermes_cli import plugins as pmod
+        from iskra_cli import plugins as pmod
         mgr = pmod.PluginManager()
         mgr.discover_and_load()
         # Discovered — appears in the registry
@@ -692,7 +692,7 @@ class TestBundledDiscovery:
                 "disabled": ["disk-cleanup"],
             }
         }))
-        from hermes_cli import plugins as pmod
+        from iskra_cli import plugins as pmod
         mgr = pmod.PluginManager()
         mgr.discover_and_load()
         loaded = mgr._plugins["disk-cleanup"]
@@ -705,7 +705,7 @@ class TestBundledDiscovery:
         self._write_enabled_config(
             _isolate_env, ["memory", "context_engine", "disk-cleanup"]
         )
-        from hermes_cli import plugins as pmod
+        from iskra_cli import plugins as pmod
         mgr = pmod.PluginManager()
         mgr.discover_and_load()
         assert "memory" not in mgr._plugins
@@ -718,7 +718,7 @@ def test_deleted_or_renamed_profile_home_is_not_recreated(tmp_path, monkeypatch,
 
     home = dead_named_home(tmp_path / "dead", move)
     pi = _load_plugin_init()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
 
     with pytest.raises(FileNotFoundError, match="Named profile home does not exist"):
         pi.dg.save_tracked([])
@@ -739,7 +739,7 @@ def test_profile_deleted_mid_cleanup_reply_admits_removed_files(tmp_path, monkey
     home = tmp_path / ".hermes" / "profiles" / "b"
     home.mkdir(parents=True)
     (home / "config.yaml").write_text("{}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     pi = _load_plugin_init()
     victim = home / "test_scratch.py"
     victim.write_text("x", encoding="utf-8")
@@ -769,7 +769,7 @@ def test_unrelated_file_not_found_on_a_live_home_still_raises(tmp_path, monkeypa
     home = tmp_path / ".hermes" / "profiles" / "b" if named else tmp_path / ".hermes"
     home.mkdir(parents=True, exist_ok=True)
     (home / "config.yaml").write_text("{}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     pi = _load_plugin_init()
 
     def _vanished():

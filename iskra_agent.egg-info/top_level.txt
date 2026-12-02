@@ -6,7 +6,7 @@ cron
 gateway
 hermes_agent
 hermes_bootstrap
-hermes_cli
+iskra_cli
 hermes_constants
 hermes_constants_scratch
 hermes_constants_scratch_detach

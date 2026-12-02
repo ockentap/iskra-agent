@@ -375,7 +375,7 @@ class TestSharedHostLockdown(RemoteKernelBase):
             any(kernel.rpc_token in c for c in env.commands),
             "rpc token appeared in a remote command line")
         spawn_cmd = next(c for c in env.commands if "nohup" in c)
-        self.assertNotIn("HERMES_RPC_TOKEN=", spawn_cmd)
+        self.assertNotIn("ISKRA_RPC_TOKEN=", spawn_cmd)
         mkdir_cmd = next(c for c in env.commands if "mkdir -p" in c)
         if sys.platform != "win32":
             # Behaviour, not command text: replay the recorded dir setup
@@ -400,7 +400,7 @@ class TestSharedHostLockdown(RemoteKernelBase):
         env_ship = next(p for p, c in zip(env.stdin_payloads, env.commands)
                         if p and "kernel.env" in c)
         env_content = base64.b64decode(env_ship).decode()
-        self.assertIn(f"HERMES_RPC_TOKEN={kernel.rpc_token}", env_content)
+        self.assertIn(f"ISKRA_RPC_TOKEN={kernel.rpc_token}", env_content)
         # Fail closed on a failed cell ship: the checked write raises and the
         # kernel is evicted, so the next call cannot reuse a kernel whose
         # state silently missed this cell.

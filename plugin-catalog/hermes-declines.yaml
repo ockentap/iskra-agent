@@ -12,9 +12,9 @@ description: >-
   manage them. Companion to #158289's schedule cards. Disclosure — a pre_tool_call hook that
   vetoes matching cronjob_manage create/update calls; writes decline records (normalized prompt
   text, which can contain private details, a SHA-256 of the raw prompt, delivery target, schedule
-  kind, time, session key and surface) to <HERMES_HOME>/plugins-state/hermes-declines/ (or the
+  kind, time, session key and surface) to <ISKRA_HOME>/plugins-state/hermes-declines/ (or the
   state_dir setting; 0700 dir, 0600 files) through an in-process daemon writer thread; reads the
-  profile's <HERMES_HOME>/cron/jobs.json read-only for the duplicate check; makes no network calls,
+  profile's <ISKRA_HOME>/cron/jobs.json read-only for the duplicate check; makes no network calls,
   runs no subprocesses and stores no credentials.
 maintainer: percyhendrux123-prog
 tier: community

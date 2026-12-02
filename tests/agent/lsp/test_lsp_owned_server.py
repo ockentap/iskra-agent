@@ -21,7 +21,7 @@ import pytest
 
 from agent.lsp import client as lsp_client
 from agent.lsp.client import LSPClient
-from hermes_cli import process_identity
+from iskra_cli import process_identity
 from tests.process_scan import children_matching
 from tests.waiting import wait_until
 
@@ -126,7 +126,7 @@ def _owner(tmp_path: Path, script: str) -> tuple[subprocess.Popen, int, int]:
     """)
     home = tmp_path / "home"
     home.mkdir()
-    env = dict(os.environ, HERMES_HOME=str(home), HOME=str(home), PYTHONPATH=REPO)
+    env = dict(os.environ, ISKRA_HOME=str(home), HOME=str(home), PYTHONPATH=REPO)
     owner = subprocess.Popen([sys.executable, "-c", src], env=env, cwd=REPO, stdin=subprocess.DEVNULL,
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     line = owner.stdout.readline().split()

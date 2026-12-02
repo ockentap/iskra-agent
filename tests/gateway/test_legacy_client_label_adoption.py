@@ -25,7 +25,7 @@ async def _owner(tmp_path, monkeypatch, toolsets):
     from gateway.session_authority import initialize_session_authority
     from gateway.session_controls import AuthorityConnection
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('ISKRA_HOME', str(tmp_path))
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {'platform_toolsets': toolsets})
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
     runner = SimpleNamespace(session_store=store, _session_db=store.persistence, adapters={}, _draining=False,
@@ -51,7 +51,7 @@ async def test_a_phone_apps_own_label_resumes_writable_and_a_webui_row_stays_rea
     # hermes-mobile installed registers Platform('mobile'): a routeless row with that label still adopts.
     from gateway.config import Platform
     Platform._add_pseudo_member('mobile')
-    from hermes_cli.sessions_adopt import adoptable_sessions
+    from iskra_cli.sessions_adopt import adoptable_sessions
     from persistence_assembly import store_location
     offered = {row.session_id for row in adoptable_sessions(store_location(db.scope))}
     assert {'phone-mobile', 'phone-ios'} <= offered and not offered & {'webui-row', 'teams-row', 'curator-row'}

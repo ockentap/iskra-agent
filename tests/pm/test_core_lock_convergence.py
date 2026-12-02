@@ -50,8 +50,8 @@ def update(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("ISKRA_RUNTIME_DIR", str(tmp_path / "tools"))
     monkeypatch.setattr(pm.paths, "repo_root", lambda: core)
     monkeypatch.setattr(ws.paths, "repo_root", lambda: core)
     monkeypatch.setattr(pm.install, "lazy_installs_allowed", lambda: True)

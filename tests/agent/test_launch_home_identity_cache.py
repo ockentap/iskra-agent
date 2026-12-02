@@ -31,7 +31,7 @@ def resolve_calls(monkeypatch):
 def _launch_home(tmp_path, monkeypatch, name="launch"):
     home = tmp_path / name
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     reset_hermes_home_key_cache()
     return home
 
@@ -54,7 +54,7 @@ def test_symlinked_launch_home_keeps_symlink_identity(tmp_path, monkeypatch):
     real_home.mkdir()
     link = tmp_path / "link"
     link.symlink_to(real_home, target_is_directory=True)
-    monkeypatch.setenv("HERMES_HOME", str(link))
+    monkeypatch.setenv("ISKRA_HOME", str(link))
     reset_hermes_home_key_cache()
     assert _is_process_home(real_home) is True
     assert _is_process_home(link) is True

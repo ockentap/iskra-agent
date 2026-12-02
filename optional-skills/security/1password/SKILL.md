@@ -38,7 +38,7 @@ account is still the right way to feed provider keys to Hermes itself (`hermes s
 
 ### Service Account (Hermes's own secret resolution, or your own shell)
 
-A service-account token in `${HERMES_HOME:-~/.hermes}/.env` lets Hermes resolve `op://` references for
+A service-account token in `${ISKRA_HOME:-~/.hermes}/.env` lets Hermes resolve `op://` references for
 its own provider keys at startup (`hermes secrets onepassword setup`). It is stripped from the processes the
 agent spawns, so `op` run through the Hermes terminal does not see it. To use the token with `op`
 directly, run those commands in your own shell, outside Hermes:
@@ -93,7 +93,7 @@ Note: a service-account token is never available here (see Requirements), so hea
 Hermes terminal needs a Connect server instead.
 
 ```bash
-SOCKET_DIR="${TMPDIR:-${HERMES_HOME:-$HOME/.hermes}/cache/scratch}/hermes-tmux-sockets"
+SOCKET_DIR="${TMPDIR:-${ISKRA_HOME:-$HOME/.hermes}/cache/scratch}/hermes-tmux-sockets"
 mkdir -p "$SOCKET_DIR"
 SOCKET="$SOCKET_DIR/hermes-op.sock"
 SESSION="op-auth-$(date +%Y%m%d-%H%M%S)"

@@ -172,7 +172,7 @@ def run_tool_round(
     maybe_prepare(agent, messages, origin="tool-batch")
 
     agent._execute_tool_calls(assistant_message, messages, effective_task_id, api_call_count)
-    from hermes_cli.observability.shared_metrics_harness import finish_tool_round
+    from iskra_cli.observability.shared_metrics_harness import finish_tool_round
 
     finish_tool_round(agent)
 
@@ -231,11 +231,11 @@ def run_tool_round(
     # Save session log incrementally (so progress is visible even if interrupted)
     agent._session_messages = messages
     # Touch activity so slow post-tool work plus a slow follow-up API call can't exceed
-    # the gateway inactivity timeout (HERMES_AGENT_TIMEOUT).
+    # the gateway inactivity timeout (ISKRA_AGENT_TIMEOUT).
     # Touch activity before continuing so the gateway's inactivity monitor never sees a stale timestamp
     # between tool completion and the start of the next API call. Without this, a tool-call result (which
     # takes ~0s to process) followed by slow post-tool processing (compression, persist) and a slow
-    # follow-up API call can exceed the gateway inactivity timeout (HERMES_AGENT_TIMEOUT, default 1800s) and
+    # follow-up API call can exceed the gateway inactivity timeout (ISKRA_AGENT_TIMEOUT, default 1800s) and
     # the gateway kills the session before the next activity touch fires (#69559, #69131).
     agent._touch_activity(f"tool results posted, continuing iteration #{api_call_count}")
     return _verdict("continue")

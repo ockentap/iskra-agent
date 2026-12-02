@@ -310,7 +310,7 @@ def test_rollback_restore_reads_a_null_all_as_omitted(tmp_path):
 @pytest.mark.platforms("linux")
 def test_config_get_voice_reports_the_sessions_own_voice_mode(tmp_path):
     """T9: Ink's /voice runs the owner's per-session handler (slash.exec) and reads the mode back
-    with ``config.get key=voice``; the sidecar's process-global HERMES_VOICE is never consulted."""
+    with ``config.get key=voice``; the sidecar's process-global ISKRA_VOICE is never consulted."""
     with owner(tmp_path) as (home, _peer, desc):
         async def probe():
             async with websocket(home, desc) as ws:
@@ -330,7 +330,7 @@ def test_config_get_voice_reports_the_sessions_own_voice_mode(tmp_path):
 @pytest.mark.platforms("linux")
 def test_voice_record_follows_the_sessions_gateway_voice_mode(tmp_path):
     """T9: push-to-talk (``voice.record``) gates on the session's gateway voice mode, the state
-    Ink's ``/voice on`` sets through slash.exec, not the sidecar's process-global HERMES_VOICE."""
+    Ink's ``/voice on`` sets through slash.exec, not the sidecar's process-global ISKRA_VOICE."""
     with owner(tmp_path) as (home, _peer, desc):
         async def probe():
             async with websocket(home, desc) as ws:
@@ -370,7 +370,7 @@ def test_cli_only_commands_refuse_with_what_to_use_instead(tmp_path):
 @pytest.mark.platforms("linux")
 def test_retired_names_and_platform_verbs_answer_a_local_session(tmp_path):
     """A retired name answers its rename and runs nothing; ``/platforms pause`` names where it works."""
-    from hermes_cli.commands import retired_command_notice
+    from iskra_cli.commands import retired_command_notice
     with owner(tmp_path) as (home, _peer, desc):
         async def probe():
             async with websocket(home, desc) as ws:

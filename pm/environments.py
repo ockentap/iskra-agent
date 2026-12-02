@@ -35,7 +35,7 @@ def installs_root() -> Path:
 
 
 def named_install_state_dir() -> Path | None:
-    """The state folder a launcher named for this process (``HERMES_INSTALL_STATE_DIR``), else ``None``.
+    """The state folder a launcher named for this process (``ISKRA_INSTALL_STATE_DIR``), else ``None``.
 
     A launcher names one when it starts Hermes on an interpreter it prepared, where the install's own
     state cannot be used: a sandbox that may read the selected environment and nothing else of
@@ -47,7 +47,7 @@ def named_install_state_dir() -> Path | None:
     absolute path names nothing; no ``.env`` or secret source can set it (``LAUNCH_ONLY_ENV_KEYS``).
     """
     # health: allow HX002 -- a launcher's fact about one process tree, read at start before any config loads
-    value = os.environ.get("HERMES_INSTALL_STATE_DIR", "").strip()
+    value = os.environ.get("ISKRA_INSTALL_STATE_DIR", "").strip()
     return Path(value) if value and Path(value).is_absolute() else None
 
 
@@ -67,7 +67,7 @@ def refuse_dependency_change() -> None:
 
     raise InstallError(
         "venv",
-        "this Hermes runs on the Python environment its launcher chose (HERMES_INSTALL_STATE_DIR is set), "
+        "this Hermes runs on the Python environment its launcher chose (ISKRA_INSTALL_STATE_DIR is set), "
         "and an environment built from here would never be used",
         "run the command from Hermes started outside that launcher",
     )
@@ -78,7 +78,7 @@ def owning_home_root(project_root: Path) -> Path | None:
 
     Dependency state is scoped per data root (``<root>/installs/<install_key>``), but a source
     checkout -- its launchers, product builds and install stamp -- exists once. A launch under
-    another root (a test's temporary ``HERMES_HOME``, a per-task home, a CI service home) borrows
+    another root (a test's temporary ``ISKRA_HOME``, a per-task home, a CI service home) borrows
     it: the root that installed it already holds committed state for it, under the root the
     checkout sits in (``<root>/hermes-agent``) or else the platform default root. ``None`` when
     the active root's state is that state (the owner itself, or one of its profiles), and when no
@@ -109,7 +109,7 @@ def owning_home_root(project_root: Path) -> Path | None:
 
 def _launcher_bound_root(project_root: Path, candidates: list[Path]) -> Path | None:
     """The candidate whose ``tools/`` holds the live interpreter the checkout's launcher execs."""
-    from hermes_cli._launchers import _launcher_python
+    from iskra_cli._launchers import _launcher_python
 
     local = project_root / ".hermes" / "bin"
     for name in (("hermes.exe", "hermes.cmd") if os.name == "nt" else ("hermes",)):
@@ -147,7 +147,7 @@ ACTIVATION_INPUTS = ("uv.lock", "pyproject.toml", "setup.py", "pm/lock.json")
 
 
 def activation_inputs_dir(project_root: Path) -> Path:
-    """Beside facts.json, so the runner finds it from ``$__HERMES_ACTIVATED``."""
+    """Beside facts.json, so the runner finds it from ``$__ISKRA_ACTIVATED``."""
     return install_state_dir(project_root) / "inputs"
 
 
@@ -255,14 +255,14 @@ def base_venv(project_root: Path) -> Path:
 def store_root(project_root: Path, *, honor_runtime_override: bool = True) -> Path:
     """Resolve a payload-relative or stamped store before PM imports.
 
-    ``HERMES_RUNTIME_DIR`` exists so a running process can point PM at a
+    ``ISKRA_RUNTIME_DIR`` exists so a running process can point PM at a
     non-default runtime location. Publication paths must pass
     ``honor_runtime_override=False``: a persisted artifact (an installed
     launcher) has to bind the store of the tree it serves, never a runtime
     directory inherited through the environment.
     """
     if honor_runtime_override:
-        override = os.environ.get("HERMES_RUNTIME_DIR")
+        override = os.environ.get("ISKRA_RUNTIME_DIR")
         if override:
             return Path(override).resolve()
     root = Path(project_root).resolve()
@@ -511,7 +511,7 @@ def activate_dependencies(project_root: Path) -> None:
     state = install_state_dir(project_root)
     # A folder a launcher named holds no selection of this process: nothing in it is read or replayed.
     if named_install_state_dir() is None and state.is_dir():
-        from hermes_cli.runtime_state import runtime_lock, recover_publication, lease_generation
+        from iskra_cli.runtime_state import runtime_lock, recover_publication, lease_generation
         # The lock's holder may be another profile's backend running a full dependency rebuild;
         # this process only reads the committed selection, so it proceeds without waiting rather
         # than leaving the backend unbound (see runtime_lock).
@@ -571,7 +571,7 @@ def activate_dependencies(project_root: Path) -> None:
 
 # PATH as this process inherited it, kept before the first startup step that writes PATH: this
 # module's activate_dependencies() (Hermes's own command dirs), pm.install.activate() (tool dirs) or
-# a PATH line in a Hermes .env file (hermes_cli.env_loader).
+# a PATH line in a Hermes .env file (iskra_cli.env_loader).
 _inherited_path: str | None = None
 
 
@@ -606,14 +606,14 @@ def activation_environment(project_root: Path) -> dict[str, str]:
     # an activated shell and which checkout/profile that shell came from. Its
     # directory also holds activation_inputs_dir, the input-mtime stamps
     # `scripts/_activation.sh` compares against to decide staleness.
-    env["__HERMES_ACTIVATED"] = str(runtime_facts_path(project_root))
+    env["__ISKRA_ACTIVATED"] = str(runtime_facts_path(project_root))
     # The suite's interpreter (pm.testenv): an isolated side environment, so it
     # never appears on PYTHONPATH/PATH above. scripts/run_tests.sh reads it.
     from pm.testenv import testenv_python
 
     test_python = testenv_python(project_root)
     if test_python is not None:
-        env["__HERMES_TEST_PYTHON"] = str(test_python)
+        env["__ISKRA_TEST_PYTHON"] = str(test_python)
     return env
 
 

@@ -31,7 +31,7 @@ from tools.environments.sandbox_scope import sandbox_identity
 provider = _conformance_provider  # the recording-sandbox fixture, by its name
 
 def _local_scope() -> Scope:
-    """The local install's scope, homed at the test's HERMES_HOME (a relative agent path would
+    """The local install's scope, homed at the test's ISKRA_HOME (a relative agent path would
     make ``bind_state`` stamp a home under the working directory)."""
     from hermes_constants import get_hermes_home
     return Scope("local", str(get_hermes_home()), Principal("local"))

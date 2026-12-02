@@ -24,7 +24,7 @@ vi.mock("@/lib/api", async (importOriginal) => {
   };
 });
 
-import { HERMES_BASE_PATH } from "@/lib/api";
+import { ISKRA_BASE_PATH } from "@/lib/api";
 import { MANIFEST_CACHE_KEY, usePlugins } from "./usePlugins";
 import { exposePluginSDK, getPluginComponent } from "./registry";
 import { getSlotEntries } from "./slots";
@@ -109,7 +109,7 @@ describe("usePlugins across a profile switch", () => {
     expect(scripts).toHaveLength(2);
     expect(scripts.every((src) => src.includes("/dashboard-plugins/@beta/"))).toBe(true);
     expect(attrs('link[rel="stylesheet"]', "href")).toEqual([
-      `${HERMES_BASE_PATH}/dashboard-plugins/@beta/same/beta.css`,
+      `${ISKRA_BASE_PATH}/dashboard-plugins/@beta/same/beta.css`,
     ]);
     expect(sessionStorage.getItem(`${MANIFEST_CACHE_KEY}:alpha`)).toBeNull();
   });
@@ -119,8 +119,8 @@ describe("usePlugins across a profile switch", () => {
     await answer("beta", [manifest("same", "beta.js", "beta.css")]);
     const betaTab: ComponentType<Record<string, never>> = () => null;
     fromBundleOf("beta", () => {
-      window.__HERMES_PLUGINS__!.register("same", betaTab);
-      window.__HERMES_PLUGINS__!.registerSlot("same", "header-left", none);
+      window.__ISKRA_PLUGINS__!.register("same", betaTab);
+      window.__ISKRA_PLUGINS__!.registerSlot("same", "header-left", none);
     });
     expect(latest.plugins.map((p) => [p.manifest.entry, p.component])).toEqual([["beta.js", betaTab]]);
     expect(getSlotEntries("header-left")).toHaveLength(1);
@@ -136,15 +136,15 @@ describe("usePlugins across a profile switch", () => {
 
     // beta's bundle finishing after the switch registers nothing for alpha
     fromBundleOf("beta", () => {
-      window.__HERMES_PLUGINS__!.register("same", betaTab);
-      window.__HERMES_PLUGINS__!.registerSlot("same", "header-left", none);
+      window.__ISKRA_PLUGINS__!.register("same", betaTab);
+      window.__ISKRA_PLUGINS__!.registerSlot("same", "header-left", none);
     });
     expect(getPluginComponent("same")).toBeUndefined();
     expect(getSlotEntries("header-left")).toEqual([]);
 
     await answer("alpha", [manifest("same", "alpha.js")]);
     const alphaTab: ComponentType<Record<string, never>> = () => null;
-    fromBundleOf("alpha", () => window.__HERMES_PLUGINS__!.register("same", alphaTab));
+    fromBundleOf("alpha", () => window.__ISKRA_PLUGINS__!.register("same", alphaTab));
     expect(latest.plugins.map((p) => [p.manifest.entry, p.component])).toEqual([["alpha.js", alphaTab]]);
     expect(attrs("script[data-hermes-plugin]", "src").every((s) => s.includes("/dashboard-plugins/@alpha/"))).toBe(true);
   });

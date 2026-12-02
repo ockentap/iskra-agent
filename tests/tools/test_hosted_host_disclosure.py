@@ -68,7 +68,7 @@ def _serve_file(monkeypatch, content: str = CONFIG) -> None:
 
     def execute(self, command, **kwargs):
         result = original(self, command, **kwargs)
-        found = re.search(r"echo (__HERMES_RF_[0-9a-f]+__)", command)
+        found = re.search(r"echo (__ISKRA_RF_[0-9a-f]+__)", command)
         if not found:
             return result
         mark, data = found.group(1) + "\n", content.encode()

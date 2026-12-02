@@ -1,4 +1,4 @@
-"""``$HERMES_HOME`` model-provider plugins resolve for the profile home bound at lookup time (#88143).
+"""``$ISKRA_HOME`` model-provider plugins resolve for the profile home bound at lookup time (#88143).
 
 One process serves several profiles (multiplex gateway, Desktop ``serve``); discovery used to read the
 plugins of whichever home was bound first and never look again, so a plugin installed in a secondary
@@ -41,7 +41,7 @@ def homes(tmp_path, monkeypatch):
     secondary = tmp_path / "profiles" / "scaleup"
     launch.mkdir()
     secondary.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("ISKRA_HOME", str(launch))
     monkeypatch.setattr(providers, "_REGISTRY", dict(providers._REGISTRY))
     monkeypatch.setattr(providers, "_ALIASES", dict(providers._ALIASES))
     monkeypatch.setattr(providers, "_PROVIDER_LIST_CACHE", None)
@@ -61,7 +61,7 @@ def _bound(home: Path, fn):
 
 def test_secondary_profile_plugin_resolves_for_its_home_only(homes):
     import providers
-    from hermes_cli.auth import resolve_provider
+    from iskra_cli.auth import resolve_provider
 
     _launch, secondary = homes
     _install(secondary, "scaleup-only")

@@ -103,7 +103,7 @@ provides its runtime through derivations. See the
 ## Writable state
 
 The platform default data root is `~/.hermes` on POSIX and
-`%LOCALAPPDATA%\iskra` on Windows. `HERMES_HOME` and profiles can change
+`%LOCALAPPDATA%\iskra` on Windows. `ISKRA_HOME` and profiles can change
 which data root a process uses.
 
 | State | Default location |
@@ -262,7 +262,7 @@ requires trust in that plugin and its dependencies.
 PM owns the pinned `bws` and `iron-proxy` packages in
 `pm/security_packages.py`. Their versions, artifact URLs, and SHA-256 hashes
 come from `pm/lock.json`. Downloads and publication use the shared tool store,
-not private installers under `$HERMES_HOME/bin`.
+not private installers under `$ISKRA_HOME/bin`.
 
 For iron-proxy, PM also acquires pinned signature files and checks that the
 release checksums cover the pinned archive. Package staging calls the
@@ -326,20 +326,20 @@ command. Keep the same values when returning to this checkout.
 Bash, from the repository root:
 
 ```bash
-export HERMES_HOME="$HOME/hermes-dev-data"
-export HERMES_RUNTIME_DIR="$HERMES_HOME/tools"
+export ISKRA_HOME="$HOME/hermes-dev-data"
+export ISKRA_RUNTIME_DIR="$ISKRA_HOME/tools"
 source ./activate
 ```
 
 PowerShell, from the repository root:
 
 ```powershell
-$env:HERMES_HOME = Join-Path $HOME 'hermes-dev-data'
-$env:HERMES_RUNTIME_DIR = Join-Path $env:HERMES_HOME 'tools'
+$env:ISKRA_HOME = Join-Path $HOME 'hermes-dev-data'
+$env:ISKRA_RUNTIME_DIR = Join-Path $env:ISKRA_HOME 'tools'
 . .\activate.ps1
 ```
 
-`HERMES_RUNTIME_DIR` in these examples is a process-local development override.
+`ISKRA_RUNTIME_DIR` in these examples is a process-local development override.
 It makes the bootstrap and PM use the same writable store. Do not persist a
 path into an installed MSIX or macOS bundle. Activation runs the setup script's
 runtime-only path to provision tools and sync the `all` Python extra. It does
@@ -578,7 +578,7 @@ activation or `-TestExtras anthropic` to PowerShell;
 those arguments select runtime extras *in the test interpreter only*.
 
 In an isolated environment where activation is unavailable (for example, a Nix
-dev shell), a caller can explicitly supply `HERMES_PYTHON` with pytest, or build
+dev shell), a caller can explicitly supply `ISKRA_PYTHON` with pytest, or build
 an independent disposable environment:
 
 ```bash
@@ -592,7 +592,7 @@ tests and never enters a packaged runtime.
 
 For editor debugging, select that independent interpreter, set the working
 directory to this checkout, and launch `iskra` as the script. Keep its
-`HERMES_HOME` separate from production. Terminal activation does not configure
+`ISKRA_HOME` separate from production. Terminal activation does not configure
 an editor that was already running. Do not point an editor at a transient PM
 generation or a signed application's Python executable.
 
@@ -651,7 +651,7 @@ iskra pm install chromium
 | `pm env [names...]` | Print installed packages' PM-contributed environment values as JSON. It does not install missing packages, though a cold Iskra launch may prepare its own Python runtime first. |
 | `pm doctor` | Check installed tool identities, files, and digests against the lock, and look for corrupt entries in PM's uv cache. `--repair` removes those entries so they are fetched again. |
 | `pm repair` | Rebuild the recorded Python dependency set in a new generation, validate it, then select it. Does not update pins, features, or plugin configuration. |
-| `pm environment NAME --extra EXTRA` / `--requirement REQ` | Make the isolated side environment `HERMES_HOME/environments/NAME` current and print only its Python path on stdout (progress goes to stderr), for shell callers such as skills: `PY="$(iskra pm environment documents --extra documents --extra documents-pdf)"`. `--extra` installs the pinned requirements of extras declared in `pyproject.toml`; `--requirement` takes bounded ad hoc requirements. The environment records its own lock, and only a changed requirement set or Python pin builds a new generation. Concurrent calls serialize on the environment's lock, and a rebuild lands in a new generation, so a caller already using the previous one keeps its files. An explicit install: it runs even where lazy installs are off. Never `pip install` into the result. |
+| `pm environment NAME --extra EXTRA` / `--requirement REQ` | Make the isolated side environment `ISKRA_HOME/environments/NAME` current and print only its Python path on stdout (progress goes to stderr), for shell callers such as skills: `PY="$(iskra pm environment documents --extra documents --extra documents-pdf)"`. `--extra` installs the pinned requirements of extras declared in `pyproject.toml`; `--requirement` takes bounded ad hoc requirements. The environment records its own lock, and only a changed requirement set or Python pin builds a new generation. Concurrent calls serialize on the environment's lock, and a rebuild lands in a new generation, so a caller already using the previous one keeps its files. An explicit install: it runs even where lazy installs are off. Never `pip install` into the result. |
 | `pm status` | Print the latest sync/update receipt as JSON, or report that no receipt exists. |
 | `pm gc` | Remove unreferenced tool-store entries, eligible download partials, unused lease-managed Python generations, and the `installs/INSTALL_KEY/` state of deleted checkouts (a worktree removed from a `.worktrees/` dir that still exists, or a clone under the data root; a missing checkout anywhere else, such as a host install viewed from a container sharing the data root, is kept until its state has gone unused, with no sync and no launch, for `worktrees.install_state_retention_days` (default 14, 0 = forever); state whose install lock or generation lease is still held is always kept). The worktree pruner that runs at startup reclaims those orphaned state dirs too. |
 
@@ -753,7 +753,7 @@ trust the committed lock.
 PM's own npm-hosted tools (pnpm and npm) are pinned to `registry.npmjs.org`
 URLs in `pm/lock.json`, but PM downloads them from your npm registry:
 `npm_config_registry`, else `registry=` in the npmrc that `npm_config_userconfig`
-names, else `$HERMES_HOME/npmrc` when it exists, else `~/.npmrc`. That registry may be plain `http://` (a LAN Verdaccio or
+names, else `$ISKRA_HOME/npmrc` when it exists, else `~/.npmrc`. That registry may be plain `http://` (a LAN Verdaccio or
 Nexus). The bytes must match the lock's SHA256 before PM uses them, a plain-http
 download over 256 MiB is abandoned, and a plain-http redirect must stay on the
 registry's host. When the registry is unreachable, lacks the file, sends too much

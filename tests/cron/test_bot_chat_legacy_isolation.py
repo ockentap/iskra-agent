@@ -17,8 +17,8 @@ def test_corrupt_legacy_record_is_isolated_and_due_job_still_fires(tmp_path, mon
     (home / "scripts").mkdir(parents=True)
     pending = home / "cron" / "bot_chat_pending"
     pending.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    for name, value in (("HERMES_DIR", home), ("CRON_DIR", home / "cron"),
+    monkeypatch.setenv("ISKRA_HOME", str(home))
+    for name, value in (("ISKRA_DIR", home), ("CRON_DIR", home / "cron"),
                         ("JOBS_FILE", home / "cron" / "jobs.json"),
                         ("OUTPUT_DIR", home / "cron" / "output")):
         monkeypatch.setattr(J, name, value)

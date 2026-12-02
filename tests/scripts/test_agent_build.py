@@ -71,7 +71,7 @@ def build_cli(data, out, tmp_path):
     return subprocess.run(
         [sys.executable, "-B", "-m", "scripts.build.agent", "--inputs", str(document), "--out", str(out)],
         cwd=tmp_path, env={"PATH": os.environ["PATH"], "HOME": str(home),
-                          "HERMES_HOME": str(home / ".hermes"), "PYTHONPATH": str(ROOT)},
+                          "ISKRA_HOME": str(home / ".hermes"), "PYTHONPATH": str(ROOT)},
         capture_output=True, text=True, timeout=30,
         check=False,
     )
@@ -91,9 +91,9 @@ def test_contained_cli_assembly_runs_after_move_and_preserves_prepared_state(tmp
     assert manifest["runtime"] == {
         "repoDir": "app", "toolsDir": "tools", "storePython": "tools/python/bin/python3",
         "sitePackages": "venv/lib/python3.14/site-packages", "commands": {"probe": "bin/probe"}}
-    assert (out / "app/hermes_cli/tui_dist/entry.js").is_file()
-    assert json.loads((out / "app/hermes_cli/tui_dist/package.json").read_text())["type"] == "module"
-    assert (out / "app/hermes_cli/web_dist/index.html").is_file()
+    assert (out / "app/iskra_cli/tui_dist/entry.js").is_file()
+    assert json.loads((out / "app/iskra_cli/tui_dist/package.json").read_text())["type"] == "module"
+    assert (out / "app/iskra_cli/web_dist/index.html").is_file()
     assert (out / "app/apps/desktop/dist-webapp/index.html").read_text() == "built webapp"
     assert not (tmp_path / "home/.hermes").exists()
     moved = tmp_path / "relocated payload"
@@ -118,25 +118,25 @@ def test_referenced_installed_code_uses_derived_command_map_without_copying(tmp_
     source = Path(data["code"])
     (source / "entry.py").write_text(
         "import json, os\nfrom pathlib import Path\n"
-        "def main():\n print(json.dumps([Path(os.environ['HERMES_BUNDLED_SKILLS'],'data').read_text(),"
-        "os.environ['HERMES_NODE']]))\n", encoding="utf-8")
+        "def main():\n print(json.dumps([Path(os.environ['ISKRA_BUNDLED_SKILLS'],'data').read_text(),"
+        "os.environ['ISKRA_NODE']]))\n", encoding="utf-8")
     bindir = tmp_path / "installed env/bin"
     bindir.mkdir(parents=True)
     command = bindir / "probe"
     command.write_text(f"#!{sys.executable}\nimport sys\nsys.path.insert(0, {str(source)!r})\nfrom entry import main\nmain()\n", encoding="utf-8")
     command.chmod(0o755)
     data.update(placement="references", repo="share/hermes-agent", command_dir=str(bindir),
-                env={"HERMES_NODE": "/prepared/node"})
+                env={"ISKRA_NODE": "/prepared/node"})
     before = {p: p.read_bytes() for p in source.rglob("*") if p.is_file()}
     result = build_cli(data, out, tmp_path)
     assert result.returncode == 0, result.stderr
     mapping = json.loads((out / "command-map.json").read_text())
     assert mapping["commands"] == {"probe": {
         "source": str(command), "destination": "bin/probe", "entry": "entry:main"}}
-    assert Path(mapping["env"]["HERMES_TUI_DIR"]).resolve() == Path(data["frontends"]["tui"])
-    assert Path(mapping["env"]["HERMES_WEB_DIST"]).resolve() == Path(data["frontends"]["web"])
-    assert Path(mapping["env"]["HERMES_WEBAPP_DIST"]).resolve() == Path(data["frontends"]["webapp"])
-    assert mapping["env"]["HERMES_INSTALL_ROOT"] == str(out / "share/hermes-agent")
+    assert Path(mapping["env"]["ISKRA_TUI_DIR"]).resolve() == Path(data["frontends"]["tui"])
+    assert Path(mapping["env"]["ISKRA_WEB_DIST"]).resolve() == Path(data["frontends"]["web"])
+    assert Path(mapping["env"]["ISKRA_WEBAPP_DIST"]).resolve() == Path(data["frontends"]["webapp"])
+    assert mapping["env"]["ISKRA_INSTALL_ROOT"] == str(out / "share/hermes-agent")
     assert not list(out.rglob("entry.py"))
     assert (out / "share/hermes-agent/skills").is_symlink()
     assert (out / "ui-tui").is_symlink()
@@ -160,7 +160,7 @@ def test_fixed_root_keeps_privilege_shim_and_resolves_venv_command_symlink(tmp_p
     bindir = out / "bin"
     bindir.mkdir()
     (bindir / "probe").write_text("privilege shim", encoding="utf-8")
-    stale = out / "hermes_cli/web_dist/stale"
+    stale = out / "iskra_cli/web_dist/stale"
     stale.parent.mkdir(parents=True)
     stale.write_bytes(b"old surface")
     result = build_cli(data, out, tmp_path)
@@ -283,11 +283,11 @@ def test_incremental_copy_drops_removed_source_without_deleting_provider_files(t
     sentinel = out / "provider-file"
     sentinel.write_text("retain", encoding="utf-8")
     (source / "obsolete.py").unlink()
-    (out / "app/hermes_cli/web_dist/stale").write_text("old", encoding="utf-8")
+    (out / "app/iskra_cli/web_dist/stale").write_text("old", encoding="utf-8")
     assert build_cli(data, out, tmp_path).returncode == 0
     assert not (out / "app/obsolete.py").exists()
-    assert not (out / "app/hermes_cli/web_dist/stale").exists()
-    assert (out / "app/hermes_cli/tui_dist/entry.js").read_bytes() == (Path(data["frontends"]["tui"]) / "dist/entry.js").read_bytes()
+    assert not (out / "app/iskra_cli/web_dist/stale").exists()
+    assert (out / "app/iskra_cli/tui_dist/entry.js").read_bytes() == (Path(data["frontends"]["tui"]) / "dist/entry.js").read_bytes()
     assert sentinel.read_text() == "retain"
 
 
@@ -302,7 +302,7 @@ def test_payload_smoke_uses_relocated_manifest_commands(tmp_path):
         "import json, os, sys\nfrom pathlib import Path\n"
         "def main():\n"
         f" assert not Path({str(out)!r}).exists(), 'payload was not moved'\n"
-        " assert 'HERMES_PYTHON' not in os.environ\n"
+        " assert 'ISKRA_PYTHON' not in os.environ\n"
         " assert not Path.cwd().is_relative_to(Path(__file__).parent)\n"
         " if sys.argv[1:] == ['tools', 'list']:\n"
         "  import dependency\n"
@@ -315,7 +315,7 @@ def test_payload_smoke_uses_relocated_manifest_commands(tmp_path):
     (harness / "run.py").write_text("print('harness ok')\n", encoding="utf-8")
     assert build_cli(data, out, tmp_path).returncode == 0
     shutil.rmtree(source)
-    env = dict(os.environ, PYTHONPATH="/foreign", PYTHONHOME="/foreign", HERMES_PYTHON="/foreign")
+    env = dict(os.environ, PYTHONPATH="/foreign", PYTHONHOME="/foreign", ISKRA_PYTHON="/foreign")
     command = ["bash", str(ROOT / "scripts/smoke-payload.sh"), str(out)]
     result = subprocess.run(command, cwd=tmp_path, env=env, capture_output=True, text=True, timeout=30, check=False)
     assert result.returncode == 0, result.stdout + result.stderr

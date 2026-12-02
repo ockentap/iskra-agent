@@ -55,7 +55,7 @@ async def owner(tmp_path, monkeypatch):
     from persistence_assembly import open_persistence, profile_scope
 
     monkeypatch.setattr(run, '_hermes_home', tmp_path)
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))  # a single-profile owner: this IS the launch home
+    monkeypatch.setenv('ISKRA_HOME', str(tmp_path))  # a single-profile owner: this IS the launch home
     (tmp_path / 'config.yaml').write_text(json.dumps({
         'model': {'provider': 'custom', 'default': 'session-model', 'base_url': 'http://127.0.0.1:9/v1',
                   'api_key': 'loopback-only'},

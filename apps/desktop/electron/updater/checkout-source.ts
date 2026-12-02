@@ -69,11 +69,11 @@ export async function sourceUpdateEnvironment(
     ...process.env,
     ...(await updateProxyEnv(process.env, note, updateRoot, hermesHome)),
     ...buildDesktopBackendEnv(),
-    HERMES_HOME: hermesHome,
-    HERMES_INSTALL_ROOT: updateRoot
+    ISKRA_HOME: hermesHome,
+    ISKRA_INSTALL_ROOT: updateRoot
   }
 
-  delete env.HERMES_RUNTIME_DIR
+  delete env.ISKRA_RUNTIME_DIR
 
   return env
 }
@@ -98,12 +98,12 @@ export async function readSourceUpdate(probe: SourceUpdateProbe): Promise<Source
 
   const args: string[] = [
     ...(managed
-      ? ['--run-module', 'hermes_cli.source_check']
+      ? ['--run-module', 'iskra_cli.source_check']
       : [
           '-c',
           // Inspect the target checkout's callable, not stderr strings or an editable
           // install elsewhere on sys.path. Exceptions inside a present probe propagate.
-          'from pathlib import Path; import runpy; p = Path("hermes_cli/source_check.py"); entry = runpy.run_path(str(p)).get("main") if p.is_file() else None; entry() if callable(entry) else print("null")'
+          'from pathlib import Path; import runpy; p = Path("iskra_cli/source_check.py"); entry = runpy.run_path(str(p)).get("main") if p.is_file() else None; entry() if callable(entry) else print("null")'
         ]),
     '--install-root',
     probe.updateRoot,

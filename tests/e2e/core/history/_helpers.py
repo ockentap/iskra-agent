@@ -30,7 +30,7 @@ from tests.fixtures.child_env import hermes_child_env
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
 # Children get an ALLOWLISTED env: a developer or agent shell exports TERMINAL_CWD,
-# HERMES_SESSION_*, AUXILIARY_*, provider keys ... any of which changes the child's prompt or
+# ISKRA_SESSION_*, AUXILIARY_*, provider keys ... any of which changes the child's prompt or
 # routing and would make a surface-switch comparison diverge for reasons outside the product.
 _ENV_ALLOW = ("PATH", "LANG", "LC_ALL", "LC_CTYPE", "USER", "LOGNAME", "SHELL", "SSL_CERT_FILE", "TZ")
 
@@ -322,11 +322,11 @@ def assert_usage_matches(hermes_home: Path, sids: list[str], records: list[dict[
 def child_env(home: Path, hermes_home: Path, workdir: Path) -> dict[str, str]:
     env = hermes_child_env(_ENV_ALLOW)
     env.update(
-        HOME=str(home), HERMES_HOME=str(hermes_home), PWD=str(workdir),
-        HERMES_TEST_ISOLATION=str(hermes_home),
+        HOME=str(home), ISKRA_HOME=str(hermes_home), PWD=str(workdir),
+        ISKRA_TEST_ISOLATION=str(hermes_home),
         # The child's state.db IS this test's sandbox db; the live-DB guard would refuse it
         # because a pytest ancestor is present.
-        HERMES_STATE_DB_GUARD_BYPASS="1",
+        ISKRA_STATE_DB_GUARD_BYPASS="1",
         PYTHONPATH=str(REPO_ROOT), PYTHONUNBUFFERED="1", NO_COLOR="1", TMPDIR=str(home),
         TZ="UTC", LANG="C.UTF-8", PYTHONHASHSEED="0",
     )
@@ -359,7 +359,7 @@ _SID_RE = re.compile(r"^session_id:\s*(\S+)\s*$", re.MULTILINE)
 def run_oneshot(env: dict[str, str], cwd: Path, prompt: str, spawned: Spawned, *,
                 resume: str | None = None, timeout: float = 180.0) -> tuple[str, str]:
     """``iskra chat -q PROMPT -Q [--resume SID]`` in a fresh process -> (stdout, durable sid)."""
-    cmd = [sys.executable, "-m", "hermes_cli.main", "chat", "-q", prompt, "-Q"]
+    cmd = [sys.executable, "-m", "iskra_cli.main", "chat", "-q", prompt, "-Q"]
     if resume:
         cmd += ["--resume", resume]
     p = spawned.add(subprocess.Popen(cmd, cwd=str(cwd), env={**env, "PWD": str(cwd)}, stdin=subprocess.DEVNULL,
@@ -398,7 +398,7 @@ class TuiGateway:
         # A ``iskra chat -q`` hop leaves the always-on gateway owning this home, and the standalone
         # stdio entry refuses a home a gateway owns (it would be a second state.db writer). Stop
         # the owner first so each "gw" hop is still a fresh process on the same durable store.
-        subprocess.run([sys.executable, "-m", "hermes_cli.main", "gateway", "stop"], cwd=self.cwd,
+        subprocess.run([sys.executable, "-m", "iskra_cli.main", "gateway", "stop"], cwd=self.cwd,
                        env={**self.env, "PWD": self.cwd}, stdin=subprocess.DEVNULL,
                        capture_output=True, text=True, encoding="utf-8", timeout=120, check=False)
         self.proc = self.spawned.add(subprocess.Popen(
@@ -580,8 +580,8 @@ class InProcessSession:
     owns ``history`` and hands it back each turn; ``/compress`` goes through ``compress_now``."""
 
     def __init__(self, base_url: str, hermes_home: Path, sid: str, *, platform: str = "cli") -> None:
-        from hermes_cli.config import load_config
-        from hermes_cli.tools_config import _get_platform_tools
+        from iskra_cli.config import load_config
+        from iskra_cli.tools_config import _get_platform_tools
         from persistence_assembly import open_persistence, profile_scope
         from run_agent import AIAgent
 
@@ -604,7 +604,7 @@ class InProcessSession:
         return result
 
     def compress(self, args: str = "") -> Any:
-        """Mirror ``hermes_cli.cli_session_mixin`` ``/compress``: install ``after_messages``, follow a
+        """Mirror ``iskra_cli.cli_session_mixin`` ``/compress``: install ``after_messages``, follow a
         rotated session id, re-flush the handoff on rotation, finalize the engine notification."""
         from agent.conversation_compression import finalize_context_engine_compression_notification
         from agent.conversation_compression_manual import compress_now, parse_compress_args

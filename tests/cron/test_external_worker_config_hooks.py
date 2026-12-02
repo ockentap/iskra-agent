@@ -24,7 +24,7 @@ def homes(tmp_path, monkeypatch):
     """A launch home with no hooks config and a profile home declaring both hook kinds."""
     launch = tmp_path / "launch"
     launch.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("ISKRA_HOME", str(launch))
     profile = tmp_path / "profile"
     profile.mkdir()
     (profile / "config.yaml").write_text(
@@ -44,7 +44,7 @@ def homes(tmp_path, monkeypatch):
     yield launch, profile
     from agent import outbound_webhooks
     from agent import shell_hooks
-    from hermes_cli.plugins import _reset_plugin_managers_for_tests
+    from iskra_cli.plugins import _reset_plugin_managers_for_tests
 
     shell_hooks.reset_for_tests()
     outbound_webhooks.reset_for_tests()

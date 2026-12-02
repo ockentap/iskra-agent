@@ -63,7 +63,7 @@ def test_loop_liveness_watchdog_stop_during_dump_disarms_hard_exit():
 
 def test_loop_liveness_death_leaves_its_stacks_in_the_dump_file(tmp_path, monkeypatch):
     # A console-less launcher discards stderr; the file is the only copy that survives (#120356).
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     exit_codes, ref, handle_ready = [], {}, threading.Event()
 
     def exit_and_stop(code: int) -> None:  # a patched exit returns, so stop the loop like a real one
@@ -87,7 +87,7 @@ def test_loop_liveness_death_leaves_its_stacks_in_the_dump_file(tmp_path, monkey
 
 def test_loop_liveness_dump_names_the_monitored_loop_thread(tmp_path, monkeypatch):
     """The dump must say WHICH thread runs the loop, and lead with that thread's own stack."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     exit_codes, ref, handle_ready = [], {}, threading.Event()
     starter_ident = threading.get_ident()
 
@@ -120,7 +120,7 @@ def test_loop_liveness_dump_names_the_monitored_loop_thread(tmp_path, monkeypatc
 
 def test_loop_liveness_dump_identifies_a_loop_on_another_thread(tmp_path, monkeypatch):
     """A real loop on a non-caller thread is named, with its frozen frame ahead of the rest."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     state: dict[str, object] = {}
     frozen, release, fired = threading.Event(), threading.Event(), threading.Event()
 
@@ -504,7 +504,7 @@ def _fire_liveness_watchdog(tmp_path, monkeypatch, sample_memory, *, join_timeou
     sentinel claimed for this process; return the exit codes it asked for."""
     from gateway.lifecycle_ledger import record_startup
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     psi_root = tmp_path / "pressure"
     psi_root.mkdir()
     (psi_root / "memory").write_text(_PSI_MEMORY, encoding="utf-8")

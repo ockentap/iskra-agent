@@ -34,8 +34,8 @@ requires_posix_handoff = pytest.mark.skipif(
 # the tests can inspect exactly what the update was invoked with.
 FAKE_HERMES = """#!/usr/bin/env bash
 case "$*" in *--help*) echo "--keep-stash"; exit 0 ;; esac
-printf '%s\\n' "$*" >> "$HERMES_TEST_ARGV"
-case " $* " in *" update "*) printf '%s\\n' "${HERMES_TEST_UPDATE_OUTPUT:-}" ;; esac
+printf '%s\\n' "$*" >> "$ISKRA_TEST_ARGV"
+case " $* " in *" update "*) printf '%s\\n' "${ISKRA_TEST_UPDATE_OUTPUT:-}" ;; esac
 exit 0
 """
 
@@ -48,9 +48,9 @@ def _run_handoff(tmp_path: Path, extra_args: list[str], update_output: str = "")
     hermes.chmod(0o755)
 
     argv_log = tmp_path / "argv.jsonl"
-    # posix.sh honours an ambient HERMES_HOME; the result file must land where this test looks.
-    env = {**os.environ, "TMPDIR": str(tmp_path), "HERMES_TEST_ARGV": str(argv_log), "HERMES_HOME": str(tmp_path),
-           "HERMES_TEST_UPDATE_OUTPUT": update_output}
+    # posix.sh honours an ambient ISKRA_HOME; the result file must land where this test looks.
+    env = {**os.environ, "TMPDIR": str(tmp_path), "ISKRA_TEST_ARGV": str(argv_log), "ISKRA_HOME": str(tmp_path),
+           "ISKRA_TEST_UPDATE_OUTPUT": update_output}
     subprocess.run(
         ["/bin/bash", str(SHIM_DIR / "posix.sh"), "--install-root", str(install_root), "--no-ui", *extra_args],
         env=env,

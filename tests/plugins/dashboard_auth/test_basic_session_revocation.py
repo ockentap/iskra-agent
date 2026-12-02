@@ -10,7 +10,7 @@ import secrets
 
 import pytest
 
-from hermes_cli.dashboard_auth import RefreshExpiredError
+from iskra_cli.dashboard_auth import RefreshExpiredError
 from plugins.dashboard_auth import basic
 
 SECRET = secrets.token_bytes(32)
@@ -50,14 +50,14 @@ def test_revoking_a_foreign_or_garbage_token_does_not_raise():
 @pytest.mark.parametrize("configured", ["plaintext", "hash"])
 def test_rotating_the_password_with_the_same_secret_ends_old_sessions(monkeypatch, configured):
     monkeypatch.setattr(basic, "_load_config_basic_auth_section", dict)
-    monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_USERNAME", "admin")
-    monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_SECRET", SECRET.hex())
+    monkeypatch.setenv("ISKRA_DASHBOARD_BASIC_AUTH_USERNAME", "admin")
+    monkeypatch.setenv("ISKRA_DASHBOARD_BASIC_AUTH_SECRET", SECRET.hex())
 
     def start(password):
         if configured == "plaintext":
-            monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", password)
+            monkeypatch.setenv("ISKRA_DASHBOARD_BASIC_AUTH_PASSWORD", password)
         else:
-            monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH", basic.hash_password(password))
+            monkeypatch.setenv("ISKRA_DASHBOARD_BASIC_AUTH_PASSWORD_HASH", basic.hash_password(password))
         return basic.BasicAuthProvider(**basic._settings())
 
     old = start("old-pw")
@@ -148,9 +148,9 @@ def test_access_token_revocation_ends_its_login_and_ignores_other_tokens(monkeyp
 def gated_basic():
     from fastapi.testclient import TestClient
 
-    from hermes_cli import web_server
-    from hermes_cli.dashboard_auth import clear_providers, register_provider
-    from hermes_cli.dashboard_auth import refresh_singleflight
+    from iskra_cli import web_server
+    from iskra_cli.dashboard_auth import clear_providers, register_provider
+    from iskra_cli.dashboard_auth import refresh_singleflight
 
     provider = _provider()
     clear_providers()

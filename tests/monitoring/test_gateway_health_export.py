@@ -178,10 +178,10 @@ def test_start_gateway_health_export_reports_otlp_unavailable_when_sdk_missing(m
 
 def test_install_id_persists_across_calls(tmp_path, monkeypatch):
     """A minted install id must survive restarts (service.instance.id continuity)."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text("{}\n")
 
-    import hermes_cli.config as cfg_mod
+    import iskra_cli.config as cfg_mod
     from agent.monitoring.policy import ensure_install_id
 
     first = ensure_install_id(cfg_mod.load_config())

@@ -22,7 +22,7 @@ replay). Do not add the modeled figures to the observed ones; see §5 of #103563
   it is what the run itself used for the wire captures in `live_ab/cache_prefix_wire.py`.
 - For forensics: a **copy** of `~/.hermes/state.db` (never point at the live file; `sqlite3 state.db ".backup copy.db"`
   or `cp` while Hermes is idle) and, optionally, the rotated `~/.hermes/logs/agent.log*`.
-- For `--live` probes: real credentials in `HERMES_HOME` (they spend cents per run).
+- For `--live` probes: real credentials in `ISKRA_HOME` (they spend cents per run).
 
 ## Forensics: recompute the observed numbers for YOUR run
 
@@ -66,7 +66,7 @@ the peak-concurrency window). The tracking issue quotes the second and says so.
 ## Live A/B: what each fix does
 
 ```bash
-# offline probes (fake providers, temp HERMES_HOME), main vs a branch or integration checkout:
+# offline probes (fake providers, temp ISKRA_HOME), main vs a branch or integration checkout:
 .venv/bin/python -m evals.postmortem.run --repo /path/to/main --compare /path/to/branch
 # add the probes that make real provider calls (cents):
 .venv/bin/python -m evals.postmortem.run --repo /path/to/branch --live

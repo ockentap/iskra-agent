@@ -86,7 +86,7 @@ contract. During setup, toolset enablement, `iskra update`, and the first
 `computer_use` call of a session, Iskra checks the local version and
 manifest. It repairs an old or incomplete standard installation through
 PM (at most once per session at runtime). A binary
-selected with `HERMES_CUA_DRIVER_CMD` stays
+selected with `ISKRA_CUA_DRIVER_CMD` stays
 under your control, so Iskra reports the incompatibility and leaves it
 unchanged.
 
@@ -457,7 +457,7 @@ of screenshot context, not ~600K.
   resolves the same binary fine. The doctor now reports this as a
   diagnosis instead of a traceback. Fix once: reinstall with the upstream
   installer (lands under your user profile) or set
-  `HERMES_CUA_DRIVER_CMD` to a copy outside `WindowsApps`.
+  `ISKRA_CUA_DRIVER_CMD` to a copy outside `WindowsApps`.
 - **Platform-specific deployment gotchas:**
   - **macOS** uses private SkyLight SPIs. Apple can change them in any
     OS update. Iskra warns when the installed cua-driver is older than
@@ -506,7 +506,7 @@ Restart a running gateway after changing this setting.
 Override the driver binary path (tests / CI / local builds):
 
 ```
-HERMES_CUA_DRIVER_CMD=/path/to/your/cua-driver
+ISKRA_CUA_DRIVER_CMD=/path/to/your/cua-driver
 ```
 
 ### Windows auto-start (opt-in)
@@ -563,7 +563,7 @@ When you're developing cua-driver itself — or want to test an
 unreleased fix — point Iskra at a binary you built from source instead
 of the published release. Iskra resolves the driver with
 `shutil.which("cua-driver")` and **does not enforce
-`HERMES_CUA_DRIVER_VERSION`**, so a local build (reported as
+`ISKRA_CUA_DRIVER_VERSION`**, so a local build (reported as
 `0.0.0-local-*`) is accepted as-is. Two approaches:
 
 ### Option A — `install-local` (build + put it on PATH)
@@ -602,7 +602,7 @@ cua-driver --version                 # local builds report 0.0.0-local-release
 ### Option B — point Iskra straight at the built binary (fastest loop)
 
 Skip the install ceremony entirely: `cargo build` and set
-`HERMES_CUA_DRIVER_CMD` to the resulting binary. Best for rapid
+`ISKRA_CUA_DRIVER_CMD` to the resulting binary. Best for rapid
 edit/build/test.
 
 ```bash
@@ -611,9 +611,9 @@ cargo build -p cua-driver            # add --release for a release build; run fr
 
 ```
 # Windows (.env)
-HERMES_CUA_DRIVER_CMD=C:\path\to\cua\libs\cua-driver\rust\target\debug\cua-driver.exe
+ISKRA_CUA_DRIVER_CMD=C:\path\to\cua\libs\cua-driver\rust\target\debug\cua-driver.exe
 # macOS / Linux (.env)
-HERMES_CUA_DRIVER_CMD=/path/to/cua/libs/cua-driver/rust/target/debug/cua-driver
+ISKRA_CUA_DRIVER_CMD=/path/to/cua/libs/cua-driver/rust/target/debug/cua-driver
 ```
 
 ### Confirm Iskra is using your build

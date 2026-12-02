@@ -70,7 +70,7 @@ def test_connect_failure_keeps_proxy_secret_out_of_fatal_status_and_retry(
     from gateway.run import GatewayRunner
     from gateway.status import read_runtime_status
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     proxy = shape.format(pw=PASSWORD)
     built = []
 

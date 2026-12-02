@@ -20,10 +20,10 @@ import zipfile
 def main() -> None:
     repository = Path(__file__).resolve().parents[4]
     temp = Path(sys.argv[1])
-    root = Path(os.environ["HERMES_HOME"]) / "hermes-agent"
+    root = Path(os.environ["ISKRA_HOME"]) / "hermes-agent"
     root.mkdir(parents=True)
     for name in (
-        "hermes_agent", "hermes_cli", "hermes_platform", "pm", "agent", "tools", "gateway", "tui_gateway", "cron",
+        "hermes_agent", "iskra_cli", "hermes_platform", "pm", "agent", "tools", "gateway", "tui_gateway", "cron",
         "plugins", "utils", "persistence", "session_rules", "browser", "speech",
     ):
         shutil.copytree(repository / name, root / name,
@@ -61,7 +61,7 @@ def main() -> None:
     from pm.lock import Facts
     from pm.store import current_target, tree_digest
     from pm.environments import selected_venv
-    from hermes_cli._launchers import ensure_install_launchers
+    from iskra_cli._launchers import ensure_install_launchers
 
     # PM's worker runs on PM's own staged runtime (truststore, ruamel), never on
     # the application interpreter; only the tool acquisition is substituted.
@@ -79,7 +79,7 @@ def main() -> None:
     client.runtime_command = lambda *args, **kwargs: [str(worker_python), "-I", "-c", worker_code]
     pm.sync_venv(explicit=True, project_root=root)
     selected = selected_venv(root)
-    assert selected and selected.is_relative_to(Path(os.environ["HERMES_HOME"]))
+    assert selected and selected.is_relative_to(Path(os.environ["ISKRA_HOME"]))
     store = paths.store_root()
     entry = store / "python-fixture"
     python = entry / "bin" / "python3"

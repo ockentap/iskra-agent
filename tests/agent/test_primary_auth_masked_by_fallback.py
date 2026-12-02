@@ -6,7 +6,7 @@ credits. The failed turn must lead with re-authenticating the primary (exact com
 what is wrong with the backup.
 
 E2E through the real resolution chain (``resolve_runtime_with_fallback``) against a temp
-HERMES_HOME, and the real ``AIAgent.run_conversation`` against an in-process fake backup that
+ISKRA_HOME, and the real ``AIAgent.run_conversation`` against an in-process fake backup that
 returns a billing error.
 """
 
@@ -53,9 +53,9 @@ def backup_url():
 @pytest.fixture()
 def home(tmp_path, monkeypatch):
     for var in ("ANTHROPIC_TOKEN", "ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "OPENAI_API_KEY",
-                "OPENROUTER_API_KEY", "HERMES_INFERENCE_PROVIDER"):
+                "OPENROUTER_API_KEY", "ISKRA_INFERENCE_PROVIDER"):
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     return tmp_path
 
 
@@ -70,8 +70,8 @@ def _write_config(home, backup_url):
 
 
 def _resolve_and_run(home, backup_url):
-    from hermes_cli.config import load_config
-    from hermes_cli.runtime_provider import resolve_runtime_with_fallback
+    from iskra_cli.config import load_config
+    from iskra_cli.runtime_provider import resolve_runtime_with_fallback
 
     _write_config(home, backup_url)
     runtime, entry = resolve_runtime_with_fallback(load_config())
@@ -122,8 +122,8 @@ def _anthropic_model_cooldown():
     """The real raise site: the pool benched the key for one model, other models still have it."""
     from unittest.mock import patch
 
-    from hermes_cli.auth import AuthError
-    from hermes_cli.runtime_provider import _anthropic_token_or_raise
+    from iskra_cli.auth import AuthError
+    from iskra_cli.runtime_provider import _anthropic_token_or_raise
 
     with patch("agent.anthropic_credentials.resolve_anthropic_token",
                side_effect=lambda *, model=None: None if model else "sk-ant-ok"):
@@ -135,27 +135,27 @@ def _anthropic_model_cooldown():
 
 
 def _missing_external_cli():
-    from hermes_cli.auth import AuthError
+    from iskra_cli.auth import AuthError
 
     return AuthError("Could not find the 'claude-cli' CLI command 'claude'. Install it.", provider="claude-cli",
                      code="missing_external_process_cli")
 
 
 def _quota_exhausted():
-    from hermes_cli.auth import CODEX_RATE_LIMITED_CODE, AuthError
+    from iskra_cli.auth import CODEX_RATE_LIMITED_CODE, AuthError
 
     return AuthError("Codex usage limit reached; resets in 2h.", provider="openai-codex", code=CODEX_RATE_LIMITED_CODE)
 
 
 def _out_of_credits():
-    from hermes_cli.auth import AuthError
+    from iskra_cli.auth import AuthError
 
     return AuthError("Your Nous Portal account has no usable credits.", provider="nous", code="no_usable_credits")
 
 
 def _config_error(code):
     def make():
-        from hermes_cli.auth import AuthError
+        from iskra_cli.auth import AuthError
 
         return AuthError(f"configuration problem ({code})", code=code)
 

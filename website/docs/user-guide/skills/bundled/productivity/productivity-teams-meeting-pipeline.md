@@ -57,7 +57,7 @@ The `iskra teams-pipeline` CLI comes from the official `teams-pipeline` catalog 
 iskra plugins install teams-pipeline --enable
 ```
 
-Then verify these are set in `${HERMES_HOME:-~/.hermes}/.env`:
+Then verify these are set in `${ISKRA_HOME:-~/.hermes}/.env`:
 
 ```bash
 MSGRAPH_TENANT_ID=...

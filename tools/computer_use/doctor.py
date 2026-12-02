@@ -15,7 +15,7 @@ import sys
 from contextlib import contextmanager, suppress
 from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Tuple, Union
 
-from hermes_cli._subprocess_compat import windows_hide_flags
+from iskra_cli._subprocess_compat import windows_hide_flags
 from tools.computer_use.permissions import _child_env as _sanitized_cua_env
 from tools.computer_use.permissions import stale_tcc_grant_hint
 
@@ -448,7 +448,7 @@ def run_doctor(driver_cmd: Optional[str] = None, *, include: Sequence[str] = (),
         print(f"cua-driver could not be started from {binary!r}: {e}\n"
               "  The Hermes runtime interpreter cannot execute this binary; the tool may still work because the\n"
               "  shell resolves a different copy on PATH. Fix: install cua-driver outside the protected directory\n"
-              "  (e.g. the upstream installer's default under your user profile) or point HERMES_CUA_DRIVER_CMD at\n"
+              "  (e.g. the upstream installer's default under your user profile) or point ISKRA_CUA_DRIVER_CMD at\n"
               "  a copy the runtime can execute, then re-run `iskra computer-use doctor`.", file=sys.stderr)
         return 2
     except RuntimeError as e:

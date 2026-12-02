@@ -22,7 +22,7 @@ export type SharedMetricsRequester = <T = unknown>(method: string, params?: Reco
  * Name the profile on every consent RPC: an unscoped one resolves to the
  * backend's launch home, so on a shared backend the answer landed in another
  * profile's config.yaml and the focused profile's offer never retired (#130714).
- * `custom` is a HERMES_HOME outside profiles/ the backend cannot resolve by
+ * `custom` is a ISKRA_HOME outside profiles/ the backend cannot resolve by
  * name; there the ambient route already is that home.
  */
 export function sharedMetricsProfileRequester(

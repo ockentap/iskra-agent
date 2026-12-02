@@ -93,7 +93,7 @@ async def test_suppression_does_not_change_unhealthy_or_empty_results(monkeypatc
     from gateway.run import _normalize_empty_agent_response
 
     async def presented(raw, home):
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("ISKRA_HOME", str(home))
         _write(home, raw)
         runner = _runner(monkeypatch, tmp_path)
         result = _result(**changes)

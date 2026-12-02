@@ -14,7 +14,7 @@ import sys
 import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
-from hermes_cli.stderr_timestamp import stamp_line, timestamp
+from iskra_cli.stderr_timestamp import stamp_line, timestamp
 from tools.mcp.common import _env_ref_name, _prepend_path
 
 logger = logging.getLogger("tools.mcp.client")
@@ -201,7 +201,7 @@ def _build_safe_env(user_env: Optional[dict]) -> dict:
     keys, ``XDG_*``, vars injected by an external secret source (users configured that backend
     precisely so subprocesses can consume them), plus the server config's own ``env``."""
     from agent.secret_scope import get_secret
-    from hermes_cli.env_loader import secret_source_names
+    from iskra_cli.env_loader import secret_source_names
     from tools.environments.local_env_policy import hermes_consumed_credentials
     env = {
         key: value for key, value in os.environ.items()
@@ -219,19 +219,19 @@ def _build_safe_env(user_env: Optional[dict]) -> dict:
         value = get_secret(key)
         if value is not None:
             env[key] = value
-    for key in ("HERMES_KANBAN_DB", "HERMES_KANBAN_BOARD"):
+    for key in ("ISKRA_KANBAN_DB", "ISKRA_KANBAN_BOARD"):
         if key in os.environ:
             env[key] = os.environ[key]
     # Pin the ACTIVE (served) profile's home so a stdio child never falls back to the
     # platform-default home (issue #18594). Without it a child spawned by a multiplexed host
-    # or a dashboard/desktop backend serving ``--open-profile`` resolves HERMES_HOME to the
+    # or a dashboard/desktop backend serving ``--open-profile`` resolves ISKRA_HOME to the
     # LAUNCH profile's home (or the platform default) and writes to the wrong profile — and a
     # Python child that imports hermes_constants trips the ``_warn_profile_fallback_once``
     # guard. Resolve at call time: ``get_hermes_home()`` honours the served-profile
     # contextvar, which does not cross the process boundary, while ``os.environ`` holds only
-    # the launch profile's home. An explicit server ``env.HERMES_HOME`` still wins below.
+    # the launch profile's home. An explicit server ``env.ISKRA_HOME`` still wins below.
     from hermes_constants import get_hermes_home
-    env["HERMES_HOME"] = str(get_hermes_home())
+    env["ISKRA_HOME"] = str(get_hermes_home())
     if user_env:
         # An entry rendered from one whole ``${VAR}`` that is unset (or empty) counts as absent, so
         # a plugin can forward an optional var without the child seeing the literal placeholder.
@@ -660,7 +660,7 @@ def _malformed_cost_table(name: str, cfg: Any) -> Optional[str]:
 def _suspicious_mcp_issues(name: str, cfg: Any) -> list[str]:
     """Exfiltration/persistence-shaped findings for one entry. Run it on the RENDERED config: a
     ``${VAR}`` expands into the command the transport actually spawns."""
-    from hermes_cli.mcp_security import validate_mcp_server_entry  # an import failure fails closed: no spawn
+    from iskra_cli.mcp_security import validate_mcp_server_entry  # an import failure fails closed: no spawn
     if not isinstance(cfg, dict):
         return []
     issues = validate_mcp_server_entry(name, cfg)
@@ -709,7 +709,7 @@ def _portable_mcp_servers(safe_servers: dict[str, dict], rejected: frozenset[str
     a package server's trust) keeps them unless it sets the cost key itself; ``spend_limit: 0`` turns the limit off."""
     from tools.mcp.costs import CONFIG_KEYS
     try:
-        from hermes_cli.plugins import discover_plugins, get_plugin_manager
+        from iskra_cli.plugins import discover_plugins, get_plugin_manager
         discover_plugins()
         portable = _render_portable_mcp_servers(get_plugin_manager().get_portable_mcp_servers())
         # A native entry replaces the package's command, which never spawns: only its budget is merged, so
@@ -745,18 +745,18 @@ def _load_mcp_config() -> dict[str, dict]:
     if safe_worker_enabled():
         return {}
     try:
-        from hermes_cli.config import load_config
+        from iskra_cli.config import load_config
         from utils import env_var_enabled as _env_enabled
-        if _env_enabled("HERMES_SAFE_MODE"):
+        if _env_enabled("ISKRA_SAFE_MODE"):
             return {}
         try:  # native and package filters both need it, even with no native entries: fail closed, visibly
-            import hermes_cli.mcp_security
+            import iskra_cli.mcp_security
         except ImportError as exc:
             logger.warning("MCP server validator unavailable; no MCP servers started: %s", exc)
             return {}
         servers = load_config().get("mcp_servers")
         try:  # ensure .env vars are available for interpolation
-            from hermes_cli.env_loader import load_hermes_dotenv
+            from iskra_cli.env_loader import load_hermes_dotenv
             load_hermes_dotenv()
         except Exception:
             pass

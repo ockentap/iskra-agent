@@ -20,18 +20,18 @@ def test_bootstrap_environment_isolates_owned_paths_without_mutating_caller(tmp_
         "HOME": str(original_home), "USERPROFILE": str(original_home),
         "LOCALAPPDATA": str(original_home / "AppData/Local"),
         "APPDATA": str(original_home / "AppData/Roaming"),
-        "HERMES_HOME": str(original_home / "profile"),
-        "HERMES_RUNTIME_DIR": str(original_home / "tools"),
-        "HERMES_INSTALL_ROOT": str(original_home / "installed"),
-        "HERMES_PAYLOAD_ROOT": str(original_home / "payload"),
-        "HERMES_PAYLOAD_TAG": "v1.2.3", "HERMES_BUILD_COMMIT": "a" * 40,
-        "HERMES_SITE": str(original_home / "site"),
-        "HERMES_PYTHON_SRC_ROOT": str(original_home / "repo"),
-        "HERMES_PYTHON": str(original_home / "python"),
-        "HERMES_NODE": str(original_home / "node"),
-        "HERMES_PROFILE": "live", "HERMES_REAL_HOME": str(original_home),
-        "HERMES_BUNDLED_SKILLS": str(original_home / "skills"),
-        "HERMES_OPTIONAL_MCPS": str(original_home / "mcps"),
+        "ISKRA_HOME": str(original_home / "profile"),
+        "ISKRA_RUNTIME_DIR": str(original_home / "tools"),
+        "ISKRA_INSTALL_ROOT": str(original_home / "installed"),
+        "ISKRA_PAYLOAD_ROOT": str(original_home / "payload"),
+        "ISKRA_PAYLOAD_TAG": "v1.2.3", "ISKRA_BUILD_COMMIT": "a" * 40,
+        "ISKRA_SITE": str(original_home / "site"),
+        "ISKRA_PYTHON_SRC_ROOT": str(original_home / "repo"),
+        "ISKRA_PYTHON": str(original_home / "python"),
+        "ISKRA_NODE": str(original_home / "node"),
+        "ISKRA_PROFILE": "live", "ISKRA_REAL_HOME": str(original_home),
+        "ISKRA_BUNDLED_SKILLS": str(original_home / "skills"),
+        "ISKRA_OPTIONAL_MCPS": str(original_home / "mcps"),
         "VIRTUAL_ENV": str(original_home / "venv"),
         "PYTHONHOME": str(original_home / "python-home"),
         "PYTHONPATH": str(original_home / "site"),
@@ -52,10 +52,10 @@ def test_bootstrap_environment_isolates_owned_paths_without_mutating_caller(tmp_
     assert dict(os.environ) == process_before
     assert environment["CARGO_HOME"] == inherited["CARGO_HOME"]
     assert environment["RUSTUP_HOME"] == inherited["RUSTUP_HOME"]
-    for key in ("HOME", "USERPROFILE", "LOCALAPPDATA", "APPDATA", "HERMES_HOME",
+    for key in ("HOME", "USERPROFILE", "LOCALAPPDATA", "APPDATA", "ISKRA_HOME",
                 "XDG_CONFIG_HOME", "XDG_CACHE_HOME"):
         assert Path(environment[key]).is_relative_to(work)
-    assert Path(environment["HERMES_RUNTIME_DIR"]) == cache / "tools"
+    assert Path(environment["ISKRA_RUNTIME_DIR"]) == cache / "tools"
     assert Path(environment["UV_CACHE_DIR"]) == cache / "python/runtime"
     assert Path(environment["pnpm_config_store_dir"]) == cache / "pnpm/store"
     assert "PNPM_CONFIG_STATE_DIR" not in environment
@@ -64,10 +64,10 @@ def test_bootstrap_environment_isolates_owned_paths_without_mutating_caller(tmp_
     assert "NPM_CONFIG_USERCONFIG" not in environment
     assert environment["npm_config_userconfig"] == os.devnull
     assert "npm_config_globalconfig" not in environment
-    assert environment["HERMES_PYTHON_SRC_ROOT"] == str(source)
-    for key in ("HERMES_INSTALL_ROOT", "HERMES_PAYLOAD_ROOT", "HERMES_PAYLOAD_TAG",
-                "HERMES_BUILD_COMMIT", "HERMES_SITE", "HERMES_PROFILE", "HERMES_REAL_HOME",
-                "HERMES_PYTHON", "HERMES_NODE", "HERMES_BUNDLED_SKILLS", "HERMES_OPTIONAL_MCPS",
+    assert environment["ISKRA_PYTHON_SRC_ROOT"] == str(source)
+    for key in ("ISKRA_INSTALL_ROOT", "ISKRA_PAYLOAD_ROOT", "ISKRA_PAYLOAD_TAG",
+                "ISKRA_BUILD_COMMIT", "ISKRA_SITE", "ISKRA_PROFILE", "ISKRA_REAL_HOME",
+                "ISKRA_PYTHON", "ISKRA_NODE", "ISKRA_BUNDLED_SKILLS", "ISKRA_OPTIONAL_MCPS",
                 "VIRTUAL_ENV", "PYTHONHOME", "PYTHONPATH"):
         assert key not in environment
     assert environment["SIGNING_TOKEN"] == inherited["SIGNING_TOKEN"]
@@ -81,13 +81,13 @@ def test_bootstrap_environment_isolates_owned_paths_without_mutating_caller(tmp_
 
     mixed = toolchain.bootstrap_environment(source, work, cache, {
         "Home": str(original_home), "UserProfile": str(original_home), "LocalAppData": "live-local",
-        "Hermes_Home": "live-profile", "Hermes_Runtime_Dir": "live-store", "Cargo_Home": "custom-cargo",
+        "Iskra_Home": "live-profile", "Iskra_Runtime_Dir": "live-store", "Cargo_Home": "custom-cargo",
         "Rustup_Home": "custom-rustup", "NPM_CONFIG_CACHE": "live-npm", "Path": os.defpath,
         "PNPM_CONFIG_STORE_DIR": "live-pnpm-store",
     })
     assert mixed["CARGO_HOME"] == "custom-cargo" and mixed["RUSTUP_HOME"] == "custom-rustup"
     assert len([key for key in mixed if key.upper() == "HOME"]) == 1
-    assert len([key for key in mixed if key.upper() == "HERMES_RUNTIME_DIR"]) == 1
+    assert len([key for key in mixed if key.upper() == "ISKRA_RUNTIME_DIR"]) == 1
     assert [key for key in mixed if key.upper() == "PNPM_CONFIG_STORE_DIR"] == ["pnpm_config_store_dir"]
 
 
@@ -136,7 +136,7 @@ def test_run_preparation_bootstraps_before_worker_in_isolated_child(tmp_path, mo
         "import os, sys\n"
         "from pathlib import Path\n"
         "assert Path(os.environ['HOME']).name == 'home'\n"
-        "assert 'HERMES_INSTALL_ROOT' not in os.environ\n"
+        "assert 'ISKRA_INSTALL_ROOT' not in os.environ\n"
         "assert sys.flags.isolated and sys.flags.no_site\n"
         "def runtime_command(script, args, *, cache):\n"
         "    assert cache == Path(os.environ['UV_CACHE_DIR'])\n"
@@ -152,7 +152,7 @@ def test_run_preparation_bootstraps_before_worker_in_isolated_child(tmp_path, mo
         "import ssl\n"
         "assert ssl.SSLContext.__module__.startswith('truststore')\n"
         "request = json.loads(Path(sys.argv[2]).read_text())\n"
-        "assert os.environ['HERMES_RUNTIME_DIR'] == request['tools']\n"
+        "assert os.environ['ISKRA_RUNTIME_DIR'] == request['tools']\n"
         "Path(request['receipt']).write_text(str(Path.cwd()))\n"
         "sys.exit(request['exit_code'])\n", encoding="utf-8",
     )
@@ -160,7 +160,7 @@ def test_run_preparation_bootstraps_before_worker_in_isolated_child(tmp_path, mo
     receipt = tmp_path / "worker-ran"
     request_file.write_text(json.dumps({"receipt": str(receipt), "tools": str(cache / "tools"),
                                         "exit_code": exit_code}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_INSTALL_ROOT", str(tmp_path / "live-install"))
+    monkeypatch.setenv("ISKRA_INSTALL_ROOT", str(tmp_path / "live-install"))
     before = dict(os.environ)
     assert desktop_toolchain.run_preparation(source, work, cache, request_file) == exit_code
     assert dict(os.environ) == before
@@ -198,9 +198,9 @@ def test_packaging_preserves_keychain_home_without_retargeting_build_state(tmp_p
     isolated = bootstrap_environment(source, work, cache, inherited)
     before = isolated.copy()
     for caller in (inherited, {**inherited, "HOME": str(work / "launcher-home"),
-                               "HERMES_REAL_HOME": login_home}, {}):
+                               "ISKRA_REAL_HOME": login_home}, {}):
         packaged = packaging_environment(isolated, caller, target)
-        expected_home = (caller.get("HERMES_REAL_HOME") or caller.get("HOME") or str(Path.home())
+        expected_home = (caller.get("ISKRA_REAL_HOME") or caller.get("HOME") or str(Path.home())
                          if target.startswith("darwin-") else isolated["HOME"])
         assert packaged == {**isolated, "HOME": expected_home}
     assert isolated == before
@@ -214,7 +214,7 @@ def test_prepare_tools_uses_pm_native_pins_and_separate_cache(tmp_path, monkeypa
 
     source, work, cache = (tmp_path / name for name in ("source", "work", "cache"))
     env = desktop_toolchain.bootstrap_environment(source, work, cache, os.environ)
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", env["HERMES_RUNTIME_DIR"])
+    monkeypatch.setenv("ISKRA_RUNTIME_DIR", env["ISKRA_RUNTIME_DIR"])
     acquired, native_calls = [], []
     bins = {name: cache / "tools" / name / "bin" / name for name in ("python", "node")}
     for binary in bins.values():
@@ -239,8 +239,8 @@ def test_prepare_tools_uses_pm_native_pins_and_separate_cache(tmp_path, monkeypa
     python, node, prepared = desktop_toolchain.prepare_tools(source, work, cache, env)
     assert acquired == ["uv", "pnpm"]
     assert python == bins["python"] and node == bins["node"]
-    assert prepared["HERMES_PYTHON"] == str(python)
-    assert prepared["HERMES_NODE"] == str(node)
+    assert prepared["ISKRA_PYTHON"] == str(python)
+    assert prepared["ISKRA_NODE"] == str(node)
     assert prepared["PATH"] == "pm-tools"
     uv_cache = Path(prepared["UV_CACHE_DIR"])
     assert uv_cache.resolve() == (cache / "python/runtime/native-identity").resolve()

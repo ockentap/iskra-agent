@@ -1,6 +1,6 @@
 # Native Bot Mode delivery probe
 
-Real Electron, production Python backend and tool execution, disposable HOME/HERMES_HOME,
+Real Electron, production Python backend and tool execution, disposable HOME/ISKRA_HOME,
 loopback scripted inference (no paid model). Linux seat fixture; run from repository root:
 
 ```sh
@@ -10,7 +10,7 @@ git apply evals/botmode-dm-delivery/mock-trigger.patch
 (cd apps/desktop && pnpm run build)
 (cd apps/desktop && DISPLAY=:0 XAUTHORITY=/run/user/1000/xauth_cnpsqU \
   XDG_RUNTIME_DIR=/run/user/1000 VIRTUAL_ENV="$VIRTUAL_ENV" \
-  HERMES_DESKTOP_CDP_PORT=off pnpm exec playwright test e2e/probe-dm-delivery.spec.ts --reporter=list)
+  ISKRA_DESKTOP_CDP_PORT=off pnpm exec playwright test e2e/probe-dm-delivery.spec.ts --reporter=list)
 git apply -R evals/botmode-dm-delivery/mock-trigger.patch
 rm apps/desktop/e2e/probe-dm-delivery.spec.ts
 ```

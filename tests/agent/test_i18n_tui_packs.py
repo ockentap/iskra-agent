@@ -30,8 +30,8 @@ def home(tmp_path, monkeypatch):
     home = tmp_path / "home"
     (home / "locales").mkdir(parents=True)
     monkeypatch.setenv("HOME", str(tmp_path / "os-home"))
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.delenv("HERMES_LANGUAGE", raising=False)
+    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.delenv("ISKRA_LANGUAGE", raising=False)
     i18n.reset_language_cache()
     yield home
     i18n_layers._reset_registry_for_tests()

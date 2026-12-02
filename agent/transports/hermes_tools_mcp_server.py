@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 # codex-side reference to it (worker ``-c mcp_servers.<name>.env.*`` overrides, elicitation
 # auto-accept, display-name stripping) must use this constant: a drifted name materialises a
 # second env-only entry that codex rejects at bootstrap ("invalid transport").
-HERMES_TOOLS_MCP_SERVER_NAME = "hermes-tools"
+ISKRA_TOOLS_MCP_SERVER_NAME = "hermes-tools"
 
 # JSON Schema type -> Python type mapping for signature generation
 _JSON_TO_PY = {"string": str, "integer": int, "number": float, "boolean": bool, "array": list, "object": dict}
@@ -65,12 +65,12 @@ def _signature_from_schema(schema: dict | None) -> tuple[inspect.Signature, dict
 EXPOSED_TOOLS: tuple[str, ...] = (
     "web_search", "web_extract",
     "vision_analyze", "image_generate", "skill_view", "skills_list", "text_to_speech",
-    # Kanban handoff tools: stateless (read HERMES_KANBAN_TASK, write kanban.db).
+    # Kanban handoff tools: stateless (read ISKRA_KANBAN_TASK, write kanban.db).
     # Without them a codex-runtime worker can't report completion and hangs.
     "kanban_complete", "kanban_block", "kanban_schedule", "kanban_request_review",
     "kanban_request_changes", "kanban_comment",
     "kanban_heartbeat", "kanban_show", "kanban_list",
-    # Orchestrator-only (the kanban tool gates them on HERMES_KANBAN_TASK unset).
+    # Orchestrator-only (the kanban tool gates them on ISKRA_KANBAN_TASK unset).
     "kanban_create", "kanban_unblock", "kanban_link",
 )
 
@@ -86,7 +86,7 @@ def _build_server() -> Any:
     from model_tools import get_tool_definitions, handle_function_call
 
     mcp = MCPServer(
-        HERMES_TOOLS_MCP_SERVER_NAME,
+        ISKRA_TOOLS_MCP_SERVER_NAME,
         instructions=(
             "Hermes Agent's tool surface, exposed for use inside a Codex "
             "session. Use these for capabilities Codex's built-in toolset "
@@ -149,8 +149,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     stderr_handler.setFormatter(DisplayNameFormatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s"))
     logging.basicConfig(level=logging.INFO if verbose else logging.WARNING, handlers=[stderr_handler])
     # Keep Hermes' own banners off stdout (the MCP wire).
-    os.environ.setdefault("HERMES_QUIET", "1")
-    os.environ.setdefault("HERMES_REDACT_SECRETS", "true")
+    os.environ.setdefault("ISKRA_QUIET", "1")
+    os.environ.setdefault("ISKRA_REDACT_SECRETS", "true")
 
     try:
         server = _build_server()

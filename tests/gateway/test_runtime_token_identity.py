@@ -26,7 +26,7 @@ async def test_authenticated_token_can_create_without_identityless_permissions(t
     from gateway.runtime_ownership import process_ownership
     from gateway.session_controls import AuthorityConnection
     from hermes_constants import get_hermes_home
-    from hermes_cli import web_server as web
+    from iskra_cli import web_server as web
 
     # Session creation persists a restorable model policy, even without a turn.
     (get_hermes_home() / 'config.yaml').write_text(json.dumps({
@@ -74,7 +74,7 @@ async def test_authenticated_token_can_create_without_identityless_permissions(t
 def test_ordinary_daemon_keeps_control_auth_and_loop_witness(tmp_path, layout):
     from gateway.control_socket import identify_gateway, resolve_client_socket_path
     from gateway.shutdown_watchdog import get_loop_tick_socket_path
-    from hermes_cli.gateway import probe_gateway_loop_liveness
+    from iskra_cli.gateway import probe_gateway_loop_liveness
 
     async def create(origin, token):
         url = origin.replace('http:', 'ws:') + '/api/ws'
@@ -114,8 +114,8 @@ def test_ordinary_daemon_keeps_control_auth_and_loop_witness(tmp_path, layout):
         root = Path(__file__).resolve().parents[2]
         token = secrets.token_urlsafe(32)
         env = hermes_child_env(('PATH', 'LANG', 'TZ'))
-        env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home),
-                   PYTHONPATH=str(root), PYTHONUNBUFFERED='1', HERMES_DASHBOARD_SESSION_TOKEN=token)
+        env.update(HOME=str(user), USERPROFILE=str(user), ISKRA_HOME=str(home),
+                   PYTHONPATH=str(root), PYTHONUNBUFFERED='1', ISKRA_DASHBOARD_SESSION_TOKEN=token)
         if layout == 'long-temp':
             temp = tmp_path / ('t' * 120)
             temp.mkdir()

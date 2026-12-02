@@ -13,7 +13,7 @@ from gateway.platforms.base import BasePlatformAdapter
 
 def _allow(monkeypatch, root):
     monkeypatch.setattr("gateway.platforms.base.MEDIA_DELIVERY_SAFE_ROOTS", (str(root),))
-    monkeypatch.delenv("HERMES_MEDIA_DELIVERY_STRICT", raising=False)
+    monkeypatch.delenv("ISKRA_MEDIA_DELIVERY_STRICT", raising=False)
 
 
 def test_spaced_path_through_a_symlink_is_one_attachment(tmp_path, monkeypatch):

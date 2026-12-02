@@ -14,7 +14,7 @@ import pytest
 
 from agent.secret_scope import reset_secret_scope, set_secret_scope
 from cron.scheduler_preflight import _primary_profile_routes_for_current_home
-from hermes_cli import managed_scope
+from iskra_cli import managed_scope
 from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
 
@@ -24,7 +24,7 @@ def satellite_home(tmp_path, monkeypatch):
     sat_home = root / "profiles" / "sat"
     sat_home.mkdir(parents=True)
     monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
-    monkeypatch.setenv("HERMES_MANAGED_DIR", str(tmp_path / "no-managed"))
+    monkeypatch.setenv("ISKRA_MANAGED_DIR", str(tmp_path / "no-managed"))
     monkeypatch.delenv("ROUTE_CHAT_ID", raising=False)
     managed_scope.invalidate_managed_cache()
     (root / "config.yaml").write_text(yaml.safe_dump({"gateway": {

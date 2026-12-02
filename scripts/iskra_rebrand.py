@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reapply the Iskra rebrand on top of a freshly merged upstream Hermes tree.
 
-The fork keeps Hermes' internal module names, ``HERMES_*`` environment
+The fork keeps Hermes' internal module names, ``ISKRA_*`` environment
 variables and config keys untouched so that upstream merges stay cheap; only
 the user-facing surface is renamed.  That surface lives in a small, known set
 of files, and this script is the single source of truth for it.
@@ -70,9 +70,9 @@ LITERAL_RULES: list[Rule] = [
          'experience, improves them during use, and runs anywhere"',
          name="pyproject: description"),
     Rule("pyproject.toml",
-         'hermes = "hermes_cli.main:main"\nhermes-agent = "agent.legacy_cli:main"\n'
+         'hermes = "iskra_cli.main:main"\nhermes-agent = "agent.legacy_cli:main"\n'
          'hermes-acp = "acp_adapter.entry:main"',
-         'iskra = "hermes_cli.main:main"\niskra-agent = "agent.legacy_cli:main"\n'
+         'iskra = "iskra_cli.main:main"\niskra-agent = "agent.legacy_cli:main"\n'
          'iskra-acp = "acp_adapter.entry:main"',
          name="pyproject: console scripts"),
     Rule("pyproject.toml", '"hermes-agent[', '"iskra-agent[', count=0,
@@ -94,7 +94,7 @@ LITERAL_RULES: list[Rule] = [
          name="constants: sudo fallback"),
 
     # --- banners / version ----------------------------------------------
-    Rule("hermes_cli/banner.py", "Hermes Agent v{get_version_info().derived_version}",
+    Rule("iskra_cli/banner.py", "Hermes Agent v{get_version_info().derived_version}",
          "Iskra v{get_version_info().derived_version}", count=0,
          name="banner: version label"),
     Rule("agent/legacy_cli.py", 'version=f"Hermes Agent v{__version__}',
@@ -105,7 +105,7 @@ LITERAL_RULES: list[Rule] = [
     Rule("agent/legacy_cli.py", 'description="Legacy single-query Hermes Agent runner.',
          'description="Legacy single-query Iskra runner.',
          name="legacy_cli: description"),
-    Rule("hermes_cli/_parser.py",
+    Rule("iskra_cli/_parser.py",
          'description="Hermes Agent - AI assistant with tool-calling capabilities"',
          'description="Iskra - AI assistant with tool-calling capabilities"',
          name="parser: description"),
@@ -113,18 +113,18 @@ LITERAL_RULES: list[Rule] = [
     # --- first-run consent offer ----------------------------------------
     # Prose, not commands: no quote precedes `hermes` inside these strings, so
     # the `(["'])hermes(?=\s)` regex rules below never see them.
-    Rule("hermes_cli/observability/shared_metrics_consent.py",
+    Rule("iskra_cli/observability/shared_metrics_consent.py",
          '"Help improve Hermes?"', '"Help improve Iskra?"',
          name="consent: offer title"),
-    Rule("hermes_cli/observability/shared_metrics_consent.py",
+    Rule("iskra_cli/observability/shared_metrics_consent.py",
          '"Change it any time: hermes setup telemetry"',
          '"Change it any time: iskra setup telemetry"',
          name="consent: change hint"),
-    Rule("hermes_cli/observability/shared_metrics_consent.py",
+    Rule("iskra_cli/observability/shared_metrics_consent.py",
          '"Not answered; Hermes will ask again.',
          '"Not answered; Iskra will ask again.',
          name="consent: unanswered notice"),
-    Rule("hermes_cli/cli_agent_setup_mixin.py",
+    Rule("iskra_cli/cli_agent_setup_mixin.py",
          "label_assistant', agent_name='Hermes'",
          "label_assistant', agent_name='Iskra'",
          name="cli: resume assistant label"),
@@ -146,37 +146,37 @@ LITERAL_RULES: list[Rule] = [
          name="tui: banner version (server)"),
 
     # --- default agent name (skins, banners, session labels) --------------
-    Rule("hermes_cli/skin_engine.py",
+    Rule("iskra_cli/skin_engine.py",
          '"Hermes", "☤", "Goodbye! ☤", prompt="❯"',
          '"Iskra", "☤", "Goodbye! ☤", prompt="❯"',
          name="skin: default branding"),
-    Rule("hermes_cli/cli_render.py",
+    Rule("iskra_cli/cli_render.py",
          '_skin.get_branding("agent_name", "Hermes Agent") if _skin else "Hermes Agent"',
          '_skin.get_branding("agent_name", "Iskra") if _skin else "Iskra"',
          name="render: tiny banner name"),
-    Rule("hermes_cli/cli_render.py", 'tiny_line = "☤ NOUS HERMES"',
+    Rule("iskra_cli/cli_render.py", 'tiny_line = "☤ NOUS HERMES"',
          'tiny_line = "☤ ISKRA"', name="render: tiny banner literal"),
-    Rule("hermes_cli/cli_tui_mixin.py", 'get_branding("agent_name", "Hermes")',
+    Rule("iskra_cli/cli_tui_mixin.py", 'get_branding("agent_name", "Hermes")',
          'get_branding("agent_name", "Iskra")', name="tui_cli: agent name"),
-    Rule("hermes_cli/cli_tui_mixin.py", 'return "Hermes"', 'return "Iskra"',
+    Rule("iskra_cli/cli_tui_mixin.py", 'return "Hermes"', 'return "Iskra"',
          name="tui_cli: agent name fallback"),
-    Rule("hermes_cli/cli_tui_mixin.py", 'get_branding("agent_name", "Hermes Agent")',
+    Rule("iskra_cli/cli_tui_mixin.py", 'get_branding("agent_name", "Hermes Agent")',
          'get_branding("agent_name", "Iskra")', name="tui_cli: agent name default"),
-    Rule("hermes_cli/cli_session_mixin.py", "agent_name='Hermes'", "agent_name='Iskra'",
+    Rule("iskra_cli/cli_session_mixin.py", "agent_name='Hermes'", "agent_name='Iskra'",
          name="session: history header name"),
-    Rule("hermes_cli/telegram_managed_bot.py", 'DEFAULT_BOT_NAME = "Hermes Agent"',
+    Rule("iskra_cli/telegram_managed_bot.py", 'DEFAULT_BOT_NAME = "Hermes Agent"',
          'DEFAULT_BOT_NAME = "Iskra"', name="telegram: managed bot name"),
-    Rule("hermes_cli/web_routers/messaging.py",
+    Rule("iskra_cli/web_routers/messaging.py",
          'bot_name = (body.bot_name or "Hermes Agent").strip() or "Hermes Agent"',
          'bot_name = (body.bot_name or "Iskra").strip() or "Iskra"',
          name="web: telegram onboarding bot name"),
-    Rule("hermes_cli/web_server.py", 'FastAPI(title="Hermes Agent"',
+    Rule("iskra_cli/web_server.py", 'FastAPI(title="Hermes Agent"',
          'FastAPI(title="Iskra"', name="web: dashboard title"),
     Rule("tui_gateway/methods_slash.py", '"assistant": "Hermes"',
          '"assistant": "Iskra"', name="tui gateway: assistant label"),
 
     # --- gateway startup banner ------------------------------------------
-    Rule("hermes_cli/gateway.py",
+    Rule("iskra_cli/gateway.py",
          '│           ☤ Hermes Gateway Starting...                 │',
          '│           ☤ Iskra Gateway Starting...                  │',
          name="gateway: startup box title"),
@@ -191,7 +191,7 @@ LITERAL_RULES: list[Rule] = [
          name="gateway: watchdog readiness"),
 
     # --- vendor / attribution strings ------------------------------------
-    Rule("hermes_cli/banner.py", 'nous_str = _dim_sep("Nous Research")',
+    Rule("iskra_cli/banner.py", 'nous_str = _dim_sep("Nous Research")',
          'nous_str = _dim_sep("Ockentap")', name="banner: model-line vendor"),
     Rule("ui-tui/src/components/branding.tsx", "const TAG_TINY = 'Nous Research'",
          "const TAG_TINY = 'Ockentap'", name="tui: tiny tagline"),
@@ -219,8 +219,8 @@ LITERAL_RULES: list[Rule] = [
          'client_name="hermes", client_title="Hermes Agent"',
          'client_name="iskra", client_title="Iskra"',
          name="codex: session client"),
-    Rule("hermes_cli/relay_plugin_migrate.py", '"HERMES_NEMO_RELAY_ATIF_AGENT_NAME", "Hermes Agent"',
-         '"HERMES_NEMO_RELAY_ATIF_AGENT_NAME", "Iskra"',
+    Rule("iskra_cli/relay_plugin_migrate.py", '"ISKRA_NEMO_RELAY_ATIF_AGENT_NAME", "Hermes Agent"',
+         '"ISKRA_NEMO_RELAY_ATIF_AGENT_NAME", "Iskra"',
          name="relay: plugin agent name"),
 
     # --- gateway ---------------------------------------------------------
@@ -228,10 +228,10 @@ LITERAL_RULES: list[Rule] = [
          name="gateway: whatsapp reply prefix"),
 
     # --- updater ---------------------------------------------------------
-    Rule("hermes_cli/source_releases.py", 'OFFICIAL_REPOSITORY = "NousResearch/hermes-agent"',
+    Rule("iskra_cli/source_releases.py", 'OFFICIAL_REPOSITORY = "NousResearch/hermes-agent"',
          'OFFICIAL_REPOSITORY = "ockentap/iskra-agent"',
          name="updater: official repository"),
-    Rule("hermes_cli/source_releases.py",
+    Rule("iskra_cli/source_releases.py",
          '    except (OSError, ValueError, subprocess.SubprocessError) as exc:\n'
          '        logger.warning("Could not resolve the stable source release: %s", exc)\n'
          '        raise ValueError(_describe_release_failure(exc)) from exc',
@@ -241,7 +241,7 @@ LITERAL_RULES: list[Rule] = [
          '            logger.warning("Could not resolve the stable source release: %s", exc)\n'
          '        raise ValueError(_describe_release_failure(exc)) from exc',
          name="updater: quiet 404 for fork without releases"),
-    Rule("hermes_cli/update_cmd_git.py",
+    Rule("iskra_cli/update_cmd_git.py",
          'OFFICIAL_REPO_URLS = {\n'
          '    "https://github.com/NousResearch/hermes-agent.git",\n'
          '    "git@github.com:NousResearch/hermes-agent.git",\n'
@@ -260,14 +260,14 @@ LITERAL_RULES: list[Rule] = [
 
     # --- installer -------------------------------------------------------
     Rule("scripts/install.sh",
-         'REPO_URL="${HERMES_REPO_URL:-https://github.com/NousResearch/hermes-agent.git}"',
-         'REPO_URL="${HERMES_REPO_URL:-https://github.com/ockentap/iskra-agent.git}"',
+         'REPO_URL="${ISKRA_REPO_URL:-https://github.com/NousResearch/hermes-agent.git}"',
+         'REPO_URL="${ISKRA_REPO_URL:-https://github.com/ockentap/iskra-agent.git}"',
          name="installer: repo url"),
-    Rule("scripts/install.sh", 'HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"',
-         'HERMES_HOME="${HERMES_HOME:-$HOME/.iskra}"',
+    Rule("scripts/install.sh", 'ISKRA_HOME="${ISKRA_HOME:-$HOME/.hermes}"',
+         'ISKRA_HOME="${ISKRA_HOME:-$HOME/.iskra}"',
          name="installer: home dir"),
-    Rule("scripts/install.sh", 'INSTALL_DIR="${INSTALL_DIR:-$HERMES_HOME/hermes-agent}"',
-         'INSTALL_DIR="${INSTALL_DIR:-$HERMES_HOME/iskra-agent}"',
+    Rule("scripts/install.sh", 'INSTALL_DIR="${INSTALL_DIR:-$ISKRA_HOME/hermes-agent}"',
+         'INSTALL_DIR="${INSTALL_DIR:-$ISKRA_HOME/iskra-agent}"',
          name="installer: install dir"),
 
     # --- container layer -------------------------------------------------
@@ -282,8 +282,8 @@ LITERAL_RULES: list[Rule] = [
          name="docker: exec shim binary"),
 
     # --- tests -----------------------------------------------------------
-    Rule("tests/test_hermes_constants.py", '"""When HERMES_HOME is not set, returns ~/.hermes."""',
-         '"""When HERMES_HOME is not set, returns ~/.iskra."""',
+    Rule("tests/test_hermes_constants.py", '"""When ISKRA_HOME is not set, returns ~/.hermes."""',
+         '"""When ISKRA_HOME is not set, returns ~/.iskra."""',
          name="tests: constants docstring"),
     Rule("tests/test_hermes_constants.py",
          'assert get_default_hermes_root() == tmp_path / ".hermes"',
@@ -322,14 +322,14 @@ LITERAL_RULES: list[Rule] = [
 ]
 
 REGEX_RULES: list[RegexRule] = [
-    RegexRule("hermes_cli/**/*.py", r'prog="hermes(?=[ "]?)', 'prog="iskra',
+    RegexRule("iskra_cli/**/*.py", r'prog="hermes(?=[ "]?)', 'prog="iskra',
               name="cli: argparse prog names"),
     # Command strings that are not wrapped in backticks, e.g. f"hermes -p {p} auth add …".
     # A quote, the bare name and a space: module names contain an underscore and
     # never match, and prose keeps reading naturally after the rename.
     RegexRule("agent/**/*.py", r"""(["'])hermes(?=\s)""", r"\1iskra",
               name="copy: agent bare commands"),
-    RegexRule("hermes_cli/**/*.py", r"""(["'])hermes(?=\s)""", r"\1iskra",
+    RegexRule("iskra_cli/**/*.py", r"""(["'])hermes(?=\s)""", r"\1iskra",
               name="copy: cli bare commands"),
     RegexRule("gateway/**/*.py", r"""(["'])hermes(?=\s)""", r"\1iskra",
               name="copy: gateway bare commands"),
@@ -352,10 +352,10 @@ REGEX_RULES: list[RegexRule] = [
               name="root: bare commands"),
     # Copy that tells the user which command to run. Only backticked command
     # forms are touched: `hermes <sub>`, `hermes`, `hermes-agent`. Module
-    # references such as `hermes_cli` keep their underscore and never match.
+    # references such as `iskra_cli` keep their underscore and never match.
     RegexRule("agent/**/*.py", r"`hermes(?=[ `\-])", "`iskra",
               name="copy: agent command hints"),
-    RegexRule("hermes_cli/**/*.py", r"`hermes(?=[ `\-])", "`iskra",
+    RegexRule("iskra_cli/**/*.py", r"`hermes(?=[ `\-])", "`iskra",
               name="copy: cli command hints"),
     RegexRule("gateway/**/*.py", r"`hermes(?=[ `\-])", "`iskra",
               name="copy: gateway command hints"),
@@ -374,7 +374,7 @@ REGEX_RULES: list[RegexRule] = [
               name="tests: command hints"),
     # Localised copy: user-visible strings live in YAML values, never in keys.
     # Only the product name, backticked commands and the data-directory path
-    # are rewritten; `hermes_cli/...` module references and YAML keys keep
+    # are rewritten; `iskra_cli/...` module references and YAML keys keep
     # their names because code looks them up verbatim.
     RegexRule("locales/*.yaml", r"`hermes(?=[ `{])", "`iskra",
               name="locales: command hints"),
@@ -511,7 +511,7 @@ def run(apply: bool) -> int:
             else:
                 report.append((DRIFT, rule.label(), "no upstream text found"))
 
-    status_path = ROOT / "hermes_cli/status.py"
+    status_path = ROOT / "iskra_cli/status.py"
     if status_path.exists():
         text = _read(status_path)
         new_text, verdict = _rebrand_status_header(text)

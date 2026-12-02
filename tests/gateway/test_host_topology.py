@@ -17,7 +17,7 @@ def host_gateway(tmp_path, monkeypatch):
     (root / "profiles" / "coder").mkdir(parents=True)
     locks = tmp_path / "locks"
     locks.mkdir()
-    monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(locks))
+    monkeypatch.setenv("ISKRA_GATEWAY_LOCK_DIR", str(locks))
     monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
     # A live owner holds the host lock for its lifetime (run.py claims before it publishes).
     assert hr.claim_host_lock(hr.ROLE_GATEWAY)[0] is hr.HostLockOutcome.ACQUIRED
@@ -40,7 +40,7 @@ def test_default_home_is_reported_as_served_by_the_host_gateway(host_gateway):
 def test_unserved_profile_is_not_claimed_by_the_host_gateway(host_gateway, monkeypatch):
     from gateway import status
 
-    monkeypatch.setattr("hermes_cli.gateway.named_profile_served_by_running_multiplexer", lambda *a: False)
+    monkeypatch.setattr("iskra_cli.gateway.named_profile_served_by_running_multiplexer", lambda *a: False)
     (host_gateway / "profiles" / "other").mkdir()
     assert status.multiplexer_liveness_for_profile(host_gateway / "profiles" / "other") is None
 
@@ -51,7 +51,7 @@ def test_unprovable_record_is_a_candidate_not_the_host_gateway(host_gateway, mon
     from gateway import host_topology
 
     monkeypatch.setattr("gateway.host_rendezvous.liveness_is_proven", lambda record: False)
-    monkeypatch.setattr("hermes_cli.gateway_multiplex_served.live_default_gateway_pid", lambda: None)
+    monkeypatch.setattr("iskra_cli.gateway_multiplex_served.live_default_gateway_pid", lambda: None)
     assert host_topology.host_gateway_topology() is None
 
 
@@ -66,7 +66,7 @@ def test_record_without_createtime_is_never_the_host_gateway(host_gateway, monke
     from gateway import host_rendezvous as hr
     from gateway import host_topology
 
-    monkeypatch.setattr("hermes_cli.gateway_multiplex_served.live_default_gateway_pid", lambda: None)
+    monkeypatch.setattr("iskra_cli.gateway_multiplex_served.live_default_gateway_pid", lambda: None)
     path = hr.record_path(hr.ROLE_GATEWAY)
     record = json.loads(path.read_text())
     record["createTime"] = None
@@ -90,8 +90,8 @@ def test_topology_ignores_another_tenants_record_and_reads_the_launch_homes_stat
     root_a, root_b = tmp_path / "hermes-a", tmp_path / "hermes-b"
     argus = root_b / "profiles" / "argus"
     argus.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
-    monkeypatch.setenv("HERMES_HOME", str(root_b))
+    monkeypatch.setenv("ISKRA_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
+    monkeypatch.setenv("ISKRA_HOME", str(root_b))
     monkeypatch.setattr("hermes_constants._default_hermes_root_memo", None)
 
     # A live owner holds the host lock for its lifetime (run.py claims before it publishes).
@@ -128,10 +128,10 @@ def test_a_live_looking_pid_with_a_free_host_lock_is_not_the_host_gateway(tmp_pa
 
     root = tmp_path / "hermes"
     root.mkdir()
-    monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("ISKRA_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
+    monkeypatch.setenv("ISKRA_HOME", str(root))
     monkeypatch.setattr("hermes_constants._default_hermes_root_memo", None)
-    monkeypatch.setattr("hermes_cli.gateway_multiplex_served.live_default_gateway_pid", lambda: None)
+    monkeypatch.setattr("iskra_cli.gateway_multiplex_served.live_default_gateway_pid", lambda: None)
     child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
     try:
         hr.ensure_host_state_dir()

@@ -5,7 +5,7 @@
 // how the two halves drift.
 //
 // A .cjs module (not JSON) so the variant is decided at require time:
-// HERMES_DESKTOP_VARIANT=light builds "Hermes Light". The whole config
+// ISKRA_DESKTOP_VARIANT=light builds "Hermes Light". The whole config
 // derives from that one flag.
 // @ts-check
 'use strict'
@@ -36,7 +36,7 @@ const {
 // invariant lives in product-identity.cjs:33-34/58-68.
 /** @type {NonNullable<typeof storeMsix> | undefined} */
 const storeMsixWhenStore = storeMsix
-const releaseBuild = Boolean(process.env.HERMES_PAYLOAD_TAG)
+const releaseBuild = Boolean(process.env.ISKRA_PAYLOAD_TAG)
 
 /**
  * The store MSIX packaging identity. Callers must only invoke this when
@@ -76,12 +76,12 @@ const macFeed = channelRequest ? null : feedContract.darwinFeed(feedChannel, lig
 const publicUrl = feedContract.feedBaseUrl(process.env.CLOUDFLARE_R2_PUBLIC_URL)
 const linuxFeed = channelRequest || light ? null : feedContract.linuxFeed(feedChannel, 'x64')
 const autoUpdateFeed = sideloadAutoUpdateFeed({
-  tag: process.env.HERMES_PAYLOAD_TAG,
+  tag: process.env.ISKRA_PAYLOAD_TAG,
   store,
   light,
   channelRequest,
   publicUrl,
-  variant: process.env.HERMES_DESKTOP_VARIANT || ''
+  variant: process.env.ISKRA_DESKTOP_VARIANT || ''
 })
 
 /** @satisfies {Configuration} */
@@ -147,7 +147,7 @@ module.exports = {
       from: 'build/install-stamp.json',
       to: 'install-stamp.json'
     },
-    ...(['bundled', 'store'].includes(process.env.HERMES_DESKTOP_VARIANT || '')
+    ...(['bundled', 'store'].includes(process.env.ISKRA_DESKTOP_VARIANT || '')
       ? [{ from: 'build/agent-payload', to: 'agent-payload' }]
       : []),
     {

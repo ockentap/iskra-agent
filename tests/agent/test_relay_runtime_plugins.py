@@ -414,8 +414,8 @@ def test_legacy_exporter_env_warns_without_disabling_ambient_discovery(
     caplog,
 ):
     monkeypatch.delenv(relay_runtime.RELAY_PLUGINS_CONFIG_ENV, raising=False)
-    monkeypatch.setenv("HERMES_NEMO_RELAY_ATOF_ENABLED", "1")
-    monkeypatch.setenv("HERMES_NEMO_RELAY_ATIF_EXPORT_TIMEOUT_S", "30")
+    monkeypatch.setenv("ISKRA_NEMO_RELAY_ATOF_ENABLED", "1")
+    monkeypatch.setenv("ISKRA_NEMO_RELAY_ATIF_EXPORT_TIMEOUT_S", "30")
     relay = _FakeRelay()
 
     with caplog.at_level("WARNING"):
@@ -429,8 +429,8 @@ def test_legacy_exporter_env_warns_without_disabling_ambient_discovery(
         )
         assert relay.events == [("plugin.initialize", {})]
         assert relay.initialized_from == [None]
-        assert "HERMES_NEMO_RELAY_ATOF_ENABLED" in caplog.text
-        assert "HERMES_NEMO_RELAY_ATIF_EXPORT_TIMEOUT_S" in caplog.text
+        assert "ISKRA_NEMO_RELAY_ATOF_ENABLED" in caplog.text
+        assert "ISKRA_NEMO_RELAY_ATIF_EXPORT_TIMEOUT_S" in caplog.text
         assert "standard user or system plugins.toml still applies" in caplog.text
     finally:
         host.shutdown()
@@ -1279,7 +1279,7 @@ agent_version = "test"
     try:
         for profile in ("profile-a", "profile-b"):
             session_id = f"native-export-{profile}"
-            monkeypatch.setenv("HERMES_HOME", str(tmp_path / profile))
+            monkeypatch.setenv("ISKRA_HOME", str(tmp_path / profile))
             profile_key = relay_runtime.current_profile_key()
             lease = relay_runtime.SESSION_COORDINATOR.acquire_conversation(
                 profile_key=profile_key,

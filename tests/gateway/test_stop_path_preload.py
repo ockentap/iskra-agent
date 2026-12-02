@@ -22,7 +22,7 @@ import asyncio, json, os, signal, sys, threading, time
 from pathlib import Path
 repo, stop = Path(sys.argv[1]), sys.argv[2]
 sys.path.insert(0, str(repo))
-import hermes_cli.env_loader as env_loader
+import iskra_cli.env_loader as env_loader
 env_loader.load_hermes_dotenv = lambda **_kwargs: []
 from gateway import restart_when_idle, run_api, run_bootstrap, run_runtime
 from gateway.config import GatewayConfig
@@ -138,8 +138,8 @@ def test_a_stop_imports_no_repo_module_boot_did_not_load(tmp_path, stop):
     (home / "config.yaml").write_text("terminal:\n  backend: local\n", encoding="utf-8")
     (tmp_path / "managed").mkdir()
     env = {key: value for key, value in os.environ.items() if key != "PYTEST_CURRENT_TEST"}
-    env.update(HERMES_HOME=str(home), HERMES_MANAGED_DIR=str(tmp_path / "managed"),
-               HERMES_GATEWAY_LOCK_DIR=str(tmp_path / "locks"))
+    env.update(ISKRA_HOME=str(home), ISKRA_MANAGED_DIR=str(tmp_path / "managed"),
+               ISKRA_GATEWAY_LOCK_DIR=str(tmp_path / "locks"))
     child = tmp_path / "child.py"
     child.write_text(_CHILD, encoding="utf-8")
     proc = subprocess.run([sys.executable, str(child), str(REPO), stop], cwd=tmp_path, env=env, stdin=subprocess.DEVNULL,

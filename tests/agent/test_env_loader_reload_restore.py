@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from hermes_cli import env_loader
+from iskra_cli import env_loader
 
 
 @pytest.fixture(autouse=True)
@@ -60,7 +60,7 @@ def _make_home(tmp_path: Path, monkeypatch, env_text: str, *, preserve: str = ""
         secrets += f"  preserve_existing: [{preserve}]\n"
     (home / "config.yaml").write_text(secrets, encoding="utf-8")
     (home / ".env").write_text(env_text, encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.delenv("GLM_API_KEY", raising=False)
     return home
 

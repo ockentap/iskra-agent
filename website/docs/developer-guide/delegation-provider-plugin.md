@@ -116,7 +116,7 @@ A route is a dict with any of:
   primary model and credentials (a `model.default` alias or named provider resolves exactly as at
   CLI startup), credential pool, fallback chain, reasoning (`agent.reasoning_effort` and
   `agent.reasoning_overrides`), skills, `SOUL.md` and terminal policy. Core binds that profile's
-  scope (HERMES_HOME override, secret scope, multiplex semantics, terminal policy) around the child's
+  scope (ISKRA_HOME override, secret scope, multiplex semantics, terminal policy) around the child's
   construction, its credential lease and every conversation turn, the same binding a multiplexed
   gateway applies to a routed turn, so a secret missing from the target profile is never read from
   the launching profile's environment. The child's transcript stays in the launching profile's
@@ -165,7 +165,7 @@ the plugin host. Core code calls `agent.delegation_backends` directly:
 | `set_global_backend(name, *, session_key="", apply_now=False)` | Write `delegation.backend` to the active profile's `config.yaml`. `apply_now=True` also rebuilds the tool list of the session `session_key` names at its next turn. Raises `PermissionError` on a package-manager-managed install, and `ValueError` with the reason for a backend that cannot run (or `apply_now` without a `session_key`); nothing is written then. |
 
 A plugin command that edits model routes can reuse the interactive model picker under its own heading:
-`hermes_cli.auth_model_picker.prompt_model_selection(model_ids, current_model="", title="Select the model for this route:")`
+`iskra_cli.auth_model_picker.prompt_model_selection(model_ids, current_model="", title="Select the model for this route:")`
 returns the chosen model id, or `None` when cancelled.
 
 `session_key` is the `session_key` a plugin command handler receives. A session routes on the backend its
@@ -202,7 +202,7 @@ runs in the plugin host process.
 
 ## Testing
 
-Load the plugin through the real discovery path against a temporary `HERMES_HOME` whose
+Load the plugin through the real discovery path against a temporary `ISKRA_HOME` whose
 `config.yaml` sets `plugins.enabled`, `delegation.backend` and `delegation.backends.<name>`, then assert on behaviour: the
 `delegate_task` definition from `tools.registry.registry.get_definitions({"delegate_task"})` carries
 your parameter, and `agent.subagents.spawn.delegate_task(...)` hands each child the route you chose.

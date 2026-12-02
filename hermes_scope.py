@@ -14,7 +14,7 @@ whether the activity may administer the agent. On a local install the tenant is
 :data:`LOCAL_TENANT`, the agent is the profile home path, the actor and owner are
 :data:`LOCAL_OWNER`, and it may administer.
 
-The scope and the profile state readers use (the ``HERMES_HOME`` override behind
+The scope and the profile state readers use (the ``ISKRA_HOME`` override behind
 ``get_hermes_home()``, the secret mapping behind ``get_secret()``, the terminal policy) are ONE
 immutable :class:`ScopeState` in one context variable, so they cannot drift apart. A bind is one
 change to that value; a reset removes its change and replays the later ones, dropping any made
@@ -193,7 +193,7 @@ class BoundSecrets(NamedTuple):
 class ScopeState:
     """Everything the current activity's profile state is read from, as one value.
 
-    ``home`` is the ``HERMES_HOME`` override (``None``: the process home). ``secrets`` is the
+    ``home`` is the ``ISKRA_HOME`` override (``None``: the process home). ``secrets`` is the
     secret scope (``None``: unscoped, ``os.environ`` semantics). ``terminal`` is the terminal
     policy mapping or refusal (``None``: process env)."""
 

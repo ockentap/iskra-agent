@@ -126,7 +126,7 @@ image_gen:
 Auth reuses the same env vars as the Meta chat provider — `MODEL_API_KEY`
 (Meta's documented name), with `META_API_KEY` / `META_MODEL_API_KEY` accepted
 as aliases. Set `META_BASE_URL` to point at a proxy or alternate host. Text-to-image
-only for now; responses are saved to `$HERMES_HOME/cache/images/`.
+only for now; responses are saved to `$ISKRA_HOME/cache/images/`.
 
 ## FAL: GPT Image 2.6
 

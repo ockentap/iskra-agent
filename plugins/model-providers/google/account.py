@@ -12,7 +12,7 @@ import logging
 from dataclasses import replace
 from typing import Any
 
-from hermes_cli.auth_oauth_pkce_plugin import OAuthPKCEConfig, pkce_auth_handler, pkce_refresh_credential
+from iskra_cli.auth_oauth_pkce_plugin import OAuthPKCEConfig, pkce_auth_handler, pkce_refresh_credential
 from providers.base import ProviderProfile
 
 from .account_auth import broker_token_request, discover_client

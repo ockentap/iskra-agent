@@ -57,12 +57,12 @@ def _reset_logging_state():
 
 @pytest.fixture
 def hermes_home(tmp_path, monkeypatch):
-    """Provide an isolated HERMES_HOME for logging tests.
+    """Provide an isolated ISKRA_HOME for logging tests.
 
     Uses the same tmp_path as the autouse _isolate_hermes_home from conftest,
     reading it back from the env var to avoid double-mkdir conflicts.
     """
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["ISKRA_HOME"])
     return home
 
 
@@ -88,7 +88,7 @@ def test_repeated_setup_routes_records_once(hermes_home, mode, component, config
         assert hermes_logging.setup_logging(hermes_home=hermes_home, mode=mode, log_level=explicit) == hermes_home / "logs"
     hermes_logging.set_session_context("routing-session")
     sources = ["tools.terminal_tool", "agent.context_compressor", "gateway.run",
-               "plugins.platforms.telegram.adapter", "hermes_cli.web_server", "tui_gateway.ws"]
+               "plugins.platforms.telegram.adapter", "iskra_cli.web_server", "tui_gateway.ws"]
     for index, source in enumerate(sources):
         for level in (logging.DEBUG, logging.INFO, logging.WARNING):
             logging.getLogger(source).log(level, "routing-witness-%s-%s", index, level)
@@ -155,7 +155,7 @@ class TestSetupLogging:
         if routed_opt_out == "config":
             (routed / "config.yaml").write_text("security:\n  redact_secrets: false\n", encoding="utf-8")
         elif routed_opt_out == "env":
-            (routed / ".env").write_text("HERMES_REDACT_SECRETS=false\n", encoding="utf-8")
+            (routed / ".env").write_text("ISKRA_REDACT_SECRETS=false\n", encoding="utf-8")
         hermes_logging.setup_logging(hermes_home=hermes_home)
         assert hermes_logging.enable_profile_log_routing([hermes_home, routed]) is True
         routed_secret = "sk-proj-ROUTEDPROFILE" + "b" * 24
@@ -526,7 +526,7 @@ class TestAddRotatingHandler:
 
         old_umask = os.umask(0o022)
         try:
-            with patch("hermes_cli.config.is_managed", return_value=True):
+            with patch("iskra_cli.config.is_managed", return_value=True):
                 hermes_logging._add_rotating_handler(
                     log_path,
                     level=logging.INFO, max_bytes=1024, backup_count=1,

@@ -42,7 +42,7 @@ def set_multiplex_active(active: bool) -> None:
     Activation also pins the launch home for routed-profile decisions
     (``hermes_constants.pin_process_hermes_home``) unless an embedding host already pinned one:
     from here on "is this task routed" compares the override against the home the process was
-    launched with, not against whatever a host later mirrors into ``os.environ["HERMES_HOME"]``.
+    launched with, not against whatever a host later mirrors into ``os.environ["ISKRA_HOME"]``.
     Deactivation releases only the pin activation itself created — a transient toggle
     (``gateway_migrate._multiplex_read_mode``, a cron worker restoring the caller's mode) must not
     drop the host's explicit pin (#119242)."""
@@ -80,11 +80,11 @@ def is_multiplex_active() -> bool:
 
 def serves_routed_profile() -> bool:
     """True when the current task runs for a profile other than the process's own: always under
-    multiplexing, else when a HERMES_HOME override names another home (dashboard/desktop backend,
+    multiplexing, else when a ISKRA_HOME override names another home (dashboard/desktop backend,
     per-profile cron ticker) or a secret scope stamped with a foreign home is bound. The MCP
     registry scope and the check_fn cache key both follow this predicate so a served profile's
     view never aliases the launch profile's (#111151). A host that mirrors the turn's profile into
-    ``HERMES_HOME`` pins its own home with ``hermes_constants.pin_process_hermes_home`` so the
+    ``ISKRA_HOME`` pins its own home with ``hermes_constants.pin_process_hermes_home`` so the
     mirror cannot flip this predicate."""
     if is_multiplex_active():
         return True
@@ -152,7 +152,7 @@ def set_secret_scope(secrets: Optional[Mapping[str, str]], *, profile_home: Opti
 
     ``profile_home`` stamps the home the mapping was built for so
     ``serves_routed_profile`` detects a foreign-home scope even when the binder
-    deliberately skips the HERMES_HOME override.
+    deliberately skips the ISKRA_HOME override.
 
     Legacy setter: new code binds a scope (``agent.runtime_scope.bind_profile_scope``). With a
     scope bound, a mapping for another profile (``profile_home``; unstamped means the process
@@ -198,19 +198,19 @@ def current_secret_scope_home() -> Optional[str]:
 # value is a profile secret. Membership is exact name OR prefix.
 _GLOBAL_ENV_EXACT = frozenset({
     # Hermes runtime / deployment
-    "HERMES_HOME", "HERMES_PROFILE", "HERMES_GATEWAY_LOCK_DIR",
-    "HERMES_MAX_ITERATIONS", "HERMES_API_TIMEOUT",
-    "HERMES_REDACT_SECRETS", "HERMES_NOUS_TIMEOUT_SECONDS",
-    "_HERMES_GATEWAY",
+    "ISKRA_HOME", "ISKRA_PROFILE", "ISKRA_GATEWAY_LOCK_DIR",
+    "ISKRA_MAX_ITERATIONS", "ISKRA_API_TIMEOUT",
+    "ISKRA_REDACT_SECRETS", "ISKRA_NOUS_TIMEOUT_SECONDS",
+    "_ISKRA_GATEWAY",
     # Managed-scope bootstrap: launch-only (see hermes_constants.LAUNCH_ONLY_ENV_KEYS) —
     # every process must resolve the SAME directory or a routed child silently loses
     # administrator policy, so it is never residue and never profile-scoped (#135200).
-    "HERMES_MANAGED_DIR",
+    "ISKRA_MANAGED_DIR",
     # OS / interpreter
     "PATH", "HOME", "USER", "LANG", "LC_ALL", "TZ", "PWD", "SHELL", "TMPDIR",
     "VIRTUAL_ENV", "PYTHONPATH", "SSL_CERT_FILE",
     # Kanban paths (per-board, not per-profile-secret)
-    "HERMES_KANBAN_DB", "HERMES_KANBAN_WORKSPACES_ROOT", "HERMES_KANBAN_BOARD",
+    "ISKRA_KANBAN_DB", "ISKRA_KANBAN_WORKSPACES_ROOT", "ISKRA_KANBAN_BOARD",
     # API-server LISTENER settings — deployment config (compose/systemd env),
     # which the scoped runner reload must keep seeing or containers silently
     # lose the api_server platform. API_SERVER_KEY is a credential: NOT here.
@@ -229,8 +229,8 @@ _GLOBAL_ENV_EXACT = frozenset({
     "GATEWAY_RELAY_WAKE_URL", "GATEWAY_RELAY_DISPLAY_NAME",
 })
 _GLOBAL_ENV_PREFIXES = (
-    "HERMES_KANBAN_",
-    "HERMES_TELEGRAM_",   # tuning knobs (batch delays, fallback toggles) — NOT the token
+    "ISKRA_KANBAN_",
+    "ISKRA_TELEGRAM_",   # tuning knobs (batch delays, fallback toggles) — NOT the token
     "TERMINAL_",          # terminal/sandbox backend settings
 )
 
@@ -283,7 +283,7 @@ def get_secret(name: str, default: Optional[str] = None) -> Optional[str]:
 def secret_source_label(name: str) -> str:
     """``" (from Bitwarden)"``-style suffix naming the external secret source (a secret-source plugin)
     that supplied env var *name*; ``""`` for ``.env`` / shell values. Public for plugins' status lines."""
-    from hermes_cli.env_loader import format_secret_source_suffix
+    from iskra_cli.env_loader import format_secret_source_suffix
 
     return format_secret_source_suffix(name)
 
@@ -346,7 +346,7 @@ def _parse_env_value(raw_value: str) -> str:
 # in-place same-size rewrite inside one tick, and ``/reload`` then served the old value (CI run
 # 39146191939). The open keeps close-to-open revalidation on NFS, and a vanished/unreadable file
 # fails the open and is never cached (a transient EACCES must not become "this profile has no
-# secrets"). ``invalidate_env_file_cache()`` is the explicit knob; ``hermes_cli.config.
+# secrets"). ``invalidate_env_file_cache()`` is the explicit knob; ``iskra_cli.config.
 # invalidate_env_cache()`` calls it for Hermes's own .env writers.
 _ENV_FILE_CACHE: OrderedDict[str, tuple[bytes, dict[str, str]]] = OrderedDict()
 _ENV_FILE_CACHE_LOCK = threading.Lock()
@@ -389,14 +389,14 @@ def _parse_env_text(text: str) -> dict[str, str]:
 
 
 def load_env_file(env_path: Path, *, for_overwrite_check: bool = False) -> dict[str, str]:
-    """THE ``.env`` tokenizer: every reader (profile scope, ``hermes_cli.config.load_env``, the dashboard
+    """THE ``.env`` tokenizer: every reader (profile scope, ``iskra_cli.config.load_env``, the dashboard
     scrub, skill secret capture, managed .env, setup prompts) parses through here so no two boundaries
     disagree on which keys/values a file defines. Dict only — never touches ``os.environ``. ``export``
     prefix, ``#`` comments, quote escapes reversed; a BOM is stripped so it doesn't prefix the first key.
     Invalid UTF-8 decodes as latin-1, exactly like ``env_loader._load_dotenv_with_fallback`` installs it
     into ``os.environ``. Absent/unreadable → ``{}``.
 
-    A file in the home of a profile a plugin runs elsewhere (``hermes_cli.profiles_run_elsewhere``) also
+    A file in the home of a profile a plugin runs elsewhere (``iskra_cli.profiles_run_elsewhere``) also
     reads as ``{}`` and is not opened: that backend writes the file, so no reader on this host takes a
     value from it. Hermes's own ``.env`` writers do not read through here and still write it.
     *for_overwrite_check* is for a writer that asks what a file holds before it replaces the file: it
@@ -407,7 +407,7 @@ def load_env_file(env_path: Path, *, for_overwrite_check: bool = False) -> dict[
     external secrets over it).
     """
     key = str(env_path)
-    from hermes_cli.profiles_run_elsewhere import home_runs_elsewhere
+    from iskra_cli.profiles_run_elsewhere import home_runs_elsewhere
     if not for_overwrite_check and home_runs_elsewhere(Path(env_path).parent):
         return {}
     try:
@@ -454,7 +454,7 @@ def build_profile_secret_scope(hermes_home: Path, *, process_home: Optional[bool
     secrets = {k: v for k, v in secrets.items() if not is_launch_only_env_key(k)}
     dotenv = dict(secrets)
     try:
-        from hermes_cli.env_loader import get_secret_source_values
+        from iskra_cli.env_loader import get_secret_source_values
         external_secrets = get_secret_source_values(Path(hermes_home))
     except Exception:
         external_secrets = {}
@@ -473,7 +473,7 @@ def build_profile_secret_scope(hermes_home: Path, *, process_home: Optional[bool
     # managed-vs-user collision (#111187 review). Every multiplex-authoritative scope — gateway
     # turn, routed cron fire, external worker — is built here, so managed authority is composed
     # once, not restored by each consumer.
-    from hermes_cli.managed_scope import load_managed_env  # fail-open: {} when no managed scope
+    from iskra_cli.managed_scope import load_managed_env  # fail-open: {} when no managed scope
 
     managed = {k: v for k, v in load_managed_env().items() if not _is_global_env(k)}
     secrets.update(managed)
@@ -501,7 +501,7 @@ def _expand_dotenv_templates(secrets: dict[str, str], hermes_home: Path, raw: di
     templated = {k: v for k, v in raw.items() if "${" in v and secrets.get(k) == v}
     if not templated:
         return
-    from hermes_cli.env_loader import resolve_home_dotenv
+    from iskra_cli.env_loader import resolve_home_dotenv
     owned = _owns(hermes_home, process_home)
     if owned:
         lookup = template_env  # None: the live env, peeled as it is read
@@ -517,7 +517,7 @@ def _expand_dotenv_templates(secrets: dict[str, str], hermes_home: Path, raw: di
 
 def _is_process_home(hermes_home: Path) -> bool:
     """Is *hermes_home* the profile this process serves as its own? Same launch-home identity as
-    ``serves_routed_profile()``: a host that mirrors a served profile into ``HERMES_HOME`` would
+    ``serves_routed_profile()``: a host that mirrors a served profile into ``ISKRA_HOME`` would
     otherwise seed the launch profile's bridged allow-all grant into that profile's scope.
     Both sides compare through ``hermes_home_key`` (the resolved-key cache the registry overlays
     and MCP trust already key on), not a raw ``Path.resolve()`` per call: this runs on the gateway

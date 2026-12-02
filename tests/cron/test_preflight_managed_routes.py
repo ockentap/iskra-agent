@@ -14,7 +14,7 @@ from cron.scheduler_preflight import (
     _delivery_platform_routed_from_primary_gateway,
     _primary_profile_routes_for_current_home,
 )
-from hermes_cli import managed_scope
+from iskra_cli import managed_scope
 from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
 
@@ -35,7 +35,7 @@ def satellite_home(tmp_path, monkeypatch):
     managed_dir = tmp_path / "managed"
     managed_dir.mkdir()
     monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
-    monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed_dir))
+    monkeypatch.setenv("ISKRA_MANAGED_DIR", str(managed_dir))
     managed_scope.invalidate_managed_cache()
     token = set_hermes_home_override(str(sat_home))
     try:

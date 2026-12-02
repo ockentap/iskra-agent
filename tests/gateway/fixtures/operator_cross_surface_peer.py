@@ -20,14 +20,14 @@ async def probe(peer, creator):
     from gateway.run_runtime import initialize_gateway_runtime, publish_gateway_runtime_ready
     from gateway.run_runtime_listener import start_gateway_runtime_api
     from gateway.runtime_ownership import process_ownership
-    from hermes_cli import web_server
-    from hermes_cli.dashboard_auth import register_provider, clear_providers
+    from iskra_cli import web_server
+    from iskra_cli.dashboard_auth import register_provider, clear_providers
     from gateway.session_authority import admission_row
     from tests.fixtures.storage_read import conversation
-    from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider
+    from tests.iskra_cli.conftest_dashboard_auth import StubAuthProvider
     from tests.gateway.test_normal_runtime_boot import control
 
-    home = Path(os.environ['HERMES_HOME'])
+    home = Path(os.environ['ISKRA_HOME'])
     register_provider(StubAuthProvider())
     process_ownership.reserve([home])
     runner = GatewayRunner()
@@ -197,7 +197,7 @@ def main():
     thread.start()
     url = f'http://127.0.0.1:{peer.server_port}/v1'
     os.environ.update(OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url)
-    home = Path(os.environ['HERMES_HOME'])
+    home = Path(os.environ['ISKRA_HOME'])
     (home / 'config.yaml').write_text(json.dumps({
         'gateway': {'multiplex_profiles': False},
         'dashboard': {'public_url': 'https://gateway.example.test'},

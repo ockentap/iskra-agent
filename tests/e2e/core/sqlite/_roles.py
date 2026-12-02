@@ -10,7 +10,7 @@ connection) and reports through append-only files, so a ``kill -9`` loses nothin
 Tokens are single FTS words (``TK`` + alnum) so the test can look every acknowledged append up by content,
 through ``messages`` and through the FTS indexes.
 
-Journal-mode seam: with ``HERMES_E2E_SQLITE_VERSION_PIN`` set, the production version probe
+Journal-mode seam: with ``ISKRA_E2E_SQLITE_VERSION_PIN`` set, the production version probe
 ``sqlite_support.is_sqlite_wal_reset_vulnerable()`` reports that SQLite version instead of the linked one;
 the real range predicate and ``apply_wal_with_fallback`` then decide the journal mode as they would there.
 """
@@ -57,7 +57,7 @@ class Out:
 
 
 def _apply_sqlite_version_pin() -> None:
-    pin = os.environ.get("HERMES_E2E_SQLITE_VERSION_PIN")
+    pin = os.environ.get("ISKRA_E2E_SQLITE_VERSION_PIN")
     if not pin:
         return
     import sqlite_support
@@ -380,12 +380,12 @@ def role_agent(a: dict, out: Out) -> int:
 
 
 def role_cli(a: dict, out: Out) -> int:
-    """``iskra <argv>``: ``hermes_cli.main`` run as ``__main__``, i.e. ``python -m hermes_cli.main <argv>``."""
+    """``iskra <argv>``: ``iskra_cli.main`` run as ``__main__``, i.e. ``python -m iskra_cli.main <argv>``."""
     import runpy
 
     sys.argv = ["hermes", *a["argv"]]
     try:
-        runpy.run_module("hermes_cli.main", run_name="__main__", alter_sys=True)
+        runpy.run_module("iskra_cli.main", run_name="__main__", alter_sys=True)
     except SystemExit as exc:
         return exc.code if isinstance(exc.code, int) else (0 if exc.code is None else 1)
     return 0

@@ -26,7 +26,7 @@ def two_homes(tmp_path, monkeypatch):
     b = a / "profiles" / "b"
     b.mkdir(parents=True)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(a))
+    monkeypatch.setenv("ISKRA_HOME", str(a))
     for home in (a, b):
         (home / "config.yaml").write_text(yaml.safe_dump({"terminal": {"backend": "local"}}), encoding="utf-8")
     ss.set_multiplex_active(True)

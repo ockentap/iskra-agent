@@ -8,7 +8,7 @@ from hermes_constants import (
     reset_hermes_home_override,
     set_hermes_home_override,
 )
-from hermes_cli.logs import _parse_line_timestamp
+from iskra_cli.logs import _parse_line_timestamp
 from tools.mcp.config import _StderrTee, _get_mcp_stderr_log, _write_stderr_log_header
 from tools.mcp.lifecycle import shutdown_mcp_servers
 
@@ -42,13 +42,13 @@ def test_scoped_shutdown_releases_log_and_preserves_other_profile(tmp_path):
             handle.close()
 
 def test_rename_profile_releases_cached_log_handle(tmp_path, monkeypatch):
-    from hermes_cli import profiles
+    from iskra_cli import profiles
     from tools.mcp import config as mcp_tool_config
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     home = tmp_path / ".hermes"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.setattr(profiles, "_cleanup_gateway_service", lambda *_: None)
     monkeypatch.setattr(profiles, "_notify_multiplexer", lambda *_: None)
     monkeypatch.setattr(profiles, "_live_default_multiplexer", lambda: False)

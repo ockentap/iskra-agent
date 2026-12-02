@@ -714,7 +714,7 @@ async def _migrate(authority, actor, home, root):
             continue
         if authority_persistence(authority).lineage.tip(owner['session_id']) != entry.session_id:
             continue
-        from hermes_cli.active_sessions import active_session_liveness_guard
+        from iskra_cli.active_sessions import active_session_liveness_guard
         with active_session_liveness_guard(owner['session_id'], registry_home=home) as active:
             if active:
                 raise AuthorityRefusal('runtime_coordination_required')

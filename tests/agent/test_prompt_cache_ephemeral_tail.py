@@ -86,7 +86,7 @@ def test_real_agent_keeps_one_split_and_marks_the_session_prompt_on_the_first_ca
     from tests.e2e.core.history._helpers import NO_BACKGROUND_REVIEW, OFFLINE_CONFIG
     from tests.fakes.fake_llm_provider import FakeLLMServer, Text, ToolCall, write_hermes_home
 
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["ISKRA_HOME"])
     with FakeLLMServer([]) as srv:
         route = (f"custom_providers:\n  - name: cacherelay\n    base_url: {srv.base_url}\n    api_key: sk-fake-e2e\n"
                  "    models:\n      fake-model:\n        prompt_caching: true\n")

@@ -39,7 +39,7 @@ class World:
         self.env = H.isolated_env(root, pythonpath=H.WORKTREE)
         (root / "tmp").mkdir(exist_ok=True)
         self.env["TMPDIR"] = str(root / "tmp")
-        self.hermes_home = Path(self.env["HERMES_HOME"])
+        self.hermes_home = Path(self.env["ISKRA_HOME"])
         self.src = root / "dist-src"
         self.log: list[str] = []
         self.after_install: list[dict] = []
@@ -47,7 +47,7 @@ class World:
         self.after_update: list[dict] = []
 
     def cli(self, *args: str):
-        cp = H.run([PY, "-m", "hermes_cli.main", *args], env=self.env, cwd=self.root, writable=[self.root], timeout=300)
+        cp = H.run([PY, "-m", "iskra_cli.main", *args], env=self.env, cwd=self.root, writable=[self.root], timeout=300)
         self.log.append(H.describe(cp, 1500))
         assert cp.returncode == 0 and I.TRACEBACK not in cp.stdout + cp.stderr, H.describe(cp)
         return cp

@@ -628,7 +628,7 @@ def test_launch_external_worker_degrades_by_default_with_real_helper(
 def test_launch_external_worker_pins_the_gateways_tree_on_pythonpath(
     tmp_path, monkeypatch,
 ):
-    """#112729: the worker starts in ``cron.scheduler`` (no ``hermes_cli.main`` bootstrap),
+    """#112729: the worker starts in ``cron.scheduler`` (no ``iskra_cli.main`` bootstrap),
     so its import path must be explicit — a rotted editable mapping or PYTHONSAFEPATH
     otherwise kills it with "No module named 'cron'" before the ack. The spawn env carries
     the gateway's own checkout first and keeps the gateway's other PYTHONPATH entries."""
@@ -784,8 +784,8 @@ from pathlib import Path
 
 import pm.environments
 pm.environments.activate_dependencies = lambda root: None
-import hermes_cli._early_recovery as early_recovery
-import hermes_cli.venv_sync as venv_sync
+import iskra_cli._early_recovery as early_recovery
+import iskra_cli.venv_sync as venv_sync
 
 payload, ack, record, marker = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4]
 if sys.argv[5] == "source_update":
@@ -886,7 +886,7 @@ def test_marked_worker_keeps_its_generation_through_a_rotation(tmp_path):
     from; it becomes collectable once the worker exits."""
     from cron import worker_bootstrap
     import pm.environments
-    from hermes_cli.runtime_state import collect_generations
+    from iskra_cli.runtime_state import collect_generations
 
     repo_root = Path(worker_bootstrap.__file__).resolve().parent.parent
     generation = _commit_generation(repo_root, "g1", with_site_packages=True).parent
@@ -1089,7 +1089,7 @@ def test_worker_delivery_queue_is_keyed_by_the_delivering_jobs_own_execution(
     # First call the standalone (non-queue) path makes after the guard; the
     # failure is reported as the delivery error string.
     monkeypatch.setattr("gateway.config.load_gateway_config", _standalone)
-    monkeypatch.setenv("_HERMES_CRON_EXTERNAL_WORKER", "exec-outer")
+    monkeypatch.setenv("_ISKRA_CRON_EXTERNAL_WORKER", "exec-outer")
 
     # Own attempt: routed through the durable queue.
     assert scheduler._deliver_result(
@@ -1186,7 +1186,7 @@ def test_managed_gateway_restart_preserves_active_worker_and_single_side_effect(
         "print('completed')\n",
         encoding="utf-8",
     )
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     with use_cron_store(home):
         job = create_job(
             prompt=None,
@@ -1232,7 +1232,7 @@ def test_managed_gateway_restart_preserves_active_worker_and_single_side_effect(
 
     harness = (
         "import json, os, pathlib, time\n"
-        f"os.environ['HERMES_HOME'] = {str(home)!r}\n"
+        f"os.environ['ISKRA_HOME'] = {str(home)!r}\n"
         "os.environ['INVOCATION_ID'] = 'restart-fixture'\n"
         "from cron import scheduler\n"
         "from gateway import systemd_scope\n"
@@ -1338,7 +1338,7 @@ def test_restart_wait_counts_exclude_only_scoped_workers(tmp_path, monkeypatch):
     """
     from cron import scheduler
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     monkeypatch.setattr("cron.jobs.load_jobs", list)
     jobs = ("job-scoped", "job-degraded", "job-scoped-wedged")
     for job_id in jobs:

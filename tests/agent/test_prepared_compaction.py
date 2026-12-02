@@ -131,7 +131,7 @@ def test_flag_off_leaves_compression_inline_and_stateless():
 
 def test_config_flag_reaches_the_compressor_through_the_loader(tmp_path, monkeypatch):
     from agent.agent_init import _parse_compression_config
-    from hermes_cli.config import DEFAULT_CONFIG, load_config_readonly
+    from iskra_cli.config import DEFAULT_CONFIG, load_config_readonly
 
     agent = SimpleNamespace(model="m", provider="openrouter", api_mode="chat_completions", quiet_mode=True)
     assert DEFAULT_CONFIG["compression"]["prepare_ahead"] is False
@@ -140,7 +140,7 @@ def test_config_flag_reaches_the_compressor_through_the_loader(tmp_path, monkeyp
     home = tmp_path / "profile"
     home.mkdir()
     (home / "config.yaml").write_text("compression:\n  prepare_ahead: true\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     assert _parse_compression_config(agent, load_config_readonly()).prepare_ahead is True
 
 
@@ -658,7 +658,7 @@ def test_turn_that_crosses_the_trigger_splices_the_summary_prepared_during_its_t
     from run_agent import AIAgent
 
     if prepare_ahead:
-        Path(os.environ["HERMES_HOME"], "config.yaml").write_text(
+        Path(os.environ["ISKRA_HOME"], "config.yaml").write_text(
             "compression:\n  prepare_ahead: true\n", encoding="utf-8",
         )
     tool_defs = [{"type": "function", "function": {

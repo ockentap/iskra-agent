@@ -13,13 +13,13 @@ from contextvars import ContextVar, Token
 from pathlib import Path
 from typing import Any
 
-from hermes_cli._startup_fast import project_root_str
+from iskra_cli._startup_fast import project_root_str
 
 logger = logging.getLogger(__name__)
 
 _UNSET: Any = object()
 
-_SESSION_CWD: ContextVar = ContextVar("HERMES_SESSION_CWD", default=_UNSET)
+_SESSION_CWD: ContextVar = ContextVar("ISKRA_SESSION_CWD", default=_UNSET)
 
 # The package/source root (<root>/agent/runtime_cwd.py). A backend launched from or
 # self-spawned into this tree (desktop default) must never let an os.getcwd() fallback

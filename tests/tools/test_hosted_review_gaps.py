@@ -20,7 +20,7 @@ provider = _conformance_provider
 def test_hosted_terminal_never_reads_a_named_script_on_the_host(provider, monkeypatch, tmp_path):
     from gateway import systemd_scope
     monkeypatch.setattr(systemd_scope, "_is_supervised_gateway_process", lambda: True)
-    host_dir = tmp_path / "host-workspace"  # apart from the test's HERMES_HOME
+    host_dir = tmp_path / "host-workspace"  # apart from the test's ISKRA_HOME
     host_dir.mkdir()
     script = host_dir / "deploy.sh"
     script.write_text("#!/bin/sh\nsystemctl --user restart hermes-gateway\n")

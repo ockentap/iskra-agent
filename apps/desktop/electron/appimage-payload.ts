@@ -67,7 +67,7 @@ const PARTIAL_PREFIX = '.partial-'
 const BLOCK_SLACK_BYTES = 4096
 const RESERVE_BYTES = 1024 ** 3
 
-/** hermes_cli/gateway.py user_systemd_unit_dir() and _SYSTEM_UNIT_DIR. */
+/** iskra_cli/gateway.py user_systemd_unit_dir() and _SYSTEM_UNIT_DIR. */
 export function gatewayUnitDirs(env: NodeJS.ProcessEnv, home: string): string[] {
   const xdg: string | undefined = env.XDG_CONFIG_HOME?.trim()
 
@@ -230,7 +230,7 @@ async function gatewayUnits(dirs: string[]): Promise<string[]> {
   return units.flat()
 }
 
-/** A path as hermes_cli/gateway.py _systemd_command quotes it into a unit's argv. */
+/** A path as iskra_cli/gateway.py _systemd_command quotes it into a unit's argv. */
 function systemdQuoted(value: string): string {
   return value
     .replace(/\\/g, '\\\\')

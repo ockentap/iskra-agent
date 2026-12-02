@@ -327,7 +327,7 @@ def _custody_run(*, default="main"):
 
 
 def test_the_canary_controller_custody_is_the_stable_pipeline_after_its_accepted_candidate():
-    from hermes_cli.release_channels import ChannelError
+    from iskra_cli.release_channels import ChannelError
     from scripts.releases import channel_releases
 
     needs = {"admit": {"result": "success"}, "candidate-manifest": {"result": "success"},

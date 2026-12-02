@@ -1,6 +1,6 @@
 """Native live proof of the unified gateway runtime on the CURRENT host OS.
 
-An ordinary ``python -m gateway.run`` in a disposable HERMES_HOME with a loopback
+An ordinary ``python -m gateway.run`` in a disposable ISKRA_HOME with a loopback
 model must, on Linux, macOS and native Windows alike: publish discovery + tickets;
 attach WebSockets; admit/execute/receipt prompts; keep two clients FIFO on one
 session; survive an owner hard-kill (``gateway.status.terminate_pid``) with the
@@ -287,7 +287,7 @@ def harness(tmp_path, peer):
         "    return _dumps(obj, *a, **kw)\n"
         "_json.dumps = _dumps_witness\n", encoding='utf-8')
     env = hermes_child_env(_CHILD_ENV_KEYS)
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONUNBUFFERED='1',
+    env.update(HOME=str(user), USERPROFILE=str(user), ISKRA_HOME=str(home), PYTHONUNBUFFERED='1',
                PYTHONPATH=os.pathsep.join([str(site), str(ROOT)]),
                OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url)
     return {'home': home, 'work': work, 'env': env, 'url': url, 'audit': audit, 'peer': peer}
@@ -484,7 +484,7 @@ def test_native_safe_mode_cli_executes_in_managed_worker(harness):
     def safe_mode_cli_worker(owner, desc, harness):
         # Popen.pid is the venv launcher on Windows; the daemon's own pid comes from identify.
         gateway_pid = desc['pid']
-        command = [sys.executable, '-m', 'hermes_cli.main', 'chat', '--safe-mode', '--provider', 'custom',
+        command = [sys.executable, '-m', 'iskra_cli.main', 'chat', '--safe-mode', '--provider', 'custom',
                    '--base-url', url, '--model', 'safe-fixture', '--api-key', 'fixture', '-Q', '-q', 'SAFE_PROBE_NATIVE']
         proc = subprocess.Popen(command, cwd=harness['work'], env=env, stdin=subprocess.DEVNULL,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)

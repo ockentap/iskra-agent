@@ -12,7 +12,7 @@
  *
  * Runs on every OS. The Windows Desktop lane (.github/workflows/
  * windows-desktop-attach-e2e.yml) runs it on a real Windows runner against the
- * dev tree and, with HERMES_E2E_PACKAGED_EXE, against the electron-builder
+ * dev tree and, with ISKRA_E2E_PACKAGED_EXE, against the electron-builder
  * `--dir` build of the same commit.
  */
 
@@ -46,8 +46,8 @@ const nonce = Math.random().toString(36).slice(2, 8).replace(/[^a-z0-9]/g, 'x').
 const U = (n: number) => `U${n}-attach${nonce}`
 const A = (n: number) => `A${n}-attach${nonce}`
 
-const PYTHON = process.env.HERMES_E2E_PYTHON || (process.platform === 'win32' ? 'python' : 'python3')
-const PACKAGED_EXE = process.env.HERMES_E2E_PACKAGED_EXE || ''
+const PYTHON = process.env.ISKRA_E2E_PYTHON || (process.platform === 'win32' ? 'python' : 'python3')
+const PACKAGED_EXE = process.env.ISKRA_E2E_PACKAGED_EXE || ''
 
 function gatewayState(sandbox: CoreSandbox): Record<string, any> {
   try {
@@ -72,7 +72,7 @@ async function startGatewayFirst(sandbox: CoreSandbox): Promise<{ pid: number; l
   const log = path.join(sandbox.root, 'gateway-run.log')
   const out = fs.openSync(log, 'a')
 
-  const child = spawn(PYTHON, ['-m', 'hermes_cli.main', 'gateway', 'run'], {
+  const child = spawn(PYTHON, ['-m', 'iskra_cli.main', 'gateway', 'run'], {
     cwd: REPO_ROOT,
     env: coreAppEnv(sandbox),
     detached: true,

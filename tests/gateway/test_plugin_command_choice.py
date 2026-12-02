@@ -77,8 +77,8 @@ def _runner(adapter):
 
 @pytest.mark.asyncio
 async def test_a_chat_answers_the_plugin_command_choice_with_a_typed_number(monkeypatch):
-    from hermes_cli import plugins as plugins_mod
-    from hermes_cli.plugin_choices import ask_choice
+    from iskra_cli import plugins as plugins_mod
+    from iskra_cli.plugin_choices import ask_choice
     from tools import clarify_gateway
 
     adapter = _TextAdapter()
@@ -123,7 +123,7 @@ def test_a_local_viewer_answers_the_choice_while_its_slash_exec_waits(tmp_path):
         "model": {"provider": "custom", "default": "m", "base_url": "http://127.0.0.1:9/v1"},
         "platform_toolsets": {"cli": []}, "plugins": {"enabled": ["pick"]}}))
     env = child_env()
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(root),
+    env.update(HOME=str(user), USERPROFILE=str(user), ISKRA_HOME=str(home), PYTHONPATH=str(root),
                OPENAI_API_KEY="loopback-only", PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1")
 
     async def viewer(desc):

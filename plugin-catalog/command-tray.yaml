@@ -5,7 +5,7 @@ description: >-
   Session command tray — shell commands the Hermes agent ran via the terminal tool (success and
   failure). Desktop pane and /commands. No API keys. Disclosure — records terminal commands with
   exit code, workdir and a 160-char redacted output preview to
-  $HERMES_HOME/plugin-data/command-tray/state.json; the Desktop pane inserts text through Hermes
+  $ISKRA_HOME/plugin-data/command-tray/state.json; the Desktop pane inserts text through Hermes
   Desktop's internal hermes:composer-insert event (not a public SDK API) with clipboard fallback;
   no network.
 maintainer: aydnOktay

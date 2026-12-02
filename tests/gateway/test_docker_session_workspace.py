@@ -17,7 +17,7 @@ def home(tmp_path, monkeypatch):
     from tools import terminal_tool
     home = tmp_path / 'home'
     home.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('ISKRA_HOME', str(home))
     monkeypatch.delenv('TERMINAL_ENV', raising=False)
     monkeypatch.delenv('TERMINAL_CWD', raising=False)
     monkeypatch.delenv('TERMINAL_CONTAINER_PERSISTENT', raising=False)
@@ -91,7 +91,7 @@ def test_desktop_workspace_registration_preserves_unmounted_profile_sandbox(
 
     profile_home = home if profile == "default" else home / "profiles" / profile
     profile_home.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setenv("HERMES_HOME", str(profile_home))
+    monkeypatch.setenv("ISKRA_HOME", str(profile_home))
     workspaces = [tmp_path / "first", tmp_path / "second"]
     plans = []
     for index, workspace in enumerate(workspaces):
@@ -343,7 +343,7 @@ def test_named_launch_profiles_side_agent_keeps_its_sessions_workspace_container
     ws1.mkdir()
     beta = home / 'profiles' / 'beta'
     beta.mkdir(parents=True)
-    monkeypatch.setenv('HERMES_HOME', str(beta))  # `iskra -p beta gateway`
+    monkeypatch.setenv('ISKRA_HOME', str(beta))  # `iskra -p beta gateway`
     policy = _policy(beta, ws1, persistent=True)
     with _turn(policy, 'local-a'):
         session_key = _plan('local-a')[0]
@@ -385,7 +385,7 @@ def test_secondary_profiles_managed_worker_turn_keys_its_own_workspace_container
     ws1.mkdir()
     beta = home / 'profiles' / 'beta'
     beta.mkdir(parents=True)
-    monkeypatch.setenv('HERMES_HOME', str(beta))  # the worker process runs under its owning home
+    monkeypatch.setenv('ISKRA_HOME', str(beta))  # the worker process runs under its owning home
     policy = _policy(beta, ws1, persistent=True)
     seen = {}
 
@@ -411,7 +411,7 @@ def test_named_launch_profiles_managed_worker_turn_keeps_its_sessions_workspace_
     ws1.mkdir()
     beta = home / 'profiles' / 'beta'
     beta.mkdir(parents=True)
-    monkeypatch.setenv('HERMES_HOME', str(beta))
+    monkeypatch.setenv('ISKRA_HOME', str(beta))
     policy = _policy(beta, ws1, persistent=True)
     with _turn(policy, 'local-a'):
         session_key = _plan('local-a')[0]

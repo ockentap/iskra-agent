@@ -33,7 +33,7 @@ def test_voice_turn_routes_then_restores(tmp_path, monkeypatch, voice_window_ok)
             "custom_providers:\n  - name: voice\n"
             f"    base_url: {voice.base_url}\n    models:\n      voice-model:\n        context_length: {context}\n"
         ))
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("ISKRA_HOME", str(home))
         agent = _agent(home, main.base_url)
 
         first = agent.run_conversation("typed question")
@@ -132,7 +132,7 @@ def test_mid_voice_turn_reports_the_sessions_own_route(tmp_path, monkeypatch, se
                  f"    base_url: {voice.base_url}\n    model: voice-model\n    api_key: sk-fake-voice\n"
                  if separate_voice_model else "")
         home = write_hermes_home(tmp_path / ".hermes", main.base_url, extra_config=extra)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("ISKRA_HOME", str(home))
         agent = _agent(home, main.base_url)
         agent.reasoning_config = {"enabled": True, "effort": "low"}
         agent._voice_turn_pending = True

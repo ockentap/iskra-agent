@@ -2,7 +2,7 @@
 
 Sends REAL packages through the REAL sender to the REAL staging ingest
 service, then reports what the service acknowledged. Uses a throwaway
-HERMES_HOME so the operator's own telemetry state is untouched.
+ISKRA_HOME so the operator's own telemetry state is untouched.
 
 Usage:
     .venv/bin/python scripts/e2e_shared_metrics_staging.py
@@ -26,7 +26,7 @@ STAGING = "https://telemetry.staging-nousresearch.com/v1/telemetry"
 
 def main() -> int:
     scratch = Path(tempfile.mkdtemp(prefix="hermes-telemetry-e2e-"))
-    os.environ["HERMES_HOME"] = str(scratch)
+    os.environ["ISKRA_HOME"] = str(scratch)
 
     # Staging is selected by writing config into the THROWAWAY profile, not by
     # an environment override: a runtime env var that can retarget consented
@@ -40,11 +40,11 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    from hermes_cli.observability.shared_metrics import SharedMetricsStore
-    from hermes_cli.observability.shared_metrics_send_config import (
+    from iskra_cli.observability.shared_metrics import SharedMetricsStore
+    from iskra_cli.observability.shared_metrics_send_config import (
         resolve_send_config,
     )
-    from hermes_cli.observability.shared_metrics_sender import SharedMetricsSender
+    from iskra_cli.observability.shared_metrics_sender import SharedMetricsSender
 
     # Resolve through the real config path so this exercises what a user gets.
     import hermes_yaml as yaml
@@ -73,10 +73,10 @@ def main() -> int:
 
     # Open the consent window before the period, confirm it after — exactly
     # what the runtime reconciler does across two days of hook fires.
-    from hermes_cli.observability.shared_metrics_sender import (
+    from iskra_cli.observability.shared_metrics_sender import (
         reconcile_send_consent,
     )
-    from hermes_cli.sqlite_util import write_txn
+    from iskra_cli.sqlite_util import write_txn
 
     with store._connection() as connection:
         with write_txn(connection):
@@ -138,7 +138,7 @@ def main() -> int:
             )
         packages.append((package_id, metric_count))
 
-    print(f"scratch HERMES_HOME : {scratch}")
+    print(f"scratch ISKRA_HOME : {scratch}")
     print(f"endpoint            : {STAGING}")
     print(f"local install_id    : {real_install_id}")
     print(f"packages queued     : {len(packages)}")

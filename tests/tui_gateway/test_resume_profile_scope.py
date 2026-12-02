@@ -49,7 +49,7 @@ def homes(monkeypatch, tmp_path):
                         f"custom_providers:\n  - name: Local-Code\n    base_url: {_BASE_URL}\n    api_key: k-a\n")
     _write_home(secondary, "model:\n  default: local-code\n  provider: custom:local-vllm\n"
                            f"providers:\n  local-vllm:\n    api: {_BASE_URL}\n    api_key: k-b\n")
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("ISKRA_HOME", str(launch))
     monkeypatch.setattr(server, "_hermes_home", str(launch))
     monkeypatch.setattr(server, "_profile_home", lambda p: secondary if p == "b" else None)
     monkeypatch.setattr(server, "_get_db", lambda: storage_handle(launch))

@@ -143,13 +143,13 @@ _PY_RELEVANT_CONTRACT_FILES = {
     "apps/shared/src/gateway-contract.openrpc.json",
     # tests/gateway/test_control_socket_vectors.py (the public control-socket contract)
     "apps/shared/src/node/control-socket.vectors.json",
-    # tests/hermes_cli/test_desktop_slash_registry.py
+    # tests/iskra_cli/test_desktop_slash_registry.py
     "apps/desktop/src/lib/desktop-slash-registry.json",
     # tests/tui_gateway/test_show_reasoning_display_gate.py (card-tool names vs the gateway lifecycle set)
     "apps/desktop/src/lib/tool-render-class.ts",
     # tests/website/test_catalog_rules_mirror.py (docs page mirrors the canonical rules)
     "plugin-catalog/README.md",
-    # tests/hermes_cli/test_plugin_docs_public_imports.py (its examples import only the plugin API)
+    # tests/iskra_cli/test_plugin_docs_public_imports.py (its examples import only the plugin API)
     "plugins/AGENTS.md",
 }
 
@@ -185,8 +185,8 @@ _DESKTOP_UPDATER_FILES = {
     "apps/desktop/electron/remote-update-marker-programs.ts",
     "apps/desktop/electron/remote-update-marker-programs.test.ts",
     # Python the script runs: the post-update verify and the staged app swap.
-    "hermes_cli/desktop_update_verify.py",
-    "hermes_cli/main_desktop.py",
+    "iskra_cli/desktop_update_verify.py",
+    "iskra_cli/main_desktop.py",
     "tests/conftest.py",
     "pyproject.toml",
 }
@@ -200,7 +200,7 @@ _DESKTOP_UPDATER_FILES = {
 _SHARED_FIXTURE_CONSUMERS: dict[str, tuple[str, ...]] = {
     # A7 rule 7: the update-marker parse / judge / release corpus.
     "tests/fixtures/update_marker_corpus.json": (
-        "tests/hermes_cli/test_update_marker_corpus.py",  # Python: update_lock
+        "tests/iskra_cli/test_update_marker_corpus.py",  # Python: update_lock
         "apps/bootstrap-installer/src-tauri/src/marker_tests.rs",  # Rust: cargo test
         "apps/desktop/electron/update-marker-corpus.test.ts",  # Electron: vitest
         "tests/scripts/desktop_update/test_desktop_update_posix_marker_corpus.py",  # marker.sh
@@ -210,7 +210,7 @@ _SHARED_FIXTURE_CONSUMERS: dict[str, tuple[str, ...]] = {
     ),
     # Which halves a plugin folder ships: the gateway's and native Desktop's inspectors.
     "tests/fixtures/plugin_component_detection.json": (
-        "tests/hermes_cli/test_plugins_cmd_inspect.py",  # Python: detect_components
+        "tests/iskra_cli/test_plugins_cmd_inspect.py",  # Python: detect_components
         "apps/desktop/electron/desktop-plugin-install.test.ts",  # Electron: detectPluginComponents
     ),
 }
@@ -279,36 +279,36 @@ _DESKTOP_E2E_SHARED = (
 # does, so the real-update suites (Linux e2e-upgrade and the Windows
 # install + update journey, including its crash cells) must run on the PR.
 _UPDATE_PIPELINE = (
-    "hermes_cli/main.py",  # cmd_update: lock, pre-update backup, receipt boundary
-    "hermes_cli/main_dashboard.py",  # hangup protection + update.log mirror
-    "hermes_cli/main_web_build.py",  # completion's bytecode sweep and dropped-folder prune
+    "iskra_cli/main.py",  # cmd_update: lock, pre-update backup, receipt boundary
+    "iskra_cli/main_dashboard.py",  # hangup protection + update.log mirror
+    "iskra_cli/main_web_build.py",  # completion's bytecode sweep and dropped-folder prune
     # Prefix: main_desktop.py (staged Desktop swap / rebuild in the tail) and the
     # main_desktop_* siblings it imports (macOS signing identity).
-    "hermes_cli/main_desktop",
+    "iskra_cli/main_desktop",
     # Prefix: _early_recovery.py and its _early_recovery_* siblings (ZIP swap journal).
-    "hermes_cli/_early_recovery",  # interrupted pull / shim restore at launch
-    "hermes_cli/venv_sync.py",  # completion obligation + launch-time tail
-    "hermes_cli/source_",  # source_completion/_build/_releases/_check/_stamp
-    "hermes_cli/_launchers.py",
-    "hermes_cli/release_channels.py",
-    "hermes_cli/gitlock.py",  # git self-heal + partial-clone fetch
-    "hermes_cli/git_commit_graph.py",  # every update starts the install checkout's graph refresh
-    "hermes_cli/process_identity.py",  # marker owner liveness
-    "hermes_cli/runtime_state.py",
-    "hermes_cli/relaunch.py",
-    "hermes_cli/managed_uv.py",
-    "hermes_cli/npm_engine.py",
-    "hermes_cli/_scan_venv_blockers.py",
-    "hermes_cli/dashboard_procs.py",
-    "hermes_cli/desktop_update",  # desktop_update_verify
-    "hermes_cli/gateway.py",  # fleet restart / verify
-    "hermes_cli/gateway_windows",  # Windows pause / resume
-    "hermes_cli/gateway_launchd.py",
-    "hermes_cli/gateway_migrate",
-    "hermes_cli/gateway_supervised_restart.py",
-    "hermes_cli/gateway_restart_env.py",  # the fleet restart watcher's env
-    "hermes_cli/gateway_runtime_start.py",  # supervisor-marker strip for the watcher and the pause replay
-    "hermes_cli/git_pack_tidy.py",  # partial-clone pack tidy: every update's pre-fetch runs it
+    "iskra_cli/_early_recovery",  # interrupted pull / shim restore at launch
+    "iskra_cli/venv_sync.py",  # completion obligation + launch-time tail
+    "iskra_cli/source_",  # source_completion/_build/_releases/_check/_stamp
+    "iskra_cli/_launchers.py",
+    "iskra_cli/release_channels.py",
+    "iskra_cli/gitlock.py",  # git self-heal + partial-clone fetch
+    "iskra_cli/git_commit_graph.py",  # every update starts the install checkout's graph refresh
+    "iskra_cli/process_identity.py",  # marker owner liveness
+    "iskra_cli/runtime_state.py",
+    "iskra_cli/relaunch.py",
+    "iskra_cli/managed_uv.py",
+    "iskra_cli/npm_engine.py",
+    "iskra_cli/_scan_venv_blockers.py",
+    "iskra_cli/dashboard_procs.py",
+    "iskra_cli/desktop_update",  # desktop_update_verify
+    "iskra_cli/gateway.py",  # fleet restart / verify
+    "iskra_cli/gateway_windows",  # Windows pause / resume
+    "iskra_cli/gateway_launchd.py",
+    "iskra_cli/gateway_migrate",
+    "iskra_cli/gateway_supervised_restart.py",
+    "iskra_cli/gateway_restart_env.py",  # the fleet restart watcher's env
+    "iskra_cli/gateway_runtime_start.py",  # supervisor-marker strip for the watcher and the pause replay
+    "iskra_cli/git_pack_tidy.py",  # partial-clone pack tidy: every update's pre-fetch runs it
     "hermes_bootstrap.py",  # every launch's prepare_launch
     "hermes_constants.py",  # root home = update marker location
     "hermes_dir_acl.py",  # update restores the Windows user ACL on the home after elevation
@@ -332,32 +332,32 @@ _UPDATE_PIPELINE = (
 # module level and lazy) and every build script they run, and fails until each
 # one is routed to the suite below or is a _SHARED_HUBS entry.
 _UPDATE_ENTRY_POINTS = (
-    "hermes_cli/update_",
-    "hermes_cli/_update_",
-    "hermes_cli/source_",
-    "hermes_cli/old_updater",
-    "hermes_cli/_old_updater",
-    "hermes_cli/post_update",
-    "hermes_cli/venv_sync.py",
-    "hermes_cli/_early_recovery",
-    "hermes_cli/main_desktop.py",
-    "hermes_cli/desktop_update_verify.py",
-    "hermes_cli/desktop_build_lock.py",
-    "hermes_cli/subcommands/update",
+    "iskra_cli/update_",
+    "iskra_cli/_update_",
+    "iskra_cli/source_",
+    "iskra_cli/old_updater",
+    "iskra_cli/_old_updater",
+    "iskra_cli/post_update",
+    "iskra_cli/venv_sync.py",
+    "iskra_cli/_early_recovery",
+    "iskra_cli/main_desktop.py",
+    "iskra_cli/desktop_update_verify.py",
+    "iskra_cli/desktop_build_lock.py",
+    "iskra_cli/subcommands/update",
 )
 # The entry points that build or verify the Desktop app inside an update
 # (`hermes desktop --build-only`, the source build/completion that feeds it).
 _DESKTOP_BUILD_ENTRY_POINTS = (
-    "hermes_cli/source_build.py",
-    "hermes_cli/source_completion.py",
-    "hermes_cli/main_desktop.py",
-    "hermes_cli/desktop_update_verify.py",
-    "hermes_cli/desktop_build_lock.py",
+    "iskra_cli/source_build.py",
+    "iskra_cli/source_completion.py",
+    "iskra_cli/main_desktop.py",
+    "iskra_cli/desktop_update_verify.py",
+    "iskra_cli/desktop_build_lock.py",
 )
 # What the entry points import, outside the update_* family and the pipeline above.
 _UPDATE_DEPENDENCIES = (
-    "hermes_cli/_subprocess_compat.py",  # update git env, process-tree kill, PM git exposure
-    "hermes_cli/local_runtime/processes.py",  # bounded probes' spawn_server/job custody
+    "iskra_cli/_subprocess_compat.py",  # update git env, process-tree kill, PM git exposure
+    "iskra_cli/local_runtime/processes.py",  # bounded probes' spawn_server/job custody
     "agent/deadline.py",  # bounded probes' process-tree timeout cleanup
     # migrate_all_homes' second-hop provider/profile decisions, run on every update. Its
     # plugin-install branch (plugins_cmd, plugins_cmd_install) runs only for a home whose
@@ -368,42 +368,42 @@ _UPDATE_DEPENDENCIES = (
     "pm/install.py",  # also sealed()/lazy_installs_allowed(): every update's default-tool install
     "pm/packages.py",  # source_build's pnpm environment (pnpm_env)
     "pm/index_config.py",  # source_build's npmrc bridge (read_npmrc, user_npmrc, hermes_npmrc)
-    "hermes_cli/desktop_build_lock.py",
-    "hermes_cli/desktop_build_reuse.py",  # source_build keeps the packaged app when no input changed
-    "hermes_cli/desktop_release_holders.py",  # main_desktop names/closes a holder of release/ on a failed swap
-    "hermes_cli/memory_provider_migration.py",
-    "hermes_cli/left_core_migration/",  # source_build migrates plugins that left core
-    "hermes_cli/default_plugins.py",  # the update tail and boot bootstrap install catalog defaults
-    "hermes_cli/config_version_stamp.py",  # post_update converts legacy AGENT_BROWSER_* before stamping
-    "hermes_cli/web_build_limits.py",  # source_build caps the dashboard Node build
-    "hermes_cli/desktop_console.py",
-    "hermes_cli/bundled_app.py",
-    "hermes_cli/gui_uninstall.py",
-    "hermes_cli/linux_desktop_entry.py",
-    "hermes_cli/github_api.py",  # source_check's release lookup
-    "hermes_cli/build_info.py",
-    "hermes_cli/image_provenance.py",
-    "hermes_cli/backup.py",  # pre-update backup
-    "hermes_cli/backup_cron_prompts.py",  # restore_cron_prompt_fields_if_degraded (update_cmd_config)
-    "hermes_cli/backup_restore.py",
-    "hermes_cli/config_backend.py",  # update_channel writes the channel key through the seam
-    "hermes_cli/env_loader.py",  # update_proxy_env keeps proxy keys a .env load wrote
+    "iskra_cli/desktop_build_lock.py",
+    "iskra_cli/desktop_build_reuse.py",  # source_build keeps the packaged app when no input changed
+    "iskra_cli/desktop_release_holders.py",  # main_desktop names/closes a holder of release/ on a failed swap
+    "iskra_cli/memory_provider_migration.py",
+    "iskra_cli/left_core_migration/",  # source_build migrates plugins that left core
+    "iskra_cli/default_plugins.py",  # the update tail and boot bootstrap install catalog defaults
+    "iskra_cli/config_version_stamp.py",  # post_update converts legacy AGENT_BROWSER_* before stamping
+    "iskra_cli/web_build_limits.py",  # source_build caps the dashboard Node build
+    "iskra_cli/desktop_console.py",
+    "iskra_cli/bundled_app.py",
+    "iskra_cli/gui_uninstall.py",
+    "iskra_cli/linux_desktop_entry.py",
+    "iskra_cli/github_api.py",  # source_check's release lookup
+    "iskra_cli/build_info.py",
+    "iskra_cli/image_provenance.py",
+    "iskra_cli/backup.py",  # pre-update backup
+    "iskra_cli/backup_cron_prompts.py",  # restore_cron_prompt_fields_if_degraded (update_cmd_config)
+    "iskra_cli/backup_restore.py",
+    "iskra_cli/config_backend.py",  # update_channel writes the channel key through the seam
+    "iskra_cli/env_loader.py",  # update_proxy_env keeps proxy keys a .env load wrote
     "agent/proxy_bypass.py",  # update_proxy_env reads NO_PROXY entries with it
-    "hermes_cli/relay_plugin_migrate.py",
-    "hermes_cli/macos_tcc_anchor.py",
-    "hermes_cli/model_catalog.py",
-    "hermes_cli/sqlite_runtime.py",
-    "hermes_cli/sqlite_safe_read.py",
-    "hermes_cli/sizefmt.py",
-    "hermes_cli/tools_config_cua.py",
-    "hermes_cli/_startup_fast.py",
-    "hermes_cli/_parser.py",
-    "hermes_cli/gateway_multiplex_mode.py",
-    "hermes_cli/plugin_catalog.py",
-    "hermes_cli/plugins_auto_update.py",  # update_cmd_maint's catalog-pin notice after the code swap
-    "hermes_cli/steward.py",
-    "hermes_cli/observability/shared_metrics_update.py",
-    "hermes_cli/main_install_repair.py",
+    "iskra_cli/relay_plugin_migrate.py",
+    "iskra_cli/macos_tcc_anchor.py",
+    "iskra_cli/model_catalog.py",
+    "iskra_cli/sqlite_runtime.py",
+    "iskra_cli/sqlite_safe_read.py",
+    "iskra_cli/sizefmt.py",
+    "iskra_cli/tools_config_cua.py",
+    "iskra_cli/_startup_fast.py",
+    "iskra_cli/_parser.py",
+    "iskra_cli/gateway_multiplex_mode.py",
+    "iskra_cli/plugin_catalog.py",
+    "iskra_cli/plugins_auto_update.py",  # update_cmd_maint's catalog-pin notice after the code swap
+    "iskra_cli/steward.py",
+    "iskra_cli/observability/shared_metrics_update.py",
+    "iskra_cli/main_install_repair.py",
     "hermes_logging.py",
     "hermes_platform/host/__init__.py",
     "hermes_platform/host/facts.py",
@@ -421,7 +421,7 @@ _UPDATE_DEPENDENCIES = (
     # tui, web, desktop and their shared frontend-common).
     "scripts/build/",
     "apps/desktop/scripts/build-webapp.mjs",  # source_build's Webapp renderer build
-    "hermes_cli/webapp.py",  # source_build rebuilds the Webapp bundle a home serves
+    "iskra_cli/webapp.py",  # source_build rebuilds the Webapp bundle a home serves
     "gateway/webapp_listener.py",  # source_build reads which homes serve the Webapp
 )
 # General-purpose modules an entry point imports but that half the product
@@ -431,10 +431,10 @@ _UPDATE_DEPENDENCIES = (
 # them run on most PRs. Never an update-specific module: own those above.
 HUB_MIN_IMPORTERS = 25
 _SHARED_HUBS = frozenset({
-    "hermes_cli/__init__.py",
-    "hermes_cli/config.py",
-    "hermes_cli/profiles.py",
-    "hermes_cli/version_info.py",
+    "iskra_cli/__init__.py",
+    "iskra_cli/config.py",
+    "iskra_cli/profiles.py",
+    "iskra_cli/version_info.py",
     "utils/__init__.py",
     "persistence_assembly.py",
     "agent/__init__.py",
@@ -475,32 +475,32 @@ _E2E_LANES: dict[str, tuple[str, ...]] = {
         "pm/",
         "scripts/install.",
         "setup-hermes.sh",
-        "hermes_cli/update_",
-        "hermes_cli/_update_",
-        "hermes_cli/old_updater",
-        # The downgrade refusal (hermes_cli/update_downgrade_guard.py) and the search-index notice
-        # (hermes_cli/update_cmd_maint.py) read state.db through the store admin: its contract, the
+        "iskra_cli/update_",
+        "iskra_cli/_update_",
+        "iskra_cli/old_updater",
+        # The downgrade refusal (iskra_cli/update_downgrade_guard.py) and the search-index notice
+        # (iskra_cli/update_cmd_maint.py) read state.db through the store admin: its contract, the
         # ledger probes and read-only URI, and the stored FTS layout read.
         "persistence/core/admin.py",
         "persistence/sqlite/admin/_backup.py",
         "persistence/sqlite/_state/holders.py",
         "persistence/sqlite/admin/_maintenance.py",
         "persistence/sqlite/_schema_ddl.py",
-        "hermes_cli/_old_updater",
-        "hermes_cli/post_update",
-        "hermes_cli/config_migrations",
-        "hermes_cli/subcommands/update",
-        "hermes_cli/install_",
-        "hermes_cli/_install_",
+        "iskra_cli/_old_updater",
+        "iskra_cli/post_update",
+        "iskra_cli/config_migrations",
+        "iskra_cli/subcommands/update",
+        "iskra_cli/install_",
+        "iskra_cli/_install_",
         # The module-rename finder and its table: every update entry point installs it, and a move
         # changes the table.
         "hermes_agent/__init__.py",
         "hermes_agent/compat/",
-        "hermes_cli/main_install",
-        # The old-backend notice (hermes_cli/update_backend_notice.py) reads the backend-migration marker.
-        "hermes_cli/backend_migration_marker.py",
+        "iskra_cli/main_install",
+        # The old-backend notice (iskra_cli/update_backend_notice.py) reads the backend-migration marker.
+        "iskra_cli/backend_migration_marker.py",
         # The same notice asks whether a plugin runs the profile elsewhere, and prints nothing when one does.
-        "hermes_cli/profiles_run_elsewhere.py",
+        "iskra_cli/profiles_run_elsewhere.py",
         *_UPDATE_PIPELINE,
         *_UPDATE_ENTRY_POINTS,
         *_UPDATE_DEPENDENCIES,
@@ -544,22 +544,22 @@ _E2E_LANES: dict[str, tuple[str, ...]] = {
         "apps/desktop/electron/app-installer-file",
         "scripts/desktop-update/",
         "scripts/install.sh",
-        "hermes_cli/update_",
-        "hermes_cli/main_desktop",  # the entry point and the main_desktop_* siblings it imports
+        "iskra_cli/update_",
+        "iskra_cli/main_desktop",  # the entry point and the main_desktop_* siblings it imports
         *_DESKTOP_BUILD_ENTRY_POINTS,
         *_UPDATE_DEPENDENCIES,
         # Pipeline modules the Desktop build entry points import directly.
-        "hermes_cli/main.py",  # `hermes desktop --build-only`
-        "hermes_cli/venv_sync.py",
-        "hermes_cli/source_stamp.py",
+        "iskra_cli/main.py",  # `hermes desktop --build-only`
+        "iskra_cli/venv_sync.py",
+        "iskra_cli/source_stamp.py",
         # Imported by the Desktop build's scripts (scripts/build/desktop.mjs closure).
         "apps/desktop/product-identity.cjs",
         "scripts/msix-shared.mjs",
         # The launchers the Desktop relaunches through reach the launch-time repair first.
-        "hermes_cli/_launchers.py",
+        "iskra_cli/_launchers.py",
         # The backend's /api/health `commit`, which the Desktop compares to the checkout
         # before attaching to a running backend after an update.
-        "hermes_cli/web_routers/status.py",
+        "iskra_cli/web_routers/status.py",
     ),
 }
 

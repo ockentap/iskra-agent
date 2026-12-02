@@ -116,7 +116,7 @@ class TestLoadMCPConfig:
                 "env": {},
             }
         }
-        with patch("hermes_cli.config.load_config", return_value={"mcp_servers": servers}):
+        with patch("iskra_cli.config.load_config", return_value={"mcp_servers": servers}):
             from tools.mcp.config import _load_mcp_config
             result = _load_mcp_config()
             assert "filesystem" in result
@@ -124,7 +124,7 @@ class TestLoadMCPConfig:
 
     def test_mcp_servers_not_dict_returns_empty(self):
         """mcp_servers set to non-dict value -> empty dict."""
-        with patch("hermes_cli.config.load_config", return_value={"mcp_servers": "invalid"}):
+        with patch("iskra_cli.config.load_config", return_value={"mcp_servers": "invalid"}):
             from tools.mcp.config import _load_mcp_config
             result = _load_mcp_config()
             assert result == {}
@@ -140,9 +140,9 @@ class TestLoadMCPConfig:
         }
         manager = SimpleNamespace(get_portable_mcp_servers=lambda: portable)
         with (
-            patch("hermes_cli.config.load_config", return_value={"mcp_servers": native}),
-            patch("hermes_cli.plugins.discover_plugins"),
-            patch("hermes_cli.plugins.get_plugin_manager", return_value=manager),
+            patch("iskra_cli.config.load_config", return_value={"mcp_servers": native}),
+            patch("iskra_cli.plugins.discover_plugins"),
+            patch("iskra_cli.plugins.get_plugin_manager", return_value=manager),
             patch.dict(os.environ, {"PORT": "3000"}),
         ):
             from tools.mcp.config import _load_mcp_config
@@ -157,8 +157,8 @@ class TestLoadMCPConfig:
     ):
         import json
         import hermes_yaml as yaml
-        from hermes_cli.agent_plugins import MCP_SCHEMA_V1, PLUGIN_SCHEMA_V1
-        from hermes_cli import plugins as plugins_mod
+        from iskra_cli.agent_plugins import MCP_SCHEMA_V1, PLUGIN_SCHEMA_V1
+        from iskra_cli import plugins as plugins_mod
 
         home = tmp_path / "home"
         plugin = home / "plugins" / "portable"
@@ -182,8 +182,8 @@ class TestLoadMCPConfig:
         )
         bundled = tmp_path / "bundled"
         bundled.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(home))
-        monkeypatch.setenv("HERMES_BUNDLED_PLUGINS", str(bundled))
+        monkeypatch.setenv("ISKRA_HOME", str(home))
+        monkeypatch.setenv("ISKRA_BUNDLED_PLUGINS", str(bundled))
         monkeypatch.setattr(plugins_mod, "_plugin_manager", None)
 
         from tools.mcp.config import _load_mcp_config
@@ -2531,7 +2531,7 @@ class TestDiscoveryConnectConcurrency:
             return []
 
         with patch("tools.mcp.config._load_mcp_config", return_value=server_names), \
-             patch("hermes_cli.config.load_config", return_value={"mcp": {"discovery_concurrency": cap}}), \
+             patch("iskra_cli.config.load_config", return_value={"mcp": {"discovery_concurrency": cap}}), \
              patch("tools.mcp.discovery._discover_and_register_server", side_effect=tracked_register), \
              patch("tools.mcp.client._MCP_AVAILABLE", True), \
              patch("tools.mcp.registration._existing_tool_names", return_value=[]):

@@ -15,7 +15,7 @@ from pm.environments import install_state_dir, install_state_permission_message
 
 @pytest.mark.parametrize("phase", ["preparation", "activation"])
 def test_bootstrap_reports_unwritable_install_once(tmp_path, monkeypatch, phase):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "home"))
     root = Path(__file__).resolve().parents[2]
     target = install_state_dir(root) / (
         "pm-runtime/.prepare.lock" if phase == "preparation" else ".install.lock"
@@ -25,7 +25,7 @@ import errno
 import sys
 import pm.environments as environments
 target, phase = sys.argv[1:3]
-from hermes_cli import _early_recovery, venv_sync
+from iskra_cli import _early_recovery, venv_sync
 
 def denied(*args, **kwargs):
     raise PermissionError(errno.EACCES, "Permission denied", target)
@@ -53,7 +53,7 @@ import hermes_bootstrap
 
 
 def test_pm_repair_reports_unwritable_runtime_without_traceback(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "home"))
     root = Path(__file__).resolve().parents[2]
     target = install_state_dir(root) / "pm-runtime" / ".prepare.lock"
     code = """
@@ -84,7 +84,7 @@ raise SystemExit(main(["repair"]))
     exc = PermissionError(13, "Permission denied", str(outside))
     assert install_state_permission_message(root, exc) is None
 
-    from hermes_cli import _early_recovery
+    from iskra_cli import _early_recovery
 
     project = tmp_path / "source"
     project.mkdir()

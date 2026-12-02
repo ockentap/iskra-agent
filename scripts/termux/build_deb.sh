@@ -77,13 +77,13 @@ if [ -n "$COMMIT_MODE" ] || [ -n "$RELEASE_COMMIT" ]; then
     [ "$COMMIT" = "$SELECTED_COMMIT" ] || fail "checkout HEAD $(echo "$COMMIT" | cut -c1-12) is not the requested commit"
     if [ -n "$RELEASE_COMMIT" ]; then
         DEB_VERSION="$(python3 "$HERE/deb_version.py" "$TAG")" || fail "version derivation failed for tag $TAG"
-        export HERMES_PAYLOAD_TAG="$TAG"
+        export ISKRA_PAYLOAD_TAG="$TAG"
         # A commit build's claim (commit.<stamp>-vX.Y.Z) keeps the commit identity: its stamp says
         # source commit-build, so the installed package refuses updates.
         if [ "$(python3 "$HERE/deb_version.py" --channel "$TAG")" = commit ]; then
-            export HERMES_BUILD_COMMIT="$COMMIT"
+            export ISKRA_BUILD_COMMIT="$COMMIT"
         else
-            unset HERMES_BUILD_COMMIT
+            unset ISKRA_BUILD_COMMIT
         fi
     else
         # A tagless commit build reads its version from the checkout.
@@ -96,11 +96,11 @@ print(version_at(Path(sys.argv[2]), sys.argv[3]))
 PY
         )" || fail "commit version admission failed"
         DEB_VERSION="${PY_VERSION}+commit${COMMIT_MODE:0:12}"
-        export HERMES_PAYLOAD_TAG=""
-        export HERMES_BUILD_COMMIT="$COMMIT_MODE"
+        export ISKRA_PAYLOAD_TAG=""
+        export ISKRA_BUILD_COMMIT="$COMMIT_MODE"
     fi
 else
-    unset HERMES_BUILD_COMMIT
+    unset ISKRA_BUILD_COMMIT
     COMMIT="$(git -C "$REPO_ABS" rev-parse --verify "refs/tags/$TAG^{commit}")" \
         || fail "tag $TAG not found in $REPO_ABS"
 fi
@@ -186,10 +186,10 @@ docker run --rm --platform linux/arm64 \
         mkdir -p "$PREFIX" 2>/dev/null || true
         PY="$PREFIX/lib/hermes-agent/tools/python$PREFIX/bin/python3.14"
         ROOT="$PREFIX/lib/hermes-agent"
-        export HERMES_RUNTIME_DIR="$ROOT/tools"
+        export ISKRA_RUNTIME_DIR="$ROOT/tools"
         mkdir -p "$PREFIX/tmp"
-        HERMES_HOME="$(mktemp -d "$PREFIX/tmp/hermes-pm-XXXXXX")"
-        export HERMES_HOME
+        ISKRA_HOME="$(mktemp -d "$PREFIX/tmp/hermes-pm-XXXXXX")"
+        export ISKRA_HOME
         "$PY" "$ROOT/app/scripts/termux/build_environment.py" assemble \
             --root "$ROOT" --python "$PY" --requirements "$ROOT/.work/resolved-reqs.txt"
     ' || fail "venv assembly failed inside the container (offline wheelhouse install)"
@@ -199,18 +199,18 @@ trap - EXIT
 mv "$ASSEMBLY/venv" "$ASSEMBLY/pm-runtime" "$PAYLOAD_ABS/"
 rm -rf "$ASSEMBLY"
 
-# The install-method stamp (code-scoped, next to hermes_cli/): the deb IS
+# The install-method stamp (code-scoped, next to iskra_cli/): the deb IS
 # the Termux apt distribution, and detect_install_method reads this marker
 # to route hermes update -> pkg upgrade remediation.
 printf 'apt\n' > "$PAYLOAD_ABS/app/.install_method"
 
 # The shared stamp writer records the apt-termux update owner.
-# Commit mode exports HERMES_BUILD_COMMIT and leaves the tag empty.
+# Commit mode exports ISKRA_BUILD_COMMIT and leaves the tag empty.
 # 'runtime', not 'bundled': the deb ships a runtime but no Electron app,
 # and 'bundled' readers (data cleanup) go looking for the enclosing app.
 log "Writing app/install-stamp.json"
-HERMES_PAYLOAD_TAG="$TAG" \
-HERMES_DESKTOP_VARIANT=runtime \
+ISKRA_PAYLOAD_TAG="$TAG" \
+ISKRA_DESKTOP_VARIANT=runtime \
 python3 "$REPO_ABS/scripts/write_install_stamp.py" \
     --output "$PAYLOAD_ABS/app/install-stamp.json" \
     --commit "$COMMIT" \

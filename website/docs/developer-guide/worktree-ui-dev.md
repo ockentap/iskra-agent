@@ -29,8 +29,8 @@ Two env vars name the canonical checkout:
 
 | Variable | Meaning |
 |----------|---------|
-| `HERMES_MAIN_CHECKOUT` | The deps checkout — where `node_modules` really lives, and whose `.venv/bin/python` runs the backend. |
-| `HERMES_GUI_DEPS_CHECKOUT` | Where the desktop deps (`apps/desktop/node_modules`) live. Defaults to `HERMES_MAIN_CHECKOUT`; override only if you keep desktop deps elsewhere. |
+| `ISKRA_MAIN_CHECKOUT` | The deps checkout — where `node_modules` really lives, and whose `.venv/bin/python` runs the backend. |
+| `ISKRA_GUI_DEPS_CHECKOUT` | Where the desktop deps (`apps/desktop/node_modules`) live. Defaults to `ISKRA_MAIN_CHECKOUT`; override only if you keep desktop deps elsewhere. |
 
 Neither is read by Iskra itself — they're private to these helpers. The variables Iskra *does* read are covered in [Environment Variables](../reference/environment-variables.md).
 
@@ -43,14 +43,14 @@ htui() {
   local root
   root="$(_hermes_root)" || { echo "htui: not in a Iskra checkout" >&2; return 1; }
   ( cd "$root" && PYTHONPATH="$root" \
-      "$HERMES_MAIN_CHECKOUT/.venv/bin/python" -m hermes_cli.main --tui --dev "$@" )
+      "$ISKRA_MAIN_CHECKOUT/.venv/bin/python" -m iskra_cli.main --tui --dev "$@" )
 }
 ```
 
-`--dev` compiles from source, so it links `ui-tui/node_modules` from `HERMES_MAIN_CHECKOUT` when the root lockfile matches and installs locally otherwise (see [`_hermes_root` / linking helpers](#shared-helpers)).
+`--dev` compiles from source, so it links `ui-tui/node_modules` from `ISKRA_MAIN_CHECKOUT` when the root lockfile matches and installs locally otherwise (see [`_hermes_root` / linking helpers](#shared-helpers)).
 
-:::warning `--dev` and `HERMES_TUI_DIR` are mutually exclusive
-`HERMES_TUI_DIR` points Iskra at a *prebuilt* bundle (Nix, system packages), which has no source to hot-reload. If it's set in your shell, `iskra --tui --dev` exits with an error. Run `unset HERMES_TUI_DIR` before `htui`.
+:::warning `--dev` and `ISKRA_TUI_DIR` are mutually exclusive
+`ISKRA_TUI_DIR` points Iskra at a *prebuilt* bundle (Nix, system packages), which has no source to hot-reload. If it's set in your shell, `iskra --tui --dev` exits with an error. Run `unset ISKRA_TUI_DIR` before `htui`.
 :::
 
 ## `hgui` — desktop app from the worktree
@@ -73,7 +73,7 @@ hgui() (
   done
 
   root="$(_hermes_root)" || { print -u2 'hgui: not in a Iskra checkout'; return 1; }
-  deps="${HERMES_GUI_DEPS_CHECKOUT:-$HERMES_MAIN_CHECKOUT}"
+  deps="${ISKRA_GUI_DEPS_CHECKOUT:-$ISKRA_MAIN_CHECKOUT}"
   desktop="$root/apps/desktop"
 
   if cmp -s "$root/pnpm-lock.yaml" "$deps/pnpm-lock.yaml"; then
@@ -85,14 +85,14 @@ hgui() (
 
   cd "$desktop" || return 1
   export PATH="$desktop/node_modules/.bin:$root/node_modules/.bin:$PATH"
-  export HERMES_DESKTOP_HERMES_ROOT="$root"
-  export HERMES_DESKTOP_PYTHON="$HERMES_MAIN_CHECKOUT/.venv/bin/python"
-  export HERMES_DESKTOP_CWD="$root"
-  export HERMES_DESKTOP_DEV_SERVER="http://127.0.0.1:$vite_port"
-  export HERMES_DESKTOP_CDP_PORT="$cdp_port"
-  export HERMES_DESKTOP_USER_DATA_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/hermes-hgui/slot-$slot"
+  export ISKRA_DESKTOP_ISKRA_ROOT="$root"
+  export ISKRA_DESKTOP_PYTHON="$ISKRA_MAIN_CHECKOUT/.venv/bin/python"
+  export ISKRA_DESKTOP_CWD="$root"
+  export ISKRA_DESKTOP_DEV_SERVER="http://127.0.0.1:$vite_port"
+  export ISKRA_DESKTOP_CDP_PORT="$cdp_port"
+  export ISKRA_DESKTOP_USER_DATA_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/hermes-hgui/slot-$slot"
   # A userData override would otherwise also relocate the agent's home.
-  export HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
+  export ISKRA_HOME="${ISKRA_HOME:-$HOME/.hermes}"
   export XCURSOR_SIZE=24
 
   # Mirror the dev scripts, replacing their fixed ports. No repo edits needed.
@@ -102,11 +102,11 @@ hgui() (
 )
 ```
 
-For example, after setting `HERMES_MAIN_CHECKOUT` and sourcing the helpers:
+For example, after setting `ISKRA_MAIN_CHECKOUT` and sourcing the helpers:
 
 ```bash
 # Terminal 1: main checkout
-cd "$HERMES_MAIN_CHECKOUT"
+cd "$ISKRA_MAIN_CHECKOUT"
 HGUI_SLOT=0 hgui
 
 # Terminal 2: an existing worktree
@@ -119,18 +119,18 @@ Slot `0` uses ports `5174`/`9222`; slot `1` uses `5175`/`9223`. Slots are caller
 | Variable | Role in `hgui` |
 |----------|----------------|
 | `HGUI_SLOT` | Helper-only slot number, `0`–`9`; not a Iskra setting. |
-| `HERMES_DESKTOP_HERMES_ROOT` | Runs the backend from this worktree, not the packaged/PATH runtime. |
-| `HERMES_DESKTOP_PYTHON` | Reuses the main checkout's Python environment. Adjust for an installation that uses `venv` rather than `.venv`. |
-| `HERMES_DESKTOP_CWD` | Roots new desktop work in the worktree. |
-| `HERMES_DESKTOP_DEV_SERVER` | Points Electron at this instance's Vite server. |
-| `HERMES_DESKTOP_CDP_PORT` | Gives each instance its own renderer debugging port. |
-| `HERMES_DESKTOP_USER_DATA_DIR` | Separates Electron's single-instance lock, browser storage, and desktop preferences. |
-| `HERMES_HOME` | Explicitly preserves the agent home despite the Electron user-data override. |
+| `ISKRA_DESKTOP_ISKRA_ROOT` | Runs the backend from this worktree, not the packaged/PATH runtime. |
+| `ISKRA_DESKTOP_PYTHON` | Reuses the main checkout's Python environment. Adjust for an installation that uses `venv` rather than `.venv`. |
+| `ISKRA_DESKTOP_CWD` | Roots new desktop work in the worktree. |
+| `ISKRA_DESKTOP_DEV_SERVER` | Points Electron at this instance's Vite server. |
+| `ISKRA_DESKTOP_CDP_PORT` | Gives each instance its own renderer debugging port. |
+| `ISKRA_DESKTOP_USER_DATA_DIR` | Separates Electron's single-instance lock, browser storage, and desktop preferences. |
+| `ISKRA_HOME` | Explicitly preserves the agent home despite the Electron user-data override. |
 
 Each slot starts with fresh desktop preferences and remembers them on later launches. This example does not copy browser storage, saved navigation, or backend ownership from a running app.
 
 :::warning Separate desktops are not separate agent data
-The default `HERMES_HOME` is shared: sessions, configuration, credentials, and profiles remain the same. Avoid editing the same conversation from both instances. For destructive tests or incompatible database migrations, pass a separate temporary `HERMES_HOME` and configure that sandbox independently.
+The default `ISKRA_HOME` is shared: sessions, configuration, credentials, and profiles remain the same. Avoid editing the same conversation from both instances. For destructive tests or incompatible database migrations, pass a separate temporary `ISKRA_HOME` and configure that sandbox independently.
 :::
 
 Quit the app normally or press Ctrl-C in its launching terminal. `concurrently -k` manages its own child commands, and Electron owns its backend shutdown. Do not add a global `killport`, `pkill electron`, or a sweep of all `serve`/`dashboard --port 0` processes: those can terminate another instance. Remove the old `_hermes_gui_cleanup` trap if replacing an earlier version of this helper.
@@ -144,7 +144,7 @@ Both functions resolve the enclosing checkout and link deps the same way:
 _hermes_root() {
   local root
   root="$(git rev-parse --show-toplevel 2>/dev/null)" || return 1
-  [[ -f "$root/hermes_cli/main.py" && -d "$root/ui-tui" ]] && print -r "$root"
+  [[ -f "$root/iskra_cli/main.py" && -d "$root/ui-tui" ]] && print -r "$root"
 }
 
 # Symlink node_modules from the deps checkout — never over an existing tree.
@@ -162,7 +162,7 @@ A symlink to a divergent `node_modules` is worse than no install — the worktre
 ## See also
 
 - [Git Worktrees](../user-guide/git-worktrees.md) — the isolation model these helpers build on
-- [TUI](../user-guide/tui.md) — `iskra --tui --dev` and the `HERMES_TUI_DIR` prebuild path
+- [TUI](../user-guide/tui.md) — `iskra --tui --dev` and the `ISKRA_TUI_DIR` prebuild path
 - [Desktop App](../user-guide/desktop.md) — building from source and the backend resolution ladder
 - [`apps/desktop/README.md`](https://github.com/ockentap/iskra-agent/blob/main/apps/desktop/README.md) — dev server, sandbox script, and packaging
-- [Environment Variables](../reference/environment-variables.md) — every `HERMES_*` variable Iskra reads
+- [Environment Variables](../reference/environment-variables.md) — every `ISKRA_*` variable Iskra reads

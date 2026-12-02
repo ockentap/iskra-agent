@@ -249,9 +249,9 @@ def scenario(tmp_path_factory: pytest.TempPathFactory):
                 "XDG_CACHE_HOME", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"):
         env.pop(key, None)
     # Host rendezvous stays inside the tmp root: the developer's live gateway is never seen.
-    env.update(HERMES_GATEWAY_LOCK_DIR=str(root / "locks"), HERMES_GATEWAY_MAX_STARTS="0")
+    env.update(ISKRA_GATEWAY_LOCK_DIR=str(root / "locks"), ISKRA_GATEWAY_MAX_STARTS="0")
     out, viewers, facts = open(log, "wb"), [], {}
-    gateway = subprocess.Popen([python_exe(), "-m", "hermes_cli.main", "gateway", "run", "--quiet"],
+    gateway = subprocess.Popen([python_exe(), "-m", "iskra_cli.main", "gateway", "run", "--quiet"],
                                cwd=str(home), env=env, stdin=subprocess.DEVNULL, stdout=out,
                                stderr=subprocess.STDOUT)
 

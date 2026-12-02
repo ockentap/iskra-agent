@@ -80,7 +80,7 @@ def test_oauth_rejection_chat_text_names_the_provider_slug_and_the_failing_profi
     profile_home = tmp_path / ".hermes" / "profiles" / "codex"
     profile_home.mkdir(parents=True)
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(profile_home))
+    monkeypatch.setenv("ISKRA_HOME", str(profile_home))
     hints = []
 
     class _Recorder(_Agent):

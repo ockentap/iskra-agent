@@ -136,7 +136,7 @@ added = subprocess.run(["git", "-C", str(root), "diff", "--name-only", "--diff-f
                         *[f"{t}/*.py" for t in tops]], capture_output=True, text=True).stdout.split()
 added = [a[:-3].replace("/", ".") for a in added if "/tests/" not in a and not a.endswith("__init__.py")][:3]
 bad = []
-for name in tops + ["hermes_cli.main", "run_agent", "hermes_state"] + added:
+for name in tops + ["iskra_cli.main", "run_agent", "hermes_state"] + added:
     try:
         mod = importlib.import_module(name)
     except BaseException as exc:
@@ -240,7 +240,7 @@ def user_config(base_url: str, version: int) -> str:
 
 def _base_config_version(leg: Leg) -> int:
     """The N-1 schema version, as N-1's own code reports it (imported in the N-1 install's venv)."""
-    cp = leg.run("-c", "from hermes_cli.config_defaults import DEFAULT_CONFIG; print(DEFAULT_CONFIG['_config_version'])",
+    cp = leg.run("-c", "from iskra_cli.config_defaults import DEFAULT_CONFIG; print(DEFAULT_CONFIG['_config_version'])",
                  argv0=leg.python)
     assert cp.returncode == 0, "could not import the N-1 DEFAULT_CONFIG:\n" + H.describe(cp)
     return int(cp.stdout.strip().splitlines()[-1])
@@ -291,7 +291,7 @@ class Leg:
 
 
 # Each sandboxed command gets a fresh PID namespace, so pids restart at 2 every time. The update
-# marker a killed run leaves (``$HERMES_HOME/.hermes-update-in-progress``) holds its pid; if the
+# marker a killed run leaves (``$ISKRA_HOME/.hermes-update-in-progress``) holds its pid; if the
 # retry came up under the SAME pid it would see a "live" holder that is really itself, an
 # artefact of the harness, not of a user retrying later (the killed pid is dead for them). So
 # the killed run's updater is pid 3 (a non-exec shell is pid 2) and every retry's updater is
@@ -386,7 +386,7 @@ def make_leg(root: Path, template_home: Path | None, base: str | None = None) ->
                         env=uv_env, capture_output=True, text=True, timeout=1800, check=False)
     assert cp.returncode == 0, f"N-1 venv install from its uv.lock failed:\n{cp.stderr[-4000:]}"
     env_probe = H.isolated_env(root)
-    hermes_home = Path(env_probe["HERMES_HOME"])
+    hermes_home = Path(env_probe["ISKRA_HOME"])
     if template_home is not None:
         shutil.rmtree(hermes_home)
         shutil.copytree(template_home, hermes_home, symlinks=True, ignore=_sockets)
@@ -458,12 +458,12 @@ def migrate_oracle(leg: Leg, name: str, before: bytes) -> bytes:
     if oroot.exists():
         shutil.rmtree(oroot)
     env = H.isolated_env(oroot, pythonpath=H.WORKTREE)
-    home = Path(env["HERMES_HOME"])
+    home = Path(env["ISKRA_HOME"])
     (home / "config.yaml").write_bytes(before)
     src_env = _profile_homes(leg)[name] / ".env"
     if src_env.exists():
         shutil.copy2(src_env, home / ".env")
-    code = "from hermes_cli.config import migrate_config; migrate_config(interactive=False, quiet=True)"
+    code = "from iskra_cli.config import migrate_config; migrate_config(interactive=False, quiet=True)"
     # HEAD's test interpreter, however the runner got it: <checkout>/.venv exists only in CI's checkout.
     cp = H.run([sys.executable, "-c", code],
                env=env, cwd=H.WORKTREE, writable=[oroot], timeout=CLI_TIMEOUT)
@@ -564,7 +564,7 @@ def provider():
 
 @pytest.fixture(scope="module")
 def template_home(tmp_path_factory, provider) -> Path:
-    """HERMES_HOME populated by the N-1 CLI itself (sessions, profile, cron, config)."""
+    """ISKRA_HOME populated by the N-1 CLI itself (sessions, profile, cron, config)."""
     seed = make_leg(tmp_path_factory.mktemp("seed"), None)
     version = _base_config_version(seed)
     cfg = user_config(provider.base_url, version)

@@ -21,7 +21,7 @@ logger = logging.getLogger("tools.terminal_tool")
 
 # Placeholder for the watchdog's ``read -t`` seconds. ``_prepare_command`` cannot know the
 # command's timeout, so ``BaseEnvironment.execute`` fills it via ``fill_timeout_token``.
-SUDO_ASKPASS_TIMEOUT_TOKEN = "__HERMES_SUDO_ASKPASS_T__"
+SUDO_ASKPASS_TIMEOUT_TOKEN = "__ISKRA_SUDO_ASKPASS_T__"
 
 # Extra seconds the watchdog waits past the command's own timeout.
 _TIMEOUT_SLACK_S = 30

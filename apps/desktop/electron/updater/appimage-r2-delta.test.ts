@@ -290,8 +290,8 @@ describe('Linux AppImage single-range differential downloads against R2-strict e
   it('bakes single-range config into electron-builder linux.publish so default app-update.yml uses single ranges', async () => {
     const publicBase = 'https://hermes-assets.nousresearch.com'
     vi.stubEnv('CLOUDFLARE_R2_PUBLIC_URL', publicBase)
-    vi.stubEnv('HERMES_DESKTOP_CHANNEL', 'canary')
-    vi.stubEnv('HERMES_DESKTOP_VARIANT', 'bundled')
+    vi.stubEnv('ISKRA_DESKTOP_CHANNEL', 'canary')
+    vi.stubEnv('ISKRA_DESKTOP_VARIANT', 'bundled')
 
     const configPath = path.resolve(import.meta.dirname, '../../electron-builder.config.cjs')
     const identityPath = path.resolve(import.meta.dirname, '../../product-identity.cjs')

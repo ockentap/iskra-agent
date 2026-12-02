@@ -20,7 +20,7 @@ def test_session_search_honours_requested_profile_db(tmp_path, monkeypatch):
     profile_home = hermes_home / "profiles" / "llm-wiki"
     profile_home.mkdir(parents=True)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
 
     current_db = open_persistence(profile_scope(home=hermes_home))
     seed_session(current_db, "default-session", "gateway")

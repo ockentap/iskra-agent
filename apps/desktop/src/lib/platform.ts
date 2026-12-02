@@ -23,19 +23,19 @@ export const isLinuxPlatform = (): boolean =>
 
 /** Globals the Hermes web server injects into the page it serves. */
 export interface BrowserHostGlobals {
-  __HERMES_AUTH_REQUIRED__?: boolean
-  __HERMES_BASE_PATH__?: string
-  __HERMES_DASHBOARD_PROFILE__?: string
-  __HERMES_UI_SURFACE__?: string
+  __ISKRA_AUTH_REQUIRED__?: boolean
+  __ISKRA_BASE_PATH__?: string
+  __ISKRA_DASHBOARD_PROFILE__?: string
+  __ISKRA_UI_SURFACE__?: string
 }
 
 /**
  * The profile the server that served this page runs as: its gateway socket and its REST answer for
  * this profile when a request names none. Empty when the server cannot name its own home (a custom
- * HERMES_HOME), which the browser host reads as `default`.
+ * ISKRA_HOME), which the browser host reads as `default`.
  */
 export function browserLaunchProfile(): string {
-  return String((window as Window & BrowserHostGlobals).__HERMES_DASHBOARD_PROFILE__ ?? '').trim()
+  return String((window as Window & BrowserHostGlobals).__ISKRA_DASHBOARD_PROFILE__ ?? '').trim()
 }
 
 /** The profile a request that names none reaches: the one the server runs as, else `default`. */
@@ -53,7 +53,7 @@ export function browserLaunchProfileOrDefault(): string {
 export function hasBrowserHostBootstrap(): boolean {
   const win = window as Window & BrowserHostGlobals
 
-  return win.__HERMES_AUTH_REQUIRED__ === true || win.__HERMES_UI_SURFACE__ === 'webapp'
+  return win.__ISKRA_AUTH_REQUIRED__ === true || win.__ISKRA_UI_SURFACE__ === 'webapp'
 }
 
 /** Renderer host, independent of the OS or the gateway's connection mode. */

@@ -42,7 +42,7 @@ def work_dir(tmp_path):
 
 @pytest.fixture()
 def checkpoint_base():
-    """The active profile's checkpoint base (conftest isolates HERMES_HOME per test)."""
+    """The active profile's checkpoint base (conftest isolates ISKRA_HOME per test)."""
     return get_hermes_home() / "checkpoints"
 
 
@@ -51,7 +51,7 @@ def fake_home(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setenv("HERMES_HOME", str(home / ".hermes"))
+    monkeypatch.setenv("ISKRA_HOME", str(home / ".hermes"))
     monkeypatch.setenv("USERPROFILE", str(home))
     monkeypatch.delenv("HOMEDRIVE", raising=False)
     monkeypatch.delenv("HOMEPATH", raising=False)
@@ -112,7 +112,7 @@ class TestStoreInit:
         fake_repo = base / "deadbeefcafebabe"
         fake_repo.mkdir()
         (fake_repo / "HEAD").write_text("ref: refs/heads/main\n")
-        (fake_repo / "HERMES_WORKDIR").write_text(str(work_dir) + "\n")
+        (fake_repo / "ISKRA_WORKDIR").write_text(str(work_dir) + "\n")
         (fake_repo / "objects").mkdir()
 
         # Init store — should migrate the fake pre-v2 repo
@@ -985,7 +985,7 @@ def _seed_legacy_repo(base: Path, name: str, workdir: Path, mtime: float | None 
     shadow = base / name
     shadow.mkdir(parents=True)
     (shadow / "HEAD").write_text("ref: refs/heads/main\n")
-    (shadow / "HERMES_WORKDIR").write_text(str(workdir) + "\n")
+    (shadow / "ISKRA_WORKDIR").write_text(str(workdir) + "\n")
     (shadow / "info").mkdir()
     (shadow / "info" / "exclude").write_text("node_modules/\n")
     if mtime is not None:
@@ -1170,7 +1170,7 @@ class TestPruneCheckpointsOrphanAllowlist:
         the human is "answering" the prompt. Only the previewed orphan may
         be deleted.
         """
-        import hermes_cli.checkpoints as checkpoints_cli
+        import iskra_cli.checkpoints as checkpoints_cli
 
         base = get_hermes_home() / "checkpoints"
 
@@ -1207,7 +1207,7 @@ class TestPruneSweepsTmpPackDebris:
 
     def test_sweeps_debris_even_when_no_ref_moved(self, checkpoint_base, tmp_path, monkeypatch):
         import agent.checkpoints.manager as cm
-        monkeypatch.setattr("hermes_cli.gitlock._git_proc_running", lambda: False)
+        monkeypatch.setattr("iskra_cli.gitlock._git_proc_running", lambda: False)
         work = tmp_path / "proj"
         work.mkdir()
         (work / "f").write_text("f")

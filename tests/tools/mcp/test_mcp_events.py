@@ -23,7 +23,7 @@ _EVENT_UTILITY_KEYS = ("list_event_types", "subscribe_event", "unsubscribe_event
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text(
         f"platforms:\n  webhook:\n    enabled: true\n    extra:\n      public_url: {PUBLIC_URL}/\n")
     return tmp_path

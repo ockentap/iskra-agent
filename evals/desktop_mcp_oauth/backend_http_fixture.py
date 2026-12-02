@@ -188,7 +188,7 @@ def run_probe(repo, receipt):
     from tui_gateway import mcp_oauth_sessions as sessions
     from tools.mcp.oauth import HermesTokenStorage
 
-    owner = Path(os.environ["HERMES_HOME"])
+    owner = Path(os.environ["ISKRA_HOME"])
     other = owner.parent / "other-profile"
     other.mkdir()
     checks = receipt["checks"]
@@ -307,7 +307,7 @@ def main():
     if args.cold_probe:
         sys.path.insert(0, str(repo))
         logging.disable(logging.CRITICAL)
-        from hermes_cli.mcp_config import _get_mcp_servers, _probe_single_server
+        from iskra_cli.mcp_config import _get_mcp_servers, _probe_single_server
         from tools.mcp.oauth import suppress_interactive_oauth
         with suppress_interactive_oauth():
             tools = _probe_single_server("positive", _get_mcp_servers()["positive"])
@@ -317,7 +317,7 @@ def main():
         with tempfile.TemporaryDirectory(prefix="hermes-oauth-http-") as temp:
             home = Path(temp)
             (home / ".hermes").mkdir()
-            env = hermes_child_env(("PATH",), HOME=temp, HERMES_HOME=str(home / ".hermes"),
+            env = hermes_child_env(("PATH",), HOME=temp, ISKRA_HOME=str(home / ".hermes"),
                                    LANG="C.UTF-8", TZ="UTC", PYTHONNOUSERSITE="1")
             completed = subprocess.run([sys.executable, str(Path(__file__).resolve()),
                 "--repo", str(repo), "--output", str(output), "--isolated-worker"],

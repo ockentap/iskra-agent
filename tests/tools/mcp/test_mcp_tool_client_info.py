@@ -3,11 +3,11 @@
 import pytest
 
 
-def test_session_kwargs_carry_hermes_client_identity():
+def test_session_kwargs_carry_iskra_client_identity():
     from tools.mcp.client import MCPServerTask, _ensure_mcp_sdk
     if not _ensure_mcp_sdk():
         pytest.skip("mcp SDK not installed")
-    from hermes_cli.version_info import get_version_info
+    from iskra_cli.version_info import get_version_info
 
     kwargs = MCPServerTask("identity_test")._session_kwargs()
     assert kwargs["client_info"].name == "hermes-agent"

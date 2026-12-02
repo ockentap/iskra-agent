@@ -29,7 +29,7 @@ def _detect_network_fs(directory, mountinfo_path):
 def _isolate(monkeypatch, tmp_path):
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.setattr(sqlite_support, "is_sqlite_wal_reset_vulnerable", lambda *a, **k: False)
     monkeypatch.setattr(sqlite_support, "path_on_cross_vm_fs", lambda p: False)
     for name in ("_network_fs_warned_paths", "_network_fs_new_store_warned_paths",

@@ -1,7 +1,7 @@
 """Harness for the messaging-adapter contract suite.
 
-``GatewayUnderTest`` runs the REAL ``iskra gateway run`` (``python -m hermes_cli.main gateway run``)
-in a child process on a throwaway HOME/HERMES_HOME, with the real platform adapter plugin loaded and
+``GatewayUnderTest`` runs the REAL ``iskra gateway run`` (``python -m iskra_cli.main gateway run``)
+in a child process on a throwaway HOME/ISKRA_HOME, with the real platform adapter plugin loaded and
 its SDK pointed at a local stand-in platform server (``tests/fakes/platforms``). The model is
 ``tests/fakes/fake_llm_provider.FakeLLMServer`` driven by a ``Director`` that answers per inbound
 token. Nothing on our side of the platform boundary is mocked.
@@ -28,7 +28,7 @@ from tests.fakes.platforms._standin import wait_until
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
 _STRIP_SUFFIXES = ("_API_KEY", "_TOKEN", "_SECRET", "_PASSWORD", "_KEY")
-_STRIP_PREFIXES = ("HERMES_", "TELEGRAM_", "DISCORD_", "SLACK_", "OPENAI_", "ANTHROPIC_", "OPENROUTER_",
+_STRIP_PREFIXES = ("ISKRA_", "TELEGRAM_", "DISCORD_", "SLACK_", "OPENAI_", "ANTHROPIC_", "OPENROUTER_",
                    "GATEWAY_", "NOUS_")
 _TOKEN_RE = re.compile(r"\[in:([A-Za-z0-9_.-]+)\]")
 
@@ -52,11 +52,11 @@ def hermetic_env(home: Path, extra: Optional[dict[str, str]] = None) -> dict[str
     extra = dict(extra or {})
     shim = extra.pop("PYTHONPATH_PREPEND", "")
     env.update(
-        HOME=str(home), HERMES_HOME=str(home / ".hermes"), XDG_STATE_HOME=str(home / ".local" / "state"),
+        HOME=str(home), ISKRA_HOME=str(home / ".hermes"), XDG_STATE_HOME=str(home / ".local" / "state"),
         # a stand-in's sitecustomize shim (if any) first, then the checkout under test
         PYTHONPATH=os.pathsep.join(p for p in (shim, str(REPO_ROOT)) if p),
         NO_COLOR="1", TERM="dumb", NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost",
-        HERMES_STATE_DB_GUARD_BYPASS="1", HERMES_DISABLE_LAZY_INSTALLS="1", TZ="UTC", PYTHONUNBUFFERED="1",
+        ISKRA_STATE_DB_GUARD_BYPASS="1", ISKRA_DISABLE_LAZY_INSTALLS="1", TZ="UTC", PYTHONUNBUFFERED="1",
         AWS_EC2_METADATA_DISABLED="true",
     )
     env.update(extra or {})
@@ -129,7 +129,7 @@ class GatewayUnderTest:
         assert self.proc is None or self.proc.poll() is not None
         log = open(self.log_path, "a", encoding="utf-8")
         self.proc = subprocess.Popen(
-            [sys.executable, "-m", "hermes_cli.main", "gateway", "run"], cwd=str(self.home),
+            [sys.executable, "-m", "iskra_cli.main", "gateway", "run"], cwd=str(self.home),
             env=hermetic_env(self.home, dict(self._env)), stdin=subprocess.DEVNULL, stdout=log,
             stderr=subprocess.STDOUT, start_new_session=True)
         log.close()
@@ -159,7 +159,7 @@ class GatewayUnderTest:
         return proc.returncode
 
     def run_cli(self, *argv: str, timeout: float = 120.0) -> subprocess.CompletedProcess:
-        return subprocess.run([sys.executable, "-m", "hermes_cli.main", *argv], cwd=str(self.home),
+        return subprocess.run([sys.executable, "-m", "iskra_cli.main", *argv], cwd=str(self.home),
                               env=hermetic_env(self.home, dict(self._env)), stdin=subprocess.DEVNULL,
                               capture_output=True, text=True, timeout=timeout, check=False)
 

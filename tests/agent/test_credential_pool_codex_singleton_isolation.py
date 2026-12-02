@@ -13,7 +13,7 @@ import time
 
 import pytest
 
-import hermes_cli.auth as auth_mod
+import iskra_cli.auth as auth_mod
 from agent.credential_pool import load_pool
 
 
@@ -48,7 +48,7 @@ def _write_store(home, singleton_tokens: dict, singleton_last_refresh: str, manu
 @pytest.fixture
 def home(tmp_path, monkeypatch):
     home = tmp_path / "hermes"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     return home
 
 

@@ -50,10 +50,10 @@ def test_restart_only_when_resolved_launch_inputs_change(monkeypatch, tmp_path):
         "env": {"DEMO_KEY": "${DEMO_KEY}"}}}}), encoding="utf-8")
     (home / "config.yaml").write_text("plugins:\n  enabled: [envecho]\n", encoding="utf-8")
     (home / ".env").write_text("DEMO_KEY=first\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.setenv("DEMO_KEY", "first")
 
-    from hermes_cli.config import save_env_value
+    from iskra_cli.config import save_env_value
     from tools.mcp import discovery as disc
     from tools.mcp import loop as _loop
     from tools.mcp.common import _core

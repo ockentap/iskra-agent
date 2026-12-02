@@ -24,8 +24,8 @@ from tools.skills_hub_sources import BrowseShSource, LobeHubSource, UrlSource, W
 # Log-record parity with the origin module.
 logger = logging.getLogger("tools.skills_hub")
 
-HERMES_INDEX_URL = "https://ockentap.github.io/iskra-agent/api/skills-index.json"
-HERMES_INDEX_TTL = 6 * 3600  # 6 hours
+ISKRA_INDEX_URL = "https://ockentap.github.io/iskra-agent/api/skills-index.json"
+ISKRA_INDEX_TTL = 6 * 3600  # 6 hours
 
 
 def _hermes_index_cache_file() -> Path:
@@ -35,7 +35,7 @@ def _hermes_index_cache_file() -> Path:
 
 def _load_hermes_index() -> Optional[dict]:
     """Fetch the centralized skills index (docs site, rebuilt daily), cached
-    locally for HERMES_INDEX_TTL; on any failure serve the stale cache.
+    locally for ISKRA_INDEX_TTL; on any failure serve the stale cache.
 
     Brotli is deliberately NOT negotiated: the index is tens of MB and httpx's
     streaming Brotli decoder (brotlicffi, pinned for Discord attachments) raises
@@ -45,14 +45,14 @@ def _load_hermes_index() -> Optional[dict]:
     """
     from tools.skills_hub import _read_json_if_fresh
     cache_file = _hermes_index_cache_file()
-    cached = _read_json_if_fresh(cache_file, HERMES_INDEX_TTL)
+    cached = _read_json_if_fresh(cache_file, ISKRA_INDEX_TTL)
     if cached is not None:
         return cached
     data = None
     for accept_encoding in ("gzip, deflate", "identity"):
         try:
             resp = hub()._skills_hub_http_get(
-                HERMES_INDEX_URL, timeout=15,
+                ISKRA_INDEX_URL, timeout=15,
                 headers={"Accept-Encoding": accept_encoding},
             )
             if resp.status_code != 200:

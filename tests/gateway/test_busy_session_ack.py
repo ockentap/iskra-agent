@@ -115,7 +115,7 @@ class TestBusySessionAck:
         """Rapid Telegram text follow-ups in queue mode must not merge."""
         from gateway.run import GatewayRunner
 
-        monkeypatch.setenv("HERMES_TELEGRAM_FOLLOWUP_GRACE_SECONDS", "3.0")
+        monkeypatch.setenv("ISKRA_TELEGRAM_FOLLOWUP_GRACE_SECONDS", "3.0")
 
         runner, _sentinel = _make_runner()
         runner._busy_input_mode = "queue"
@@ -204,7 +204,7 @@ class TestBusySessionAck:
         """busy_input_mode='steer' injects via agent.steer() and skips queueing."""
         import gateway.run as _gr
 
-        monkeypatch.delenv("HERMES_GATEWAY_BUSY_STEER_ACK_ENABLED", raising=False)
+        monkeypatch.delenv("ISKRA_GATEWAY_BUSY_STEER_ACK_ENABLED", raising=False)
         monkeypatch.setattr(_gr, "_load_gateway_config", dict)
         runner, _sentinel = _make_runner()
         runner._busy_input_mode = "steer"
@@ -243,7 +243,7 @@ class TestBusySessionAck:
         """A busy voice follow-up is transcribed and steered, never queued."""
         import gateway.run as _gr
 
-        monkeypatch.delenv("HERMES_GATEWAY_BUSY_STEER_ACK_ENABLED", raising=False)
+        monkeypatch.delenv("ISKRA_GATEWAY_BUSY_STEER_ACK_ENABLED", raising=False)
         monkeypatch.setattr(_gr, "_load_gateway_config", dict)
         runner, _sentinel = _make_runner()
         runner._busy_input_mode = "steer"
@@ -493,7 +493,7 @@ class TestLongRunningNotificationOwnership:
         from gateway.run import GatewayRunner
         from gateway.turn_context import TurnContext
 
-        monkeypatch.setenv("HERMES_AGENT_NOTIFY_INTERVAL", "0.01")
+        monkeypatch.setenv("ISKRA_AGENT_NOTIFY_INTERVAL", "0.01")
         runner = object.__new__(GatewayRunner)
         runner._running_agents = {}
         runner._draining = runner._restart_requested = False

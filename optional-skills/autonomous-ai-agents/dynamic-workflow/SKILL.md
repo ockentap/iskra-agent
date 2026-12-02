@@ -9,7 +9,7 @@ metadata:
   hermes:
     tags: [orchestration, fan-out, subagents, delegation, verification, migration, audit, research, campaign]
     category: autonomous-ai-agents
-    related_skills: [hermes-agent, simplify-code]
+    related_skills: [iskra-agent, simplify-code]
 when_to_use:
   - A task is too big for one context window AND you can describe the split (per-file, per-endpoint, per-source, per-record)
   - You want orchestration codified as a re-runnable script plus a shared brief, not improvised turn by turn
@@ -159,7 +159,7 @@ The one-shot recipe does not scale to a whole-codebase pass. What did:
    conflicted files by directory to workers editing ONE merge worktree with
    no commits, then the parent commits the merge once. CI never runs on a
    conflicted PR, so re-merge main before every push.
-10. Live QA is its own wave: one squad per surface, isolated `HERMES_HOME`,
+10. Live QA is its own wave: one squad per surface, isolated `ISKRA_HOME`,
     expectation written before the check, evidence on disk, report only, and a
     PR-vs-main difference is the only thing that counts as a regression. Green
     unit tests missed the one P0 (a logged-in code path no test exercised).

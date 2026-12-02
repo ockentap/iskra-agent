@@ -43,7 +43,7 @@ def _reserve_homes(tmp_path, monkeypatch, names=('beta',)):
     root = tmp_path / '.hermes'
     root.mkdir(mode=0o700)
     monkeypatch.setattr(Path, 'home', lambda: tmp_path)
-    monkeypatch.setenv('HERMES_HOME', str(root))
+    monkeypatch.setenv('ISKRA_HOME', str(root))
     homes = [('default', root)]
     for name in names:
         home = root / 'profiles' / name

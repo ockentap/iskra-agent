@@ -1,7 +1,7 @@
 """Host-wide singleton rendezvous: one lock + one record per ROLE per OS user.
 
 Multiplex-only (Teknium ruling): exactly ONE ``iskra serve`` and ONE ``iskra gateway run``
-per host, each multiplexing every profile. The per-``HERMES_HOME`` gateway lock/PID files
+per host, each multiplexing every profile. The per-``ISKRA_HOME`` gateway lock/PID files
 (``gateway.status``) cannot express that — N profiles are N homes, so N processes each take
 their own flock and none of them ever sees the others. This module adds the missing layer:
 
@@ -10,7 +10,7 @@ their own flock and none of them ever sees the others. This module adds the miss
   is the same live process, and ATTACH instead of binding a second port.
 
 Both live in :func:`gateway.status._get_lock_dir` — the only cross-profile lock root already
-in the tree (``$HERMES_GATEWAY_LOCK_DIR`` else ``$XDG_STATE_HOME/hermes/gateway-locks``),
+in the tree (``$ISKRA_GATEWAY_LOCK_DIR`` else ``$XDG_STATE_HOME/hermes/gateway-locks``),
 which scopes to the **OS user**. That is the correct granularity: separate OS users have
 separate ``$HOME``s, separate ``~/.hermes`` profile roots, separate ports-by-convention and
 separate credentials, so "one per host" means "one per host per OS user".
@@ -20,7 +20,7 @@ process-start fingerprint (boot-relative on Linux/WSL); ``createTime`` remains t
 A dead PID or a mismatched process incarnation is STALE and ignored — an attaching client must
 never dial a recycled PID's port.
 
-**Relationship to ``spawn-ledger.json``** (``hermes_cli/process_identity.py``): the ledger stays
+**Relationship to ``spawn-ledger.json``** (``iskra_cli/process_identity.py``): the ledger stays
 the append-only machine roster of every long-lived Hermes process (Desktop's attach ladder reads
 it) and is still written unchanged. It cannot be the host record: it has no lock, no
 single-writer semantics, no removal on exit, and no place to publish a protocol version or
@@ -74,7 +74,7 @@ _ROLES = (ROLE_GATEWAY, ROLE_SERVE, ROLE_DESKTOP_SERVE)
 
 # Open lock handles, keyed by (role, resolved lock path): the OS releases the flock when this
 # process dies, which is what makes a crashed owner's host lock re-acquirable without a reaper.
-# The PATH is part of the key because the lock dir is env-derived (HERMES_GATEWAY_LOCK_DIR):
+# The PATH is part of the key because the lock dir is env-derived (ISKRA_GATEWAY_LOCK_DIR):
 # keyed by role alone, a second call after the dir changed returned "already held" without ever
 # creating the new lock file, so owns_host_lock() lied and one pytest process leaked the handle
 # across tests.
@@ -94,7 +94,7 @@ class HostRecord:
     token_fingerprint: str
     profiles: tuple[str, ...]
     updated_at: str
-    #: HERMES_HOME the owner was launched from. The attach channel (``gateway.control_socket``) is
+    #: ISKRA_HOME the owner was launched from. The attach channel (``gateway.control_socket``) is
     #: keyed by home, so without it a client can only guess the default root — wrong as soon as a
     #: named profile launches the host process. Absent in records written before this field; added
     #: WITHOUT a protocol bump on purpose, because a bump would make every live owner's record read
@@ -233,14 +233,14 @@ def token_fingerprint(token: str) -> str:
 
 def process_create_time(pid: Optional[int] = None) -> Optional[float]:
     """Creation time of ``pid`` (default: this process); ``None`` when unknowable."""
-    from hermes_cli.process_identity import _process_create_time
+    from iskra_cli.process_identity import _process_create_time
 
     return _process_create_time(pid)
 
 
 def _pid_incarnation_matches(pid: int, create_time: Optional[float]) -> Optional[bool]:
     """Reuse the spawn ledger's proof: True/False when provable, ``None`` when it cannot say."""
-    from hermes_cli.process_identity import _pid_alive_matches
+    from iskra_cli.process_identity import _pid_alive_matches
 
     return _pid_alive_matches(pid, create_time)
 
@@ -475,7 +475,7 @@ def _write_private_text(path: Path, text: str) -> None:
     token file another process still holds open fails on Windows.
     """
     if sys.platform == "win32":
-        from hermes_cli.windows_ssh_runtime import write_private_file
+        from iskra_cli.windows_ssh_runtime import write_private_file
 
         write_private_file(path, text.encode("utf-8"))
         return
@@ -606,7 +606,7 @@ def publish_record(
     """Publish this process as the host owner of ``role``. ``None`` when the write failed.
 
     ``token`` (serve) is persisted 0600 next to the record and only its fingerprint is published.
-    ``home`` is the launch HERMES_HOME — the key an attaching client needs to reach this owner's
+    ``home`` is the launch ISKRA_HOME — the key an attaching client needs to reach this owner's
     control socket.
     """
     role = _validated_role(role)
@@ -778,7 +778,7 @@ def cleanup_on_exit(role: str) -> None:
 
 def _multiplex_profiles_enabled() -> bool:
     """Will THIS process multiplex? An explicit ``true`` and an unset key both say yes, and an
-    explicit ``false`` is RETIRED (``hermes_cli.gateway_multiplex_mode``) — it is warned about and
+    explicit ``false`` is RETIRED (``iskra_cli.gateway_multiplex_mode``) — it is warned about and
     ignored at boot, so it must not make the claim-time record advertise a narrower roster than
     the process actually serves. Reading it here was the last place the retired flag still decided
     topology, and it made CLI/dashboard report "standalone, serving default" while the runtime
@@ -796,7 +796,7 @@ def served_profiles(*, multiplex: Optional[bool] = None) -> tuple[str, ...]:
     and a second profile's supervised unit then stood down against a set nobody serves.
     """
     try:
-        from hermes_cli.profiles import profiles_to_serve
+        from iskra_cli.profiles import profiles_to_serve
 
         enabled = _multiplex_profiles_enabled() if multiplex is None else bool(multiplex)
         return tuple(name for name, _ in profiles_to_serve(multiplex=enabled))

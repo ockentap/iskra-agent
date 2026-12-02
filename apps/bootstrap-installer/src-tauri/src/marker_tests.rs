@@ -662,7 +662,7 @@ fn v2_marker_with_mismatched_creation_time_is_reclaimed() {
 #[test]
 #[ignore = "spawned by second_claimant_process_is_refused_by_exclusive_publish"]
 fn marker_claim_child_helper() {
-    let Some(path) = std::env::var_os("HERMES_TEST_MARKER_CLAIM_PATH") else {
+    let Some(path) = std::env::var_os("ISKRA_TEST_MARKER_CLAIM_PATH") else {
         return;
     };
     let path = PathBuf::from(path);
@@ -686,7 +686,7 @@ fn run_claim_child(marker: &Path) -> (i32, u32) {
     );
     let child = std::process::Command::new(std::env::current_exe().unwrap())
         .args([test_name.as_str(), "--exact", "--ignored", "--nocapture"])
-        .env("HERMES_TEST_MARKER_CLAIM_PATH", marker)
+        .env("ISKRA_TEST_MARKER_CLAIM_PATH", marker)
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .spawn()
@@ -1232,7 +1232,7 @@ fn busy(result: Result<UpdateMarkerGuard, AcquireError>) -> MarkerOwner {
     }
 }
 
-/// The install root a marker guards, laid out as in production: `<HERMES_HOME>/hermes-agent`.
+/// The install root a marker guards, laid out as in production: `<ISKRA_HOME>/hermes-agent`.
 fn install_root_of(marker: &Path) -> PathBuf {
     marker.with_file_name("hermes-agent")
 }
@@ -1470,7 +1470,7 @@ fn self_owned_marker_never_heals_while_the_checkout_lock_is_held() {
 #[test]
 #[ignore = "spawned by marker_mutations_wait_for_the_mutex_another_process_holds"]
 fn marker_mutex_child_helper() {
-    let Some(path) = std::env::var_os("HERMES_TEST_MARKER_MUTEX_PATH") else {
+    let Some(path) = std::env::var_os("ISKRA_TEST_MARKER_MUTEX_PATH") else {
         return;
     };
     let path = PathBuf::from(path);
@@ -1495,7 +1495,7 @@ fn marker_mutations_wait_for_the_mutex_another_process_holds() {
     );
     let mut child = std::process::Command::new(std::env::current_exe().unwrap())
         .args([test_name.as_str(), "--exact", "--ignored", "--nocapture"])
-        .env("HERMES_TEST_MARKER_MUTEX_PATH", &marker)
+        .env("ISKRA_TEST_MARKER_MUTEX_PATH", &marker)
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .spawn()

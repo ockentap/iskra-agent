@@ -13,17 +13,17 @@ def _exercise_relocated_pm_runtime(tmp_path, monkeypatch):
     from scripts.bundles import native
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("ISKRA_RUNTIME_DIR", str(tmp_path / "tools"))
     uv = shutil.which("uv")
     assert uv, "the packaging test requires uv"
     root = tmp_path / "build"
     repo = root / "hermes-agent"
     source = Path(__file__).resolve().parents[2]
     shutil.copytree(source / "pm", repo / "pm", ignore=shutil.ignore_patterns("__pycache__", ".hermes-tmp.*"))
-    (repo / "hermes_cli").mkdir()
+    (repo / "iskra_cli").mkdir()
     for name in ("__init__.py", "runtime_state.py"):
-        shutil.copy2(source / "hermes_cli" / name, repo / "hermes_cli" / name)
+        shutil.copy2(source / "iskra_cli" / name, repo / "iskra_cli" / name)
     shutil.copy2(source / "hermes_constants.py", repo / "hermes_constants.py")
     # Copy the base executable, not a venv's launcher. The test host provides
     # its stdlib; production's package stage provides the complete distribution.
@@ -97,8 +97,8 @@ def test_pm_builder_ignores_ambient_uv_configuration(tmp_path, monkeypatch, pois
     from pm import stage_manager_runtime
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("ISKRA_RUNTIME_DIR", str(tmp_path / "tools"))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
     monkeypatch.setenv("APPDATA", str(tmp_path / "config"))
     monkeypatch.chdir(tmp_path)

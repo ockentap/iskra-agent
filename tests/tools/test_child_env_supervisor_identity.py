@@ -1,7 +1,7 @@
 """A supervisor's identity describes only the process it started, never that process's children.
 
-The launchd wrapper forwards ``HERMES_LAUNCHD_LABEL`` to the gateway it starts (#120087), and
-``gateway run --external-supervisor`` stamps ``HERMES_GATEWAY_EXTERNAL_SUPERVISOR`` into its own
+The launchd wrapper forwards ``ISKRA_LAUNCHD_LABEL`` to the gateway it starts (#120087), and
+``gateway run --external-supervisor`` stamps ``ISKRA_GATEWAY_EXTERNAL_SUPERVISOR`` into its own
 environ. A gateway an agent starts from its terminal tool is owned by no supervisor, so it must not
 answer ``launchd``/supervised and take the exit-75 restart route nobody would answer. systemd's
 notify socket and watchdog likewise belong to the unit's main process only.
@@ -18,14 +18,14 @@ from tests.tools._child_env_fixtures import child_env, observe_terminal
 from tools.environments import local
 
 SUPERVISED_GATEWAY_ENV = {
-    "HERMES_LAUNCHD_LABEL": "ai.hermes.gateway",
+    "ISKRA_LAUNCHD_LABEL": "ai.hermes.gateway",
     "XPC_SERVICE_NAME": "0",
-    "HERMES_GATEWAY_EXTERNAL_SUPERVISOR": "1",
+    "ISKRA_GATEWAY_EXTERNAL_SUPERVISOR": "1",
     "NOTIFY_SOCKET": "/run/user/1000/systemd/notify",
     "WATCHDOG_USEC": "30000000",
     "WATCHDOG_PID": "4242",
 }
-OWNER_ONLY = ("HERMES_LAUNCHD_LABEL", "HERMES_GATEWAY_EXTERNAL_SUPERVISOR",
+OWNER_ONLY = ("ISKRA_LAUNCHD_LABEL", "ISKRA_GATEWAY_EXTERNAL_SUPERVISOR",
               "NOTIFY_SOCKET", "WATCHDOG_USEC", "WATCHDOG_PID")
 
 
@@ -70,7 +70,7 @@ def test_agent_terminal_child_sees_no_supervisor_identity(tmp_path, monkeypatch)
 @pytest.mark.usefixtures("child_env")
 def test_external_supervisor_gateways_tool_child_cli_stays_on_the_gateways_profile(tmp_path, monkeypatch):
     """Losing the supervisor claim must not unpin the agent's own `iskra ...` commands (#74872)."""
-    from hermes_cli import main as cli_main
+    from iskra_cli import main as cli_main
 
     root = tmp_path / ".hermes"
     (root / "profiles" / "work").mkdir(parents=True)
@@ -79,13 +79,13 @@ def test_external_supervisor_gateways_tool_child_cli_stays_on_the_gateways_profi
     monkeypatch.setattr(sys, "argv", ["hermes", "cron", "list"])
 
     def child_cli_home(parent_extra):
-        child = local.build_subprocess_env({**os.environ, "HERMES_HOME": str(root), **parent_extra})
+        child = local.build_subprocess_env({**os.environ, "ISKRA_HOME": str(root), **parent_extra})
         with patch.dict(os.environ, child, clear=True):
             cli_main._apply_profile_override()
-            return child, os.environ["HERMES_HOME"]
+            return child, os.environ["ISKRA_HOME"]
 
     # Control: an unpinned root-home CLI follows the sticky profile.
     assert child_cli_home({})[1] == str(root / "profiles" / "work")
-    child, home = child_cli_home({"HERMES_GATEWAY_EXTERNAL_SUPERVISOR": "1"})
+    child, home = child_cli_home({"ISKRA_GATEWAY_EXTERNAL_SUPERVISOR": "1"})
     assert home == str(root)
     assert _reads_as_unsupervised(child)

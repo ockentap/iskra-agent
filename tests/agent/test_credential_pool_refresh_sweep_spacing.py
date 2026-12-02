@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import time
 
-from hermes_cli import auth
+from iskra_cli import auth
 from agent.credential_pool import CredentialPool
 
 

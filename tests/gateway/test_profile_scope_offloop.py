@@ -271,12 +271,12 @@ def test_async_routed_scope_builds_the_policy_under_the_routed_profile(profile_h
     under the TARGET profile's home and secrets, so a managed ``${VAR}`` in ``terminal:`` resolves
     against the routed profile, never the caller's environment."""
     from gateway import run
-    from hermes_cli import managed_scope
+    from iskra_cli import managed_scope
 
     managed = tmp_path / "managed"
     managed.mkdir()
     (managed / "config.yaml").write_text("terminal:\n  ssh_host: ${SSH_TARGET}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
+    monkeypatch.setenv("ISKRA_MANAGED_DIR", str(managed))
     monkeypatch.setenv("SSH_TARGET", "launch-host")
     managed_scope.invalidate_managed_cache()
     with (profile_home / ".env").open("a", encoding="utf-8") as f:

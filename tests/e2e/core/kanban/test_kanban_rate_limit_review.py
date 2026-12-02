@@ -7,7 +7,7 @@ fake — it stands in for the vendor HTTP API). The fake plays two roles, told a
 the scratch home carries its own ``sdlc-review`` skill whose body holds a unique marker, and the
 review lane preloads that skill into the worker it spawns, so only a reviewer's prompt carries it.
 
-Flow under test (``HERMES_KANBAN_RATE_LIMIT_COOLDOWN_SECONDS=0``, ``agent.api_max_retries: 1``):
+Flow under test (``ISKRA_KANBAN_RATE_LIMIT_COOLDOWN_SECONDS=0``, ``agent.api_max_retries: 1``):
 
 1. tick: implementer spawned; the provider answers HTTP 429; the worker exits 75.
 2. tick: the dead worker is reaped as ``rate_limited`` (no failure tick) and respawned; the retry

@@ -135,8 +135,8 @@ MATRIX = [
 @pytest.mark.parametrize(("surface", "scenario"), MATRIX)
 def test_terminal_transcript_integrity(surface: str, scenario: str, tmp_path: Path) -> None:
     if surface == "tui" and not _tui_available():
-        if os.environ.get("HERMES_E2E_REQUIRE_TUI") == "1":
-            pytest.fail("ui-tui/dist/entry.js or node missing but HERMES_E2E_REQUIRE_TUI=1")
+        if os.environ.get("ISKRA_E2E_REQUIRE_TUI") == "1":
+            pytest.fail("ui-tui/dist/entry.js or node missing but ISKRA_E2E_REQUIRE_TUI=1")
         pytest.skip("Ink TUI not built (cd ui-tui && pnpm run build) or node missing")
 
     spec = _scenarios(surface)[scenario]

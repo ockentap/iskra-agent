@@ -2,7 +2,7 @@
 
 When a resumed session is already open elsewhere, the launcher reads the owner's lease from the
 active-session registry, calls ``GET <metadata.shared_runtime_url>/api/session-attach`` and exports the
-reply's ``websocket_url`` as ``HERMES_TUI_GATEWAY_URL`` for the TUI child. Whoever answers on the
+reply's ``websocket_url`` as ``ISKRA_TUI_GATEWAY_URL`` for the TUI child. Whoever answers on the
 advertised loopback port is therefore trusted with the user's session traffic.
 
 Real processes throughout:
@@ -12,7 +12,7 @@ Real processes throughout:
 * the client is the real ``iskra --tui --resume SID`` CLI (argparse, profile-home resolution, the
   launcher's discovery, its error exit);
 * the TUI child is a recording stand-in bundle selected through the supported prebuilt-bundle override
-  (``HERMES_TUI_DIR/dist/entry.js``). It writes the environment the launcher handed it and exits, so the
+  (``ISKRA_TUI_DIR/dist/entry.js``). It writes the environment the launcher handed it and exits, so the
   assertion reads the exact launcher -> TUI hand-off. The Ink app itself is not what is under test.
 
 Scenarios (the listener answering the advertised port):
@@ -74,7 +74,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from hermes_constants import get_hermes_home
-from hermes_cli.active_sessions import try_acquire_active_session
+from iskra_cli.active_sessions import try_acquire_active_session
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_session
 
@@ -128,19 +128,19 @@ sys.stdin.read()
 lease.release()
 """
 
-# Recording TUI bundle: the launcher runs ``node $HERMES_TUI_DIR/dist/entry.js`` with the env it built.
+# Recording TUI bundle: the launcher runs ``node $ISKRA_TUI_DIR/dist/entry.js`` with the env it built.
 PROBE_ENTRY = """
 const fs = require("fs");
 fs.writeFileSync(process.env.ATTACH_PROBE_OUT, JSON.stringify({
-  gateway_url: process.env.HERMES_TUI_GATEWAY_URL || null,
-  resume: process.env.HERMES_TUI_RESUME || null,
+  gateway_url: process.env.ISKRA_TUI_GATEWAY_URL || null,
+  resume: process.env.ISKRA_TUI_RESUME || null,
 }));
 """
 
 SNAPSHOT_CODE = r"""
 import json, sys
 from hermes_constants import get_hermes_home
-from hermes_cli.active_sessions import active_session_registry_snapshot
+from iskra_cli.active_sessions import active_session_registry_snapshot
 rows = [e for e in active_session_registry_snapshot(get_hermes_home(), strict=True)
         if e.get("session_id") == sys.argv[1]]
 print(json.dumps([{"pid": e.get("pid"), "url": (e.get("metadata") or {}).get("shared_runtime_url")}

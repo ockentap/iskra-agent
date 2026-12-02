@@ -72,7 +72,7 @@ def _attested(data: object) -> tuple[list[str], str]:
 
 
 # The comparator clauses the structural validator accepts (``>=0.19``, ``<0.23.6``, comma = AND).
-_REQUIRES_HERMES_RE = re.compile(r"(?:>=|<=|==|!=|>|<)\s*\d+(?:\.\d+)*")
+_REQUIRES_ISKRA_RE = re.compile(r"(?:>=|<=|==|!=|>|<)\s*\d+(?:\.\d+)*")
 
 
 def _requires_hermes(data: object) -> tuple[str, str]:
@@ -86,7 +86,7 @@ def _requires_hermes(data: object) -> tuple[str, str]:
         spec = ""
     if not isinstance(spec, str):
         return "", "requires_hermes must be a string"
-    if spec.strip() and not all(_REQUIRES_HERMES_RE.fullmatch(clause.strip()) for clause in spec.split(",")):
+    if spec.strip() and not all(_REQUIRES_ISKRA_RE.fullmatch(clause.strip()) for clause in spec.split(",")):
         return "", "requires_hermes must be comparator clauses like '>=0.19'"
     return spec.strip(), ""
 

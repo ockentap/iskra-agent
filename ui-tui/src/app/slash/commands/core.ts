@@ -591,10 +591,10 @@ export const coreCommands: SlashCommand[] = [
       const { filename, format, redact } = parseSaveArgs(arg)
 
       if (ctx.gateway.gw?.isCanonical) {
-        // The user's folder, fixed now: a local session's cwd, else the launch HERMES_CWD (a remote
+        // The user's folder, fixed now: a local session's cwd, else the launch ISKRA_CWD (a remote
         // session's folder names the gateway host's disk, not this one).
-        const remote = Boolean(process.env.HERMES_TUI_GATEWAY_URL?.trim())
-        const cwd = (remote ? process.env.HERMES_CWD : sessionCwd()) || process.cwd()
+        const remote = Boolean(process.env.ISKRA_TUI_GATEWAY_URL?.trim())
+        const cwd = (remote ? process.env.ISKRA_CWD : sessionCwd()) || process.cwd()
 
         // The write is the user's accepted request: it runs even when another slash has started
         // since (the stale-flight guard drops only the success notice; a failure always shows).
@@ -618,7 +618,7 @@ export const coreCommands: SlashCommand[] = [
           .catch(ctx.guardedErr)
       }
 
-      // A listener without session.export (HERMES_TUI_GATEWAY_URL on an older or non-authority
+      // A listener without session.export (ISKRA_TUI_GATEWAY_URL on an older or non-authority
       // gateway): its session.save writes default-named, unredacted JSON on the gateway host, so
       // only a plain /save may use it, as the CLI and Desktop do.
       if (redact || filename || !LEGACY_SAVE_FORMATS.has(format.toLowerCase())) {

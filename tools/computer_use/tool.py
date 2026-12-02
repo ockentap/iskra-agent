@@ -726,10 +726,10 @@ def _secure_dir_policy(cache_dir) -> None:
     A capture is as sensitive as the screen it came from — an open password
     manager, a private chat, a bank tab. The umask-derived 0755 these dirs
     used to get made every local account able to list (and read) those
-    frames whenever ``HERMES_HOME`` itself is traversable, which is exactly
-    what the documented ``HERMES_HOME_MODE=0701`` web-server escape hatch
+    frames whenever ``ISKRA_HOME`` itself is traversable, which is exactly
+    what the documented ``ISKRA_HOME_MODE=0701`` web-server escape hatch
     arranges. Delegates to the same house policy as every Hermes secret dir —
-    ``hermes_cli.config._secure_dir`` — with the mode passed to ``mkdir`` so
+    ``iskra_cli.config._secure_dir`` — with the mode passed to ``mkdir`` so
     there is no window between mkdir and chmod; managed/NixOS installs keep
     their group-share design (the mode is left to the configured umask/setgid
     because these lazily-created dirs are not covered by the module's
@@ -738,7 +738,7 @@ def _secure_dir_policy(cache_dir) -> None:
     try:
         managed = False
         try:
-            from hermes_cli.config import is_managed
+            from iskra_cli.config import is_managed
 
             managed = bool(is_managed())
         except Exception:  # pragma: no cover - defensive
@@ -748,7 +748,7 @@ def _secure_dir_policy(cache_dir) -> None:
             return
         make_user_dir(cache_dir, parents=True, exist_ok=True, mode=0o700)
         try:
-            from hermes_cli.config import _secure_dir
+            from iskra_cli.config import _secure_dir
 
             _secure_dir(cache_dir)
         except Exception as exc:  # pragma: no cover - defensive
@@ -779,7 +779,7 @@ def _write_private_bytes(path, data: bytes) -> None:
 
 
 def _cache_file(subdir: str, legacy: str, name: str, pattern: str = "", cap: int = 0):
-    """Path for a new file under ``$HERMES_HOME/<subdir>`` (dir created owner-only, per #77579).
+    """Path for a new file under ``$ISKRA_HOME/<subdir>`` (dir created owner-only, per #77579).
     With ``pattern``/``cap``, first unlinks the oldest matching files so at most ``cap - 1`` remain
     (best-effort)."""
     from hermes_constants import get_hermes_dir  # lazy so tests can patch get_hermes_dir
@@ -853,7 +853,7 @@ def _should_route_through_aux_vision() -> bool:
     stage = "import"
     try:
         from agent.auxiliary_client import _read_main_model, _read_main_provider
-        from hermes_cli.config import load_config_readonly
+        from iskra_cli.config import load_config_readonly
         from tools.vision_tools import _native_tool_result_images
         stage = "decision"
         provider, model = _read_main_provider() or "", _read_main_model() or ""
@@ -867,7 +867,7 @@ def _should_route_through_aux_vision() -> bool:
 def _capture_after_mode() -> str:
     """Mode for ``capture_after`` follow-ups. Default ``som`` (screenshot)."""
     with contextlib.suppress(Exception):
-        from hermes_cli.config import load_config
+        from iskra_cli.config import load_config
         mode = str(((load_config() or {}).get("computer_use") or {}).get("capture_after_mode", "som") or "som")
         return mode if (mode := mode.strip().lower()) in {"som", "vision", "ax"} else "som"
     return "som"
@@ -880,7 +880,7 @@ _VISION_PROMPT = ("Describe what is visible in this desktop application screensh
 def _route_capture_through_aux_vision(cap: CaptureResult, summary: str, *, visible_elements: Optional[list[UIElement]] = None,
                                       truncated_elements: int = 0, elements_file: Optional[str] = None,
                                       screenshot_path: Optional[str] = None) -> Optional[str]:
-    """Pre-analyse the capture via ``vision_analyze_tool`` (temp file under ``$HERMES_HOME/cache/vision/``) and merge
+    """Pre-analyse the capture via ``vision_analyze_tool`` (temp file under ``$ISKRA_HOME/cache/vision/``) and merge
     the description with the AX/SOM summary into one text payload. JSON, or None on any failure."""
     if not cap.png_b64:
         return None

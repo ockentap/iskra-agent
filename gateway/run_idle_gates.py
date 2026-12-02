@@ -3,7 +3,7 @@
 Entering ``_profile_runtime_scope`` costs a config.yaml load, a ``.env`` parse, secret hydration and a
 terminal-policy build; on a multiplex gateway the pollers paid that per profile per tick with nothing
 to do. Each gate answers "does this profile's store hold work?" from the goals-cached store handle with
-ONLY the HERMES_HOME contextvar installed. Every gate fails OPEN: an unavailable store, a failing
+ONLY the ISKRA_HOME contextvar installed. Every gate fails OPEN: an unavailable store, a failing
 read or a corrupt row is "cannot prove emptiness", never "idle".
 """
 from __future__ import annotations
@@ -17,7 +17,7 @@ logger = logging.getLogger("gateway.run")
 
 def _profile_session_db_probe(profile_home: Path) -> Optional[Any]:
     """The goals-cached store handle for *profile_home*; None when unavailable."""
-    from hermes_cli.goals import _get_session_db
+    from iskra_cli.goals import _get_session_db
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
     token = set_hermes_home_override(str(profile_home))
@@ -42,13 +42,13 @@ def _gate(profile_home: Path, store_has_work: Callable[[Any], bool]) -> bool:
 
 
 def profile_has_active_heartbeat(profile_home: Path) -> bool:
-    from hermes_cli.heartbeat import store_has_active_heartbeat
+    from iskra_cli.heartbeat import store_has_active_heartbeat
 
     return _gate(profile_home, store_has_active_heartbeat)
 
 
 def profile_has_active_loop(profile_home: Path) -> bool:
-    from hermes_cli.loops import store_has_active_loop
+    from iskra_cli.loops import store_has_active_loop
 
     return _gate(profile_home, store_has_active_loop)
 

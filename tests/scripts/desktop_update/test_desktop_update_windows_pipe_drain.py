@@ -11,7 +11,7 @@ it returns when the *pipe* reaches EOF. On Windows the write end of a redirected
 pipe is handed to the child as an inheritable handle, so every descendant
 spawned without its own redirection holds a duplicate, and EOF waits for the
 last of them to close it. ``iskra update`` deliberately runs build steps with
-stdout inherited (the tee-stderr runner in ``hermes_cli/main.py``), so the
+stdout inherited (the tee-stderr runner in ``iskra_cli/main.py``), so the
 process tree under a step is arbitrarily deep and not something the hand-off can
 enumerate. When one of those descendants is a resident gateway, the pipe never
 closes and ``Invoke-HermesStep`` blocks for the life of the gateway.
@@ -109,10 +109,10 @@ def test_update_step_survives_pipe_leak_flood_and_live_child_stall(
         # Keep the test quick. The grace is what the fix bounds; the hold is
         # how long the leaking grandchild lives. hold >> grace is what makes a
         # regression measurable rather than lucky.
-        "HERMES_UPDATE_PIPE_DRAIN_SECONDS": "3",
+        "ISKRA_UPDATE_PIPE_DRAIN_SECONDS": "3",
         # Cold PowerShell children can take more than three seconds to emit.
-        "HERMES_UPDATE_STEP_IDLE_SECONDS": "15",
-        "HERMES_SELFTEST_HOLD_SECONDS": "45",
+        "ISKRA_UPDATE_STEP_IDLE_SECONDS": "15",
+        "ISKRA_SELFTEST_HOLD_SECONDS": "45",
     }
 
     result = subprocess.run(

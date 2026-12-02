@@ -28,7 +28,7 @@ def _seed(home: Path, sid: str, text: str) -> None:
 def two_profiles(tmp_path, monkeypatch):
     root = tmp_path / ".hermes"
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(root))  # the multiplexer's launch home
+    monkeypatch.setenv("ISKRA_HOME", str(root))  # the multiplexer's launch home
     eva = root / "profiles" / "eva"
     _seed(root, "s_owner", "owner secret marker")
     _seed(eva, "s_eva", "eva own marker")
@@ -101,6 +101,6 @@ def test_standalone_secondary_profile_is_unchanged(two_profiles, monkeypatch):
     _root, eva = two_profiles
     from agent import secret_scope
     monkeypatch.setattr(secret_scope, "_MULTIPLEX_ACTIVE", False)
-    monkeypatch.setenv("HERMES_HOME", str(eva))
+    monkeypatch.setenv("ISKRA_HOME", str(eva))
     result = json.loads(session_search(session_id="s_owner", profile="default"))
     assert result["success"] is True and result["messages"][0]["content"] == "owner secret marker"

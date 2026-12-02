@@ -23,7 +23,7 @@ def receipt(tmp_path_factory):
     home.mkdir()
     user.mkdir()
     env = child_env()
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(root),
+    env.update(HOME=str(user), USERPROFILE=str(user), ISKRA_HOME=str(home), PYTHONPATH=str(root),
                PYTHONUNBUFFERED='1')
     result = subprocess.run([sys.executable, str(root / 'tests/gateway/fixtures/estop_interactive_peer.py')],
                             cwd=root, env=env, capture_output=True, text=True, timeout=180, check=False)
@@ -54,7 +54,7 @@ def test_pause_help_and_docs_say_interactive_turns_are_held_too():
     """The decided contract is documented where operators read it (`iskra pause --help`, the CLI
     reference): interactive CLI, TUI and Desktop turns are gateway turns and are held too."""
     import argparse
-    from hermes_cli.subcommands.pause import build_pause_parser
+    from iskra_cli.subcommands.pause import build_pause_parser
     parser = argparse.ArgumentParser(prog='hermes')
     build_pause_parser(parser.add_subparsers())
     sub = parser._subparsers._group_actions[0].choices['pause']

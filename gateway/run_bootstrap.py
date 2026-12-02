@@ -45,13 +45,13 @@ STOP_PATH_MODULES = (
     "gateway.restart_when_idle", "gateway.run_api", "gateway.session_acp_lifecycle",
     "gateway.session_hosted_service", "gateway.session_llm_oneshot", "gateway.shutdown_flush", "gateway.status",
     "gateway.stuck_loop_counts",
-    "hermes_cli._launchers", "hermes_cli.nous_auth_keepalive", "hermes_cli.observability.shared_metrics_process",
+    "iskra_cli._launchers", "iskra_cli.nous_auth_keepalive", "iskra_cli.observability.shared_metrics_process",
     "persistence_assembly",
     "agent.subagents.background", "browser.session_lifecycle", "tools.environments.base",
     "tools.environments.local", "tools.process_registry", "tools.terminal_tool_lifecycle",
     "agent.subagents.resumable", "persistence.sqlite.services", "browser.session",
     "browser.session_cloud", "browser.launcher", "tui_gateway.launch_profile_policy",
-    "hermes_cli.update_pause_record", "hermes_cli.plugins_session_env", "agent.terminal_env_registry",
+    "iskra_cli.update_pause_record", "iskra_cli.plugins_session_env", "agent.terminal_env_registry",
 )
 
 
@@ -65,14 +65,14 @@ def preload_stop_path_modules() -> None:
                            "read it from disk", name, exc_info=True)
 
 async def _start_gateway_replace_existing_instance(existing_pid: int, replace: bool) -> bool:
-    """Handle a live gateway PID under this HERMES_HOME: replace it (``--replace``) or refuse.
+    """Handle a live gateway PID under this ISKRA_HOME: replace it (``--replace``) or refuse.
     Returns False when startup must abort (refused, permission denied, target still alive)."""
     from gateway.run import (_clear_takeover_marker_quiet, _replace_target_belongs_to_other_profile, _wait_for_pid_exit, get_hermes_home, suppress)
     from gateway.status import get_process_start_time, remove_pid_file, terminate_pid
     if not replace:
         hermes_home = str(get_hermes_home())
         logger.error(
-            "Another gateway instance is already running (PID %d, HERMES_HOME=%s) and did not "
+            "Another gateway instance is already running (PID %d, ISKRA_HOME=%s) and did not "
             "publish a host record this process could attach to.",
             existing_pid, hermes_home)
         print(
@@ -89,7 +89,7 @@ async def _start_gateway_replace_existing_instance(existing_pid: int, replace: b
         from gateway.status import _get_process_hermes_home, write_runtime_status
         logger.error(
             "Refusing --replace: PID %d cannot be proven to belong "
-            "to this profile's gateway (HERMES_HOME %s). Remove the "
+            "to this profile's gateway (ISKRA_HOME %s). Remove the "
             "stale PID record or stop the owning profile explicitly.",
             existing_pid, _get_process_hermes_home())
         # The stamp must be ON DISK before this process exits: every CLI exit path funnels
@@ -186,10 +186,10 @@ def _start_gateway_configure_logging(verbosity: Optional[int]) -> None:
 
     def _security_audit() -> None:
         # Warn-on-load, never blocks: surfaces root / weak-SSH / unauthenticated-listener exposure.
-        from hermes_cli.security_audit_startup import log_startup_security_warnings
+        from iskra_cli.security_audit_startup import log_startup_security_warnings
 
         def _raw_cfg():
-            from hermes_cli.config import read_raw_config
+            from iskra_cli.config import read_raw_config
             return read_raw_config()
 
         log_startup_security_warnings(hermes_home=_hermes_home, config=_best_effort(_raw_cfg))
@@ -302,7 +302,7 @@ def _start_gateway_claim_pid_file(force: bool = False) -> bool:
         return False
     atexit.register(remove_pid_file)
     atexit.register(release_gateway_runtime_lock)
-    from hermes_cli.gateway_multiplex_mode import publish_pending_multiplex_decision
+    from iskra_cli.gateway_multiplex_mode import publish_pending_multiplex_decision
     publish_pending_multiplex_decision()
     _claim_host_gateway_role(force=force)
     return True
@@ -316,7 +316,7 @@ async def _start_gateway_start_control_socket(runner):
     _control_server = None
     try:
         # Started immediately after the PID-file claim: winning that O_EXCL race is the moment this process
-        # becomes the authoritative gateway for its HERMES_HOME, so from here on "does a socket answer?" is
+        # becomes the authoritative gateway for its ISKRA_HOME, so from here on "does a socket answer?" is
         # a truthful liveness/identity query for updater and fleet consumers. Returns None on failure and
         # start_gateway aborts startup: the listener mints every local client's attach ticket, so a
         # gateway without it can serve no local session. See #92091.
@@ -360,7 +360,7 @@ async def _start_gateway_start_control_socket(runner):
             # ``{"force": true}`` (hermes update --force): stop live work now instead of waiting for idle.
             force = params.get("force") is True
             try:
-                from hermes_cli.gateway import _get_restart_drain_timeout
+                from iskra_cli.gateway import _get_restart_drain_timeout
                 _drain = 0.0 if force else float(_get_restart_drain_timeout())
             except Exception:
                 _drain = 30.0
@@ -442,7 +442,7 @@ def _cron_registry_profile_count(ticked: list) -> int:
     """How many profiles one external provider's registry would hold: the *ticked* ones, plus the profiles
     a plugin runs elsewhere, which are not ticked here but whose backend may arm its jobs in that registry.
     By name, as a union: a standalone launch profile is ticked but not listed, a marked default the reverse."""
-    from hermes_cli.profiles import profiles_to_serve
+    from iskra_cli.profiles import profiles_to_serve
     try:
         listed = profiles_to_serve(multiplex=True, include_run_elsewhere=True)
     except OSError:
@@ -547,7 +547,7 @@ async def _start_gateway_shutdown_tail(
             logger.debug("Control socket stop failed (non-fatal)", exc_info=True)
 
     def _stop_keepalive() -> None:
-        from hermes_cli.nous_auth_keepalive import stop_nous_auth_keepalive
+        from iskra_cli.nous_auth_keepalive import stop_nous_auth_keepalive
         stop_nous_auth_keepalive()
 
     _best_effort(_stop_keepalive)
@@ -599,9 +599,9 @@ def _launch_home_may_multiplex(config=None) -> bool:
     name = profile_name_for_home(get_hermes_home())
     if name in (None, "default"):
         return True
-    from hermes_cli.gateway_multiplex_mode import explicit_multiplex_flag
+    from iskra_cli.gateway_multiplex_mode import explicit_multiplex_flag
     if config is not None and not explicit_multiplex_flag(get_hermes_home()):
-        from hermes_cli.gateway_multiplex_mode import MultiplexDecision, log_multiplex_decision
+        from iskra_cli.gateway_multiplex_mode import MultiplexDecision, log_multiplex_decision
         decision = MultiplexDecision(
             False, "guard",
             f"profile {name!r} launched the gateway, and only the default profile runs the multiplexer "
@@ -646,10 +646,10 @@ def _reload_config_keeping_multiplex_verdict(first: GatewayConfig) -> GatewayCon
 
 def _refuse_profile_run_elsewhere() -> None:
     """Exit 78 before reading any config when a plugin runs this profile's backend elsewhere
-    (``hermes_cli.profiles_run_elsewhere``). The host gateway runs as the default profile, so a
+    (``iskra_cli.profiles_run_elsewhere``). The host gateway runs as the default profile, so a
     marked ``default`` keeps it down; a marked named profile is also left out of its served set."""
     from gateway.run import get_hermes_home
-    from hermes_cli.profiles_run_elsewhere import run_elsewhere_for_home
+    from iskra_cli.profiles_run_elsewhere import run_elsewhere_for_home
     elsewhere = run_elsewhere_for_home(get_hermes_home())
     if elsewhere is None:
         return
@@ -711,7 +711,7 @@ def _start_gateway_reserve_profiles(profile_homes) -> bool:
         # verdict (gateway.multiplex_profiles), not a transient fault: exit EX_CONFIG so systemd's
         # RestartPreventExitStatus=78 parks the unit instead of restart-looping (#51228, #97120).
         # Any other same-user contender keeps the ordinary "already running" exit 1.
-        from hermes_cli.gateway import named_profile_served_by_running_multiplexer
+        from iskra_cli.gateway import named_profile_served_by_running_multiplexer
         if named_profile_served_by_running_multiplexer():
             from gateway.restart import GATEWAY_FATAL_CONFIG_EXIT_CODE
             from gateway.run import _write_runtime_status_quiet
@@ -780,7 +780,7 @@ async def _start_gateway_listener_and_runner(
         return record_startup()
 
     def _start_keepalive() -> None:
-        from hermes_cli.nous_auth_keepalive import start_nous_auth_keepalive
+        from iskra_cli.nous_auth_keepalive import start_nous_auth_keepalive
         start_nous_auth_keepalive()
 
     _unclean_exit = _best_effort(_lifecycle_record_startup, "Lifecycle ledger startup record failed: %s")
@@ -840,7 +840,7 @@ def _start_gateway_early_environment_probe() -> None:
     """Background-start the host toolchain probe the warm-up and first prompt read (idempotent;
     honours ``agent.environment_probe: false``). Never raises: the warm-up still runs it lazily."""
     try:
-        from hermes_cli.config import load_config_readonly
+        from iskra_cli.config import load_config_readonly
         agent_cfg = load_config_readonly().get("agent")
         if isinstance(agent_cfg, dict) and not agent_cfg.get("environment_probe", True):
             return
@@ -882,12 +882,12 @@ async def _start_gateway_runtime(config: Optional[GatewayConfig] = None, replace
     )
     _refuse_profile_run_elsewhere()
     # Set here (not at import) so incidental gateway.run imports from CLI code don't poison it.
-    os.environ["HERMES_EXEC_ASK"] = "1"
-    from hermes_cli.update_proxy_env import restore_user_proxy_env
+    os.environ["ISKRA_EXEC_ASK"] = "1"
+    from iskra_cli.update_proxy_env import restore_user_proxy_env
     restore_user_proxy_env()  # a gateway an update restarted keeps the user's proxy env, not the update's
     _start_gateway_resolve_terminal_cwd()
 
-    from hermes_cli.resource_limits import apply_nofile_soft_limit
+    from iskra_cli.resource_limits import apply_nofile_soft_limit
     apply_nofile_soft_limit()
 
     # Snapshot the revision while sys.modules matches disk so a later `git pull` is detected safely.
@@ -915,7 +915,7 @@ async def _start_gateway_runtime(config: Optional[GatewayConfig] = None, replace
     if _host_decision is not None:
         return _host_decision
 
-    # Duplicate-instance guard scoped to HERMES_HOME (the host record is absent or unusable here).
+    # Duplicate-instance guard scoped to ISKRA_HOME (the host record is absent or unusable here).
     from gateway.status import get_running_pid
     existing_pid = get_running_pid()
     if (existing_pid is not None and existing_pid != os.getpid()

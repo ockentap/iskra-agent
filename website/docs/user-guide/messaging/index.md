@@ -590,7 +590,7 @@ Setting `display.tool_progress: log` sends **no** progress bubbles to chat. Inst
 
 ### Configurable status phrases
 
-Long-running gateway status lines ("still working…"-style heartbeats) draw from a phrase catalog. Built-in defaults ship in `gateway/assets/status_phrases.yaml`; you can add your own with profile-portable files under `HERMES_HOME`:
+Long-running gateway status lines ("still working…"-style heartbeats) draw from a phrase catalog. Built-in defaults ship in `gateway/assets/status_phrases.yaml`; you can add your own with profile-portable files under `ISKRA_HOME`:
 
 - `~/.hermes/status_phrases.yaml` or any `*.yaml` in `~/.hermes/status_phrases/` (conventional paths, auto-loaded), or
 - point config at a relative path:
@@ -598,7 +598,7 @@ Long-running gateway status lines ("still working…"-style heartbeats) draw fro
 ```yaml
 display:
   status_phrases:
-    path: status_phrases/whatsapp.yaml  # relative to HERMES_HOME
+    path: status_phrases/whatsapp.yaml  # relative to ISKRA_HOME
     mode: append                        # append (default) or replace
 ```
 
@@ -675,7 +675,7 @@ display:
 You can also set this via environment variable:
 
 ```bash
-HERMES_BACKGROUND_NOTIFICATIONS=result
+ISKRA_BACKGROUND_NOTIFICATIONS=result
 ```
 
 With `terminal(background=true, notify_on_complete=true)` the finished process starts a new agent turn and the agent reports the result itself, so no separate status line is sent. The exception is a process that finishes while the turn that launched it is still running: the completion is queued as the agent's next turn and you get the one-line `concise` status right away (unless the mode is `off`, or `error` with a zero exit code), instead of silence until that turn ends.
@@ -749,14 +749,14 @@ iskra ALL=(root) NOPASSWD: /usr/bin/systemctl --no-ask-password reset-failed her
 
 Avoid keeping both the user and system gateway units installed at once unless you really mean to. Iskra will warn if it detects both because start/stop/status behavior gets ambiguous.
 
-An installed unit (or launchd plist) belongs to the `HERMES_HOME` it pins. A gateway started from a different home, such as a test or scratch home that happens to resolve to the same service name, never rewrites it: `gateway run`, `start`, `restart` and `install --force` refuse with a message naming both homes and leave the file alone. To deliberately point an existing service at the current home, run `iskra gateway install --force-unit-path`.
+An installed unit (or launchd plist) belongs to the `ISKRA_HOME` it pins. A gateway started from a different home, such as a test or scratch home that happens to resolve to the same service name, never rewrites it: `gateway run`, `start`, `restart` and `install --force` refuse with a message naming both homes and leave the file alone. To deliberately point an existing service at the current home, run `iskra gateway install --force-unit-path`.
 
 :::note Inside a container, only the system scope is offered
 `iskra gateway install` (and the `iskra gateway setup` wizard) refuse to install a **user** service when Iskra detects it is running inside a container. A user unit lands in `~/.config/systemd/user`, and when that home is bind-mounted from the host (podman/distrobox), the host's own `systemd --user` enables and starts the same unit — a second gateway polling the same bot token. Run the gateway as the container's main process (`iskra gateway run`, with a container restart policy), or in a systemd container (systemd as PID 1) install the isolated system scope: `sudo iskra gateway install --system --run-as-user <user>`.
 :::
 
 :::info Multiple installations
-If you run multiple Iskra installations on the same machine (with different `HERMES_HOME` directories), each gets its own systemd service name. The default `~/.hermes` uses `hermes-gateway`; other installations use `hermes-gateway-<hash>`. The `iskra gateway` commands automatically target the correct service for your current `HERMES_HOME`.
+If you run multiple Iskra installations on the same machine (with different `ISKRA_HOME` directories), each gets its own systemd service name. The default `~/.hermes` uses `hermes-gateway`; other installations use `hermes-gateway-<hash>`. The `iskra gateway` commands automatically target the correct service for your current `ISKRA_HOME`.
 :::
 
 ### macOS (launchd)
@@ -773,7 +773,7 @@ The generated plist lives at `~/Library/LaunchAgents/ai.hermes.gateway.plist`. I
 
 - **PATH** — your full shell PATH at install time, with the venv `bin/` and `node_modules/.bin` prepended. This ensures user-installed tools (Node.js, ffmpeg, etc.) are available to gateway subprocesses like the WhatsApp bridge.
 - **VIRTUAL_ENV** — points to the Python virtualenv so tools can resolve packages correctly.
-- **HERMES_HOME** — scopes the gateway to your Iskra installation.
+- **ISKRA_HOME** — scopes the gateway to your Iskra installation.
 
 :::tip PATH changes after install
 launchd plists are static — if you install new tools (e.g. a new Node.js version via nvm, or ffmpeg via Homebrew) after setting up the gateway, run `iskra gateway install` again to capture the updated PATH. The gateway will detect the stale plist and reload automatically.
@@ -797,19 +797,19 @@ Agents run as threads inside the one gateway process; the only child processes a
 :::
 
 :::info Multiple installations
-Like the Linux systemd service, each `HERMES_HOME` directory gets its own launchd label. The default `~/.hermes` uses `ai.hermes.gateway`; other installations use `ai.hermes.gateway-<suffix>`.
+Like the Linux systemd service, each `ISKRA_HOME` directory gets its own launchd label. The default `~/.hermes` uses `ai.hermes.gateway`; other installations use `ai.hermes.gateway-<suffix>`.
 :::
 
 ### Windows (Task Scheduler)
 
 ```powershell
-iskra gateway install               # Register the Hermes_Gateway Scheduled Task (runs at logon)
+iskra gateway install               # Register the Iskra_Gateway Scheduled Task (runs at logon)
 iskra gateway start                 # Start the gateway hidden, without a console window
 iskra gateway stop                  # Drain and stop the service
 iskra gateway status                # Check status, including registration drift
 ```
 
-The Scheduled Task runs `wscript.exe` on a generated `.vbs` launcher under `%USERPROFILE%\.hermes\gateway-service\`. The launcher starts `python.exe -m hermes_cli.main gateway run` with a hidden window and **exits immediately** — by design: `wscript.exe` has no console, so at logon it never receives the `CTRL_CLOSE_EVENT` that kills a `cmd.exe`-hosted gateway, and the gateway inherits one hidden console instead of every subprocess flashing its own (see `hermes_cli/gateway_windows.py::_build_gateway_vbs_script`).
+The Scheduled Task runs `wscript.exe` on a generated `.vbs` launcher under `%USERPROFILE%\.hermes\gateway-service\`. The launcher starts `python.exe -m iskra_cli.main gateway run` with a hidden window and **exits immediately** — by design: `wscript.exe` has no console, so at logon it never receives the `CTRL_CLOSE_EVENT` that kills a `cmd.exe`-hosted gateway, and the gateway inherits one hidden console instead of every subprocess flashing its own (see `iskra_cli/gateway_windows.py::_build_gateway_vbs_script`).
 
 :::warning RestartOnFailure covers the launcher, not the gateway
 Because the launcher returns as soon as the gateway is spawned, Task Scheduler only ever sees the launcher's exit code. The `<RestartOnFailure>` policy in the registered task therefore fires only when `wscript.exe` itself fails to start the gateway — it does **not** restart a gateway that crashes or is killed later. Gateway auto-restart on Windows relies on the gateway's own in-process restart path (`/restart`, updates, and the `iskra gateway restart` command); a gateway killed from outside stays down until `iskra gateway start` or `schtasks /Run /TN <task>`.

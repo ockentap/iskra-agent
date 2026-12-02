@@ -44,11 +44,11 @@ receipt = os.environ.get('HANDOFF_RECEIPT')  # outcome[,correlation][,unfinished
 if receipt and sys.argv[1:2] == ['update']:
     import json
     outcome, correlation, finished = (receipt.split(',') + ['', ''])[:3]
-    path = Path(os.environ['HERMES_HOME']) / 'logs' / 'update_receipts' / 'latest.json'
+    path = Path(os.environ['ISKRA_HOME']) / 'logs' / 'update_receipts' / 'latest.json'
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({
         'stages': [{'name': 'apply', 'outcome': 'failed'}],  # nested keys are never read
-        'correlation_id': correlation or os.environ.get('HERMES_UPDATE_CORRELATION_ID'),
+        'correlation_id': correlation or os.environ.get('ISKRA_UPDATE_CORRELATION_ID'),
         'outcome': outcome, 'finished_at': None if finished else '2026-10-05T12:00:00.000001+00:00',
     }, indent=2) + '\\n', encoding='utf-8')
 hold = os.environ.get('HANDOFF_HOLD')
@@ -85,7 +85,7 @@ def sleeper():
 def _install(tmp_path: Path, *, legacy: bool = False) -> tuple[Path, Path]:
     home = tmp_path / "home"
     install = home / "hermes-agent"
-    package = install / "hermes_cli"
+    package = install / "iskra_cli"
     package.mkdir(parents=True)
     (package / "__init__.py").touch()
     (package / "main.py").write_text(FAKE_CLI, encoding="utf-8")
@@ -94,7 +94,7 @@ def _install(tmp_path: Path, *, legacy: bool = False) -> tuple[Path, Path]:
         bin_dir.mkdir(parents=True)
         (bin_dir / "python3").symlink_to(sys.executable)
         hermes = bin_dir / "hermes"
-        hermes.write_text(f'#!/usr/bin/env bash\nexec {shlex.quote(sys.executable)} -m hermes_cli.main "$@"\n', encoding="utf-8")
+        hermes.write_text(f'#!/usr/bin/env bash\nexec {shlex.quote(sys.executable)} -m iskra_cli.main "$@"\n', encoding="utf-8")
         hermes.chmod(0o755)
     else:
         (install / "pm").mkdir()
@@ -103,10 +103,10 @@ def _install(tmp_path: Path, *, legacy: bool = False) -> tuple[Path, Path]:
 
 
 def _run(tmp_path: Path, home: Path, install: Path, *args: str, **env: str) -> subprocess.CompletedProcess:
-    full_env = {**os.environ, "HOME": str(tmp_path), "TMPDIR": str(tmp_path), "HERMES_HOME": str(home),
-                "HANDOFF_CAPTURE": str(tmp_path / "calls.txt"), "HERMES_RUNTIME_DIR": str(tmp_path / "store"),
-                "HERMES_UPDATE_SHIM_GRACE_SECONDS": "0", **env}
-    for key in ("PYTHONPATH", "PYTHONHOME", "HERMES_UPDATE_STARTED_AT"):
+    full_env = {**os.environ, "HOME": str(tmp_path), "TMPDIR": str(tmp_path), "ISKRA_HOME": str(home),
+                "HANDOFF_CAPTURE": str(tmp_path / "calls.txt"), "ISKRA_RUNTIME_DIR": str(tmp_path / "store"),
+                "ISKRA_UPDATE_SHIM_GRACE_SECONDS": "0", **env}
+    for key in ("PYTHONPATH", "PYTHONHOME", "ISKRA_UPDATE_STARTED_AT"):
         full_env.pop(key, None)
     full_env.update(env)
     return subprocess.run(["bash", str(POSIX), "--daemonized", "--no-ui", "--install-root", str(install), *args],
@@ -264,11 +264,11 @@ def test_handoff_interrupted_while_a_committed_update_finishes_is_still_installe
     passed the commit point. The hand-off's own interruption is then an owed follow-up."""
     home, install = _install(tmp_path)
     hold = tmp_path / "release-update"
-    env = {**os.environ, "HOME": str(tmp_path), "TMPDIR": str(tmp_path), "HERMES_HOME": str(home),
-           "HANDOFF_CAPTURE": str(tmp_path / "calls.txt"), "HERMES_RUNTIME_DIR": str(tmp_path / "store"),
-           "HERMES_UPDATE_SHIM_GRACE_SECONDS": "0", "HANDOFF_HOLD": str(hold), "HANDOFF_EXIT": "130",
+    env = {**os.environ, "HOME": str(tmp_path), "TMPDIR": str(tmp_path), "ISKRA_HOME": str(home),
+           "HANDOFF_CAPTURE": str(tmp_path / "calls.txt"), "ISKRA_RUNTIME_DIR": str(tmp_path / "store"),
+           "ISKRA_UPDATE_SHIM_GRACE_SECONDS": "0", "HANDOFF_HOLD": str(hold), "HANDOFF_EXIT": "130",
            "HANDOFF_RECEIPT": "interrupted"}
-    for key in ("PYTHONPATH", "PYTHONHOME", "HERMES_UPDATE_STARTED_AT"):
+    for key in ("PYTHONPATH", "PYTHONHOME", "ISKRA_UPDATE_STARTED_AT"):
         env.pop(key, None)
     script = subprocess.Popen(["bash", str(POSIX), "--daemonized", "--no-ui", "--install-root", str(install)],
                               env=env, cwd=tmp_path, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -360,10 +360,10 @@ def test_script_killed_right_after_spawning_the_update_leaves_a_live_marker(tmp_
     home, install = _install(tmp_path)
     hold = tmp_path / "release-update"
     marker = home / ".hermes-update-in-progress"
-    env = {**os.environ, "HOME": str(tmp_path), "TMPDIR": str(tmp_path), "HERMES_HOME": str(home),
-           "HANDOFF_CAPTURE": str(tmp_path / "calls.txt"), "HERMES_RUNTIME_DIR": str(tmp_path / "store"),
-           "HERMES_UPDATE_SHIM_GRACE_SECONDS": "0", "HANDOFF_HOLD": str(hold)}
-    for key in ("PYTHONPATH", "PYTHONHOME", "HERMES_UPDATE_STARTED_AT"):
+    env = {**os.environ, "HOME": str(tmp_path), "TMPDIR": str(tmp_path), "ISKRA_HOME": str(home),
+           "HANDOFF_CAPTURE": str(tmp_path / "calls.txt"), "ISKRA_RUNTIME_DIR": str(tmp_path / "store"),
+           "ISKRA_UPDATE_SHIM_GRACE_SECONDS": "0", "HANDOFF_HOLD": str(hold)}
+    for key in ("PYTHONPATH", "PYTHONHOME", "ISKRA_UPDATE_STARTED_AT"):
         env.pop(key, None)
     script = subprocess.Popen(["bash", str(POSIX), "--daemonized", "--no-ui", "--install-root", str(install)],
                               env=env, cwd=tmp_path, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -418,7 +418,7 @@ def test_desktop_still_alive_at_the_exit_ceiling_refuses_without_updating(tmp_pa
     _write_bridge(home, desktop.pid)
     started = time.monotonic()
 
-    result = _run(tmp_path, home, install, "--desktop-pid", str(desktop.pid), HERMES_UPDATE_DESKTOP_EXIT_SECONDS="2")
+    result = _run(tmp_path, home, install, "--desktop-pid", str(desktop.pid), ISKRA_UPDATE_DESKTOP_EXIT_SECONDS="2")
 
     assert result.returncode == 4, result.stdout + result.stderr
     assert time.monotonic() - started < 30
@@ -430,7 +430,7 @@ def test_desktop_that_exits_inside_the_ceiling_lets_the_update_run(tmp_path):
     desktop = subprocess.Popen(["sleep", "3"])
     _write_bridge(home, desktop.pid)
 
-    result = _run(tmp_path, home, install, "--desktop-pid", str(desktop.pid), HERMES_UPDATE_DESKTOP_EXIT_SECONDS="20")
+    result = _run(tmp_path, home, install, "--desktop-pid", str(desktop.pid), ISKRA_UPDATE_DESKTOP_EXIT_SECONDS="20")
     desktop.wait()
 
     assert result.returncode == 0, result.stdout + result.stderr

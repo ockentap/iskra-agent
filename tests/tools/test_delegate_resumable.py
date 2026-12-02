@@ -3,7 +3,7 @@ rebuilds it from after the process is gone, the record says how it may resume, a
 startup sweep for the record's life.
 
 Only the model is scripted; the child build, registry, store, async dispatch, boot recovery and the worktree
-sweep are the real ones, against a temp HERMES_HOME.
+sweep are the real ones, against a temp ISKRA_HOME.
 """
 
 import json
@@ -191,7 +191,7 @@ def test_crashed_childs_worktree_survives_the_sweep_until_its_record_expires(tmp
     sweep keeps it past 24 h; once the record expires the same sweep archives and removes it."""
     import sqlite3
 
-    from hermes_cli.worktree_sweep import plan_sweep, run_sweep, sweep_settings
+    from iskra_cli.worktree_sweep import plan_sweep, run_sweep, sweep_settings
     from persistence_assembly import open_persistence, profile_scope
     from agent.subagents.background import recover_abandoned_delegations
     from agent.subagents.resumable import _upsert, _write

@@ -290,7 +290,7 @@ silently leaves the active store dirty.
 
 - **Always confirm the path a helper printed before trusting its result.** `after 1 lines` means it
   read the wrong file; `written.` is not evidence of a fix.
-- Resolve the target from the active profile (`$HERMES_PROFILE`, or
+- Resolve the target from the active profile (`$ISKRA_PROFILE`, or
   `~/.hermes/profiles/<p>/memories/MEMORY.md`) and, for a one-line removal like a stray `§`,
   do it inline against the explicit path rather than through a default-profile helper.
 - Same caution for any script under `~/.hermes/scripts/` that touches memories, config or sessions:

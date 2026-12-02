@@ -17,7 +17,7 @@ REPO = Path(__file__).resolve().parents[2]
 
 
 def _other_process(home: Path, stmt: str) -> None:
-    env = {**os.environ, "HERMES_HOME": str(home)}
+    env = {**os.environ, "ISKRA_HOME": str(home)}
     subprocess.run(
         [sys.executable, "-c", f"import sys; sys.path.insert(0, {str(REPO)!r}); "
          f"from tools.bot_desktop import lease; {stmt}"],

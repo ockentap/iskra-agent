@@ -22,7 +22,7 @@ def test_the_session_store_keeps_one_handle_per_profile_however_its_folder_is_sp
     real.mkdir()
     link = tmp_path / "link"
     link.symlink_to(real, target_is_directory=True)
-    monkeypatch.setenv("HERMES_HOME", str(link))
+    monkeypatch.setenv("ISKRA_HOME", str(link))
     store = SessionStore(tmp_path / "sessions", GatewayConfig())
     try:
         token = set_hermes_home_override(real.resolve())  # a profile turn's scope names the canonical folder
@@ -80,7 +80,7 @@ def test_a_wake_finds_the_session_in_its_profiles_store(tmp_path, store_elsewher
 def test_approvals_suggest_reads_the_current_profiles_store(store_elsewhere, capsys):
     import json
     from argparse import Namespace
-    from hermes_cli.approvals_suggest import suggest_command
+    from iskra_cli.approvals_suggest import suggest_command
     home = _home()
     _seed(home, "s", "cli")
     assert suggest_command(Namespace(db=None, days=0, min_count=1, limit=20, apply_indices=None, json=True)) == 0
@@ -89,8 +89,8 @@ def test_approvals_suggest_reads_the_current_profiles_store(store_elsewhere, cap
 
 def test_a_recreated_worktree_is_locked_for_the_profiles_store(tmp_path, monkeypatch, store_elsewhere):
     import subprocess
-    from hermes_cli.tui_worktree_resume import record_tui_worktree, recreate_tui_worktree
-    from hermes_cli.worktree_ops import _retained_store
+    from iskra_cli.tui_worktree_resume import record_tui_worktree, recreate_tui_worktree
+    from iskra_cli.worktree_ops import _retained_store
     _seed(_home(), "s", "tui")
     repo = tmp_path / "repo"
     git = ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-C", str(repo)]
@@ -139,7 +139,7 @@ def test_an_unopenable_profile_store_is_named_by_the_file_that_holds_it(tmp_path
 
 
 def test_the_clis_session_lookups_read_the_current_profiles_store(store_elsewhere):
-    from hermes_cli import main
+    from iskra_cli import main
     _seed(_home(), "s", "cli")
     assert main._resolve_last_session(source="cli") == "s"
 
@@ -147,7 +147,7 @@ def test_the_clis_session_lookups_read_the_current_profiles_store(store_elsewher
 def test_the_gateway_backed_clis_reader_reads_the_current_profiles_store(store_elsewhere):
     from types import SimpleNamespace
 
-    from hermes_cli.gateway_session_store import GatewaySessionStore
+    from iskra_cli.gateway_session_store import GatewaySessionStore
     _seed(_home(), "s", "cli")
     store = GatewaySessionStore(SimpleNamespace(final=False))
     try:

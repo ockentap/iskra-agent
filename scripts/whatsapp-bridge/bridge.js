@@ -100,13 +100,13 @@ const SEND_READ_RECEIPTS =
 const PORT = parseInt(getArg('port', '3000'), 10);
 const SESSION_DIR = getArg('session', path.join(process.env.HOME || '~', '.hermes', 'whatsapp', 'session'));
 // Cache directories: the Python gateway passes the profile-aware paths via
-// env (HERMES_HOME-aware, new cache/ layout).  Fall back to the legacy
+// env (ISKRA_HOME-aware, new cache/ layout).  Fall back to the legacy
 // hardcoded locations for bridges launched outside the gateway.
-const IMAGE_CACHE_DIR = process.env.HERMES_IMAGE_CACHE_DIR
+const IMAGE_CACHE_DIR = process.env.ISKRA_IMAGE_CACHE_DIR
   || path.join(process.env.HOME || '~', '.hermes', 'image_cache');
-const DOCUMENT_CACHE_DIR = process.env.HERMES_DOCUMENT_CACHE_DIR
+const DOCUMENT_CACHE_DIR = process.env.ISKRA_DOCUMENT_CACHE_DIR
   || path.join(process.env.HOME || '~', '.hermes', 'document_cache');
-const AUDIO_CACHE_DIR = process.env.HERMES_AUDIO_CACHE_DIR
+const AUDIO_CACHE_DIR = process.env.ISKRA_AUDIO_CACHE_DIR
   || path.join(process.env.HOME || '~', '.hermes', 'audio_cache');
 
 // Self-hash of this script file.  Reported in /health so the Python gateway
@@ -144,7 +144,7 @@ try {
 // Per-session secret the adapter spawned us with. Loopback binding does not identify the caller:
 // any local process can POST /send on this port, so every API route demands this bearer and
 // /auth-proof lets the adapter verify a listener knows the secret before handing it over.
-const BRIDGE_TOKEN = process.env.HERMES_WHATSAPP_BRIDGE_TOKEN || '';
+const BRIDGE_TOKEN = process.env.ISKRA_WHATSAPP_BRIDGE_TOKEN || '';
 const WHATSAPP_MODE = getArg('mode', process.env.WHATSAPP_MODE || 'self-chat'); // "bot" or "self-chat"
 const WHATSAPP_DM_POLICY = String(process.env.WHATSAPP_DM_POLICY || 'open').trim().toLowerCase();
 const WHATSAPP_GROUP_POLICY = String(process.env.WHATSAPP_GROUP_POLICY || 'pairing').trim().toLowerCase();
@@ -921,7 +921,7 @@ app.get('/auth-proof', (req, res) => {
 });
 
 // Every other route (including /health and /messages — inbound text is as sensitive as outbound)
-// requires `Authorization: Bearer <HERMES_WHATSAPP_BRIDGE_TOKEN>`. JSON bodies are parsed only
+// requires `Authorization: Bearer <ISKRA_WHATSAPP_BRIDGE_TOKEN>`. JSON bodies are parsed only
 // after the gate so an unauthenticated caller cannot drive the body parser.
 app.use(createBridgeAuthMiddleware(BRIDGE_TOKEN));
 app.use(express.json());
@@ -1253,7 +1253,7 @@ if (PAIR_ONLY) {
 } else {
   if (!BRIDGE_TOKEN) {
     // Refusing beats serving: without a secret every local process could read and send as the user.
-    console.error('HERMES_WHATSAPP_BRIDGE_TOKEN is required; start the bridge through `hermes gateway`.');
+    console.error('ISKRA_WHATSAPP_BRIDGE_TOKEN is required; start the bridge through `hermes gateway`.');
     process.exit(1);
   }
   const server = app.listen(PORT, '127.0.0.1', () => {

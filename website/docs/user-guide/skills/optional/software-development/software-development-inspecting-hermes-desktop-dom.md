@@ -66,15 +66,15 @@ Open on `127.0.0.1:9222` for any dev-server run. Closed in exactly two cases
 (`apps/desktop/electron/dev-cdp.ts`):
 
 - **packaged builds** — always, and no environment value overrides it;
-- **no `HERMES_DESKTOP_DEV_SERVER`** — an unpackaged `electron .` against
+- **no `ISKRA_DESKTOP_DEV_SERVER`** — an unpackaged `electron .` against
   `dist/` is how the packaged app gets smoke tested, so it behaves like one.
 
-`HERMES_DESKTOP_CDP_PORT` moves the port (`=9333`) or disables it (`=off`).
+`ISKRA_DESKTOP_CDP_PORT` moves the port (`=9333`) or disables it (`=off`).
 
 Check before doing anything else:
 
 ```bash
-curl -s --max-time 3 http://127.0.0.1:${HERMES_DESKTOP_CDP_PORT:-9222}/json/version
+curl -s --max-time 3 http://127.0.0.1:${ISKRA_DESKTOP_CDP_PORT:-9222}/json/version
 ```
 
 Empty → no port. Do not guess another port silently.
@@ -140,18 +140,18 @@ When there is no port, or you must not disturb the user's window:
 
 ```bash
 cd apps/desktop
-HERMES_HOME=$HOME/.hermes/cache/scratch/cdp-probe-home \
-HERMES_DESKTOP_DEV_SERVER=http://127.0.0.1:5174 \
-HERMES_DESKTOP_CDP_PORT=9333 \
+ISKRA_HOME=$HOME/.hermes/cache/scratch/cdp-probe-home \
+ISKRA_DESKTOP_DEV_SERVER=http://127.0.0.1:5174 \
+ISKRA_DESKTOP_CDP_PORT=9333 \
   pnpm exec electron . --user-data-dir=$HOME/.hermes/cache/scratch/cdp-probe-userdata
 ```
 
 The separate `--user-data-dir` dodges Electron's single-instance lock, so it
-cannot collide with a running `hgui`; the separate `HERMES_HOME` keeps it away
+cannot collide with a running `hgui`; the separate `ISKRA_HOME` keeps it away
 from real sessions. Pick a port other than 9222 for the same reason. Run it in
 the background and kill it when done.
 
-`pnpm run perf:serve` does the same with a temp `HERMES_HOME` baked in, if you
+`pnpm run perf:serve` does the same with a temp `ISKRA_HOME` baked in, if you
 also want the perf harness.
 
 ## Pitfalls
@@ -159,7 +159,7 @@ also want the perf harness.
 - **Never kill the user's dev server or app to "free" anything.** A mid-serve
   kill nukes Chromium's socket pool, and the resulting `ERR_NETWORK_CHANGED`
   gets blamed on whatever you just changed.
-- **A throwaway `HERMES_HOME` has no backend.** The app logs `ECONNREFUSED` for
+- **A throwaway `ISKRA_HOME` has no backend.** The app logs `ECONNREFUSED` for
   `iskra:api` and may exit on its own. The renderer still mounts and the DOM is
   readable — read promptly, and don't mistake a self-exited probe for a broken
   port. Chromium logs `DevTools listening on ws://127.0.0.1:<port>/…` when it

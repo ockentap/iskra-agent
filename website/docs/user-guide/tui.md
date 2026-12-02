@@ -35,7 +35,7 @@ iskra --tui --dev
 You can also enable it via env var:
 
 ```bash
-export HERMES_TUI=1
+export ISKRA_TUI=1
 iskra          # now uses the TUI
 iskra chat     # same
 ```
@@ -47,7 +47,7 @@ display:
   interface: tui   # "cli" (default) or "tui"
 ```
 
-With `display.interface: tui`, a bare `iskra` (and `iskra chat`) launches the TUI. Explicit flags always win — run `iskra --cli` to drop back to the classic REPL for a single invocation, or `iskra --tui` / `HERMES_TUI=1` to force the TUI when the config default is `cli`.
+With `display.interface: tui`, a bare `iskra` (and `iskra chat`) launches the TUI. Explicit flags always win — run `iskra --cli` to drop back to the classic REPL for a single invocation, or `iskra --tui` / `ISKRA_TUI=1` to force the TUI when the config default is `cli`.
 
 The classic CLI remains the shipped default. Anything documented in [CLI Interface](cli.md) — slash commands, quick commands, skill preloading, personalities, multi-line input, interrupts — works in the TUI identically.
 
@@ -92,7 +92,7 @@ Contributors who run `iskra --tui --dev` from many worktrees can share one `node
 Distributions that ship a prebuilt bundle (Nix, system packages) can point Iskra at it:
 
 ```bash
-export HERMES_TUI_DIR=/path/to/prebuilt/ui-tui
+export ISKRA_TUI_DIR=/path/to/prebuilt/ui-tui
 iskra --tui
 ```
 
@@ -173,14 +173,14 @@ This is always-on — nothing to configure. Classic CLI keeps the raw TeX.
 
 The TUI auto-detects light terminals and swaps to the light theme accordingly. Detection works in three layers:
 
-1. `HERMES_TUI_THEME` env var — highest priority. Values: `light`, `dark`, or a raw 6-char background hex (e.g. `ffffff`, `1a1a2e`).
+1. `ISKRA_TUI_THEME` env var — highest priority. Values: `light`, `dark`, or a raw 6-char background hex (e.g. `ffffff`, `1a1a2e`).
 2. `COLORFGBG` env var — the classic "what's my background color?" hint used by xterm-derived terminals.
 3. Terminal background probe via OSC 11 — works on modern terminals (Ghostty, Warp, iTerm2, WezTerm, Kitty) that don't set `COLORFGBG`.
 
 If you want the light theme permanently regardless of terminal:
 
 ```bash
-export HERMES_TUI_THEME=light
+export ISKRA_TUI_THEME=light
 ```
 
 ## Busy indicator styles
@@ -199,9 +199,9 @@ Or in-session: `/statusbar indicator emoji` (etc.). Styles ship with matched gly
 By default, `iskra --tui` starts a fresh session each launch. To re-attach to the most recent TUI session automatically (useful when your terminal or SSH connection drops unexpectedly), opt in:
 
 ```bash
-export HERMES_TUI_RESUME=1          # most-recent TUI session
+export ISKRA_TUI_RESUME=1          # most-recent TUI session
 # or:
-export HERMES_TUI_RESUME=<session-id>   # specific session
+export ISKRA_TUI_RESUME=<session-id>   # specific session
 ```
 
 Unset the variable or pass `--resume <id>` explicitly to override on a per-launch basis.
@@ -228,7 +228,7 @@ The status line also shows:
 - **Per-prompt elapsed time** — `⏱ 12s/3m 45s` while the turn is running (live), frozen to `⏲ 32s / 3m 45s` after the turn completes. First number is time since last user message; second is total session duration. Resets on every new prompt.
 - **`🗜️ N`** — number of times the running session has been auto-compressed. Appears once the first compression fires.
 - **`▶ N`** — number of `/bg` tasks currently running in this session. Appears whenever at least one task is in flight.
-- **`⚠ YOLO`** — visible warning whenever YOLO mode is on (`iskra --yolo`, `/yolo`, or `HERMES_YOLO_MODE=1`). The same badge also appears in the startup banner so you cannot launch an auto-approving session without noticing.
+- **`⚠ YOLO`** — visible warning whenever YOLO mode is on (`iskra --yolo`, `/yolo`, or `ISKRA_YOLO_MODE=1`). The same badge also appears in the startup banner so you cannot launch an auto-approving session without noticing.
 
 ## Configuration
 
@@ -299,9 +299,9 @@ See [Sessions](sessions.md) for lifecycle, search, compression, and export.
 
 By default the TUI attaches to the profile's shared gateway, the same process that serves `iskra chat`, the Desktop app and your messaging platforms. When no gateway is running, the TUI starts one; a gateway started this way stops itself after it has been idle for a while. The TUI connects to it over a local WebSocket (`/api/ws`) that speaks the `hermes-gateway-v1` protocol, with a single-use ticket from the attach step. There is nothing to configure. Other local programs attach the same way with [`iskra gateway attach --json`](../reference/cli-commands.md#local-runtime-discovery-and-startup).
 
-You may see a `HERMES_TUI_GATEWAY_URL` env var referenced in the codebase or logs. This is an **internal wiring detail of the web dashboard**, not a user-facing remote-attach knob. When you open the dashboard's "Chat" tab (`iskra dashboard` → `/chat`), the dashboard's web server spawns an embedded TUI child process and injects `HERMES_TUI_GATEWAY_URL` so that child attaches to the dashboard's own in-process `tui_gateway` over a loopback WebSocket (`/api/ws`). That endpoint lives in the dashboard server (`hermes_cli/web_server.py`) and is bound to that process's lifetime and auth.
+You may see a `ISKRA_TUI_GATEWAY_URL` env var referenced in the codebase or logs. This is an **internal wiring detail of the web dashboard**, not a user-facing remote-attach knob. When you open the dashboard's "Chat" tab (`iskra dashboard` → `/chat`), the dashboard's web server spawns an embedded TUI child process and injects `ISKRA_TUI_GATEWAY_URL` so that child attaches to the dashboard's own in-process `tui_gateway` over a loopback WebSocket (`/api/ws`). That endpoint lives in the dashboard server (`iskra_cli/web_server.py`) and is bound to that process's lifetime and auth.
 
-There is no general "point any TUI at any gateway port" mode: the gateway's own `/api/ws` admits only a loopback client holding a single-use ticket from the attach step. In particular, the OpenAI-compatible API server (`iskra gateway` / the `api_server` platform) does **not** serve `/api/ws` — it's the model-backend surface (`/v1/chat/completions`, `/v1/models`, …) and deliberately does not expose the TUI's JSON-RPC control channel. Setting `HERMES_TUI_GATEWAY_URL` to that port will 404.
+There is no general "point any TUI at any gateway port" mode: the gateway's own `/api/ws` admits only a loopback client holding a single-use ticket from the attach step. In particular, the OpenAI-compatible API server (`iskra gateway` / the `api_server` platform) does **not** serve `/api/ws` — it's the model-backend surface (`/v1/chat/completions`, `/v1/models`, …) and deliberately does not expose the TUI's JSON-RPC control channel. Setting `ISKRA_TUI_GATEWAY_URL` to that port will 404.
 
 ### If the connection drops
 
@@ -312,7 +312,7 @@ The TUI, `iskra chat`, the Desktop app and your messaging platforms already shar
 
 ## Reverting to the classic CLI
 
-Launching `iskra` (without `--tui`) stays on the classic CLI by default. To make a machine prefer the TUI, set `display.interface: tui` in `~/.hermes/config.yaml` (persistent) or `HERMES_TUI=1` in your shell profile (per-shell). To go back, set `interface: cli` / unset the env var, or pass `iskra --cli` for a one-off.
+Launching `iskra` (without `--tui`) stays on the classic CLI by default. To make a machine prefer the TUI, set `display.interface: tui` in `~/.hermes/config.yaml` (persistent) or `ISKRA_TUI=1` in your shell profile (per-shell). To go back, set `interface: cli` / unset the env var, or pass `iskra --cli` for a one-off.
 
 If the TUI fails to launch (no Node, missing bundle, TTY issue), Iskra prints a diagnostic and falls back — rather than leaving you stuck.
 

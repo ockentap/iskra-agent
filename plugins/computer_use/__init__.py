@@ -1,5 +1,5 @@
 """Computer-use provider discovery: bundled ``plugins/computer_use/<name>/`` (the built-in ``cua`` driver lives
-here too) then user ``$HERMES_HOME/plugins/<name>/`` (bundled wins on collision). Exactly one provider is active:
+here too) then user ``$ISKRA_HOME/plugins/<name>/`` (bundled wins on collision). Exactly one provider is active:
 ``computer_use.backend`` in the active profile's config.yaml names its directory (default ``cua``), read per call.
 Only that provider is imported; the others stay on disk, so a plugin that is installed but not selected is just an
 option in ``iskra tools``. A configured name that resolves to nothing fails; there is no fallback driver."""
@@ -89,7 +89,7 @@ class _ProviderCollector(_loader.NoopPluginContext):
 
 def configured_backend_name() -> str:
     """``computer_use.backend`` from the active profile's config.yaml (``cua`` when unset)."""
-    from hermes_cli.config import load_config_readonly
+    from iskra_cli.config import load_config_readonly
 
     raw = ((load_config_readonly() or {}).get("computer_use") or {}).get("backend")
     return raw.strip() if isinstance(raw, str) and raw.strip() else DEFAULT_BACKEND

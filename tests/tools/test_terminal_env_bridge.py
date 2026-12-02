@@ -120,7 +120,7 @@ def test_defaults_backfill_when_neither_config_nor_env_selects_backend():
 
 
 def test_bridge_config_failure_does_not_crash(monkeypatch):
-    import hermes_cli.config as config_mod
+    import iskra_cli.config as config_mod
 
     monkeypatch.setattr(
         config_mod,
@@ -161,7 +161,7 @@ def test_secondary_home_override_does_not_latch_ambient_env(tmp_path, monkeypatc
         '    - /bee/vol:/data\n',
         encoding="utf-8",
     )
-    monkeypatch.setenv("HERMES_HOME", str(launch_home))
+    monkeypatch.setenv("ISKRA_HOME", str(launch_home))
     # Clean ambient — the dashboard process starts without TERMINAL_ENV.
     for name in (
         "TERMINAL_ENV",

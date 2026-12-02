@@ -1,7 +1,7 @@
 """Auxiliary Anthropic client on an Azure Foundry endpoint must use a key bound to that endpoint,
 never the Claude Code OAuth token the ``anthropic`` pool (or the legacy resolver) holds (#154242).
 
-Real pool: the test's HERMES_HOME holds config.yaml and auth.json and a temporary
+Real pool: the test's ISKRA_HOME holds config.yaml and auth.json and a temporary
 CLAUDE_CONFIG_DIR holds the Claude Code login ``load_pool("anthropic")`` seeds; only the SDK client
 constructor is replaced, to record the (token, base_url) pair a request would carry.
 """

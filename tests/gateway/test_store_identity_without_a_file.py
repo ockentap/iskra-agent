@@ -37,7 +37,7 @@ def test_the_delegation_ledger_records_and_reads_without_a_store_file(no_store_f
 
 
 def test_a_worktree_lock_names_the_profile_home_of_a_store_without_a_file(no_store_file):
-    from hermes_cli.worktree_ops import _retained_store, _retention_store
+    from iskra_cli.worktree_ops import _retained_store, _retention_store
     from hermes_constants import get_hermes_home
     from persistence_assembly import open_persistence, profile_scope
     scope = profile_scope(home=get_hermes_home())
@@ -50,7 +50,7 @@ def test_a_worktree_lock_names_the_profile_home_of_a_store_without_a_file(no_sto
 
 def test_setting_the_journal_mode_refuses_a_store_without_a_file(no_store_file, capsys):
     from types import SimpleNamespace
-    from hermes_cli.sessions_cmd_journal_mode import cmd_set_journal_mode
+    from iskra_cli.sessions_cmd_journal_mode import cmd_set_journal_mode
     assert cmd_set_journal_mode(SimpleNamespace(mode="wal", db=None, force=False)) == 1
     assert "needs a file-backed session store" in capsys.readouterr().out
 
@@ -60,7 +60,7 @@ def test_the_runner_keeps_one_handle_per_profile_without_a_store_file(tmp_path, 
     from gateway.run import GatewayRunner, _SESSION_DB_UNPINNED
     from gateway.session_db_recovery import RecoverableHandleCache
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "root"))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "root"))
     runner = object.__new__(GatewayRunner)
     runner._session_db_pinned = _SESSION_DB_UNPINNED
     runner._session_db_handles = {}

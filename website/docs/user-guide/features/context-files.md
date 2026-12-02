@@ -6,7 +6,7 @@ description: "Project context files — .hermes.md, AGENTS.md, CLAUDE.md, global
 
 # Context Files
 
-Iskra automatically discovers and loads context files that shape how it behaves. Some are project-local and discovered from your working directory. `SOUL.md` is now global to the Iskra instance and is loaded from `HERMES_HOME` only.
+Iskra automatically discovers and loads context files that shape how it behaves. Some are project-local and discovered from your working directory. `SOUL.md` is now global to the Iskra instance and is loaded from `ISKRA_HOME` only.
 
 ## Supported Context Files
 
@@ -16,7 +16,7 @@ Iskra automatically discovers and loads context files that shape how it behaves.
 | **AGENTS.override.md** | Personal, per-directory override of AGENTS.md (typically gitignored) | CWD at startup + subdirectories progressively |
 | **AGENTS.md** | Project instructions, conventions, architecture | CWD at startup + subdirectories progressively |
 | **CLAUDE.md** | Claude Code context files (also detected) | CWD at startup + subdirectories progressively |
-| **SOUL.md** | Global personality and tone customization for this Iskra instance | `HERMES_HOME/SOUL.md` only |
+| **SOUL.md** | Global personality and tone customization for this Iskra instance | `ISKRA_HOME/SOUL.md` only |
 | **.cursorrules** | Cursor IDE coding conventions | CWD only |
 | **.cursor/rules/*.mdc** | Cursor IDE rule modules | CWD only |
 
@@ -103,12 +103,12 @@ This is a Next.js 14 web application with a Python FastAPI backend.
 **Location:**
 
 - `~/.hermes/SOUL.md`
-- or `$HERMES_HOME/SOUL.md` if you run Iskra with a custom home directory
+- or `$ISKRA_HOME/SOUL.md` if you run Iskra with a custom home directory
 
 Important details:
 
 - Iskra seeds a default `SOUL.md` automatically if one does not exist yet
-- Iskra loads `SOUL.md` only from `HERMES_HOME`
+- Iskra loads `SOUL.md` only from `ISKRA_HOME`
 - Iskra does not probe the working directory for `SOUL.md`
 - If the file is empty, nothing from `SOUL.md` is added to the prompt
 - If the file has content, the content is injected verbatim after scanning and truncation
@@ -183,7 +183,7 @@ If any threat pattern is detected in a project context file (`.hermes.md`, `AGEN
 [BLOCKED: AGENTS.md contained potential prompt injection (prompt_injection). Content not loaded.]
 ```
 
-Your own `SOUL.md` in `HERMES_HOME` is treated differently: it is a file you wrote (file-tool writes to it
+Your own `SOUL.md` in `ISKRA_HOME` is treated differently: it is a file you wrote (file-tool writes to it
 need your approval, and project checkouts never supply it), so a scanner hit there **does not block the
 file**. Iskra logs a warning naming the matched pattern, loads the file as usual, and `/context` lists it as
 `⚠ SOUL.md … loaded — matched prompt-injection pattern(s); review the file`. This lets an identity file that

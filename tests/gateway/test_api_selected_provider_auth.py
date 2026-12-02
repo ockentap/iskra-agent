@@ -50,7 +50,7 @@ def test_selected_provider_does_not_resolve_default_auth(monkeypatch, selection)
 def test_real_selected_provider_resolves_with_unconfigured_default(tmp_path, monkeypatch):
     """Resolve real profile config and credentials, replacing only the final agent constructor."""
     import gateway.run as gateway_run
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from iskra_cli.runtime_provider import resolve_runtime_provider
 
     home = tmp_path / "profile"
     home.mkdir()
@@ -60,7 +60,7 @@ def test_real_selected_provider_resolves_with_unconfigured_default(tmp_path, mon
             "base_url": "http://127.0.0.1:18991/v1", "api_key": "selected-only",
             "model": "selected-model", "capabilities": {"openai_native_compaction": True}}}}
     (home / "config.yaml").write_text(json.dumps(config), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     # Confirm the independent default is genuinely unavailable in this isolated home.
     with pytest.raises(RuntimeError):
@@ -75,7 +75,7 @@ def test_real_selected_provider_resolves_with_unconfigured_default(tmp_path, mon
     monkeypatch.setattr("run_agent.AIAgent", FakeAgent)
     monkeypatch.setattr("gateway.run.GatewayRunner._load_reasoning_config", staticmethod(lambda model="": {}))
     monkeypatch.setattr("gateway.run.GatewayRunner._load_fallback_model", staticmethod(lambda: None))
-    monkeypatch.setattr("hermes_cli.tools_config._get_platform_tools", lambda *_: set())
+    monkeypatch.setattr("iskra_cli.tools_config._get_platform_tools", lambda *_: set())
     adapter = _make_routing_adapter({})
     monkeypatch.setattr(adapter, "_ensure_store", lambda: None)
     monkeypatch.setattr(adapter, "_session_model_override_for", lambda *_: None)

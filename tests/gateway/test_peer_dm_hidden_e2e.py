@@ -3,9 +3,9 @@ Bot Chat session is HIDDEN (issue #91583).
 
 Two real HERMES homes in spirit: the "peer" side is a real
 :class:`APIServerAdapter` bound to a real loopback TCP socket over a real
-SQLite ``state.db`` (its own tmp HERMES_HOME) containing a hidden
+SQLite ``state.db`` (its own tmp ISKRA_HOME) containing a hidden
 ``Bot Chat`` row — exactly what Bot Mode leaves behind. The "local" side is
-the stock ``iskra peer dm`` client code (``hermes_cli.subcommands.peer``),
+the stock ``iskra peer dm`` client code (``iskra_cli.subcommands.peer``),
 untouched, talking real HTTP with the real API key auth.
 
 Only the model turn itself is stubbed (``_run_agent``); every HTTP handler,
@@ -22,7 +22,7 @@ from aiohttp import web
 
 from gateway.config import PlatformConfig
 from gateway.platforms.api_server import APIServerAdapter
-from hermes_cli.subcommands import peer as peer_cmd
+from iskra_cli.subcommands import peer as peer_cmd
 from hermes_constants import get_hermes_home
 from persistence.conversation.sessions import SessionQuery, SessionWindow
 from persistence_assembly import open_persistence, profile_scope
@@ -41,7 +41,7 @@ def _build_app(adapter: APIServerAdapter) -> web.Application:
 
 @pytest.fixture()
 def peer_gateway(tmp_path, monkeypatch, api_store):
-    """A real api_server gateway (own HERMES_HOME + state.db) on a real socket."""
+    """A real api_server gateway (own ISKRA_HOME + state.db) on a real socket."""
     peer_home = tmp_path / "peer_home"
     peer_home.mkdir()
     db = open_persistence(profile_scope(home=peer_home))

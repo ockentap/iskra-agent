@@ -144,7 +144,7 @@ let
   };
 
   # Optional skills are NOT in the wheel (pythonSrc excludes them, see
-  # lib.nix) — the wrapper exposes them via HERMES_OPTIONAL_SKILLS, the
+  # lib.nix) — the wrapper exposes them via ISKRA_OPTIONAL_SKILLS, the
   # same mechanism Homebrew packaging uses.
   bundledOptionalSkills = lib.cleanSourceWith {
     src = ../optional-skills;
@@ -153,20 +153,20 @@ let
 
   # Import bundled plugins (memory, context_engine, platforms/*).  Keeping
   # them out of the Python site-packages keeps import semantics identical
-  # to a dev checkout — the loader reads them from HERMES_BUNDLED_PLUGINS.
+  # to a dev checkout — the loader reads them from ISKRA_BUNDLED_PLUGINS.
   bundledPlugins = lib.cleanSourceWith {
     src = ../plugins;
     filter = path: _type: !(lib.hasInfix "/__pycache__/" path);
   };
 
   # i18n locale catalogs (locales/*.yaml). Shipped into the store and pointed
-  # at by HERMES_BUNDLED_LOCALES so the wrapped binary always resolves human
+  # at by ISKRA_BUNDLED_LOCALES so the wrapped binary always resolves human
   # strings instead of raw i18n keys (#23943 / #27632 / #35374).
   bundledLocales = lib.cleanSource ../locales;
 
   # Shipped MCP catalog (optional-mcps/<name>/manifest.yaml). Same bare-data-dir
   # case as locales: not a Python package, so it's symlinked into the store and
-  # exposed via HERMES_OPTIONAL_MCPS.
+  # exposed via ISKRA_OPTIONAL_MCPS.
   bundledOptionalMcps = lib.cleanSourceWith {
     src = ../optional-mcps;
     filter = path: _type: !(lib.hasInfix "/__pycache__/" path);
@@ -240,10 +240,10 @@ let
       ref = if dirty then null else rev;
       stamp = toString installStampFile;
       env = {
-        HERMES_NODE = lib.getExe hermesNpmLib.nodejs;
+        ISKRA_NODE = lib.getExe hermesNpmLib.nodejs;
       }
       // lib.optionalAttrs (rev != null && !dirty) {
-        HERMES_REVISION = rev;
+        ISKRA_REVISION = rev;
       };
     }
   );
@@ -315,7 +315,7 @@ stdenv.mkDerivation (finalAttrs: {
       shift 2
       makeWrapper "$source" "$out/$destination" "$@" \
         --suffix PATH : "${runtimePath}" \
-        --set-default HERMES_BIN "$out/bin/hermes"
+        --set-default ISKRA_BIN "$out/bin/hermes"
     }
     ${python}/bin/python3 - "$out/command-map.json" > "$TMPDIR/agent-wrappers.sh" <<'PY'
     import json, shlex, sys
@@ -416,7 +416,7 @@ stdenv.mkDerivation (finalAttrs: {
 
       # `hermesDesktop` references `finalAttrs.finalPackage` (this whole
       # derivation, after all overrides are applied) so the desktop wrapper
-      # can pin its `hermes` command via HERMES_DESKTOP_HERMES. The
+      # can pin its `hermes` command via ISKRA_DESKTOP_HERMES. The
       # deployment override then picks up the fully wrapped
       # `hermes` binary — venv with all deps, bundled skills/plugins,
       # runtime PATH (ripgrep/git/ffmpeg/etc).  No re-implementation
@@ -433,7 +433,7 @@ stdenv.mkDerivation (finalAttrs: {
       };
 
       devShellHook = ''
-        export HERMES_PYTHON=${devVenv}/bin/python3
+        export ISKRA_PYTHON=${devVenv}/bin/python3
         # `uv run --active --no-sync` reuses this venv instead of creating .venv.
         export VIRTUAL_ENV=${devVenv}
       '';

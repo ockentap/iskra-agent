@@ -100,7 +100,7 @@ class TestInactivityJanitorMultiplex:
             get_hermes_home, reset_hermes_home_override, set_hermes_home_override,
         )
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
         monkeypatch.delenv("BROWSER_USE_API_KEY", raising=False)
         monkeypatch.delenv("BROWSER_CDP_URL", raising=False)
         p1 = tmp_path / "profiles" / "p1"

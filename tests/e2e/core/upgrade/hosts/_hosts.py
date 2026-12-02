@@ -45,13 +45,13 @@ def make_origin(root: Path) -> Path:
 def new_sandbox(root: Path, origin: Path) -> I.Sandbox:
     """``I.new_sandbox`` with the launch-time source-update check a real user's process runs.
 
-    The shared sandbox env sets ``HERMES_DISABLE_LAZY_INSTALLS=1``, which also short-circuits
+    The shared sandbox env sets ``ISKRA_DISABLE_LAZY_INSTALLS=1``, which also short-circuits
     ``prepare_launch`` (the per-launch "is this install current?" check). Host-shape bugs live in
     exactly that check (path strings that differ from one launch to the next), so these
     sandboxes run without it, as users do.
     """
     sb = I.new_sandbox(root, origin)
-    sb.env["HERMES_DISABLE_LAZY_INSTALLS"] = "0"  # explicit: the suite's child fence re-adds a popped switch
+    sb.env["ISKRA_DISABLE_LAZY_INSTALLS"] = "0"  # explicit: the suite's child fence re-adds a popped switch
     return sb
 
 
@@ -62,7 +62,7 @@ def ok(cp: subprocess.CompletedProcess) -> subprocess.CompletedProcess:
 
 def configure(sb: I.Sandbox, provider: FakeLLMServer) -> None:
     """Point the install at the fake provider with a current-version config."""
-    ver = ok(sb.run([sb.python, "-c", "from hermes_cli.config_defaults import DEFAULT_CONFIG as D; print(D['_config_version'])"]))
+    ver = ok(sb.run([sb.python, "-c", "from iskra_cli.config_defaults import DEFAULT_CONFIG as D; print(D['_config_version'])"]))
     version = int(ver.stdout.strip().splitlines()[-1])
     (sb.hermes_home / "config.yaml").write_text(I.provider_config(provider.base_url, version), encoding="utf-8")
     (sb.hermes_home / ".env").write_text(f"OPENAI_API_KEY={I.FAKE_KEY}\n", encoding="utf-8")

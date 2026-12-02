@@ -47,10 +47,10 @@ def _gateway(tmp_path: Path, dotenv: str, *, proxy: str = ""):
     repo = Path(__file__).resolve().parents[2]
     env = hermes_child_env(("PATH", "LANG", "TZ"))
     closed = proxy or _closed_port()
-    env.update(HOME=str(user), HERMES_HOME=str(root), PYTHONPATH=str(repo), PYTHONUNBUFFERED="1",
-               HERMES_GATEWAY_LOCK_DIR=str(tmp_path / "locks"), HTTPS_PROXY=closed, HTTP_PROXY=closed,
+    env.update(HOME=str(user), ISKRA_HOME=str(root), PYTHONPATH=str(repo), PYTHONUNBUFFERED="1",
+               ISKRA_GATEWAY_LOCK_DIR=str(tmp_path / "locks"), HTTPS_PROXY=closed, HTTP_PROXY=closed,
                https_proxy=closed, http_proxy=closed, NO_PROXY="127.0.0.1", no_proxy="127.0.0.1",
-               HERMES_DISABLE_LAZY_INSTALLS="0")  # the install path IS the subject; outbound is closed
+               ISKRA_DISABLE_LAZY_INSTALLS="0")  # the install path IS the subject; outbound is closed
     return root, {"root": root, "env": env, "log": tmp_path / "gateway.log"}
 
 
@@ -92,7 +92,7 @@ def test_credentials_set_on_a_running_gateway_for_a_missing_plugin_say_how_it_ar
     _root, mux = _gateway(tmp_path, f"WEBHOOK_ENABLED=true\nWEBHOOK_PORT={port}\n")
     proc, _desc = start_daemon(mux)
     try:
-        done = subprocess.run([sys.executable, "-m", "hermes_cli.main", "config", "set", "HASS_TOKEN", "t"],
+        done = subprocess.run([sys.executable, "-m", "iskra_cli.main", "config", "set", "HASS_TOKEN", "t"],
                               env=mux["env"], cwd=Path(__file__).resolve().parents[2], capture_output=True,
                               text=True, timeout=120, check=False)
         assert done.returncode == 0, (done.stdout, done.stderr)

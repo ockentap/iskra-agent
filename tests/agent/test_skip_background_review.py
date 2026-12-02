@@ -114,7 +114,7 @@ def test_persistence_failure_error_fallback_is_pinned_and_leaves_final_response_
     # opens agent.log under the ACTIVE home and refuses to materialize a missing profile.
     profile_home = tmp_path / ".hermes" / "profiles" / "research"
     profile_home.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(profile_home))
+    monkeypatch.setenv("ISKRA_HOME", str(profile_home))
     selector = profile_cli_selector()
     assert selector.strip()
     agent = _make_agent()

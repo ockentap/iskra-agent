@@ -14,12 +14,12 @@ def test_minimal_bootstrap_closure_reaches_pm_paths_and_locks(tmp_path):
     stage = tmp_path / "stage"
     shutil.copytree(repo / "pm", stage / "pm", ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copy2(repo / "hermes_constants.py", stage / "hermes_constants.py")
-    (stage / "hermes_cli").mkdir()
+    (stage / "iskra_cli").mkdir()
     for name in ("__init__.py", "runtime_state.py"):
-        shutil.copy2(repo / "hermes_cli" / name, stage / "hermes_cli" / name)
+        shutil.copy2(repo / "iskra_cli" / name, stage / "iskra_cli" / name)
     store = stage / "tools"
-    env = dict(os.environ, HERMES_HOME=str(tmp_path / "home"),
-               HERMES_RUNTIME_DIR=str(store), PYTHONPATH=str(stage))
+    env = dict(os.environ, ISKRA_HOME=str(tmp_path / "home"),
+               ISKRA_RUNTIME_DIR=str(store), PYTHONPATH=str(stage))
     script = """
 from pathlib import Path
 import pm.paths
@@ -52,7 +52,7 @@ def _constants_stage(tmp_path, *, with_acl: bool) -> Path:
 def _mkdir_in_stage(stage: Path, home: Path) -> subprocess.CompletedProcess:
     script = "import hermes_constants, sys; print(hermes_constants.mkdir_under_hermes_home(sys.argv[1]))"
     return subprocess.run([sys.executable, "-S", "-c", script, str(home / "logs")], cwd=stage,
-                          env=dict(os.environ, HERMES_HOME=str(home), PYTHONPATH=str(stage)),
+                          env=dict(os.environ, ISKRA_HOME=str(home), PYTHONPATH=str(stage)),
                           capture_output=True, text=True, timeout=15, check=False)
 
 
@@ -89,11 +89,11 @@ class NoApplication:
         if fullname == 'pm' or fullname == 'utils' or fullname.startswith(('pm.', 'agent.')):
             raise AssertionError('signing imported ' + fullname)
 sys.meta_path.insert(0, NoApplication())
-from hermes_cli.macos_signing import sign_managed_python
+from iskra_cli.macos_signing import sign_managed_python
 assert callable(sign_managed_python)
 """
     result = subprocess.run([sys.executable, "-S", "-c", script], cwd=repo,
-                            env=dict(os.environ, HERMES_HOME=str(tmp_path / "home")),
+                            env=dict(os.environ, ISKRA_HOME=str(tmp_path / "home")),
                             capture_output=True, text=True, timeout=15, check=False)
     assert result.returncode == 0, result.stderr
 
@@ -122,6 +122,6 @@ result = _run_streaming([sys.executable, '-c', 'print(\"no solution found\")'],
 assert result.returncode == 0, result
 """
     result = subprocess.run([sys.executable, "-S", "-c", script], cwd=repo,
-                            env=dict(os.environ, HERMES_HOME=str(tmp_path / "home")),
+                            env=dict(os.environ, ISKRA_HOME=str(tmp_path / "home")),
                             capture_output=True, text=True, timeout=60, check=False)
     assert result.returncode == 0, result.stdout + result.stderr

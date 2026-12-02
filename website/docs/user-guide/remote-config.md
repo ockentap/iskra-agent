@@ -23,9 +23,9 @@ cannot select the backend, because the backend is what serves config.
 
 | Variable | Meaning |
 |---|---|
-| `HERMES_CONFIG_BACKEND=remote` | Use the config plane instead of `config.yaml` (default `file`). |
-| `HERMES_CONFIG_INSTANCE_ID` | This agent's id in the plane. Iskra Cloud sets it; on-prem the operator sets it when registering the agent. Required. |
-| `HERMES_CONFIG_REMOTE_URL` | The plane's base URL (default `https://config-config.nousresearch.com`). |
+| `ISKRA_CONFIG_BACKEND=remote` | Use the config plane instead of `config.yaml` (default `file`). |
+| `ISKRA_CONFIG_INSTANCE_ID` | This agent's id in the plane. Iskra Cloud sets it; on-prem the operator sets it when registering the agent. Required. |
+| `ISKRA_CONFIG_REMOTE_URL` | The plane's base URL (default `https://config-config.nousresearch.com`). |
 
 The agent authenticates as itself:
 
@@ -35,17 +35,17 @@ The agent authenticates as itself:
   `GATEWAY_RELAY_IDP_CLIENT_ID`, `GATEWAY_RELAY_IDP_CLIENT_SECRET`, and
   optionally `GATEWAY_RELAY_IDP_SCOPE`.
 
-These values, and the `HERMES_CONFIG_*` variables above, must come from
+These values, and the `ISKRA_CONFIG_*` variables above, must come from
 `auth.json`, a `.env` file (the profile's, the project `.env` a Iskra command
 loads, or the managed one), or the process environment. If a `secrets:` source
 (1Password, Bitwarden, a command) supplies any of them, Iskra refuses to
-start. The same holds for `HERMES_PORTAL_BASE_URL`, `NOUS_PORTAL_BASE_URL` and
-`HERMES_SHARED_AUTH_DIR` (they decide where the Cloud token is read and sent).
+start. The same holds for `ISKRA_PORTAL_BASE_URL`, `NOUS_PORTAL_BASE_URL` and
+`ISKRA_SHARED_AUTH_DIR` (they decide where the Cloud token is read and sent).
 A multi-profile process (gateway, dashboard) that serves a profile whose
 `secrets:` source supplies one of these names refuses to serve that profile.
 
 A Iskra process started for another profile (a `iskra -p <name>` worker, a
-profile's cron or bot child) keeps the `HERMES_CONFIG_*` deployment of the
+profile's cron or bot child) keeps the `ISKRA_CONFIG_*` deployment of the
 process that started it, so it reads that profile's config from the plane too.
 It does not inherit the plane credential: on-prem, put the
 `GATEWAY_RELAY_IDP_*` values where every profile reads them (the managed

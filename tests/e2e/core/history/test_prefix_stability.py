@@ -88,7 +88,7 @@ class ToolsArrayDrift(Exception):
 def world(tmp_path):
     home = tmp_path / "home"
     home.mkdir()
-    hermes_home = Path(os.environ["HERMES_HOME"])  # hermetic per-test tmp dir from the conftest
+    hermes_home = Path(os.environ["ISKRA_HOME"])  # hermetic per-test tmp dir from the conftest
     cwds = {"a": tmp_path / "work-a", "b": tmp_path / "work-b"}
     for d in cwds.values():
         d.mkdir()

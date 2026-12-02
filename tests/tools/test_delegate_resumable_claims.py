@@ -3,7 +3,7 @@ outlives the run that took it, boot recovery holds no write lock through its git
 child's newest conversation segment, and each profile's pins obey that profile's own cap.
 
 Only the model is scripted; the child build, registry, store, async dispatch and boot recovery are real, against
-a temp HERMES_HOME.
+a temp ISKRA_HOME.
 """
 
 import json

@@ -1,6 +1,6 @@
 """Tool calls made from inside an execute_code cell fire pre_tool_call hooks under the calling
 conversation's identity (#145870): without it a hook sees ``session_id=""`` and, in a
-multiplexed gateway, can only fall back to the process-wide HERMES_SESSION_ID of whichever
+multiplexed gateway, can only fall back to the process-wide ISKRA_SESSION_ID of whichever
 conversation bound a turn last."""
 
 import json
@@ -30,7 +30,7 @@ def hook_calls():
         calls.append((tool_name, hook_kwargs))
         return None, None
 
-    with patch("hermes_cli.plugins._dispatch_pre_tool_call_hooks", side_effect=_record):
+    with patch("iskra_cli.plugins._dispatch_pre_tool_call_hooks", side_effect=_record):
         yield calls
 
 

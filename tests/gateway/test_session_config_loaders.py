@@ -96,7 +96,7 @@ def test_each_new_session_reads_its_profiles_prefill_once_and_workers_match(tmp_
     from gateway.session_local import _bypass_policy
     from gateway.session_policy import build_policy
     from gateway.session_worker_construct import construct_inputs
-    monkeypatch.delenv('HERMES_PREFILL_MESSAGES_FILE', raising=False)
+    monkeypatch.delenv('ISKRA_PREFILL_MESSAGES_FILE', raising=False)
     _prefill(tmp_path, 'prefill.json', 'FIRST')
     runner = SimpleNamespace(config=None, _prefill_messages=STALE, _refresh_fallback_model=lambda: None,
                              _get_system_prompt_for_channel=lambda *a, **k: None)
@@ -141,7 +141,7 @@ def test_an_open_sessions_prefill_survives_cache_pressure_and_file_edits(tmp_pat
     started with on every later construction: a managed worker's and an in-process rebuild's."""
     from gateway.session_policy import build_policy
     from gateway.session_worker_construct import construct_inputs, session_prefill
-    monkeypatch.delenv('HERMES_PREFILL_MESSAGES_FILE', raising=False)
+    monkeypatch.delenv('ISKRA_PREFILL_MESSAGES_FILE', raising=False)
     _prefill(tmp_path, 'prefill.json', 'ORIGINAL')
     runner = SimpleNamespace(config=None, _prefill_messages=STALE, _refresh_fallback_model=lambda: None,
                              _get_system_prompt_for_channel=lambda *a, **k: None)
@@ -162,7 +162,7 @@ async def test_prefill_is_read_when_the_session_is_created_and_dropped_with_it(t
     from gateway.session_mutations import retire_live_sessions
     from gateway.session_worker_construct import construct_inputs
     from tests.gateway.test_local_create_env_refs import _owner
-    monkeypatch.delenv('HERMES_PREFILL_MESSAGES_FILE', raising=False)
+    monkeypatch.delenv('ISKRA_PREFILL_MESSAGES_FILE', raising=False)
     home = tmp_path / 'home'
     home.mkdir()
     (home / 'config.yaml').write_text(CONFIG + 'prefill_messages_file: prefill.json\n')
@@ -240,7 +240,7 @@ def _create(owner, connection, home, request_id):
 
 async def _prefill_owner(tmp_path, monkeypatch):
     from tests.gateway.test_local_create_env_refs import _owner
-    monkeypatch.delenv('HERMES_PREFILL_MESSAGES_FILE', raising=False)
+    monkeypatch.delenv('ISKRA_PREFILL_MESSAGES_FILE', raising=False)
     home = tmp_path / 'home'
     home.mkdir()
     (home / 'config.yaml').write_text(CONFIG + 'prefill_messages_file: prefill.json\n')
@@ -271,7 +271,7 @@ async def test_the_prefill_file_is_read_by_the_off_loop_commit_not_while_staging
     from functools import partial
     from gateway.session_local_recovery import restore_local_session
     from gateway.session_runtime_workers import tracked_write
-    from hermes_cli import cli_config_load
+    from iskra_cli import cli_config_load
     from gateway.session_local import commit_local_session
     home, owner, connection = await _prefill_owner(tmp_path, monkeypatch)
     readers, real = [], cli_config_load._load_prefill_messages

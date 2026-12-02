@@ -1,8 +1,8 @@
 """Real ``iskra serve`` backend + WebSocket JSON-RPC clients for the terminal lane E2E suites.
 
-One backend per test module: a real ``python -m hermes_cli.main serve --port 0`` subprocess (the
+One backend per test module: a real ``python -m iskra_cli.main serve --port 0`` subprocess (the
 exact argv Desktop spawns, see ``apps/desktop/electron/backend-command.ts``) with an isolated
-HOME/HERMES_HOME, no inherited provider credentials, and only the recording fake LLM provider
+HOME/ISKRA_HOME, no inherited provider credentials, and only the recording fake LLM provider
 configured. Clients speak the Desktop wire protocol over ``/api/ws`` (newline JSON-RPC,
 ``gateway.ready`` on accept, ``client.capabilities`` to answer server→client requests), so every
 event, lease, reaper and approval path is the production one.
@@ -30,7 +30,7 @@ from tests.fakes.fake_llm_provider import FakeLLMServer, write_hermes_home
 from tests.fixtures.child_env import hermes_child_env
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
-READY_RE = re.compile(r"HERMES_BACKEND_READY port=(\d+)")
+READY_RE = re.compile(r"ISKRA_BACKEND_READY port=(\d+)")
 
 
 class RpcError(AssertionError):
@@ -76,13 +76,13 @@ def _minimal_env(home: Path, hermes_home: Path, token: str, extra: dict[str, str
     tmpdir = home.parent / "tmp"
     tmpdir.mkdir(parents=True, exist_ok=True)
     env.update(
-        HOME=str(home), HERMES_HOME=str(hermes_home), PYTHONPATH=str(REPO_ROOT),
-        TMPDIR=str(tmpdir), HERMES_DASHBOARD_SESSION_TOKEN=token, PYTHONUNBUFFERED="1",
+        HOME=str(home), ISKRA_HOME=str(hermes_home), PYTHONPATH=str(REPO_ROOT),
+        TMPDIR=str(tmpdir), ISKRA_DASHBOARD_SESSION_TOKEN=token, PYTHONUNBUFFERED="1",
         NO_COLOR="1",
         # The child's HOME *is* the sandbox, so its "real" root (expanduser('~')/.hermes) is the tmp
         # home and the pytest-ancestry live-DB guard would refuse every open. The guard exists to keep
         # tests off the operator's state.db; Backend.start() asserts the sandbox is outside it.
-        HERMES_STATE_DB_GUARD_BYPASS="1",
+        ISKRA_STATE_DB_GUARD_BYPASS="1",
     )
     env.update(extra or {})
     return env
@@ -114,7 +114,7 @@ class Backend:
         self._stderr = open(self.root / "serve.stderr.log", "wb")
         # Own process group: stop() signals exactly the tree this fixture spawned, never a pattern match.
         self.proc = subprocess.Popen(
-            [sys.executable, "-m", "hermes_cli.main", "serve", "--host", "127.0.0.1", "--port", "0"],
+            [sys.executable, "-m", "iskra_cli.main", "serve", "--host", "127.0.0.1", "--port", "0"],
             cwd=str(self.root), env=_minimal_env(self.home, self.hermes_home, self.token, self.extra_env),
             stdin=subprocess.DEVNULL, stdout=self._stdout, stderr=self._stderr, start_new_session=True)
 
@@ -127,7 +127,7 @@ class Backend:
             return int(match.group(1)) if match else None
 
         try:
-            self.port = poll_until(ready, timeout=timeout, interval=0.1, what="HERMES_BACKEND_READY")
+            self.port = poll_until(ready, timeout=timeout, interval=0.1, what="ISKRA_BACKEND_READY")
         except BaseException:
             self.stop()
             raise

@@ -554,9 +554,9 @@ def test_build_termux_deb_action_never_saves_caches_or_pushes_ghcr_in_commit_mod
     }
     wh_env = {
         **wheelhouse_step.get("env", {}), **base_env,
-        "HERMES_PAYLOAD_TAG": COMMIT_TAG,
-        "HERMES_BUILD_COMMIT": head_sha,
-        "HERMES_RELEASE_COMMIT": head_sha,
+        "ISKRA_PAYLOAD_TAG": COMMIT_TAG,
+        "ISKRA_BUILD_COMMIT": head_sha,
+        "ISKRA_RELEASE_COMMIT": head_sha,
         "LEGACY_COMMIT_BUILD": "true" if legacy_script else "false",
     }
     workflow_steps.outputs({**wheelhouse_step, "env": wh_env}, wh_ctx, cwd=repo)

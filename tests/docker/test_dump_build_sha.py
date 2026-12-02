@@ -4,7 +4,7 @@
 the published image. CI writes ``install-stamp.json`` before ``docker build``
 (scripts/write_install_stamp.py) and it is COPY'd to the canonical
 ``/opt/hermes/install-stamp.json``. ``iskra dump`` reads the
-commit from that stamp through ``hermes_cli.version_info``.
+commit from that stamp through ``iskra_cli.version_info``.
 
 A local ``docker build`` (the ``built_image`` fixture in
 ``tests/docker/conftest.py``) has no CI stamp — only the Dockerfile's
@@ -88,7 +88,7 @@ def test_dump_reports_stamp_commit_when_present(built_image: str) -> None:
     # docker.yml writes this build input before building and testing the image.
     # Read the independent input: the canonical runner scrubs CI/GITHUB_SHA.
     source_stamp = Path(__file__).resolve().parents[2] / "install-stamp.json"
-    if os.environ.get("HERMES_TEST_IMAGE"):
+    if os.environ.get("ISKRA_TEST_IMAGE"):
         assert source_stamp.is_file(), "prebuilt image requires its checkout build stamp"
     if source_stamp.is_file():
         expected = json.loads(source_stamp.read_text(encoding="utf-8-sig"))["commit"]

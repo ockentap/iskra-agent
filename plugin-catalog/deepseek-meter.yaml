@@ -9,7 +9,7 @@ description: >-
   app language (en, ru, uk, es, de, fr, zh, ja). Disclosure — one outbound HTTPS
   call to api.deepseek.com/user/balance; the key is read through Hermes' secret
   route (agent.secret_scope) and is never returned to the renderer or written
-  anywhere. It also reads token/cost aggregates from $HERMES_HOME/state.db
+  anywhere. It also reads token/cost aggregates from $ISKRA_HOME/state.db
   read-only (no message text, titles or prompts). No telemetry, no self-updater,
   no tools, hooks or middleware, and no core patching: two GET routes and a
   status-bar chip.

@@ -165,7 +165,7 @@ def test_linux_stage_archives_the_appimage_under_its_tag_only(tmp_path, r2_serve
     unpacked = release / f"linux-{arch}-unpacked/resources/agent-payload"
     unpacked.mkdir(parents=True)
     (unpacked / "manifest.json").write_text("{}")
-    from hermes_cli.update_channel import release_version
+    from iskra_cli.update_channel import release_version
 
     image = release / f"HermesBundled-{release_version(CANARY_TAG)}-linux-{arch}.AppImage"
     image.write_bytes(b"AppImage transport fixture")
@@ -181,7 +181,7 @@ def test_linux_stage_archives_the_appimage_under_its_tag_only(tmp_path, r2_serve
 
     public_url = "" if case == "unconfigured-no-feed" else f"http://127.0.0.1:{r2_server.server_port}/hermes-releases"
     result = shell_step(tmp_path, r2_server, "", "", {
-        "HERMES_PAYLOAD_TAG": CANARY_TAG, "HERMES_ARCHIVE_TAG": CANARY_TAG, "RELEASE_COMMIT": SHA,
+        "ISKRA_PAYLOAD_TAG": CANARY_TAG, "ISKRA_ARCHIVE_TAG": CANARY_TAG, "RELEASE_COMMIT": SHA,
         "TARGET": target, "CLOUDFLARE_R2_PUBLIC_URL": public_url, "CLOUDFLARE_R2_ACCOUNT_ID": "loopback",
         "CLOUDFLARE_R2_ACCESS_KEY_ID": "test-inert", "CLOUDFLARE_R2_SECRET_ACCESS_KEY": "test-inert",
         "CLOUDFLARE_R2_BUCKET": "hermes-releases",

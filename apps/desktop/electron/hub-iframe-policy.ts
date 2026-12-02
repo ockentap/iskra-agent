@@ -12,11 +12,11 @@
  */
 
 /** The docs site served from Vercel. */
-export const HERMES_HUB_ORIGIN = 'https://ockentap.github.io/iskra-agent'
+export const ISKRA_HUB_ORIGIN = 'https://ockentap.github.io/iskra-agent'
 /** The equivalent GitHub Pages deployment of the same site. */
-export const HERMES_HUB_FALLBACK_ORIGIN = 'https://nousresearch.github.io'
+export const ISKRA_HUB_FALLBACK_ORIGIN = 'https://nousresearch.github.io'
 
-const HUB_ORIGINS = new Set([HERMES_HUB_ORIGIN, HERMES_HUB_FALLBACK_ORIGIN])
+const HUB_ORIGINS = new Set([ISKRA_HUB_ORIGIN, ISKRA_HUB_FALLBACK_ORIGIN])
 
 /**
  * Exact-origin membership — `origin` comes from the frame's own `origin`

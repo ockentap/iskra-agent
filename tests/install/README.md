@@ -230,7 +230,7 @@ contract and not exercised.
 ## Manual update rehearsals
 
 There is no `manual/` directory in this repo. The rehearsal scripts — `pre`
-(back up the whole `HERMES_HOME`, the desktop app's Electron userData, the
+(back up the whole `ISKRA_HOME`, the desktop app's Electron userData, the
 `hermes` shims on PATH and the global git config, then point the install's
 update source at a custom repo + ref) and `post` (undo all of it and report how
 exact the restore was) — are a hand-off kit for someone with a *real* install,

@@ -3,7 +3,7 @@
 A slash command leases the live session agent (``side_question_token`` handler keyword), the
 operator can grant one plugin's forks named core tools (``plugins.entries.<id>.fork_tools``), and
 ``fork_session(on_tool=...)`` hears each allowed tool call as it starts. Plugins load through real
-discovery from a temp ``HERMES_HOME``; the fork is the scripted stand-in of the main fork tests.
+discovery from a temp ``ISKRA_HOME``; the fork is the scripted stand-in of the main fork tests.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import hermes_yaml as yaml
 
 from agent import side_question_lease
 from agent.side_question_lease import issue_side_question_token
-from hermes_cli.plugin_command_dispatch import invoke_plugin_command
+from iskra_cli.plugin_command_dispatch import invoke_plugin_command
 from tests.agent import test_plugin_session_fork as _base
 from tests.agent.test_plugin_session_fork import PLUGIN, _agent, _ctx, _settled, _tool
 
@@ -30,7 +30,7 @@ _HISTORY = [{"role": "user", "content": "refactor the client"}, {"role": "assist
 
 
 def _grant_fork_tools(names):
-    cfg_path = Path(os.environ["HERMES_HOME"]) / "config.yaml"
+    cfg_path = Path(os.environ["ISKRA_HOME"]) / "config.yaml"
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8-sig"))
     cfg["plugins"]["entries"][PLUGIN]["fork_tools"] = names
     cfg_path.write_text(yaml.safe_dump(cfg), encoding="utf-8")
@@ -145,7 +145,7 @@ def test_a_fork_queued_before_its_plugin_unloads_starts_without_the_core_tool_gr
     """The fork's dispatch guard is bound to the plugin load that asked: once it is unloaded the
     operator's ``fork_tools`` grant (still in config.yaml) no longer reaches the queued fork."""
     from agent import review_idle_queue
-    from hermes_cli.plugins import get_pre_tool_call_directive
+    from iskra_cli.plugins import get_pre_tool_call_directive
 
     queued: list = []
     monkeypatch.setattr(review_idle_queue, "review_targets_managed_local", lambda agent, cfg: True)

@@ -167,7 +167,7 @@ _VAR = re.compile(r"\$\{(\w+)\}|\$(\w+)")
 
 def _shell_env(assigned: dict[str, str] | None = None) -> dict[str, str]:
     from hermes_constants import get_hermes_home
-    return {**os.environ, "HOME": os.path.expanduser("~"), "HERMES_HOME": str(get_hermes_home()),
+    return {**os.environ, "HOME": os.path.expanduser("~"), "ISKRA_HOME": str(get_hermes_home()),
             **(assigned or {})}
 
 
@@ -288,7 +288,7 @@ class _Scope:
 
 
 def _check_unlock(verb: str, args: list[str], scope: _Scope) -> str | None:
-    if verb == "hermes" or (verb.startswith("python") and "hermes_cli.main" in args):
+    if verb == "hermes" or (verb.startswith("python") and "iskra_cli.main" in args):
         if "curator" in args and "unlock" in args[args.index("curator"):]:
             return UNLOCK_REFUSAL
     return None
@@ -413,7 +413,7 @@ def _code_refusal(code: str, locked, record, cwd: str = "") -> str | None:
     if cwd and (reason := _hit(cwd, locked, record)):
         return reason
     home, hermes_home = os.path.expanduser("~"), str(get_hermes_home())
-    text = code.replace("$HERMES_HOME", hermes_home).replace("~", home)
+    text = code.replace("$ISKRA_HOME", hermes_home).replace("~", home)
     skills_root = os.path.realpath(_skill_usage()._skills_dir())
     if ".usage.json" in text:
         return RECORD_REFUSAL

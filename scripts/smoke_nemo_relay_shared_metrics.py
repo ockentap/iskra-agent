@@ -251,7 +251,7 @@ def _arguments() -> argparse.Namespace:
         "--output-dir",
         type=Path,
         default=None,
-        help="Directory for the isolated HERMES_HOME and captured output",
+        help="Directory for the isolated ISKRA_HOME and captured output",
     )
     return parser.parse_args()
 
@@ -825,7 +825,7 @@ def main() -> int:
     try:
         _write_config(home, server.server_port)
         env = os.environ.copy()
-        env["HERMES_HOME"] = str(home)
+        env["ISKRA_HOME"] = str(home)
         python_paths = [str(hermes_repo)]
         if relay_python is not None:
             python_paths.append(str(relay_python))
@@ -891,7 +891,7 @@ def main() -> int:
             sys.executable,
             "-c",
             "\n".join([
-                "from hermes_cli.observability import relay_shared_metrics",
+                "from iskra_cli.observability import relay_shared_metrics",
                 "from tools.skill_usage import (",
                 "    STATE_ACTIVE, STATE_ARCHIVED, STATE_STALE, bump_patch,",
                 "    bump_use, record_created, record_installed, set_state,",
@@ -912,8 +912,8 @@ def main() -> int:
                 # A real failing plugin install (offline: a file:// repo that does not exist) and a
                 # final update receipt whose fetch failed: each emits one row with a failure_class.
                 "from pathlib import Path",
-                "from hermes_cli.plugins_cmd import PluginOperationError, _install_plugin_core",
-                "from hermes_cli.plugins_cmd_install import recorded_install",
+                "from iskra_cli.plugins_cmd import PluginOperationError, _install_plugin_core",
+                "from iskra_cli.plugins_cmd_install import recorded_install",
                 "missing = (Path.cwd() / 'no-such-plugin-repo').as_uri()",
                 "try:",
                 "    recorded_install(lambda: _install_plugin_core(missing, force=False),",
@@ -921,7 +921,7 @@ def main() -> int:
                 "    raise SystemExit('bogus plugin install succeeded')",
                 "except PluginOperationError:",
                 "    pass",
-                "from hermes_cli.observability.shared_metrics_update import record_update_receipt",
+                "from iskra_cli.observability.shared_metrics_update import record_update_receipt",
                 f"record_update_receipt({UPDATE_RECEIPT!r})",
                 "runtime = relay_shared_metrics._get_runtime()",
                 "assert runtime is not None",
@@ -957,7 +957,7 @@ def main() -> int:
     package_paths, packages = _validate_packages(
         telemetry / "outbox",
         hermes_repo
-        / "hermes_cli"
+        / "iskra_cli"
         / "observability"
         / "schemas"
         / "hermes.shared_metrics.v4.schema.json",

@@ -27,7 +27,7 @@ from iskra_rebrand import LITERAL_RULES, run as rebrand_run
 
 # Files the rebrand owns; upstream wins on these during a merge.
 REBRAND_PATHS: set[str] = {rule.path for rule in LITERAL_RULES} | {
-    "hermes_cli/status.py",   # box header is rewritten by a custom handler
+    "iskra_cli/status.py",   # box header is rewritten by a custom handler
     "iskra",                  # launcher
 }
 
@@ -35,7 +35,7 @@ REBRAND_PATHS: set[str] = {rule.path for rule in LITERAL_RULES} | {
 # these is rule-driven, so taking upstream's side and re-running the script
 # reconstructs the fork exactly. Nothing hand-written lives there.
 REBRAND_DIRS: tuple[str, ...] = (
-    "agent", "hermes_cli", "gateway", "tools", "cron",
+    "agent", "iskra_cli", "gateway", "tools", "cron",
     "tui_gateway", "acp_adapter", "plugins", "tests",
 )
 
@@ -115,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
         return verdict
 
     # `-u` only: a merge stages new upstream files itself, and an untracked
-    # stray directory (test HERMES_HOME leftovers) must never ride along.
+    # stray directory (test ISKRA_HOME leftovers) must never ride along.
     git("add", "-u")
     if git("diff", "--cached", "--quiet", check=False).returncode == 0:
         print("nothing to commit (already up to date after rebrand).")

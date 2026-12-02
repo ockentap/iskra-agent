@@ -473,7 +473,7 @@ def _make_runner(adapter):
 
 
 def test_tool_progress_mode_reads_profile_scope_not_process_environ(monkeypatch, tmp_path):
-    """HERMES_TOOL_PROGRESS_MODE must resolve through the active profile's secret scope, not
+    """ISKRA_TOOL_PROGRESS_MODE must resolve through the active profile's secret scope, not
     process-wide ``os.environ``. Under gateway multiplexing ``os.environ`` carries whichever
     profile's ``.env`` loaded last, so a raw ``os.getenv`` here would leak that profile's setting
     into every other profile's turns (#116898)."""
@@ -483,9 +483,9 @@ def test_tool_progress_mode_reads_profile_scope_not_process_environ(monkeypatch,
     monkeypatch.setattr(gateway_run, "_hermes_home", tmp_path)
 
     # Simulates a leaked env var from whichever profile's process env loaded last.
-    monkeypatch.setenv("HERMES_TOOL_PROGRESS_MODE", "off")
+    monkeypatch.setenv("ISKRA_TOOL_PROGRESS_MODE", "off")
     # This profile's OWN scoped value, which must win over the leaked process env.
-    token = secret_scope.set_secret_scope({"HERMES_TOOL_PROGRESS_MODE": "all"})
+    token = secret_scope.set_secret_scope({"ISKRA_TOOL_PROGRESS_MODE": "all"})
     try:
         adapter = ProgressCaptureAdapter(platform=Platform.SLACK)
         runner = _make_runner(adapter)
@@ -509,10 +509,10 @@ def test_tool_progress_mode_follows_profile_through_the_real_scoping_seam(monkey
     beta = root / "profiles" / "beta"
     beta.mkdir(parents=True)
     # Leaked value from whichever profile's process env loaded last under multiplexing.
-    monkeypatch.setenv("HERMES_TOOL_PROGRESS_MODE", "off")
-    (root / ".env").write_text("HERMES_TOOL_PROGRESS_MODE=log\n")
-    (beta / ".env").write_text("HERMES_TOOL_PROGRESS_MODE=verbose\n")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("ISKRA_TOOL_PROGRESS_MODE", "off")
+    (root / ".env").write_text("ISKRA_TOOL_PROGRESS_MODE=log\n")
+    (beta / ".env").write_text("ISKRA_TOOL_PROGRESS_MODE=verbose\n")
+    monkeypatch.setenv("ISKRA_HOME", str(root))
     monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
 
     prev_multiplex = secret_scope.is_multiplex_active()
@@ -539,7 +539,7 @@ def test_tool_progress_mode_follows_profile_through_the_real_scoping_seam(monkey
 @pytest.mark.asyncio
 async def test_run_agent_progress_uses_event_message_id_for_slack_dm(monkeypatch, tmp_path):
     """Slack DM progress should keep event ts fallback threading."""
-    monkeypatch.setenv("HERMES_TOOL_PROGRESS_MODE", "all")
+    monkeypatch.setenv("ISKRA_TOOL_PROGRESS_MODE", "all")
     # Since PR #8006, Slack's built-in display tier sets tool_progress="off"
     # by default. Override via config so this test still exercises the
     # progress-callback path the Slack DM event_message_id threading depends on.
@@ -593,7 +593,7 @@ async def test_run_agent_progress_uses_event_message_id_for_slack_dm(monkeypatch
 @pytest.mark.asyncio
 async def test_scheduled_heartbeat_suppresses_routine_progress_and_typing(monkeypatch, tmp_path):
     """A silent scheduled heartbeat must not create a visible progress surface."""
-    monkeypatch.setenv("HERMES_TOOL_PROGRESS_MODE", "all")
+    monkeypatch.setenv("ISKRA_TOOL_PROGRESS_MODE", "all")
     fake_run_agent = types.ModuleType("run_agent")
     fake_run_agent.AIAgent = SilentHeartbeatAgent
     monkeypatch.setitem(sys.modules, "run_agent", fake_run_agent)
@@ -634,7 +634,7 @@ async def test_progress_carries_anchor_for_relay_discord_auto_thread(monkeypatch
     anchor (reply_to + metadata.reply_to_message_id) so they route into the
     SAME auto-thread as the final reply — otherwise the search-status updates
     leak into the parent channel (staging repro 2026-08-02)."""
-    monkeypatch.setenv("HERMES_TOOL_PROGRESS_MODE", "all")
+    monkeypatch.setenv("ISKRA_TOOL_PROGRESS_MODE", "all")
     import hermes_yaml as yaml
     (tmp_path / "config.yaml").write_text(
         yaml.safe_dump({"display": {"platforms": {"discord": {"tool_progress": "all"}}}}),
@@ -693,7 +693,7 @@ async def test_progress_no_anchor_for_native_discord_thread_event(monkeypatch, t
     """A message ARRIVING in an existing Discord thread (not the relay
     auto-thread lane) must NOT get the synthetic prospective anchor — it already
     routes by its real thread. Guards against over-broadening the relay fix."""
-    monkeypatch.setenv("HERMES_TOOL_PROGRESS_MODE", "all")
+    monkeypatch.setenv("ISKRA_TOOL_PROGRESS_MODE", "all")
     import hermes_yaml as yaml
     (tmp_path / "config.yaml").write_text(
         yaml.safe_dump({"display": {"platforms": {"discord": {"tool_progress": "all"}}}}),
@@ -779,7 +779,7 @@ def _run_long_preview_helper(monkeypatch, tmp_path, preview_length=0):
     import asyncio
     import hermes_yaml as yaml
 
-    monkeypatch.setenv("HERMES_TOOL_PROGRESS_MODE", "all")
+    monkeypatch.setenv("ISKRA_TOOL_PROGRESS_MODE", "all")
 
     fake_dotenv = types.ModuleType("dotenv")
     fake_dotenv.load_dotenv = lambda *args, **kwargs: None
@@ -838,7 +838,7 @@ def test_discord_truncated_tool_url_links_to_full_destination(monkeypatch, tmp_p
     """The real gateway path must retain the URL beyond its visible cap."""
     import hermes_yaml as yaml
 
-    monkeypatch.setenv("HERMES_TOOL_PROGRESS_MODE", "all")
+    monkeypatch.setenv("ISKRA_TOOL_PROGRESS_MODE", "all")
 
     fake_dotenv = types.ModuleType("dotenv")
     fake_dotenv.load_dotenv = lambda *args, **kwargs: None
@@ -1268,9 +1268,9 @@ async def test_slack_operator_tool_progress_off_disables_task_cards(monkeypatch,
 @pytest.mark.parametrize("env_mode", [None, "new"])
 async def test_slack_null_tool_progress_is_inheritance_not_explicit_off(monkeypatch, tmp_path, display_cfg, env_mode):
     # A bare key with ``null`` inherits (the resolver skips None); it is not an operator saying "off".
-    monkeypatch.delenv("HERMES_TOOL_PROGRESS_MODE", raising=False)
+    monkeypatch.delenv("ISKRA_TOOL_PROGRESS_MODE", raising=False)
     if env_mode is not None:
-        monkeypatch.setenv("HERMES_TOOL_PROGRESS_MODE", env_mode)
+        monkeypatch.setenv("ISKRA_TOOL_PROGRESS_MODE", env_mode)
     adapter, result = await _run_with_agent(
         monkeypatch,
         tmp_path,
@@ -2015,7 +2015,7 @@ async def test_terminal_progress_renders_fenced_code_block(monkeypatch, tmp_path
     'bash' as a literal first code line).  In non-verbose ("all"/"new") mode the
     command is collapsed to a single line capped at tool_preview_length so a long
     or multi-line command doesn't render as a huge block (#42634)."""
-    monkeypatch.setenv("HERMES_TOOL_PROGRESS_MODE", "all")
+    monkeypatch.setenv("ISKRA_TOOL_PROGRESS_MODE", "all")
 
     fake_dotenv = types.ModuleType("dotenv")
     fake_dotenv.load_dotenv = lambda *args, **kwargs: None
@@ -2068,7 +2068,7 @@ async def test_terminal_progress_verbose_shows_full_command(monkeypatch, tmp_pat
     """Verbose mode on a markdown-capable gateway renders the FULL multi-line
     command in a bare fenced block (no truncation, no 'bash' tag).  This is the
     parity guarantee for #42634: verbose keeps full detail, non-verbose caps."""
-    monkeypatch.setenv("HERMES_TOOL_PROGRESS_MODE", "verbose")
+    monkeypatch.setenv("ISKRA_TOOL_PROGRESS_MODE", "verbose")
 
     fake_dotenv = types.ModuleType("dotenv")
     fake_dotenv.load_dotenv = lambda *args, **kwargs: None

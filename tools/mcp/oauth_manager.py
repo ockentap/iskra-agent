@@ -305,7 +305,7 @@ class HermesMCPOAuthProvider(HermesProviderMixin, *_SDK_BASES):
 
 
 # Cached at import time; None when the SDK's OAuth module is unavailable.
-_HERMES_PROVIDER_CLS: Optional[type] = HermesMCPOAuthProvider if _SDK_BASES else None
+_ISKRA_PROVIDER_CLS: Optional[type] = HermesMCPOAuthProvider if _SDK_BASES else None
 
 
 class MCPOAuthManager:
@@ -343,7 +343,7 @@ class MCPOAuthManager:
 
     def _build_provider(self, server_name: str, entry: _ProviderEntry) -> Optional[Any]:
         """Build a ``HermesMCPOAuthProvider``; None if the SDK's OAuth support is unavailable."""
-        if _HERMES_PROVIDER_CLS is None:
+        if _ISKRA_PROVIDER_CLS is None:
             logger.warning("MCP OAuth '%s': SDK auth module unavailable", server_name)
             return None
         from tools.mcp.dashboard_oauth import get_dashboard_oauth_flow  # lazy: circular at import time
@@ -356,7 +356,7 @@ class MCPOAuthManager:
             raise OAuthNonInteractiveError(
                 f"MCP OAuth for '{server_name}': non-interactive environment and no cached tokens found. "
                 f"Run `iskra mcp login {server_name}` interactively first to complete initial authorization.")
-        return _HERMES_PROVIDER_CLS(
+        return _ISKRA_PROVIDER_CLS(
             server_name=server_name, preregistered=bool(cfg.get("client_id")), server_url=entry.server_url,
             **build_provider_kwargs(cfg, storage, ssh_proxy_hint=False))
 

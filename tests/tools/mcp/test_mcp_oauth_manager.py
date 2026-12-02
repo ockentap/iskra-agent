@@ -53,7 +53,7 @@ def test_manager_isolates_same_named_servers_by_profile_home(tmp_path, monkeypat
 def test_manager_restore_entry_preserves_newer_concurrent_entry(tmp_path, monkeypatch):
     from tools.mcp.oauth_manager import MCPOAuthManager
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     _set_interactive_stdin(monkeypatch)
     manager = MCPOAuthManager()
     old_provider = manager.get_or_build_provider("shared", "https://old.example", {})
@@ -77,7 +77,7 @@ def _set_interactive_stdin(monkeypatch, *, is_tty: bool = True) -> None:
 async def test_first_observation_401_still_allows_in_place_refresh(tmp_path, monkeypatch):
     """A 401 on the first disk observation seeds the baseline but must still
     report refreshable when the SDK can refresh in place (GH#39551)."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     from tools.mcp.oauth_manager import MCPOAuthManager, _ProviderEntry
 
     token_dir = tmp_path / "mcp-tokens"
@@ -109,7 +109,7 @@ async def test_first_observation_401_still_allows_in_place_refresh(tmp_path, mon
 async def test_external_login_after_absent_tokens_file_forces_reload(tmp_path, monkeypatch):
     """Provider built before login (no file, no in-memory tokens) must reload
     once another process writes the tokens file (GH#39551 review)."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     from tools.mcp.oauth_manager import MCPOAuthManager, _ProviderEntry
 
     class _Ctx:
@@ -145,7 +145,7 @@ async def test_handle_401_dedup_survives_even_if_task_reference_dropped(tmp_path
     import asyncio
     import gc
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     from tools.mcp.oauth_manager import MCPOAuthManager, _ProviderEntry
 
     mgr = MCPOAuthManager()
@@ -217,7 +217,7 @@ def _provider_with_token_endpoint(tmp_path, oauth_config, token_endpoint, monkey
 
 def test_invalid_client_metadata_does_not_trip(tmp_path, monkeypatch):
     """RFC 7591 `invalid_client_metadata` must NOT be mistaken for invalid_client."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     d = tmp_path / "mcp-tokens"
     d.mkdir(parents=True)
     (d / "srv.client.json").write_text('{"client_id": "live"}', encoding="utf-8")
@@ -252,7 +252,7 @@ def test_bridge_forwards_requests_and_poisons_on_token_endpoint_400(
     genuinely fragile part. A patched SDK base generator stands in for the
     real OAuth flow so we control exactly which response the bridge sees.
     """
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     token_ep = "https://idp.example.com/oauth/token"
     d = tmp_path / "mcp-tokens"
     d.mkdir(parents=True)
@@ -302,7 +302,7 @@ async def test_manager_provider_token_exchange_includes_dcr_secret(tmp_path, mon
     from tools.mcp.oauth_manager import MCPOAuthManager, reset_manager_for_tests
 
     reset_manager_for_tests()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     _set_interactive_stdin(monkeypatch)
 
     mgr = MCPOAuthManager()
@@ -331,7 +331,7 @@ async def test_manager_malformed_201_token_response_does_not_expose_body(
 ):
     from mcp.client.auth.oauth2 import OAuthTokenError
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     provider = _provider_with_token_endpoint(
         tmp_path, {}, "https://idp.example.com/oauth/token", monkeypatch
     )
@@ -353,7 +353,7 @@ async def test_manager_token_read_error_does_not_expose_body(tmp_path, monkeypat
     import httpx
     from mcp.client.auth.oauth2 import OAuthTokenError
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     provider = _provider_with_token_endpoint(
         tmp_path, {}, "https://idp.example.com/oauth/token", monkeypatch
     )
@@ -377,7 +377,7 @@ async def test_manager_malformed_201_refresh_response_clears_tokens(
 ):
     import logging
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     provider = _provider_with_token_endpoint(
         tmp_path, {}, "https://idp.example.com/oauth/token", monkeypatch
     )
@@ -400,7 +400,7 @@ async def test_manager_malformed_201_refresh_response_clears_tokens(
 async def test_manager_refresh_read_error_clears_tokens(tmp_path, monkeypatch):
     import httpx
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     provider = _provider_with_token_endpoint(
         tmp_path, {}, "https://idp.example.com/oauth/token", monkeypatch
     )
@@ -425,7 +425,7 @@ async def test_refresh_response_without_refresh_token_keeps_stored_one(tmp_path,
     import json
     from mcp.shared.auth import OAuthToken
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     provider = _provider_with_token_endpoint(
         tmp_path, {}, "https://idp.example.com/oauth/token", monkeypatch
     )
@@ -452,7 +452,7 @@ async def test_refresh_response_with_new_refresh_token_rotates(tmp_path, monkeyp
     import json
     from mcp.shared.auth import OAuthToken
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     provider = _provider_with_token_endpoint(
         tmp_path, {}, "https://idp.example.com/oauth/token", monkeypatch
     )
@@ -472,7 +472,7 @@ async def test_refresh_response_with_new_refresh_token_rotates(tmp_path, monkeyp
 # ---------------------------------------------------------------------------
 # Cross-process refresh-token rotation (single-use refresh tokens)
 #
-# Two Hermes backends routinely share one HERMES_HOME (desktop `serve` +
+# Two Hermes backends routinely share one ISKRA_HOME (desktop `serve` +
 # `gateway run`). With a provider that rotates refresh tokens, the loser of the
 # race POSTs a token the winner already consumed and gets 400 — while a valid
 # replacement sits on disk. Clearing state there forces an interactive browser
@@ -494,7 +494,7 @@ def _token(access, refresh, expires_in=3600):
 @pytest.mark.asyncio
 async def test_refresh_400_recovers_token_rotated_by_peer(tmp_path, monkeypatch):
     """A peer rotated the refresh token: recover from disk instead of clearing."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     provider = _provider_with_token_endpoint(
         tmp_path, {}, "https://idp.example.com/oauth/token", monkeypatch
     )
@@ -525,7 +525,7 @@ async def test_refresh_400_rejects_disk_token_without_refresh_token(
     defers the reauth to expiry, with no way to refresh in between. Recovery
     must require a refresh token to recover *onto*.
     """
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     provider = _provider_with_token_endpoint(
         tmp_path, {}, "https://idp.example.com/oauth/token", monkeypatch
     )
@@ -550,7 +550,7 @@ async def test_refresh_400_rejects_disk_token_without_refresh_token(
 async def test_refresh_400_still_clears_when_disk_is_same_token(tmp_path, monkeypatch):
 
     """No peer wrote anything: the credential really is dead — clear it."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     provider = _provider_with_token_endpoint(
         tmp_path, {}, "https://idp.example.com/oauth/token", monkeypatch
     )
@@ -570,7 +570,7 @@ async def test_refresh_400_still_clears_when_disk_is_same_token(tmp_path, monkey
 @pytest.mark.asyncio
 async def test_refresh_400_does_not_recover_expired_disk_token(tmp_path, monkeypatch):
     """A *different* but already-expired disk token is not a recovery."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     provider = _provider_with_token_endpoint(
         tmp_path, {}, "https://idp.example.com/oauth/token", monkeypatch
     )
@@ -592,7 +592,7 @@ async def test_refresh_400_does_not_recover_tokenless_disk_entry(
     tmp_path, monkeypatch
 ):
     """A disk entry without an access token is not a recovery."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     provider = _provider_with_token_endpoint(
         tmp_path, {}, "https://idp.example.com/oauth/token", monkeypatch
     )
@@ -618,7 +618,7 @@ async def test_refresh_400_recovery_never_logs_token_material(
     """The recovery path must not leak secrets into logs."""
     import logging
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     provider = _provider_with_token_endpoint(
         tmp_path, {}, "https://idp.example.com/oauth/token", monkeypatch
     )
@@ -690,7 +690,7 @@ async def test_concurrent_refresh_presents_single_use_token_exactly_once(tmp_pat
     """Two providers on one token store: R1 is POSTed once, both end on the rotated pair."""
     from urllib.parse import parse_qs
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     endpoint = "https://idp.example.com/oauth/token"
     a = _fenced_provider(tmp_path, monkeypatch, endpoint)
     b = _fenced_provider(tmp_path, monkeypatch, endpoint)
@@ -725,7 +725,7 @@ async def test_refresh_fails_closed_while_a_peer_holds_the_fence(tmp_path, monke
 
     from tools.mcp import oauth as mcp_oauth
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     endpoint = "https://idp.example.com/oauth/token"
     provider = _fenced_provider(tmp_path, monkeypatch, endpoint)
     await provider.context.storage.set_tokens(_token("A1", "R1"))
@@ -757,7 +757,7 @@ async def test_refresh_adopts_expired_peer_pair_and_posts_its_refresh_token(tmp_
     """
     from urllib.parse import parse_qs
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     endpoint = "https://idp.example.com/oauth/token"
     provider = _fenced_provider(tmp_path, monkeypatch, endpoint)
     await provider.context.storage.set_tokens(_token("A2", "R2", expires_in=0))
@@ -784,7 +784,7 @@ async def test_refresh_adopts_peer_pair_without_expiry_and_skips_the_post(tmp_pa
     Treating a missing expiry as expired would POST R2 needlessly and burn a
     generation on a single-use provider.
     """
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     endpoint = "https://idp.example.com/oauth/token"
     provider = _fenced_provider(tmp_path, monkeypatch, endpoint)
     await provider.context.storage.set_tokens(_token("A2", "R2", expires_in=None))
@@ -812,7 +812,7 @@ async def test_refresh_restarts_flow_when_disk_pair_is_from_another_issuer(tmp_p
     """
     from tools.mcp.oauth_provider import _RefreshCompletedByPeer
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     endpoint = "https://idp.example.com/oauth/token"
     provider = _fenced_provider(tmp_path, monkeypatch, endpoint)
     storage = provider.context.storage
@@ -857,7 +857,7 @@ async def test_refresh_400_recovery_rejects_disk_pair_from_another_issuer(tmp_pa
     is not a recovery, so the session is cleared as on any dead grant and the
     foreign refresh token never survives on disk.
     """
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     endpoint = "https://idp.example.com/oauth/token"
     provider = _fenced_provider(tmp_path, monkeypatch, endpoint)
     storage = provider.context.storage

@@ -18,8 +18,8 @@ from .credentials import plane_token
 from .destination import checked_url, display_url, open_credentialed
 
 DEFAULT_URL = "https://config-config.nousresearch.com"
-URL_ENV = "HERMES_CONFIG_REMOTE_URL"
-INSTANCE_ENV = "HERMES_CONFIG_INSTANCE_ID"
+URL_ENV = "ISKRA_CONFIG_REMOTE_URL"
+INSTANCE_ENV = "ISKRA_CONFIG_INSTANCE_ID"
 _HTTP_TIMEOUT_S = 15.0
 
 

@@ -16,7 +16,7 @@ import sys
 
 import pytest
 
-from hermes_cli._launchers import runtime_command
+from iskra_cli._launchers import runtime_command
 
 pytestmark = pytest.mark.platforms("windows")
 INSTALLER = Path(__file__).resolve().parents[3] / "scripts" / "install.ps1"
@@ -55,7 +55,7 @@ def test_installer_runs_runtime_command_from_apostrophe_account_path(tmp_path):
     (install_root / "hermes_bootstrap.py").write_text("", encoding="utf-8")
     helper.write_text(
         "function Get-HermesRuntimeCommand([string]$InstallRoot) {\n"
-        "    $items = $env:HERMES_TEST_RUNTIME_COMMAND | ConvertFrom-Json\n"
+        "    $items = $env:ISKRA_TEST_RUNTIME_COMMAND | ConvertFrom-Json\n"
         "    foreach ($item in $items) { Write-Output $item }\n"
         "}\n",
         encoding="utf-8",
@@ -65,7 +65,7 @@ def test_installer_runs_runtime_command_from_apostrophe_account_path(tmp_path):
         home=install_root.parent / ".hermes",
     )
     env = os.environ.copy()
-    env["HERMES_TEST_RUNTIME_COMMAND"] = json.dumps(selected)
+    env["ISKRA_TEST_RUNTIME_COMMAND"] = json.dumps(selected)
     quoted_installer = str(INSTALLER).replace("'", "''")
     quoted_root = str(install_root).replace("'", "''")
     command = (f". '{quoted_installer}'; "

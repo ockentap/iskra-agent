@@ -34,15 +34,15 @@ For Iskra profile lanes, the dispatcher's `_default_spawn` runs `iskra -p <assig
 
 | Variable | Carries |
 |---|---|
-| `HERMES_KANBAN_TASK` | the task id the worker is operating on |
-| `HERMES_KANBAN_DB` | absolute path to the per-board SQLite file |
-| `HERMES_KANBAN_BOARD` | board slug |
-| `HERMES_KANBAN_WORKSPACES_ROOT` | root of the board's workspace tree |
-| `HERMES_KANBAN_WORKSPACE` | absolute path to *this* task's workspace |
-| `HERMES_KANBAN_RUN_ID` | the current run's id (for the lifecycle gate) |
-| `HERMES_KANBAN_CLAIM_LOCK` | the claim lock string (`<host>:<pid>:<uuid>`) |
-| `HERMES_PROFILE` | the worker's own profile name (for `kanban_comment` author attribution) |
-| `HERMES_TENANT` | tenant namespace, if the task has one |
+| `ISKRA_KANBAN_TASK` | the task id the worker is operating on |
+| `ISKRA_KANBAN_DB` | absolute path to the per-board SQLite file |
+| `ISKRA_KANBAN_BOARD` | board slug |
+| `ISKRA_KANBAN_WORKSPACES_ROOT` | root of the board's workspace tree |
+| `ISKRA_KANBAN_WORKSPACE` | absolute path to *this* task's workspace |
+| `ISKRA_KANBAN_RUN_ID` | the current run's id (for the lifecycle gate) |
+| `ISKRA_KANBAN_CLAIM_LOCK` | the claim lock string (`<host>:<pid>:<uuid>`) |
+| `ISKRA_PROFILE` | the worker's own profile name (for `kanban_comment` author attribution) |
+| `ISKRA_TENANT` | tenant namespace, if the task has one |
 
 For non-Iskra lanes (registered via a plugin), the plugin supplies its own `spawn_fn` callable that gets `task`, `workspace`, and `board` and returns an optional pid for crash detection.
 
@@ -56,8 +56,8 @@ tool mutations are rejected, rather than treating that script as an orchestrator
 Board/database routing and workspace paths are retained. Descendants can read an
 existing board without running schema migrations; its owner must initialize it.
 The fence is scoped to the lineage's board root (the marker's value is that root, plus the
-dispatcher-pinned `HERMES_KANBAN_DB`): a descendant that works against a different Kanban
-home — a test or reproduction under a scratch `HERMES_HOME` — gets a normal read-write board.
+dispatcher-pinned `ISKRA_KANBAN_DB`): a descendant that works against a different Kanban
+home — a test or reproduction under a scratch `ISKRA_HOME` — gets a normal read-write board.
 
 The dispatcher explicitly grants a newly assigned worker its own scope. The managed
 Iskra-tools MCP endpoint can likewise act for its supervising worker, while the
@@ -118,7 +118,7 @@ A specialisation of the profile lane: an orchestrator is a Iskra profile whose t
 
 ## Adding an external CLI worker lane
 
-Wiring a non-Iskra CLI tool (Codex CLI, Claude Code CLI, OpenCode CLI, a local coding-model runner, etc.) as a kanban worker lane is *not yet a paved path*. The dispatcher's spawn function is pluggable (`spawn_fn` is a parameter on `dispatch_once`), and a plugin could register its own `spawn_fn` for a non-Iskra assignee, but the surrounding integration work — wrapping the CLI's exit code into `kanban_complete` / `kanban_block` calls, mapping the CLI's workspace/sandbox conventions onto the dispatcher's `HERMES_KANBAN_WORKSPACE` env, handling auth and per-CLI policy — is still per-integration design work.
+Wiring a non-Iskra CLI tool (Codex CLI, Claude Code CLI, OpenCode CLI, a local coding-model runner, etc.) as a kanban worker lane is *not yet a paved path*. The dispatcher's spawn function is pluggable (`spawn_fn` is a parameter on `dispatch_once`), and a plugin could register its own `spawn_fn` for a non-Iskra assignee, but the surrounding integration work — wrapping the CLI's exit code into `kanban_complete` / `kanban_block` calls, mapping the CLI's workspace/sandbox conventions onto the dispatcher's `ISKRA_KANBAN_WORKSPACE` env, handling auth and per-CLI policy — is still per-integration design work.
 
 If you're considering adding a CLI lane, open an issue describing the specific CLI and the workflow you're trying to enable. The contract above is the constraints any such lane must satisfy; the implementation shape (one plugin per CLI vs a generic CLI-runner plugin parameterised by config) is open.
 

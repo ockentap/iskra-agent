@@ -15,7 +15,7 @@ description: >-
   check-ins and an offer to turn a thrice-repeated correction into a lasting rule. Disclosure: no
   network calls, no telemetry, no dependencies; reads USER.md (to show a diff) and the current turn's
   user message (local keyword matching to count corrections); writes only under
-  $HERMES_HOME/plugin-data/ikigai/ (0600 files, 0700 directory); answers tagged local-only never
+  $ISKRA_HOME/plugin-data/ikigai/ (0600 files, 0700 directory); answers tagged local-only never
   reach USER.md, SOUL.md or the sheets.
 maintainer: Pierrem57
 tier: community

@@ -61,7 +61,7 @@ def _profile(root: Path, name: str, backend: str) -> Path:
 def two_profiles(tmp_path, monkeypatch):
     launch = tmp_path / "launch"
     launch.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("ISKRA_HOME", str(launch))
     monkeypatch.delenv("TERMINAL_ENV", raising=False)
     return _profile(tmp_path, "a", "local"), _profile(tmp_path, "b", "docker")
 
@@ -363,19 +363,19 @@ def test_a_reset_cannot_leave_a_hosted_agent_from_inside_it(two_profiles):
 
 
 def test_a_mirrored_hermes_home_is_not_mistaken_for_the_launch_profile(tmp_path, monkeypatch):
-    """An embedding host pins the launch home and mirrors the served profile into ``HERMES_HOME``:
+    """An embedding host pins the launch home and mirrors the served profile into ``ISKRA_HOME``:
     binding that profile must give it its own secrets, never the launch profile's env-only keys."""
     from hermes_constants import pin_process_hermes_home
     from tui_gateway.launch_profile_policy import activate_multi_profile_hosting
     launch, served = tmp_path / "launch", _profile(tmp_path, "b", "local")
     launch.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("ISKRA_HOME", str(launch))
     monkeypatch.setenv("OPENAI_API_KEY", "launch-only-key")
     monkeypatch.setattr("agent.secret_scope._MULTIPLEX_ACTIVE", False)
     pin_process_hermes_home(launch)
     try:
         activate_multi_profile_hosting()
-        monkeypatch.setenv("HERMES_HOME", str(served))
+        monkeypatch.setenv("ISKRA_HOME", str(served))
         with bind_profile_scope(served, hydrate_secrets=False):
             assert (current_secret_scope() or {}).get("OPENAI_API_KEY") is None
             assert current_secret_scope_home() == str(served)
@@ -441,7 +441,7 @@ def test_a_bind_hydrates_the_target_profile_under_its_own_home(two_profiles, mon
     """Secret sources are hydrated from the TARGET profile's ``secrets:`` config: hydration reads it
     through ``get_hermes_home()``, so the bind moves the home first, as main's per-turn loader did.
     Entering profile B from inside A must never hydrate B from A's configuration."""
-    from hermes_cli import env_loader
+    from iskra_cli import env_loader
 
     a, b = two_profiles
     (a / "config.yaml").write_text("secrets:\n  command:\n    enabled: false\nterminal:\n  backend: local\n")
@@ -480,12 +480,12 @@ def test_a_managed_reference_in_the_terminal_policy_resolves_against_the_target_
     """A managed ``${VAR}`` in ``terminal:`` reads the profile being bound, as a standalone load of
     that profile reads its own environment: entering B from inside A's bind must not freeze A's
     value into B's policy, and an unbound entry must not take the launch environment's."""
-    from hermes_cli import managed_scope
+    from iskra_cli import managed_scope
 
     managed = tmp_path / "managed"
     managed.mkdir()
     (managed / "config.yaml").write_text("terminal:\n  ssh_host: ${SSH_TARGET}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
+    monkeypatch.setenv("ISKRA_MANAGED_DIR", str(managed))
     monkeypatch.setenv("SSH_TARGET", "launch-host")
     managed_scope.invalidate_managed_cache()
     a, b = two_profiles

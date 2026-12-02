@@ -429,7 +429,7 @@ class HandoffProperties:
         if self.column == "n1" and not X.refs().base:
             pytest.skip("no release tag reachable (shallow checkout)")
         base = os.environ.get("TMPDIR") or tempfile.gettempdir()
-        root = Path(tempfile.mkdtemp(prefix="ho", dir=base))  # short: AF_UNIX paths under $HERMES_HOME
+        root = Path(tempfile.mkdtemp(prefix="ho", dir=base))  # short: AF_UNIX paths under $ISKRA_HOME
         try:
             yield run(self.column, root)
         finally:

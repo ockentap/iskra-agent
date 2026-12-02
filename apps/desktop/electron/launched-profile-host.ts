@@ -69,7 +69,7 @@ export function createLaunchedProfileHost<Backend>(deps: LaunchedProfileHostDeps
   // list that computer's profiles.
   const runsHere = (profile: string) => !isMarked(profile) && !profileHasRemoteConnection(deps.readConfig(), profile)
 
-  // Local profile names (folders under <HERMES_HOME>/profiles), default first.
+  // Local profile names (folders under <ISKRA_HOME>/profiles), default first.
   const localProfileNames = (): string[] => {
     try {
       const names = fs

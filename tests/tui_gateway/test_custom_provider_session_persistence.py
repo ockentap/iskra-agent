@@ -28,7 +28,7 @@ import json
 import types
 from unittest.mock import MagicMock, patch
 
-import hermes_cli.runtime_provider as rp
+import iskra_cli.runtime_provider as rp
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_read import session_row
 from tests.fixtures.storage_seed import seed_messages, seed_session
@@ -621,7 +621,7 @@ class TestFollowProfileConfigRuntimeOverrides:
             def switch_model(self, **kw):
                 self.model, self.provider = kw["new_model"], kw["new_provider"]
 
-        monkeypatch.setenv("HERMES_HOME", str(launch))
+        monkeypatch.setenv("ISKRA_HOME", str(launch))
         monkeypatch.setattr(server, "_hermes_home", str(launch))
         monkeypatch.setattr(server, "_profile_home", lambda p: secondary if p == "b" else None)
         monkeypatch.setattr(server, "_get_db", lambda: storage_handle(launch))
@@ -639,8 +639,8 @@ class TestFollowProfileConfigRuntimeOverrides:
         known = set(server._sessions)
         try:
             with (
-                patch("hermes_cli.model_switch.resolve_persist_behavior", return_value=False),
-                patch("hermes_cli.model_switch.switch_model", return_value=result),
+                patch("iskra_cli.model_switch.resolve_persist_behavior", return_value=False),
+                patch("iskra_cli.model_switch.switch_model", return_value=result),
                 server._profile_build_scope(secondary),
             ):
                 server._apply_model_switch("sid-live", live, "glm-5.1")
@@ -682,7 +682,7 @@ class TestFollowProfileConfigRuntimeOverrides:
             home.mkdir()
             (home / "config.yaml").write_text(f"model:\n  default: {model}\n  provider: nous\n")
             (home / ".env").write_text("")
-        monkeypatch.setenv("HERMES_HOME", str(launch))
+        monkeypatch.setenv("ISKRA_HOME", str(launch))
         monkeypatch.setattr(server, "_hermes_home", str(launch))
         monkeypatch.setattr(server, "_profile_home", lambda p: secondary if p == "b" else None)
         monkeypatch.setattr(server, "_enable_gateway_prompts", lambda: None)

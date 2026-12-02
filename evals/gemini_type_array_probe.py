@@ -97,7 +97,7 @@ def main():
         if name == "agent" or name.startswith(("agent.", "tools", "hermes")):
             del sys.modules[name]
     with tempfile.TemporaryDirectory(prefix="gemini-schema-home-") as home:
-        os.environ["HERMES_HOME"] = home
+        os.environ["ISKRA_HOME"] = home
         import providers
 
         providers.get_provider_profile("gemini")

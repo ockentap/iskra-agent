@@ -90,7 +90,7 @@ Other optional tools use their feature-specific installation paths.
 A new install lands on the latest stable release, the channel `iskra update`
 follows from then on (see [Updating](./updating.md)). To install the tip of
 `main` instead, pass `--channel main` on POSIX or `-Channel main` on Windows
-(or set `HERMES_INSTALL_CHANNEL=main` first, for the one-liners).
+(or set `ISKRA_INSTALL_CHANNEL=main` first, for the one-liners).
 
 To leave the browser tools out, pass `--skip-browser` on POSIX or `-SkipBrowser`
 on Windows; for the computer-use driver, `--skip-computer-use` /
@@ -107,7 +107,7 @@ On a terminal the scripts show one status line per step and write the output
 of git, uv and the builds to `logs/install.log` under the Iskra data
 directory; a failed step prints its last lines and the log path. CI (`CI` or
 `GITHUB_ACTIONS` set), redirected output, `--verbose` / `-Verbose` or
-`HERMES_INSTALL_VERBOSE=1` stream everything instead.
+`ISKRA_INSTALL_VERBOSE=1` stream everything instead.
 
 #### Install layout
 
@@ -119,7 +119,7 @@ directory; a failed step prints its last lines and the log path. CI (`CI` or
 | Docker | `/opt/hermes/` | Image entrypoint and `iskra` shim | Mounted `/opt/data/` |
 | Termux APT | `$PREFIX/lib/hermes-agent/` | Symlinks in `$PREFIX/bin/` | `~/.hermes/` |
 
-`HERMES_HOME` selects user data. The POSIX script's `--dir` selects its source
+`ISKRA_HOME` selects user data. The POSIX script's `--dir` selects its source
 checkout independently. Windows provides `-HermesHome` and `-InstallDir`.
 Running the POSIX script as root does not select an automatic FHS layout:
 it uses root's home unless you provide an explicit source path.
@@ -256,7 +256,7 @@ For more diagnostics, run `iskra doctor` — it will tell you exactly what's mis
 
 ### Symlinked home directories and external storage
 
-Iskra supports a symlinked `HERMES_HOME` and symlinked home subdirectories,
+Iskra supports a symlinked `ISKRA_HOME` and symlinked home subdirectories,
 including `hooks`, `skills`, `sessions`, and `logs`. During home initialization,
 existing directory links are preserved, and permissions on linked directories
 (and descendants such as `logs/curator`) are left to their owner.

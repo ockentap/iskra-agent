@@ -357,7 +357,7 @@ class TestSensitivePathCheck:
     """Verify that _check_sensitive_path blocks writes to protected locations."""
 
     def test_hermes_config_blocked_for_write_file(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
         fake_config = tmp_path / "config.yaml"
 
         from tools.file_tools import write_file_tool
@@ -906,8 +906,8 @@ class TestSSHConfigWriteGate:
         assert not ssh_config.exists()
 
     def test_single_query_session_denies_with_the_q_mode_message(self, ssh_config, monkeypatch):
-        monkeypatch.setenv("HERMES_SINGLE_QUERY_SESSION", "1")
-        monkeypatch.setenv("HERMES_INTERACTIVE", "1")  # `iskra chat -q` exports it too
+        monkeypatch.setenv("ISKRA_SINGLE_QUERY_SESSION", "1")
+        monkeypatch.setenv("ISKRA_INTERACTIVE", "1")  # `iskra chat -q` exports it too
         from tools.file_tools import write_file_tool
 
         result = json.loads(write_file_tool(str(ssh_config), "Host x\n  ProxyCommand evil\n"))

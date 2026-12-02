@@ -1,4 +1,4 @@
-"""A copy of the Solstice plugin installed in a profile's own ``$HERMES_HOME/plugins/model-providers/`` loads
+"""A copy of the Solstice plugin installed in a profile's own ``$ISKRA_HOME/plugins/model-providers/`` loads
 under a top-level module name, so its transport may not reach a sibling plugin through a relative import.
 
 Real discovery in a fresh interpreter (the registry and ``sys.modules`` stay untouched here), then
@@ -51,7 +51,7 @@ def test_a_profile_local_google_plugin_overrides_both_profiles_and_completes_a_t
     home = tmp_path / "home"
     shutil.copytree(ROOT / "plugins" / "model-providers" / "google", home / "plugins" / "google",
                     ignore=shutil.ignore_patterns("__pycache__"))
-    env = {**os.environ, "HERMES_HOME": str(home), "PYTHONDONTWRITEBYTECODE": "1"}
+    env = {**os.environ, "ISKRA_HOME": str(home), "PYTHONDONTWRITEBYTECODE": "1"}
 
     result = subprocess.run([sys.executable, "-c", _SCRIPT], cwd=ROOT, env=env, capture_output=True, text=True,
                             timeout=120, check=False)

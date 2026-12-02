@@ -26,7 +26,7 @@ def homes(tmp_path, monkeypatch):
     launch = tmp_path / ".hermes"
     b2 = launch / "profiles" / "b2"
     b2.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("ISKRA_HOME", str(launch))
     monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
     route = {"provider": "custom", "base_url": "http://127.0.0.1:9/v1"}
     (launch / "config.yaml").write_text(json.dumps({

@@ -107,12 +107,12 @@ param(
     # Repo checkout whose HEAD is the update target.
     [string]$RepoRoot = "",
 
-    [string]$WorkRoot = $(if ($env:HERMES_E2E_WORKROOT) { $env:HERMES_E2E_WORKROOT } else { Join-Path $env:TEMP "hermes-desktop-gui-e2e" }),
+    [string]$WorkRoot = $(if ($env:ISKRA_E2E_WORKROOT) { $env:ISKRA_E2E_WORKROOT } else { Join-Path $env:TEMP "hermes-desktop-gui-e2e" }),
 
     [string]$SetupExeUrl = "https://hermes-assets.nousresearch.com/Hermes-Setup.exe",
 
     # Driver dependencies come from the current checkout lockfile.
-    [string]$DriverNode = $env:HERMES_E2E_NODE
+    [string]$DriverNode = $env:ISKRA_E2E_NODE
 )
 
 $ErrorActionPreference = "Stop"
@@ -123,27 +123,27 @@ $env:PYTHONIOENCODING = "utf-8"
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $OutputEncoding = [Console]::OutputEncoding
 
-# One PM tool store per leg. setup-pm exports HERMES_RUNTIME_DIR (its own
-# store) and HERMES_PYTHON for this job's tooling. A user's machine has one
-# store, <HERMES_HOME>\tools, and the desktop smoke already launches the app
-# that way (smoke-env.mjs drops every HERMES_* override). When install.ps1
+# One PM tool store per leg. setup-pm exports ISKRA_RUNTIME_DIR (its own
+# store) and ISKRA_PYTHON for this job's tooling. A user's machine has one
+# store, <ISKRA_HOME>\tools, and the desktop smoke already launches the app
+# that way (smoke-env.mjs drops every ISKRA_* override). When install.ps1
 # and `hermes update` saw the job's store while the smoke did not, a leg
 # settled onto two stores and the update rewrote its own running launcher
 # ("source launcher publication failed"). No product step (installer, app,
 # update, chat) sees the job's variables; the driver keeps setup-pm only
 # through $DriverPython. PATH keeps setup-pm's tools, as older installers
 # expect uv/ripgrep there.
-$DriverPython = if ($env:HERMES_PYTHON) { $env:HERMES_PYTHON } else { (Get-Command python.exe -ErrorAction Stop).Source }
-foreach ($jobOnly in @('HERMES_RUNTIME_DIR', 'HERMES_PYTHON', 'VIRTUAL_ENV')) {
+$DriverPython = if ($env:ISKRA_PYTHON) { $env:ISKRA_PYTHON } else { (Get-Command python.exe -ErrorAction Stop).Source }
+foreach ($jobOnly in @('ISKRA_RUNTIME_DIR', 'ISKRA_PYTHON', 'VIRTUAL_ENV')) {
     if (Test-Path -LiteralPath "env:$jobOnly") { Remove-Item -LiteralPath "env:$jobOnly" }
 }
 
 if (-not $RepoRoot) {
     $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 }
-# The workflow's HERMES_E2E_WORKROOT is "<workspace>\..\hermes-desktop-gui-e2e".
-# Everything below derives HERMES_HOME (and so the PM store) from it, and a
-# user's HERMES_HOME has no ".." segment. With one, Windows reports the store
+# The workflow's ISKRA_E2E_WORKROOT is "<workspace>\..\hermes-desktop-gui-e2e".
+# Everything below derives ISKRA_HOME (and so the PM store) from it, and a
+# user's ISKRA_HOME has no ".." segment. With one, Windows reports the store
 # Python's sys.executable normalized while PM names it with the "..", and
 # prepare_launch() relaunched into the same interpreter forever (#122513).
 $WorkRoot = [System.IO.Path]::GetFullPath($WorkRoot)
@@ -156,8 +156,8 @@ $ProofRoot   = Join-Path $WorkRoot "proof"
 $AhkDir      = Join-Path $WorkRoot "ahk"
 $AssetsDir   = Join-Path $PSScriptRoot "e2e-assets"
 if (-not $DriverNode) { $DriverNode = (Get-Command node.exe -ErrorAction Stop).Source }
-$env:HERMES_E2E_NODE = $DriverNode
-$env:HERMES_DESKTOP_USER_DATA_DIR = Join-Path $WorkRoot 'electron-user-data'
+$env:ISKRA_E2E_NODE = $DriverNode
+$env:ISKRA_DESKTOP_USER_DATA_DIR = Join-Path $WorkRoot 'electron-user-data'
 $script:ChatMock = $null
 $script:ChatFailure = $false
 . (Join-Path $AssetsDir 'desktop-smoke-windows.ps1')
@@ -179,7 +179,7 @@ function Invoke-DesktopCheckpoint([string]$ChatPhase, [string]$Commit, [string]$
     # The app must be able to detach its gateway, as from a user's launch (see Invoke-OutsideRunnerJob).
     $chatExit = Invoke-OutsideRunnerJob "desktop-$ChatPhase" $WorkRoot $DriverNode @(
         (Join-Path $AssetsDir 'source-desktop-smoke.mjs'),
-        '--root', $InstallDir, '--home', $HermesHome, '--user-data', $env:HERMES_DESKTOP_USER_DATA_DIR,
+        '--root', $InstallDir, '--home', $HermesHome, '--user-data', $env:ISKRA_DESKTOP_USER_DATA_DIR,
         '--out', $ProofRoot, '--phase', $ChatPhase, '--expect-commit', $Commit, '--desktop', $script:ExpectedDesktop, '--method', $Method)
     if ($chatExit -ne 0) { throw "Mandatory desktop chat $ChatPhase failed (exit $chatExit)" }
     $script:ChatFailure = $false
@@ -257,7 +257,7 @@ function Set-GitRedirect {
     $env:GIT_CONFIG_GLOBAL = $gitCfg
     # serve.git publishes commits on main, not releases: HEAD's installer would otherwise
     # install the latest stable release its tags name. Older installers ignore the variable.
-    $env:HERMES_INSTALL_CHANNEL = 'main'
+    $env:ISKRA_INSTALL_CHANNEL = 'main'
 
     # check it worked
     $actualGitUrl = Invoke-Git @("-C", $RepoRoot, "remote", "get-url", "origin")
@@ -281,7 +281,7 @@ function Set-GitRedirect {
         # the shim below is on PATH, `git` reports the official origin for
         # `remote get-url origin` (so fork detection sees it); any check that must
         # see the file:// redirect instead has to bypass the shim via this path.
-        $env:HERMES_E2E_REAL_GIT = $realGit
+        $env:ISKRA_E2E_REAL_GIT = $realGit
 
     if ($script:FreshMachine) {
         # A fresh Windows box has no git. install.ps1's Get-PinnedGit returns
@@ -433,17 +433,17 @@ function Test-HermesRuns([string]$Label) {
     }
     & $DriverPython -B (Join-Path $AssetsDir 'source_driver.py') --root $InstallDir --launcher $hermesExe --desktop $script:ExpectedDesktop
     Assert-True ($LASTEXITCODE -eq 0) "$Label -- read-only install verification (no repair)"
-    $prevLazy = $env:HERMES_DISABLE_LAZY_INSTALLS
+    $prevLazy = $env:ISKRA_DISABLE_LAZY_INSTALLS
     $prevBytecode = $env:PYTHONDONTWRITEBYTECODE
     $prevEap = $ErrorActionPreference
     try {
-        $env:HERMES_DISABLE_LAZY_INSTALLS = '1'
+        $env:ISKRA_DISABLE_LAZY_INSTALLS = '1'
         $env:PYTHONDONTWRITEBYTECODE = '1'
         $ErrorActionPreference = 'Continue'
         & $hermesExe --version 2>&1 | ForEach-Object { Write-Host "    hermes --version| $_" }
         $versionExit = $LASTEXITCODE
     } finally {
-        $env:HERMES_DISABLE_LAZY_INSTALLS = $prevLazy
+        $env:ISKRA_DISABLE_LAZY_INSTALLS = $prevLazy
         $env:PYTHONDONTWRITEBYTECODE = $prevBytecode
         $ErrorActionPreference = $prevEap
     }
@@ -584,7 +584,7 @@ function Start-HangWatchdog([int]$Minutes, [string]$EvidencePath) {
         })
         $lines = @("still running after $minutes minutes", '', "== descendants of the driver (pid $driverPid) ==")
         $lines += @($tree | ForEach-Object { & $row $_ })
-        $lines += @('', "== processes naming this leg's HERMES_HOME ==")
+        $lines += @('', "== processes naming this leg's ISKRA_HOME ==")
         $lines += @($leg | ForEach-Object { & $row $_ })
         $lines += @('', '== every process, oldest first ==')
         $lines += @($all | Sort-Object CreationDate | ForEach-Object { & $row $_ })
@@ -652,9 +652,9 @@ function Invoke-HermesDesktopAppUpdate([string]$TargetSha) {
 
     $capDir = Join-Path $AssetsDir "launch-capture"
     $prevPy = $env:PYTHONPATH
-    $prevCap = $env:HERMES_E2E_CAPTURE_LAUNCH
+    $prevCap = $env:ISKRA_E2E_CAPTURE_LAUNCH
     $env:PYTHONPATH = if ($prevPy) { "$capDir;$prevPy" } else { $capDir }
-    $env:HERMES_E2E_CAPTURE_LAUNCH = $spec
+    $env:ISKRA_E2E_CAPTURE_LAUNCH = $spec
     $prevEap = $ErrorActionPreference; $ErrorActionPreference = "Continue"
     Push-Location $InstallDir
     try {
@@ -672,7 +672,7 @@ function Invoke-HermesDesktopAppUpdate([string]$TargetSha) {
         Pop-Location
         $ErrorActionPreference = $prevEap
         $env:PYTHONPATH = $prevPy
-        $env:HERMES_E2E_CAPTURE_LAUNCH = $prevCap
+        $env:ISKRA_E2E_CAPTURE_LAUNCH = $prevCap
     }
     Write-LogGroup "hermes desktop (launch capture) transcript" $log
     Assert-True ($capExit -eq 0) "hermes desktop exited 0 during launch capture"
@@ -690,7 +690,7 @@ function Invoke-HermesDesktopAppUpdate([string]$TargetSha) {
         # runs the historical venv->PM takeover plus a full Desktop rebuild
         # (9m43s measured), like the 35 min open-app-update wait below.
         & $node (Join-Path $AssetsDir "launch-from-spec.mjs") --spec $spec `
-            --old-sha (Read-State).old --chat-out $chatOut --mock-url $env:HERMES_E2E_MOCK_URL `
+            --old-sha (Read-State).old --chat-out $chatOut --mock-url $env:ISKRA_E2E_MOCK_URL `
             --result (Join-Path $HermesHome ".hermes-update-result.json") `
             --expect-sha $TargetSha --repo-dir $InstallDir --timeout-ms 1800000 2>&1 |
             ForEach-Object { Write-Host "  pw| $_" }
@@ -977,7 +977,7 @@ function Invoke-PhaseInstallGui {
     # relative to the script dir).
     Copy-Item -Path (Join-Path $AssetsDir "install-and-launch.ahk"), (Join-Path $AssetsDir "install-button.png"), (Join-Path $AssetsDir "launch-button.png") -Destination $AhkDir -Force
 
-    $env:HERMES_HOME = $HermesHome
+    $env:ISKRA_HOME = $HermesHome
     New-Item -ItemType Directory -Path $HermesHome -Force | Out-Null
     # The installer launches the app, and a fresh desktop install opens the first-run
     # onboarding chat with a live model turn that can hold the window open past the
@@ -994,17 +994,17 @@ function Invoke-PhaseInstallGui {
 
         # Launch the real headed installer. Scope the paired script source to
         # this process only so later product launches cannot inherit it.
-        $previousSetupSource = $env:HERMES_SETUP_DEV_REPO_ROOT
-        $env:HERMES_SETUP_DEV_REPO_ROOT = $bootstrapRoot
+        $previousSetupSource = $env:ISKRA_SETUP_DEV_REPO_ROOT
+        $env:ISKRA_SETUP_DEV_REPO_ROOT = $bootstrapRoot
         try {
             $installer = Start-Process -FilePath $setupExe -PassThru
         }
         finally {
             if ($null -eq $previousSetupSource) {
-                Remove-Item Env:HERMES_SETUP_DEV_REPO_ROOT -ErrorAction SilentlyContinue
+                Remove-Item Env:ISKRA_SETUP_DEV_REPO_ROOT -ErrorAction SilentlyContinue
             }
             else {
-                $env:HERMES_SETUP_DEV_REPO_ROOT = $previousSetupSource
+                $env:ISKRA_SETUP_DEV_REPO_ROOT = $previousSetupSource
             }
         }
         Write-Host "  Hermes-Setup.exe launched (pid $($installer.Id))"
@@ -1074,10 +1074,10 @@ function Invoke-PhaseInstallGui {
     # default OpenRouter choice and override the mock on the checkpoint relaunch.
     # Reset only this driver-owned pre-checkpoint state; OLD -> HEAD keeps the
     # state created by the checkpoint itself.
-    if (Test-Path -LiteralPath $env:HERMES_DESKTOP_USER_DATA_DIR) {
-        Remove-Item -LiteralPath $env:HERMES_DESKTOP_USER_DATA_DIR -Recurse -Force
+    if (Test-Path -LiteralPath $env:ISKRA_DESKTOP_USER_DATA_DIR) {
+        Remove-Item -LiteralPath $env:ISKRA_DESKTOP_USER_DATA_DIR -Recurse -Force
     }
-    New-Item -ItemType Directory -Path $env:HERMES_DESKTOP_USER_DATA_DIR -Force | Out-Null
+    New-Item -ItemType Directory -Path $env:ISKRA_DESKTOP_USER_DATA_DIR -Force | Out-Null
     $chatPhase = if ($Mode -eq 'install') { 'old' } else { 'new' }
     @{ phase=$chatPhase; launch='post-installer-launch'; handoffProof=$proof } | ConvertTo-Json |
         Set-Content (Join-Path $ProofRoot "desktop-chat-$chatPhase-launch.json")
@@ -1092,7 +1092,7 @@ function Invoke-GuiUpdateDesktopRoute([string]$TargetSha) {
     $proof = Join-Path $ProofRoot "update-gui"
     New-Item -ItemType Directory -Path $proof -Force | Out-Null
 
-    $env:HERMES_HOME = $HermesHome
+    $env:ISKRA_HOME = $HermesHome
 
     # The update becomes available the way it does for a real user: the
     # remote's main moves forward. (Install ran against main = OLD.)
@@ -1315,10 +1315,10 @@ function Invoke-UserStateActions {
         # leg has a genuinely configured provider rather than a dummy key.
         $script:ChatMock = Start-DesktopJourneyMock $DriverNode $AssetsDir $WorkRoot $HermesHome $ProofRoot
     }
-    $prevLazy = $env:HERMES_DISABLE_LAZY_INSTALLS
+    $prevLazy = $env:ISKRA_DISABLE_LAZY_INSTALLS
     $prevEap = $ErrorActionPreference
     try {
-        $env:HERMES_DISABLE_LAZY_INSTALLS = '1'
+        $env:ISKRA_DISABLE_LAZY_INSTALLS = '1'
         $ErrorActionPreference = 'Continue'
 
         # Probe, do not assume (the harness rule for old refs).
@@ -1415,7 +1415,7 @@ function Invoke-UserStateActions {
         }
     }
     finally {
-        $env:HERMES_DISABLE_LAZY_INSTALLS = $prevLazy
+        $env:ISKRA_DISABLE_LAZY_INSTALLS = $prevLazy
         $ErrorActionPreference = $prevEap
     }
 }
@@ -1457,7 +1457,7 @@ function Assert-RedirectIsTransportOnly {
                   'git@github.com:NousResearch/hermes-agent.git')
     $configured = (Invoke-Git @('-C', $InstallDir, 'config', '--get', 'remote.origin.url') | Out-String).Trim()
     Assert-True ($official -contains $configured) "origin stays configured as an official URL (got '$configured')"
-    $real = if ($env:HERMES_E2E_REAL_GIT) { $env:HERMES_E2E_REAL_GIT } else { 'git' }
+    $real = if ($env:ISKRA_E2E_REAL_GIT) { $env:ISKRA_E2E_REAL_GIT } else { 'git' }
     $observed = (& $real -C $InstallDir remote get-url origin 2>$null | Out-String).Trim()
     Assert-True ($observed -match 'serve\.git|^file://') "git transport is redirected to the staged repo (got '$observed')"
 }
@@ -1506,7 +1506,7 @@ function Invoke-PhaseInstall {
     # looks like a fork to the updater, whose "add the official repo as
     # upstream?" prompt would hang a headless run - the marker is the
     # product's own suppression mechanism.
-    $env:HERMES_HOME = $HermesHome
+    $env:ISKRA_HOME = $HermesHome
     New-Item -ItemType Directory -Path $HermesHome -Force | Out-Null
     switch ($InstallMethod) {
         "desktop-installer@latest" {
@@ -1538,7 +1538,7 @@ function Invoke-PhaseUpdate {
     $script:ExpectedDesktop = if ($InstallMethod -ne 'installer-script' -or $Route -in @(
         'installer-script+desktop', 'desktop-installer@latest', 'open-app-update', 'hermes-desktop-app-update'
     )) { 'present' } else { 'absent' }
-    $env:HERMES_HOME = $HermesHome
+    $env:ISKRA_HOME = $HermesHome
     # Match the POSIX driver's explicit opt-out when a detached updater bypasses
     # the PATH shim and sees our local transport as a fork.
     New-Item -ItemType File -Path (Join-Path $HermesHome ".skip_upstream_prompt") -Force | Out-Null
@@ -1664,7 +1664,7 @@ function Invoke-PhaseVerifyStamp {
     # (epoch seconds) instead of "completedAt", and a null pinnedCommit when git
     # is not on PATH. #125053 fixed the writer, but the installer .exe is not
     # rebuilt, so every Desktop-installer machine carries this receipt until the
-    # next `hermes update` rewrites it (hermes_cli/source_stamp.py). No reader
+    # next `hermes update` rewrites it (iskra_cli/source_stamp.py). No reader
     # depends on those two fields: Desktop's launch gate is runtime usability,
     # and the receipt's other readers check only that it exists. So the contract
     # for that shape is: exactly those two FAIL lines, an integer

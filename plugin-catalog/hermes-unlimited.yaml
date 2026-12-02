@@ -39,4 +39,4 @@ capabilities:
   provides_hooks: []
   provides_middleware: []
   requires_env:
-    - HERMES_UNLIMITED_JUSTYOU_SESSION_TOKEN
+    - ISKRA_UNLIMITED_JUSTYOU_SESSION_TOKEN

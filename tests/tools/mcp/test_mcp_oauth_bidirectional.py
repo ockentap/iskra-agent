@@ -57,11 +57,11 @@ async def test_hermes_provider_forwards_401_triggers_refresh(tmp_path, monkeypat
     from pydantic import AnyUrl
 
     from tools.mcp.oauth import HermesTokenStorage
-    from tools.mcp.oauth_manager import _HERMES_PROVIDER_CLS, reset_manager_for_tests
+    from tools.mcp.oauth_manager import _ISKRA_PROVIDER_CLS, reset_manager_for_tests
 
-    assert _HERMES_PROVIDER_CLS is not None
+    assert _ISKRA_PROVIDER_CLS is not None
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     reset_manager_for_tests()
 
     storage = HermesTokenStorage("srv")
@@ -87,7 +87,7 @@ async def test_hermes_provider_forwards_401_triggers_refresh(tmp_path, monkeypat
         redirect_uris=[AnyUrl("http://127.0.0.1:12345/callback")],
         client_name="Hermes Agent",
     )
-    provider = _HERMES_PROVIDER_CLS(
+    provider = _ISKRA_PROVIDER_CLS(
         server_name="srv",
         server_url="https://example.com/mcp",
         client_metadata=metadata,
@@ -142,11 +142,11 @@ async def test_long_lived_resource_request_does_not_block_concurrent_post(
     from pydantic import AnyUrl
 
     from tools.mcp.oauth import HermesTokenStorage
-    from tools.mcp.oauth_manager import _HERMES_PROVIDER_CLS, reset_manager_for_tests
+    from tools.mcp.oauth_manager import _ISKRA_PROVIDER_CLS, reset_manager_for_tests
 
-    assert _HERMES_PROVIDER_CLS is not None
+    assert _ISKRA_PROVIDER_CLS is not None
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     reset_manager_for_tests()
 
     storage = HermesTokenStorage("srv")
@@ -168,7 +168,7 @@ async def test_long_lived_resource_request_does_not_block_concurrent_post(
         )
     )
 
-    provider = _HERMES_PROVIDER_CLS(
+    provider = _ISKRA_PROVIDER_CLS(
         server_name="srv",
         server_url="https://example.com/mcp",
         client_metadata=OAuthClientMetadata(
@@ -260,11 +260,11 @@ async def test_fabricated_dcr_registration_rejected_before_network(tmp_path, mon
     from pydantic import AnyUrl
 
     from tools.mcp.oauth import HermesTokenStorage
-    from tools.mcp.oauth_manager import _HERMES_PROVIDER_CLS, reset_manager_for_tests
+    from tools.mcp.oauth_manager import _ISKRA_PROVIDER_CLS, reset_manager_for_tests
 
-    assert _HERMES_PROVIDER_CLS is not None, "SDK OAuth types must be available"
+    assert _ISKRA_PROVIDER_CLS is not None, "SDK OAuth types must be available"
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     reset_manager_for_tests()
 
     # Empty storage: no tokens, no client_info — the SDK's 401 branch must
@@ -276,7 +276,7 @@ async def test_fabricated_dcr_registration_rejected_before_network(tmp_path, mon
         redirect_uris=[AnyUrl("http://127.0.0.1:12345/callback")],
         client_name="Hermes Agent",
     )
-    provider = _HERMES_PROVIDER_CLS(
+    provider = _ISKRA_PROVIDER_CLS(
         server_name="srv",
         server_url="https://example.com/mcp",
         client_metadata=metadata,
@@ -365,11 +365,11 @@ async def test_advertised_registration_endpoint_passes_through(tmp_path, monkeyp
     from pydantic import AnyUrl
 
     from tools.mcp.oauth import HermesTokenStorage
-    from tools.mcp.oauth_manager import _HERMES_PROVIDER_CLS, reset_manager_for_tests
+    from tools.mcp.oauth_manager import _ISKRA_PROVIDER_CLS, reset_manager_for_tests
 
-    assert _HERMES_PROVIDER_CLS is not None, "SDK OAuth types must be available"
+    assert _ISKRA_PROVIDER_CLS is not None, "SDK OAuth types must be available"
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     reset_manager_for_tests()
 
     storage = HermesTokenStorage("srv")
@@ -377,7 +377,7 @@ async def test_advertised_registration_endpoint_passes_through(tmp_path, monkeyp
         redirect_uris=[AnyUrl("http://127.0.0.1:12345/callback")],
         client_name="Hermes Agent",
     )
-    provider = _HERMES_PROVIDER_CLS(
+    provider = _ISKRA_PROVIDER_CLS(
         server_name="srv",
         server_url="https://example.com/mcp",
         client_metadata=metadata,
@@ -460,14 +460,14 @@ async def test_guard_ignores_non_fabricated_post_paths(tmp_path, monkeypatch):
     from pydantic import AnyUrl
 
     from tools.mcp.oauth import HermesTokenStorage
-    from tools.mcp.oauth_manager import _HERMES_PROVIDER_CLS, reset_manager_for_tests
+    from tools.mcp.oauth_manager import _ISKRA_PROVIDER_CLS, reset_manager_for_tests
 
-    assert _HERMES_PROVIDER_CLS is not None, "SDK OAuth types must be available"
+    assert _ISKRA_PROVIDER_CLS is not None, "SDK OAuth types must be available"
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     reset_manager_for_tests()
 
-    provider = _HERMES_PROVIDER_CLS(
+    provider = _ISKRA_PROVIDER_CLS(
         server_name="srv",
         server_url="https://example.com/mcp",
         client_metadata=OAuthClientMetadata(

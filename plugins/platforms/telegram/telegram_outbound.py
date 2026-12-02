@@ -25,11 +25,11 @@ def is_visually_empty(text: str | None) -> bool:
 
 
 def resolve_notifications_mode() -> str:
-    """``all`` or ``important``: ``HERMES_TELEGRAM_NOTIFICATIONS``, else the active profile's
+    """``all`` or ``important``: ``ISKRA_TELEGRAM_NOTIFICATIONS``, else the active profile's
     ``display.platforms.telegram.notifications``; unknown values warn and use ``important``."""
-    mode = os.getenv("HERMES_TELEGRAM_NOTIFICATIONS", "").strip().lower()
+    mode = os.getenv("ISKRA_TELEGRAM_NOTIFICATIONS", "").strip().lower()
     if not mode:
-        from hermes_cli.config import cfg_get, load_config_readonly
+        from iskra_cli.config import cfg_get, load_config_readonly
         raw = cfg_get(load_config_readonly(), "display", "platforms", "telegram", "notifications")
         mode = "" if raw is None else str(raw).strip().lower()
     if not mode:

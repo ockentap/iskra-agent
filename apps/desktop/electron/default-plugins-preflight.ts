@@ -1,8 +1,8 @@
 /**
  * Foreground default-plugins preflight before spawning a local Hermes backend.
  *
- * Runs `<backend python/runtime> -m hermes_cli.default_plugins ensure --json --timeout <secs>`
- * (or `<launcher> --run-module hermes_cli.default_plugins ensure --json --timeout <secs>` for
+ * Runs `<backend python/runtime> -m iskra_cli.default_plugins ensure --json --timeout <secs>`
+ * (or `<launcher> --run-module iskra_cli.default_plugins ensure --json --timeout <secs>` for
  * PM-managed CLI launchers) using the exact same runtime and environment as `runGatewayEnsure`.
  *
  * Bounded (default 120 s on primary boot; 5 s on pooled local dials so they stay well inside
@@ -28,7 +28,7 @@ export const DEFAULT_PLUGINS_LOG_PREFIX = '[default-plugins]'
 export const DEFAULT_PLUGINS_BOOT_PHASE = 'backend.default-plugins'
 export const DEFAULT_PLUGINS_BOOT_MESSAGE = 'Installing default plugins...'
 
-const DEFAULT_PLUGINS_MODULE = 'hermes_cli.default_plugins'
+const DEFAULT_PLUGINS_MODULE = 'iskra_cli.default_plugins'
 const DEFAULT_PLUGINS_MAX_STDOUT_BYTES = 65_536
 const DEFAULT_PLUGINS_MAX_STDERR_BYTES = 4_096
 const DEFAULT_PLUGINS_MAX_ERROR_CHARS = 512
@@ -117,8 +117,8 @@ export function isLocalPreflightBackend(
  * Resolve the exact command, argv, shell flag and environment used to run the
  * default-plugins ensure preflight for a local backend descriptor.
  *
- * Mirrors `runGatewayEnsure` env construction (`mountFreeEnv`, `HERMES_HOME`,
- * stripping `HERMES_DESKTOP_DEV_SERVER`, `windowsShellCommand` quoting), and
+ * Mirrors `runGatewayEnsure` env construction (`mountFreeEnv`, `ISKRA_HOME`,
+ * stripping `ISKRA_DESKTOP_DEV_SERVER`, `windowsShellCommand` quoting), and
  * picks the Python interpreter for bundled payloads (`ticketCommand` + `ticketEnv`)
  * and source checkouts (`kind === 'python'`), or `--run-module` for PM-managed
  * installation launchers (`kind === 'command'`).
@@ -150,12 +150,12 @@ export function buildDefaultPluginsPreflightInvocation(
 
   const merged: NodeJS.ProcessEnv = {
     ...parentEnv,
-    HERMES_HOME: options.home,
+    ISKRA_HOME: options.home,
     ...backend.env,
     ...(useBundledPython ? backend.ticketEnv : undefined)
   }
 
-  const { HERMES_DESKTOP_DEV_SERVER: _devServer, ...env } = mountFreeEnv(merged, rawCommand, execPath)
+  const { ISKRA_DESKTOP_DEV_SERVER: _devServer, ...env } = mountFreeEnv(merged, rawCommand, execPath)
   const timeoutSeconds = resolveDefaultPluginsTimeoutSeconds(options.timeoutSeconds)
   const ensureArgs = ['ensure', '--json', '--timeout', String(timeoutSeconds)]
 

@@ -79,7 +79,7 @@ def test_pm_doctor_on_termux_does_not_fail_on_the_pnpm_it_fetches_on_demand(
     lock["packages"] = {name: lock["packages"][name] for name in locked}
     (tmp_path / "lock.json").write_text(json.dumps(lock), encoding="utf-8")
     monkeypatch.setattr(cli, "_lockfile", lambda: Lockfile(tmp_path / "lock.json"))
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "runtime"))
+    monkeypatch.setenv("ISKRA_RUNTIME_DIR", str(tmp_path / "runtime"))
     monkeypatch.setattr(cli, "current_target", lambda: "linux-arm64-bionic")
     monkeypatch.setattr(cli, "_doctor_uv_cache", lambda **_: 0)
 

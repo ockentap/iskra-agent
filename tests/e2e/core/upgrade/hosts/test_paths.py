@@ -5,7 +5,7 @@ CJK-named directory. Every path the installer and updater write (clone target, u
 store, PM generation, the ``~/.local/bin/hermes`` launcher, the rc-file PATH line, sys.path) must
 survive a space and non-ASCII bytes.
 
-One real install through HEAD's ``scripts/install.sh`` with the whole sandbox (HOME, HERMES_HOME,
+One real install through HEAD's ``scripts/install.sh`` with the whole sandbox (HOME, ISKRA_HOME,
 TMPDIR) under ``José Müller 漢字 dir``; then a one-shot turn, a new login shell resolving
 ``iskra``, an upstream release and ``iskra update``, a turn on the new commit and
 ``iskra gateway run``. The symlinked-home shapes live in ``test_paths_symlinked.py`` so the two

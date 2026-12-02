@@ -209,12 +209,12 @@ def is_kanban_owned_session(holder: StoreHolder, session_id: str) -> bool:
     ``'kanban'``): the transcript of a worker run, not a human conversation (#68779).
 
     Both columns are checked: ``source`` is live routing state the dispatcher tags
-    (``HERMES_SESSION_SOURCE=kanban``) and the legacy retag rewrites, while immutable
+    (``ISKRA_SESSION_SOURCE=kanban``) and the legacy retag rewrites, while immutable
     ``created_source`` survives later surface flips. The lineage is the VERIFIED
     compression chain (``_resume_lineage_ids``) — exactly the rows a resume loads — so a
     worker transcript stays kanban-owned across rotations, while a delegate/branch child
     of a worker (a DIFFERENT conversation) is not swept in. Plain classification, not a
-    gate: the resume-time guard (``hermes_cli/kanban_resume_guard.py``) owns the decision
+    gate: the resume-time guard (``iskra_cli/kanban_resume_guard.py``) owns the decision
     and the dispatcher-owned exemption."""
     from persistence.sqlite.conversation._store.messages import _resume_lineage_ids
     lineage = _resume_lineage_ids(holder, session_id)

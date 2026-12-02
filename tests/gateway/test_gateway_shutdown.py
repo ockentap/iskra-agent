@@ -424,7 +424,7 @@ deadline.start()
 repo_root, ending = sys.argv[1:3]
 sys.path.insert(0, repo_root)
 
-import hermes_cli.env_loader as env_loader
+import iskra_cli.env_loader as env_loader
 env_loader.load_hermes_dotenv = lambda **_kwargs: []
 
 from unittest.mock import AsyncMock
@@ -485,7 +485,7 @@ def _run_stop_child(tmp_path, ending):
     env = {key: value for key, value in os.environ.items() if key != "PYTEST_CURRENT_TEST"}  # arms it
     managed = tmp_path / "managed"
     managed.mkdir()
-    env.update(HERMES_HOME=str(home), HERMES_MANAGED_DIR=str(managed), HERMES_GATEWAY_LOCK_DIR=str(tmp_path / "locks"),
+    env.update(ISKRA_HOME=str(home), ISKRA_MANAGED_DIR=str(managed), ISKRA_GATEWAY_LOCK_DIR=str(tmp_path / "locks"),
                PYTHONIOENCODING="utf-8")
     return subprocess.run([sys.executable, str(child), repo_root, ending], cwd=tmp_path, env=env,
                           stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace",

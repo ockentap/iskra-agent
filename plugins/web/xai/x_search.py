@@ -20,8 +20,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import requests
 
 from tools.registry import tool_error
-from hermes_cli.auth_xai import resolve_xai_http_credentials
-from hermes_cli.version_info import hermes_user_agent
+from iskra_cli.auth_xai import resolve_xai_http_credentials
+from iskra_cli.version_info import hermes_user_agent
 
 logger = logging.getLogger(__name__)
 
@@ -36,7 +36,7 @@ MAX_HANDLES = 10
 
 def _load_x_search_config() -> dict[str, Any]:
     try:
-        from hermes_cli.config import load_config
+        from iskra_cli.config import load_config
         return load_config().get("x_search", {}) or {}
     except Exception:
         return {}

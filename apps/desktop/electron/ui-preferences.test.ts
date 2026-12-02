@@ -13,7 +13,7 @@ import { readUiPreferences, uiPreferencesPath, uiPreferencesRoot, writeUiPrefere
 // Native Desktop (this module) and the Webapp's Python server must land on ONE
 // file and merge into it without losing each other's keys (#145213).
 const repo = path.resolve(import.meta.dirname, '../../..')
-const python = process.env.HERMES_PYTHON || 'python3'
+const python = process.env.ISKRA_PYTHON || 'python3'
 const homes: string[] = []
 
 afterEach(() => {
@@ -30,14 +30,14 @@ function scratchHome(): string {
 }
 
 function pythonEnv(home: string, hermesHome: string): NodeJS.ProcessEnv {
-  return { HERMES_HOME: hermesHome, HOME: home, PATH: process.env.PATH, PYTHONPATH: repo }
+  return { ISKRA_HOME: hermesHome, HOME: home, PATH: process.env.PATH, PYTHONPATH: repo }
 }
 
-const PY_PATH = 'from hermes_cli.ui_preferences import store_path; print(store_path())'
+const PY_PATH = 'from iskra_cli.ui_preferences import store_path; print(store_path())'
 
-/** The file main's IPC registers for this HERMES_HOME (registerUiPreferencesIpc). */
+/** The file main's IPC registers for this ISKRA_HOME (registerUiPreferencesIpc). */
 const electronStorePath = (home: string, hermesHome: string) =>
-  uiPreferencesPath(uiPreferencesRoot(resolveDesktopHermesHome({ env: { HERMES_HOME: hermesHome }, home })))
+  uiPreferencesPath(uiPreferencesRoot(resolveDesktopHermesHome({ env: { ISKRA_HOME: hermesHome }, home })))
 
 test('native Desktop and the Webapp server resolve the same store from a profile home', () => {
   const home = scratchHome()
@@ -103,7 +103,7 @@ test('concurrent native and Webapp writers keep every key the other wrote', asyn
   const file = uiPreferencesPath(root)
 
   const pyWrites = `
-from hermes_cli.ui_preferences import write_preferences
+from iskra_cli.ui_preferences import write_preferences
 for n in range(25):
     write_preferences({f"hermes.desktop.py{n}": "web"})
 `
@@ -160,7 +160,7 @@ test.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
 
       const pythonWrite = promisify(execFile)(
         python,
-        ['-c', 'from hermes_cli.ui_preferences import write_preferences as w; w({"hermes-desktop-mode-v1": "dark"})'],
+        ['-c', 'from iskra_cli.ui_preferences import write_preferences as w; w({"hermes-desktop-mode-v1": "dark"})'],
         { cwd: repo, env: pythonEnv(home, home) }
       )
 

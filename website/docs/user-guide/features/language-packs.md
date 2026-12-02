@@ -20,7 +20,7 @@ When Iskra looks up a string it walks these layers, top first, and takes the fir
 
 1. **Plugin language packs** — every installed plugin that declares `provides_locales` (the last one
    loaded wins when two packs cover the same key).
-2. **Your overlay** — `<HERMES_HOME>/locales/<lang>.yaml` (per profile: each profile home has its own
+2. **Your overlay** — `<ISKRA_HOME>/locales/<lang>.yaml` (per profile: each profile home has its own
    `locales/` folder).
 3. **Bundled** — the `locales/<lang>.yaml` files shipped with Iskra.
 4. The same three layers for English, then the raw key.
@@ -33,7 +33,7 @@ are refused with the list of available languages:
 ```
 $ iskra config set display.language pl
 ✗ Unknown language 'pl' for display.language. Available: en, af, ar, de, es, ...
-  Install a language pack plugin (iskra plugins install <pack>) or drop <HERMES_HOME>/locales/<id>.yaml to add one.
+  Install a language pack plugin (iskra plugins install <pack>) or drop <ISKRA_HOME>/locales/<id>.yaml to add one.
 ```
 
 ## Using a pack
@@ -45,7 +45,7 @@ iskra config set display.language pl
 
 Restart running gateways/TUIs so they pick up the pack. The TUI and Desktop language switchers list
 bundled languages, your overlay languages and every installed pack by their native name (endonym).
-The `HERMES_LANGUAGE` entry in `.env` still overrides `display.language`.
+The `ISKRA_LANGUAGE` entry in `.env` still overrides `display.language`.
 
 ## Writing a pack
 

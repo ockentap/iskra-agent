@@ -121,7 +121,7 @@ def served_profile(tmp_path, monkeypatch):
     """A served profile home beside the launch home, whose os.environ holds the launch key."""
     launch = tmp_path / "launch"
     launch.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("ISKRA_HOME", str(launch))
     monkeypatch.setenv("DAYTONA_API_KEY", "dtn-launch-key")
     home = tmp_path / "profiles" / "served"
     home.mkdir(parents=True)

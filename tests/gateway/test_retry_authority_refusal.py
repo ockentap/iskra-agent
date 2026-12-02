@@ -32,7 +32,7 @@ def served(tmp_path, monkeypatch):
     root = tmp_path / '.hermes'
     root.mkdir(mode=0o700)
     monkeypatch.setattr(Path, 'home', lambda: tmp_path)
-    monkeypatch.setenv('HERMES_HOME', str(root))
+    monkeypatch.setenv('ISKRA_HOME', str(root))
     homes = [('default', root)]
     config = GatewayConfig()
     config._runtime_profile_homes = tuple(homes)

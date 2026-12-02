@@ -18,8 +18,8 @@ const digestModule = pathToFileURL(path.join(import.meta.dirname, 'payload-diges
 // The fixture imports pm and scripts.bundles, which only the prepared runtime
 // provides; a PATH python would fail later with an unrelated ImportError.
 function preparedPython() {
-  const configured = process.env.HERMES_PYTHON
-  if (!configured) throw new Error('mac-sign tests need HERMES_PYTHON set to the prepared Hermes runtime interpreter')
+  const configured = process.env.ISKRA_PYTHON
+  if (!configured) throw new Error('mac-sign tests need ISKRA_PYTHON set to the prepared Hermes runtime interpreter')
   return configured
 }
 
@@ -42,8 +42,8 @@ function fixture() {
   }
   const ignored = path.join(tools, 'python', 'non-macho.bin')
   fs.writeFileSync(ignored, Buffer.alloc(64))
-  const env = { ...process.env, HERMES_HOME: path.join(root, 'home'),
-    HERMES_RUNTIME_DIR: path.join(root, 'state'), HERMES_PYTHON: python,
+  const env = { ...process.env, ISKRA_HOME: path.join(root, 'home'),
+    ISKRA_RUNTIME_DIR: path.join(root, 'state'), ISKRA_PYTHON: python,
     UV_OFFLINE: '1', UV_PYTHON_DOWNLOADS: 'never', UV_CACHE_DIR: path.join(root, 'cache') }
   delete env.PYTHONHOME
   delete env.PYTHONPATH
@@ -84,7 +84,7 @@ async function signThroughBuilder(f) {
 }
 
 function armEnvironment(f) {
-  for (const name of ['HERMES_HOME', 'HERMES_RUNTIME_DIR', 'HERMES_PYTHON', 'UV_OFFLINE', 'UV_PYTHON_DOWNLOADS', 'UV_CACHE_DIR']) {
+  for (const name of ['ISKRA_HOME', 'ISKRA_RUNTIME_DIR', 'ISKRA_PYTHON', 'UV_OFFLINE', 'UV_PYTHON_DOWNLOADS', 'UV_CACHE_DIR']) {
     vi.stubEnv(name, f.env[name])
   }
   vi.stubEnv('PYTHONHOME', undefined)

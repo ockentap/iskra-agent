@@ -23,7 +23,7 @@ PLUGINS = ('cwplug', 'otherplug')
 
 def _plugin(home, name='cwplug'):
     """A plugin of the profile at *home*, with ``conversation.cards`` granted in that home."""
-    from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
+    from iskra_cli.plugins import PluginContext, PluginManager, PluginManifest
     config = yaml.safe_load((home / 'config.yaml').read_text()) if (home / 'config.yaml').exists() else {}
     entries = config.setdefault('plugins', {}).setdefault('entries', {})
     entries[name] = {'granted_capabilities': ['conversation.cards']}
@@ -57,7 +57,7 @@ async def _two_profiles(tmp_path, monkeypatch):
     launch = tmp_path / '.hermes'
     beta = launch / 'profiles' / 'beta'
     beta.mkdir(parents=True)
-    monkeypatch.setenv('HERMES_HOME', str(launch))
+    monkeypatch.setenv('ISKRA_HOME', str(launch))
     monkeypatch.setenv('DISCORD_ALLOWED_USERS', '42')
     monkeypatch.setattr(SessionAuthority, '_schedule', lambda self, ref: None)  # admitted rows stay queued
     monkeypatch.setattr('gateway.session_bot._watch_reply', lambda *args: None)

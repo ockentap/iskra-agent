@@ -493,7 +493,7 @@ class _SessionDB:
     @_held
     def export_session(self, session_id: "str", include_compacted: "bool" = False,
                        include_inactive: "bool" = False) -> "Optional[dict[str, Any]]":
-        from hermes_cli.session_export import to_legacy_export_dict
+        from iskra_cli.session_export import to_legacy_export_dict
 
         export = self._store.maintenance.export_session(session_id, include_compacted, include_inactive)
         return None if export is None else to_legacy_export_dict(export)
@@ -501,7 +501,7 @@ class _SessionDB:
     @_held
     def export_all(self, source: "Optional[str]" = None, include_compacted: "bool" = False,
                    include_inactive: "bool" = False) -> "list[dict[str, Any]]":
-        from hermes_cli.session_export import to_legacy_export_dict
+        from iskra_cli.session_export import to_legacy_export_dict
 
         return [to_legacy_export_dict(export)
                 for export in self._store.maintenance.export_all(source, include_compacted, include_inactive)]
@@ -584,7 +584,7 @@ def _storage_corrupt_reason(db_path: "Any") -> "Optional[str]":
 
 
 def _divert_session_transcript_jsonl(session_id: "str", messages: "Any") -> "Optional[Path]":
-    """Append pending messages to ``<HERMES_HOME>/sessions/<id>.jsonl``; the path, or None when there is nothing to
+    """Append pending messages to ``<ISKRA_HOME>/sessions/<id>.jsonl``; the path, or None when there is nothing to
     write."""
     from hermes_constants import get_hermes_home
     from session_rescue import divert_session_transcript_jsonl

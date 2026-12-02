@@ -1,17 +1,17 @@
 ---
 sidebar_position: 15
 title: "CLI Internals"
-description: "How hermes_cli is shaped: slash dispatch, config loaders, the skin engine, the transactional update pipeline, and process-identity rules"
+description: "How iskra_cli is shaped: slash dispatch, config loaders, the skin engine, the transactional update pipeline, and process-identity rules"
 ---
 
 # CLI Internals
 
-Companion to `hermes_cli/AGENTS.md` (the rules) — this page holds the longer explanations.
+Companion to `iskra_cli/AGENTS.md` (the rules) — this page holds the longer explanations.
 
 ## Update pipeline
 
 User-facing behaviour (receipts, `--plan`, snapshot modes) is in
-[Updating](../getting-started/updating.md); `hermes_cli/AGENTS.md` carries the short form of the rules.
+[Updating](../getting-started/updating.md); `iskra_cli/AGENTS.md` carries the short form of the rules.
 
 Fleet-update campaign #91277 (Aug 2026). A PR that weakens a stage must answer for the failure class
 it guards. `plan → snapshot → apply → restart-per-kind → verify → report`
@@ -35,18 +35,18 @@ it guards. `plan → snapshot → apply → restart-per-kind → verify → repo
   re-check gets the real one), a nested `__pycache__`/`node_modules`, or a `_ZIP_PRESERVED_NESTED`
   output is admitted; other ignored files under shipped dirs still block), and grafts the live nested
   build outputs (`_ZIP_PRESERVED_NESTED`: `apps/desktop/{release,dist,node_modules,build}`,
-  `hermes_cli/web_dist`, `ui-tui/{dist,node_modules,packages/hermes-ink/dist}`, `web/node_modules`,
+  `iskra_cli/web_dist`, `ui-tui/{dist,node_modules,packages/hermes-ink/dist}`, `web/node_modules`,
   `scripts/whatsapp-bridge/node_modules`) into the staged swap by hardlink (the GitHub source ZIP has
   none of them; without the graft the swap deletes them). Post-swap, the Desktop
-  rebuild decision also trusts the build stamp under HERMES_HOME, so an install that already lost
+  rebuild decision also trusts the build stamp under ISKRA_HOME, so an install that already lost
   its artifacts in an earlier update is rebuilt instead of "forgotten" (#90495).
 - **Restart-per-kind**: systemd and launchd restarts are FLEET-WIDE within the updating install (every
   `hermes-gateway*` unit / `ai.hermes.gateway*` LaunchAgent whose home is the updating root or one of its
   `profiles/<name>`), drain-first (SIGUSR1), with per-unit/per-label failure isolation. Restarting only the
   invoking profile's service leaves siblings on stale `sys.modules` until they crash — the largest dupe-PR
   cluster in the repo's history came from that bug. The fleet is bounded by HOME, not by namespace:
-  `hermes_cli/update_fleet_scope.py` judges every unit/label/process by the home it actually runs on
-  (live environ, unit `Environment=`, plist `HERMES_HOME`), and a runtime of another `HERMES_HOME` on the
+  `iskra_cli/update_fleet_scope.py` judges every unit/label/process by the home it actually runs on
+  (live environ, unit `Environment=`, plist `ISKRA_HOME`), and a runtime of another `ISKRA_HOME` on the
   same account — a sibling install, the real `hermes-gateway.service` seen from a scratch home — is named and
   left alone, never restarted (#93349).
 - **Verify**: gateways stamp `code_sha`/`code_version` into `gateway_state.json` on every
@@ -82,7 +82,7 @@ it guards. `plan → snapshot → apply → restart-per-kind → verify → repo
   See `website/docs/developer-guide/source-update-completion.md`. A begun-but-unwritten receipt is a bug.
 - **Nothing runs pulled code in the pre-pull interpreter.** This tree finishes updates through
   `update_completion.run_completion` / `_update_takeover.py`.
-  `hermes_cli/update_handoff.py` and `hermes_cli/update_serve_obligations.py` are the
+  `iskra_cli/update_handoff.py` and `iskra_cli/update_serve_obligations.py` are the
   FROZEN COMPAT SURFACE for releases that lazily import those module
   names from the NEW tree after the checkout swap.
   Keep their public names importable and behavior-preserving. They call into
@@ -136,7 +136,7 @@ result itself. Every state carries its own `.copy` (the chat form, which
 never contains a raw exception, a URL or a `iskra` verb) and `.copy_terminal`, so no caller maps a
 reason to a string. `cancelled()` is checked at least once a second inside the token poll and once more
 before the save; a cancel always wins and nothing is saved. TLS verification comes from
-`_resolve_verify`, so `HERMES_CA_BUNDLE` and friends apply. `scope` is entered only around the
+`_resolve_verify`, so `ISKRA_CA_BUNDLE` and friends apply. `scope` is entered only around the
 precondition and persist blocks, never across a `yield` or a network wait, because
 `run_in_executor` does not carry contextvars. `replace_account=True` lets a signed-in install sign in
 again (the desktop's "connect another account"); otherwise a signed-in install gets
@@ -151,7 +151,7 @@ are released; the handoff runner never settles.
 
 ### Guest handoff after a sign-in
 
-When any writer saves a Nous account over a free-tier identity, `hermes_cli/guest_handoff.py` hands
+When any writer saves a Nous account over a free-tier identity, `iskra_cli/guest_handoff.py` hands
 that identity's connected apps to the account: `POST /api/anonymous/claim {"token": "<anon_...>"}`
 with the account's own Bearer token. Nothing asks the user first; the result is shown afterwards
 (`iskra auth status nous`; the desktop reads it from the sign-in poll's `handoff_status` and, while a
@@ -196,7 +196,7 @@ classifying a process by `"serve" in cmdline` or similar. `kanban --preserve-cac
 subcommand. Rules:
 
 - Use the canonical matchers: `gateway.status.looks_like_gateway_command_line` (gateway run),
-  `hermes_cli.update_cmd._hermes_holder_subcommand` (top-level subcommand of any Iskra argv). Never
+  `iskra_cli.update_cmd._hermes_holder_subcommand` (top-level subcommand of any Iskra argv). Never
   hand-roll token scans.
 - Flag sets must be DERIVED from the parser (`_holder_value_flags()` introspects
   `build_top_level_parser()`), never hand-written lists — they drift.
@@ -218,7 +218,7 @@ subcommand. Rules:
 | Tool output prefix / per-tool emojis | `tool_prefix`, `tool_emojis` | `display.py` → `get_tool_emoji()` |
 | Agent name / welcome / response label / prompt symbol | `branding.agent_name`, `welcome`, `response_label`, `prompt_symbol` | `banner.py`, `cli.py` |
 
-Built-in skins (`_BUILTIN_SKINS` in `hermes_cli/skin_engine.py`): `default` (classic gold/kawaii),
+Built-in skins (`_BUILTIN_SKINS` in `iskra_cli/skin_engine.py`): `default` (classic gold/kawaii),
 `warrior` (crimson/bronze with custom spinner wings), `mono` (grayscale), `slate` (cool blue). Add a
 built-in as a dict entry `{"name", "description", "colors", "spinner", "branding", "tool_prefix"}`.
 User skins are `~/.hermes/skins/<name>.yaml` with the same keys, activated with `/skin <name>` or
@@ -227,12 +227,12 @@ User skins are `~/.hermes/skins/<name>.yaml` with the same keys, activated with 
 
 ## Profiles: multi-instance support
 
-Iskra supports profiles — fully isolated instances, each with its own `HERMES_HOME` (config, API
+Iskra supports profiles — fully isolated instances, each with its own `ISKRA_HOME` (config, API
 keys, memory, sessions, skills, gateway). For single-profile commands (`iskra -p x <cmd>`),
-`_apply_profile_override()` in `hermes_cli/main.py` sets `HERMES_HOME` before any module imports, so
+`_apply_profile_override()` in `iskra_cli/main.py` sets `ISKRA_HOME` before any module imports, so
 every `get_hermes_home()` reference scopes to the active profile. The multiplex gateway and the
 Desktop/dashboard `serve` backend serve several profiles from one process instead: the active
-profile is a contextvar override bound per activity, `os.environ["HERMES_HOME"]` stays the launch
+profile is a contextvar override bound per activity, `os.environ["ISKRA_HOME"]` stays the launch
 profile's, and a module-level constant derived from the home freezes to that launch profile (see
 [Gateway Internals § Multiplexed profiles](./gateway-internals.md#multiplexed-profiles)). Profile
 operations are HOME-anchored (`_get_profiles_root()` returns

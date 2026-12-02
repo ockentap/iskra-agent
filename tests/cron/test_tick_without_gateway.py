@@ -20,8 +20,8 @@ def cron_home(tmp_path, monkeypatch):
     home = tmp_path / "home"
     (home / "cron").mkdir(parents=True)
     (home / "scripts").mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setattr(J, "HERMES_DIR", home)
+    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setattr(J, "ISKRA_DIR", home)
     monkeypatch.setattr(J, "CRON_DIR", home / "cron")
     monkeypatch.setattr(J, "JOBS_FILE", home / "cron" / "jobs.json")
     monkeypatch.setattr(J, "OUTPUT_DIR", home / "cron" / "output")
@@ -39,7 +39,7 @@ def _make_due(job_id: str) -> None:
 
 
 def test_tick_without_gateway_skips_agent_jobs_without_spawning_or_drift(cron_home, monkeypatch, caplog):
-    from hermes_cli import gateway_runtime, gateway_runtime_start
+    from iskra_cli import gateway_runtime, gateway_runtime_start
 
     spawned = []
     monkeypatch.setattr(gateway_runtime_start, "spawn_unmanaged_gateway",
@@ -81,7 +81,7 @@ def test_tick_holds_agent_jobs_while_gateway_is_starting_or_silent(cron_home, mo
     import threading
     import time
 
-    from hermes_cli import gateway_runtime_start
+    from iskra_cli import gateway_runtime_start
 
     os.chmod(cron_home, 0o700)
     spawned = []
@@ -135,7 +135,7 @@ def test_tick_holds_agent_jobs_while_gateway_is_starting_or_silent(cron_home, mo
 
 def test_headless_receipt_recovery_never_connects_or_spawns(cron_home, monkeypatch):
     import json
-    from hermes_cli import gateway_client
+    from iskra_cli import gateway_client
 
     job = J.create_job(prompt="summarise inbox", schedule="every 1h", name="agent", deliver="local")
     request_id = "prepared-fire"

@@ -292,8 +292,8 @@ def locate_whatsapp_bridge_dir(project_root: Optional[Path] = None) -> Path:
     """Read-only bridge lookup for diagnostics: resolve_whatsapp_bridge_dir()'s choice without its write
     probe or mirror copy. os.access stands in for the probe, so a leftover mirror never outranks a
     writable install tree the bridge actually runs from."""
-    from hermes_cli._startup_fast import project_root_str
-    from hermes_cli.steward import is_bundled_payload
+    from iskra_cli._startup_fast import project_root_str
+    from iskra_cli.steward import is_bundled_payload
     from hermes_constants import get_hermes_home
 
     root = Path(project_root) if project_root is not None else Path(project_root_str())
@@ -312,10 +312,10 @@ class WhatsAppBridgeUnavailable(RuntimeError):
 
 def resolve_whatsapp_bridge_dir() -> Path:
     """Bridge directory for CLI and adapter. A sealed desktop bundle or read-only
-    install tree (e.g. Docker /opt/hermes) is mirrored to HERMES_HOME so npm install works."""
+    install tree (e.g. Docker /opt/hermes) is mirrored to ISKRA_HOME so npm install works."""
     import shutil
-    from hermes_cli._startup_fast import project_root_str
-    from hermes_cli.steward import is_bundled_payload
+    from iskra_cli._startup_fast import project_root_str
+    from iskra_cli.steward import is_bundled_payload
     from hermes_constants import get_hermes_home, mkdir_under_hermes_home
 
     project_root = Path(project_root_str())

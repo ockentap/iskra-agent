@@ -24,8 +24,8 @@ def process_agent(monkeypatch):
     from providers import get_provider_profile
     from run_agent import AIAgent
 
-    for name in ("HERMES_API_CALL_STALE_TIMEOUT", "HERMES_STREAM_STALE_TIMEOUT", "HERMES_LOCAL_STREAM_STALE_TIMEOUT",
-                 "HERMES_API_TIMEOUT"):
+    for name in ("ISKRA_API_CALL_STALE_TIMEOUT", "ISKRA_STREAM_STALE_TIMEOUT", "ISKRA_LOCAL_STREAM_STALE_TIMEOUT",
+                 "ISKRA_API_TIMEOUT"):
         monkeypatch.delenv(name, raising=False)
     plugin = get_hermes_home() / "plugins" / PROVIDER
     plugin.mkdir(parents=True)

@@ -18,7 +18,7 @@ import httpx
 
 from agent.bounded_response import read_streaming_error_body
 from agent.reasoning_effort import bare_gemini_model_id
-from hermes_cli.version_info import hermes_user_agent
+from iskra_cli.version_info import hermes_user_agent
 
 from . import interactions as wire
 from .account import INFERENCE_BASE_URL, current_model_id

@@ -1,5 +1,5 @@
 """Cron scheduler provider discovery: bundled ``plugins/cron_providers/<name>/`` then user
-``$HERMES_HOME/plugins/<name>/`` (bundled wins on collision). The built-in InProcessCronScheduler
+``$ISKRA_HOME/plugins/<name>/`` (bundled wins on collision). The built-in InProcessCronScheduler
 is core, not discovered here, so the fallback can't be removed; one provider is active
 (``cron.provider`` in config.yaml, empty = built-in)."""
 
@@ -34,7 +34,7 @@ def _is_cron_provider_dir(path: Path) -> bool:
 
 
 def _user_provider_dirs() -> list[Path]:
-    """User-installed ``$HERMES_HOME/plugins/<name>/`` dirs that look like cron providers."""
+    """User-installed ``$ISKRA_HOME/plugins/<name>/`` dirs that look like cron providers."""
     user_dir = _loader.user_plugins_dir()
     return [c for c in _loader.iter_plugin_dirs(user_dir) if _is_cron_provider_dir(c)] if user_dir else []
 
@@ -91,7 +91,7 @@ def _load_provider_from_dir(provider_dir: Path) -> Optional[CronScheduler]:
     name = provider_dir.name
     is_bundled = _is_bundled(provider_dir)
     module_name = f"{__package__}.{name}" if is_bundled else f"{_USER_NAMESPACE}.{name}"
-    from hermes_cli.plugin_isolation import user_plugin_host
+    from iskra_cli.plugin_isolation import user_plugin_host
     host = None if is_bundled else user_plugin_host()
     if host is not None:
         return host.load_instance(provider_dir, module_name=module_name, capture="register_cron_scheduler",

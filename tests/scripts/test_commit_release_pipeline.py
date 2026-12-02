@@ -71,7 +71,7 @@ def _tree(files: dict[str, str]):
 # The claim readers' source text as the PR's first commit (bd507fa031) had it: before its
 # packaging could build a claim, so it must still build through the tagless path.
 READERS_WITHOUT_PACKAGING = {
-    "hermes_cli/update_channel.py": "def is_commit_tag(tag): return True\n",
+    "iskra_cli/update_channel.py": "def is_commit_tag(tag): return True\n",
     "scripts/msix-shared.mjs": "export const COMMIT_TAG_RE = /commit/\n",
     "scripts/termux/deb_version.py": 'r"^(?:(?P<kind>canary|commit)\\."\n',
 }
@@ -81,7 +81,7 @@ def test_verify_detects_pre_pr_commit_and_emits_legacy_flag(tmp_path, monkeypatc
     claim = {
         "claim_tag": COMMIT_TAG, "claim_object": "b" * 40, "claim_epoch": 1793037600,
         "policy": "commit", "lanes": ("macos-arm64", "smoke", "windows"),
-        "bundle_env": {"HERMES_PREVIEW_FULL_CONNECTORS": "1"},
+        "bundle_env": {"ISKRA_PREVIEW_FULL_CONNECTORS": "1"},
         "require_green": True, "autopublish": False,
     }
     monkeypatch.setattr(stable, "stable_context", lambda _env: (COMMIT_TAG, COMMIT, claim))
@@ -92,7 +92,7 @@ def test_verify_detects_pre_pr_commit_and_emits_legacy_flag(tmp_path, monkeypatc
                       run=_tree(tree))
         return dict(line.split("=", 1) for line in out.read_text(encoding="utf-8").splitlines())
 
-    parsed_old = verified("old-output", {"hermes_cli/update_channel.py": "def release_version(tag): ...\n"})
+    parsed_old = verified("old-output", {"iskra_cli/update_channel.py": "def release_version(tag): ...\n"})
     assert parsed_old["legacy-commit-build"] == "true"
     assert parsed_old["core-version"] == "0.33.0"
     assert parsed_old["channel"] == "commit"
@@ -249,13 +249,13 @@ def test_commit_claim_page_lists_all_downloadable_assets_commit_link_and_bundle_
         f"releases/tag/{COMMIT_TAG}/HermesBundled-0.33.0+commit.20261026T180000Z-mac-arm64.zip.blockmap",
         f"releases/tag/{COMMIT_TAG}/deb/hermes-agent_0.33.0~commit.20261026T180000Z-1_aarch64.deb",
     ]
-    bundle_env = {"HERMES_PREVIEW_FULL_CONNECTORS": "1", "HERMES_HOME": None}
+    bundle_env = {"ISKRA_PREVIEW_FULL_CONNECTORS": "1", "ISKRA_HOME": None}
     page = render.render_page(
         COMMIT_TAG, {}, PUBLIC_BASE, repo="NousResearch/hermes-agent",
         commit=COMMIT, bundle_env=bundle_env, commit_files=files,
     )
     assert f'href="https://github.com/NousResearch/hermes-agent/commit/{COMMIT}"' in page
-    assert "Bundle environment" in page and "HERMES_PREVIEW_FULL_CONNECTORS" in page and "Unset" in page
+    assert "Bundle environment" in page and "ISKRA_PREVIEW_FULL_CONNECTORS" in page and "Unset" in page
     for expected in (".msixbundle", "-win-x64.msix", "-win-arm64.msix",
                      "-mac-arm64.dmg", "-mac-arm64.zip", ".deb"):
         assert expected in page, expected

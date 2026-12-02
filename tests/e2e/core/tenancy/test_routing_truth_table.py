@@ -15,7 +15,7 @@ own random key. A loopback CONNECT trap (HTTPS_PROXY) records any egress to a re
 configures ALL identities (the full config a real user accumulates) and differs only in the
 selection, so a misroute always has somewhere to land and be caught. Hermes runs for real in a
 child process (``iskra chat -q``, ``iskra -z``, the stdio ``tui_gateway`` the TUI/Desktop
-drive) with a tmp HOME/HERMES_HOME and every credential env var stripped.
+drive) with a tmp HOME/ISKRA_HOME and every credential env var stripped.
 
 One invariant (``check_routing``) after every leg: requests exist only on the selected hosts,
 each carrying only that host's own key, and the answer the user sees came from that host.
@@ -104,7 +104,7 @@ class Leg:
     must_hit: dict[str, int] = field(default_factory=dict)
     answer_from: str | None = None             # host whose answer the user must see (rc 0)
     rc: str = "ok"                              # ok | fail | any
-    profile: str | None = None                 # run with HERMES_HOME = profiles/<name>
+    profile: str | None = None                 # run with ISKRA_HOME = profiles/<name>
     fail_text: str | None = None               # rc="fail": the error the user must see
     timeout: float = 240.0
 
@@ -135,7 +135,7 @@ def _main_api_key_literal(c: dict[str, Any], e: dict[str, str], f: Fleet) -> Non
 def _bare_custom(c: dict[str, Any], e: dict[str, str], _f: Fleet) -> None:
     c["model"] = {"provider": "custom", "default": "model-main", "context_length": 128000}
     # Bare custom + an OpenRouter key/mirror is a deliberate contract (it resolves to OpenRouter,
-    # tests/hermes_cli/test_runtime_provider_resolution.py); with neither, nothing may be reached
+    # tests/iskra_cli/test_runtime_provider_resolution.py); with neither, nothing may be reached
     # -- not the env OPENAI_BASE_URL decoy, not the real OpenRouter API (egress trap).
     e.pop("OPENROUTER_BASE_URL")
     e.pop("OPENROUTER_API_KEY")

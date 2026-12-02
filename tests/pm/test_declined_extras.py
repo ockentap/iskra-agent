@@ -201,7 +201,7 @@ def test_without_after_a_failed_first_migration_keeps_the_other_legacy_extras(mo
     monkeypatch.setattr(pm.cli, "_install_names", lambda names, target=None, *, verify=True: 0)
     monkeypatch.setattr(install, "activate", lambda **kwargs: [])
     monkeypatch.setattr(install, "_feature_policy", lambda extras, *, repair: (None, None))
-    root = Path(os.environ["HERMES_HOME"]) / "checkout"
+    root = Path(os.environ["ISKRA_HOME"]) / "checkout"
     package = _BlockingVenv()
     package.project_root = lambda: root
     monkeypatch.setattr(install, "get_package", lambda name: package)
@@ -224,7 +224,7 @@ def test_automatic_repair_never_undoes_a_without_that_landed_after_its_read(monk
     `--without matrix` completing between that read and PM's lock wins: repair's request was
     Hermes's choice, not the user's, so it neither re-adds matrix nor clears the new decline."""
     import pm.client
-    from hermes_cli import main_install_repair
+    from iskra_cli import main_install_repair
 
     monkeypatch.setattr(install, "_feature_policy", lambda extras, *, repair: (None, None))
     package = _BlockingVenv()

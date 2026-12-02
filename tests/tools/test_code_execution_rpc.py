@@ -130,7 +130,7 @@ class TestSandboxRpcAuthorization(unittest.TestCase):
                 with patch.dict(
                     os.environ,
                     {
-                        "HERMES_RPC_TOKEN": self._RPC_TOKEN,
+                        "ISKRA_RPC_TOKEN": self._RPC_TOKEN,
                     },
                 ):
                     exec(
@@ -198,8 +198,8 @@ class TestSandboxRpcAuthorization(unittest.TestCase):
                 with patch.dict(
                     os.environ,
                     {
-                        "HERMES_RPC_DIR": rpc_dir,
-                        "HERMES_RPC_TOKEN": self._RPC_TOKEN,
+                        "ISKRA_RPC_DIR": rpc_dir,
+                        "ISKRA_RPC_TOKEN": self._RPC_TOKEN,
                     },
                 ):
                     exec(

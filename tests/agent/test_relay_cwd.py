@@ -53,7 +53,7 @@ def test_gateway_session_key_uses_its_recorded_cwd(monkeypatch):
     monkeypatch.setattr(
         "gateway.session_context.get_session_env",
         lambda name, default: (
-            "gateway-key" if name == "HERMES_SESSION_KEY" else default
+            "gateway-key" if name == "ISKRA_SESSION_KEY" else default
         ),
     )
     monkeypatch.setattr(

@@ -391,7 +391,7 @@ class SessionManager:
 
     def _get_db(self):
         """Lazily open the process-shared session store; ``None`` if unavailable (e.g. import
-        error in a minimal test env). ``HERMES_HOME`` is resolved here, not at import time, so
+        error in a minimal test env). ``ISKRA_HOME`` is resolved here, not at import time, so
         test fixtures that change the env var later are honoured. The store is the one in-process
         tools (delegation, session_search, goals) also open, so the ACP server holds ONE writer on
         state.db instead of two (#100896); it is its own storage interface handle."""
@@ -594,9 +594,9 @@ class SessionManager:
 
         from run_agent import AIAgent
         from agent.skill_utils import parse_config_string_list
-        from hermes_cli.config import load_config
-        from hermes_cli.runtime_provider import resolve_runtime_provider
-        from hermes_cli.tools_config import _get_platform_tools, enabled_mcp_server_names
+        from iskra_cli.config import load_config
+        from iskra_cli.runtime_provider import resolve_runtime_provider
+        from iskra_cli.tools_config import _get_platform_tools, enabled_mcp_server_names
         from hermes_constants import resolve_reasoning_config
 
         config = load_config()
@@ -635,7 +635,7 @@ class SessionManager:
         # those rows then restore onto the endpoint they used instead of failing closed.
         requested = requested_provider or config_provider
         if requested == "custom" and base_url:
-            from hermes_cli.runtime_provider_custom import find_custom_provider_identity
+            from iskra_cli.runtime_provider_custom import find_custom_provider_identity
             try:
                 requested = find_custom_provider_identity(base_url) or requested
             except Exception:
@@ -673,7 +673,7 @@ class SessionManager:
         # Bounded by ``mcp_discovery_timeout`` (config.yaml, ~1.5s); late servers are
         # picked up by HermesACPAgent._schedule_mcp_late_refresh.
         try:
-            from hermes_cli.mcp_startup import ensure_mcp_discovery_before_agent_build
+            from iskra_cli.mcp_startup import ensure_mcp_discovery_before_agent_build
 
             ensure_mcp_discovery_before_agent_build(logger=logger, thread_name="acp-mcp-discovery")
         except Exception:

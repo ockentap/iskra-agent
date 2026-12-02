@@ -82,11 +82,11 @@ def _run_booked_job(monkeypatch, tmp_path):
     )
     # The runtime key is read from the environment (never a literal here);
     # AIAgent and the store are fakes above, so the value is never used.
-    monkeypatch.setenv("HERMES_TEST_RUNTIME_KEY", "unused-placeholder")
+    monkeypatch.setenv("ISKRA_TEST_RUNTIME_KEY", "unused-placeholder")
 
     def _fake_runtime(**_kwargs):
         return {
-            "api_key": os.environ.get("HERMES_TEST_RUNTIME_KEY", ""),
+            "api_key": os.environ.get("ISKRA_TEST_RUNTIME_KEY", ""),
             "base_url": None,
             "provider": "test-provider",
             "api_mode": None,
@@ -95,7 +95,7 @@ def _run_booked_job(monkeypatch, tmp_path):
         }
 
     monkeypatch.setattr(
-        "hermes_cli.runtime_provider.resolve_runtime_provider", _fake_runtime
+        "iskra_cli.runtime_provider.resolve_runtime_provider", _fake_runtime
     )
     monkeypatch.setattr("tools.mcp.discovery.discover_mcp_tools", list)
     monkeypatch.setattr(cron_scheduler, "_get_hermes_home", lambda: tmp_path)

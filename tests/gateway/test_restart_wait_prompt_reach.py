@@ -16,9 +16,9 @@ from tests.gateway.fixtures.storage_handles import close_storage_handles, storag
 
 @pytest.mark.platforms("linux")
 def test_ensure_hands_out_the_restart_wait_owner_as_draining_with_its_endpoint(tmp_path):
-    from tests.hermes_cli.test_gateway_runtime import control_peer
-    from hermes_cli.gateway_runtime import discover_gateway_endpoint
-    from hermes_cli.gateway_runtime_cli import ensure_exit_code
+    from tests.iskra_cli.test_gateway_runtime import control_peer
+    from iskra_cli.gateway_runtime import discover_gateway_endpoint
+    from iskra_cli.gateway_runtime_cli import ensure_exit_code
 
     async def probe():
         home = tmp_path / "profile"
@@ -49,9 +49,9 @@ def test_update_fence_hands_out_only_the_draining_owners_restart_wait(tmp_path):
     a stopping one, none at all) stays ``update_paused`` and nothing is ever started."""
     import os
     import time
-    from tests.hermes_cli.test_gateway_runtime import control_peer
-    from hermes_cli.gateway_runtime import ensure_gateway_runtime
-    from hermes_cli.update_lock import MARKER_NAME, process_create_time
+    from tests.iskra_cli.test_gateway_runtime import control_peer
+    from iskra_cli.gateway_runtime import ensure_gateway_runtime
+    from iskra_cli.update_lock import MARKER_NAME, process_create_time
 
     home = tmp_path / "profile"
     identity = str(home.resolve())
@@ -87,7 +87,7 @@ async def test_restart_wait_commits_new_input_queued_and_never_claims_it(tmp_pat
     from gateway.session_authority import LiveSession, SessionAuthority
     from gateway.session_contract import SessionActor, SessionRef, Submission
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     db = storage_handle(tmp_path)
     seed_session(db, "s", "telegram")
     ran = []
@@ -212,7 +212,7 @@ async def test_restart_wait_queues_only_interactive_input(tmp_path, monkeypatch)
     from gateway.session_authority import LiveSession, SessionAuthority
     from gateway.session_contract import SessionActor, SessionRef, Submission
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     db = storage_handle(tmp_path)
     seed_session(db, "s", "telegram")
     runner = SimpleNamespace(_draining=True, _running=True, config=SimpleNamespace(multiplex_profiles=False),
@@ -233,12 +233,12 @@ async def test_restart_wait_queues_only_interactive_input(tmp_path, monkeypatch)
 def test_update_drain_hint_names_the_draining_profile(tmp_path, monkeypatch):
     """The updater's hint opens the profile whose gateway holds the parked turn: a bare
     ``iskra --tui`` opens the default profile, where that session isn't listed (#139041)."""
-    from hermes_cli.update_cmd_drain_report import format_drain_report
+    from iskra_cli.update_cmd_drain_report import format_drain_report
 
     root = tmp_path / ".hermes"
     (root / "profiles" / "work").mkdir(parents=True)
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("ISKRA_HOME", str(root))
     work = [{"kind": "chat", "session": "s1"}]
     assert "`iskra -p work --tui`" in format_drain_report(work, remaining_s=60, home=root / "profiles" / "work")
     assert "`iskra --tui`" in format_drain_report(work, remaining_s=60, home=root)
@@ -254,8 +254,8 @@ async def test_restart_wait_cuts_sockets_opened_before_it(tmp_path, monkeypatch,
 
     from gateway.run_api import GatewayRuntimeAPI
     from gateway.runtime_bootstrap import TicketStore
-    from hermes_cli import web_server as web
-    from hermes_cli import web_server_chat
+    from iskra_cli import web_server as web
+    from iskra_cli import web_server_chat
 
     tickets = TicketStore("owner", [str(tmp_path)])
     ticket = tickets.mint(profile_id=str(tmp_path), subject="human", purpose="interactive")
@@ -321,7 +321,7 @@ async def test_restart_wait_lets_a_webapp_tab_dial_back_in_to_answer_the_parked_
 
     from gateway.run_api import GatewayRuntimeAPI
     from gateway.session_authority import LiveSession, SessionAuthority
-    from tests.hermes_cli.test_webapp_socket_tickets import _SESSION, serve_webapp
+    from tests.iskra_cli.test_webapp_socket_tickets import _SESSION, serve_webapp
     from tests.waiting import async_wait_until
     from tui_gateway import server as tui_server
 
@@ -406,7 +406,7 @@ async def test_restart_wait_admits_a_browser_ticket_only_where_its_gate_redeems_
     """Off the Webapp the loopback dashboard gate takes the legacy ``?token=`` and never redeems a
     ticket, so a ticket-shaped subprotocol beside it is still closed 1013 during the wait."""
     from gateway.run_api import GatewayRuntimeAPI
-    from tests.hermes_cli.test_webapp_socket_tickets import _TOKEN, serve_webapp
+    from tests.iskra_cli.test_webapp_socket_tickets import _TOKEN, serve_webapp
 
     web = serve_webapp(tmp_path, monkeypatch).server
     monkeypatch.delattr(web.app.state, "ui_surface")  # the gateway's own listener, as on main

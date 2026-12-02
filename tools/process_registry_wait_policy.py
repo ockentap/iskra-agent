@@ -39,13 +39,13 @@ def _effective_config() -> dict:
     """The profile's effective user config (managed overlay, ``${VAR}`` expansion): the same reader the
     completion consumers use (``gateway.run._load_gateway_config``, ``tui_gateway.server._load_cfg``), so
     an admin-managed or env-expanded value decides promotion exactly as it decides delivery."""
-    from hermes_cli.config_effective import load_user_config_effective
+    from iskra_cli.config_effective import load_user_config_effective
     return load_user_config_effective()
 
 
 def _enabled() -> bool:
     """``terminal.process_wait_auto_notify`` (default true); true when config is unreadable."""
-    from hermes_cli.config import cfg_get
+    from iskra_cli.config import cfg_get
     try:
         return cfg_get(_effective_config(), "terminal", "process_wait_auto_notify", default=True) is not False
     except Exception:  # a broken config.yaml must not break process_manage
@@ -80,16 +80,16 @@ def _can_deliver_completion() -> bool:
     from gateway.session_context import async_delivery_supported, get_session_env
     from gateway.session_finite import finite_turn_required
     finite = finite_turn_required()
-    if finite is True or (finite is None and get_session_env("HERMES_SINGLE_QUERY_SESSION") == "1"):
+    if finite is True or (finite is None and get_session_env("ISKRA_SINGLE_QUERY_SESSION") == "1"):
         return False
     if not async_delivery_supported() or is_delegated_child_context():
         return False
     # ``off`` drains the completion but never starts the agent turn (CLI, TUI and gateway alike). The
-    # gateway also honours the HERMES_BACKGROUND_NOTIFICATIONS override; either one saying off is off.
-    from hermes_cli.config import cfg_get
+    # gateway also honours the ISKRA_BACKGROUND_NOTIFICATIONS override; either one saying off is off.
+    from iskra_cli.config import cfg_get
     try:
         from gateway.platforms._shared import platform_gate_env
-        modes = (platform_gate_env("HERMES_BACKGROUND_NOTIFICATIONS"),
+        modes = (platform_gate_env("ISKRA_BACKGROUND_NOTIFICATIONS"),
                  cfg_get(_effective_config(), "display", "background_process_notifications"))
     except Exception:
         logger.debug("background_process_notifications unreadable; assuming on", exc_info=True)
@@ -107,7 +107,7 @@ def _caller_receives_completion(session) -> bool:
     from tools.environments.sandbox_scope import producer_fields
     from tools.process_registry import ProcessRegistry
     from agent.completion_notices.rendering import should_surface_notification
-    caller_key = get_session_env("HERMES_SESSION_KEY", "")
+    caller_key = get_session_env("ISKRA_SESSION_KEY", "")
     evt = {"type": "completion", "session_id": session.id, "session_key": session.session_key,
            "task_id": session.task_id, "owner_task_id": session.owner_task_id,
            **producer_fields(session.sandbox_key)}

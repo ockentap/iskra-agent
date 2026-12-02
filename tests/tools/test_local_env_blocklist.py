@@ -13,7 +13,7 @@ import pytest
 from tests.tools._child_env_fixtures import child_env, observe_child, observe_terminal
 from tools.environments import local
 from tools.environments import local_pythonpath as pp
-from tools.environments.local_env_policy import _HERMES_PROVIDER_ENV_BLOCKLIST
+from tools.environments.local_env_policy import _ISKRA_PROVIDER_ENV_BLOCKLIST
 
 
 def _running_venv_site_packages() -> Path:
@@ -44,17 +44,17 @@ DISCORD_AUTO_THREAD SLACK_HOME_CHANNEL SLACK_HOME_CHANNEL_NAME SLACK_ALLOWED_USE
 WHATSAPP_ENABLED WHATSAPP_MODE WHATSAPP_ALLOWED_USERS SIGNAL_HTTP_URL SIGNAL_ACCOUNT
 SIGNAL_ALLOWED_USERS SIGNAL_GROUP_ALLOWED_USERS SIGNAL_HOME_CHANNEL SIGNAL_HOME_CHANNEL_NAME
 SIGNAL_IGNORE_STORIES HASS_TOKEN HASS_URL EMAIL_ADDRESS EMAIL_PASSWORD EMAIL_IMAP_HOST
-EMAIL_SMTP_HOST EMAIL_HOME_ADDRESS EMAIL_HOME_ADDRESS_NAME HERMES_DASHBOARD_SESSION_TOKEN
-HERMES_DASHBOARD_BASIC_AUTH_PASSWORD HERMES_DASHBOARD_BASIC_AUTH_SECRET HERMES_DASHBOARD_DRAIN_SECRET
-HERMES_DASHBOARD_OIDC_CLIENT_SECRET HERMES_ANON_API_SECRET HERMES_MEET_REALTIME_KEY
+EMAIL_SMTP_HOST EMAIL_HOME_ADDRESS EMAIL_HOME_ADDRESS_NAME ISKRA_DASHBOARD_SESSION_TOKEN
+ISKRA_DASHBOARD_BASIC_AUTH_PASSWORD ISKRA_DASHBOARD_BASIC_AUTH_SECRET ISKRA_DASHBOARD_DRAIN_SECRET
+ISKRA_DASHBOARD_OIDC_CLIENT_SECRET ISKRA_ANON_API_SECRET ISKRA_MEET_REALTIME_KEY
 GATEWAY_ALLOWED_USERS GATEWAY_ALLOW_ALL_USERS GH_TOKEN GITHUB_APP_ID
 GITHUB_APP_PRIVATE_KEY_PATH GITHUB_APP_INSTALLATION_ID MODAL_TOKEN_ID MODAL_TOKEN_SECRET
 DAYTONA_API_KEY VERCEL_OIDC_TOKEN VERCEL_TOKEN VERCEL_PROJECT_ID VERCEL_TEAM_ID GATEWAY_RELAY_ID
 AUXILIARY_VISION_API_KEY AUXILIARY_WEB_EXTRACT_API_KEY AUXILIARY_APPROVAL_API_KEY
 AUXILIARY_MY_PLUGIN_TASK_API_KEY AUXILIARY_VISION_BASE_URL AUXILIARY_COMPRESSION_BASE_URL
 GATEWAY_RELAY_SECRET GATEWAY_RELAY_DELIVERY_KEY GATEWAY_RELAY_SESSION_TOKEN
-HERMES_MODEL_API_KEY HERMES_DELEGATION_API_KEY HERMES_CUSTOM_LOCALHOST_8080_API_KEY
-HERMES_PROVIDER_ACME_1A2B3C4D_API_KEY GATEWAY_RELAY_SLEEP_URL GATEWAY_STATUS_REPORT_URL
+ISKRA_MODEL_API_KEY ISKRA_DELEGATION_API_KEY ISKRA_CUSTOM_LOCALHOST_8080_API_KEY
+ISKRA_PROVIDER_ACME_1A2B3C4D_API_KEY GATEWAY_RELAY_SLEEP_URL GATEWAY_STATUS_REPORT_URL
 """.split()
 OPERATOR_ALLOWED = """
 AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_PROFILE AWS_DEFAULT_REGION
@@ -70,8 +70,8 @@ def _running_site():
 
 
 def test_terminal_child_observes_declared_policy(child_env, monkeypatch):
-    from hermes_cli.auth import PROVIDER_REGISTRY
-    from hermes_cli.config import OPTIONAL_ENV_VARS
+    from iskra_cli.auth import PROVIDER_REGISTRY
+    from iskra_cli.config import OPTIONAL_ENV_VARS
     blocked = set(STATIC_BLOCKED)
     for config in PROVIDER_REGISTRY.values():
         blocked.update(config.api_key_env_vars)
@@ -115,7 +115,7 @@ def test_adapter_and_provider_profile_secrets_never_reach_children(child_env, mo
     from providers import list_providers
     from tools.env_passthrough import is_env_passthrough, register_env_passthrough
     secrets = set(ADAPTER_SECRETS)
-    # child_env's HERMES_HOME has no provider plugins, so these are the bundled profiles.
+    # child_env's ISKRA_HOME has no provider plugins, so these are the bundled profiles.
     secrets.update(name for profile in list_providers() for name in (profile.env_vars or ()))
     secrets.discard("CLAUDE_CODE_OAUTH_TOKEN")  # operator's subscription, not Hermes inference
     for name in [*secrets, *OPERATOR_SECRETS]:
@@ -270,7 +270,7 @@ def test_a_symlinked_home_alias_shares_its_profiles_plugin_declarations(child_en
 def test_unreadable_platform_manifest_fails_closed(tmp_path):
     """A manifest that cannot be read might declare secrets, so the policy scan raises rather than
     returning a set without them. A malformed one declares nothing and is skipped."""
-    from hermes_cli.config import platform_manifest_secret_envs
+    from iskra_cli.config import platform_manifest_secret_envs
     _user_platform_plugin(tmp_path, "chatx", "CHATX_SIGNING_SECRET")
     broken = tmp_path / "plugins" / "platforms" / "broken"
     broken.mkdir()
@@ -309,7 +309,7 @@ def test_unreadable_platform_manifest_fails_closed(tmp_path):
 def test_manifest_scan_follows_plugin_discovery_and_sees_mtime_preserving_edits(tmp_path):
     """A __dunder__ dir is never a plugin, so it declares nothing; a rewrite that keeps the
     manifest's size and mtime (cp -p, rsync -t) still changes the stamp."""
-    from hermes_cli.config import platform_manifest_secret_envs, platform_manifest_stamp
+    from iskra_cli.config import platform_manifest_secret_envs, platform_manifest_stamp
     _user_platform_plugin(tmp_path, "__cache__", "CACHED_SIGNING_SECRET")
     _user_platform_plugin(tmp_path, "chatx", "CHATX_SIGNING_SECRET")
     assert platform_manifest_secret_envs(tmp_path) == {"CHATX_SIGNING_SECRET"}
@@ -326,7 +326,7 @@ def test_unreadable_bundled_manifest_fails_the_policy_instead_of_dropping_it(mon
     """The import-time read keeps the bundled secret set only when every bundled manifest was
     read; otherwise the policy's strict re-read raises rather than building without them."""
     import builtins
-    import hermes_cli.config as cfg
+    import iskra_cli.config as cfg
     target = next(path for _name, path, _kind, _st in cfg._platform_manifest_paths(source="bundled") if path)
     real_open = builtins.open
 
@@ -374,9 +374,9 @@ def test_runtime_adapter_secret_follows_the_bound_profiles_registry(child_env, m
         assert child_sees() == {name: None, "MY_APP_KEY": "operator"}
         register_env_passthrough([name])
         assert not is_env_passthrough(name)
-        monkeypatch.setenv("HERMES_HOME", str(home_b))  # B has no such adapter: operator-owned
+        monkeypatch.setenv("ISKRA_HOME", str(home_b))  # B has no such adapter: operator-owned
         assert child_sees() == {name: "fake-secret", "MY_APP_KEY": "operator"}
-        monkeypatch.setenv("HERMES_HOME", str(home_a))
+        monkeypatch.setenv("ISKRA_HOME", str(home_a))
         assert child_sees() == {name: None, "MY_APP_KEY": "operator"}
     finally:
         platform_registry.unregister("acme-chat", scope=scope_a)
@@ -455,9 +455,9 @@ def test_force_prefix_is_not_plugin_passthrough(child_env, monkeypatch, builder,
     assert not is_env_passthrough("AUXILIARY_VISION_API_KEY")
     assert is_env_passthrough("SERVICE_TOKEN")
     monkeypatch.setenv("OPENAI_API_KEY", "fake-parent")
-    monkeypatch.setenv("_HERMES_FORCE_OPENAI_API_KEY", "base-forced")
-    extra = {"_HERMES_FORCE_OPENAI_BASE_URL": "extra-forced",
-             "_HERMES_FORCE_AUXILIARY_VISION_API_KEY": "never-forward",
+    monkeypatch.setenv("_ISKRA_FORCE_OPENAI_API_KEY", "base-forced")
+    extra = {"_ISKRA_FORCE_OPENAI_BASE_URL": "extra-forced",
+             "_ISKRA_FORCE_AUXILIARY_VISION_API_KEY": "never-forward",
              "AUXILIARY_VISION_API_KEY": "never-forward", "MY_CUSTOM_VAR": "caller-value"}
     factories = {
         "foreground": lambda: local._make_run_env(extra),
@@ -470,7 +470,7 @@ def test_force_prefix_is_not_plugin_passthrough(child_env, monkeypatch, builder,
     assert result.get("OPENAI_BASE_URL") == extra_force
     assert result["MY_CUSTOM_VAR"] == "caller-value"
     assert "AUXILIARY_VISION_API_KEY" not in result
-    assert not any(k.startswith("_HERMES_FORCE_") for k in result)
+    assert not any(k.startswith("_ISKRA_FORCE_") for k in result)
     # Even a buggy plugin hook cannot bypass dynamic-secret exclusion.
     with patch("tools.env_passthrough.is_env_passthrough", return_value=True):
         assert "AUXILIARY_VISION_API_KEY" not in factories[builder]()
@@ -590,8 +590,8 @@ def test_pythonpath_descendants_are_not_owned():
 @pytest.mark.parametrize("link_at", ["home", "repo", "unrelated"])
 @pytest.mark.parametrize("profile", [False, True])
 def test_launcher_alias_provenance(child_env, monkeypatch, link_at, profile):
-    from hermes_cli.gateway_windows import _preserve_hermes_home_path
-    from hermes_cli.profiles import resolve_profile_env
+    from iskra_cli.gateway_windows import _preserve_hermes_home_path
+    from iskra_cli.profiles import resolve_profile_env
     physical_home = child_env / "physical-home"
     physical_root = physical_home / "hermes-agent"
     physical_root.mkdir(parents=True)
@@ -609,7 +609,7 @@ def test_launcher_alias_provenance(child_env, monkeypatch, link_at, profile):
     unrelated = child_env / "user-tools/hermes-agent"
     unrelated.mkdir(parents=True)
     lexical_root = configured / "hermes-agent"
-    monkeypatch.setenv("HERMES_HOME", str(configured))
+    monkeypatch.setenv("ISKRA_HOME", str(configured))
     assert Path(resolve_profile_env("default")) == configured
     assert Path(resolve_profile_env("coder")) == configured / "profiles/coder"
     if link_at == "home":
@@ -699,7 +699,7 @@ def test_payload_venv_that_is_not_real_is_not_provenance(tmp_path, monkeypatch, 
     (["/usr/bin", "/opt/hermes/bin"], ["/usr/bin", "/opt/hermes/bin"]),
 ])
 def test_background_hermes_path_repair_is_idempotent(child_env, monkeypatch, existing, expected):
-    monkeypatch.setattr(local, "_HERMES_BIN_DIR", "/opt/hermes/bin")
+    monkeypatch.setattr(local, "_ISKRA_BIN_DIR", "/opt/hermes/bin")
     result = local._sanitize_subprocess_env({"PATH": os.pathsep.join(existing)})
     assert result["PATH"].split(os.pathsep) == expected
     assert local._sanitize_subprocess_env(result)["PATH"] == result["PATH"]
@@ -708,16 +708,16 @@ def test_background_hermes_path_repair_is_idempotent(child_env, monkeypatch, exi
 def test_hermes_bin_resolution_and_unresolved_noop(child_env, monkeypatch):
     bin_dir = child_env / "bin"
     bin_dir.mkdir()
-    monkeypatch.setattr(local, "_HERMES_BIN_DIR", local._SENTINEL)
+    monkeypatch.setattr(local, "_ISKRA_BIN_DIR", local._SENTINEL)
     monkeypatch.setattr(local.shutil, "which", lambda name: str(bin_dir / "hermes") if name == "hermes" else None)
     assert local._resolve_hermes_bin_dir() == str(bin_dir)
-    monkeypatch.setattr(local, "_HERMES_BIN_DIR", None)
+    monkeypatch.setattr(local, "_ISKRA_BIN_DIR", None)
     assert local._prepend_hermes_bin_dir("/usr/bin") == "/usr/bin"
 
 
 @pytest.mark.platforms("posix")
 def test_foreground_minimal_path_preserves_operator_precedence(child_env, monkeypatch):
-    monkeypatch.setattr(local, "_HERMES_BIN_DIR", "/opt/hermes/bin")
+    monkeypatch.setattr(local, "_ISKRA_BIN_DIR", "/opt/hermes/bin")
     monkeypatch.setenv("PATH", "/custom/bin:/custom/bin::/usr/bin")
     result = local._make_run_env({})["PATH"].split(":")
     assert result[:3] == ["/opt/hermes/bin", "/custom/bin", "/usr/bin"]
@@ -757,7 +757,7 @@ def _make_directory_link(link: Path, target: Path) -> None:
 class TestNativeEnvironmentContracts:
     @pytest.fixture(autouse=True)
     def _no_bin_injection(self, monkeypatch):
-        monkeypatch.setattr(local, "_HERMES_BIN_DIR", None)
+        monkeypatch.setattr(local, "_ISKRA_BIN_DIR", None)
 
     @pytest.mark.platforms("windows")
     def test_windows_hermes_owned_paths_stripped(self):
@@ -1074,7 +1074,7 @@ class TestNativeEnvironmentContracts:
         """The real producer spelling is derived and consumed end to end."""
         from tools.environments import local
         from tools.environments import local_pythonpath
-        from hermes_cli.gateway_windows import _preserve_hermes_home_path
+        from iskra_cli.gateway_windows import _preserve_hermes_home_path
 
         physical_home = tmp_path / "physical-home"
         physical_root = _physical_repo_root(tmp_path)
@@ -1083,7 +1083,7 @@ class TestNativeEnvironmentContracts:
             _make_directory_link(configured_home, physical_home)
         except OSError as exc:
             pytest.skip(f"directory link unavailable on this host: {exc}")
-        monkeypatch.setenv("HERMES_HOME", str(configured_home))
+        monkeypatch.setenv("ISKRA_HOME", str(configured_home))
 
         launcher_entry = Path(_preserve_hermes_home_path(physical_root))
         aliases = local_pythonpath._build_hermes_repo_root_aliases(
@@ -1114,16 +1114,16 @@ class TestNativeEnvironmentContracts:
     def test_profile_rehome_keeps_junction_lexical_alias(self, tmp_path, monkeypatch):
         """Profile re-home must not lose the launcher's lexical repo-root spelling.
 
-        The desktop/CLI spawn children with HERMES_HOME and PYTHONPATH in the
+        The desktop/CLI spawn children with ISKRA_HOME and PYTHONPATH in the
         configured (junction) spelling, but --profile / sticky active_profile
-        re-home HERMES_HOME through resolve_profile_env() before the
+        re-home ISKRA_HOME through resolve_profile_env() before the
         sanitizer loads.  Regression (junction + profile re-home): the alias
         builder must still recover the lexical root so the inherited lexical
         repo-root entry is stripped.
         """
         from tools.environments import local
         from tools.environments import local_pythonpath
-        from hermes_cli.profiles import resolve_profile_env
+        from iskra_cli.profiles import resolve_profile_env
 
         physical_home = tmp_path / "physical-home"
         physical_root = physical_home / "hermes-agent"
@@ -1137,7 +1137,7 @@ class TestNativeEnvironmentContracts:
             pytest.skip(f"directory link unavailable on this host: {exc}")
 
         # Launcher contract: the configured spelling is the env and the root.
-        monkeypatch.setenv("HERMES_HOME", str(configured_home))
+        monkeypatch.setenv("ISKRA_HOME", str(configured_home))
         lexical_root = configured_home / "hermes-agent"
 
         # Profile re-home keeps the configured spelling (physically identical
@@ -1145,7 +1145,7 @@ class TestNativeEnvironmentContracts:
         assert Path(resolve_profile_env("default")) == configured_home
         assert Path(resolve_profile_env("coder")) == configured_home / "profiles" / "coder"
 
-        # The sanitizer now runs under the re-homed (profile) HERMES_HOME.
+        # The sanitizer now runs under the re-homed (profile) ISKRA_HOME.
         aliases = local_pythonpath._build_hermes_repo_root_aliases(
             physical_root.resolve(),
             physical_root,
@@ -1414,18 +1414,18 @@ class TestBlocklistCoverage:
         CLAUDE_CODE_OAUTH_TOKEN is the one deliberate exemption: it is owned
         by the user's Claude Code install, not Hermes (#55878).
         """
-        from hermes_cli.auth import PROVIDER_REGISTRY
+        from iskra_cli.auth import PROVIDER_REGISTRY
 
         exempt = {"CLAUDE_CODE_OAUTH_TOKEN"}
         for pconfig in PROVIDER_REGISTRY.values():
             for var in pconfig.api_key_env_vars:
                 if var in exempt:
                     continue
-                assert var in _HERMES_PROVIDER_ENV_BLOCKLIST, (
+                assert var in _ISKRA_PROVIDER_ENV_BLOCKLIST, (
                     f"Registry var {var} (provider={pconfig.id}) missing from blocklist"
                 )
             if pconfig.base_url_env_var:
-                assert pconfig.base_url_env_var in _HERMES_PROVIDER_ENV_BLOCKLIST, (
+                assert pconfig.base_url_env_var in _ISKRA_PROVIDER_ENV_BLOCKLIST, (
                     f"Registry base_url_env_var {pconfig.base_url_env_var} "
                     f"(provider={pconfig.id}) missing from blocklist"
                 )
@@ -1449,7 +1449,7 @@ class TestBlocklistCoverage:
             "AWS_WEB_IDENTITY_TOKEN_FILE",
             "AWS_ROLE_ARN",
         }
-        leaked_block = general_chain & _HERMES_PROVIDER_ENV_BLOCKLIST
+        leaked_block = general_chain & _ISKRA_PROVIDER_ENV_BLOCKLIST
         assert not leaked_block, (
             f"General AWS chain vars must stay inheritable, but these are "
             f"blocklisted: {sorted(leaked_block)} (capability regression, #32314)"
@@ -1462,7 +1462,7 @@ class TestBlocklistCoverage:
         made agent-spawned ``claude`` fall through to the shared Keychain /
         ~/.claude credential store and clobber the user's interactive login
         on auth failure (#55878). It must stay inheritable."""
-        assert "CLAUDE_CODE_OAUTH_TOKEN" not in _HERMES_PROVIDER_ENV_BLOCKLIST
+        assert "CLAUDE_CODE_OAUTH_TOKEN" not in _ISKRA_PROVIDER_ENV_BLOCKLIST
 
     def test_non_registry_provider_vars_are_in_blocklist(self):
         extras = {
@@ -1477,20 +1477,20 @@ class TestBlocklistCoverage:
             "XAI_API_KEY",
             "HELICONE_API_KEY",
         }
-        assert extras.issubset(_HERMES_PROVIDER_ENV_BLOCKLIST)
+        assert extras.issubset(_ISKRA_PROVIDER_ENV_BLOCKLIST)
 
     def test_optional_tool_and_messaging_vars_are_in_blocklist(self):
         """Tool/messaging vars from OPTIONAL_ENV_VARS should stay covered."""
-        from hermes_cli.config import OPTIONAL_ENV_VARS
+        from iskra_cli.config import OPTIONAL_ENV_VARS
 
         for name, metadata in OPTIONAL_ENV_VARS.items():
             category = metadata.get("category")
             if category in {"tool", "messaging"}:
-                assert name in _HERMES_PROVIDER_ENV_BLOCKLIST, (
+                assert name in _ISKRA_PROVIDER_ENV_BLOCKLIST, (
                     f"Optional env var {name} (category={category}) missing from blocklist"
                 )
             elif category == "setting" and metadata.get("password"):
-                assert name in _HERMES_PROVIDER_ENV_BLOCKLIST, (
+                assert name in _ISKRA_PROVIDER_ENV_BLOCKLIST, (
                     f"Secret setting env var {name} missing from blocklist"
                 )
 
@@ -1524,7 +1524,7 @@ class TestBlocklistCoverage:
             "EMAIL_SMTP_HOST",
             "EMAIL_HOME_ADDRESS",
             "EMAIL_HOME_ADDRESS_NAME",
-            "HERMES_DASHBOARD_SESSION_TOKEN",
+            "ISKRA_DASHBOARD_SESSION_TOKEN",
             "GATEWAY_ALLOWED_USERS",
             "GH_TOKEN",
             "GITHUB_APP_ID",
@@ -1538,7 +1538,7 @@ class TestBlocklistCoverage:
             "VERCEL_PROJECT_ID",
             "VERCEL_TEAM_ID",
         }
-        assert extras.issubset(_HERMES_PROVIDER_ENV_BLOCKLIST)
+        assert extras.issubset(_ISKRA_PROVIDER_ENV_BLOCKLIST)
 
 
 class TestSanePathIncludesHomebrew:
@@ -1551,10 +1551,10 @@ class TestSanePathIncludesHomebrew:
         TestHermesBinDirOnPath) so a real ``iskra`` on the test runner's PATH
         doesn't shift the asserted PATH layout."""
         from tools.environments import local as local_mod
-        saved = local_mod._HERMES_BIN_DIR
-        local_mod._HERMES_BIN_DIR = None  # resolved -> no dir to inject
+        saved = local_mod._ISKRA_BIN_DIR
+        local_mod._ISKRA_BIN_DIR = None  # resolved -> no dir to inject
         yield
-        local_mod._HERMES_BIN_DIR = saved
+        local_mod._ISKRA_BIN_DIR = saved
 
 
 
@@ -1613,7 +1613,7 @@ class TestSanePathIncludesHomebrew:
         from tools.environments.local import _make_run_env
         # Keep the real home vars: the adapter-secret lookup resolves the profile home.
         windows_env = {"Path": r"C:\Windows\System32;C:\Program Files\Git\bin",
-                       **{k: os.environ[k] for k in ("USERPROFILE", "HOMEDRIVE", "HOMEPATH", "HERMES_HOME")
+                       **{k: os.environ[k] for k in ("USERPROFILE", "HOMEDRIVE", "HOMEPATH", "ISKRA_HOME")
                           if k in os.environ}}
         monkeypatch.setattr(local_mod, "_git_bash_bin_dirs", list)
         with patch.object(local_mod.os, "environ", windows_env):

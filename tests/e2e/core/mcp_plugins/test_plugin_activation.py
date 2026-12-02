@@ -1,7 +1,7 @@
 """Plugin activation with REAL MCP servers (Agent Plugins v1 portable packages).
 
 Every test drives a real Hermes process against the recording fake LLM and the real ``mcp``
-fixture server, launched from a portable package under ``<HERMES_HOME>/plugins/<dir>/``:
+fixture server, launched from a portable package under ``<ISKRA_HOME>/plugins/<dir>/``:
 
 * live activation: a plugin enabled over the Plugins Hub RPC (``plugins.manage toggle``) while a
   chat is open in the ``tui_gateway`` host (the Ink TUI / Desktop backend) is usable in that SAME
@@ -85,7 +85,7 @@ KNOWN: dict[str, tuple[str, str]] = {
 def build_home(root: Path, base_url: str, *, extra: dict[str, Any] | None = None) -> E2EHome:
     eh = _build_home(root, base_url, extra=extra)
     select_test_dependencies(eh.hermes_home, REPO_ROOT)
-    eh.extra_env["HERMES_DISABLE_LAZY_INSTALLS"] = "1"
+    eh.extra_env["ISKRA_DISABLE_LAZY_INSTALLS"] = "1"
     return eh
 
 
@@ -136,7 +136,7 @@ def test_plugin_sandbox_selects_real_pm_tools_offline(tmp_path: Path) -> None:
     eh = build_home(tmp_path, "http://127.0.0.1:1")
     child = subprocess.run([sys.executable, "-c",
                             "from pm._uv import _toolchain; assert _toolchain(realize=False) is not None"],
-                           env=eh.env({"HERMES_DISABLE_LAZY_INSTALLS": "1"}), cwd=eh.project,
+                           env=eh.env({"ISKRA_DISABLE_LAZY_INSTALLS": "1"}), cwd=eh.project,
                            capture_output=True, text=True, timeout=30, check=False)
     assert child.returncode == 0, child.stderr
 

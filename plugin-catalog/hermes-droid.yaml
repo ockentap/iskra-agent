@@ -38,5 +38,5 @@ capabilities:
     - pre_tool_call
   provides_middleware: []
   requires_env:
-    - HERMES_DROID_MQTT_USER
-    - HERMES_DROID_MQTT_PASSWORD
+    - ISKRA_DROID_MQTT_USER
+    - ISKRA_DROID_MQTT_PASSWORD

@@ -54,7 +54,7 @@ def _get_hermes_config_resolved() -> str | None:
 def _get_real_hermes_home() -> str | None:
     """Realpath of the authoritative Hermes home for the ACTIVE profile.
 
-    Resolved per call so it tracks the per-turn ``HERMES_HOME`` scope (#107327).
+    Resolved per call so it tracks the per-turn ``ISKRA_HOME`` scope (#107327).
     ``None`` fails closed at the consumer: the ``~/.hermes`` exemption is skipped,
     so the gate runs. Consumers exempting a whole TREE want ``_hermes_exempt_homes()``:
     under a named profile this home is ``<root>/profiles/<name>`` and the root is
@@ -74,7 +74,7 @@ def _hermes_exempt_homes() -> tuple[str, ...]:
     (#110630). They are the agent's own store, governed by their own guards, exactly like
     ``~/.hermes`` under the default profile. The root is added only when the shape really is a
     named profile (``named_profile_home``), so a coincidental ``profiles/`` dir elsewhere never
-    exempts its parent; the home comes from the ACTIVE scope, never ``HERMES_HOME`` alone.
+    exempts its parent; the home comes from the ACTIVE scope, never ``ISKRA_HOME`` alone.
     The exemption only skips the ``.hermes`` component rule: instruction files (SOUL.md,
     AGENTS.md, ...) and ``extra_patterns`` are still gated inside these homes (#92146)."""
     home = _get_real_hermes_home()
@@ -186,7 +186,7 @@ def _protected_instruction_config() -> tuple[bool, list[str]]:
     ``security.protected_instruction_extra_patterns`` (fnmatch on basename). Config read
     failures keep the gate ON — fail-safe for a security boundary."""
     try:
-        from hermes_cli.config import load_config, cfg_get
+        from iskra_cli.config import load_config, cfg_get
         cfg = load_config()
         enabled = cfg_get(cfg, "security", "protected_instruction_files", default=True)
         extra = cfg_get(cfg, "security", "protected_instruction_extra_patterns", default=[])

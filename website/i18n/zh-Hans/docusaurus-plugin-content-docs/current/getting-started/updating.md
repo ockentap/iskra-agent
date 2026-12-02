@@ -52,7 +52,7 @@ iskra update --set-channel stable   # 恢复为仅正式版本
 
 ### 完整更新前备份：`--backup`
 
-对于高价值 profile（生产环境 gateway、团队共享安装），可选择在拉取前对 `HERMES_HOME`（配置、认证、会话、技能、配对数据）进行完整备份：
+对于高价值 profile（生产环境 gateway、团队共享安装），可选择在拉取前对 `ISKRA_HOME`（配置、认证、会话、技能、配对数据）进行完整备份：
 
 ```bash
 iskra update --backup

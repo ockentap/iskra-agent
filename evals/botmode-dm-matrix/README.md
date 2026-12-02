@@ -1,7 +1,7 @@
 # Bot Mode native delivery matrix
 
 Production Electron/preload/backend/tool execution; loopback scripted inference only.
-Scratch HOME, HERMES_HOME, Python facade and CLI shims; no user profiles or credentials.
+Scratch HOME, ISKRA_HOME, Python facade and CLI shims; no user profiles or credentials.
 Run from the repository root after installing the pnpm workspace dependencies and building Desktop:
 
 ```sh
@@ -9,7 +9,7 @@ cp evals/botmode-dm-matrix/probe-dm-matrix.spec.ts apps/desktop/e2e/
 git apply --unidiff-zero evals/botmode-dm-matrix/mock-trigger.patch
 (cd apps/desktop && pnpm run build)
 # Set DISPLAY, current XAUTHORITY, XDG_RUNTIME_DIR and VIRTUAL_ENV first.
-(cd apps/desktop && HERMES_DESKTOP_CDP_PORT=off BOT_DM_SERVICE_PATH=1 \
+(cd apps/desktop && ISKRA_DESKTOP_CDP_PORT=off BOT_DM_SERVICE_PATH=1 \
   BOT_DM_EVIDENCE=/tmp/botmode-dm-matrix-proof \
   pnpm exec playwright test e2e/probe-dm-matrix.spec.ts --reporter=list)
 git apply --unidiff-zero -R evals/botmode-dm-matrix/mock-trigger.patch

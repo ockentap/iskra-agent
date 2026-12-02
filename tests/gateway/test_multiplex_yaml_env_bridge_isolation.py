@@ -65,7 +65,7 @@ def secondary_scope(tmp_path, monkeypatch):
     secondary.mkdir(parents=True)
     (default_home / "config.yaml").write_text("gateway:\n  multiplex_profiles: true\n")
     (secondary / "config.yaml").write_text(_SECONDARY_YAML)
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("ISKRA_HOME", str(default_home))
     for name in _BRIDGED_ENV:
         monkeypatch.delenv(name, raising=False)
     set_multiplex_active(True)
@@ -80,7 +80,7 @@ def secondary_scope(tmp_path, monkeypatch):
 
 
 def test_secondary_profile_yaml_reaches_its_extra_not_the_process_env(secondary_scope):
-    from hermes_cli.plugins import discover_plugins
+    from iskra_cli.plugins import discover_plugins
     from gateway.config import Platform, load_gateway_config
 
     discover_plugins()

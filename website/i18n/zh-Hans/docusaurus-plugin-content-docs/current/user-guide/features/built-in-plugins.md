@@ -17,7 +17,7 @@ Iskra 随仓库附带了一小组插件。它们位于 `<repo>/plugins/<name>/`�
 
 1. **内置（Bundled）** — `<repo>/plugins/<name>/`（本页所记录的内容）
 2. **用户（User）** — `~/.hermes/plugins/<name>/`
-3. **项目（Project）** — `./.hermes/plugins/<name>/`（需要 `HERMES_ENABLE_PROJECT_PLUGINS=1`）
+3. **项目（Project）** — `./.hermes/plugins/<name>/`（需要 `ISKRA_ENABLE_PROJECT_PLUGINS=1`）
 4. **Pip 入口点（Entry points）** — `hermes_agent.plugins`
 
 名称冲突时，后面的来源优先——名为 `disk-cleanup` 的用户插件会替换内置版本。
@@ -72,7 +72,7 @@ iskra plugins disable disk-cleanup
 
 | Hook | 行为 |
 |---|---|
-| `post_tool_call` | 当 `write_file` / `terminal` / `patch` 在 `HERMES_HOME` 或 `/tmp/hermes-*` 内创建匹配 `test_*`、`tmp_*` 或 `*.test.*` 的文件时，静默追踪为 `test` / `temp` / `cron-output`。 |
+| `post_tool_call` | 当 `write_file` / `terminal` / `patch` 在 `ISKRA_HOME` 或 `/tmp/hermes-*` 内创建匹配 `test_*`、`tmp_*` 或 `*.test.*` 的文件时，静默追踪为 `test` / `temp` / `cron-output`。 |
 | `on_session_end` | 如果本轮中有任何测试文件被自动追踪，则执行安全的 `quick` 清理并记录一行摘要。否则保持静默。 |
 
 **删除规则：**
@@ -82,7 +82,7 @@ iskra plugins disable disk-cleanup
 | `test` | 每次会话结束 | 从不 |
 | `temp` | 追踪后超过 7 天 | 从不 |
 | `cron-output` | 追踪后超过 14 天 | 从不 |
-| HERMES_HOME 下的空目录 | 始终 | 从不 |
+| ISKRA_HOME 下的空目录 | 始终 | 从不 |
 | `research` | 超过 30 天，且超出最新 10 个 | 始终（仅 deep 模式） |
 | `chrome-profile` | 追踪后超过 14 天 | 始终（仅 deep 模式） |
 | 超过 500 MB 的文件 | 从不自动删除 | 始终（仅 deep 模式） |
@@ -98,7 +98,7 @@ iskra plugins disable disk-cleanup
 /disk-cleanup forget <path>              # 停止追踪（不删除）
 ```
 
-**状态** — 所有内容存储在 `$HERMES_HOME/disk-cleanup/`：
+**状态** — 所有内容存储在 `$ISKRA_HOME/disk-cleanup/`：
 
 | 文件 | 内容 |
 |---|---|
@@ -106,7 +106,7 @@ iskra plugins disable disk-cleanup
 | `tracked.json.bak` | 上述文件的原子写入备份 |
 | `cleanup.log` | 每次追踪 / 跳过 / 拒绝 / 删除操作的仅追加审计日志 |
 
-**安全性** — 清理操作仅涉及 `HERMES_HOME` 或 `/tmp/hermes-*` 下的路径。Windows 挂载点（`/mnt/c/...`）会被拒绝。已知的顶级状态目录（`logs/`、`memories/`、`sessions/`、`cron/`、`cache/`、`skills/`、`plugins/`、`disk-cleanup/` 本身）即使为空也不会被删除——全新安装不会在第一次会话结束时被清空。
+**安全性** — 清理操作仅涉及 `ISKRA_HOME` 或 `/tmp/hermes-*` 下的路径。Windows 挂载点（`/mnt/c/...`）会被拒绝。已知的顶级状态目录（`logs/`、`memories/`、`sessions/`、`cron/`、`cache/`、`skills/`、`plugins/`、`disk-cleanup/` 本身）即使为空也不会被删除——全新安装不会在第一次会话结束时被清空。
 
 **启用：** `iskra plugins enable disk-cleanup`（或在 `iskra plugins` 中勾选复选框）。
 
@@ -115,7 +115,7 @@ iskra plugins disable disk-cleanup
 ### Langfuse（已移至插件目录）
 
 Langfuse 追踪不再随 Iskra 内置，而是作为官方目录插件 [`langfuse`](https://github.com/Ockentap/hermes-official-plugins/tree/main/langfuse) 提供，
-hook、`HERMES_LANGFUSE_*` 环境变量和捕获模式保持不变：
+hook、`ISKRA_LANGFUSE_*` 环境变量和捕获模式保持不变：
 
 ```bash
 iskra plugins install langfuse
@@ -138,7 +138,7 @@ iskra plugins install teams-pipeline --enable   # 基于 Graph 的 Teams 会议�
 
 已启用 `google_meet` 或 `teams_pipeline` 的配置文件会在 `iskra update`（或下一次 agent / gateway 启动）时
 自动安装并启用对应插件。旧名称在 `plugins.enabled` / `plugins.disabled` 中继续作为别名生效。
-工具名称、`google_meet` 工具集、`iskra meet` 和 `iskra teams-pipeline` 命令、`HERMES_MEET_*` 与
+工具名称、`google_meet` 工具集、`iskra meet` 和 `iskra teams-pipeline` 命令、`ISKRA_MEET_*` 与
 `MSGRAPH_*` 环境变量、`platforms.teams.extra.meeting_pipeline` 配置以及已存储的数据
 （`workspace/meetings/`、`teams_pipeline_store.json`）均保持不变。
 
@@ -156,7 +156,7 @@ iskra plugins install teams-pipeline --enable   # 基于 Graph 的 Teams 会议�
 - 在仪表盘后端扫描你的整个 `~/.hermes/state.db` 会话历史
 - 每个会话的统计数据按 `(started_at, last_active)` 指纹缓存，因此后续扫描只重新分析新增或变更的会话
 - 首次扫描在后台线程中运行——即使数据库有数千个会话，仪表盘也不会阻塞等待
-- 解锁状态持久化到 `$HERMES_HOME/plugins/hermes-achievements/state.json`
+- 解锁状态持久化到 `$ISKRA_HOME/plugins/hermes-achievements/state.json`
 
 **等级进阶：** 铜 → 银 → 金 → 钻石 → 奥林匹斯。每张卡片都有"计算方式"部分，列出所追踪的确切指标。
 
@@ -179,7 +179,7 @@ iskra plugins install teams-pipeline --enable   # 基于 Graph 的 Teams 会议�
 | `POST /rescan` | 手动同步重新扫描（阻塞；在用户点击重新扫描按钮时使用） |
 | `POST /reset-state` | 清除解锁历史和缓存快照 |
 
-**状态文件** — 位于 `$HERMES_HOME/plugins/hermes-achievements/`：
+**状态文件** — 位于 `$ISKRA_HOME/plugins/hermes-achievements/`：
 
 | 文件 | 内容 |
 |---|---|
@@ -196,7 +196,7 @@ iskra plugins install teams-pipeline --enable   # 基于 Graph 的 Teams 会议�
 
 **启用：** 无需启用——`hermes-achievements` 是一个仅限仪表盘的插件（无生命周期 hook，无模型可见工具）。它在 `iskra dashboard` 首次启动时自动注册为标签页。`plugins.enabled` 配置仅控制生命周期/工具插件；仪表盘插件完全通过其 `dashboard/manifest.json` 发现。
 
-**退出：** 删除或重命名 `plugins/hermes-achievements/dashboard/manifest.json`，或在 `~/.hermes/plugins/hermes-achievements/` 中用同名用户插件覆盖它（该插件不包含仪表盘）。`$HERMES_HOME/plugins/hermes-achievements/` 下的插件状态文件会保留——重新安装后你的解锁历史依然存在。
+**退出：** 删除或重命名 `plugins/hermes-achievements/dashboard/manifest.json`，或在 `~/.hermes/plugins/hermes-achievements/` 中用同名用户插件覆盖它（该插件不包含仪表盘）。`$ISKRA_HOME/plugins/hermes-achievements/` 下的插件状态文件会保留——重新安装后你的解锁历史依然存在。
 
 ## 添加内置插件
 

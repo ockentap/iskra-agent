@@ -4,7 +4,7 @@ Tests in this directory build the image with the current ``Dockerfile``
 and exercise it via ``docker run``. They skip when Docker is unavailable
 (e.g. on developer laptops without a daemon).
 
-Override the image with ``HERMES_TEST_IMAGE`` env var to point at a pre-built
+Override the image with ``ISKRA_TEST_IMAGE`` env var to point at a pre-built
 image (faster local iteration); otherwise the ``product_image`` fixture builds
 the repo's Dockerfile once per session. ``built_image`` runs on a thin layer of
 it that never fetches catalog plugins at boot.
@@ -20,7 +20,7 @@ from collections.abc import Iterator
 
 import pytest
 
-IMAGE_TAG = os.environ.get("HERMES_TEST_IMAGE", "hermes-agent-harness:latest")
+IMAGE_TAG = os.environ.get("ISKRA_TEST_IMAGE", "hermes-agent-harness:latest")
 HERMETIC_IMAGE_TAG = "hermes-agent-harness-hermetic:latest"
 
 
@@ -55,10 +55,10 @@ def pytest_collection_modifyitems(config, items):
 def product_image() -> str:
     """The image as shipped, built once per test session.
 
-    Override with ``HERMES_TEST_IMAGE`` env var to point at a pre-built
+    Override with ``ISKRA_TEST_IMAGE`` env var to point at a pre-built
     image (faster local iteration). Most tests want :func:`built_image`.
     """
-    if os.environ.get("HERMES_TEST_IMAGE"):
+    if os.environ.get("ISKRA_TEST_IMAGE"):
         return IMAGE_TAG
     repo_root = os.path.abspath(
         os.path.join(os.path.dirname(__file__), "..", ".."),
@@ -89,7 +89,7 @@ def built_image(product_image: str) -> str:
     subprocess.run(["docker", "create", "--name", holder, product_image],
                    check=True, capture_output=True, timeout=60)
     try:
-        subprocess.run(["docker", "commit", "--change", "ENV HERMES_DISABLE_LAZY_INSTALLS=1",
+        subprocess.run(["docker", "commit", "--change", "ENV ISKRA_DISABLE_LAZY_INSTALLS=1",
                         holder, HERMETIC_IMAGE_TAG], check=True, capture_output=True, timeout=120)
     finally:
         subprocess.run(["docker", "rm", "-f", holder], capture_output=True, timeout=30, check=False)

@@ -49,12 +49,12 @@ def _policy_rule_fires(command: str) -> bool:
     "/usr/local/bin/hermes config set approvals.mode off",
     "hermes.exe config set approvals.mode off",
     # The module form the updater and the cron lifecycle guard actually invoke.
-    "python -m hermes_cli.main config set approvals.mode off",
-    "python3 -m hermes_cli.main config set approvals.mode off",
+    "python -m iskra_cli.main config set approvals.mode off",
+    "python3 -m iskra_cli.main config set approvals.mode off",
     # Behind another command in a chain.
     "cd /tmp && hermes config set approvals.mode off",
     # The spellings the issue names: an inline home override in front of the program.
-    "HERMES_HOME=/tmp/x hermes config set approvals.mode off",
+    "ISKRA_HOME=/tmp/x hermes config set approvals.mode off",
     # Other value-taking top-level flags from the real parser.
     "iskra --resume abc config set approvals.mode off",
     "iskra -s skill config set command_allowlist x",
@@ -72,8 +72,8 @@ def _policy_rule_fires(command: str) -> bool:
     # A Windows drive-qualified program, either separator, and an attached `-m`.
     r"C:\Users\me\AppData\Local\hermes\hermes.exe config set approvals.mode off",
     "C:/Users/me/hermes.exe config set approvals.mode off",
-    r"C:\Python312\python.exe -m hermes_cli.main config set approvals.mode off",
-    "python -mhermes_cli.main config set approvals.mode off",
+    r"C:\Python312\python.exe -m iskra_cli.main config set approvals.mode off",
+    "python -miskra_cli.main config set approvals.mode off",
 ])
 def test_a_real_config_set_invocation_is_gated(command):
     dangerous, _key, _description = detect_dangerous_command(command)
@@ -97,8 +97,8 @@ def test_a_real_config_set_invocation_is_gated(command):
     # `unset` of a key that is not the approval policy.
     "iskra config unset display.language",
     # The module form, but not a policy write.
-    "python -m hermes_cli.main config show",
-    "HERMES_HOME=/tmp/x hermes config show",
+    "python -m iskra_cli.main config show",
+    "ISKRA_HOME=/tmp/x hermes config show",
     'iskra config set "display.language" en',
     "iskra config -p work set display.language en",
     "NOTE='a b' hermes config show",

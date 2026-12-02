@@ -96,14 +96,14 @@ export function resolveStamp({
     if (!local || local.commit !== channelBuild.commit || local.dirty) throw new Error('Channel build identity does not match clean checkout HEAD')
     return { ...local, branch: null, source: 'channel-build', baseVersion: channelBuild.sourceVersion, channelBuild }
   }
-  if (env.HERMES_BUILD_COMMIT) {
+  if (env.ISKRA_BUILD_COMMIT) {
     // A commit build carries no release tag, or only its own claim tag (commit.<stamp>-vX.Y.Z).
-    if (!/^[a-f0-9]{40}$/.test(env.HERMES_BUILD_COMMIT)
-        || (env.HERMES_PAYLOAD_TAG && !COMMIT_TAG_RE.test(env.HERMES_PAYLOAD_TAG))) {
+    if (!/^[a-f0-9]{40}$/.test(env.ISKRA_BUILD_COMMIT)
+        || (env.ISKRA_PAYLOAD_TAG && !COMMIT_TAG_RE.test(env.ISKRA_PAYLOAD_TAG))) {
       throw new Error('Commit builds require an exact full SHA and no release tag but their own claim')
     }
     const local = fromLocalGit(repoRoot, execFn)
-    if (!local || local.commit !== env.HERMES_BUILD_COMMIT) {
+    if (!local || local.commit !== env.ISKRA_BUILD_COMMIT) {
       throw new Error('Commit build identity does not match the checkout HEAD')
     }
     return { ...local, branch: null, source: 'commit-build' }
@@ -189,7 +189,7 @@ function main() {
     )
   }
 
-  const bundled = ['bundled', 'store'].includes(process.env.HERMES_DESKTOP_VARIANT)
+  const bundled = ['bundled', 'store'].includes(process.env.ISKRA_DESKTOP_VARIANT)
   const payload = bundled
     ? stageDesktopLaunchers(join(OUT_DIR, 'agent-payload'))
     : null
@@ -210,25 +210,25 @@ function main() {
  * The PM bundle builder supplies launch paths only for bundled artifacts.
  */
 export function buildStampPayload(stamp, env = process.env, platform = process.platform, payload = null) {
-  const variant = (env.HERMES_DESKTOP_VARIANT || "").trim()
+  const variant = (env.ISKRA_DESKTOP_VARIANT || "").trim()
   const channelBuild = channelBuildRequest(env)
   if (channelBuild && (stamp.commit !== channelBuild.commit || stamp.dirty)) throw new Error('Channel build identity does not match stamp')
-  const commitBuild = env.HERMES_BUILD_COMMIT || null
+  const commitBuild = env.ISKRA_BUILD_COMMIT || null
   if (commitBuild && (!/^[a-f0-9]{40}$/.test(commitBuild) || commitBuild !== stamp.commit)) {
     throw new Error('Commit build identity does not match the stamp commit')
   }
-  if (commitBuild && env.HERMES_PAYLOAD_TAG && !COMMIT_TAG_RE.test(env.HERMES_PAYLOAD_TAG)) {
+  if (commitBuild && env.ISKRA_PAYLOAD_TAG && !COMMIT_TAG_RE.test(env.ISKRA_PAYLOAD_TAG)) {
     throw new Error('Commit builds cannot also set a release tag')
   }
-  if (!commitBuild && COMMIT_TAG_RE.test(env.HERMES_PAYLOAD_TAG || '')) {
-    throw new Error('A commit build tag requires HERMES_BUILD_COMMIT (the commit identity)')
+  if (!commitBuild && COMMIT_TAG_RE.test(env.ISKRA_PAYLOAD_TAG || '')) {
+    throw new Error('A commit build tag requires ISKRA_BUILD_COMMIT (the commit identity)')
   }
-  const version = env.HERMES_PAYLOAD_VERSION || releaseVersion(env.HERMES_PAYLOAD_TAG) || null
+  const version = env.ISKRA_PAYLOAD_VERSION || releaseVersion(env.ISKRA_PAYLOAD_TAG) || null
   // The bundle's baked runtime defaults/clears, recorded as data so the smoke
   // driver can predict the app's resolved Hermes home without reimplementing
   // the banner. Only commit bundles carry one, but the field is harmless when
   // absent elsewhere.
-  const bundleEnv = env.HERMES_BUNDLE_ENV_JSON ? validateBundleEnvironment(JSON.parse(env.HERMES_BUNDLE_ENV_JSON)) : undefined
+  const bundleEnv = env.ISKRA_BUNDLE_ENV_JSON ? validateBundleEnvironment(JSON.parse(env.ISKRA_BUNDLE_ENV_JSON)) : undefined
   const base = {
     schemaVersion: STAMP_SCHEMA_VERSION,
     commit: stamp.commit,
@@ -274,7 +274,7 @@ export function buildStampPayload(stamp, env = process.env, platform = process.p
     distribution: "desktop-app",
 
     updateMechanism: commitBuild ? 'external' : updateMechanism,
-    tag: channelBuild?.receiverCandidate ? channelBuild.releaseTag : env.HERMES_PAYLOAD_TAG || null,
+    tag: channelBuild?.receiverCandidate ? channelBuild.releaseTag : env.ISKRA_PAYLOAD_TAG || null,
     ...(bundleEnv ? { bundleEnv } : {}),
     ...(bundled ? { runtime: payload.runtime } : {})
   }

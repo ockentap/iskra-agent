@@ -7,7 +7,7 @@ email, sms, bluebubbles)
 force-set ``enabled = True`` unconditionally, while Telegram /
 Discord / Slack routed through ``_enable_from_env`` and honored the
 ``_enabled_explicit`` marker.  These tests drive the real ``load_gateway_config``
-against a temp HERMES_HOME — real YAML I/O, no mocks of the code under test.
+against a temp ISKRA_HOME — real YAML I/O, no mocks of the code under test.
 """
 
 import logging
@@ -54,7 +54,7 @@ def _isolate(monkeypatch, tmp_path, env):
             monkeypatch.delenv(key, raising=False)
     hermes_home = tmp_path / ".hermes"
     hermes_home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
     for k, v in env.items():
         monkeypatch.setenv(k, v)
     return hermes_home

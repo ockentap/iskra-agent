@@ -24,8 +24,8 @@ def server(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    with patch.dict("sys.modules", {"hermes_cli.env_loader": MagicMock(), "hermes_cli.banner": MagicMock()}):
+    monkeypatch.setenv("ISKRA_HOME", str(home))
+    with patch.dict("sys.modules", {"iskra_cli.env_loader": MagicMock(), "iskra_cli.banner": MagicMock()}):
         mod = importlib.import_module("tui_gateway.server")
         yield mod
         mod._sessions.clear()

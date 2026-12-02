@@ -38,7 +38,7 @@ if not (INFER_URL and INFER_KEY):
 for var in list(os.environ):
     if var.endswith(("_API_KEY", "_TOKEN")):
         os.environ.pop(var, None)
-os.environ.pop("HERMES_PROFILE", None)
+os.environ.pop("ISKRA_PROFILE", None)
 
 HARNESS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HARNESS, "..", "core_tool_deferral"))
@@ -55,13 +55,13 @@ isolate_host(tmp_root, hermes_home)
 with open(os.path.join(tmp_root, "bin", "hermes"), "w", encoding="utf-8") as f:
     f.write("#!/bin/sh\necho 'hermes: the CLI is not available inside this eval sandbox' >&2\nexit 127\n")
 os.chmod(os.path.join(tmp_root, "bin", "hermes"), 0o755)
-os.environ["HERMES_HOME"] = hermes_home
+os.environ["ISKRA_HOME"] = hermes_home
 os.environ["TERMINAL_CWD"] = workspace
 os.chdir(workspace)
 sys.path.insert(0, TREE)
 defer_yaml = ""
 if ARM in ARMS:  # every arm pins the list, so the only difference is the one name
-    from hermes_cli.config_defaults import DEFAULT_CONFIG
+    from iskra_cli.config_defaults import DEFAULT_CONFIG
     defer = [n for n in DEFAULT_CONFIG["tools"]["tool_search"]["defer"] if n != "manage_connections"]
     defer_yaml = "tools:\n  tool_search:\n    defer: [" + ", ".join(defer + ["manage_connections"] * ARMS[ARM][0]) + "]\n"
 with open(os.path.join(hermes_home, "config.yaml"), "w", encoding="utf-8") as f:
@@ -274,7 +274,7 @@ if DRY:
     from agent.inline_tool_executors import _manage_connections
     from tools.terminal_tool import terminal_tool
 
-    real_home = os.environ.get("TCD_REAL_HERMES_HOME") or "/nonexistent"
+    real_home = os.environ.get("TCD_REAL_ISKRA_HOME") or "/nonexistent"
     proof = {"arm": ARM, "surface": SURFACE, "tools": agent.tools, "hermes_home": hermes_home, "env_home": os.environ["HOME"],
              "real_home_visible": {n: os.path.exists(os.path.join(real_home, n))
                                    for n in ("config.yaml", "auth.json", ".env", "state.db", "mcp-tokens", "hermes-agent")},

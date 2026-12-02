@@ -46,7 +46,7 @@ from .schema import prepare_gemini_tool_parameters, sanitize_gemini_tool_paramet
 
 logger = logging.getLogger(__name__)
 
-from hermes_cli.version_info import hermes_user_agent
+from iskra_cli.version_info import hermes_user_agent
 
 
 def _api_client() -> str:
@@ -770,8 +770,8 @@ class GeminiNativeClient:
     """Minimal OpenAI-SDK-compatible facade (``client.chat.completions.create(**kwargs)``) over Gemini's native REST API."""
 
     # For agent/auxiliary_client.py: a complete client, never re-dispatched through a wire adapter.
-    # (No HERMES_SKIP_ASYNC_WRAP — the async path has a real conversion, AsyncGeminiNativeClient.)
-    HERMES_SKIP_TRANSPORT_WRAP = True
+    # (No ISKRA_SKIP_ASYNC_WRAP — the async path has a real conversion, AsyncGeminiNativeClient.)
+    ISKRA_SKIP_TRANSPORT_WRAP = True
     # Seams for a subclass that speaks the same wire under another credential (an OAuth bearer on the
     # per-user-quota methods): RPC method names, the missing-credential text, and ``_auth_headers``.
     GENERATE_METHOD, STREAM_METHOD = "generateContent", "streamGenerateContent"
@@ -924,4 +924,4 @@ class AsyncGeminiNativeClient:
         await asyncio.to_thread(self._sync.close)
 
 
-GeminiNativeClient.HERMES_ASYNC_CLIENT = AsyncGeminiNativeClient
+GeminiNativeClient.ISKRA_ASYNC_CLIENT = AsyncGeminiNativeClient

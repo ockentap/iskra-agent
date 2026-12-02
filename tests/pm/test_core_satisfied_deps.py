@@ -360,7 +360,7 @@ def test_enabling_core_satisfied_plugin_skips_venv_rebuild_and_never_piggybacks_
     Enabling a plugin whose dep is ONLY installed by another plugin still joins the workspace and
     triggers a rebuild so removing the first plugin can never break the second."""
     import importlib
-    from hermes_cli import plugins_admission as admission
+    from iskra_cli import plugins_admission as admission
     from pm.environments import runtime_facts_path, selected_venv
     from pm.install import sync_venv, venv_is_current
     from pm.lock import Facts
@@ -380,8 +380,8 @@ def test_enabling_core_satisfied_plugin_skips_venv_rebuild_and_never_piggybacks_
 
     ensure = importlib.import_module("pm.install")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("ISKRA_RUNTIME_DIR", str(tmp_path / "tools"))
     monkeypatch.setattr(pm.paths, "repo_root", lambda: core)
     monkeypatch.setattr(ws.paths, "repo_root", lambda: core)
     monkeypatch.setattr(ensure, "lazy_installs_allowed", lambda: True)
@@ -471,7 +471,7 @@ def test_incompatible_requires_python_with_core_satisfied_dep_is_still_refused_a
 ):
     """Skipping rebuild for core-satisfied deps must never bypass ``requires-python`` refusal."""
     import importlib
-    from hermes_cli import plugins_admission as admission
+    from iskra_cli import plugins_admission as admission
     import pm.paths
 
     wheels = tmp_path / "wheels"
@@ -485,8 +485,8 @@ def test_incompatible_requires_python_with_core_satisfied_dep_is_still_refused_a
 
     ensure = importlib.import_module("pm.install")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("ISKRA_RUNTIME_DIR", str(tmp_path / "tools"))
     monkeypatch.setattr(pm.paths, "repo_root", lambda: core)
     monkeypatch.setattr(ws.paths, "repo_root", lambda: core)
     monkeypatch.setattr(ensure, "lazy_installs_allowed", lambda: True)
@@ -513,7 +513,7 @@ def test_sealed_bundle_first_launch_default_plugin_skips_uv_and_cache_seed(tmp_p
     """On a sealed bundle with baked store facts and payload_venv, enabling a core-satisfied plugin
     must skip Venv.apply and never touch uv_cache_dir() (zero uv-cache seed copy)."""
     import importlib
-    from hermes_cli import plugins_admission as admission
+    from iskra_cli import plugins_admission as admission
     from pm.environments import site_packages
     from pm.lock import Facts
     from pm.packages import Venv
@@ -563,8 +563,8 @@ def test_sealed_bundle_first_launch_default_plugin_skips_uv_and_cache_seed(tmp_p
 
     ensure = importlib.import_module("pm.install")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.delenv("HERMES_RUNTIME_DIR", raising=False)
+    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.delenv("ISKRA_RUNTIME_DIR", raising=False)
     monkeypatch.setattr(pm.paths, "repo_root", lambda: core)
     monkeypatch.setattr(ws.paths, "repo_root", lambda: core)
     monkeypatch.setattr(ensure, "lazy_installs_allowed", lambda: True)
@@ -597,7 +597,7 @@ def test_sealed_bundle_first_launch_default_plugin_skips_uv_and_cache_seed(tmp_p
 
 
 def test_consent_and_update_skip_prompt_for_core_satisfied_deps_while_summary_stays_accurate(tmp_path, monkeypatch):
-    from hermes_cli import plugins_cmd_install, plugins_transaction
+    from iskra_cli import plugins_cmd_install, plugins_transaction
 
     plugin = _write_plugin(
         tmp_path / "sat-plug",
@@ -643,7 +643,7 @@ def test_consent_and_update_skip_prompt_for_core_satisfied_deps_while_summary_st
             'dependencies = ["langfuse==4.15.2"]\n'
         ),
     )
-    from hermes_cli import plugins_cmd
+    from iskra_cli import plugins_cmd
 
     with pytest.raises(plugins_cmd.PluginOperationError, match="langfuse==4.15.2"):
         plugins_transaction._refresh_declared_dependencies(
@@ -709,19 +709,19 @@ def test_generation_workspace_never_shadows_canonical_core_root(tmp_path, monkey
 
     monkeypatch.setattr(pm.paths, "repo_root", lambda: gen_ws)
 
-    # 1a. HERMES_INSTALL_ROOT points at the canonical core root.
-    monkeypatch.setenv("HERMES_INSTALL_ROOT", str(real_core))
+    # 1a. ISKRA_INSTALL_ROOT points at the canonical core root.
+    monkeypatch.setenv("ISKRA_INSTALL_ROOT", str(real_core))
     assert needs_workspace_member(langfuse_decl) is True
     assert needs_workspace_member(core_decl) is False
 
-    # 1b. No HERMES_INSTALL_ROOT, but state/inputs/.project-root names the canonical core root.
-    monkeypatch.delenv("HERMES_INSTALL_ROOT", raising=False)
+    # 1b. No ISKRA_INSTALL_ROOT, but state/inputs/.project-root names the canonical core root.
+    monkeypatch.delenv("ISKRA_INSTALL_ROOT", raising=False)
     (state / "inputs").mkdir(parents=True, exist_ok=True)
     (state / "inputs" / ".project-root").write_text(str(real_core.resolve()), encoding="utf-8")
     assert needs_workspace_member(langfuse_decl) is True
     assert needs_workspace_member(core_decl) is False
 
-    # 1c. Neither HERMES_INSTALL_ROOT nor .project-root: fail conservatively, never trust gen_ws/uv.lock.
+    # 1c. Neither ISKRA_INSTALL_ROOT nor .project-root: fail conservatively, never trust gen_ws/uv.lock.
     (state / "inputs" / ".project-root").unlink()
     assert needs_workspace_member(langfuse_decl) is True
     assert needs_workspace_member(core_decl) is True
@@ -735,7 +735,7 @@ def test_core_satisfied_plugin_constraints_survive_when_another_plugin_forces_sh
     but when plugin B (unsatisfied ``idna==3.18``) forces a shared solve, BOTH A and B stay in
     ``members`` so uv catches the conflict instead of downgrading ``idna`` and breaking A."""
     import importlib
-    from hermes_cli import plugins_admission as admission
+    from iskra_cli import plugins_admission as admission
     from pm.install import sync_venv
     from pm.publication import candidate_members
     import pm.paths
@@ -769,9 +769,9 @@ def test_core_satisfied_plugin_constraints_survive_when_another_plugin_forces_sh
 
     ensure = importlib.import_module("pm.install")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
-    monkeypatch.delenv("HERMES_INSTALL_ROOT", raising=False)
+    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("ISKRA_RUNTIME_DIR", str(tmp_path / "tools"))
+    monkeypatch.delenv("ISKRA_INSTALL_ROOT", raising=False)
     monkeypatch.setattr(pm.paths, "repo_root", lambda: core)
     monkeypatch.setattr(ws.paths, "repo_root", lambda: core)
     monkeypatch.setattr(ensure, "lazy_installs_allowed", lambda: True)
@@ -829,8 +829,8 @@ def test_admission_evaluates_markers_against_target_interpreter_not_worker_pytho
     }
     fake_target_py = tmp_path / "managed" / "python3"
 
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.delenv("HERMES_INSTALL_ROOT", raising=False)
+    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.delenv("ISKRA_INSTALL_ROOT", raising=False)
     monkeypatch.setattr(pm.paths, "repo_root", lambda: REPO_ROOT)
     monkeypatch.setattr(ws.paths, "repo_root", lambda: REPO_ROOT)
     monkeypatch.setattr(packaging.markers, "default_environment", lambda: dict(worker_env))
@@ -886,9 +886,9 @@ def test_eviction_retry_keeps_core_satisfied_enabled_plugin_constraints(tmp_path
 
     ensure = importlib.import_module("pm.install")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
-    monkeypatch.delenv("HERMES_INSTALL_ROOT", raising=False)
+    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("ISKRA_RUNTIME_DIR", str(tmp_path / "tools"))
+    monkeypatch.delenv("ISKRA_INSTALL_ROOT", raising=False)
     monkeypatch.setattr(pm.paths, "repo_root", lambda: core)
     monkeypatch.setattr(ws.paths, "repo_root", lambda: core)
     monkeypatch.setattr(ensure, "lazy_installs_allowed", lambda: True)
@@ -983,9 +983,9 @@ def test_eviction_retry_keeps_statically_rejoining_core_satisfied_plugin_constra
 
     ensure = importlib.import_module("pm.install")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
-    monkeypatch.delenv("HERMES_INSTALL_ROOT", raising=False)
+    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("ISKRA_RUNTIME_DIR", str(tmp_path / "tools"))
+    monkeypatch.delenv("ISKRA_INSTALL_ROOT", raising=False)
     monkeypatch.setattr(pm.paths, "repo_root", lambda: core)
     monkeypatch.setattr(ws.paths, "repo_root", lambda: core)
     monkeypatch.setattr(ensure, "lazy_installs_allowed", lambda: True)

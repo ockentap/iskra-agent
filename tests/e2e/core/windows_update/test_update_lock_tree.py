@@ -1,13 +1,13 @@
 """One ``iskra update`` owns an installed checkout on native Windows, and its whole tree.
 
 Failure class: concurrent updates of one install (contract C1.7). The update lock lives on the
-install's git dir (an msvcrt byte lock on ``<install>/.git/hermes-update.lock``), not in HERMES_HOME, so a
+install's git dir (an msvcrt byte lock on ``<install>/.git/hermes-update.lock``), not in ISKRA_HOME, so a
 second ``iskra update`` from ANOTHER home cannot mutate the checkout while the first runs. On
 Windows a child cannot inherit that lock, so the owner binds every update-tree child into a
 kill-on-close job: ``taskkill /F`` of the owner kills the child too, and only then is the lock free.
 
 One install (install.ps1), then, with NEXT published:
-(a) an update owner holds the lock from another HERMES_HOME with a bound child running; the real
+(a) an update owner holds the lock from another ISKRA_HOME with a bound child running; the real
     ``iskra update`` of the installed checkout must exit 2 and leave the checkout at HEAD;
 (b) ``taskkill /F`` of the owner (not ``/T``) must take the bound child down with it;
 (c) with the tree gone the lock is free: the real ``iskra update`` lands NEXT.
@@ -44,7 +44,7 @@ SURVIVAL_SECONDS = 30
 _OWNER = r"""
 import inspect, subprocess, sys, time
 sys.path.insert(0, sys.argv[1])
-from hermes_cli import update_lock as ul
+from iskra_cli import update_lock as ul
 kw = {"install_root": sys.argv[1]} if "install_root" in inspect.signature(ul.UpdateLock).parameters else {}
 lock = ul.UpdateLock(**kw)
 assert lock.acquire(), "owner could not take the update lock"
@@ -79,7 +79,7 @@ def journey(tmp_path_factory):
             machine.advance()
             owner = subprocess.Popen(
                 [str(pythons[0]), "-c", _OWNER, str(machine.install_dir)], cwd=machine.profile,
-                env=machine.env({"HERMES_HOME": str(other_home)}), stdin=subprocess.DEVNULL,
+                env=machine.env({"ISKRA_HOME": str(other_home)}), stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NO_WINDOW)
             machine._spawned.append(owner)
             assert owner.stdout is not None

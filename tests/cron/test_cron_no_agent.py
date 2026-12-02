@@ -17,13 +17,13 @@ import pytest
 
 @pytest.fixture
 def hermes_env(tmp_path, monkeypatch):
-    """Isolate HERMES_HOME for each test so jobs/scripts don't leak."""
+    """Isolate ISKRA_HOME for each test so jobs/scripts don't leak."""
     home = tmp_path / ".hermes"
     home.mkdir()
     (home / "scripts").mkdir()
     (home / "cron").mkdir()
 
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
 
     # Reload modules that cache get_hermes_home() at import time.
     import importlib
@@ -50,7 +50,7 @@ def test_create_job_no_agent_requires_script(hermes_env):
 
 
 def test_script_must_be_a_file_under_scripts_dir_not_a_shell_command(hermes_env):
-    """``script`` names a file under HERMES_HOME/scripts/. A command line (``echo hi``) is
+    """``script`` names a file under ISKRA_HOME/scripts/. A command line (``echo hi``) is
     refused at creation instead of firing every tick as "Script not found" delivered as the
     payload; a real file whose name contains a space is still a path."""
     from cron.jobs import create_job, update_job
@@ -115,7 +115,7 @@ def test_run_job_no_agent_reloads_dotenv_before_script(hermes_env, monkeypatch):
     vars in its environment, and the agent path's per-run dotenv reload never
     executes for no_agent jobs — delivery home channels stayed unresolved.
     run_job must load .env at the top of the no_agent branch."""
-    from hermes_cli import env_loader
+    from iskra_cli import env_loader
     from cron.jobs import create_job
     from cron.scheduler import run_job
 
@@ -350,7 +350,7 @@ def test_a_routed_profile_script_never_receives_a_launch_only_name(hermes_env, m
     from agent.secret_sources.base import FetchResult
     from agent.secret_sources.registry import ApplyReport, SourceReport
     from cron.scheduler_script import _run_job_script
-    from hermes_cli import env_loader
+    from iskra_cli import env_loader
     from hermes_constants import get_process_hermes_home, reset_hermes_home_override, set_hermes_home_override
 
     launch = get_process_hermes_home()
@@ -404,7 +404,7 @@ def test_a_routed_profile_script_keeps_administrator_managed_values_over_its_own
 
     from agent import secret_scope
     from cron.scheduler_script import _run_job_script
-    from hermes_cli import env_loader, managed_scope
+    from iskra_cli import env_loader, managed_scope
     from hermes_constants import get_process_hermes_home, reset_hermes_home_override, set_hermes_home_override
 
     launch = get_process_hermes_home()

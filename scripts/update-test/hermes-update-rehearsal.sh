@@ -2,7 +2,7 @@
 # hermes-update-rehearsal.sh — for an EXISTING Hermes install.
 #
 # Two steps:
-#   pre   take a `hermes backup` of your data, clone HERMES_HOME and the desktop
+#   pre   take a `hermes backup` of your data, clone ISKRA_HOME and the desktop
 #         app's Electron userData into the backup dir, then point the install's
 #         update source at a fork so `hermes update` pulls that fork's main.
 #         Prints what to do next.
@@ -13,7 +13,7 @@
 #
 # On APFS (macOS) and btrfs/xfs the clone is copy-on-write: no file data is
 # copied. Elsewhere it is a plain copy. post swaps by rename, so it is instant
-# when the backup dir is on the same disk. HERMES_HOME/cache is left as it is.
+# when the backup dir is on the same disk. ISKRA_HOME/cache is left as it is.
 #
 #   ./hermes-update-rehearsal.sh pre  --source <git-url>
 #   # ... run `hermes update`, use Hermes, test whatever you need ...
@@ -103,20 +103,20 @@ native_path() {
 }
 
 resolve_paths() {
-  local suffix="${HERMES_DATA_DIR_SUFFIX:-}"
-  if [ -n "${HERMES_HOME:-}" ]; then
-    HERMES_HOME="$(cd "$HERMES_HOME" 2>/dev/null && pwd || printf '%s' "$HERMES_HOME")"
+  local suffix="${ISKRA_DATA_DIR_SUFFIX:-}"
+  if [ -n "${ISKRA_HOME:-}" ]; then
+    ISKRA_HOME="$(cd "$ISKRA_HOME" 2>/dev/null && pwd || printf '%s' "$ISKRA_HOME")"
   else
-    HERMES_HOME="$HOME/.hermes${suffix}"
+    ISKRA_HOME="$HOME/.hermes${suffix}"
   fi
-  INSTALL_DIR="$HERMES_HOME/hermes-agent"
-  if [ -n "${HERMES_DESKTOP_USER_DATA_DIR:-}" ]; then
-    USERDATA_DIR="$HERMES_DESKTOP_USER_DATA_DIR"; USERDATA_SOURCE="env"
+  INSTALL_DIR="$ISKRA_HOME/hermes-agent"
+  if [ -n "${ISKRA_DESKTOP_USER_DATA_DIR:-}" ]; then
+    USERDATA_DIR="$ISKRA_DESKTOP_USER_DATA_DIR"; USERDATA_SOURCE="env"
   else
     USERDATA_DIR="$HOME/Library/Application Support/Hermes${suffix}"; USERDATA_SOURCE="default"
   fi
   BACKUP_ROOT="$(native_path "$BACKUP_ROOT")"
-  HERMES_HOME="$(native_path "$HERMES_HOME")"
+  ISKRA_HOME="$(native_path "$ISKRA_HOME")"
   INSTALL_DIR="$(native_path "$INSTALL_DIR")"
   USERDATA_DIR="$(native_path "$USERDATA_DIR")"
 }
@@ -133,14 +133,14 @@ load_snapshot() {
   SNAP="$(latest_backup_root)" || die "no backup found under $BACKUP_ROOT — run 'pre' first"
   local recorded_path="$SNAP/hermes-home.txt"
   [ -f "$recorded_path" ] || die "$SNAP is not a rehearsal backup (no hermes-home.txt)"
-  [ -d "$SNAP/home" ] || die "$SNAP has no clone of HERMES_HOME (made by an older version of this script, or already restored)"
+  [ -d "$SNAP/home" ] || die "$SNAP has no clone of ISKRA_HOME (made by an older version of this script, or already restored)"
   # Plain text, not JSON: this string is compared byte-for-byte to decide whether
   # the backup belongs to the home post is about to restore.
   local recorded current
   recorded="$(tr -d '\r' < "$recorded_path")"
-  current="$(printf '%s' "$HERMES_HOME" | tr '\\' '/')"
+  current="$(printf '%s' "$ISKRA_HOME" | tr '\\' '/')"
   [ "$(printf '%s' "$recorded" | tr '\\' '/')" = "$current" ] \
-    || die "that backup belongs to HERMES_HOME=$recorded, not $HERMES_HOME; pass --backup-root to pick the right one"
+    || die "that backup belongs to ISKRA_HOME=$recorded, not $ISKRA_HOME; pass --backup-root to pick the right one"
 }
 
 # ---------------------------------------------------------------------------
@@ -226,7 +226,7 @@ swap_tree() {
 resolve_hermes_exe() {
   local c
   for c in "$INSTALL_DIR/venv/bin/hermes" "$INSTALL_DIR/.hermes/bin/hermes" \
-           "$INSTALL_DIR/venv/Scripts/hermes.exe" "$HERMES_HOME/bin/hermes"; do
+           "$INSTALL_DIR/venv/Scripts/hermes.exe" "$ISKRA_HOME/bin/hermes"; do
     [ -x "$c" ] && { printf '%s' "$c"; return 0; }
   done
   return 1
@@ -239,14 +239,14 @@ resolve_hermes_exe() {
 cmd_pre() {
   resolve_paths
   step "your install"
-  say "HERMES_HOME   $HERMES_HOME"
+  say "ISKRA_HOME   $ISKRA_HOME"
   say "install       $INSTALL_DIR"
   say "desktop data  $USERDATA_DIR ($USERDATA_SOURCE)"
   say "backup to     $BACKUP_ROOT"
-  [ -d "$HERMES_HOME" ] || die "no HERMES_HOME at $HERMES_HOME"
+  [ -d "$ISKRA_HOME" ] || die "no ISKRA_HOME at $ISKRA_HOME"
   [ -d "$INSTALL_DIR/.git" ] || die "no git checkout at $INSTALL_DIR — this tool covers source installs"
   local hermes_exe
-  hermes_exe="$(resolve_hermes_exe)" || die "no hermes executable found in $INSTALL_DIR (venv/bin, .hermes/bin) or $HERMES_HOME/bin"
+  hermes_exe="$(resolve_hermes_exe)" || die "no hermes executable found in $INSTALL_DIR (venv/bin, .hermes/bin) or $ISKRA_HOME/bin"
 
   step "before we start (nothing here is a pass/fail, just read it)"
   if command -v pgrep >/dev/null 2>&1; then
@@ -281,7 +281,7 @@ cmd_pre() {
   # a second, independent copy of what matters most. post never deletes it.
   local started code=0 out
   started="$SECONDS"
-  out="$(HERMES_HOME="$HERMES_HOME" "$hermes_exe" backup -o "$SNAP/hermes-backup.zip" 2>&1)" || code=$?
+  out="$(ISKRA_HOME="$ISKRA_HOME" "$hermes_exe" backup -o "$SNAP/hermes-backup.zip" 2>&1)" || code=$?
   if [ "$code" = 1 ] && [ -f "$SNAP/hermes-backup.zip" ]; then
     printf '    %s\n' "$out"
     warn "hermes backup finished INCOMPLETE ($((SECONDS - started))s): the files listed above are not in $SNAP/hermes-backup.zip"
@@ -292,7 +292,7 @@ cmd_pre() {
     ok "hermes-backup.zip ($(du -h "$SNAP/hermes-backup.zip" | cut -f1), $((SECONDS - started))s)"
   fi
 
-  step "cloning HERMES_HOME and the desktop app's data"
+  step "cloning ISKRA_HOME and the desktop app's data"
   detect_clone_mode
   case "$CLONE_MODE" in
     clonefile|reflink) ok "copy-on-write clones ($CLONE_MODE): no file data is copied" ;;
@@ -302,8 +302,8 @@ cmd_pre() {
   # Everything but cache/: checkout, venv, PM store and node_modules come too,
   # so post is a true rollback rather than a re-download. SQLite sidecars travel
   # WITH their db on purpose (a raw copy of db+wal+shm is consistent).
-  clone_tree "$HERMES_HOME" "$SNAP/home" cache || die "cloning HERMES_HOME failed"
-  ok "HERMES_HOME -> $SNAP/home ($((SECONDS - started))s, cache/ left out)"
+  clone_tree "$ISKRA_HOME" "$SNAP/home" cache || die "cloning ISKRA_HOME failed"
+  ok "ISKRA_HOME -> $SNAP/home ($((SECONDS - started))s, cache/ left out)"
   local userdata_existed=false
   if [ -d "$USERDATA_DIR" ]; then
     userdata_existed=true
@@ -314,12 +314,12 @@ cmd_pre() {
   fi
 
   step "recording what this backup is"
-  printf '%s\n' "$HERMES_HOME" > "$SNAP/hermes-home.txt"
+  printf '%s\n' "$ISKRA_HOME" > "$SNAP/hermes-home.txt"
   cat > "$SNAP/manifest.json" <<EOF
 {
   "schema": 4,
   "created": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-  "hermes_home": "$HERMES_HOME",
+  "hermes_home": "$ISKRA_HOME",
   "install_dir": "$INSTALL_DIR",
   "userdata_dir": "$USERDATA_DIR",
   "userdata_dir_source": "$USERDATA_SOURCE",
@@ -328,7 +328,7 @@ cmd_pre() {
   "rehearsal_source": "$SOURCE"
 }
 EOF
-  ok "manifest.json (backup of $HERMES_HOME)"
+  ok "manifest.json (backup of $ISKRA_HOME)"
 
   step "pointing your install at $SOURCE"
   # insteadOf is a TRANSPORT rewrite. Your checkout's origin keeps the official
@@ -347,10 +347,10 @@ EOF
     git -C "$INSTALL_DIR" config --local --add "url.$SOURCE.insteadOf" "$url" \
       || die "could not write the URL redirect into $INSTALL_DIR/.git/config"
   done
-  touch "$HERMES_HOME/.skip_upstream_prompt"
+  touch "$ISKRA_HOME/.skip_upstream_prompt"
   printf '%s\n' "$target_sha" > "$SNAP/target-sha"
   ok "official repo URL now resolves to $SOURCE"
-  ok "created $HERMES_HOME/.skip_upstream_prompt (stops the 'add upstream remote?' prompt)"
+  ok "created $ISKRA_HOME/.skip_upstream_prompt (stops the 'add upstream remote?' prompt)"
 
   step "ready"
   say "your install is unchanged so far. nothing has been updated yet."
@@ -366,7 +366,7 @@ EOF
 cmd_status() {
   resolve_paths
   step "your install"
-  say "HERMES_HOME   $HERMES_HOME"
+  say "ISKRA_HOME   $ISKRA_HOME"
   say "install       $INSTALL_DIR"
   say "desktop data  $USERDATA_DIR ($USERDATA_SOURCE)"
   say "backup root   $BACKUP_ROOT"
@@ -384,7 +384,7 @@ cmd_status() {
   fi
   say "clone         $([ -d "$SNAP/home" ] && echo "present ($(sed -n 's/.*"clone_mode": "\(.*\)",/\1/p' "$SNAP/manifest.json" 2>/dev/null | head -1))" || echo 'none (restored already?)')"
   say "data backup   $([ -f "$SNAP/hermes-backup.zip" ] && echo hermes-backup.zip || echo none)"
-  say "marker        $([ -f "$HERMES_HOME/.skip_upstream_prompt" ] && echo present || echo absent)"
+  say "marker        $([ -f "$ISKRA_HOME/.skip_upstream_prompt" ] && echo present || echo absent)"
   local n=0
   while IFS= read -r _; do n=$((n + 1)); done \
     < <( { git config --global --get-regexp '^url\.' 2>/dev/null || true; git -C "$INSTALL_DIR" config --local --get-regexp '^url\.' 2>/dev/null || true; } )
@@ -421,7 +421,7 @@ cmd_post() {
   local userdata_existed
   userdata_existed="$(sed -n 's/.*"userdata_existed": \([a-z]*\).*/\1/p' "$SNAP/manifest.json" | head -1)"
   step "this will restore:"
-  say "  $HERMES_HOME  (everything except cache/, including the checkout)"
+  say "  $ISKRA_HOME  (everything except cache/, including the checkout)"
   say "  $USERDATA_DIR"
   say "  to how they were at $SNAP"
   confirm "Put everything back from $SNAP?"
@@ -429,15 +429,15 @@ cmd_post() {
   step "stopping this home's gateway"
   local hermes_exe
   hermes_exe="$(resolve_hermes_exe)" || die "no Hermes launcher for $INSTALL_DIR; stop this home's gateway before restoring"
-  HERMES_HOME="$HERMES_HOME" "$hermes_exe" gateway stop \
+  ISKRA_HOME="$ISKRA_HOME" "$hermes_exe" gateway stop \
     || die "could not stop this home's gateway; restore has not started"
   ok "stopped this home's gateway (close the desktop app before restoring its data)"
 
   local aside="$SNAP/replaced"
   [ ! -e "$aside" ] || die "$aside already exists (an interrupted post?) — nothing was changed; move it away and run post again"
 
-  step "restoring your HERMES_HOME"
-  swap_tree "$HERMES_HOME" "$SNAP/home" "$aside/home" cache \
+  step "restoring your ISKRA_HOME"
+  swap_tree "$ISKRA_HOME" "$SNAP/home" "$aside/home" cache \
     || die "restore stopped part-way: the post-update files are in $aside/home, the rest of the clone in $SNAP/home"
   ok "restored (cache/ left as it was)"
 
@@ -461,7 +461,7 @@ cmd_post() {
   ok "deleted the post-update trees ($aside)"
 
   step "done"
-  say "Your HERMES_HOME and the desktop app's data are back exactly as they were."
+  say "Your ISKRA_HOME and the desktop app's data are back exactly as they were."
   say "Open the desktop app once and run 'hermes doctor' to confirm."
   say "Nothing was judged or changed by this script; the backup at $SNAP"
   say "(including hermes-backup.zip) is yours to keep or delete."

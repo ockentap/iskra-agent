@@ -25,7 +25,7 @@ def _git(cwd, *args):
 
 @pytest.mark.parametrize("channel,moves", [("stable", False), ("main", True)])
 def test_rerun_keeps_a_chosen_channel_checkout(tmp_path, monkeypatch, channel, moves):
-    from hermes_cli.update_channel import set_install_channel
+    from iskra_cli.update_channel import set_install_channel
 
     origin, home = tmp_path / "origin", tmp_path / "home"
     install = home / "hermes-agent"
@@ -37,7 +37,7 @@ def test_rerun_keeps_a_chosen_channel_checkout(tmp_path, monkeypatch, channel, m
     release, tip = _git(origin, "rev-parse", "HEAD~1"), _git(origin, "rev-parse", "HEAD")
     _git(tmp_path, "clone", "-q", str(origin), str(install))
     _git(install, "checkout", "-q", "--detach", release)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     set_install_channel(channel, install)
 
     result = subprocess.run(
