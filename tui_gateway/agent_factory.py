@@ -67,7 +67,7 @@ def _resolve_startup_runtime() -> tuple[str, str | None]:
         cfg = full_cfg.get("model") or {}
         current_provider = ((str(cfg.get("provider") or "").strip().lower() if isinstance(cfg, dict) else "")
                             or os.environ.get("ISKRA_INFERENCE_PROVIDER", "").strip().lower() or "auto")
-        # Same owner as HermesCLI/oneshot: ``custom:<name>:<model>`` selects that provider (#73943).
+        # Same owner as IskraCLI/oneshot: ``custom:<name>:<model>`` selects that provider (#73943).
         if route := resolve_startup_model_route(
                 explicit_model, current_provider=current_provider,
                 user_providers=full_cfg.get("providers"), custom_providers=full_cfg.get("custom_providers")):

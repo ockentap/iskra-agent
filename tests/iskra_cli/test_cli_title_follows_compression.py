@@ -11,7 +11,7 @@ from datetime import datetime
 
 import pytest
 
-from cli import HermesCLI
+from cli import IskraCLI
 from persistence.conversation.lineage import CompressionChild
 from persistence.conversation.messages import NewMessage
 from tests.fixtures.gateway_owner import GatewayOwner
@@ -37,7 +37,7 @@ def _rotated(rows, root):
 
 def _cli(store):
     """The CLI on its gateway store, holding the session the owner created for it."""
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     cli._session_db, cli._pending_title = store, None
     cli.model, cli.agent, cli.session_start, cli.conversation_history = "m", None, datetime.now(), []
     cli.session_id = store.open_session(cli)

@@ -130,12 +130,12 @@ def test_disposable_scope_streams_lists_and_never_touches_production(r2_server, 
 @pytest.mark.parametrize('method,path,query,payload,scope,signature', [
     ('GET', '/', {}, EMPTY_SHA, 'us-east-1/service',
      '33399fd3d4a9d6104710c7c04005f7c959f8b1f8bf41b823587ed36b079e453f'),
-    ('PUT', '/hermes-releases/HermesBundled-0.28.0-win-x64.msix', {},
+    ('PUT', '/hermes-releases/IskraBundled-0.28.0-win-x64.msix', {},
      '44ce7dd67c959e0d3524ffac1771dfbba87d2b6b4b4e99e42034a8b803f8b072', 'auto/s3',
      '05ba50acfb54042fac330848af50877e5fb477c4f2063c2f77f9cc80855eb1e9'),
-    ('GET', '/hermes-releases', {'list-type': '2', 'prefix': 'HermesBundled-0.28.0-', 'max-keys': '1000'},
+    ('GET', '/hermes-releases', {'list-type': '2', 'prefix': 'IskraBundled-0.28.0-', 'max-keys': '1000'},
      EMPTY_SHA, 'auto/s3', '3ec423c452a318664c85fbcc25667ad07201aedce688e3bb6b345b4baaa39d90'),
-    ('DELETE', '/hermes-releases/HermesBundled-0.28.0+canary.20260818T000000Z-win-arm64.msix', {},
+    ('DELETE', '/hermes-releases/IskraBundled-0.28.0+canary.20260818T000000Z-win-arm64.msix', {},
      EMPTY_SHA, 'auto/s3', '40dba7bf7356837cf496d950605dfc2c62d82ca2b30aa45c8c0dc8dab7bc1bd1'),
 ])
 def test_independent_sigv4_vectors(method, path, query, payload, scope, signature):
@@ -147,7 +147,7 @@ def test_independent_sigv4_vectors(method, path, query, payload, scope, signatur
         signed = 'host;x-amz-content-sha256;x-amz-date'
     encoded = canonical_query(query)
     if query:
-        assert encoded == 'list-type=2&max-keys=1000&prefix=HermesBundled-0.28.0-'
+        assert encoded == 'list-type=2&max-keys=1000&prefix=IskraBundled-0.28.0-'
     region, service = scope.split('/')
     assert _auth(method=method, host=host, path=path, query=encoded, headers=headers,
                  payload_hash=payload, region=region, service=service) == (
@@ -158,12 +158,12 @@ def test_independent_sigv4_vectors(method, path, query, payload, scope, signatur
 # ── Encoding / layout helpers ───────────────────────────────────────────────
 
 def test_rfc3986_encode_escapes_the_aws_reserved_set_keeps_unreserved():
-    assert rfc3986_encode("HermesBundled-0.28.0-win-x64.msix") == "HermesBundled-0.28.0-win-x64.msix"
+    assert rfc3986_encode("IskraBundled-0.28.0-win-x64.msix") == "IskraBundled-0.28.0-win-x64.msix"
     assert rfc3986_encode("a b!'()*c") == "a%20b%21%27%28%29%2Ac"
 
 
 def test_encode_key_path_encodes_segment_wise_preserves_separators():
-    assert encode_key_path("HermesBundled-0.28.0-win-x64.msix") == "HermesBundled-0.28.0-win-x64.msix"
+    assert encode_key_path("IskraBundled-0.28.0-win-x64.msix") == "IskraBundled-0.28.0-win-x64.msix"
     assert encode_key_path("a b/c d") == "a%20b/c%20d"
 
 
@@ -192,7 +192,7 @@ def test_relative_artifact_path_rejects_windows_reserved_names_without_ntpath(mo
         check(bad)
     # Real artifact names, including the nested Termux receipt shape, pass.
     for good in ("app.msix", "deb/pool/hermes_0.28.0_aarch64.deb",
-                 "HermesBundled-0.28.0-win-x64.msix", "key.asc", "com10.txt",
+                 "IskraBundled-0.28.0-win-x64.msix", "key.asc", "com10.txt",
                  "xcom1.tar.gz", "hermes-agent-setup.exe"):
         assert r2.relative_artifact_path(good) == good
 
@@ -201,7 +201,7 @@ def test_relative_artifact_path_rejects_windows_reserved_names_without_ntpath(mo
 def test_download_page_keys_and_public_urls():
     assert channel_page_key_for("stable") == "releases/stable/index.html"
     assert channel_page_key_for("canary") == "releases/canary/index.html"
-    assert r2.channel_dmg_key_for("stable") == "releases/darwin/stable/HermesBundled-mac-arm64.dmg"
+    assert r2.channel_dmg_key_for("stable") == "releases/darwin/stable/IskraBundled-mac-arm64.dmg"
     commit = "a" * 40
     assert commit_page_key_for(commit) == f"releases/commit/{commit}/index.html"
     assert commit_prefix_for(commit) == f"releases/commit/{commit}/"
@@ -245,7 +245,7 @@ def test_channel_public_base_defaults_to_production(monkeypatch):
     ('releases/canary/index.html', 'text/html; charset=utf-8', False),
     (f'releases/commit/{"a" * 40}/index.html', 'text/html; charset=utf-8', False),
     ('releases/tag/v1.2.3/app.dmg', None, None),
-    ('releases/darwin/stable/HermesBundled-mac-arm64.dmg', None, False),
+    ('releases/darwin/stable/IskraBundled-mac-arm64.dmg', None, False),
     ('releases/tag/v1.2.3/latest-mac.yml', None, None),
     ('releases/termux/canary/key.asc', 'text/plain', False),
     ('releases/termux/canary/dists/hermes-canary/InRelease', 'text/plain', False),
@@ -276,7 +276,7 @@ def test_canonical_request_reads_mixed_case_header_values():
         "Content-Type": "application/msix",
     }
     canon = canonical_request(
-        "PUT", "/hermes-releases/HermesBundled-0.28.0-win-x64.msix", "", headers, body_hash
+        "PUT", "/hermes-releases/IskraBundled-0.28.0-win-x64.msix", "", headers, body_hash
     )
     assert "content-type:application/msix" in canon
     assert "undefined" not in canon
@@ -289,31 +289,31 @@ CANARY_FEED_XML = (
     '<?xml version="1.0" encoding="utf-8"?>\n'
     '<AppInstaller Uri="https://r2.example/releases/win32/canary/canary.appinstaller" '
     'Version="0.27.2.9" xmlns="http://schemas.microsoft.com/appx/appinstaller/2017/2">\n'
-    '  <MainPackage Name="NousResearch.HermesBundled" Publisher="CN=..." Version="0.27.2.9" '
-    'Uri="https://r2.example/releases/win32/canary/HermesBundled-0.27.2.9-win.msixbundle" />\n'
+    '  <MainPackage Name="NousResearch.IskraBundled" Publisher="CN=..." Version="0.27.2.9" '
+    'Uri="https://r2.example/releases/win32/canary/IskraBundled-0.27.2.9-win.msixbundle" />\n'
     "</AppInstaller>\n"
 )
 
 
 def test_referenced_feed_bundle_filenames_reads_main_package_only():
     names = referenced_feed_bundle_filenames(CANARY_FEED_XML)
-    assert names == ["HermesBundled-0.27.2.9-win.msixbundle"]
+    assert names == ["IskraBundled-0.27.2.9-win.msixbundle"]
     # The AppInstaller ROOT Uri (the feed pointer itself) must NOT count.
     assert "canary.appinstaller" not in names
     assert referenced_feed_bundle_filenames("") == []
     assert referenced_feed_bundle_filenames("<html>ServiceUnavailable</html>") == []
     # A bundle Uri OUTSIDE MainPackage/MainBundle is not a reference.
-    assert referenced_feed_bundle_filenames('<Foo Uri="https://x/HermesBundled-1.0.0-win.msixbundle" />') == []
+    assert referenced_feed_bundle_filenames('<Foo Uri="https://x/IskraBundled-1.0.0-win.msixbundle" />') == []
 
 
 def test_feed_referenced_keys_protects_bundle_and_absolute_tag_uris():
     tag_feed = CANARY_FEED_XML.replace(
-        'Uri="https://r2.example/releases/win32/canary/HermesBundled-0.27.2.9-win.msixbundle"',
-        'Uri="https://r2.example/releases/tag/canary.20260829T000000Z-v0.27.2/HermesBundled-0.27.2-win-x64.msix"',
+        'Uri="https://r2.example/releases/win32/canary/IskraBundled-0.27.2.9-win.msixbundle"',
+        'Uri="https://r2.example/releases/tag/canary.20260829T000000Z-v0.27.2/IskraBundled-0.27.2-win-x64.msix"',
     )
     keys = feed_referenced_keys("releases/win32/canary", tag_feed)
-    assert "releases/win32/canary/HermesBundled-0.27.2-win-x64.msix" in keys
-    assert "releases/tag/canary.20260829T000000Z-v0.27.2/HermesBundled-0.27.2-win-x64.msix" in keys
+    assert "releases/win32/canary/IskraBundled-0.27.2-win-x64.msix" in keys
+    assert "releases/tag/canary.20260829T000000Z-v0.27.2/IskraBundled-0.27.2-win-x64.msix" in keys
 
 
 CANARY_DIR = "releases/win32/canary"
@@ -693,13 +693,13 @@ def test_put_immutable_conflict_verifies_remote_bytes(r2_server):
     import tempfile
 
     existing = b"already published artifact"
-    key = "releases/tag/v0.28.0/HermesBundled-0.28.0-mac-arm64.zip"
+    key = "releases/tag/v0.28.0/IskraBundled-0.28.0-mac-arm64.zip"
     r2_server.store[key] = (existing, '"etag-1"')
     with tempfile.NamedTemporaryFile(delete=False) as handle:
         handle.write(existing)
         path = handle.name
     try:
-        r2.put("v0.28.0", "HermesBundled-0.28.0-mac-arm64.zip", path, immutable=True)
+        r2.put("v0.28.0", "IskraBundled-0.28.0-mac-arm64.zip", path, immutable=True)
     finally:
         os.unlink(path)
     # Nothing was overwritten: the remote bytes are unchanged.
@@ -709,14 +709,14 @@ def test_put_immutable_conflict_verifies_remote_bytes(r2_server):
 def test_put_immutable_conflict_with_corrupt_remote_fails(r2_server):
     import tempfile
 
-    key = "releases/tag/v0.28.0/HermesBundled-0.28.0-mac-x64.zip"
+    key = "releases/tag/v0.28.0/IskraBundled-0.28.0-mac-x64.zip"
     r2_server.store[key] = (b"corrupt different bytes", '"etag-1"')
     with tempfile.NamedTemporaryFile(delete=False) as handle:
         handle.write(b"local truth")
         path = handle.name
     try:
         with pytest.raises(ValueError, match="checksum mismatch"):
-            r2.put("v0.28.0", "HermesBundled-0.28.0-mac-x64.zip", path, immutable=True)
+            r2.put("v0.28.0", "IskraBundled-0.28.0-mac-x64.zip", path, immutable=True)
     finally:
         os.unlink(path)
     assert r2_server.store[key][0] == b"corrupt different bytes"
@@ -743,7 +743,7 @@ def test_real_prune_retention_and_second_feed_failure(r2_server, capsys, bad_fee
     tag_reference = 'releases/tag/canary.20260801T000000Z-v0.27.2/live.msixbundle'
     second = f'<AppInstaller><MainBundle Uri="https://cdn.example/{tag_reference}" /></AppInstaller>'
     doomed = {f'{CANARY_DIR}/old.msixbundle', 'releases/tag/canary.20260801T000000Z-v0.27.2/old.zip'}
-    kept = {f'{CANARY_DIR}/HermesBundled-0.27.2.9-win.msixbundle', f'{CANARY_DIR}/live.msixbundle',
+    kept = {f'{CANARY_DIR}/IskraBundled-0.27.2.9-win.msixbundle', f'{CANARY_DIR}/live.msixbundle',
             f'{CANARY_DIR}/fresh.msixbundle', f'{CANARY_DIR}/unknown.msixbundle', tag_reference,
             'releases/win32/stable/old.msixbundle', 'releases/unknown/old.msixbundle',
             'releases/tag/v0.28.0/old.zip', 'releases/tag/canary.20260904T000000Z-v0.28.0/today.zip'}
@@ -896,7 +896,7 @@ def test_canonical_header_whitespace_is_collapsed():
 
 def test_copy_object_sends_signed_server_side_copy_and_verifies_destination(r2_server, monkeypatch):
     creds, base, bucket = r2.credentials()
-    src_key = "releases/tag/rc.3-v0.22.0/HermesBundled-0.22.0-mac-arm64.dmg"
+    src_key = "releases/tag/rc.3-v0.22.0/IskraBundled-0.22.0-mac-arm64.dmg"
     dest_key = r2.channel_dmg_key_for("stable")
     payload = b"signed dmg bytes for server-side copy"
     r2_server.store[src_key] = (payload, '"src-etag"')
@@ -913,7 +913,7 @@ def test_copy_object_sends_signed_server_side_copy_and_verifies_destination(r2_s
         dest_key,
         NOW,
         content_type="application/x-apple-diskimage",
-        content_disposition='attachment; filename="HermesBundled-mac-arm64.dmg"',
+        content_disposition='attachment; filename="IskraBundled-mac-arm64.dmg"',
         metadata={"sha256": hashlib.sha256(payload).hexdigest(), "release": "v0.22.0"},
     )
 
@@ -924,7 +924,7 @@ def test_copy_object_sends_signed_server_side_copy_and_verifies_destination(r2_s
     assert put_headers["x-amz-metadata-directive"] == "REPLACE"
     assert put_headers["Cache-Control"] == "no-store"
     assert put_headers["Content-Type"] == "application/x-apple-diskimage"
-    assert put_headers["Content-Disposition"] == 'attachment; filename="HermesBundled-mac-arm64.dmg"'
+    assert put_headers["Content-Disposition"] == 'attachment; filename="IskraBundled-mac-arm64.dmg"'
     assert put_headers["Content-Length"] == "0"
     assert put_headers["x-amz-content-sha256"] == EMPTY_SHA
     assert all(headers["authorization"].startswith("AWS4-HMAC-SHA256 ") for _, _, headers in r2_server.requests)
@@ -973,7 +973,7 @@ def test_copy_object_sends_signed_server_side_copy_and_verifies_destination(r2_s
 def test_copy_object_spends_one_retry_budget(r2_server, monkeypatch):
     """R2 503s and dropped connections share copy_object's three attempts, not three per attempt."""
     creds, base, bucket = r2.credentials()
-    src_key = "releases/tag/rc.3-v0.22.0/HermesBundled-0.22.0-mac-arm64.dmg"
+    src_key = "releases/tag/rc.3-v0.22.0/IskraBundled-0.22.0-mac-arm64.dmg"
     dest_key = r2.channel_dmg_key_for("stable")
     payload = b"signed dmg bytes for server-side copy"
     r2_server.store[src_key] = (payload, '"src-etag"')
@@ -997,7 +997,7 @@ def test_copy_object_stays_inside_disposable_scope(r2_server, monkeypatch):
     monkeypatch.setenv("GITHUB_REPOSITORY_ID", "12345")
     scope = R2Scope.configured()
     creds, base, bucket = r2.credentials()
-    src_key = "releases/tag/rc.1-v1.0.0/HermesBundled-1.0.0-mac-arm64.dmg"
+    src_key = "releases/tag/rc.1-v1.0.0/IskraBundled-1.0.0-mac-arm64.dmg"
     dest_key = r2.channel_dmg_key_for("stable")
     r2_server.store[dest_key] = (b"production dmg sentinel", '"prod"')
     r2_server.store[scope.key(src_key)] = (b"disposable dmg payload", '"disp"')

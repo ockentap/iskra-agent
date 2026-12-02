@@ -64,9 +64,9 @@ repair a pointer.
 
 Promotion replaces the stable downloads page at `releases/stable/index.html` and
 the unversioned stable macOS Apple Silicon installer at
-`releases/darwin/stable/HermesBundled-mac-arm64.dmg` (server-side R2 `CopyObject`
+`releases/darwin/stable/IskraBundled-mac-arm64.dmg` (server-side R2 `CopyObject`
 from the accepted attempt archive, served with `Cache-Control: no-store` and
-`Content-Disposition: attachment; filename="HermesBundled-mac-arm64.dmg"`) on
+`Content-Disposition: attachment; filename="IskraBundled-mac-arm64.dmg"`) on
 the R2 public origin, alongside `releases/darwin/stable/stable-mac.yml` and
 `releases/win32/stable/stable.appinstaller`. Canary tag builds own
 `releases/canary/index.html`, and a commit build owns only its claim archive's
@@ -191,7 +191,7 @@ What a release publishes follows what it built:
   manifest with exactly the targets it built, and submits the Store bundle when
   `windows-store` is on. A Store-only release has no package rows, only the Store
   bundle file, and moves no channel. The protected R2 stable head, the App Installer and macOS
-  feeds, the unversioned stable macOS DMG (`releases/darwin/stable/HermesBundled-mac-arm64.dmg`),
+  feeds, the unversioned stable macOS DMG (`releases/darwin/stable/IskraBundled-mac-arm64.dmg`),
   the APT channel, downloads page (`releases/stable/index.html`),
   `releases/stable/release-candidates.json` and the signed-package baseline stay
   on the previous full release. Source checkouts of the official repository on

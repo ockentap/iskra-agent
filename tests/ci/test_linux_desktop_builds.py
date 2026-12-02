@@ -167,7 +167,7 @@ def test_linux_stage_archives_the_appimage_under_its_tag_only(tmp_path, r2_serve
     (unpacked / "manifest.json").write_text("{}")
     from iskra_cli.update_channel import release_version
 
-    image = release / f"HermesBundled-{release_version(CANARY_TAG)}-linux-{arch}.AppImage"
+    image = release / f"IskraBundled-{release_version(CANARY_TAG)}-linux-{arch}.AppImage"
     image.write_bytes(b"AppImage transport fixture")
     (release / "builder-debug.yml").write_text("unstaged: true\n")
     expected_feed = "canary-linux.yml" if arch == "x64" else "canary-linux-arm64.yml"

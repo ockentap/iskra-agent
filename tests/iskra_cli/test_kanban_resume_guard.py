@@ -110,7 +110,7 @@ def test_guard_fails_open_on_probe_error(tmp_path):
 # ── CLI startup --resume / -c ────────────────────────────────────────
 
 def _make_cli(resume=None):
-    from cli import HermesCLI
+    from cli import IskraCLI
     import cli as _cli_mod
 
     _clean_config = {
@@ -125,7 +125,7 @@ def _make_cli(resume=None):
         patch.dict("os.environ", {"LLM_MODEL": "", "ISKRA_MAX_ITERATIONS": ""}, clear=False),
         patch.dict(_cli_mod.__dict__, {"CLI_CONFIG": _clean_config}),
     ):
-        return HermesCLI(resume=resume)
+        return IskraCLI(resume=resume)
 
 
 def test_startup_resume_refuses_kanban_session_and_starts_fresh(tmp_path):

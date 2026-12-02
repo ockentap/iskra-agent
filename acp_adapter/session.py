@@ -671,7 +671,7 @@ class SessionManager:
         # join a slow-but-reachable server would be invisible all session. ensure_* also
         # (re)starts discovery if the entry spawn never ran or connected zero servers.
         # Bounded by ``mcp_discovery_timeout`` (config.yaml, ~1.5s); late servers are
-        # picked up by HermesACPAgent._schedule_mcp_late_refresh.
+        # picked up by IskraACPAgent._schedule_mcp_late_refresh.
         try:
             from iskra_cli.mcp_startup import ensure_mcp_discovery_before_agent_build
 

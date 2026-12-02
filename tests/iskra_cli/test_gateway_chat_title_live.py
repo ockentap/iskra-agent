@@ -1,4 +1,4 @@
-"""Title-keyed resume on the classic CLI (main's HermesCLI, gateway-backed) against an ordinary daemon.
+"""Title-keyed resume on the classic CLI (main's IskraCLI, gateway-backed) against an ordinary daemon.
 The CLI process may read state.db but never writes it: the gateway is the single writer."""
 import json
 import os

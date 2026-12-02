@@ -643,7 +643,7 @@ def test_a_project_resumed_after_w_is_sent_not_the_w_worktree(store, monkeypatch
 
 
 def test_explicit_reasoning_max_turns_and_checkpoints_reach_session_create(store, monkeypatch):
-    """Main's HermesCLI built AIAgent with the run's `--reasoning`, `--max-turns` and `--checkpoints`;
+    """Main's IskraCLI built AIAgent with the run's `--reasoning`, `--max-turns` and `--checkpoints`;
     the gateway now builds the agent, so `session.create` must carry them or the run silently uses
     the profile default. Unset flags stay unset (the gateway resolves the profile default)."""
     from types import SimpleNamespace
@@ -902,7 +902,7 @@ def test_clear_banner_shows_the_new_gateway_sessions_tools_and_short_label(store
     session's snapshot (its MCP tools, main's 8-character label), as the startup banner does; this
     process's own tool registry has no MCP servers and is never walked."""
     import cli as cli_mod
-    from cli import HermesCLI
+    from cli import IskraCLI
     db, client = store
     canonical = "local-ab12cd34" + "e" * 56
     info = {**INFO, "tools": {"file": ["read_file"], "mcp-zeta": ["mcp__zeta__ro_probe"]}}
@@ -917,7 +917,7 @@ def test_clear_banner_shows_the_new_gateway_sessions_tools_and_short_label(store
     monkeypatch.setattr(cli_mod, "get_tool_definitions", lambda **_kw: pytest.fail("walked the CLI's registry"))
     monkeypatch.setattr(cli_mod, "_cprint", lambda *_a: None)
     monkeypatch.setattr("shutil.get_terminal_size", lambda *_a: types.SimpleNamespace(columns=200, lines=50))
-    shell = HermesCLI.__new__(HermesCLI)
+    shell = IskraCLI.__new__(IskraCLI)
     shell.__dict__.update(
         _session_db=db, session_id="local-old", compact=False, model="fake-model", provider="custom",
         enabled_toolsets=["hermes-cli"], disabled_toolsets=[], agent=None,

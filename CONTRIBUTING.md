@@ -297,7 +297,7 @@ See [Package management](website/docs/reference/package-management.md) for PM co
 ```
 hermes-agent/
 ├── run_agent.py              # AIAgent facade (~1.5k LOC) — the turn loop lives in agent/conversation_loop.py + agent/turn_*.py
-├── cli.py                    # HermesCLI class — interactive CLI orchestrator (~4.6k LOC + iskra_cli/cli_*_mixin.py)
+├── cli.py                    # IskraCLI class — interactive CLI orchestrator (~4.6k LOC + iskra_cli/cli_*_mixin.py)
 ├── model_tools.py            # Tool orchestration (thin layer over tools/registry.py)
 ├── toolsets.py               # Tool groupings and presets (hermes-cli, hermes-telegram, etc.)
 ├── iskra_state.py           # SessionDB facade (~1.4k LOC); implementation in hermes_state_*.py (21 siblings) — FTS5 search, session titles
@@ -316,7 +316,7 @@ hermes-agent/
 │
 ├── iskra_cli/               # CLI command implementations
 │   ├── main.py                   # Entry point, argument parsing, command dispatch
-│   ├── cli_*_mixin.py            # HermesCLI mixins (slash commands, display, session, ...)
+│   ├── cli_*_mixin.py            # IskraCLI mixins (slash commands, display, session, ...)
 │   ├── config.py                 # Config management, migration, env var definitions
 │   ├── setup.py                  # Interactive setup wizard
 │   ├── auth.py                   # Provider resolution, OAuth, Nous Portal (facade + auth_*.py siblings)

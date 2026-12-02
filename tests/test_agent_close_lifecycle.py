@@ -186,9 +186,9 @@ class TestPromptBackgroundClosesAgent:
 
 
 def _make_cli():
-    from cli import HermesCLI
+    from cli import IskraCLI
 
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     cli._background_task_counter = 0
     cli._background_tasks = {}
     cli._agent_running = False

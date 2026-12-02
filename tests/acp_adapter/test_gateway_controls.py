@@ -1,7 +1,7 @@
 """ACP controls retain generation fences and reject unavailable mutations."""
 import pytest
 
-from acp_adapter.server import HermesACPAgent
+from acp_adapter.server import IskraACPAgent
 from iskra_cli.gateway_client import GatewayClientError
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_messages, seed_session
@@ -9,7 +9,7 @@ from tests.fixtures.storage_seed import seed_messages, seed_session
 
 @pytest.mark.asyncio
 async def test_cancel_uses_observed_generation_and_mutations_fail_explicitly(tmp_path):
-    agent = HermesACPAgent()
+    agent = IskraACPAgent()
     calls = []
 
     class RPC:
@@ -47,7 +47,7 @@ async def test_cancel_uses_observed_generation_and_mutations_fail_explicitly(tmp
 @pytest.mark.asyncio
 async def test_gateway_acp_catalog_does_not_boot_a_runtime(tmp_path, monkeypatch):
     monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-    agent = HermesACPAgent()
+    agent = IskraACPAgent()
     assert (await agent.list_sessions()).sessions == []
     assert not (tmp_path / "state.db").exists()
     with open_persistence(profile_scope(home=tmp_path)) as db:
@@ -62,8 +62,8 @@ async def test_gateway_acp_advertises_every_session_capability_it_implements(tmp
     """Editors gate fork/list/resume UI on initialize; the gateway projection implements all three."""
     from acp_adapter.session import SessionManager
     monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-    gateway = HermesACPAgent()
-    in_process = HermesACPAgent(session_manager=SessionManager(agent_factory=object))
+    gateway = IskraACPAgent()
+    in_process = IskraACPAgent(session_manager=SessionManager(agent_factory=object))
     advertised = (await gateway.initialize(protocol_version=1)).agent_capabilities.session_capabilities
     expected = (await in_process.initialize(protocol_version=1)).agent_capabilities.session_capabilities
     assert advertised.model_dump(exclude_none=True) == expected.model_dump(exclude_none=True)

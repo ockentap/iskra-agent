@@ -7,9 +7,9 @@ import pytest
 
 
 def _host(tool_progress="all"):
-    from cli import HermesCLI
+    from cli import IskraCLI
 
-    host = HermesCLI.__new__(HermesCLI)
+    host = IskraCLI.__new__(IskraCLI)
     host.tool_progress_mode = tool_progress
     host._focus_view_enabled = False
     host._focus_saved_tool_progress = None
@@ -21,9 +21,9 @@ def _host(tool_progress="all"):
 
 def _run(host, command):
     """Dispatch *command* the way ``process_command`` does (handler name + whether it gets the text)."""
-    from cli import HermesCLI
+    from cli import IskraCLI
 
-    name, pass_command = HermesCLI._slash_handler(command.split()[0][1:])
+    name, pass_command = IskraCLI._slash_handler(command.split()[0][1:])
     getattr(host, name)(*([command] if pass_command else []))
 
 

@@ -9,7 +9,7 @@ hermes-agent/
 ├── run_agent.py          # AIAgent — core conversation loop
 ├── model_tools.py        # Tool discovery and dispatch
 ├── toolsets.py           # Toolset definitions
-├── cli.py                # Interactive CLI (HermesCLI)
+├── cli.py                # Interactive CLI (IskraCLI)
 ├── persistence/          # Session storage contracts; persistence/sqlite/ is the SQLite store
 ├── persistence_assembly.py # open_persistence(): opens a profile's store
 ├── agent/                # Prompt builder, context compression, memory, model routing, credential pooling, skill dispatch

@@ -61,7 +61,7 @@ def test_public_smoke_fetches_the_receipt_bound_native_format(tmp_path, r2_serve
     release = tmp_path / 'apps/desktop/release'
     release.mkdir(parents=True)
     suffix = f'mac-{arch}.{fmt}' if platform == 'darwin' else ('win.msixbundle' if fmt == 'msixbundle' else f'win-{arch}.msix')
-    filename = f'HermesBundled-0.28.0-{suffix}'
+    filename = f'IskraBundled-0.28.0-{suffix}'
     payload = b'transport fixture only: not a deployable package'
     (release / filename).write_bytes(payload)
     (release / ('Store-' + filename)).write_bytes(b'not eligible')
@@ -71,7 +71,7 @@ def test_public_smoke_fetches_the_receipt_bound_native_format(tmp_path, r2_serve
     if platform == 'darwin':
         # The producer stages all of its formats together; smoke selects one.
         for ext in ('dmg', 'zip', 'zip.blockmap'):
-            (release / f'HermesBundled-0.28.0-mac-{arch}.{ext}').write_bytes(payload)
+            (release / f'IskraBundled-0.28.0-mac-{arch}.{ext}').write_bytes(payload)
         (release / f'{arch}-canary-mac.yml').write_bytes(payload)
     staged = shell_step(tmp_path, r2_server, '', '', {**env, 'TARGET': f'{platform}-{arch}'},
                         script=stage_step(jobs[producer])['run'])
@@ -98,7 +98,7 @@ def test_public_smoke_fetches_the_receipt_bound_linux_appimage(tmp_path, r2_serv
     release = tmp_path / 'apps/desktop/release'
     release.mkdir(parents=True)
     target = f'linux-{arch}'
-    filename = f'HermesBundled-0.28.0-linux-{appimage_arch}.AppImage'
+    filename = f'IskraBundled-0.28.0-linux-{appimage_arch}.AppImage'
     payload = b'AppImage transport fixture only'
     (release / filename).write_bytes(payload)
     (release / ('canary-linux.yml' if arch == 'x64' else 'canary-linux-arm64.yml')).write_bytes(b'version: fixture\n')
@@ -130,7 +130,7 @@ def test_public_smoke_fetches_the_receipt_bound_linux_appimage(tmp_path, r2_serv
 @pytest.mark.parametrize('fault', ['missing', 'ambiguous', 'wrong-commit', 'corrupt'])
 def test_download_faults_never_export_an_accepted_artifact(tmp_path, r2_server, fault):
     env = transport_env(tmp_path, r2_server, commit=True)
-    filename = 'HermesBundled-0.28.0-win-x64.msix'
+    filename = 'IskraBundled-0.28.0-win-x64.msix'
     payload = b'inert integrity fixture'
     row = {'path': filename, 'size': len(payload), 'sha256': hashlib.sha256(payload).hexdigest()}
     receipt = {'schema': 2, 'commit': 'b' * 40 if fault == 'wrong-commit' else SHA,
@@ -140,7 +140,7 @@ def test_download_faults_never_export_an_accepted_artifact(tmp_path, r2_server, 
     if fault == 'missing':
         receipt['files'] = [{**row, 'path': 'Store-' + filename}]
     elif fault == 'ambiguous':
-        second = 'HermesBundled-0.29.0-win-x64.msix'
+        second = 'IskraBundled-0.29.0-win-x64.msix'
         receipt['files'].append({**row, 'path': second})
         r2_server.store[prefix + second] = (payload, '"e"')
     r2_server.store[prefix + 'handoff-win32-x64.json'] = (json.dumps(receipt).encode(), '"e"')

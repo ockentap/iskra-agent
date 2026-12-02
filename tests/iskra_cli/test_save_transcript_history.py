@@ -36,7 +36,7 @@ def _cli_save(db, fmt, out):
     with open_persistence_reader(store_location(db.scope)) as reader, contextlib.redirect_stdout(printed):
         stub = SimpleNamespace(_session_db=SimpleNamespace(persistence=reader), session_id="s1",
                                conversation_history=[], model="m", session_start=datetime(2026, 1, 1))
-        cli.HermesCLI.save_conversation(stub, f"/save {fmt} {out}")
+        cli.IskraCLI.save_conversation(stub, f"/save {fmt} {out}")
     return out.read_text(encoding="utf-8") if out.exists() else printed.getvalue()
 
 

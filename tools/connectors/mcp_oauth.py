@@ -28,10 +28,10 @@ def probe_with_rollback(
     values there, so they land with the authorization and never before it."""
     from iskra_cli.mcp_config import _oauth_tokens_present, _probe_single_server
     from tools.mcp.dashboard_oauth import exception_message
-    from tools.mcp.oauth import HermesTokenStorage, login_connect_timeout
+    from tools.mcp.oauth import IskraTokenStorage, login_connect_timeout
     from tools.mcp.oauth_manager import get_manager
     manager = get_manager()
-    storage = HermesTokenStorage(server_name)
+    storage = IskraTokenStorage(server_name)
     # An attempt that replaced a still-running one starts from that one's half-written files, so
     # it carries the older attempt's snapshot: the state from before either of them.
     backup = getattr(flow, "inherited_backup", None) or storage.snapshot()

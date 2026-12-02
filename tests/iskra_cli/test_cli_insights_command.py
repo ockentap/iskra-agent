@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from cli import HermesCLI
+from cli import IskraCLI
 from iskra_cli.main_agent_cmds import cmd_insights
 
 
@@ -40,7 +40,7 @@ def _reader_door():
 
 
 def _run_show_insights(command: str):
-    cli_obj = HermesCLI.__new__(HermesCLI)
+    cli_obj = IskraCLI.__new__(IskraCLI)
     door = _reader_door()
     _InsightsEngineStub.calls = []
     _InsightsEngineStub.engines = []
@@ -70,7 +70,7 @@ def test_cli_insights_keeps_days_flag_and_source(capsys):
 def test_insights_skips_open_when_store_missing(capsys, existing_store):
     # Fresh install: no state.db yet → no open at all (a read-only open needs an existing file).
     existing_store.unlink()
-    for run in (lambda: HermesCLI.__new__(HermesCLI)._show_insights("/insights 7"),
+    for run in (lambda: IskraCLI.__new__(IskraCLI)._show_insights("/insights 7"),
                 lambda: cmd_insights(SimpleNamespace(days=30, source=None))):
         with patch("persistence_assembly.open_persistence_reader") as door:
             run()
@@ -79,7 +79,7 @@ def test_insights_skips_open_when_store_missing(capsys, existing_store):
 
 
 def test_show_insights_opens_read_only(existing_store):
-    cli_obj = HermesCLI.__new__(HermesCLI)
+    cli_obj = IskraCLI.__new__(IskraCLI)
     door = _reader_door()
     with patch("persistence_assembly.open_persistence_reader", door), \
          patch("agent.insights.InsightsEngine", _InsightsEngineStub):

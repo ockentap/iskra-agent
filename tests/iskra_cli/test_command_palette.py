@@ -2,11 +2,11 @@
 
 from types import SimpleNamespace
 
-from cli import HermesCLI
+from cli import IskraCLI
 
 
 def _bare_cli():
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     return cli
 
 

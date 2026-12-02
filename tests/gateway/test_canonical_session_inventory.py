@@ -79,7 +79,7 @@ async def test_created_session_snapshot_carries_inventory_for_frozen_toolsets(tm
 @pytest.mark.asyncio
 async def test_cli_surface_snapshot_carries_main_cli_toolsets_and_startup_warnings(tmp_path, monkeypatch, repo):
     """``source: cli`` is the classic CLI surface: exactly main's ``_get_platform_tools(cfg, 'cli')`` and
-    the warnings main's HermesCLI printed under its banner, computed in the process that runs the tools."""
+    the warnings main's IskraCLI printed under its banner, computed in the process that runs the tools."""
     from gateway import run
     from gateway.config import GatewayConfig
     from gateway.session import SessionStore
@@ -118,7 +118,7 @@ async def test_cli_surface_snapshot_carries_main_cli_toolsets_and_startup_warnin
 
 @pytest.mark.asyncio
 async def test_cli_surface_counts_kanban_skills_like_main_cli_without_leaking(tmp_path, monkeypatch, repo):
-    """Main's ``cmd_chat`` pins ``ISKRA_KANBAN_BOARD`` before HermesCLI starts, so its banner lists
+    """Main's ``cmd_chat`` pins ``ISKRA_KANBAN_BOARD`` before IskraCLI starts, so its banner lists
     ``environments: [kanban]`` skills. A CLI-surface snapshot counts them; other surfaces and the
     process-wide catalog do not."""
     from gateway import run

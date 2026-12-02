@@ -23,7 +23,7 @@ from urllib.request import Request, urlopen
 
 
 def probe(surface, scenario, directory):
-    from cli import HermesCLI
+    from cli import IskraCLI
     from persistence_assembly import open_persistence_reader
     from tools import process_registry as pr
     from agent.completion_notices.rendering import format_process_notification
@@ -48,7 +48,7 @@ def probe(surface, scenario, directory):
     thread = threading.Thread(target=wire.serve_forever, daemon=True)
     thread.start()
     session = {'session_key': 'backlog-owner', 'history_lock': threading.RLock()}
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     cli.session_id = session['session_key']
     cli._session_db = None
     cli._pending_input = queue.Queue()

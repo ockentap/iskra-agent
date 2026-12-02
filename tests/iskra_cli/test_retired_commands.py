@@ -4,13 +4,13 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 import cli as cli_mod
-from cli import HermesCLI
+from cli import IskraCLI
 from iskra_cli.commands import (
     RETIRED_COMMANDS, resolve_command, retired_command_notice, should_bypass_active_session)
 
 
 def _make_cli():
-    cli_obj = HermesCLI.__new__(HermesCLI)
+    cli_obj = IskraCLI.__new__(IskraCLI)
     cli_obj.config = {}
     cli_obj.console = MagicMock()
     cli_obj.agent = None
@@ -49,7 +49,7 @@ def test_cli_answers_a_retired_name_and_runs_nothing(typed):
     cli_obj = _make_cli()
     printed = []
     with patch.object(cli_mod, "_cprint", printed.append), \
-            patch.object(HermesCLI, "_process_unregistered_slash", side_effect=AssertionError("ran")):
+            patch.object(IskraCLI, "_process_unregistered_slash", side_effect=AssertionError("ran")):
         assert cli_obj.process_command(f"/{typed} extra args") is True
     assert printed == [retired_command_notice(typed)]
 
@@ -59,7 +59,7 @@ def test_cli_answers_a_retired_name_and_runs_nothing(typed):
     ("import", "_handle_import_command")])
 def test_backup_subcommands_run_the_old_handlers(sub, method):
     cli_obj = _make_cli()
-    with patch.object(HermesCLI, method) as handler:
+    with patch.object(IskraCLI, method) as handler:
         cli_obj.process_command(f"/backup {sub} a b")
     handler.assert_called_once_with(f"/{sub} a b")
 
@@ -71,7 +71,7 @@ def test_bare_backup_lists_its_three_subcommands(capsys):
 
 
 def test_cli_platforms_pause_points_at_a_chat(capsys):
-    with patch.object(HermesCLI, "_show_gateway_status", side_effect=AssertionError("status ran")):
+    with patch.object(IskraCLI, "_show_gateway_status", side_effect=AssertionError("status ran")):
         _make_cli().process_command("/platforms pause telegram")
     assert "/platforms pause" in capsys.readouterr().out
 

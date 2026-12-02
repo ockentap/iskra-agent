@@ -23,10 +23,10 @@ from __future__ import annotations
 
 
 def _make_cli():
-    """Bare HermesCLI (no __init__): the detector only reads _agent_running."""
-    from cli import HermesCLI
+    """Bare IskraCLI (no __init__): the detector only reads _agent_running."""
+    from cli import IskraCLI
 
-    return HermesCLI.__new__(HermesCLI)
+    return IskraCLI.__new__(IskraCLI)
 
 
 class TestBackgroundInlineDetector:

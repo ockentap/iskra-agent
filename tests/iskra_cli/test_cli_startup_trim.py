@@ -91,7 +91,7 @@ def test_deferred_first_turn_discovers_no_plugins_spawns_no_mcp_and_registers_no
     from iskra_cli import mcp_startup
     calls = []
     monkeypatch.setenv("ISKRA_DEFER_AGENT_STARTUP", "1")
-    cli = cli_mod.HermesCLI(compact=True)
+    cli = cli_mod.IskraCLI(compact=True)
     import iskra_cli.plugins as plugins_mod
     monkeypatch.setattr(plugins_mod, "discover_plugins", lambda *a, **k: calls.append("plugins"))
     monkeypatch.setattr(mcp_startup, "start_background_mcp_discovery", lambda **k: calls.append("mcp"))
@@ -117,7 +117,7 @@ def test_init_agent_runs_no_mcp_discovery(monkeypatch):
     monkeypatch.setattr(mcp_startup, "ensure_mcp_discovery_before_agent_build", lambda **k: calls.append("mcp"))
     monkeypatch.setattr(mcp_startup, "start_background_mcp_discovery", lambda **k: calls.append("mcp-bg"))
     monkeypatch.setattr(gateway_agent, "GatewayAgent", lambda *_a, **_k: types.SimpleNamespace())
-    cli = cli_mod.HermesCLI(compact=True)
+    cli = cli_mod.IskraCLI(compact=True)
     cli._session_db = object()
     cli._resumed = False
     cli.conversation_history = []
@@ -130,13 +130,13 @@ def test_init_agent_runs_no_mcp_discovery(monkeypatch):
 
 def test_session_store_open_runs_no_state_db_or_checkpoint_maintenance(monkeypatch):
     import cli as cli_mod
-    from cli import HermesCLI
+    from cli import IskraCLI
     calls = []
     monkeypatch.setattr(cli_mod, "_run_state_db_auto_maintenance", lambda db: calls.append("state.db"))
     import agent.checkpoints.maintenance as ckpt
     monkeypatch.setattr(ckpt, "auto_prune_from_config", lambda *a, **k: calls.append("checkpoints"))
     cli = types.SimpleNamespace()
-    HermesCLI._init_session_store(cli)
+    IskraCLI._init_session_store(cli)
     assert calls == []
 
 

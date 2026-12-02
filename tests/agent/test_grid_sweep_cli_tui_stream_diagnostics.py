@@ -126,7 +126,7 @@ def test_cli_vision_fallback_notice_honors_policy(tmp_path, monkeypatch, setting
         async def _vision(**kwargs): raise RuntimeError("API down")
     else:
         async def _vision(**kwargs): return json.dumps({"error": "vision unavailable"})
-    cli_obj = climod.HermesCLI.__new__(climod.HermesCLI)
+    cli_obj = climod.IskraCLI.__new__(climod.IskraCLI)
     cli_obj.agent = types.SimpleNamespace(_notification_config=None)
     with _patch("tools.vision_tools.vision_analyze_tool", side_effect=_vision):
         result = cli_obj._preprocess_images_with_vision("check this", [img])

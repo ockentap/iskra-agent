@@ -24,7 +24,7 @@ def test_refused_notice_prints_the_users_text_and_discard_line_as_written(monkey
     turn = SimpleNamespace(use_streaming_tts=False, box_opened=False, result={
         "failed": True, "failure_reason": "gateway_connection", "error": notice, "final_response": ""})
 
-    cli_mod.HermesCLI._chat_print_response_panel(stub, turn, notice)
+    cli_mod.IskraCLI._chat_print_response_panel(stub, turn, notice)
 
     lines = [line.strip() for line in console.export_text().splitlines()]
     assert f'"{text}"' in lines and "/discard a1" in lines, lines
@@ -48,8 +48,8 @@ def test_discard_says_when_another_lost_turn_still_blocks_the_chat(monkeypatch):
     connection = Connection()
     monkeypatch.setattr("iskra_cli.gateway_side.connection_for", lambda _cli: connection)
 
-    cli_mod.HermesCLI._handle_discard_command(stub, "/discard a1")
-    cli_mod.HermesCLI._handle_discard_command(stub, "/discard a2")
+    cli_mod.IskraCLI._handle_discard_command(stub, "/discard a1")
+    cli_mod.IskraCLI._handle_discard_command(stub, "/discard a2")
 
     assert "send messages again" not in printed[0] and "/discard" in printed[0], printed
     assert "send messages again" in printed[1], printed

@@ -571,10 +571,10 @@ declare global {
         request: (
           pluginId: string,
           labels: { buttonLabel: string; title: string }
-        ) => Promise<HermesPluginFilesResult<{ folder: HermesPluginFolderGrant | null }>>
-        grants: (pluginId: string) => Promise<HermesPluginFolderGrant[]>
+        ) => Promise<IskraPluginFilesResult<{ folder: IskraPluginFolderGrant | null }>>
+        grants: (pluginId: string) => Promise<IskraPluginFolderGrant[]>
         revoke: (pluginId: string, folderId?: string) => Promise<{ ok: true; removed: number }>
-        op: (pluginId: string, request: Record<string, unknown>) => Promise<HermesPluginFilesResult>
+        op: (pluginId: string, request: Record<string, unknown>) => Promise<IskraPluginFilesResult>
         /** A grant was added or revoked in any window; returns an unsubscribe. */
         onChanged?: (callback: (change: { pluginId: string }) => void) => () => void
       }
@@ -827,14 +827,14 @@ declare global {
   }
 }
 
-export interface HermesPluginFolderGrant {
+export interface IskraPluginFolderGrant {
   id: string
   name: string
   path: string
   grantedAt: string
 }
 
-export type HermesPluginFilesResult<T extends object = Record<string, unknown>> =
+export type IskraPluginFilesResult<T extends object = Record<string, unknown>> =
   ({ ok: true } & T) | { ok: false; error: string; message: string }
 
 export interface DesktopMarketplaceSearchItem {

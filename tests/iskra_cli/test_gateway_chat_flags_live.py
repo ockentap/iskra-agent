@@ -1,4 +1,4 @@
-"""Launch flags on the classic CLI (main's HermesCLI, gateway-backed): bare -c, --resume latest, --list-tools,
+"""Launch flags on the classic CLI (main's IskraCLI, gateway-backed): bare -c, --resume latest, --list-tools,
 resume footer. Expectations are main's (git archive 3b63f7b0a4c, lanes/pushready/probe_oneshot.py)."""
 import json
 from http.server import ThreadingHTTPServer

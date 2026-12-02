@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from cli import HermesCLI
+from cli import IskraCLI
 from iskra_cli import terminal_notify
 
 _WARP_OK = {
@@ -21,7 +21,7 @@ def _ring(monkeypatch, *, flag_on, env, **kwargs):
         monkeypatch.setenv(key, value)
     written = []
     monkeypatch.setattr(terminal_notify, "write_tty", written.append)
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     cli.bell_on_prompt = flag_on
     cli.session_id = "sess-1"
     cli._ring_bell(prompt=True, **kwargs)
@@ -70,7 +70,7 @@ def test_program_status_follows_the_screen_through_one_owner(monkeypatch):
     written = []
     monkeypatch.setattr(terminal_notify, "write_tty", written.append)
     monkeypatch.setattr("sys.stdout.isatty", lambda: True)
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     cli.program_status_enabled, cli._agent_running = True, True
 
     def states():
@@ -106,13 +106,13 @@ def test_quit_clears_the_reported_record_once_and_late_turn_ends_stay_silent(mon
     written = []
     monkeypatch.setattr(terminal_notify, "write_tty", written.append)
     monkeypatch.setattr("sys.stdout.isatty", lambda: True)
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     cli.program_status_enabled, cli._agent_running = True, False
 
     cli._clear_program_status()
     assert written == []  # never reported: nothing to clear
 
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     cli.program_status_enabled, cli._agent_running = True, False
     cli._sync_program_status()
     written.clear()
@@ -135,7 +135,7 @@ def test_one_shot_exit_clears_the_reported_record(monkeypatch):
     for name in ("_flush_one_shot_session_store", "_notify_single_query_session_finalize",
                  "_shutdown_agent_memory_provider", "_wait_for_oneshot_background_completions", "_run_cleanup"):
         monkeypatch.setattr(cli_module, name, lambda *a, **k: None)
-    one_shot = HermesCLI.__new__(HermesCLI)
+    one_shot = IskraCLI.__new__(IskraCLI)
     one_shot.program_status_enabled, one_shot._agent_running = True, False
     one_shot._release_active_session = lambda: None
     one_shot._program_turn_outcome = ("done", "")
@@ -148,7 +148,7 @@ def test_quit_clear_respects_display_program_status_false(monkeypatch):
     written = []
     monkeypatch.setattr(terminal_notify, "write_tty", written.append)
     monkeypatch.setattr("sys.stdout.isatty", lambda: True)
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     cli.program_status_enabled, cli._agent_running = False, False
     cli._sync_program_status()
     cli._clear_program_status()
@@ -213,7 +213,7 @@ def test_running_app_gets_bell_and_osc9_on_its_loop_never_a_second_tty_writer(mo
         loop = _Loop()
         output = _Output()
 
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     cli.bell_on_complete = True
     cli.session_id = "sess-1"
     cli._app = _App()

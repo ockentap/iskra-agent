@@ -4,7 +4,7 @@ Applies on top of the root `AGENTS.md`. Long-form: `website/docs/developer-guide
 
 ## CLI architecture
 
-`cli.py` holds `HermesCLI` (REPL loop, config, slash dispatch); behaviour lives in mixins
+`cli.py` holds `IskraCLI` (REPL loop, config, slash dispatch); behaviour lives in mixins
 `iskra_cli/cli_commands_mixin.py`, `cli_stream_mixin.py`, `cli_status_bar_mixin.py`,
 `cli_billing_mixin.py`, `cli_tui_mixin.py` (widgets, keybindings, panels), `cli_tui_runtime_mixin.py`
 (run-loop phases: input dispatch, startup, signals, shutdown), `cli_init_mixin.py` (the `__init__`
@@ -26,7 +26,7 @@ generation/refresh, command dispatch); topical siblings re-exported by the facad
 `gateway_enroll.py`, `gateway_command_errors.py`. Mutable state such as
 `_resolved_launchd_domain` stays a facade global.
 `process_command()` resolves the canonical name via `resolve_command()` then dispatches through
-`HermesCLI._SLASH_DISPATCH` (`canonical -> (method name, pass_arg)`), falling back to a
+`IskraCLI._SLASH_DISPATCH` (`canonical -> (method name, pass_arg)`), falling back to a
 `_handle_<name>_command` method by naming convention. **There is no `elif` ladder — do not add one.**
 Skill slash commands (`agent/skill_commands.py`) scan `~/.hermes/skills/` and inject as a **user
 message**, never into the system prompt (prompt caching).

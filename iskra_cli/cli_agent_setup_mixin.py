@@ -1,4 +1,4 @@
-"""Agent construction + session-resume display for ``HermesCLI``: credential resolution,
+"""Agent construction + session-resume display for ``IskraCLI``: credential resolution,
 per-turn agent config, first-use build, resume preload + recap. ``cli.py`` helpers are
 imported lazily inside each method (import cycle)."""
 
@@ -251,7 +251,7 @@ def _retire_agent(cli) -> None:
 
 
 class CLIAgentSetupMixin:
-    """Agent construction + session-resume display methods for ``HermesCLI``."""
+    """Agent construction + session-resume display methods for ``IskraCLI``."""
 
     def _ensure_runtime_credentials(self) -> bool:
         """Re-resolve provider credentials before agent use so key rotation / token

@@ -7,7 +7,7 @@ the tail. The next prompt then appended a second user row and ``repair_message_s
 merged the failed request into the new one. Closed at the core seam
 (``agent/conversation_loop.py::_close_durable_failed_turn``).
 
-Driven through the real ``HermesACPAgent.prompt()`` with a real ``AIAgent`` and session store
+Driven through the real ``IskraACPAgent.prompt()`` with a real ``AIAgent`` and session store
 against a loopback OpenAI-compatible endpoint; assertions read SQLite rows and the request
 body the provider actually received.
 """
@@ -126,12 +126,12 @@ def acp(tmp_path, monkeypatch):
     monkeypatch.setattr(mcp_startup, "ensure_mcp_discovery_before_agent_build", lambda **k: None)
     monkeypatch.setattr(acp_session, "_expand_acp_enabled_toolsets", lambda *a, **k: [])
 
-    from acp_adapter.server import HermesACPAgent, TextContentBlock
+    from acp_adapter.server import IskraACPAgent, TextContentBlock
     from acp_adapter.session import SessionManager
 
     db_path = tmp_path / "state.db"
     db = open_persistence(profile_scope(home=tmp_path))
-    server = HermesACPAgent(session_manager=SessionManager(db=db))
+    server = IskraACPAgent(session_manager=SessionManager(db=db))
     conn = _RecordingConn()
     server.on_connect(conn)
     sid = server.session_manager.create_session(cwd=str(tmp_path)).session_id
@@ -295,7 +295,7 @@ def test_acp_reload_replays_the_refused_ask_and_notice_to_the_editor(acp):
     DB rows — carries the refused ask plus the refusal notice, and still the prior clean exchange.
     """
     from agent.turn_failure_copy import CONTENT_REFUSED_NOTICE
-    from acp_adapter.server import HermesACPAgent
+    from acp_adapter.server import IskraACPAgent
     from acp_adapter.session import SessionManager
 
     provider, prompt, _rows, db, sid, _conn, server = acp
@@ -310,7 +310,7 @@ def test_acp_reload_replays_the_refused_ask_and_notice_to_the_editor(acp):
     # Reopen from a fresh process: a new server + manager on the same DB cold-restores the session,
     # then replays it to the editor.
     reopened_conn = _RecordingConn()
-    reopened = HermesACPAgent(session_manager=SessionManager(db=db))
+    reopened = IskraACPAgent(session_manager=SessionManager(db=db))
     reopened.on_connect(reopened_conn)
     resp = asyncio.run(reopened.load_session(cwd=cwd, session_id=sid))
     assert resp is not None

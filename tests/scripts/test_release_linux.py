@@ -39,7 +39,7 @@ def _inputs(
     bytes_by_key: dict[str, bytes] = {}
     for index, arch in enumerate(linux.ARCHES):
         appimage_arch = linux.APPIMAGE_ARCH[arch]
-        name = f"HermesBundled-{version}-linux-{appimage_arch}.AppImage"
+        name = f"IskraBundled-{version}-linux-{appimage_arch}.AppImage"
         data = f"appimage-{arch}-{version}-{salt}".encode()
         bytes_by_key[f"releases/tag/{archive_tag}/{name}"] = data
         entry = {
@@ -140,7 +140,7 @@ def test_real_prune_protects_live_linux_appimages_and_fails_closed(r2_server, mo
     tag = "canary.20200101T000000Z-v0.28.0"
     feeds, _ = _inputs(tag)
     plans = linux.plan_linux_feeds(feeds, tag)
-    stale = "releases/tag/canary.20200101T000000Z-v0.27.0/HermesBundled-0.27.0+canary.20200101T000000Z-linux-x86_64.AppImage"
+    stale = "releases/tag/canary.20200101T000000Z-v0.27.0/IskraBundled-0.27.0+canary.20200101T000000Z-linux-x86_64.AppImage"
 
     protected_refs = []
     for arch in linux.ARCHES:
@@ -725,7 +725,7 @@ def test_record_evidence_and_publish_stable_record_round_trip(tmp_path, r2_serve
     for arch, key in zip(linux.ARCHES, promoted["written"]):
         parsed = linux.parse_linux_feed(r2_server.store[key][0].decode("utf-8"))
         assert parsed["version"] == "0.23.6"
-        assert parsed["files"][0]["url"] == f"/releases/tag/{archive}/HermesBundled-0.23.6-linux-{linux.APPIMAGE_ARCH[arch]}.AppImage"
+        assert parsed["files"][0]["url"] == f"/releases/tag/{archive}/IskraBundled-0.23.6-linux-{linux.APPIMAGE_ARCH[arch]}.AppImage"
 
     # Subsequent sequencer pass is an idempotent no-op with zero PUTs.
     r2_server.requests.clear()

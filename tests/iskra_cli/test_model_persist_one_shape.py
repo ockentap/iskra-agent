@@ -79,7 +79,7 @@ def _via_dashboard(home):
                          ids=["cli", "gateway", "tui", "dashboard"])
 def test_every_persist_surface_writes_the_same_model_block(seeded_home, monkeypatch, surface):
     monkeypatch.setattr("iskra_cli.model_switch.switch_model", lambda **_kw: _RESULT)
-    monkeypatch.setattr("cli.HermesCLI._persist_model_switch_to_session", lambda *a, **k: None)
+    monkeypatch.setattr("cli.IskraCLI._persist_model_switch_to_session", lambda *a, **k: None)
     monkeypatch.setattr("iskra_cli.cli_model_switch_mixin._print_switch_summary", lambda *a, **k: None)
     monkeypatch.setattr("iskra_cli.model_selection_guards.combined_selection_warning",
                         lambda *a, **k: None, raising=False)

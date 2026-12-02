@@ -16,15 +16,15 @@ from unittest.mock import MagicMock
 import pytest
 
 
-from cli import HermesCLI
+from cli import IskraCLI
 from agent.i18n import t
 
 
 def _make_cli(quiet=False, session_id="20260524_111111_xyz", db=None):
-    """Build a minimal HermesCLI bound to only what _init_agent needs for
+    """Build a minimal IskraCLI bound to only what _init_agent needs for
     the resume code path: _resumed, _session_db, conversation_history,
     session_id, and tool_progress_mode."""
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     cli.session_id = session_id
     cli._resumed = True
     cli.conversation_history = []

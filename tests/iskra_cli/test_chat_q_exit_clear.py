@@ -32,7 +32,7 @@ def test_print_exit_summary_skips_clear_when_clear_screen_false(monkeypatch):
     ))
 
     fake = FakeCLI()
-    cli_mod.HermesCLI._print_exit_summary(fake, clear_screen=False)
+    cli_mod.IskraCLI._print_exit_summary(fake, clear_screen=False)
 
     assert "clear" not in calls, (
         "_clear_terminal_on_exit should NOT be called when clear_screen=False"
@@ -66,7 +66,7 @@ def test_print_exit_summary_still_clears_in_interactive_path(monkeypatch):
     ))
 
     fake = FakeCLI()
-    cli_mod.HermesCLI._print_exit_summary(fake)  # default clear_screen=True
+    cli_mod.IskraCLI._print_exit_summary(fake)  # default clear_screen=True
 
     assert "clear" in calls, (
         "Interactive mode should still clear the screen (regression test for #38928)"

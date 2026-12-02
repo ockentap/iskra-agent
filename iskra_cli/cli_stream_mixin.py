@@ -1,6 +1,6 @@
 """Streaming output, reasoning preview, tool progress callbacks, and busy-command spinner for the interactive CLI
 
-Mixin split out of ``cli.py``; bound onto ``HermesCLI`` via the MRO. cli.py-internal
+Mixin split out of ``cli.py``; bound onto ``IskraCLI`` via the MRO. cli.py-internal
 symbols are imported LAZILY inside each method (``from cli import ...``) — the mixin
 never imports ``cli`` at module load time (import cycle).
 """
@@ -461,7 +461,7 @@ class CLIStreamMixin:
         """Emit filtered text to the streaming display."""
         from agent.markdown_tables import is_table_divider, looks_like_table_row
         from cli import (
-            HermesCLI, _ACCENT, _RST, _STREAM_PARTIAL_PREVIEW_LEN, _cprint, _strip_markdown_syntax, datetime)
+            IskraCLI, _ACCENT, _RST, _STREAM_PARTIAL_PREVIEW_LEN, _cprint, _strip_markdown_syntax, datetime)
         if not text:
             return
         # Close a still-open reasoning box on the first content token so the answer streams
@@ -496,7 +496,7 @@ class CLIStreamMixin:
                                      if self.show_timestamps else ""))
             else:
                 w = self._scrollback_box_width()
-                fill = w - 2 - HermesCLI._status_bar_display_width(label)
+                fill = w - 2 - IskraCLI._status_bar_display_width(label)
                 _cprint(f"\n{_ACCENT}╭─{label}{'─' * max(fill - 1, 0)}╮{_RST}")
 
         # Turn-level record of what actually reached the screen; survives _reset_stream_state at

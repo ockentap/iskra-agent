@@ -150,7 +150,7 @@ def test_restore_recovers_a_bare_kind_row_from_its_recorded_endpoint(monkeypatch
 
 
 def test_switch_model_never_pins_the_endpoint_for_an_unknown_provider(monkeypatch):
-    from acp_adapter.server import HermesACPAgent
+    from acp_adapter.server import IskraACPAgent
     from iskra_cli.model_switch import ModelSwitchResult
 
     monkeypatch.setattr("iskra_cli.config.load_config", dict)
@@ -168,7 +168,7 @@ def test_switch_model_never_pins_the_endpoint_for_an_unknown_provider(monkeypatc
         def save_session(self, sid):
             pass
 
-    agent = HermesACPAgent(session_manager=_SM())
+    agent = IskraACPAgent(session_manager=_SM())
     # A resume that fell back leaves provider empty; that must not keep the stale base_url
     # while the switch hands the new provider's credentials to _make_agent.
     state = SimpleNamespace(session_id="s1", cwd=".", model="some-model",
@@ -237,7 +237,7 @@ def test_persist_keeps_the_resolved_built_in_provider(monkeypatch, tmp_path, con
 def test_switch_model_compares_an_alias_session_by_its_resolved_provider(monkeypatch, tmp_path):
     """A ``claude`` session runs on ``anthropic``: /model must seed switch_model with that, or
     ``keep_endpoint`` never matches switch_model's canonical target."""
-    from acp_adapter.server import HermesACPAgent
+    from acp_adapter.server import IskraACPAgent
 
     _patch_resolution(monkeypatch, runtime={
         "provider": "anthropic", "api_mode": "anthropic_messages", "base_url": "https://api.test",
@@ -254,5 +254,5 @@ def test_switch_model_compares_an_alias_session_by_its_resolved_provider(monkeyp
     monkeypatch.setattr("iskra_cli.model_switch.switch_model", _switch)
     state = SimpleNamespace(session_id="s-alias", cwd=".", model="some-model", agent=live)
     with pytest.raises(RuntimeError, match="stop after seeding"):
-        HermesACPAgent(session_manager=manager)._switch_model(state, "other-model", keep_endpoint=True)
+        IskraACPAgent(session_manager=manager)._switch_model(state, "other-model", keep_endpoint=True)
     assert seen["current_provider"] == "anthropic"

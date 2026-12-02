@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
-from cli import HermesCLI
+from cli import IskraCLI
 from tests.iskra_cli.test_retired_commands import _make_cli
 
 
@@ -13,7 +13,7 @@ from tests.iskra_cli.test_retired_commands import _make_cli
     ("/reload MCP now", "_confirm_and_reload_mcp", "/reload mcp now"),
     ("/reload skills", "_cmd_reload_skills", "/reload skills")])
 def test_reload_subcommand_runs_its_handler(typed, method, passed):
-    with patch.object(HermesCLI, method) as handler, \
+    with patch.object(IskraCLI, method) as handler, \
             patch("iskra_cli.config.reload_env", side_effect=AssertionError(".env reloaded")):
         _make_cli().process_command(typed)
     handler.assert_called_once_with(passed)
@@ -21,11 +21,11 @@ def test_reload_subcommand_runs_its_handler(typed, method, passed):
 
 def test_bare_reload_still_reloads_env(capsys):
     with patch("iskra_cli.config.reload_env", return_value=2) as reload_env, \
-            patch.object(HermesCLI, "_confirm_and_reload_mcp", side_effect=AssertionError("mcp ran")):
+            patch.object(IskraCLI, "_confirm_and_reload_mcp", side_effect=AssertionError("mcp ran")):
         _make_cli().process_command("/reload")
     reload_env.assert_called_once_with()
     assert "2" in capsys.readouterr().out
 
 
 def test_reload_mcp_keeps_its_busy_status_line():
-    assert HermesCLI._slow_command_status(_make_cli(), "/reload mcp") == "Reloading MCP servers..."
+    assert IskraCLI._slow_command_status(_make_cli(), "/reload mcp") == "Reloading MCP servers..."

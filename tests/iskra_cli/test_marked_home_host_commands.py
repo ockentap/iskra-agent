@@ -369,7 +369,7 @@ def test_mcp_login_clears_no_token_and_calls_no_server_for_a_marked_profile(home
         did.append("device login")
 
     monkeypatch.setattr(mcp_oauth_device, "login_device", login_device)
-    monkeypatch.setattr(mcp_oauth.HermesTokenStorage, "remove", lambda self, **kwargs: did.append("tokens removed"))
+    monkeypatch.setattr(mcp_oauth.IskraTokenStorage, "remove", lambda self, **kwargs: did.append("tokens removed"))
     monkeypatch.setattr(mcp_config, "_probe_single_server", lambda *args, **kwargs: did.append("probe") or [])
     entry = {"url": "http://127.0.0.1:9/mcp", "auth": "oauth"}
     _mark(home)

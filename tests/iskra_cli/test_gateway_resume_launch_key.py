@@ -205,7 +205,7 @@ async def test_a_read_only_viewer_still_gets_the_plain_attach(tmp_path, monkeypa
 
 
 def _typed(session_id, key):
-    """``iskra --resume <id> --api-key <key>``: the key the user typed (``HermesCLI._typed_api_key``)."""
+    """``iskra --resume <id> --api-key <key>``: the key the user typed (``IskraCLI._typed_api_key``)."""
     return SimpleNamespace(_resumed=True, session_id=session_id, _typed_api_key=key)
 
 
@@ -283,12 +283,12 @@ async def test_slash_resume_in_a_typed_key_cli_switches_to_a_keyless_session_on_
     session>`` in a ``--api-key`` CLI switches to it as on main, and the owner does not bind the key to it:
     the session keeps its own frozen route."""
     from unittest.mock import patch
-    from cli import HermesCLI
+    from cli import IskraCLI
     owners = await _Owners().start(tmp_path, monkeypatch)
     conn = GatewayConnection(connect=owners.dial)
     try:
         store = GatewaySessionStore(conn)  # reads the profile's state.db through its own read-only handle
-        cli = HermesCLI.__new__(HermesCLI)
+        cli = IskraCLI.__new__(IskraCLI)
         cli._session_db, cli._resumed, cli.session_id, cli._typed_api_key = store, True, owners.keyed, RAW
         cli.agent, cli.conversation_history, cli._pending_resume_sessions = None, [], None
         cli._restore_session_cwd = cli._restore_session_yolo = cli._restore_session_model = lambda *a, **k: None

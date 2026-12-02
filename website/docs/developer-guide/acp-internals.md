@@ -26,7 +26,7 @@ iskra acp / hermes-acp / python -m acp_adapter
   -> parse --version / --check / --setup before server startup
   -> load ~/.hermes/.env
   -> configure stderr logging
-  -> construct HermesACPAgent
+  -> construct IskraACPAgent
   -> acp.run_agent(agent, use_unstable_protocol=True)
 ```
 
@@ -45,7 +45,7 @@ session-wide cancellation flag.
 
 ## Major components
 
-### `HermesACPAgent`
+### `IskraACPAgent`
 
 `acp_adapter/server.py` implements the ACP agent protocol.
 

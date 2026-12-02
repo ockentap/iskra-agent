@@ -532,8 +532,8 @@ def _probe_single_server(
 def _oauth_tokens_present(name: str) -> bool:
     """True if an OAuth token file exists for ``name`` (a clean probe alone is not proof of auth)."""
     try:
-        from tools.mcp.oauth import HermesTokenStorage
-        return HermesTokenStorage(name).has_cached_tokens()
+        from tools.mcp.oauth import IskraTokenStorage
+        return IskraTokenStorage(name).has_cached_tokens()
     except Exception as exc:  # pragma: no cover — defensive
         logger.debug("Could not check OAuth tokens for '%s': %s", name, exc)
         return True  # permissive: don't block a real success
@@ -940,9 +940,9 @@ def _reauth_oauth_server(name: str, server_config: dict, *, flow: str | None = N
             # metadata stays. A fresh discovery still overwrites it, but when the metadata document
             # cannot be re-fetched (WAF-fronted split-host servers) it is the only thing that keeps
             # the announced authorize URL off the SDK's `{mcp-origin}/authorize` guess (#115329).
-            from tools.mcp.oauth import HermesTokenStorage
+            from tools.mcp.oauth import IskraTokenStorage
             get_manager().evict(name)
-            HermesTokenStorage(name).remove(keep_metadata=True)
+            IskraTokenStorage(name).remove(keep_metadata=True)
     except Exception as exc:
         _warning(f"Could not clear existing OAuth state: {exc}")
 

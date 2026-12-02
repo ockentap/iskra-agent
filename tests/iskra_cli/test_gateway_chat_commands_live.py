@@ -1,6 +1,6 @@
 """Classic `iskra --cli chat` session commands on the shared gateway, driven in a real PTY.
 
-The classic CLI is main's HermesCLI again (gateway-backed agent and session store), so each
+The classic CLI is main's IskraCLI again (gateway-backed agent and session store), so each
 expectation is main's own output for the same keystrokes (lanes/pushready/probe_cmds.py, main =
 git archive 3b63f7b0a4c). Keys go in as the A/B harness types them: the text, then Enter apart
 (main's prompt_toolkit drops an Enter that arrives in the same burst as the text).

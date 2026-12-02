@@ -26,9 +26,9 @@ class TestCommandRegistry:
     def test_gateway_only_exactly_when_the_cli_has_no_handler(self):
         """``gateway_only`` hides a command from CLI /help and completion, so it must mean the CLI
         cannot run it: /discard was flagged although the CLI has a working /discard <admission_id>."""
-        from cli import HermesCLI
+        from cli import IskraCLI
         wrong = [cmd.name for cmd in COMMAND_REGISTRY
-                 if cmd.gateway_only != (HermesCLI._slash_handler(cmd.name) is None)]
+                 if cmd.gateway_only != (IskraCLI._slash_handler(cmd.name) is None)]
         assert wrong == []
         assert "/discard" in COMMANDS_BY_CATEGORY["Session"]
 

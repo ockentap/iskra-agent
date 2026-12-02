@@ -1,13 +1,13 @@
 """Classic CLI commands whose state lives in the gateway session are answered there (tracker #134889
 CLI-8, CLI-17, CLI-21): ``/diff session`` (the gateway tools' checkpoint baseline), ``/reload``
 (the gateway's ``.env``) and ``/handoff`` (the owner's ``handoff.*`` verbs, #143608). Driven
-through ``HermesCLI.process_command`` with a scripted gateway connection."""
+through ``IskraCLI.process_command`` with a scripted gateway connection."""
 from datetime import datetime
 from types import SimpleNamespace
 
 import pytest
 
-from cli import HermesCLI
+from cli import IskraCLI
 
 
 class _Conn:
@@ -35,7 +35,7 @@ def gateway_cli(monkeypatch):
     def make(**replies):
         conn = _Conn(replies)
         monkeypatch.setattr("iskra_cli.gateway_side.connection_for", lambda cli: conn)
-        cli = HermesCLI.__new__(HermesCLI)
+        cli = IskraCLI.__new__(IskraCLI)
         cli.session_id = "local-s"
         # The gateway-backed agent has no checkpoint manager of its own (GatewayAgent._checkpoint_mgr).
         cli.agent = SimpleNamespace(_checkpoint_mgr=None)
@@ -118,7 +118,7 @@ def handoff_cli(monkeypatch):
                                                           "platform": "telegram", "home_name": "Phone"}, **replies})
         monkeypatch.setattr("iskra_cli.gateway_side.connection_for", lambda cli: conn)
         monkeypatch.setattr("time.sleep", lambda _s: None)
-        cli = HermesCLI.__new__(HermesCLI)
+        cli = IskraCLI.__new__(IskraCLI)
         cli.session_id, cli._agent_running, cli._should_exit = "local-s", False, False
         cli._pending_agent_seed = None
         cli._app = SimpleNamespace(is_running=True, exited=[], exit=lambda: cli._app.exited.append(True))
@@ -170,7 +170,7 @@ def test_a_handoff_refusal_names_what_to_fix_not_its_code(handoff_cli, capsys):
 def _save_cli(conn, tmp_path, monkeypatch):
     """A gateway-backed CLI with one said line in its mirror, run from ``tmp_path/work``."""
     from iskra_cli.gateway_session_store import GatewaySessionStore
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     cli.session_id, cli.conversation_history = "local-s", [{"role": "user", "content": "in-memory only"}]
     cli.model, cli.session_start = "fake-model", datetime(2026, 10, 18)
     cli._session_db = GatewaySessionStore(conn)

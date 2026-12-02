@@ -100,7 +100,7 @@ backends, moves the new AppImage into the same folder, and relaunches into the
 new version (which, when it runs from its FUSE mount, unpacks its `agent-payload`
 into a new `$XDG_DATA_HOME/hermes/bundles/<version>-<commit>-<build time>/`
 directory and updates CLI links). A versioned file name such as
-`HermesBundled-<version>-linux-x86_64.AppImage` gives way to the new version's
+`IskraBundled-<version>-linux-x86_64.AppImage` gives way to the new version's
 file name, and the old file is removed once the new one is in place; a file name
 without a version number is kept.
 An ordinary quit does not install a pending download, and local builds without a

@@ -4,7 +4,7 @@
   "fail-shrink": {"sha":"58ccb473a250dcb1fa86fa4581f494e54a8a9bd2","choices":[[[["plugins.plugin_storage","plugin_data_dir","store.py:84"]],[]]]},
   "fashio": {"sha":"1901c1a576e752cbd1496e79006882d2f6c61a36"},
   "fashion-design": {"sha":"1fef81776333f8941a800e83a0db9236e0f1d82b"},
-  "fast-chat": {"sha":"a08a5b19daf0859f1d8f20c710178fd67635c4dd","imports":[["iskra_cli.config","load_config","launcher.py:145"],["cli","HermesCLI","launcher.py:222"]],"choices":[[[["iskra_cli.config","load_config","launcher.py:237"]],[],[],[]]]},
+  "fast-chat": {"sha":"a08a5b19daf0859f1d8f20c710178fd67635c4dd","imports":[["iskra_cli.config","load_config","launcher.py:145"],["cli","IskraCLI","launcher.py:222"]],"choices":[[[["iskra_cli.config","load_config","launcher.py:237"]],[],[],[]]]},
   "fatetell": {"sha":"b0bca5e182ebca8d476dfdf51c8632ba7d93425c"},
   "faultline": {"sha":"d0c2b43c2b6aa7c4fed4295a47bf9c8ad87f0616","choices":[[[["iskra_cli.config","load_config_readonly","dashboard/plugin_api.py:97"]],[]],[[["plugins.plugin_storage","plugin_data_dir","proxy_engine.py:28"],["plugins.plugin_storage","plugin_db","proxy_engine.py:28"]],[]],[[["iskra_cli.plugin_events","broadcast_plugin_event","proxy_engine.py:45"]],[]],[[["agent.redact","redact_sensitive_text","proxy_engine.py:61"]],[]]]},
   "faxforagents": {"sha":"7e84172450bda636d655de6b50bfb75a0f35641f"},

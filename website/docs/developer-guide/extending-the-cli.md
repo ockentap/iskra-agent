@@ -6,7 +6,7 @@ description: "Build wrapper CLIs that extend the Iskra TUI with custom widgets, 
 
 # Extending the CLI
 
-Iskra exposes protected extension hooks on `HermesCLI` so wrapper CLIs can add widgets, keybindings, and layout customizations without overriding the `run()` method or the TUI construction in `iskra_cli/cli_tui_mixin.py` (where these hooks are defined; `HermesCLI` in `cli.py` mixes it in). This keeps your extension decoupled from internal changes.
+Iskra exposes protected extension hooks on `IskraCLI` so wrapper CLIs can add widgets, keybindings, and layout customizations without overriding the `run()` method or the TUI construction in `iskra_cli/cli_tui_mixin.py` (where these hooks are defined; `IskraCLI` in `cli.py` mixes it in). This keeps your extension decoupled from internal changes.
 
 ## Extension points
 
@@ -28,12 +28,12 @@ The first three are new protected hooks. The last two already existed.
 #!/usr/bin/env python3
 """my_cli.py — Example wrapper CLI that extends Iskra."""
 
-from cli import HermesCLI
+from cli import IskraCLI
 from prompt_toolkit.layout import FormattedTextControl, Window
 from prompt_toolkit.filters import Condition
 
 
-class MyCLI(HermesCLI):
+class MyCLI(IskraCLI):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)

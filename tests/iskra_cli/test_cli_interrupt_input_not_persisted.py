@@ -46,7 +46,7 @@ def test_interrupt_fired_during_chat_does_not_persist_the_message(tmp_path):
 def test_enter_while_busy_interrupt_does_not_persist_the_message(tmp_path):
     import cli as cli_mod
 
-    shell = object.__new__(cli_mod.HermesCLI)
+    shell = object.__new__(cli_mod.IskraCLI)
     shell.busy_input_mode = "interrupt"
     shell.agent = None  # no redirect support -> legacy interrupt queue
     shell._agent_running = True

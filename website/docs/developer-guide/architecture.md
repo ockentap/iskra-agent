@@ -53,7 +53,7 @@ This page is the top-level map of Iskra internals. Use it to orient yourself in 
 ```text
 hermes-agent/
 ├── run_agent.py              # AIAgent facade — loop lives in agent/conversation_loop.py + agent/turn_*.py
-├── cli.py                    # HermesCLI facade — mixins in iskra_cli/cli_*_mixin.py
+├── cli.py                    # IskraCLI facade — mixins in iskra_cli/cli_*_mixin.py
 ├── model_tools.py            # Tool discovery, schema collection, dispatch
 ├── toolsets.py               # Tool groupings and platform presets
 ├── persistence/              # Storage contracts; persistence/sqlite/ is the SQLite session/state backend
@@ -149,7 +149,7 @@ hermes-agent/
 ### CLI Session
 
 ```text
-User input → HermesCLI.process_input()
+User input → IskraCLI.process_input()
   → AIAgent.run_conversation()
     → prompt_builder.build_system_prompt()
     → runtime_provider.resolve_runtime_provider()

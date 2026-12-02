@@ -156,8 +156,8 @@ class TestFallbackIsLabelledOnSurfaces:
 
     def _cli_with_bedrock_agent(self, model="acme.unknown-model-v1", context_length=128_000):
         from datetime import datetime, timedelta
-        from cli import HermesCLI
-        cli_obj = HermesCLI.__new__(HermesCLI)
+        from cli import IskraCLI
+        cli_obj = IskraCLI.__new__(IskraCLI)
         cli_obj.model = model
         cli_obj.session_start = datetime.now() - timedelta(minutes=3)
         cli_obj.conversation_history = [{"role": "user", "content": "hi"}]

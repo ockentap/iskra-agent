@@ -49,7 +49,7 @@ def _write_msix(path: Path, *, arch: str, version: str, identity: str, stamp: di
         '<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10">'
         f'<Identity Name="{identity}" Publisher="CN=Nous Research" Version="{version}" '
         f'ProcessorArchitecture="{arch}" />'
-        '<Applications><Application Id="HermesBundled" Executable="app\\Hermes.exe" /></Applications>'
+        '<Applications><Application Id="IskraBundled" Executable="app\\Hermes.exe" /></Applications>'
         '</Package>'
     )
     with zipfile.ZipFile(path, "w") as archive:
@@ -169,9 +169,9 @@ def test_legacy_commit_record_and_candidate_validation_round_trip(tmp_path):
         "source": "commit-build", "commit": COMMIT, "tag": None,
         "baseVersion": "0.33.0", "updateMechanism": "external", "branch": None,
     }
-    msix = tmp_path / "HermesBundled-0.33.0-win-x64.msix"
+    msix = tmp_path / "IskraBundled-0.33.0-win-x64.msix"
     _write_msix(msix, arch="x64", version="0.33.0.0",
-                identity=f"NousResearch.HermesBundledCommit{COMMIT[:7]}", stamp=stamp)
+                identity=f"NousResearch.IskraBundledCommit{COMMIT[:7]}", stamp=stamp)
     (tmp_path / "version-info-x64.json").write_text(json.dumps({"productVersion": "0.33.0"}), encoding="utf-8")
     out = tmp_path / "metadata-windows-x64.json"
 
@@ -181,7 +181,7 @@ def test_legacy_commit_record_and_candidate_validation_round_trip(tmp_path):
     assert row["legacyCommitBuild"] is True
     assert row["version"] == "0.33.0.0"
     assert row["executableVersion"] == "0.33.0"
-    assert row["identity"] == f"NousResearch.HermesBundledCommit{COMMIT[:7]}"
+    assert row["identity"] == f"NousResearch.IskraBundledCommit{COMMIT[:7]}"
 
     # Stable or canary tags may never use legacy_commit_build.
     with pytest.raises(ValueError, match="Legacy commit build"):
@@ -195,7 +195,7 @@ def test_legacy_commit_record_and_candidate_validation_round_trip(tmp_path):
             {
                 **row,
                 "artifact": {
-                    "url": f"{PUBLIC_BASE}/releases/tag/{COMMIT_TAG}/HermesBundled-0.33.0.0-win.msixbundle",
+                    "url": f"{PUBLIC_BASE}/releases/tag/{COMMIT_TAG}/IskraBundled-0.33.0.0-win.msixbundle",
                     "sha256": "c" * 64,
                 },
             },
@@ -204,7 +204,7 @@ def test_legacy_commit_record_and_candidate_validation_round_trip(tmp_path):
                 "identity": f"com.nousresearch.hermes.bundled.commit.{COMMIT[:7]}",
                 "teamId": "ABCDE12345", "version": "0.33.0", "legacyCommitBuild": True,
                 "artifact": {
-                    "url": f"{PUBLIC_BASE}/releases/tag/{COMMIT_TAG}/HermesBundled-0.33.0-mac-arm64.zip",
+                    "url": f"{PUBLIC_BASE}/releases/tag/{COMMIT_TAG}/IskraBundled-0.33.0-mac-arm64.zip",
                     "sha256": "d" * 64,
                 },
             },
@@ -228,7 +228,7 @@ def test_legacy_commit_record_and_candidate_validation_round_trip(tmp_path):
         "packages": [{
             **manifest["packages"][0], "tag": "v0.33.0",
             "artifact": {
-                "url": f"{PUBLIC_BASE}/releases/tag/rc.1-v0.33.0/HermesBundled-0.33.0.0-win.msixbundle",
+                "url": f"{PUBLIC_BASE}/releases/tag/rc.1-v0.33.0/IskraBundled-0.33.0.0-win.msixbundle",
                 "sha256": "c" * 64,
             },
         }],
@@ -241,12 +241,12 @@ def test_legacy_commit_record_and_candidate_validation_round_trip(tmp_path):
 def test_commit_claim_page_lists_all_downloadable_assets_commit_link_and_bundle_env():
     render = _load_render_module()
     files = [
-        f"releases/tag/{COMMIT_TAG}/HermesBundled-26.1026.18.0000-win.msixbundle",
-        f"releases/tag/{COMMIT_TAG}/HermesBundled-0.33.0+commit.20261026T180000Z-win-x64.msix",
-        f"releases/tag/{COMMIT_TAG}/HermesBundled-0.33.0+commit.20261026T180000Z-win-arm64.msix",
-        f"releases/tag/{COMMIT_TAG}/HermesBundled-0.33.0+commit.20261026T180000Z-mac-arm64.dmg",
-        f"releases/tag/{COMMIT_TAG}/HermesBundled-0.33.0+commit.20261026T180000Z-mac-arm64.zip",
-        f"releases/tag/{COMMIT_TAG}/HermesBundled-0.33.0+commit.20261026T180000Z-mac-arm64.zip.blockmap",
+        f"releases/tag/{COMMIT_TAG}/IskraBundled-26.1026.18.0000-win.msixbundle",
+        f"releases/tag/{COMMIT_TAG}/IskraBundled-0.33.0+commit.20261026T180000Z-win-x64.msix",
+        f"releases/tag/{COMMIT_TAG}/IskraBundled-0.33.0+commit.20261026T180000Z-win-arm64.msix",
+        f"releases/tag/{COMMIT_TAG}/IskraBundled-0.33.0+commit.20261026T180000Z-mac-arm64.dmg",
+        f"releases/tag/{COMMIT_TAG}/IskraBundled-0.33.0+commit.20261026T180000Z-mac-arm64.zip",
+        f"releases/tag/{COMMIT_TAG}/IskraBundled-0.33.0+commit.20261026T180000Z-mac-arm64.zip.blockmap",
         f"releases/tag/{COMMIT_TAG}/deb/hermes-agent_0.33.0~commit.20261026T180000Z-1_aarch64.deb",
     ]
     bundle_env = {"ISKRA_PREVIEW_FULL_CONNECTORS": "1", "ISKRA_HOME": None}
@@ -277,11 +277,11 @@ def test_commit_r2_retention_ages_out_claim_archives_and_legacy_commit_prefixes(
     cutoff_dt = now - timedelta(days=r2.COMMIT_KEEP_DAYS)
     cutoff = cutoff_dt.strftime("%Y%m%d")
     cutoff_ms = cutoff_dt.timestamp() * 1000
-    old_claim = "releases/tag/commit.20260701T000000Z-v0.30.0/HermesBundled-0.30.0-mac-arm64.dmg"
-    fresh_claim = "releases/tag/commit.20261101T000000Z-v0.33.0/HermesBundled-0.33.0-mac-arm64.dmg"
-    stable_tag = "releases/tag/v0.30.0/HermesBundled-0.30.0-mac-arm64.dmg"
-    old_legacy = f"releases/commit/{COMMIT}/HermesBundled-0.30.0-mac-arm64.dmg"
-    fresh_legacy = f"releases/commit/{'b' * 40}/HermesBundled-0.33.0-mac-arm64.dmg"
+    old_claim = "releases/tag/commit.20260701T000000Z-v0.30.0/IskraBundled-0.30.0-mac-arm64.dmg"
+    fresh_claim = "releases/tag/commit.20261101T000000Z-v0.33.0/IskraBundled-0.33.0-mac-arm64.dmg"
+    stable_tag = "releases/tag/v0.30.0/IskraBundled-0.30.0-mac-arm64.dmg"
+    old_legacy = f"releases/commit/{COMMIT}/IskraBundled-0.30.0-mac-arm64.dmg"
+    fresh_legacy = f"releases/commit/{'b' * 40}/IskraBundled-0.33.0-mac-arm64.dmg"
 
     keys = [old_claim, fresh_claim, stable_tag, old_legacy, fresh_legacy]
     last_modified = {

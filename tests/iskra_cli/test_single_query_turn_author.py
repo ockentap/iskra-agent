@@ -17,7 +17,7 @@ from agent.turn_author import TURN_AUTHOR_ENV
 
 
 def _one_shot_cli(monkeypatch):
-    """A real HermesCLI whose ``chat`` runs the real agent-thread body against a recording agent."""
+    """A real IskraCLI whose ``chat`` runs the real agent-thread body against a recording agent."""
     monkeypatch.delenv("ISKRA_KANBAN_TASK", raising=False)
     monkeypatch.delenv("ISKRA_KANBAN_GOAL_MODE", raising=False)
     monkeypatch.setattr(cli, "_should_seed_interactive", lambda *a, **k: False)
@@ -31,7 +31,7 @@ def _one_shot_cli(monkeypatch):
         calls.append({**kwargs, "env_author": os.environ.get(TURN_AUTHOR_ENV)})
         return {"final_response": "done"}
 
-    the_cli = cli.HermesCLI.__new__(cli.HermesCLI)
+    the_cli = cli.IskraCLI.__new__(cli.IskraCLI)
     the_cli.session_id = "s-1"
     the_cli.conversation_history = [{"role": "user", "content": "summarize the report"}]
     the_cli.agent = SimpleNamespace(run_conversation=Mock(side_effect=run_conversation))

@@ -19,8 +19,8 @@ from tests.gateway.fixtures.storage_handles import close_storage_handles, storag
 
 
 def _make_stub(**overrides):
-    """Bare HermesCLI the way resume paths see it (no __init__)."""
-    stub = object.__new__(cli_mod.HermesCLI)
+    """Bare IskraCLI the way resume paths see it (no __init__)."""
+    stub = object.__new__(cli_mod.IskraCLI)
     stub.model = "ambient-model"
     stub.provider = "openrouter"
     stub.requested_provider = "openrouter"

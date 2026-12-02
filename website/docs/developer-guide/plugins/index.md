@@ -1934,7 +1934,7 @@ Every name in `iskra_cli.plugins.VALID_HOOKS` has at least one core fire site. T
 | `on_kanban_task_updated` | `iskra_cli/kanban_db.py` `notify_task_updated` |
 | `on_kanban_dispatch_tick` | `iskra_cli/kanban_db.py` `_fire_dispatch_tick_hook` |
 | `gateway_platform_event` | `gateway/run_adapters.py` `GatewayAdapterLifecycleMixin._handle_gateway_platform_event` (events come from the Telegram and Discord adapters) |
-| `pre_command` | `iskra_cli/plugins.py` `fire_pre_command_hook`, called from `cli.py` `HermesCLI.process_command`, `gateway/run_inbound_hooks.py` `GatewayInboundHooksMixin._hm_command_hooks` and `gateway/session_commands.py` |
+| `pre_command` | `iskra_cli/plugins.py` `fire_pre_command_hook`, called from `cli.py` `IskraCLI.process_command`, `gateway/run_inbound_hooks.py` `GatewayInboundHooksMixin._hm_command_hooks` and `gateway/session_commands.py` |
 | `post_compaction` | `agent/compaction_events.py` `fire_post_compaction` |
 | `post_curator_run` | `agent/curator.py` `_notify_post_curator_run` |
 

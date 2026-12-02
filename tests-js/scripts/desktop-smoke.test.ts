@@ -832,10 +832,10 @@ test('re-writing the same provider config is byte-identical', (): void => {
 test('shared mountTypeFor handles escaped mountinfo paths and relaunch reuses only the run home', async (): Promise<void> => {
   const mountinfo = [
     '22 1 0:21 / / rw,relatime - ext4 /dev/vda1 rw',
-    '99 22 0:55 / /tmp/.mount_Hermes\\040Test ro,nosuid - fuse.HermesBundled HermesBundled ro',
+    '99 22 0:55 / /tmp/.mount_Hermes\\040Test ro,nosuid - fuse.IskraBundled IskraBundled ro',
   ].join('\n')
 
-  expect(mountTypeFor('/tmp/.mount_Hermes Test/resources', mountinfo)).toBe('fuse.HermesBundled')
+  expect(mountTypeFor('/tmp/.mount_Hermes Test/resources', mountinfo)).toBe('fuse.IskraBundled')
   expect(mountTypeFor('/home/user/bundles', mountinfo)).toBe('ext4')
   expect(mountTypeFor('/tmp/.mount_Hermes', mountinfo)).toBe('ext4')
 

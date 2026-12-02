@@ -1487,7 +1487,7 @@ def cmd_chat(args):
     """Run interactive chat CLI."""
     from iskra_cli.stream_json import stream_json_requested
     # stream-json and the --safe-mode / --ignore-user-config bypass keep the transport client; the
-    # classic CLI (interactive, -q/-Q) is main's HermesCLI with a gateway-backed agent (gateway_agent.py).
+    # classic CLI (interactive, -q/-Q) is main's IskraCLI with a gateway-backed agent (gateway_agent.py).
     if stream_json_requested(args) or _bypass_chat_launch(args):
         from iskra_cli.gateway_chat_startup import launch_gateway_chat
         sys.exit(launch_gateway_chat(args))
@@ -1579,7 +1579,7 @@ def cmd_chat(args):
     except ImportError as e:
         # Mixed-version installs (new cli.py, older iskra_cli.config) crash
         # here — e.g. missing resolve_turn_limit / split_model_config_default
-        # (#96900). The agent-setup mixin prints this hint too late: HermesCLI
+        # (#96900). The agent-setup mixin prints this hint too late: IskraCLI
         # construction already failed. Fast-chat launch also goes through
         # cmd_chat, so this one catch covers `iskra` / `iskra chat`.
         from iskra_constants import emit_partial_update_hint

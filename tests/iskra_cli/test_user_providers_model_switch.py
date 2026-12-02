@@ -720,7 +720,7 @@ def test_cli_picker_provider_select_reads_the_disk_cached_catalog(monkeypatch):
         _invalidate=lambda **_k: None,
         _close_model_picker=lambda: pytest.fail("picker closed"),
     )
-    cli_mod.HermesCLI._handle_model_picker_selection.__get__(self_, SimpleNamespace)(persist_global=True)
+    cli_mod.IskraCLI._handle_model_picker_selection.__get__(self_, SimpleNamespace)(persist_global=True)
 
     assert seen == ["azure-foundry"]
     assert self_._model_picker_state["stage"] == "model"

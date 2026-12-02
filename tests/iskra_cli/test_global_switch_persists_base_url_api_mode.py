@@ -60,7 +60,7 @@ class _StubCLI:
     def _stage_and_swap_model(self, result, old_model):
         # Staging + in-place swap lives in a helper; run the real one on this stub.
         import cli as _cli_mod
-        return _cli_mod.HermesCLI._stage_and_swap_model(self, result, old_model)
+        return _cli_mod.IskraCLI._stage_and_swap_model(self, result, old_model)
 
 
     agent = None
@@ -83,7 +83,7 @@ class _StubCLI:
     ):
         import cli as cli_mod
 
-        return cli_mod.HermesCLI._confirm_and_apply_cli_model_switch(
+        return cli_mod.IskraCLI._confirm_and_apply_cli_model_switch(
             self, result, persist_global, one_turn, custom_provs
         )
 
@@ -100,7 +100,7 @@ def _run_switch(monkeypatch, result, cmd="/model MiniMax-M3 --global"):
         "iskra_cli.inventory.load_picker_context",
         lambda: (_ for _ in ()).throw(RuntimeError("no picker context in test")),
     )
-    cli_mod.HermesCLI._handle_model_switch(_StubCLI(), cmd)
+    cli_mod.IskraCLI._handle_model_switch(_StubCLI(), cmd)
     return _saved_model()
 
 
@@ -128,7 +128,7 @@ def test_session_only_switch_does_not_touch_config(monkeypatch, model_config):
         lambda: (_ for _ in ()).throw(RuntimeError("no picker context in test")),
     )
 
-    cli_mod.HermesCLI._handle_model_switch(_StubCLI(), "/model MiniMax-M3 --session")
+    cli_mod.IskraCLI._handle_model_switch(_StubCLI(), "/model MiniMax-M3 --session")
 
     assert model_config.read_bytes() == original
 
@@ -142,7 +142,7 @@ def _run_apply(monkeypatch, result, persist_global=True):
     import cli as cli_mod
 
     monkeypatch.setattr(cli_mod, "_cprint", lambda *a, **k: None)
-    cli_mod.HermesCLI._apply_model_switch_result(_StubCLI(), result, persist_global)
+    cli_mod.IskraCLI._apply_model_switch_result(_StubCLI(), result, persist_global)
     return _saved_model()
 
 

@@ -52,8 +52,8 @@ def test_goal_subgoal_verbs_dispatch_mid_run_and_list():
 
 
 def _cli():
-    from cli import HermesCLI
-    cli = HermesCLI.__new__(HermesCLI)
+    from cli import IskraCLI
+    cli = IskraCLI.__new__(IskraCLI)
     printed = []
     cli.config = {}
     cli._battery_visible = False

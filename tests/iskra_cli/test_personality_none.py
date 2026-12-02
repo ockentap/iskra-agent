@@ -14,10 +14,10 @@ import iskra_yaml as yaml
 class TestCLIPersonalityNone:
 
     def _make_cli(self, personalities=None):
-        from cli import HermesCLI
+        from cli import IskraCLI
         from iskra_cli.personality import available_personalities
 
-        cli = HermesCLI.__new__(HermesCLI)
+        cli = IskraCLI.__new__(IskraCLI)
         user = personalities or {
             "helpful": "You are helpful.",
             "concise": "You are concise.",
@@ -154,10 +154,10 @@ class TestPersonalityDictFormat:
     """Test dict-format custom personalities with description, tone, style."""
 
     def _make_cli(self, personalities):
-        from cli import HermesCLI
+        from cli import IskraCLI
         from iskra_cli.personality import available_personalities
 
-        cli = HermesCLI.__new__(HermesCLI)
+        cli = IskraCLI.__new__(IskraCLI)
         cli.config = {"agent": {"personalities": personalities}}
         cli.personalities = available_personalities(cli.config)
         cli.system_prompt = ""

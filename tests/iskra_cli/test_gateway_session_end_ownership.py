@@ -39,7 +39,7 @@ def test_exit_cleanup_does_not_finalize_a_gateway_session(mock_finalize, cli_mod
 @patch("iskra_cli.lifecycle.invoke_hook")
 @patch("iskra_cli.lifecycle.finalize_session")
 def test_new_does_not_finalize_a_gateway_session_in_the_cli(mock_finalize, mock_invoke_hook, cli_mod):
-    cli = cli_mod.HermesCLI()
+    cli = cli_mod.IskraCLI()
     cli.agent = _gateway_agent("gw-session")
     cli.new_session(silent=True)
     mock_finalize.assert_not_called()
@@ -48,7 +48,7 @@ def test_new_does_not_finalize_a_gateway_session_in_the_cli(mock_finalize, mock_
 @patch("iskra_cli.lifecycle.invoke_hook")
 @patch("iskra_cli.lifecycle.finalize_session")
 def test_new_leaves_on_session_reset_to_the_gateway(mock_finalize, mock_invoke_hook, cli_mod):
-    cli = cli_mod.HermesCLI()
+    cli = cli_mod.IskraCLI()
     cli.agent = _gateway_agent("gw-session")
     cli.new_session(silent=True)
     # The detach's ``new_session`` reason makes the owner fire it (tests/gateway/test_viewer_close_lifecycle.py).
@@ -57,7 +57,7 @@ def test_new_leaves_on_session_reset_to_the_gateway(mock_finalize, mock_invoke_h
 
 @patch("iskra_cli.lifecycle.invoke_hook")
 def test_exit_mid_turn_leaves_on_session_end_to_the_gateway_turn(mock_invoke_hook, cli_mod):
-    cli = cli_mod.HermesCLI()
+    cli = cli_mod.IskraCLI()
     cli.agent = _gateway_agent("gw-session")
     cli._agent_running = True
     cli._session_db = None
@@ -108,7 +108,7 @@ def _shutdown_mid_turn(cli_mod, cli):
 @patch("iskra_cli.lifecycle.invoke_hook")
 def test_ctrl_d_mid_turn_detaches_without_interrupting_the_gateway_turn(_hook, cli_mod):
     """#134889 LC-6b: EOF while a gateway turn runs leaves it running; the detach closes the row later."""
-    cli = cli_mod.HermesCLI()
+    cli = cli_mod.IskraCLI()
     cli.agent = _gateway_agent("gw-session")
     cli._agent_running = True
     cli._attached_images = []
@@ -121,7 +121,7 @@ def test_ctrl_d_mid_turn_detaches_without_interrupting_the_gateway_turn(_hook, c
 
 @patch("iskra_cli.lifecycle.invoke_hook")
 def test_ctrl_c_force_exit_mid_turn_still_interrupts_the_gateway_turn(_hook, cli_mod):
-    cli = cli_mod.HermesCLI()
+    cli = cli_mod.IskraCLI()
     cli.agent = _gateway_agent("gw-session")
     cli._agent_running = True
     _shutdown_mid_turn(cli_mod, cli)
@@ -135,7 +135,7 @@ def _ctrl_d_event(text=""):
 
 
 def test_ctrl_d_at_an_idle_prompt_exits_without_detaching(cli_mod):
-    cli = cli_mod.HermesCLI()
+    cli = cli_mod.IskraCLI()
     cli._agent_running, cli._attached_images = False, []
     event = _ctrl_d_event()
     cli._tui_handle_ctrl_d(event)
@@ -144,7 +144,7 @@ def test_ctrl_d_at_an_idle_prompt_exits_without_detaching(cli_mod):
 
 
 def test_ctrl_d_with_text_deletes_and_pending_images_block_exit(cli_mod):
-    cli = cli_mod.HermesCLI()
+    cli = cli_mod.IskraCLI()
     cli._agent_running, cli._attached_images = True, []
     typed = _ctrl_d_event("draft")
     cli._tui_handle_ctrl_d(typed)
@@ -160,7 +160,7 @@ def test_ctrl_d_with_text_deletes_and_pending_images_block_exit(cli_mod):
 @patch("iskra_cli.lifecycle.invoke_hook")
 def test_ctrl_d_mid_turn_in_cli_local_mode_still_interrupts(_hook, cli_mod):
     """Only a gateway agent's turn survives Ctrl+D: a CLI-local agent has nobody else to finish it."""
-    cli = cli_mod.HermesCLI()
+    cli = cli_mod.IskraCLI()
     cli.agent = MagicMock(session_id="local-session")
     cli._agent_running, cli._attached_images = True, []
     _ctrl_d(cli)

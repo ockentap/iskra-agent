@@ -909,7 +909,7 @@ def _cmd_compress(rid, params, session, name, arg):
 # The review surface (pending / approve / reject / diff / approval) is owned by the shared handler
 # iskra_cli/write_approval_commands.handle_pending_subcommand, which the classic CLI and the
 # messaging gateway already reach. Desktop/TUI clients normally get it through slash.exec ->
-# _SlashWorker (a private HermesCLI), but command.dispatch is their FALLBACK stage — with no
+# _SlashWorker (a private IskraCLI), but command.dispatch is their FALLBACK stage — with no
 # route here, a failed worker turned every /memory into the routing refusal "not a quick/
 # plugin/bundle/skill command: memory", so staged writes had no review path at all.
 #

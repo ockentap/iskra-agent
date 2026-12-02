@@ -161,11 +161,11 @@ def test_gateway_refuses_a_quick_command_of_a_marked_home(ops, tmp_path):
 # -- the classic CLI --------------------------------------------------------------------------------
 
 def _cli_exec(command: str) -> list[str]:
-    from cli import HermesCLI
+    from cli import IskraCLI
 
     printed: list[str] = []
     cli = SimpleNamespace(_console_print=lambda text, *a, **k: printed.append(str(text)))
-    assert HermesCLI._run_quick_command(cli, "/probe", {"type": "exec", "command": command}, "") is True
+    assert IskraCLI._run_quick_command(cli, "/probe", {"type": "exec", "command": command}, "") is True
     return printed
 
 

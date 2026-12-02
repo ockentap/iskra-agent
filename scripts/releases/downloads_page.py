@@ -11,7 +11,7 @@ from scripts.releases import r2, semver, stable, versioning
 DEFAULT_REPO = "NousResearch/hermes-agent"
 
 _ASSET_RE = re.compile(
-    r"^(?P<app>HermesBundled|HermesLight)-(?P<version>[^-]+)"
+    r"^(?P<app>IskraBundled|HermesLight)-(?P<version>[^-]+)"
     r"-(?P<os>mac|win|linux)-(?P<arch>x86_64|x64|arm64)\.(?P<ext>dmg|msixbundle|msix|AppImage)$"
 )
 _VALID_ASSETS = frozenset({
@@ -61,20 +61,20 @@ _PAGE_STYLE = (
 _BUILD_META_RE = re.compile(r'<meta name="hermes-build" content="([^"]*)"')
 
 _COMMIT_CLAIM_ASSETS = (
-    ("Windows", "Universal (x64 + arm64)", "MSIXBUNDLE", r"^HermesBundled-[^-]+-win\.msixbundle$"),
-    ("Windows", "x86 (64-bit)", "MSIXBUNDLE", r"^HermesBundled-[^-]+-win-x64\.msixbundle$"),
-    ("Windows", "ARM (arm64 / aarch64)", "MSIXBUNDLE", r"^HermesBundled-[^-]+-win-arm64\.msixbundle$"),
-    ("Windows", "x86 (64-bit)", "MSIX", r"^HermesBundled-[^-]+-win-x64\.msix$"),
-    ("Windows", "ARM (arm64 / aarch64)", "MSIX", r"^HermesBundled-[^-]+-win-arm64\.msix$"),
-    ("macOS", "Apple Silicon (M-series)", "DMG", r"^HermesBundled-[^-]+-mac-arm64\.dmg$"),
-    ("macOS", "Apple Silicon (M-series)", "ZIP", r"^HermesBundled-[^-]+-mac-arm64\.zip$"),
+    ("Windows", "Universal (x64 + arm64)", "MSIXBUNDLE", r"^IskraBundled-[^-]+-win\.msixbundle$"),
+    ("Windows", "x86 (64-bit)", "MSIXBUNDLE", r"^IskraBundled-[^-]+-win-x64\.msixbundle$"),
+    ("Windows", "ARM (arm64 / aarch64)", "MSIXBUNDLE", r"^IskraBundled-[^-]+-win-arm64\.msixbundle$"),
+    ("Windows", "x86 (64-bit)", "MSIX", r"^IskraBundled-[^-]+-win-x64\.msix$"),
+    ("Windows", "ARM (arm64 / aarch64)", "MSIX", r"^IskraBundled-[^-]+-win-arm64\.msix$"),
+    ("macOS", "Apple Silicon (M-series)", "DMG", r"^IskraBundled-[^-]+-mac-arm64\.dmg$"),
+    ("macOS", "Apple Silicon (M-series)", "ZIP", r"^IskraBundled-[^-]+-mac-arm64\.zip$"),
     ("Termux (Android)", "ARM64 (aarch64)", ".deb", r"^.*\.deb$"),
 )
 
 
 def parse_assets(names: list[str]) -> dict[str, dict[tuple[str, str], tuple[str, str]]]:
     """{app: {(os, arch): (full_key, ext)}} for table-shaped assets only."""
-    out: dict[str, dict[tuple[str, str], tuple[str, str]]] = {"HermesBundled": {}, "HermesLight": {}}
+    out: dict[str, dict[tuple[str, str], tuple[str, str]]] = {"IskraBundled": {}, "HermesLight": {}}
     for name in names:
         base = name.rsplit("/", 1)[-1]
         match = _ASSET_RE.match(base)
@@ -95,7 +95,7 @@ def parse_assets(names: list[str]) -> dict[str, dict[tuple[str, str], tuple[str,
 def table_rows(assets_by_app: dict) -> list[tuple[str, list[tuple[str, str, str, str]]]]:
     """[(section title, [(os label, arch label, kind label, object key), ...]), ...]."""
     sections: list[tuple[str, list[tuple[str, str, str, str]]]] = []
-    for app, title in (("HermesBundled", "Hermes Desktop"), ("HermesLight", "Hermes Light (remote-only client)")):
+    for app, title in (("IskraBundled", "Hermes Desktop"), ("HermesLight", "Hermes Light (remote-only client)")):
         rows = []
         for key in _ROW_ORDER:
             entry = assets_by_app.get(app, {}).get(key)

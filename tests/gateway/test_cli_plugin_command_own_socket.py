@@ -30,7 +30,7 @@ def _command_threads():
 def _cli(monkeypatch, home):
     """``(cli, connection)``: a classic CLI on its own production connection to ``home``."""
     import cli as cli_mod
-    from cli import HermesCLI
+    from cli import IskraCLI
     from iskra_cli.gateway_connection import GatewayConnection
     from iskra_cli.gateway_session_store import GatewaySessionStore
     _no_local_plugins(monkeypatch)
@@ -38,7 +38,7 @@ def _cli(monkeypatch, home):
     monkeypatch.setattr(cli_mod, 'get_skill_bundles', dict)
     monkeypatch.setenv('ISKRA_HOME', str(home))
     conn = GatewayConnection(connect=_dial_running(home))
-    c = HermesCLI()
+    c = IskraCLI()
     c.agent, c._session_db, c._gateway_session_open = None, GatewaySessionStore(conn), False
     return c, conn
 

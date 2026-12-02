@@ -176,7 +176,7 @@ def test_real_cli_startup_and_commands_run_no_plugin_code_in_the_cli(tmp_path, m
 def test_pre_command_fires_once_in_the_gateway_and_cli_plugins_reads_its_list(tmp_path, monkeypatch, capsys):
     import iskra_cli.plugins as plugins_mod
     from agent.i18n import t
-    from cli import HermesCLI
+    from cli import IskraCLI
     root = Path(__file__).resolve().parents[2]
     home, user, work = tmp_path / 'state', tmp_path / 'user', tmp_path / 'work'
     home.mkdir(mode=0o700)
@@ -230,7 +230,7 @@ def test_pre_command_fires_once_in_the_gateway_and_cli_plugins_reads_its_list(tm
                 # the gateway's loaded plugins. Both read this profile's home as the CLI process does.
                 monkeypatch.setenv('ISKRA_HOME', str(home))
                 monkeypatch.setattr('iskra_cli.gateway_side.connection_for', lambda _cli: wire)
-                c = HermesCLI.__new__(HermesCLI)
+                c = IskraCLI.__new__(IskraCLI)
                 c.config, c.session_id = {}, sent['cli']
                 assert c.process_command('/busy queue') is True
                 assert [(r['pid'], r['command'], r['args_raw'], r['session_key'])
@@ -431,7 +431,7 @@ def test_commands_the_cli_does_not_run_on_the_gateway_fire_nothing(monkeypatch, 
     """A registry command with no classic CLI handler runs nothing in the CLI, so no
     ``command.observe`` goes out; a command the CLI runs (``/reload``, ``/handoff`` through the
     owner's handoff verbs, #143608) is reported before it runs."""
-    from cli import HermesCLI
+    from cli import IskraCLI
     from iskra_cli.commands import COMMAND_REGISTRY
 
     class Connection:
@@ -447,8 +447,8 @@ def test_commands_the_cli_does_not_run_on_the_gateway_fire_nothing(monkeypatch, 
     connection = Connection()
     monkeypatch.setattr('iskra_cli.gateway_side.connection_for', lambda _cli: connection)
     monkeypatch.setattr('iskra_cli.plugins.fire_pre_command_hook', lambda **_k: pytest.fail('fired locally'))
-    unhandled = next(cmd.name for cmd in COMMAND_REGISTRY if HermesCLI._slash_handler(cmd.name) is None)
-    c = HermesCLI.__new__(HermesCLI)
+    unhandled = next(cmd.name for cmd in COMMAND_REGISTRY if IskraCLI._slash_handler(cmd.name) is None)
+    c = IskraCLI.__new__(IskraCLI)
     c.config, c.session_id, c._agent_running = {}, 's1', False
     c.process_command('/' + unhandled)
     assert [call for call in connection.calls if call[0] == 'command.observe'] == []

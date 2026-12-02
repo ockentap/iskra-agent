@@ -228,8 +228,8 @@ describe('Linux AppImage single-range differential downloads against R2-strict e
     const newImage = buildSyntheticAppImage(32, { 2: 201, 24: 202 })
     servedImage = newImage
 
-    const oldPath = path.join(dir, 'HermesBundled-0.23.5+canary.20261129T064533Z-linux-x86_64.AppImage')
-    const newName = 'HermesBundled-0.23.5+canary.20261129T161541Z-linux-x86_64.AppImage'
+    const oldPath = path.join(dir, 'IskraBundled-0.23.5+canary.20261129T064533Z-linux-x86_64.AppImage')
+    const newName = 'IskraBundled-0.23.5+canary.20261129T161541Z-linux-x86_64.AppImage'
     fs.writeFileSync(oldPath, oldImage.bytes, { mode: 0o755 })
     process.env.APPIMAGE = oldPath
 
@@ -313,8 +313,8 @@ describe('Linux AppImage single-range differential downloads against R2-strict e
     const newImage = buildSyntheticAppImage(32, { 3: 211, 27: 212 })
     servedImage = newImage
 
-    const oldPath = path.join(dir, 'HermesBundled-0.23.5-linux-x86_64.AppImage')
-    const newName = 'HermesBundled-0.23.6-linux-x86_64.AppImage'
+    const oldPath = path.join(dir, 'IskraBundled-0.23.5-linux-x86_64.AppImage')
+    const newName = 'IskraBundled-0.23.6-linux-x86_64.AppImage'
     fs.writeFileSync(oldPath, oldImage.bytes, { mode: 0o755 })
     process.env.APPIMAGE = oldPath
 

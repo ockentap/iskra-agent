@@ -82,10 +82,10 @@ def test_dock_drops_the_prompt_a_turn_takes_from_the_queue_before_the_turn_runs(
     or the dock is still painted when the reply prints and shrinks under it afterwards."""
     from unittest.mock import Mock
 
-    from cli import HermesCLI, _SeededQueryMessage
+    from cli import IskraCLI, _SeededQueryMessage
     from iskra_cli.cli_subagent_monitor import SubagentMonitor
 
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     cli.session_id, cli.agent = "sid-a", None
     cli._pending_input = queue.Queue()
     cli._pending_input.put(_SeededQueryMessage("hello"))

@@ -180,9 +180,9 @@ def canary_candidates(tag=CANARY, *, digest="2" * 64):
         suffix = ".msixbundle" if platform == "windows" else ".zip"
         packages.append({
             "platform": platform, "arch": arch, "tag": tag, "commit": COMMIT,
-            "identity": "NousResearch.HermesBundledCanary",
+            "identity": "NousResearch.IskraBundledCanary",
             "version": quad if platform == "windows" else stable.payload_version(tag),
-            **({"executableVersion": quad, "publisher": "CN=Test", "applicationId": "HermesBundledCanary"}
+            **({"executableVersion": quad, "publisher": "CN=Test", "applicationId": "IskraBundledCanary"}
                if platform == "windows" else {"teamId": "ABCDEFGHIJ"}),
             "artifact": {"sha256": digest, "url": f"{BASE}/releases/tag/{tag}/{arch}{suffix}"},
         })

@@ -38,9 +38,9 @@ def sidecar(monkeypatch):
 
 
 def test_busy_enter_dispatches_only_the_opted_in_plugin_command_beside_the_turn(sidecar):
-    from cli import HermesCLI
+    from cli import IskraCLI
 
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     cli._agent_running, cli.config = True, {}
     ran: list = []
     done = threading.Event()
@@ -57,9 +57,9 @@ def test_busy_enter_dispatches_only_the_opted_in_plugin_command_beside_the_turn(
 def test_a_quick_command_shadowing_a_dispatch_plugin_command_waits_for_the_turn(sidecar):
     """Idle dispatch runs the quick command named ``side-look`` (quick_commands precede plugins), so
     mid-turn the quick command owns the name too and is queued, never dispatched beside the turn."""
-    from cli import HermesCLI
+    from cli import IskraCLI
 
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     cli._agent_running = True
     cli.config = {"quick_commands": {"Side-Look": {"type": "exec", "command": "echo quick"}}}
     cli.process_command = lambda text: pytest.fail(f"dispatched mid-turn: {text}")
@@ -99,11 +99,11 @@ class _CommandConn:
 def test_ctrl_c_stops_the_command_still_running_after_an_earlier_one_finished(monkeypatch):
     """Two mid-turn plugin commands, each on its own thread: A starts, B starts, A finishes first. Ctrl+C
     then stops waiting for B (the newest live wait) and never interrupts the turn."""
-    from cli import HermesCLI
+    from cli import IskraCLI
     from iskra_cli import gateway_plugin_commands
     interrupts: list = []
     monkeypatch.setattr("iskra_cli.cli_tui_mixin.request_hard_interrupt", interrupts.append)
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     cli.session_id, cli._agent_running, cli.agent = "s1", True, object()
     cli._voice_lock, cli._voice_recording, cli._voice_recorder = threading.Lock(), False, None
     cli._slash_confirm_state = cli._model_picker_state = cli._command_palette_state = None

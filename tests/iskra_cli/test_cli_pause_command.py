@@ -12,8 +12,8 @@ from agent.i18n import t
 @pytest.fixture
 def cli(tmp_path, monkeypatch):
     monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-    from cli import HermesCLI
-    return HermesCLI.__new__(HermesCLI)
+    from cli import IskraCLI
+    return IskraCLI.__new__(IskraCLI)
 
 
 def test_cli_pause_engages_and_lifts_the_global_estop(cli, capsys):

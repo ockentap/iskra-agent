@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from cli import HermesCLI
+from cli import IskraCLI
 
 
 class _Conn:
@@ -34,7 +34,7 @@ def gateway_cli(monkeypatch):
     def make(**replies):
         conn = _Conn(replies)
         monkeypatch.setattr("iskra_cli.gateway_side.connection_for", lambda cli: conn)
-        cli = HermesCLI.__new__(HermesCLI)
+        cli = IskraCLI.__new__(IskraCLI)
         cli.session_id = "local-s"
         cli.agent = SimpleNamespace(_checkpoint_mgr=None)
         return cli, conn

@@ -186,7 +186,7 @@ def linux_feed_references(text: str) -> list[str]:
 
 
 def _expected_appimage_name(version: str, arch: str) -> str:
-    return f"HermesBundled-{version}-linux-{APPIMAGE_ARCH[arch]}.AppImage"
+    return f"IskraBundled-{version}-linux-{APPIMAGE_ARCH[arch]}.AppImage"
 
 
 def _format_feed_yaml(feed: dict[str, Any]) -> str:

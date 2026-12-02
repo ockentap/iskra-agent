@@ -23,7 +23,7 @@ from tests.fixtures.storage_seed import seed_messages
 
 
 def _mock_cli(store):
-    """A minimal HermesCLI-like object for testing _handle_branch_command."""
+    """A minimal IskraCLI-like object for testing _handle_branch_command."""
     cli = MagicMock()
     cli._agent_running = False  # a bare MagicMock attribute is truthy and would trip the mid-turn guard
     from iskra_cli.cli_init_mixin import CLIInitMixin
@@ -84,11 +84,11 @@ class TestBranchCommandCLI:
         """Branching is child-first: when the gateway's branch fails the user stays on the original
         session, so it must not be marked ended as "branched" (#11030)."""
         from unittest.mock import patch
-        from cli import HermesCLI
+        from cli import IskraCLI
 
         original = gateway_cli.session_id
         with patch.object(store, "branch", side_effect=RuntimeError("boom")):
-            HermesCLI._handle_branch_command(gateway_cli, "/branch")
+            IskraCLI._handle_branch_command(gateway_cli, "/branch")
 
         assert gateway_cli.session_id == original
         row = store.get_session(original)
@@ -97,14 +97,14 @@ class TestBranchCommandCLI:
     def test_gateway_refusal_is_reported_and_leaves_the_session(self, gateway_cli, store, capsys):
         """A gateway /branch step that fails (e.g. the child's YOLO could not be set, CLI-20) prints
         main's branch error and keeps the user on the original session, never a traceback."""
-        from cli import HermesCLI
+        from cli import IskraCLI
         from iskra_cli.gateway_client import GatewayClientError
 
         def refused(now, **kw):
             raise GatewayClientError("Gateway did not answer config.set")
         gateway_cli._new_session_id = refused
         original = gateway_cli.session_id
-        HermesCLI._handle_branch_command(gateway_cli, "/branch")
+        IskraCLI._handle_branch_command(gateway_cli, "/branch")
 
         assert gateway_cli.session_id == original
         assert "Gateway did not answer config.set" in capsys.readouterr().out
@@ -112,10 +112,10 @@ class TestBranchCommandCLI:
 
     def test_branch_copies_history(self, owner, gateway_cli, store):
         """Branching should copy all messages to the new session."""
-        from cli import HermesCLI
+        from cli import IskraCLI
 
         _persist_history(owner, gateway_cli)
-        HermesCLI._handle_branch_command(gateway_cli, "/branch")
+        IskraCLI._handle_branch_command(gateway_cli, "/branch")
 
         messages = store.get_messages_as_conversation(gateway_cli.session_id)
         assert len(messages) == 4  # All 4 messages copied
@@ -124,9 +124,9 @@ class TestBranchCommandCLI:
 
     def test_branch_with_custom_name(self, gateway_cli, store):
         """Custom branch name should be used as the title."""
-        from cli import HermesCLI
+        from cli import IskraCLI
 
-        HermesCLI._handle_branch_command(gateway_cli, "/branch refactor approach")
+        IskraCLI._handle_branch_command(gateway_cli, "/branch refactor approach")
 
         title = store.get_session_title(gateway_cli.session_id)
         assert title == "refactor approach"
@@ -135,11 +135,11 @@ class TestBranchCommandCLI:
 
     def test_branch_no_session_db(self, gateway_cli):
         """Branching without a session DB should show an error."""
-        from cli import HermesCLI
+        from cli import IskraCLI
         original = gateway_cli.session_id
         gateway_cli._session_db = None
 
-        HermesCLI._handle_branch_command(gateway_cli, "/branch")
+        IskraCLI._handle_branch_command(gateway_cli, "/branch")
 
         # session_id should not have changed
         assert gateway_cli.session_id == original
@@ -153,7 +153,7 @@ class TestBranchCommandCLI:
         Without this, providers that cache per-session state in
         initialize() keep writing under the old session_id. See #6672.
         """
-        from cli import HermesCLI
+        from cli import IskraCLI
 
         # Wire a real-ish agent object with a MagicMock memory_manager
         agent = MagicMock()
@@ -162,7 +162,7 @@ class TestBranchCommandCLI:
         gateway_cli.agent = agent
         original_id = gateway_cli.session_id
 
-        HermesCLI._handle_branch_command(gateway_cli, "/branch")
+        IskraCLI._handle_branch_command(gateway_cli, "/branch")
 
         # Hook must have been called exactly once with the new session_id,
         # parent pointing at the branched-from session, reset=False, and
@@ -184,12 +184,12 @@ class TestBranchFlushesBeforeEndSession:
     compress_context() already do."""
 
     def test_branch_flushes_when_agent_present(self, gateway_cli):
-        from cli import HermesCLI
+        from cli import IskraCLI
 
         agent = MagicMock()
         gateway_cli.agent = agent
 
-        HermesCLI._handle_branch_command(gateway_cli, "/branch")
+        IskraCLI._handle_branch_command(gateway_cli, "/branch")
 
         agent._flush_messages_to_session_db.assert_called_once_with(
             gateway_cli.conversation_history,
@@ -200,21 +200,21 @@ class TestBranchFlushesBeforeEndSession:
         """The branch's first turn must send the bytes the parent already sends: with no stored prompt the
         child rebuilds (a fresh workspace probe) and the copied transcript's warm cache is lost at byte 0.
         The owner creates the child row; the CLI hands the prompt to the store's ``create_session``."""
-        from cli import HermesCLI
+        from cli import IskraCLI
 
         created = []
         monkeypatch.setattr(store, "create_session", lambda **kwargs: created.append(kwargs))
         parent_id = gateway_cli.session_id
         owner.persistence.sessions.update_system_prompt(parent_id, "PARENT PROMPT\n\nWorkspace snapshot: session start")
         # No live agent: the parent's persisted row is the source.
-        HermesCLI._handle_branch_command(gateway_cli, "/branch")
+        IskraCLI._handle_branch_command(gateway_cli, "/branch")
         child = store.get_session(gateway_cli.session_id)
         assert child["parent_session_id"] == parent_id
         assert created[-1]["system_prompt"] == "PARENT PROMPT\n\nWorkspace snapshot: session start"
 
         # A live agent's cached prompt (what THIS process sends) wins over the row.
         gateway_cli.agent = MagicMock(_cached_system_prompt="LIVE PROMPT")
-        HermesCLI._handle_branch_command(gateway_cli, "/branch")
+        IskraCLI._handle_branch_command(gateway_cli, "/branch")
         assert created[-1]["system_prompt"] == "LIVE PROMPT"
 
 
@@ -245,7 +245,7 @@ class TestBranchPreservesReasoningFields:
     """
 
     def test_reasoning_fields_survive_branch(self, owner, gateway_cli, store):
-        from cli import HermesCLI
+        from cli import IskraCLI
 
         gateway_cli.conversation_history = [
             {"role": "user", "content": "Sort this list."},
@@ -260,7 +260,7 @@ class TestBranchPreservesReasoningFields:
         ]
         _persist_history(owner, gateway_cli)
 
-        HermesCLI._handle_branch_command(gateway_cli, "/branch")
+        IskraCLI._handle_branch_command(gateway_cli, "/branch")
 
         messages = store.get_messages_as_conversation(gateway_cli.session_id)
         assistant = next(m for m in messages if m["role"] == "assistant")

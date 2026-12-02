@@ -389,9 +389,9 @@ def test_gateway_chat_view_reports_again_after_sigcont(written, monkeypatch):
 
 @pytest.fixture
 def classic(written, monkeypatch):
-    """A HermesCLI with only what the OSC 7577 paths read, reporting into *written*."""
+    """A IskraCLI with only what the OSC 7577 paths read, reporting into *written*."""
     import cli as cli_module
-    from cli import HermesCLI
+    from cli import IskraCLI
     from iskra_cli import terminal_notify
 
     _resume_env(monkeypatch)
@@ -400,7 +400,7 @@ def classic(written, monkeypatch):
     for name in ("_invoke_interrupted_session_end", "_run_cleanup"):
         monkeypatch.setattr(cli_module, name, lambda *a, **k: None)
     monkeypatch.setattr(cli_module, "_signal_watchdog_armed", False)
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     cli.program_resume_enabled = cli._program_resume_interactive = True
     cli.session_id, cli._session_db, cli.agent = "s1", _Store(), None
     cli._should_exit = cli._viewer_disconnected = cli._terminal_io_broken = False

@@ -11,7 +11,7 @@ files. In Hermes the equivalent isolation is:
   skip_memory=True)``).
 
 Both flags are wired via env vars so they work cleanly across the
-argparse → cmd_chat → cli.main() → HermesCLI → AIAgent call chain.
+argparse → cmd_chat → cli.main() → IskraCLI → AIAgent call chain.
 """
 
 from __future__ import annotations
@@ -221,14 +221,14 @@ class TestSharedDefaults:
 @pytest.mark.parametrize("limit,label", [(19, "19"), (None, "unlimited")])
 def test_classic_config_renders_the_resolved_budget(capsys, limit, label):
     from datetime import datetime
-    from cli import HermesCLI, _t
+    from cli import IskraCLI, _t
     from iskra_cli.config import resolve_turn_limit
     resolved = resolve_turn_limit(limit)
-    stand_in = HermesCLI.__new__(HermesCLI)
+    stand_in = IskraCLI.__new__(IskraCLI)
     stand_in.api_key, stand_in.agent, stand_in.model, stand_in.base_url = None, None, "test/model", "local"
     stand_in.max_turns, stand_in.enabled_toolsets, stand_in.verbose = resolved, [], False
     stand_in.session_start = datetime(2026, 1, 1)
-    HermesCLI.show_config(stand_in)
+    IskraCLI.show_config(stand_in)
     output = capsys.readouterr().out
     turn_label = _t("cli.config.label_max_turns")
     row = next(line.strip() for line in output.splitlines() if line.strip().startswith(turn_label + " "))

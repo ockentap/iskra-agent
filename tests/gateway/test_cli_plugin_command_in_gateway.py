@@ -162,7 +162,7 @@ class _Wire:
 @pytest.mark.platforms("linux")
 def test_cli_plugin_command_runs_in_the_gateway_and_reaches_its_mcp_registry(tmp_path, monkeypatch, capsys):
     import cli as cli_mod
-    from cli import HermesCLI
+    from cli import IskraCLI
     _no_local_plugins(monkeypatch)
     monkeypatch.setattr(cli_mod, '_ensure_skill_commands', dict)
     monkeypatch.setattr(cli_mod, 'get_skill_bundles', dict)
@@ -175,7 +175,7 @@ def test_cli_plugin_command_runs_in_the_gateway_and_reaches_its_mcp_registry(tmp
                 sid = wire.call('session.create', request_id='plugin-cli', source='cli', toolsets=[],
                                 cwd=str(work))['session_id']
                 monkeypatch.setattr('iskra_cli.gateway_side.connection_for', lambda _cli: wire)
-                c = HermesCLI.__new__(HermesCLI)
+                c = IskraCLI.__new__(IskraCLI)
                 c.config, c.session_id = {}, sid
                 capsys.readouterr()
                 assert c._process_unregistered_slash('/probe-mcp-status Deep Check',
@@ -236,14 +236,14 @@ def test_a_redial_to_a_restarted_gateway_and_slash_new_reread_the_plugin_command
     gateway answers it is a named refusal (no same-named skill stands in), on B it is no plugin
     command. /new through the gateway session store re-reads B's catalog for the new session."""
     import cli as cli_mod
-    from cli import HermesCLI
+    from cli import IskraCLI
     from iskra_cli.gateway_connection import GatewayConnection
     from iskra_cli.gateway_session_store import GatewaySessionStore
     _no_local_plugins(monkeypatch)
     skills, ran_skill = {'/alpha': {'name': 'alpha'}}, []
     monkeypatch.setattr(cli_mod, '_ensure_skill_commands', lambda: dict(skills))
     monkeypatch.setattr(cli_mod, 'get_skill_bundles', dict)
-    monkeypatch.setattr(HermesCLI, '_run_skill_slash_command', lambda self, *a: ran_skill.append(a[0]))
+    monkeypatch.setattr(IskraCLI, '_run_skill_slash_command', lambda self, *a: ran_skill.append(a[0]))
     with _plugin_home(tmp_path, _LIFE.replace('NAME', 'alpha')) as (root, home, env):
         monkeypatch.setenv('ISKRA_HOME', str(home))
         conn = GatewayConnection(connect=_dial_running(home))
@@ -258,7 +258,7 @@ def test_a_redial_to_a_restarted_gateway_and_slash_new_reread_the_plugin_command
             return real_until(method, wake, **params)
         monkeypatch.setattr(conn, 'call_tagged', spy)
         monkeypatch.setattr(conn, 'call_until', spy_until)
-        c = HermesCLI()
+        c = IskraCLI()
         c.agent, c._session_db, c._gateway_session_open = None, GatewaySessionStore(conn), False
 
         def typed(text):
@@ -324,13 +324,13 @@ def test_a_command_a_plugin_reload_removed_is_dispatched_again(tmp_path, monkeyp
     and dispatches the name again, so a same-named skill runs, and a name nothing else matches gets
     the "no longer has this plugin command" line, never the raw code, on that try or a later one."""
     import cli as cli_mod
-    from cli import HermesCLI
+    from cli import IskraCLI
     from gateway.control_socket import reload_gateway_plugins
     _no_local_plugins(monkeypatch)
     ran_skill = []
     monkeypatch.setattr(cli_mod, '_ensure_skill_commands', dict)  # the skill is the gateway's, below
     monkeypatch.setattr(cli_mod, 'get_skill_bundles', dict)
-    monkeypatch.setattr(HermesCLI, '_run_skill_slash_command', lambda self, *a: ran_skill.append(a[0]))
+    monkeypatch.setattr(IskraCLI, '_run_skill_slash_command', lambda self, *a: ran_skill.append(a[0]))
     work = tmp_path / 'work'
     work.mkdir()
     with _plugin_home(tmp_path, _RELOADED.replace('TWIN', _TWIN)) as (root, home, env):
@@ -342,7 +342,7 @@ def test_a_command_a_plugin_reload_removed_is_dispatched_again(tmp_path, monkeyp
                 sid = wire.call('session.create', request_id='plugin-reload', source='cli', toolsets=[],
                                 cwd=str(work))['session_id']
                 monkeypatch.setattr('iskra_cli.gateway_side.connection_for', lambda _cli: wire)
-                c = HermesCLI.__new__(HermesCLI)
+                c = IskraCLI.__new__(IskraCLI)
                 c.config, c.session_id = {}, sid
 
                 def typed(text):
@@ -395,12 +395,12 @@ def test_a_plugin_whose_register_fails_leaves_its_name_to_a_same_named_skill(tmp
     name goes on to the same-named skill. Main's CLI did the same: its own load dropped the
     command, ``_get_plugin_cmd_handler_names()`` missed it, and the skill branch ran."""
     import cli as cli_mod
-    from cli import HermesCLI
+    from cli import IskraCLI
     _no_local_plugins(monkeypatch)
     ran_skill = []
     monkeypatch.setattr(cli_mod, '_ensure_skill_commands', dict)  # the skill is the gateway's, below
     monkeypatch.setattr(cli_mod, 'get_skill_bundles', dict)
-    monkeypatch.setattr(HermesCLI, '_run_skill_slash_command', lambda self, *a: ran_skill.append(a[0]))
+    monkeypatch.setattr(IskraCLI, '_run_skill_slash_command', lambda self, *a: ran_skill.append(a[0]))
     work = tmp_path / 'work'
     work.mkdir()
     with _plugin_home(tmp_path, _BROKEN) as (root, home, env):
@@ -413,7 +413,7 @@ def test_a_plugin_whose_register_fails_leaves_its_name_to_a_same_named_skill(tmp
                                 cwd=str(work))['session_id']
                 catalog = wire.call('commands.catalog', session_id=sid)
                 monkeypatch.setattr('iskra_cli.gateway_side.connection_for', lambda _cli: wire)
-                c = HermesCLI.__new__(HermesCLI)
+                c = IskraCLI.__new__(IskraCLI)
                 c.config, c.session_id = {}, sid
                 capsys.readouterr()
                 del wire.calls[:]
@@ -467,7 +467,7 @@ def test_a_plugin_command_outliving_the_rpc_limit_prints_its_reply_and_ctrl_c_st
     import cli as cli_mod
     from types import SimpleNamespace
     from prompt_toolkit.buffer import Buffer
-    from cli import HermesCLI
+    from cli import IskraCLI
     from iskra_cli import gateway_plugin_commands
     from iskra_cli.gateway_connection import GatewayConnection
     from iskra_cli.gateway_session_store import GatewaySessionStore
@@ -481,7 +481,7 @@ def test_a_plugin_command_outliving_the_rpc_limit_prints_its_reply_and_ctrl_c_st
     with _plugin_home(tmp_path, source) as (root, home, env):
         monkeypatch.setenv('ISKRA_HOME', str(home))
         conn = GatewayConnection(connect=_dial_running(home))
-        c = HermesCLI()
+        c = IskraCLI()
         c.agent, c._session_db, c._gateway_session_open = None, GatewaySessionStore(conn), False
         try:
             with daemon(root, home, env, barrier=True, fixture='plugin_mcp_daemon.py') as (proc, _desc):

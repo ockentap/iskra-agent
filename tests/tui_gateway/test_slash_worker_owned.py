@@ -171,7 +171,7 @@ def test_main_arms_the_legacy_watchdog_then_imports_cli_before_runtime_prep(monk
     before an update still passes ``--parent-pid``; its death guard starts before the slow import."""
     events = []
 
-    class FakeHermesCLI:
+    class FakeIskraCLI:
         def __init__(self, **kwargs):
             events.append(("cli", kwargs["resume"]))
 
@@ -184,7 +184,7 @@ def test_main_arms_the_legacy_watchdog_then_imports_cli_before_runtime_prep(monk
 
         def exec_module(self, module):
             events.append(("cli-import",))
-            module.HermesCLI = FakeHermesCLI
+            module.IskraCLI = FakeIskraCLI
 
     # setitem first so teardown also removes the stub module the import below inserts.
     monkeypatch.setitem(sys.modules, "cli", None)

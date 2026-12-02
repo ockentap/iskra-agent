@@ -270,7 +270,7 @@ class _TurnCallbacks:
     tool_call_meta: Any = None
 
 
-class HermesACPAgent(SlashCommandsMixin, acp.Agent):
+class IskraACPAgent(SlashCommandsMixin, acp.Agent):
     """ACP Agent implementation wrapping Hermes AIAgent."""
 
     # mode id -> (edit approval policy, display name, description): ``acp_adapter/modes.py``
@@ -1161,3 +1161,6 @@ class HermesACPAgent(SlashCommandsMixin, acp.Agent):
         self.session_manager.save_session(session_id)
         logger.info("Session %s: config option %s updated", session_id, config_id)
         return SetSessionConfigOptionResponse(config_options=[])
+
+# Backwards-compatible alias for external ACP clients.
+HermesACPAgent = IskraACPAgent

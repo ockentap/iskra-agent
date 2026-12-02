@@ -641,7 +641,7 @@ def feed_dir_for(platform: str, channel: str) -> str:
 
 def channel_dmg_key_for(channel: str, arch: str = "arm64") -> str:
     """The mutable unversioned macOS DMG alias for a release channel."""
-    return f"{feed_dir_for('darwin', channel)}/HermesBundled-mac-{arch}.dmg"
+    return f"{feed_dir_for('darwin', channel)}/IskraBundled-mac-{arch}.dmg"
 
 
 def cache_control_for(key: str) -> str | None:

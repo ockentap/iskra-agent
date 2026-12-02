@@ -1,10 +1,10 @@
 import queue
 from unittest.mock import patch
 
-from cli import HermesCLI
+from cli import IskraCLI
 
 def _make_cli():
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     cli.config = {
         "moa": {
             "default_preset": "default",

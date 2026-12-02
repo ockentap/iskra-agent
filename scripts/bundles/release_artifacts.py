@@ -684,7 +684,7 @@ def write_embedded_appinstaller(out: Path, *, tag: str, archive: str, bundle: st
 
 
 STABLE_DARWIN_DMG_CONTENT_TYPE = "application/x-apple-diskimage"
-STABLE_DARWIN_DMG_DISPOSITION = 'attachment; filename="HermesBundled-mac-arm64.dmg"'
+STABLE_DARWIN_DMG_DISPOSITION = 'attachment; filename="IskraBundled-mac-arm64.dmg"'
 
 
 def _stable_darwin_dmg_item(manifest: dict, public_base: str) -> tuple[str, dict]:

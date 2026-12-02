@@ -12,13 +12,13 @@ import shutil
 import pytest
 
 from agent import i18n
-from cli import HermesCLI
+from cli import IskraCLI
 from iskra_cli import cli_billing_mixin as bm
 
 
 @pytest.fixture
 def cli():
-    obj = HermesCLI.__new__(HermesCLI)
+    obj = IskraCLI.__new__(IskraCLI)
     obj._app = None
     return obj
 

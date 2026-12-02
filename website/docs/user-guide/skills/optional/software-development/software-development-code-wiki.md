@@ -313,7 +313,7 @@ sequenceDiagram
 
 ### Walkthrough
 
-1. **User input** — [`cli.py:HermesCLI.run_session`](https://github.com/ockentap/iskra-agent/blob/main/optional-skills/software-development/code-wiki/<link>)
+1. **User input** — [`cli.py:IskraCLI.run_session`](https://github.com/ockentap/iskra-agent/blob/main/optional-skills/software-development/code-wiki/<link>)
 2. **Message dispatch** — [`run_agent.py:AIAgent.chat`](https://github.com/ockentap/iskra-agent/blob/main/optional-skills/software-development/code-wiki/<link>)
 ````
 

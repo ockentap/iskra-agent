@@ -149,8 +149,8 @@ class GatewayACPAgent(GatewayReplyMixin, acp.Agent):
             auth_methods=build_auth_methods())
 
     async def authenticate(self, method_id, **kwargs):
-        from acp_adapter.server import HermesACPAgent
-        return await HermesACPAgent.authenticate(self, method_id, **kwargs)
+        from acp_adapter.server import IskraACPAgent
+        return await IskraACPAgent.authenticate(self, method_id, **kwargs)
 
     async def _client(self):
         async with self._connect_lock:

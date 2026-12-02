@@ -1,4 +1,4 @@
-"""Termux's interactive fast launch keeps main's deferred-startup hints (main's HermesCLI runs again)."""
+"""Termux's interactive fast launch keeps main's deferred-startup hints (main's IskraCLI runs again)."""
 import sys
 
 

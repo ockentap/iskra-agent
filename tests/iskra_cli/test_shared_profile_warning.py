@@ -91,7 +91,7 @@ def terminal_boundary(self):
     print('cli-ready', flush=True)
     sys.stdin.readline()
 
-cli.HermesCLI.run = terminal_boundary
+cli.IskraCLI.run = terminal_boundary
 cli.main(model='test-model', provider='openai', api_key='test-only',
          base_url='http://127.0.0.1:1/v1', toolsets='none', ignore_rules=True)
 """

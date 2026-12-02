@@ -107,7 +107,7 @@ def test_accept_forwards_appimage_digest_to_checks_worker(tmp_path):
     script = Path(__file__).resolve().parents[2] / "scripts/ci/linux_x64_userland.sh"
     release = tmp_path / "apps/desktop/release"
     release.mkdir(parents=True)
-    appimage = release / "HermesBundled-0.1.0-linux-x64.AppImage"
+    appimage = release / "IskraBundled-0.1.0-linux-x64.AppImage"
     payload = b"AppImage-fixture-bytes"
     appimage.write_bytes(payload)
     expected_digest = hashlib.sha256(payload).hexdigest()

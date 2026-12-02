@@ -80,7 +80,7 @@ hermes-agent/
 ├── run_agent.py          # AIAgent facade; the turn loop lives in agent/turn_*.py
 ├── model_tools.py        # Tool orchestration, handle_function_call(); discovery in tools/registry.py
 ├── toolsets.py           # TOOLSETS dict, _ISKRA_CORE_TOOLS
-├── cli.py                # HermesCLI (REPL, slash dispatch) + iskra_cli/cli_*_mixin.py
+├── cli.py                # IskraCLI (REPL, slash dispatch) + iskra_cli/cli_*_mixin.py
 ├── iskra_state.py       # SessionDB facade; hermes_state_*.py siblings
 ├── iskra_constants.py   # get_hermes_home(), display_hermes_home() — profile-aware paths
 ├── scripts/              # check, run_tests.sh, code_health/, ci/

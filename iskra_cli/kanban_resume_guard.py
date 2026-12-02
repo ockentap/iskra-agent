@@ -8,7 +8,7 @@ ownership env (``ISKRA_KANBAN_TASK`` / ``ISKRA_KANBAN_RUN_ID`` / ``ISKRA_KANBAN_
 the card can then dispatch a second writer into the same workspace. Every surface that makes
 a resumed session WRITE-CAPABLE asks this guard before loading history:
 
-- interactive CLI ``--resume`` / ``-c`` (``HermesCLI._preload_resumed_session``),
+- interactive CLI ``--resume`` / ``-c`` (``IskraCLI._preload_resumed_session``),
 - mid-chat ``/resume`` / ``/sessions <id>`` (``_handle_resume_command``),
 - gateway ``session.resume`` — Desktop session history and the TUI picker
   (``tui_gateway/methods_session.py``).

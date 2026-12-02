@@ -1,6 +1,6 @@
 """/heartbeat firing from the TUI/Desktop session-owner process (#102056, #103044).
 
-The slash worker that parses ``/heartbeat`` runs a HermesCLI whose watchdog queues the due prompt
+The slash worker that parses ``/heartbeat`` runs a IskraCLI whose watchdog queues the due prompt
 into its own ``_pending_input`` — a queue no turn loop drains in that process. The per-session
 notification poller (the same driver that fires ``/loop``) must poll the persisted HeartbeatManager
 and re-enter the live session through ``_run_prompt_submit``.

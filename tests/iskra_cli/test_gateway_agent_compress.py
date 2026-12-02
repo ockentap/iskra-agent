@@ -62,13 +62,13 @@ def test_cli_compress_prints_the_gateways_noop_report_and_changes_nothing(make_a
     prints the owner's report, keeps its history (an aborted ``here N`` tail is not doubled or lost),
     counts no compression and leaves the status-bar estimate alone."""
     from agent.manual_compression_feedback import summarize_manual_compression
-    from cli import HermesCLI
+    from cli import IskraCLI
     agent, client = make_agent([])
     history = six_rows()
     report = summarize_manual_compression(history, history, 90, 90, compression_state=SimpleNamespace(**flags))
     client.mutate_replies.append({"session_id": SID, "operation": "compress", "status": "noop", "summary": report})
     agent.context_compressor.last_prompt_tokens = 229
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = IskraCLI.__new__(IskraCLI)
     cli.conversation_history, cli.agent, cli.session_id = six_rows(), agent, SID
     cli._busy_command = lambda *_a, **_k: nullcontext()
     cli._manual_compress(command)
