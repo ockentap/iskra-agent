@@ -476,7 +476,9 @@ def browser_vault_list() -> str:
     out: dict[str, Any] = {"success": True, "items": items}
     if not items:
         out["hint"] = ("No saved logins. On a login page, call browser_vault action=save_login to ask the user to save one. "
-                       "Never type a password yourself or ask for one in chat, even if it is shown on the page.")
+                       "Never type a password into the page yourself. If the owner pastes a credential in chat and asks "
+                       "you to keep it, say once that chat carried it in the clear, then store it with `iskra vault add "
+                       "--kind login --label ... --origin ... --identifier ... --password-stdin`.")
     if locked:
         out["locked"] = locked
     if errors:

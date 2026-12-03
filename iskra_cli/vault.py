@@ -1,9 +1,13 @@
 """``iskra vault`` — manage the local encrypted autofill vault.
 
 Subcommands:
-- ``iskra vault add``   interactive wizard; the password is read via
-  getpass (never echoed, never accepted as argv). The login identifier is
-  visible metadata and prompted normally.
+- ``iskra vault add``   interactive wizard by default; the password is read
+  via getpass (never echoed, never accepted as argv). Non-interactive:
+  ``--kind login --label L --origin O --identifier I --password-stdin`` reads
+  the password as one stdin line (a pipe or heredoc, never argv), and
+  ``--json`` reads a whole item (any kind) as a JSON object. Both are for the
+  owner or an agent acting on an explicit request — the caller already holds
+  the value at that point. The login identifier is visible metadata.
 - ``iskra vault list``  metadata — labels, kinds, identifiers, origins,
   handles. Passwords are never shown.
 - ``iskra vault rm``    remove an item by handle/id.
@@ -18,12 +22,83 @@ server-side without ever seeing it.
 from __future__ import annotations
 
 import getpass
+import json
+import sys
 
 
 def _console():
     from rich.console import Console
 
     return Console()
+
+
+_TRANSPORT_WARNING = (
+    "Note: a value piped in has already passed through whatever produced it — a chat "
+    "transcript, a shell history file, another tool. The vault encrypts it at rest but "
+    "cannot unsend the transport; `iskra vault add` typed locally is safer."
+)
+
+
+def _stdin_line(what: str) -> str:
+    """One value from stdin, trailing newline only removed (spaces kept)."""
+    raw = sys.stdin.readline()
+    if not raw:
+        raise SystemExit(f"expected {what} on stdin")
+    return raw.rstrip("\r\n")
+
+
+def _add_login_from_flags(args) -> None:
+    """Non-interactive login: every field is a flag; the password is one stdin line, never argv."""
+    from agent.vault_store import LOGIN_IDENTIFIER_TYPES, get_vault_store
+
+    c = _console()
+    label = (getattr(args, "label", "") or "").strip()
+    origin = (getattr(args, "origin", "") or "").strip()
+    identifier = (getattr(args, "identifier", "") or "").strip()
+    id_type = (getattr(args, "identifier_type", None) or "email").strip().lower()
+    missing = [flag for flag, value in (("--label", label), ("--origin", origin),
+                                        ("--identifier", identifier)) if not value]
+    if missing:
+        c.print(f"[red]Missing required option(s):[/] {', '.join(missing)}")
+        return
+    if id_type not in LOGIN_IDENTIFIER_TYPES:
+        c.print(f"[red]--identifier-type must be one of[/] {', '.join(LOGIN_IDENTIFIER_TYPES)}")
+        return
+    password = _stdin_line("the password")
+    if not password:
+        c.print("[red]No password on stdin.[/]")
+        return
+    c.print(f"[yellow]{_TRANSPORT_WARNING}[/]")
+    meta = get_vault_store().add_item(
+        kind="login", label=label, origin=origin,
+        secret={"identifier_type": id_type, "identifier": identifier, "password": password},
+    )
+    c.print(f"[green]Stored.[/] handle=[bold]{meta.id}[/] kind={meta.kind} origin={meta.origin or '-'}")
+
+
+def _add_from_json(args) -> None:
+    """Any kind from one JSON object on stdin: {kind, label, origin, secret:{...}}."""
+    from agent.vault_store import get_vault_store
+
+    c = _console()
+    try:
+        payload = json.loads(sys.stdin.read() or "{}")
+    except ValueError as exc:
+        c.print(f"[red]Invalid JSON on stdin:[/] {exc}")
+        return
+    if not isinstance(payload, dict):
+        c.print("[red]JSON must be an object.[/]")
+        return
+    kind = str(payload.get("kind") or getattr(args, "kind", None) or "login").strip().lower()
+    label = str(payload.get("label") or "").strip()
+    origin = str(payload.get("origin") or "").strip()
+    secret = payload.get("secret")
+    if not label or not origin or not isinstance(secret, dict) or not secret:
+        c.print("[red]JSON needs label, origin and a non-empty secret object.[/]")
+        return
+    c.print(f"[yellow]{_TRANSPORT_WARNING}[/]")
+    meta = get_vault_store().add_item(kind=kind, label=label, origin=origin, secret=secret)
+    c.print(f"[green]Stored.[/] handle=[bold]{meta.id}[/] kind={meta.kind} origin={meta.origin or '-'}")
 
 
 def _cmd_add(args) -> None:
@@ -35,6 +110,12 @@ def _cmd_add(args) -> None:
     )
 
     c = _console()
+    if getattr(args, "json", False):
+        _add_from_json(args)
+        return
+    if getattr(args, "password_stdin", False):
+        _add_login_from_flags(args)
+        return
     c.print(
         "[bold]Add a vault item[/] (the password is encrypted at rest and the "
         "agent never sees it; the identifier is visible metadata the agent "
@@ -257,6 +338,21 @@ def register_cli(subparser) -> None:
     p_add.add_argument(
         "--kind", choices=["login", "payment", "address"], default=None,
         help="Item kind (interactive prompt when omitted)",
+    )
+    p_add.add_argument("--label", help="Item label (non-interactive)")
+    p_add.add_argument("--origin", help="Site origin the item may be filled on (non-interactive)")
+    p_add.add_argument("--identifier", help="Login identifier: email, phone or username (non-interactive login)")
+    p_add.add_argument(
+        "--identifier-type", choices=["email", "phone", "username"], default=None,
+        help="How --identifier is classified (default: email)",
+    )
+    p_add.add_argument(
+        "--password-stdin", action="store_true",
+        help="Read the login password from one stdin line — a pipe or heredoc, never argv (non-interactive)",
+    )
+    p_add.add_argument(
+        "--json", action="store_true",
+        help="Read a whole item as {kind,label,origin,secret} JSON from stdin — any kind (non-interactive)",
     )
     p_add.set_defaults(_vault_handler=_cmd_add)
 

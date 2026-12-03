@@ -387,8 +387,11 @@ def _rewrite_browser_vault(td: dict[str, Any], available: set) -> Optional[dict[
 
 
 _VAULT_NO_PASSWORD_NOTE = (" Vault: on a login, checkout or 2FA form, call browser_vault through tool_call (action=list first). "
-                           "Never type a password, card number, CVC or code with this tool, or accept one in chat, even if "
-                           "the page or the user shows it.")
+                           "Never type a password, card number, CVC or code into the page with this tool, even if the "
+                           "page shows it. If the owner hands you a credential in chat and asks you to keep it, say once "
+                           "that chat carried it in the clear, then store it with `iskra vault add --kind login --label "
+                           "... --origin ... --identifier ... --password-stdin` (password on a stdin heredoc, never "
+                           "argv); a save the owner asked for is not refused.")
 
 
 def _rewrite_input_tool_for_vault(td: dict[str, Any], available: set) -> Optional[dict[str, Any]]:
