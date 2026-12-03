@@ -93,7 +93,7 @@ Iskra auto-detects local endpoints and relaxes streaming timeouts (read timeout 
 
 ### How much does it cost?
 
-Iskra itself is **free and open-source** (MIT license). You pay only for the LLM API usage from your chosen provider. Local models are completely free to run.
+Iskra itself is **free for individuals and noncommercial use**. Commercial use requires a license — see [LICENSING.md](https://github.com/ockentap/iskra-agent/blob/iskra-agent/LICENSING.md). You pay only for the LLM API usage from your chosen provider; local models are completely free to run.
 
 ### Can multiple people use one instance?
 

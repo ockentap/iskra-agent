@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://ockentap.github.io/iskra-agent/docs/"><img src="https://img.shields.io/badge/Docs-Iskra-FF9E2C?style=for-the-badge" alt="Documentation"></a>
-  <a href="https://github.com/ockentap/iskra-agent/blob/iskra-agent/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License: MIT"></a>
+  <a href="https://github.com/ockentap/iskra-agent/blob/iskra-agent/LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20NC%201.0.0-orange?style=for-the-badge" alt="License: PolyForm Noncommercial 1.0.0"></a>
   <a href="https://github.com/ockentap/iskra-agent"><img src="https://img.shields.io/badge/Repo-ockentap%2Fiskra--agent-E8452A?style=for-the-badge" alt="Repository"></a>
 </p>
 
@@ -20,8 +20,9 @@ Use any model you want — OpenRouter, OpenAI, Anthropic, a local endpoint, and
 [many others](https://ockentap.github.io/iskra-agent/docs/integrations/providers). Switch with
 `iskra model` — no code changes, no lock-in.
 
-> Iskra is an independent agent platform by Ockentap, released under the MIT license. It keeps a
-> full agent engine, a learning loop that turns experience into skills, and memory that survives
+> Iskra is an independent agent platform by Ockentap. It is free for individuals and noncommercial
+> use under the PolyForm Noncommercial license; commercial use requires a license. It keeps a full
+> agent engine, a learning loop that turns experience into skills, and memory that survives
 > sessions. See [FORK.md](FORK.md) for exactly what this distribution changes.
 
 <table>
@@ -161,7 +162,9 @@ test environment and verification commands.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Free for individuals and noncommercial use; commercial use requires a license. The terms are the
+PolyForm Noncommercial License 1.0.0 — see [LICENSE](LICENSE) and [LICENSING.md](LICENSING.md).
 
-Iskra is built and maintained by Ockentap. Upstream copyright and license notices are retained
-in [LICENSE](LICENSE), as the MIT license requires.
+Iskra is built and maintained by Ockentap. It is derived from the Hermes Agent project, whose MIT
+copyright and permission notice is retained verbatim in [LICENSE-MIT](LICENSE-MIT), as the MIT
+license requires.

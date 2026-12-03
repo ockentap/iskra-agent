@@ -117,7 +117,7 @@ LITERAL_RULES: list[Rule] = [
          '"Help improve Hermes?"', '"Help improve Iskra?"',
          name="consent: offer title"),
     Rule("iskra_cli/observability/shared_metrics_consent.py",
-         '"Change it any time: iskra setup telemetry"',
+         '"Change it any time: Hermes setup telemetry"',
          '"Change it any time: iskra setup telemetry"',
          name="consent: change hint"),
     Rule("iskra_cli/observability/shared_metrics_consent.py",

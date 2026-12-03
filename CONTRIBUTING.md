@@ -1090,4 +1090,4 @@ test(tools): add unit tests for file_operations
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the [MIT License](LICENSE).
+By contributing, you agree that your contributions will be licensed under the [project license](LICENSE), and you grant Ockentap the relicensing rights described in [LICENSING.md](LICENSING.md#contributions).

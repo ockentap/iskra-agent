@@ -481,4 +481,4 @@ When you ask Iskra to review a PR in a repository that has `.agents/checks/`, te
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the [MIT License](https://github.com/ockentap/iskra-agent/blob/main/LICENSE).
+By contributing, you agree that your contributions will be licensed under the [project license](https://github.com/ockentap/iskra-agent/blob/iskra-agent/LICENSE), and you grant Ockentap the relicensing rights described in [LICENSING.md](https://github.com/ockentap/iskra-agent/blob/iskra-agent/LICENSING.md#contributions).

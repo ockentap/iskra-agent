@@ -1,4 +1,5 @@
 LICENSE
+LICENSE-MIT
 README.md
 batch_runner.py
 cli.py

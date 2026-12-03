@@ -58,4 +58,4 @@ If an installer, download, image, or "portal" is hosted anywhere other than the 
 3. **Check the host name** against the rule above: if it is not `nousresearch.com` or a subdomain of it, and not one of the accounts listed here, it isn't ours.
 4. Optionally flag it in the [Ockentap Discord](https://discord.gg/Ockentap) or an issue so others see it, but note that impersonation campaigns are external abuse: they're handled by platform reports, not code changes.
 
-Iskra is MIT-licensed and free to self-host. Nobody legitimate will ever ask you to pay for the open-source agent itself, claim "your account has credits waiting", or DM you an alternate download link.
+Iskra is free for individuals and noncommercial use and free to self-host; commercial use requires a license, arranged only through the project's issue tracker. Nobody legitimate will ever DM you asking for payment, claim "your account has credits waiting", or send an alternate download link.

@@ -1,7 +1,9 @@
 # Iskra — fork notes
 
-Iskra is an independently maintained agent platform, MIT-licensed. Upstream copyright
-is retained in `LICENSE`; the project lives at `ockentap/iskra-agent`.
+Iskra is an independently maintained agent platform by Ockentap. It is source-available under the
+PolyForm Noncommercial License 1.0.0 (`LICENSE`): free for individuals and noncommercial use,
+commercial use requires a license. Upstream MIT copyright is retained verbatim in `LICENSE-MIT`;
+the project lives at `ockentap/iskra-agent`.
 
 ## What this fork changes (surface rebrand)
 
