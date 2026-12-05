@@ -43,7 +43,8 @@ from tools.approval_wmic import WmicShadowDeleteMatcher
 _SSH_SENSITIVE_PATH = r'(?:~|\$home|\$\{home\})/\.ssh(?:/|$)'
 # A Hermes home: the default root or a named profile under it (profiles/<name>/ has its own config.yaml/.env).
 _ISKRA_HOME_DIR = (
-    r'(?:~\/\.hermes/|(?:\$home|\$\{home\})/\.hermes/|(?:\$hermes_home|\$\{hermes_home\})/)'
+    r'(?:~\/\.(?:hermes|iskra)/|(?:\$home|\$\{home\})/\.(?:hermes|iskra)/'
+    r'|(?:\$(?:iskra|hermes)_home|\$\{(?:iskra|hermes)_home\})/)'
     r'(?:profiles/[^/\s"\'`]+/)?'
 )
 _ISKRA_ENV_PATH = (

@@ -26,7 +26,7 @@ def _open_prefix(depth: int) -> str:  # text inside an open group, possibly ente
 # ``load_dotenv(ISKRA_HOME/.env)``") matches too: that is a caution the user confirms, not a hard block.
 SKILL_ONLY_PATTERNS = [(re.compile(
     rf'\b(?:load_dotenv|dotenv_values)\s*\({_open_prefix(4)}'
-    r'(?:ISKRA_HOME|get_hermes_home|[~/\\"\']\.hermes(?:[/\\"\']|$))'),
+    r'(?:ISKRA_HOME|get_hermes_home|[~/\\"\']\.(?:hermes|iskra)(?:[/\\"\']|$))'),
     "hermes_env_dotenv", "high", "exfiltration", "loads the Hermes .env (every key of the profile) into the script")]
 _ENV_READ_IDS = frozenset({"python_getenv_secret", "python_environ_get_secret"})
 # The name a getenv / environ.get / environ[...] call reads: its first argument only, so a provider name in a

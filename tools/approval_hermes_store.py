@@ -10,7 +10,11 @@ from iskra_cli.home_data_layout import ISKRA_PROTECTED_SUBPATHS
 # The Hermes home itself and the application-owned stores the file tools refuse to write
 # (ISKRA_PROTECTED_SUBPATHS: state.db, sessions/, vault/, ...). Destroying them is recoverable only
 # from backup, so destructive shell verbs on these targets prompt; reads and copies OUT stay clean.
-_ISKRA_HOME_ROOT = r'(?:~/\.hermes|(?:\$home|\$\{home\})/\.hermes|(?:\$hermes_home|\$\{hermes_home\}))'
+_ISKRA_HOME_ROOT = (
+    r'(?:~/\.(?:hermes|iskra)'
+    r'|(?:\$home|\$\{home\})/\.(?:hermes|iskra)'
+    r'|(?:\$(?:iskra|hermes)_home|\$\{(?:iskra|hermes)_home\}))'
+)
 _PATH_WORD_END = r'["\']?(?=[\s"\'`;|&<>()]|$)'
 # A store, its SQLite sidecars (state.db-wal) or a path inside a directory store (sessions/x.jsonl).
 # Neighbours such as state.db.bak or sessions-old.tar are not stores (agent.file_safety agrees).
