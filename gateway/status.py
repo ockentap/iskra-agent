@@ -679,7 +679,7 @@ def profile_flag_value(command: str) -> Optional[str]:
     return None
 
 
-_ISKRA_HOME_ASSIGNMENT_RE = re.compile(r"(?:^|\s)hermes_home=(?:\"([^\"]*)\"|'([^']*)'|(\S+))")
+_ISKRA_HOME_ASSIGNMENT_RE = re.compile(r"(?:^|\s)(?:iskra|hermes)_home=(?:\"([^\"]*)\"|'([^']*)'|(\S+))")
 
 
 def hermes_home_assignments(command: str) -> list[str]:
@@ -703,7 +703,7 @@ def command_line_names_hermes_home(command_lc: str, home_lc: str) -> bool:
     token-bounded literal match of the whole home recovers that spelling."""
     if home_lc in hermes_home_assignments(command_lc):
         return True
-    return re.search(rf"(?:^|\s)hermes_home={re.escape(home_lc)}/?(?=\s|$)", command_lc) is not None
+    return re.search(rf"(?:^|\s)(?:iskra|hermes)_home={re.escape(home_lc)}/?(?=\s|$)", command_lc) is not None
 
 
 def _command_line_belongs_to_profile(command: str, profile_home: Path) -> bool:

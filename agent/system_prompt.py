@@ -787,9 +787,9 @@ def build_system_prompt_parts(agent: Any, system_message: Optional[str] = None) 
     stable_parts.append(ISKRA_AGENT_HELP_GUIDANCE_NO_SKILLS)
     stable_parts.extend(_guidance_parts(agent))
     skills_prompt = _skills_prompt(agent)
-    # Skill-pointer variant requires BOTH skill_view AND the hermes-agent skill
+    # Skill-pointer variant requires BOTH skill_view AND the bundled agent skill
     # in the rendered index (pure string check — inherits the index's stability).
-    if "skill_view" in (agent.valid_tool_names or set()) and re.search(r"(?m)^\s*-\s*hermes-agent\b", skills_prompt):
+    if "skill_view" in (agent.valid_tool_names or set()) and re.search(r"(?m)^\s*-\s*(?:iskra|hermes)-agent\b", skills_prompt):
         stable_parts[_help_guidance_slot] = ISKRA_AGENT_HELP_GUIDANCE
     stable_parts.extend(_alibaba_identity_part(agent))
     # Pinned skills are per-agent constants (resolved once), so they live in the stable prefix.
