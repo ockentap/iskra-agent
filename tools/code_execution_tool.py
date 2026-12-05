@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Code Execution Tool -- Programmatic Tool Calling (PTC).
 
-The LLM writes a Python script that calls Hermes tools via RPC, collapsing
+The LLM writes a Python script that calls Iskra tools via RPC, collapsing
 multi-step tool chains into one inference turn; only the script's stdout returns
 to the LLM. Local backend: a persistent per-conversation session kernel
 (tools/code_kernel.py) over a Unix socket (loopback TCP on Windows). Remote
@@ -120,7 +120,7 @@ def check_sandbox_requirements() -> bool:
     return config.get("env_type") != "vercel_sandbox" or _check_vercel_sandbox_requirements(config)
 
 
-# ---- hermes_tools.py code generator ----
+# ---- iskra_tools.py code generator (hermes_tools.py stays as a compat shim) ----
 
 # Per-tool stub templates: (signature, docstring, args_dict_expr — the JSON payload sent over RPC).
 _TOOL_STUBS = {
@@ -148,12 +148,12 @@ _TOOL_STUBS = {
 }
 
 
-def _missing_hermes_tools_import_hint(m, enabled_tools) -> str:
+def _missing_tools_import_hint(m, enabled_tools) -> str:
     missing = m.group(1)
     if missing in {"json_parse", "shell_quote", "retry"}:
-        return (f"Import helpers with `from hermes_tools import {missing}`. "
+        return (f"Import helpers with `from iskra_tools import {missing}`. "
                 "If that import failed, the generated module may be stale or another "
-                "hermes_tools may be first on sys.path. Check hermes_tools.__file__ "
+                "iskra_tools may be first on sys.path. Check iskra_tools.__file__ "
                 "and retry with reset=true.")
     available = sorted(_sandbox_tools_for(enabled_tools))
     available_text = ", ".join(available) or "none"
@@ -163,13 +163,13 @@ def _missing_hermes_tools_import_hint(m, enabled_tools) -> str:
 
 
 # (regex, formatter(match, enabled_tools)) — first match wins. Production mining (state.db) ranked
-# these as the top execute_code failure classes: hermes_tools import misuse, missing helper
+# these as the top execute_code failure classes: iskra_tools import misuse, missing helper
 # imports, treating tool results as strings, importing third-party packages absent from the sandbox.
 _FAILURE_HINT_RULES = (
-    (r"cannot import name '(\w+)' from 'hermes_tools'", _missing_hermes_tools_import_hint),
+    (r"cannot import name '(\w+)' from '(?:iskra|hermes)_tools'", _missing_tools_import_hint),
     (r"NameError: name '(json_parse|shell_quote|retry)' is not defined",
      lambda m, _: f"Import {m.group(1)} before calling it: "
-                  f"from hermes_tools import {m.group(1)}"),
+                  f"from iskra_tools import {m.group(1)}"),
     (r"ModuleNotFoundError: No module named '([\w.]+)'",
      lambda m, _: f"'{m.group(1)}' is not installed in the sandbox interpreter. "
                   "Use Python stdlib inside execute_code, or run the code via "
@@ -196,15 +196,30 @@ def _sandbox_failure_hint(stderr_text: str, enabled_tools=None) -> Optional[str]
     return None
 
 
-def generate_hermes_tools_module(enabled_tools: list[str],
-                                 transport: str = "uds") -> str:
-    """Source of the hermes_tools.py stub module for SANDBOX_ALLOWED_TOOLS ∩ *enabled_tools*.
+def generate_iskra_tools_module(enabled_tools: list[str],
+                                transport: str = "uds") -> str:
+    """Source of the iskra_tools.py stub module for SANDBOX_ALLOWED_TOOLS ∩ *enabled_tools*.
     ``transport``: ``"uds"`` (local socket client) or ``"file"`` (file RPC, remote backends)."""
     header = _FILE_TRANSPORT_HEADER if transport == "file" else _UDS_TRANSPORT_HEADER
     return header + "\n".join(
         f"def {name}({sig}):\n    {doc}\n    return _call({name!r}, {args_expr})\n"
         for name, (sig, doc, args_expr) in sorted(_TOOL_STUBS.items()) if name in set(enabled_tools)
     )
+
+
+# Legacy alias: plugins and older forks import the generator by its pre-rename name.
+generate_hermes_tools_module = generate_iskra_tools_module
+
+# Staged next to iskra_tools.py so scripts and skills written against the old
+# module name keep importing; the shim resolves to the real module object.
+HERMES_TOOLS_SHIM_SOURCE = '''\
+"""Compatibility shim: the execute_code helper module is now iskra_tools."""
+import sys
+
+import iskra_tools
+
+sys.modules[__name__] = iskra_tools
+'''
 
 
 # ---- Shared helpers section (embedded in both transport headers) ----------
@@ -253,7 +268,7 @@ def retry(fn, max_attempts=3, delay=2):
 # ---- UDS transport (local backend) ---------------------------------------
 
 _UDS_TRANSPORT_HEADER = '''\
-"""Auto-generated Hermes tools RPC stubs."""
+"""Auto-generated Iskra tools RPC stubs."""
 import json, os, socket, shlex, threading, time
 
 _sock = None
@@ -338,7 +353,7 @@ def _call(tool_name, args):
 # ---- File-based transport (remote backends) -------------------------------
 
 _FILE_TRANSPORT_HEADER = '''\
-"""Auto-generated Hermes tools RPC stubs (file-based transport)."""
+"""Auto-generated Iskra tools RPC stubs (file-based transport)."""
 import json, os, shlex, tempfile, threading, time
 
 _RPC_DIR = os.environ.get("ISKRA_RPC_DIR") or os.path.join(tempfile.gettempdir(), "hermes_rpc")
@@ -607,8 +622,8 @@ def _run_remote_per_call(env, env_type: str, code: str, effective_task_id: str,
                          sandbox_tools: frozenset, *, timeout: int, max_tool_calls: int,
                          exec_start: float, session_id: Optional[str] = None,
                          turn_id: Optional[str] = None, conversation_id: Optional[str] = None) -> str:
-    """Per-call script ship: stage hermes_tools.py + script.py in a fresh remote sandbox dir,
-    serve file-RPC from a polling thread, run, clean up."""
+    """Per-call script ship: stage iskra_tools.py + hermes_tools.py shim + script.py in a fresh
+    remote sandbox dir, serve file-RPC from a polling thread, run, clean up."""
     sandbox_dir = f"{_env_temp_dir(env)}/hermes_exec_{uuid.uuid4().hex[:12]}"
     quoted_sandbox_dir = shlex.quote(sandbox_dir)
     tool_call_counter, tool_call_log, stop_event, rpc_thread = [0], [], threading.Event(), None
@@ -619,8 +634,10 @@ def _run_remote_per_call(env, env_type: str, code: str, effective_task_id: str,
         _execute_checked(env, _private_dirs_cmd(sandbox_dir, f"{sandbox_dir}/rpc"),
                          "remote sandbox setup", timeout=10)
         rpc_token = secrets.token_urlsafe(32)
+        _remote_write(env, f"{sandbox_dir}/iskra_tools.py",
+                      generate_iskra_tools_module(list(sandbox_tools), transport="file"), check=True)
         _remote_write(env, f"{sandbox_dir}/hermes_tools.py",
-                      generate_hermes_tools_module(list(sandbox_tools), transport="file"), check=True)
+                      HERMES_TOOLS_SHIM_SOURCE, check=True)
         _remote_write(env, f"{sandbox_dir}/script.py", code, check=True)
         # Wrapped so the thread inherits the turn's approval context + callbacks
         # (tools.context) — else sandbox RPC tool calls lose approval routing.
@@ -631,7 +648,7 @@ def _run_remote_per_call(env, env_type: str, code: str, effective_task_id: str,
                   max_tool_calls, sandbox_tools, stop_event, rpc_token, session_id, turn_id, conversation_id))
         rpc_thread.start()
         # The token travels in a sourced env file, never in argv. No umask on
-        # the launch command: the 700 dirs + explicit 0600 writes cover Hermes'
+        # the launch command: the 700 dirs + explicit 0600 writes cover Iskra's
         # files, and user code keeps the remote's default file modes.
         launch_cmd = _ship_env_file_and_launch(
             env, sandbox_dir, "sandbox.env", "exec python3 script.py",
@@ -729,7 +746,7 @@ def execute_code(
     conversation_id: Optional[str] = None,
 ) -> str:
     """Run Python in the session's persistent kernel (local) or on the remote terminal backend,
-    with RPC access to a subset of Hermes tools; returns the JSON result string. "Sandbox" means
+    with RPC access to a subset of Iskra tools; returns the JSON result string. "Sandbox" means
     the security envelope (env scrubbing, tool whitelist + call budget, output redaction), not an
     isolation jail: default `project` mode runs in the session's cwd with the project venv.
     ``enabled_tools`` ∩ SANDBOX_ALLOWED_TOOLS; ``reset`` kills the existing kernel first."""
@@ -881,7 +898,7 @@ def build_execute_code_schema(enabled_sandbox_tools: set | None = None,
             "Scripts run in the session's working directory. Interpreter: "
             "the project's activated venv/conda python when one is active "
             "(VIRTUAL_ENV/CONDA_PREFIX — matches terminal()); otherwise "
-            "Hermes's own python (the common case — stdlib plus Hermes's "
+            "Iskra's own python (the common case — stdlib plus Iskra's "
             "deps; check `import x` before relying on project packages)."
         )
     # Remote hosts that fail open to per-call are not worth schema words; the result's
@@ -889,7 +906,7 @@ def build_execute_code_schema(enabled_sandbox_tools: set | None = None,
     # Session kernels are always on (kernel_mode retired in #96787): persistence is part of the tool's one
     # description, not a bolt-on paragraph behind a dead conditional.
     description = (
-        "Run Python that calls Hermes tools programmatically. Use when you "
+        "Run Python that calls Iskra tools programmatically. Use when you "
         "need 3+ tool calls with logic between them: filtering/reducing "
         "large outputs before they enter context, branching, or loops "
         "(N pages/files, retry on failure). Use normal tool calls for "
@@ -897,12 +914,12 @@ def build_execute_code_schema(enabled_sandbox_tools: set | None = None,
         "Calls run in a persistent session kernel: variables, imports, and "
         "loaded data survive across execute_code calls, so build on earlier "
         "work instead of re-loading it. A timed-out or interrupted call loses that state.\n\n"
-        "Available via `from hermes_tools import ...` (each returns a dict):\n\n"
+        "Available via `from iskra_tools import ...` (each returns a dict):\n\n"
         f"{tool_lines}\n\n"
         "Limits: 5-minute timeout, max 50 tool calls per call. Stdout over "
         "50KB shows head/tail inline; the FULL text is auto-saved to a file whose path rides in the result.\n\n"
         f"{cwd_note}\n\n"
-        "Helpers require imports: `from hermes_tools import json_parse, shell_quote, retry`. "
+        "Helpers require imports: `from iskra_tools import json_parse, shell_quote, retry`. "
         "json_parse(text) — tolerant "
         "json.loads for terminal() output; shell_quote(s) — shlex.quote for "
         "dynamic shell args; retry(fn, max_attempts=3, delay=2) — exponential backoff."

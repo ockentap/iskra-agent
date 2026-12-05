@@ -3774,7 +3774,7 @@ tips:
   t225: "terminal 工具会标注常见退出码：grep 返回 1 = “未找到匹配（并非错误）”。"
   t226: "失败的前台终端命令会自动重试最多 3 次，采用指数退避（2 秒、4 秒、8 秒）。"
   t227: "裸 sudo 命令会被自动改写为从 .env 管道传入 SUDO_PASSWORD——无需交互式输入。"
-  t228: "execute_code 辅助函数需要显式导入：from hermes_tools import json_parse, shell_quote, retry。"
+  t228: "execute_code 辅助函数需要显式导入：from iskra_tools import json_parse, shell_quote, retry。"
   t229: "execute_code 的 7 个沙箱工具（web_search、terminal、read/write/search/patch）通过 RPC 调用——永不进入上下文。"
   t230: "同一文件区域读取 3 次以上会触发警告；达到 4 次以上则被硬性拦截，以防止循环。"
   t231: "write_file 和 patch 会检测文件自上次读取后是否被外部修改，并对过期内容发出警告。"

@@ -3774,7 +3774,7 @@ tips:
   t225: "terminal aracı yaygın çıkış kodlarını açıklar: grep'in 1 döndürmesi = 'Eşleşme bulunamadı (hata değil)'."
   t226: "Başarısız ön plan terminal komutları üstel geri çekilmeyle (2 sn, 4 sn, 8 sn) en fazla 3 kez otomatik yeniden denenir."
   t227: "Yalın sudo komutları, .env'deki SUDO_PASSWORD'ü borulayacak şekilde otomatik yeniden yazılır — etkileşimli istem gerekmez."
-  t228: "execute_code yardımcıları açık içe aktarma gerektirir: from hermes_tools import json_parse, shell_quote, retry."
+  t228: "execute_code yardımcıları açık içe aktarma gerektirir: from iskra_tools import json_parse, shell_quote, retry."
   t229: "execute_code'un 7 sandbox aracı (web_search, terminal, read/write/search/patch) RPC kullanır — asla bağlama girmez."
   t230: "Aynı dosya bölgesini 3+ kez okumak uyarı tetikler. 4+ kez okumada döngüleri önlemek için kesin olarak engellenir."
   t231: "write_file ve patch, dosyanın son okumadan sonra dışarıdan değiştirildiğini algılar ve bayatlık konusunda uyarır."

@@ -3774,7 +3774,7 @@ tips:
   t225: "terminal 도구는 흔한 종료 코드에 설명을 달아요: grep이 1을 반환하면 '일치 항목 없음 (오류 아님)'이에요."
   t226: "실패한 포그라운드 터미널 명령은 지수 백오프(2초, 4초, 8초)로 최대 3번까지 자동 재시도해요."
   t227: "단독 sudo 명령은 .env의 SUDO_PASSWORD를 파이프로 넘기도록 자동 재작성돼요 — 대화형 입력이 필요 없어요."
-  t228: "execute_code 헬퍼는 명시적으로 임포트해야 해요: from hermes_tools import json_parse, shell_quote, retry."
+  t228: "execute_code 헬퍼는 명시적으로 임포트해야 해요: from iskra_tools import json_parse, shell_quote, retry."
   t229: "execute_code의 샌드박스 도구 7개(web_search, terminal, read/write/search/patch)는 RPC를 사용해요 — 컨텍스트에 절대 들어가지 않아요."
   t230: "같은 파일 영역을 3번 이상 읽으면 경고가 표시돼요. 4번 이상이면 루프 방지를 위해 강제 차단돼요."
   t231: "write_file과 patch는 마지막 읽기 이후 파일이 외부에서 수정되었는지 감지해 오래된 내용이라고 경고해요."

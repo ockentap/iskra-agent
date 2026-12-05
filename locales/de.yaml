@@ -3774,7 +3774,7 @@ tips:
   t225: "Das terminal-Tool erläutert gängige Exit-Codes: grep mit Rückgabewert 1 = 'Keine Treffer gefunden (kein Fehler)'."
   t226: "Fehlgeschlagene Terminal-Befehle im Vordergrund werden bis zu 3-mal mit exponentiellem Backoff wiederholt (2s, 4s, 8s)."
   t227: "Reine sudo-Befehle werden automatisch so umgeschrieben, dass SUDO_PASSWORD aus .env per Pipe übergeben wird — keine interaktive Abfrage nötig."
-  t228: "execute_code-Helfer erfordern explizite Importe: from hermes_tools import json_parse, shell_quote, retry."
+  t228: "execute_code-Helfer erfordern explizite Importe: from iskra_tools import json_parse, shell_quote, retry."
   t229: "Die 7 Sandbox-Tools von execute_code (web_search, terminal, read/write/search/patch) nutzen RPC — sie gelangen nie in den Kontext."
   t230: "Wer denselben Dateibereich 3-mal oder öfter liest, erhält eine Warnung. Ab dem 4. Mal wird hart blockiert, um Schleifen zu verhindern."
   t231: "write_file und patch erkennen, ob eine Datei seit dem letzten Lesen extern geändert wurde, und warnen vor veralteten Inhalten."

@@ -3774,7 +3774,7 @@ tips:
   t225: "La herramienta terminal anota los códigos de salida comunes: grep devolviendo 1 = 'Sin coincidencias (no es un error)'."
   t226: "Los comandos de terminal en primer plano que fallan se reintentan automáticamente hasta 3 veces con retroceso exponencial (2 s, 4 s, 8 s)."
   t227: "Los comandos sudo sin más se reescriben automáticamente para canalizar SUDO_PASSWORD desde .env: no hace falta ningún prompt interactivo."
-  t228: "Los helpers de execute_code requieren importaciones explícitas: from hermes_tools import json_parse, shell_quote, retry."
+  t228: "Los helpers de execute_code requieren importaciones explícitas: from iskra_tools import json_parse, shell_quote, retry."
   t229: "Las 7 herramientas del sandbox de execute_code (web_search, terminal, read/write/search/patch) usan RPC: nunca entran en el contexto."
   t230: "Leer la misma región de un archivo 3 o más veces genera una advertencia. A partir de 4, se bloquea por completo para evitar bucles."
   t231: "write_file y patch detectan si un archivo se modificó externamente desde la última lectura y avisan de que está desactualizado."

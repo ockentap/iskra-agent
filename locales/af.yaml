@@ -3774,7 +3774,7 @@ tips:
   t225: "Die terminal-gereedskap annoteer algemene uitgangskodes: grep wat 1 teruggee = 'No matches found (not an error)'."
   t226: "Mislukte voorgrond-terminalopdragte probeer outomaties tot 3 keer weer met eksponensiële terugtrek (2s, 4s, 8s)."
   t227: "Kaal sudo-opdragte word outomaties herskryf om SUDO_PASSWORD vanaf .env te pyp — geen interaktiewe prompt nodig nie."
-  t228: "execute_code-helpers vereis eksplisiete invoere: from hermes_tools import json_parse, shell_quote, retry."
+  t228: "execute_code-helpers vereis eksplisiete invoere: from iskra_tools import json_parse, shell_quote, retry."
   t229: "execute_code se 7 sandput-gereedskap (web_search, terminal, read/write/search/patch) gebruik RPC — kom nooit in die konteks nie."
   t230: "Om dieselfde lêergebied 3+ keer te lees gee 'n waarskuwing. By 4+ word dit hard geblokkeer om lusse te voorkom."
   t231: "write_file en patch bespeur of 'n lêer sedert die laaste lees ekstern gewysig is en waarsku oor verouderdheid."

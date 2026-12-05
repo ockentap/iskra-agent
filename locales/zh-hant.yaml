@@ -3774,7 +3774,7 @@ tips:
   t225: "terminal 工具會為常見的結束碼加上說明：grep 回傳 1 = 「找不到符合項目（不是錯誤）」。"
   t226: "失敗的前景終端機指令會以指數退避（2 秒、4 秒、8 秒）自動重試最多 3 次。"
   t227: "單獨的 sudo 指令會自動改寫為從 .env 以 pipe 傳入 SUDO_PASSWORD — 不需要互動式輸入。"
-  t228: "execute_code 的輔助函式需要明確匯入：from hermes_tools import json_parse, shell_quote, retry。"
+  t228: "execute_code 的輔助函式需要明確匯入：from iskra_tools import json_parse, shell_quote, retry。"
   t229: "execute_code 的 7 個沙箱工具（web_search、terminal、read/write/search/patch）透過 RPC 執行 — 絕不會進入上下文。"
   t230: "重複讀取同一檔案區段 3 次以上會觸發警告。達到 4 次以上就會被強制封鎖，以防止迴圈。"
   t231: "write_file 與 patch 會偵測檔案在上次讀取後是否被外部修改，並警告內容已過時。"

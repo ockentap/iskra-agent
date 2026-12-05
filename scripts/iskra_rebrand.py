@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Reapply the Iskra rebrand on top of a freshly merged upstream Hermes tree.
 
-The fork keeps Hermes' internal module names, ``ISKRA_*`` environment
-variables and config keys untouched so that upstream merges stay cheap; only
-the user-facing surface is renamed.  That surface lives in a small, known set
+The fork's identifier rename is merge-safe through ``iskra_shape.py``: this
+script is the record of every wording change, and the shape pass reverses it
+before a merge. Only names with a wire or data contract (``X-Hermes-*``
+headers, the ``hermes_state.db`` filename, the container OS user, third-party
+plugin ids) deliberately keep the old spelling.  That surface lives in a small, known set
 of files, and this script is the single source of truth for it.
 
     python scripts/iskra_rebrand.py --check    # report only, exit 1 on drift
@@ -128,6 +130,10 @@ LITERAL_RULES: list[Rule] = [
          "label_assistant', agent_name='Hermes'",
          "label_assistant', agent_name='Iskra'",
          name="cli: resume assistant label"),
+    Rule("iskra_cli/config.py",
+         'f"Hermes stopped because your settings file',
+         'f"Iskra stopped because your settings file',
+         name="cli: corrupt config notice"),
 
     # --- TUI brand surface ----------------------------------------------
     Rule("ui-tui/src/theme.ts", "name: 'Hermes Agent',", "name: 'Iskra',",
@@ -386,6 +392,44 @@ REGEX_RULES: list[RegexRule] = [
               name="locales: bare commands"),
     RegexRule("locales/*.yaml", r"\bHermes\b", "Iskra",
               name="locales: product name"),
+    RegexRule("locales/*.yaml", r"from hermes_tools import", "from iskra_tools import",
+              name="locales: execute_code helper module"),
+    # Runtime prose that reaches the model or the user verbatim: system-prompt
+    # copy, error strings, tool docs, gateway notices. Scoped to files that
+    # carry no wire identifiers, so a file-wide brand swap is safe; `(?!-)`
+    # keeps `X-Hermes-*` header names and their comments untouched.
+    RegexRule("agent/prompt_builder.py", r"\bHermes\b(?!-)", "Iskra",
+              name="prose: system prompt"),
+    RegexRule("agent/onboarding_text.py", r"\bHermes\b(?!-)", "Iskra",
+              name="prose: onboarding"),
+    RegexRule("agent/api_error_summary.py", r"\bHermes\b(?!-)", "Iskra",
+              name="prose: api errors"),
+    RegexRule("agent/compression_marker.py", r"\bHermes\b(?!-)", "Iskra",
+              name="prose: compression marker"),
+    RegexRule("agent/runtime_self_protection.py", r"\bHermes\b(?!-)", "Iskra",
+              name="prose: self-protection errors"),
+    RegexRule("tools/code_execution_tool.py", r"\bHermes\b(?!-)", "Iskra",
+              name="prose: execute_code"),
+    RegexRule("tools/file_tools.py", r"\bHermes\b(?!-)", "Iskra",
+              name="prose: file tool hints"),
+    RegexRule("gateway/local_desktop_ui.py", r"\bHermes\b(?!-)", "Iskra",
+              name="prose: desktop ui bridge"),
+    RegexRule("gateway/status_lock_dir.py", r"\bHermes\b(?!-)", "Iskra",
+              name="prose: lock notice"),
+    RegexRule("gateway/session.py", r"\bHermes\b(?!-)", "Iskra",
+              name="prose: session note"),
+    RegexRule("gateway/run_notifications.py", r"\bHermes\b(?!-)", "Iskra",
+              name="prose: internal notification"),
+    RegexRule("gateway/webapp_listener.py", r"\bHermes\b(?!-)", "Iskra",
+              name="prose: webapp listener"),
+    RegexRule("ui-tui/src/i18n/en/**/*.ts", r"\bHermes\b(?!-)(?! Agent page)", "Iskra",
+              name="tui: english copy"),
+    RegexRule("ui-tui/src/**/*.ts", r"`hermes(?=[ `\-])", "`iskra",
+              name="tui: command hints"),
+    RegexRule("ui-tui/src/**/*.ts", r"""(["'`])hermes(?=\s)""", r"\1iskra",
+              name="tui: bare commands"),
+    RegexRule("ui-tui/src/**/*.tsx", r"`hermes(?=[ `\-])", "`iskra",
+              name="tui: command hints (tsx)"),
 ]
 
 

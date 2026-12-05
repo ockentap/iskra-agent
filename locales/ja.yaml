@@ -3774,7 +3774,7 @@ tips:
   t225: "terminal ツールは一般的な終了コードに注釈を付けます。例: grep が 1 を返した場合は「一致なし（エラーではありません）」。"
   t226: "失敗したフォアグラウンドのターミナルコマンドは、指数バックオフ（2 秒、4 秒、8 秒）で最大 3 回自動再試行されます。"
   t227: "単独の sudo コマンドは .env の SUDO_PASSWORD をパイプする形に自動書き換えされるため、対話的なプロンプトは不要です。"
-  t228: "execute_code のヘルパーは明示的なインポートが必要です: from hermes_tools import json_parse, shell_quote, retry。"
+  t228: "execute_code のヘルパーは明示的なインポートが必要です: from iskra_tools import json_parse, shell_quote, retry。"
   t229: "execute_code の 7 つのサンドボックスツール（web_search、terminal、read/write/search/patch）は RPC を使い、コンテキストには一切入りません。"
   t230: "同じファイル領域を 3 回以上読むと警告が出ます。4 回以上ではループ防止のため強制的にブロックされます。"
   t231: "write_file と patch は、最後に読んだ後にファイルが外部で変更されていないかを検出し、古くなっている場合は警告します。"

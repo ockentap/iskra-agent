@@ -3791,7 +3791,7 @@ tips:
   t225: "A terminal eszköz magyarázatot fűz a gyakori kilépési kódokhoz: a grep 1-es kódja = 'Nincs találat (nem hiba)'."
   t226: "A sikertelen előtérbeli terminálparancsok legfeljebb 3-szor újrapróbálkoznak exponenciális várakozással (2s, 4s, 8s)."
   t227: "A sima sudo parancsokat a rendszer automatikusan átírja, hogy a SUDO_PASSWORD a .env-ből jöjjön – nem kell interaktív bekérés."
-  t228: "Az execute_code segédfüggvényeit explicit módon kell importálni: from hermes_tools import json_parse, shell_quote, retry."
+  t228: "Az execute_code segédfüggvényeit explicit módon kell importálni: from iskra_tools import json_parse, shell_quote, retry."
   t229: "Az execute_code 7 sandbox eszköze (web_search, terminal, read/write/search/patch) RPC-n fut – soha nem kerül a kontextusba."
   t230: "Ugyanazon fájlrész 3+ olvasása figyelmeztetést vált ki. 4+ esetén a rendszer letiltja, hogy megelőzze a ciklusokat."
   t231: "A write_file és a patch észleli, ha a fájl az utolsó olvasás óta külsőleg módosult, és figyelmeztet az elavulásra."

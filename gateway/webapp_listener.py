@@ -348,7 +348,7 @@ def _one_use_links_work(platform: str = sys.platform) -> bool:
 #: How every missing-bundle reason starts; ``iskra webapp --status`` asks for no restart after it.
 NOT_BUILT = "The Webapp is not built"
 #: Why a bundle ``iskra update`` could not rebuild is not served (``iskra_cli.webapp.mark_webapp_stale``).
-NOT_REBUILT = (f"{NOT_BUILT} for this version of Hermes: iskra update could not rebuild it. "
+NOT_REBUILT = (f"{NOT_BUILT} for this version of Iskra: iskra update could not rebuild it. "
                "Run iskra webapp to rebuild it.")
 
 

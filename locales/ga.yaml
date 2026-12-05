@@ -3774,7 +3774,7 @@ tips:
   t225: "Cuireann an uirlis terminal nótaí le cóid scoir choitianta: grep ag filleadh 1 = 'Níor aimsíodh aon mheaitseáil (ní earráid í)'."
   t226: "Athdhéantar orduithe teirminéil tulra ar theip orthu suas le 3 huaire go huathoibríoch le cúlú easpónantúil (2s, 4s, 8s)."
   t227: "Athscríobhtar orduithe sudo loma go huathoibríoch chun SUDO_PASSWORD a phíopáil ó .env — ní gá leid idirghníomhach."
-  t228: "Teastaíonn iompórtálacha follasacha ó chabhróirí execute_code: from hermes_tools import json_parse, shell_quote, retry."
+  t228: "Teastaíonn iompórtálacha follasacha ó chabhróirí execute_code: from iskra_tools import json_parse, shell_quote, retry."
   t229: "Úsáideann 7 n-uirlis bhosca gainimh execute_code (web_search, terminal, read/write/search/patch) RPC — ní thagann siad isteach sa chomhthéacs choíche."
   t230: "Má léitear an réigiún céanna de chomhad 3+ uaire, tugtar rabhadh. Ag 4+, blocáiltear é go crua chun lúba a chosc."
   t231: "Braitheann write_file agus patch má athraíodh comhad ón taobh amuigh ó léadh é go deireanach agus tugann siad rabhadh faoi sheanchaitheacht."

@@ -5,12 +5,23 @@ PolyForm Noncommercial License 1.0.0 (`LICENSE`): free for individuals and nonco
 commercial use requires a license. Upstream MIT copyright is retained verbatim in `LICENSE-MIT`;
 the project lives at `ockentap/iskra-agent`.
 
-## What this fork changes (surface rebrand)
+## What this fork changes
 
-Everything below is user-facing naming only. Internal module names (`iskra_cli/`,
-`hermes_state_*`, `iskra_constants.py`), environment variables (`ISKRA_*`), config
-keys, database schema and skill/plugin APIs are deliberately **unchanged**, so this
-fork can still merge upstream and can still load existing skills and plugins.
+Two layers, both reversible through `scripts/iskra_shape.py` so upstream merges
+stay cheap (`scripts/iskra_rebrand.py` is the source of truth for the wording
+changes):
+
+- **Surface + identifiers** — the product name, CLI (`iskra`, `iskra-agent`,
+  `iskra-acp`), data directory `~/.iskra`, modules (`iskra_cli/`,
+  `iskra_constants.py`, `iskra_state_*`) and public classes (`IskraCLI`,
+  `IskraPlugin`, …), and `ISKRA_*` environment variables. Every renamed
+  identifier keeps a compatibility alias (`HermesCLI = IskraCLI`, `HERMES_*` →
+  `ISKRA_*` fallback, `hermes_tools` → `iskra_tools` shim) so existing skills,
+  plugins and scripts keep working.
+- **Untouched on purpose** — anything with a wire or data contract: `X-Hermes-*`
+  headers, the `hermes_state.db` filename, the container OS user `hermes` and
+  `/opt/hermes`, the systemd/Windows task prefix `hermes-gateway*`, third-party
+  plugin ids, and the upstream MIT notices.
 
 | Area | Change |
 |------|--------|
@@ -39,7 +50,8 @@ fork can still merge upstream and can still load existing skills and plugins.
   means touching the update-pause, journal and health-check paths that match on
   that prefix; deferred on purpose so an Iskra gateway can coexist with an upstream
   one during migration.
-- `ISKRA_*` environment variables are unchanged.
+- `HERMES_*` environment variables are still honoured as a fallback for `ISKRA_*`,
+  and the pre-rename `hermes_tools` sandbox module resolves to `iskra_tools`.
 
 ## Website / GitHub Pages
 
