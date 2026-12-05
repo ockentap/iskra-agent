@@ -23,6 +23,24 @@ def _wait(sid):
     return json.loads(process_manage_tool._handle_process({"action": "wait", "session_id": sid, "timeout": 1}))
 
 
+def test_first_sight_with_already_printed_output_counts_as_one_unchanged():
+    """A session that printed before the first wait (shell banner, first log line) is not
+    'silent since spawn': the first observation is the baseline and counts, so promotion
+    still lands on the second wait instead of costing an extra poll."""
+    from types import SimpleNamespace
+
+    import tools.process_registry_wait_policy as policy
+
+    session = SimpleNamespace(id="proc-startup-output", total_output_chars=105)
+    try:
+        assert policy._count_unchanged(session) == 1
+        assert policy._count_unchanged(session) == 2
+        session.total_output_chars = 140  # new output resets the streak
+        assert policy._count_unchanged(session) == 0
+    finally:
+        policy._forget("proc-startup-output")
+
+
 def test_second_unchanged_wait_enables_notify_and_tells_model_to_stop(sleeper):
     _home, session = sleeper
     first = _wait(session.id)

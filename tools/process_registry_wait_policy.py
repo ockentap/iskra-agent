@@ -62,8 +62,12 @@ def _count_unchanged(session) -> int:
     """Record one still-running wait/poll observation; return the consecutive no-new-output count."""
     total = int(getattr(session, "total_output_chars", 0) or 0)
     with _state_lock:
-        # Baseline is the spawn (0 chars observed): the first check on a silent process already counts.
-        last_total, count = _state.get(session.id, (0, 0))
+        # The first sight of a session is itself the baseline: whatever it has already
+        # printed happened before this observation, so it counts as one unchanged
+        # check. A hard-coded 0 baseline made any startup output (a shell banner, a
+        # first log line) cost an extra wait/poll before promotion, and a session whose
+        # output arrived before the first check never promoted on the documented count.
+        last_total, count = _state.get(session.id, (total, 0))
         count = count + 1 if total == last_total else 0
         _state[session.id] = (total, count)
         while len(_state) > _MAX_TRACKED:
