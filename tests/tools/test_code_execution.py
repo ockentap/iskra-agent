@@ -5,7 +5,7 @@ Tests for the code execution sandbox (programmatic tool calling).
 
 These tests monkeypatch handle_function_call so they don't require API keys
 or a running terminal backend. They verify the core sandbox mechanics:
-UDS socket lifecycle, hermes_tools generation, timeout enforcement,
+UDS socket lifecycle, iskra_tools generation, timeout enforcement,
 output capping, tool call counting, and error propagation.
 
 Run with:  python -m pytest tests/test_code_execution.py -v
@@ -52,7 +52,7 @@ from unittest.mock import patch, MagicMock
 from tools.code_execution_tool import (
     SANDBOX_ALLOWED_TOOLS,
     execute_code,
-    generate_hermes_tools_module,
+    generate_iskra_tools_module,
     check_sandbox_requirements,
     build_execute_code_schema,
     _TOOL_DOC_LINES,
@@ -111,7 +111,7 @@ class TestInterruptedOutput(unittest.TestCase):
 
 class TestHermesToolsGeneration(unittest.TestCase):
     def test_generates_all_allowed_tools(self):
-        src = generate_hermes_tools_module(list(SANDBOX_ALLOWED_TOOLS))
+        src = generate_iskra_tools_module(list(SANDBOX_ALLOWED_TOOLS))
         for tool in SANDBOX_ALLOWED_TOOLS:
             self.assertIn(f"def {tool}(", src)
 
@@ -344,7 +344,7 @@ class TestExecuteCode(unittest.TestCase):
     def test_single_tool_call(self):
         """Script calls terminal and prints the result."""
         code = """
-from hermes_tools import terminal
+from iskra_tools import terminal
 result = terminal("echo hello")
 print(result.get("output", ""))
 """
@@ -371,7 +371,7 @@ print(result.get("output", ""))
         code = '''
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from hermes_tools import terminal
+from iskra_tools import terminal
 
 N = 10
 
@@ -429,7 +429,7 @@ raise RuntimeError("deliberate crash")
     def test_shell_quote_helper(self):
         """shell_quote properly escapes dangerous characters."""
         code = """
-from hermes_tools import shell_quote
+from iskra_tools import shell_quote
 # String with backticks, quotes, and special chars
 dangerous = '`rm -rf /` && $(whoami) "hello"'
 escaped = shell_quote(dangerous)
@@ -445,7 +445,7 @@ assert escaped.startswith("'")
     def test_json_parse_helper_bom(self):
         """json_parse strips a leading UTF-8 BOM and tolerates control chars (#57870)."""
         code = """
-from hermes_tools import json_parse
+from iskra_tools import json_parse
 # A leading UTF-8 BOM (e.g. from Windows CLI output) must also parse (#57870)
 bom_text = "\\ufeff" + '{"body": "bom-ok"}'
 bom_result = json_parse(bom_text)
@@ -460,7 +460,7 @@ print("bom:" + bom_result["body"])
     def test_retry_helper_all_fail(self):
         """retry raises the last error when all attempts fail."""
         code = """
-from hermes_tools import retry
+from iskra_tools import retry
 def always_fail():
     raise ValueError("nope")
 try:
@@ -525,16 +525,16 @@ class TestStubSchemaDrift(unittest.TestCase):
 
 
     def test_generated_module_accepts_all_params(self):
-        """Executing the generated hermes_tools module: every stub accepts all of
+        """Executing the generated iskra_tools module: every stub accepts all of
         its parameters as keyword arguments and forwards each one, by name and
         value, to the RPC call (a dropped or renamed kwarg is a TypeError or a
         silently ignored argument in the sandbox)."""
         import inspect
 
         for transport in ("uds", "file"):
-            src = generate_hermes_tools_module(list(SANDBOX_ALLOWED_TOOLS), transport=transport)
-            namespace = {"__name__": "hermes_tools"}
-            exec(compile(src, "hermes_tools.py", "exec"), namespace)
+            src = generate_iskra_tools_module(list(SANDBOX_ALLOWED_TOOLS), transport=transport)
+            namespace = {"__name__": "iskra_tools"}
+            exec(compile(src, "iskra_tools.py", "exec"), namespace)
             calls = []
             namespace["_call"] = lambda name, args: calls.append((name, args)) or "ok"
 
@@ -727,10 +727,10 @@ class TestExecuteCodeEdgeCases(unittest.TestCase):
     @unittest.skipIf(sys.platform == "win32", "UDS not available on Windows")
     def test_empty_enabled_tools_denies_all(self):
         """``enabled_tools=[]`` is an explicit deny-all: no sandbox tool stubs
-        are generated, so ``from hermes_tools import terminal`` raises
+        are generated, so ``from iskra_tools import terminal`` raises
         ImportError. Previously ``[]`` was conflated with ``None`` and
         broadened to every sandbox tool (#84271)."""
-        code = "from hermes_tools import terminal\nprint('should not reach')\n"
+        code = "from iskra_tools import terminal\nprint('should not reach')\n"
         with patch("model_tools.handle_function_call",
                    side_effect=_mock_handle_function_call):
             result = json.loads(execute_code(
@@ -749,7 +749,7 @@ class TestExecuteCodeEdgeCases(unittest.TestCase):
         """A non-empty ``enabled_tools`` with no sandbox overlap must not fall
         back to every sandbox tool — the exact authenticated manifest is used,
         and an empty intersection denies all (#84271)."""
-        code = "from hermes_tools import terminal\nprint('fallback')\n"
+        code = "from iskra_tools import terminal\nprint('fallback')\n"
         with patch("model_tools.handle_function_call",
                    side_effect=_mock_handle_function_call):
             result = json.loads(execute_code(
@@ -769,7 +769,7 @@ class TestExecuteCodeEdgeCases(unittest.TestCase):
         sandbox tool) — the mode is explicit (``is None``), not derived from
         truthiness, so the empty-list deny-all does not shadow it (#84271)."""
         code = (
-            "from hermes_tools import terminal\n"
+            "from iskra_tools import terminal\n"
             "r = terminal('echo hi')\n"
             "print(r.get('output', ''))\n"
         )
@@ -806,7 +806,7 @@ class TestResolveSandboxTools(unittest.TestCase):
 
 
 class TestSandboxFailureHints(unittest.TestCase):
-    _IMPORT_ERROR = "ImportError: cannot import name 'terminal' from 'hermes_tools'"
+    _IMPORT_ERROR = "ImportError: cannot import name 'terminal' from 'iskra_tools'"
 
     def test_empty_grant_does_not_advertise_sandbox_tools(self):
         hint = _sandbox_failure_hint(self._IMPORT_ERROR, enabled_tools=[])

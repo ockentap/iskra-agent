@@ -500,8 +500,8 @@ class TestInScriptToolErrors(unittest.TestCase):
             return json.dumps({"ok": True})
 
         with _kernel_config(), patch("model_tools.handle_function_call", new=_handle):
-            failed = _run("import hermes_tools\nhermes_tools.write_file('a.py', 'x')\nprint('done')\n")
-            clean = _run("import hermes_tools\nhermes_tools.web_search(query='q')\n")
+            failed = _run("import iskra_tools\niskra_tools.write_file('a.py', 'x')\nprint('done')\n")
+            clean = _run("import iskra_tools\niskra_tools.web_search(query='q')\n")
         self.assertEqual(failed["status"], "success", failed)
         self.assertEqual(failed["tool_errors"], [{"tool": "write_file", "error": "Refusing to overwrite a.py: never read"}])
         self.assertNotIn("tool_errors", clean)
@@ -530,7 +530,7 @@ class TestPerCellRpcAuthority(unittest.TestCase):
         from tools.terminal_tool import set_approval_callback
 
         seen = []
-        cell = "import hermes_tools\nhermes_tools.web_search(query='q')\n"
+        cell = "import iskra_tools\niskra_tools.web_search(query='q')\n"
         with _kernel_config(), patch(
             "model_tools.handle_function_call", new=self._recorder(seen)
         ):
@@ -574,7 +574,7 @@ class TestPerCellRpcAuthority(unittest.TestCase):
 
             set_approval_callback(cb_one)
             try:
-                first = _run("import hermes_tools\nalias = hermes_tools.web_search\n")
+                first = _run("import iskra_tools\nalias = iskra_tools.web_search\n")
                 set_approval_callback(cb_two)
                 second = _run("alias(query='q')\n")
             finally:

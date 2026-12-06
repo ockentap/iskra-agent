@@ -120,7 +120,7 @@ def check_sandbox_requirements() -> bool:
     return config.get("env_type") != "vercel_sandbox" or _check_vercel_sandbox_requirements(config)
 
 
-# ---- iskra_tools.py code generator (hermes_tools.py stays as a compat shim) ----
+# ---- iskra_tools.py code generator ----
 
 # Per-tool stub templates: (signature, docstring, args_dict_expr — the JSON payload sent over RPC).
 _TOOL_STUBS = {
@@ -205,21 +205,6 @@ def generate_iskra_tools_module(enabled_tools: list[str],
         f"def {name}({sig}):\n    {doc}\n    return _call({name!r}, {args_expr})\n"
         for name, (sig, doc, args_expr) in sorted(_TOOL_STUBS.items()) if name in set(enabled_tools)
     )
-
-
-# Legacy alias: plugins and older forks import the generator by its pre-rename name.
-generate_hermes_tools_module = generate_iskra_tools_module
-
-# Staged next to iskra_tools.py so scripts and skills written against the old
-# module name keep importing; the shim resolves to the real module object.
-HERMES_TOOLS_SHIM_SOURCE = '''\
-"""Compatibility shim: the execute_code helper module is now iskra_tools."""
-import sys
-
-import iskra_tools
-
-sys.modules[__name__] = iskra_tools
-'''
 
 
 # ---- Shared helpers section (embedded in both transport headers) ----------
@@ -622,8 +607,8 @@ def _run_remote_per_call(env, env_type: str, code: str, effective_task_id: str,
                          sandbox_tools: frozenset, *, timeout: int, max_tool_calls: int,
                          exec_start: float, session_id: Optional[str] = None,
                          turn_id: Optional[str] = None, conversation_id: Optional[str] = None) -> str:
-    """Per-call script ship: stage iskra_tools.py + hermes_tools.py shim + script.py in a fresh
-    remote sandbox dir, serve file-RPC from a polling thread, run, clean up."""
+    """Per-call script ship: stage iskra_tools.py + script.py in a fresh remote sandbox dir,
+    serve file-RPC from a polling thread, run, clean up."""
     sandbox_dir = f"{_env_temp_dir(env)}/hermes_exec_{uuid.uuid4().hex[:12]}"
     quoted_sandbox_dir = shlex.quote(sandbox_dir)
     tool_call_counter, tool_call_log, stop_event, rpc_thread = [0], [], threading.Event(), None
@@ -636,8 +621,6 @@ def _run_remote_per_call(env, env_type: str, code: str, effective_task_id: str,
         rpc_token = secrets.token_urlsafe(32)
         _remote_write(env, f"{sandbox_dir}/iskra_tools.py",
                       generate_iskra_tools_module(list(sandbox_tools), transport="file"), check=True)
-        _remote_write(env, f"{sandbox_dir}/hermes_tools.py",
-                      HERMES_TOOLS_SHIM_SOURCE, check=True)
         _remote_write(env, f"{sandbox_dir}/script.py", code, check=True)
         # Wrapped so the thread inherits the turn's approval context + callbacks
         # (tools.context) — else sandbox RPC tool calls lose approval routing.

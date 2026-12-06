@@ -377,7 +377,7 @@ def _looks_like_test_tempdir(path: str) -> bool:
     return bool(path) and any(needle in path.lower() for needle in _TEST_TEMPDIR_NEEDLES)
 
 
-def _build_hermes_tools_mcp_entry() -> dict:
+def _build_iskra_tools_mcp_entry() -> dict:
     """Codex stdio entry launching Hermes' own tool surface as an MCP server (web/vision/
     image/skills/kanban call-backs).
 
@@ -424,13 +424,13 @@ def _write_atomic(target: Path, text: str) -> None:
 def migrate(
     hermes_config: dict, *, codex_home: Optional[Path] = None, dry_run: bool = False,
     discover_plugins: bool = True, default_permission_profile: Optional[str] = ":workspace",
-    expose_hermes_tools: bool = True) -> MigrationReport:
+    expose_iskra_tools: bool = True) -> MigrationReport:
     """Translate Hermes mcp_servers config + Codex curated plugins into ~/.codex/config.toml.
 
     ``discover_plugins`` spawns the live codex CLI (set False in tests); discovery is best-effort
     and never blocks the migration. ``default_permission_profile`` (default ":workspace"; built-ins
     carry a leading ":", user profiles do not; None leaves codex's read-only default) avoids an
-    approval prompt on every write. ``expose_hermes_tools`` registers Hermes' own tool surface
+    approval prompt on every write. ``expose_iskra_tools`` registers Hermes' own tool surface
     (agent/transports/iskra_tools_mcp_server.py, launched on demand by codex over stdio) as an MCP
     server so the codex subprocess can call back for tools it lacks.
     """
@@ -469,8 +469,8 @@ def migrate(
         report.migrated_plugins += [f"{p['name']}@{p['marketplace']}" for p in plugins]
     if default_permission_profile:
         report.wrote_permissions_default = default_permission_profile
-    if expose_hermes_tools:
-        translated[ISKRA_TOOLS_MCP_SERVER_NAME] = _build_hermes_tools_mcp_entry()
+    if expose_iskra_tools:
+        translated[ISKRA_TOOLS_MCP_SERVER_NAME] = _build_iskra_tools_mcp_entry()
         if ISKRA_TOOLS_MCP_SERVER_NAME not in report.migrated:
             report.migrated.append(ISKRA_TOOLS_MCP_SERVER_NAME)
     without_managed = ""

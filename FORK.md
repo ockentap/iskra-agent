@@ -16,7 +16,7 @@ changes):
   `iskra_constants.py`, `iskra_state_*`) and public classes (`IskraCLI`,
   `IskraPlugin`, …), and `ISKRA_*` environment variables. Every renamed
   identifier keeps a compatibility alias (`HermesCLI = IskraCLI`, `HERMES_*` →
-  `ISKRA_*` fallback, `hermes_tools` → `iskra_tools` shim) so existing skills,
+  `ISKRA_*` fallback) so existing skills,
   plugins and scripts keep working.
 - **Untouched on purpose** — anything with a wire or data contract: `X-Hermes-*`
   headers, the `hermes_state.db` filename, the container OS user `hermes` and
@@ -50,8 +50,7 @@ changes):
   means touching the update-pause, journal and health-check paths that match on
   that prefix; deferred on purpose so an Iskra gateway can coexist with an upstream
   one during migration.
-- `HERMES_*` environment variables are still honoured as a fallback for `ISKRA_*`,
-  and the pre-rename `hermes_tools` sandbox module resolves to `iskra_tools`.
+- `HERMES_*` environment variables are still honoured as a fallback for `ISKRA_*`.
 
 ## Website / GitHub Pages
 

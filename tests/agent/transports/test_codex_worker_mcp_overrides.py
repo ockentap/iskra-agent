@@ -59,7 +59,7 @@ def launch(monkeypatch, tmp_path):
 
 def _migrated_server_names(tmp_path) -> set[str]:
     codex_home = tmp_path / "codex"
-    report = migrate({"mcp_servers": {}}, codex_home=codex_home, discover_plugins=False, expose_hermes_tools=True)
+    report = migrate({"mcp_servers": {}}, codex_home=codex_home, discover_plugins=False, expose_iskra_tools=True)
     assert not report.errors
     return set(tomllib.loads((codex_home / "config.toml").read_text(encoding="utf-8"))["mcp_servers"])
 

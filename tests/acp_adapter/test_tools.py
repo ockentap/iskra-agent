@@ -85,7 +85,7 @@ class TestBuildToolTitle:
             ("read_file", {"path": "/etc/hosts", "offset": 10}),
             ("search_files", {"pattern": "TODO", "path": "src"}),
             ("web_search", {"query": "iskra agent acp"}),
-            ("execute_code", {"code": "\nfrom hermes_tools import terminal\nprint('done')"}),
+            ("execute_code", {"code": "\nfrom iskra_tools import terminal\nprint('done')"}),
             ("skill_view", {"name": "github", "file_path": "references/x.md"}),
         ],
     )

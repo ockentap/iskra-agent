@@ -177,7 +177,7 @@ class RemoteKernel:
 
 
 def _kernel_key(owner: str, env_type: str, task_env_id: str, sandbox_tools: frozenset) -> tuple:
-    """The hermes_tools stub module is generated from ``sandbox_tools`` once, at spawn, so a kernel
+    """The iskra_tools stub module is generated from ``sandbox_tools`` once, at spawn, so a kernel
     is only reusable by calls with the SAME tool set; a different set gets its own kernel."""
     return (owner, "remote", env_type, task_env_id, tuple(sorted(sandbox_tools)))
 
@@ -237,7 +237,7 @@ def _spawn_remote_kernel(env, env_type: str, owner: str, task_env_id: str,
     """Start a detached kernel runner on the remote. None on failure (dir removed)."""
     from tools.code_execution_tool import (
         MAX_STDOUT_BYTES, _env_temp_dir,
-        _ship_env_file_and_launch, generate_iskra_tools_module, HERMES_TOOLS_SHIM_SOURCE,
+        _ship_env_file_and_launch, generate_iskra_tools_module,
     )
     kernel_dir = f"{_env_temp_dir(env)}/hermes_rkernel_{uuid.uuid4().hex[:12]}"
     q_dir = shlex.quote(kernel_dir)
@@ -255,8 +255,6 @@ def _spawn_remote_kernel(env, env_type: str, owner: str, task_env_id: str,
             cell_source=RUNNER_CELL_SOURCE, capture_limit=MAX_STDOUT_BYTES, idle_exit=idle_exit), check=True)
         _remote_write(env, f"{kernel_dir}/iskra_tools.py",
                       generate_iskra_tools_module(list(sandbox_tools), transport="file"), check=True)
-        _remote_write(env, f"{kernel_dir}/hermes_tools.py",
-                      HERMES_TOOLS_SHIM_SOURCE, check=True)
         # kernel.env is removed after sourcing: the runner's env keeps the
         # values, so the token file need not sit at rest for the kernel's
         # lifetime. runner.log is pre-created 600 so the launch redirect never
