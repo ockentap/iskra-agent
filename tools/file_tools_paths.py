@@ -9,6 +9,7 @@ edits to the agent process cwd, e.g. the main repo during a worktree session).
 import logging
 import os
 import posixpath
+import re
 import sys
 import time
 from pathlib import Path, PurePosixPath
@@ -185,6 +186,27 @@ def _authoritative_workspace_root(task_id: str = "default") -> str | None:
     return recorded or _registered_task_cwd_override(task_id) or _configured_terminal_cwd(task_id)
 
 
+def _expand_agent_env(text: str) -> str:
+    """Expand ``$ISKRA_HOME``/``${ISKRA_HOME}`` and other env vars in a host path.
+
+    In a multiplexed gateway ``ISKRA_HOME`` on the process env is the data ROOT while a
+    turn runs under a per-profile override; the override is what a session's shell sees
+    as ``ISKRA_HOME``, so use it here too. Unset vars are left untouched, as the shell
+    would; container paths are expanded remotely and never reach this function.
+    """
+    if "$" not in text:
+        return text
+    try:
+        from iskra_constants import get_hermes_home_override
+
+        override = get_hermes_home_override()
+    except Exception:
+        override = None
+    if override:
+        text = re.sub(r"\$\{?ISKRA_HOME\}?", str(override), text)
+    return os.path.expandvars(text)
+
+
 def _host_text(text: str, container_paths: bool, task_id: str = "default") -> str:
     """Expand ``~``; on host backends also translate Git Bash ``/c/Users/...`` drive
     paths before Path sees them. Container/WSL Linux paths are never rewritten."""
@@ -192,6 +214,7 @@ def _host_text(text: str, container_paths: bool, task_id: str = "default") -> st
         from tools.environments.local import _msys_to_windows_path
 
         text = _msys_to_windows_path(text)
+        text = _expand_agent_env(text)
     return _expand_tilde(text, task_id)
 
 
