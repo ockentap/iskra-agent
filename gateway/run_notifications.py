@@ -686,11 +686,19 @@ class GatewayNotificationsMixin(GatewayUpdateNotificationsMixin, GatewayNotifica
         if scope_id is None and chat_type not in ("dm", "thread"):
             # Reconstructed scoped-chat source without scope_id: a relay connector's tenant guard may
             # decline the reply. Warn, don't fail (native adapters need no scope_id).
-            logger.warning(
-                "Synthetic event source for %s chat=%s (%s) reconstructed "
-                "without scope_id; scoped relay egress may be declined by "
-                "the connector's tenant guard (user_id fallback only).", platform_name, chat_id, chat_type,
-            )
+            if platform.value in _BUILTIN_PLATFORM_VALUES:
+                # Native adapters derive the scope from chat_id themselves; absence is normal.
+                logger.debug(
+                    "Synthetic event source for %s chat=%s (%s) reconstructed "
+                    "without scope_id (native adapter; scope not required).",
+                    platform_name, chat_id, chat_type,
+                )
+            else:
+                logger.warning(
+                    "Synthetic event source for %s chat=%s (%s) reconstructed "
+                    "without scope_id; scoped relay egress may be declined by "
+                    "the connector's tenant guard (user_id fallback only).", platform_name, chat_id, chat_type,
+                )
         return SessionSource(
             platform=platform, chat_id=chat_id, chat_type=chat_type, thread_id=_opt("thread_id"),
             user_id=_opt("user_id"), user_name=_opt("user_name"), scope_id=scope_id, profile=profile,

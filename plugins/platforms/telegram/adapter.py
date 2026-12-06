@@ -6387,10 +6387,18 @@ class TelegramAdapter(TelegramContactMixin, TelegramHeldInboundMixin, TelegramRe
         if not reply_to_text:
             # The quoted body is unrecoverable: Telegram echoed nothing and the sent index has no
             # entry. Say so — a silently dropped quote makes the agent answer a question whose
-            # subject it cannot see, and nothing in the logs shows why.
-            logger.warning(
-                "[%s] reply_to_id=%s carries no recoverable text: Telegram echoed no body and the sent index has no entry",
-                self.name, reply_to_id)
+            # subject it cannot see, and nothing in the logs shows why. Media replies without a
+            # caption are expected: there is no text to recover, so keep those out of WARNING.
+            rtm = message.reply_to_message
+            media = any(getattr(rtm, attr, None) for attr in (
+                "photo", "document", "video", "audio", "voice", "video_note",
+                "animation", "sticker", "contact", "location", "venue", "poll", "dice",
+            ))
+            log = logger.info if media else logger.warning
+            log(
+                "[%s] reply_to_id=%s carries no recoverable text: "
+                "Telegram echoed no body and the sent index has no entry%s",
+                self.name, reply_to_id, " (replied-to message is media without a caption)" if media else "")
         return reply_to_id, reply_to_text
 
     def _build_message_event(self, message: Message, msg_type: MessageType, update_id: Optional[int] = None) -> MessageEvent:
