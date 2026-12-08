@@ -54,7 +54,7 @@ from tools.terminal_tool_backends import (
     _REQUIREMENT_CHECKERS, _VERCEL_SANDBOX_DEFAULT_CWD, _check_plugin_requirements,
     _record_unavailable_reason, terminal_backend_unavailable_reason,
 )
-# display_hermes_home imported lazily at call site (stale-module safety during iskra update)
+# display_hermes_home imported lazily at call site (stale-module safety during hermes update)
 from tools.tool_backend_helpers import coerce_modal_mode, managed_nous_tools_enabled
 
 
@@ -108,7 +108,7 @@ def _current_session_key() -> str:
     the ``get_session_env`` os.environ fallback for CLI/cron/tests)."""
     from gateway.session_context import get_session_env
 
-    return get_session_env("ISKRA_SESSION_KEY", "")
+    return get_session_env("HERMES_SESSION_KEY", "")
 
 
 def _current_session_profile() -> str:
@@ -116,17 +116,17 @@ def _current_session_profile() -> str:
     :func:`_current_session_key`)."""
     from gateway.session_context import get_session_env
 
-    return get_session_env("ISKRA_SESSION_PROFILE", "")
+    return get_session_env("HERMES_SESSION_PROFILE", "")
 
 
 def _container_profile() -> str:
     """Profile whose persistent container a session-bound command uses: the bound home's profile when it is not
     the session's own (a profile-routed subagent runs in its target's home while the session, and the delivery
-    identity ISKRA_SESSION_PROFILE carries, stay the parent's; that target may be the launch profile, reached
+    identity HERMES_SESSION_PROFILE carries, stay the parent's; that target may be the launch profile, reached
     from a routed profile's chat), else the session's. A session with no profile name (a gateway launched as a
     named profile stamps none on its own chats) is the launch profile's, so it keys that profile by name, like
     the profile's Desktop sessions and its session-less work (:func:`_sessionless_container_key`)."""
-    from iskra_constants import get_hermes_home_override, profile_name_for_home
+    from hermes_constants import get_hermes_home_override, profile_name_for_home
     from tools.environments.local import _is_routed_home
 
     override = get_hermes_home_override()
@@ -205,7 +205,7 @@ _docker_orphan_reaper_lock = threading.Lock()
 def _maybe_reap_docker_orphans(container_config: dict[str, Any]) -> None:
     """Run the docker orphan reaper once per process, if enabled.
 
-    Sweeps Exited containers labeled ``iskra-agent=1`` for the current
+    Sweeps Exited containers labeled ``hermes-agent=1`` for the current
     profile — leftovers of Hermes processes that died without firing
     ``atexit`` (SIGKILL, OOM, closed terminal). Conservative: only containers
     older than ``2 × lifetime_seconds``, profile-scoped. Gates:
@@ -490,7 +490,7 @@ def _routed_home_task_key(profile_scoped: bool) -> Optional[str]:
     Persistent Docker keys the profile name exactly like B's session-bound work, so B keeps ONE
     container instead of a second one per home path.
     """
-    from iskra_constants import get_hermes_home_override, profile_name_for_home
+    from hermes_constants import get_hermes_home_override, profile_name_for_home
     from tools.environments.local import _is_routed_home
 
     override = get_hermes_home_override()
@@ -511,7 +511,7 @@ def _sessionless_container_key(profile_scoped: bool) -> str:
     A routed home override keeps its existing key. Persistent Docker whose
     process home is a named profile reuses ``profile:<name>`` — the same key
     session-bound work of that profile uses. Dispatcher workers set
-    ``ISKRA_HOME`` and clear session vars, so they are not a routed override;
+    ``HERMES_HOME`` and clear session vars, so they are not a routed override;
     without this they collapsed onto ``default`` and missed the profile sandbox.
     The default profile, non-persistent backends, and a home outside the Hermes
     root stay ``default`` (:func:`~tools.terminal_tool_config.home_profile_name` names the profile).
@@ -779,18 +779,18 @@ def _ensure_terminal_env_bridged() -> None:
     """Backfill TERMINAL_* env vars from config.yaml when no launcher did.
 
     CLI, gateway and TUI/dashboard PTY launches bridge ``terminal.*`` into env vars
-    at startup; processes that skip those paths (``iskra serve``, Desktop
+    at startup; processes that skip those paths (``hermes serve``, Desktop
     in-process agents, desktop cron ticker, ACP) would otherwise fall back to the
     local backend even when config selects docker — running on the host the user
     meant to sandbox. Explicit keys in the ``terminal`` section override matching
-    env values (possibly stale from ``iskra setup``); env values for omitted keys
+    env values (possibly stale from ``hermes setup``); env values for omitted keys
     are preserved. Without a terminal section an existing TERMINAL_ENV is kept and
     defaults are backfilled only when none is set. A per-turn terminal scope
     suppresses the bridge entirely: writing scope values into the process-global
     env would re-create the first-writer-wins cross-profile leak the scope fixes.
 
     Ambient ``os.environ`` is the *launch* profile's authority only. Under a
-    context-local ``ISKRA_HOME`` override (multiplexed dashboard / gateway
+    context-local ``HERMES_HOME`` override (multiplexed dashboard / gateway
     secondary profile), this bridge is a no-op — otherwise the first unscoped
     call under that override would latch the secondary profile's ``terminal.*``
     into process-global env and poison later unscoped launch-profile turns
@@ -804,7 +804,7 @@ def _ensure_terminal_env_bridged() -> None:
     if get_terminal_scope() is not None:
         return
     # Never write a secondary profile's terminal.* into process-global env.
-    from iskra_constants import get_hermes_home_override
+    from hermes_constants import get_hermes_home_override
 
     if get_hermes_home_override() is not None:
         return
@@ -814,7 +814,7 @@ def _ensure_terminal_env_bridged() -> None:
     _terminal_config_bridge_attempted = True
     # Never let a config problem take the terminal tool down.
     with _quiet("terminal config → env fallback bridge failed"):
-        from iskra_cli.config import apply_terminal_config_to_env, read_raw_config
+        from hermes_cli.config import apply_terminal_config_to_env, read_raw_config
 
         raw_config = read_raw_config()
         if isinstance(raw_config.get("terminal"), dict):
@@ -849,7 +849,7 @@ def _resolve_config_cwd(env_type: str, mount_docker_cwd: bool) -> tuple:
     """
     default_cwd = _backend_default_cwd(env_type)
     cwd = _tenv("TERMINAL_CWD", default_cwd)
-    from iskra_cli.config import _is_ssh_remote_tilde_cwd
+    from hermes_cli.config import _is_ssh_remote_tilde_cwd
     from tools.environments.sandbox_scope import hosted_scope
     # The backend's own default is an in-sandbox path: its ``~`` is the sandbox home, not ours. So is a
     # hosted scope's ``~``: it names that agent's sandbox home, never this host's HOME.
@@ -889,7 +889,7 @@ def _resolve_config_cwd(env_type: str, mount_docker_cwd: bool) -> tuple:
 
 def _get_env_config() -> dict[str, Any]:
     """Resolve the terminal configuration dict from TERMINAL_* env vars."""
-    from iskra_cli.config_defaults import DEFAULT_SANDBOX_IMAGE as default_image
+    from hermes_cli.config_defaults import DEFAULT_SANDBOX_IMAGE as default_image
     _ensure_terminal_env_bridged()
     env_type = _tenv("TERMINAL_ENV", "local")
     mount_docker_cwd = _tenv_bool("TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE", "false")
@@ -1428,7 +1428,7 @@ def _run_foreground(
 ) -> str:
     """Execute in the foreground with retry on transient errors, then finalize. ``metered``
     is False for Hermes' own control-plane commands (``_host_local``)."""
-    from iskra_cli.observability.shared_metrics_harness import record_terminal_outcome
+    from hermes_cli.observability.shared_metrics_harness import record_terminal_outcome
     max_retries = 3
     env_type, eff, effective_timeout = plan.env_type, plan.effective_task_id, plan.effective_timeout
 
@@ -1608,7 +1608,7 @@ def terminal_tool(
     ``_host_local`` forces the local backend for Hermes-owned control-plane
     children (kept in a separate env cache from the configured backend).
     """
-    from iskra_cli.observability.shared_metrics_loop import record_terminal_backend as _metered
+    from hermes_cli.observability.shared_metrics_loop import record_terminal_backend as _metered
     plan = None
     try:
         plan = _plan_execution(

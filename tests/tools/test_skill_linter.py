@@ -173,7 +173,7 @@ def test_lint_skill_reads_from_disk(tmp_path):
 
 
 def test_author_caps_warned():
-    content = CLEAN.replace("author: Hermes Agent", "author: iskra agent")
+    content = CLEAN.replace("author: Hermes Agent", "author: hermes agent")
     findings = lint_content(content)
     assert "author-caps" in _rules(findings)
 

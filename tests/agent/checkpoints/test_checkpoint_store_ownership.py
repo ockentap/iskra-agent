@@ -10,7 +10,7 @@ from threading import Thread
 
 import agent.checkpoints.manager as checkpoints
 from agent.checkpoints import maintenance as checkpoint_maintenance
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 
 
 def test_active_snapshot_owns_store_until_its_ref_is_published(tmp_path, monkeypatch):

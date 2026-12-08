@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 from typing import Iterable
 
-from iskra_constants import socket_safe_tmpdir
+from hermes_constants import socket_safe_tmpdir
 from tools.environments.base import BaseEnvironment, EnvironmentConnectionError
 from tools.environments.base_output import _popen_bash
 from tools.environments.file_sync import (
@@ -51,7 +51,7 @@ _SHORT_TMP_ROOT = "/tmp"  # no-tmp: ok — AF_UNIX sun_path budget; every dir un
 def _is_private_runtime_dir(path: str) -> bool:
     """``$XDG_RUNTIME_DIR`` as the spec promises it (a real dir we own, no group/other access), the same
     test the gateway's control socket applies: an inherited or mis-set value naming a shared dir must
-    not host a ``iskra-ssh`` leaf another user could create first."""
+    not host a ``hermes-ssh`` leaf another user could create first."""
     try:
         # Path drops trailing / and /. before lstat (which would otherwise follow a symlink),
         # while retaining .. components so lstat checks the actual traversed directory.

@@ -56,7 +56,7 @@ def _require_azure_identity():
         try:
             from pm import InstallError, ensure_import
         except ImportError as exc:
-            raise ImportError(_INSTALL_MSG + "Run: iskra pm repair") from exc
+            raise ImportError(_INSTALL_MSG + "Run: hermes pm repair") from exc
         try:
             ensure_import(_AZURE_IDENTITY_FEATURE)
         except InstallError as exc:
@@ -147,8 +147,8 @@ def _scoped_credential(ai: Any, config: EntraIdentityConfig) -> Any:
 
 def build_credential(config: EntraIdentityConfig) -> Any:
     """Cached Entra credential: the process-wide default chain when unscoped, the routed profile's own
-    credential (built from its secret scope) under a ISKRA_HOME override."""
-    from iskra_constants import get_hermes_home_override, hermes_home_key
+    credential (built from its secret scope) under a HERMES_HOME override."""
+    from hermes_constants import get_hermes_home_override, hermes_home_key
     if get_hermes_home_override() is None:
         return _default_chain_credential(config)
     key = (hermes_home_key(), config)
@@ -331,7 +331,7 @@ def build_bearer_http_client(
             # WARNING so the misconfiguration is visible at default levels.
             logger.warning("Bearer hook: Entra ID token provider returned empty (%s) "
                            "— stripping Authorization headers. Azure will respond 401. "
-                           "Run `iskra doctor` or `az login` to recover.", exc)
+                           "Run `hermes doctor` or `az login` to recover.", exc)
             _strip_auth_headers(request)
             return
         _strip_auth_headers(request)

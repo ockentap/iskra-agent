@@ -57,7 +57,7 @@ let port: number
 let servedFeedYaml: string
 
 function feedYaml(version: string): string {
-  const filename = `IskraBundled-${version}-linux-x86_64.AppImage`
+  const filename = `HermesBundled-${version}-linux-x86_64.AppImage`
 
   return [
     `version: ${version}`,
@@ -105,7 +105,7 @@ function makeUpdater(currentVersion: string, channel: 'canary' | 'stable' = 'can
 beforeEach(async (): Promise<void> => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'appimage-canary-check-'))
   savedAppImage = process.env.APPIMAGE
-  process.env.APPIMAGE = path.join(dir, 'IskraBundled-0.23.5+canary.20261128T064458Z-linux-x86_64.AppImage')
+  process.env.APPIMAGE = path.join(dir, 'HermesBundled-0.23.5+canary.20261128T064458Z-linux-x86_64.AppImage')
   servedFeedYaml = ''
   server = http.createServer((_req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/yaml' })
@@ -162,7 +162,7 @@ describe('real electron-updater same-base canary checks (#161393)', () => {
       updater,
       channel: 'canary',
       appVersion: current,
-      appImage: path.join(dir, `IskraBundled-${current}-linux-x86_64.AppImage`),
+      appImage: path.join(dir, `HermesBundled-${current}-linux-x86_64.AppImage`),
       feedUrl: `http://127.0.0.1:${port}/releases/linux/canary/`,
       beforeInstall: async () => undefined,
       onInstallFailure: async () => undefined,

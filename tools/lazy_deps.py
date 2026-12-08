@@ -2,7 +2,7 @@
 
 from typing import NoReturn
 
-from iskra_cli._old_updater import stop_historical_updater
+from hermes_cli._old_updater import stop_historical_updater
 
 
 def ensure(feature: str, *, prompt: bool = True) -> NoReturn:

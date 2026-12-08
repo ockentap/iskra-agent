@@ -6,7 +6,7 @@ description: "Runtime behavior of the tool registry, toolsets, dispatch, and ter
 
 # Tools Runtime
 
-Iskra tools are self-registering functions grouped into toolsets and executed through a central registry/dispatch system.
+Hermes tools are self-registering functions grouped into toolsets and executed through a central registry/dispatch system.
 
 Primary files:
 
@@ -64,7 +64,7 @@ Each import triggers the module's `registry.register()` calls. Errors in optiona
 After core tool discovery, MCP tools and plugin tools are also discovered:
 
 1. **MCP tools** — `tools.mcp.discovery.discover_mcp_tools()` (re-exported by the `tools.mcp.client` facade) reads MCP server config and registers tools from external servers.
-2. **Plugin tools** — `iskra_cli.plugins.discover_plugins()` loads user/project/pip plugins that may register additional tools.
+2. **Plugin tools** — `hermes_cli.plugins.discover_plugins()` loads user/project/pip plugins that may register additional tools.
 
 ## Tool availability checking (`check_fn`)
 
@@ -94,7 +94,7 @@ Key behaviors:
 
 ## Toolset resolution
 
-Toolsets are named bundles of tools. Iskra resolves them through:
+Toolsets are named bundles of tools. Hermes resolves them through:
 
 - explicit enabled/disabled toolset lists
 - platform presets (`hermes-cli`, `hermes-telegram`, etc.)

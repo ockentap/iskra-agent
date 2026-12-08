@@ -53,10 +53,10 @@ def _home_candidates() -> list:
     home = Path.home()
     candidates = [home / ".lightpanda" / "lightpanda", home / ".local" / "bin" / "lightpanda"]
     try:
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
         candidates.append(Path(get_hermes_home()) / "bin" / "lightpanda")
     except Exception as e:  # pragma: no cover - defensive
-        logger.debug("iskra home unavailable for lightpanda lookup: %s", e)
+        logger.debug("hermes home unavailable for lightpanda lookup: %s", e)
     return candidates
 
 
@@ -76,7 +76,7 @@ def merge_sane_path(existing_path: str = "") -> str:
 
 def find_lightpanda_binary() -> Optional[str]:
     """Return the lightpanda executable, or None. Order: PATH (plus the standard system dirs), then the
-    installer's locations, then ``$ISKRA_HOME/bin``. No Windows build."""
+    installer's locations, then ``$HERMES_HOME/bin``. No Windows build."""
     if os.name == "nt":
         logger.debug("Lightpanda has no Windows build")
         return None
@@ -92,7 +92,7 @@ def _pick_free_loopback_port() -> int:
 
 
 def _state_dir() -> Path:
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     path = Path(get_hermes_home()) / "cache" / "browser-use" / "lightpanda"
     path.mkdir(parents=True, exist_ok=True)
     return path
@@ -143,7 +143,7 @@ def _browser_env() -> dict:
 
 def _cdp_ready(url: str, timeout: float = 0.2) -> bool:
     try:
-        from iskra_cli.browser_connect import is_browser_debug_ready
+        from hermes_cli.browser_connect import is_browser_debug_ready
         return is_browser_debug_ready(url, timeout=timeout)
     except Exception as e:
         logger.debug("CDP readiness probe failed for %s: %s", url, e)
@@ -356,7 +356,7 @@ def lightpanda_engine_status() -> tuple[bool, str]:
 
     ``(False, "")`` when the engine isn't lightpanda; else the reason names the setting shadowing it, in
     session-creation precedence, with config-only gates (no network I/O) for ``/browser status`` and
-    ``iskra doctor``."""
+    ``hermes doctor``."""
     if not using_lightpanda_engine():
         return False, ""
     from browser.session_cdp import get_cdp_override_raw

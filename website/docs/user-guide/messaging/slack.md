@@ -1,17 +1,17 @@
 ---
 sidebar_position: 4
 title: "Slack"
-description: "Set up Iskra as a Slack bot using Socket Mode"
+description: "Set up Hermes as a Slack bot using Socket Mode"
 ---
 
 # Slack Setup
 
-Connect Iskra to Slack as a bot using Socket Mode. Socket Mode uses WebSockets instead of
-public HTTP endpoints, so your Iskra instance doesn't need to be publicly accessible — it works
+Connect Hermes to Slack as a bot using Socket Mode. Socket Mode uses WebSockets instead of
+public HTTP endpoints, so your Hermes instance doesn't need to be publicly accessible — it works
 behind firewalls, on your laptop, or on a private server.
 
 :::warning Classic Slack Apps Deprecated
-Classic Slack apps (using RTM API) were **fully deprecated in March 2025**. Iskra uses the modern
+Classic Slack apps (using RTM API) were **fully deprecated in March 2025**. Hermes uses the modern
 Bolt SDK with Socket Mode. If you have an old classic app, you must create a new one following
 the steps below.
 :::
@@ -29,16 +29,16 @@ the steps below.
 
 ## Step 1: Create a Slack App
 
-The fastest path is to paste a manifest Iskra generates for you. It
+The fastest path is to paste a manifest Hermes generates for you. It
 declares every built-in slash command (`/btw`, `/stop`, `/model`, …),
 every required OAuth scope, every event subscription, and enables Socket
 Mode — all at once.
 
-### Option A: From a Iskra-generated manifest (recommended)
+### Option A: From a Hermes-generated manifest (recommended)
 
 1. Generate the manifest. New Slack apps must use Agent view:
    ```bash
-   iskra slack manifest --agent-view --write
+   hermes slack manifest --agent-view --write
    ```
    This writes `~/.hermes/slack-manifest.json` and prints paste-in
    instructions. Existing apps that still use Slack's legacy Assistant view
@@ -48,7 +48,7 @@ Mode — all at once.
    Markdown file, add `--long-description-file`:
 
    ```bash
-   iskra slack manifest --agent-view \
+   hermes slack manifest --agent-view \
      --long-description-file AGENTS.md --write
    ```
 
@@ -68,7 +68,7 @@ Mode — all at once.
 1. Go to [https://api.slack.com/apps](https://api.slack.com/apps)
 2. Click **Create New App**
 3. Choose **From scratch**
-4. Enter an app name (e.g., "Iskra") and select your workspace
+4. Enter an app name (e.g., "Hermes") and select your workspace
 5. Click **Create App**
 
 You'll land on the app's **Basic Information** page. Continue with
@@ -98,7 +98,7 @@ Navigate to **Features → OAuth & Permissions** in the sidebar. Scroll to **Sco
 
 :::caution Missing scopes = missing features
 Without `channels:history` and `groups:history`, the bot **will not receive messages in channels** —
-it will only work in DMs. Without `files:read`, Iskra can chat but **cannot reliably read user-uploaded attachments**.
+it will only work in DMs. Without `files:read`, Hermes can chat but **cannot reliably read user-uploaded attachments**.
 These are the most commonly missed scopes.
 :::
 
@@ -107,7 +107,7 @@ These are the most commonly missed scopes.
 | Scope | Purpose |
 |-------|---------|
 | `groups:read` | List and get info about private channels |
-| `assistant:write` | Render the working-state status line ("is thinking…") next to the bot name while it processes a message. Without this scope the status call (`agents.sessions.setStatus` on slack-sdk 3.44+, `assistant.threads.setStatus` on older SDKs) fails silently and Slack shows its own rotating generic placeholders instead ("Finding answers…", "Reviewing findings…", …) — Iskra never controls the text. Required for `typing_status_text` to have any visible effect. |
+| `assistant:write` | Render the working-state status line ("is thinking…") next to the bot name while it processes a message. Without this scope the status call (`agents.sessions.setStatus` on slack-sdk 3.44+, `assistant.threads.setStatus` on older SDKs) fails silently and Slack shows its own rotating generic placeholders instead ("Finding answers…", "Reviewing findings…", …) — Hermes never controls the text. Required for `typing_status_text` to have any visible effect. |
 
 ---
 
@@ -167,7 +167,7 @@ This step enables direct messages to the bot. Without it, users see **"Sending m
 4. Check **"Allow users to send Slash commands and messages from the messages tab"**
 
 :::danger Without this step, DMs are completely blocked
-Even with all the correct scopes and event subscriptions, Slack will not allow users to send direct messages to the bot unless the Messages Tab is enabled. This is a Slack platform requirement, not a Iskra configuration issue.
+Even with all the correct scopes and event subscriptions, Slack will not allow users to send direct messages to the bot unless the Messages Tab is enabled. This is a Slack platform requirement, not a Hermes configuration issue.
 :::
 
 ---
@@ -189,7 +189,7 @@ to take effect. The Install App page will show a banner prompting you to do so.
 
 ## Step 7: Find User IDs for the Allowlist
 
-Iskra uses Slack **Member IDs** (not usernames or display names) for the allowlist.
+Hermes uses Slack **Member IDs** (not usernames or display names) for the allowlist.
 
 To find a Member ID:
 
@@ -202,7 +202,7 @@ Member IDs look like `U01ABC2DEF3`. You need your own Member ID at minimum.
 
 ---
 
-## Step 8: Configure Iskra
+## Step 8: Configure Hermes
 
 Add the following to your `~/.hermes/.env` file:
 
@@ -220,20 +220,20 @@ SLACK_HOME_CHANNEL_NAME=general              # Human-readable name for the home 
 Or run the interactive setup:
 
 ```bash
-iskra gateway setup    # Select Slack when prompted
+hermes gateway setup    # Select Slack when prompted
 ```
 
 Then start the gateway:
 
 ```bash
-iskra gateway              # Foreground
-iskra gateway install      # Install as a user service
-sudo iskra gateway install --system   # Linux only: boot-time system service
+hermes gateway              # Foreground
+hermes gateway install      # Install as a user service
+sudo hermes gateway install --system   # Linux only: boot-time system service
 ```
 
 :::tip Codex reasoning-effort safety
 For Codex-backed Slack peer-agent channels, prefer `agent.reasoning_effort: high` or lower. `xhigh`
-can spend the entire turn in hidden reasoning and never produce visible assistant text; Iskra now
+can spend the entire turn in hidden reasoning and never produce visible assistant text; Hermes now
 suppresses those incomplete-turn warnings from the thread and keeps the diagnostics in gateway logs.
 :::
 
@@ -244,7 +244,7 @@ suppresses those incomplete-turn warnings from the thread and keeps the diagnost
 After starting the gateway, you need to **invite the bot** to any channel where you want it to respond:
 
 ```
-/invite @Iskra
+/invite @Hermes
 ```
 
 The bot will **not** automatically join channels. You must invite it to each channel individually.
@@ -253,46 +253,46 @@ The bot will **not** automatically join channels. You must invite it to each cha
 
 ## Slash Commands
 
-Every Iskra command (`/btw`, `/stop`, `/new`, `/model`, `/help`, ...)
+Every Hermes command (`/btw`, `/stop`, `/new`, `/model`, `/help`, ...)
 is a native Slack slash command — exactly the way they work on Telegram
 and Discord. Type `/` in Slack and the autocomplete picker lists every
-Iskra command with its description.
+Hermes command with its description.
 
-Under the hood: Iskra ships with a generated Slack app manifest (see
+Under the hood: Hermes ships with a generated Slack app manifest (see
 Step 1, Option A) that declares every command in
-[`COMMAND_REGISTRY`](https://github.com/ockentap/iskra-agent/blob/main/iskra_cli/commands.py)
+[`COMMAND_REGISTRY`](https://github.com/ockentap/hermes-agent/blob/main/hermes_cli/commands.py)
 as a slash command. In Socket Mode, Slack routes the command event
 through the WebSocket regardless of the manifest's `url` field.
 
 ### Agent messaging experience
 
-New Slack apps use Slack's **Agent** messaging experience. Existing Iskra
+New Slack apps use Slack's **Agent** messaging experience. Existing Hermes
 Assistant apps can migrate by regenerating the manifest with `--agent-view`:
 
 ```bash
-iskra slack manifest --agent-view --write
+hermes slack manifest --agent-view --write
 ```
 
 Update the manifest in **Features → App Manifest**, then reinstall the app if
 Slack asks. Agent view cannot be reverted to Assistant view, and users may need
 to hard-refresh Slack after the switch. The generated Agent manifest subscribes
-to `message.im`, `app_home_opened`, and `app_context_changed`, so Iskra can
+to `message.im`, `app_home_opened`, and `app_context_changed`, so Hermes can
 identify a Messages-tab DM and receive the user's active Slack context with a
-turn. Iskra only supplies that context as a label; it does not read the viewed
+turn. Hermes only supplies that context as a label; it does not read the viewed
 channel's history.
 
 ### Refreshing slash commands after updates
 
-When Iskra adds new commands (e.g. after `iskra update`), regenerate
+When Hermes adds new commands (e.g. after `hermes update`), regenerate
 the manifest and update your Slack app:
 
 ```bash
-iskra slack manifest --write
+hermes slack manifest --write
 ```
 
 Then in Slack:
 1. Open [https://api.slack.com/apps](https://api.slack.com/apps) →
-   your Iskra app
+   your Hermes app
 2. **Features → App Manifest → Edit**
 3. Paste the new contents of `~/.hermes/slack-manifest.json`
 4. **Save**. Slack will prompt to reinstall the app if scopes or slash
@@ -301,7 +301,7 @@ Then in Slack:
 ### Legacy `/hermes <subcommand>` still works
 
 For backward compatibility with older manifests, you can still type
-`/hermes bg run the tests` — Iskra routes it the same way as `/bg
+`/hermes bg run the tests` — Hermes routes it the same way as `/bg
 run the tests`. Free-form questions also work: `/hermes what's the
 weather?` is treated as a regular message.
 
@@ -310,22 +310,22 @@ weather?` is treated as a regular message.
 Slack itself blocks native slash commands inside thread replies — try
 `/queue` in a thread and Slack responds with *"/queue is not supported
 in threads. Sorry!"* There is no app-side setting that re-enables them;
-Slack never delivers them to Iskra.
+Slack never delivers them to Hermes.
 
-As a workaround, Iskra recognises a leading `!` as an alternate
+As a workaround, Hermes recognises a leading `!` as an alternate
 command prefix that works in threads (and anywhere else). Type
 `!queue`, `!stop`, `!model gpt-5.4`, etc. as a regular thread reply —
-Iskra treats it identically to the slash form and replies in the same
+Hermes treats it identically to the slash form and replies in the same
 thread.
 
 Only the first token is checked against the known command list, so
 casual messages like `!nice work` pass through to the agent unchanged.
-The bang form also works behind a mention (`@Iskra !stop`) and with
+The bang form also works behind a mention (`@Hermes !stop`) and with
 leading whitespace — both dispatch as commands in threads.
 
 Approval prompts (dangerous command / `execute_code` approval) normally
 render as interactive buttons. When buttons can't be delivered and
-Iskra falls back to a text prompt, the prompt instructs you to reply
+Hermes falls back to a text prompt, the prompt instructs you to reply
 with `!approve` / `!deny` — the form that works inside threads.
 
 ### Slash replies are ephemeral
@@ -336,9 +336,9 @@ channel. The "Running /cmd…" placeholder is replaced with the real reply; long
 replies are chunked into follow-up ephemeral messages. Slack caps the reply
 flow at 5 posts, so extremely long output is closed with an explicit
 truncation notice rather than silently dropped. If the primary ephemeral path
-fails, Iskra retries via a second ephemeral API path — a slash reply is never
+fails, Hermes retries via a second ephemeral API path — a slash reply is never
 posted publicly to the channel as a fallback. (Commands typed as regular
-messages — `!cmd` in threads, `@Iskra /cmd` — reply as normal visible
+messages — `!cmd` in threads, `@Hermes /cmd` — reply as normal visible
 messages instead.)
 
 ### Clarify prompts (one-tap buttons)
@@ -363,7 +363,7 @@ If you maintain your Slack manifest by hand and just want the slash
 command list:
 
 ```bash
-iskra slack manifest --slashes-only > ~/.hermes/cache/scratch/slashes.json
+hermes slack manifest --slashes-only > ~/.hermes/cache/scratch/slashes.json
 ```
 
 Paste that array into the `features.slash_commands` key of your
@@ -373,13 +373,13 @@ existing manifest.
 
 ## How the Bot Responds
 
-Understanding how Iskra behaves in different contexts:
+Understanding how Hermes behaves in different contexts:
 
 | Context | Behavior |
 |---------|----------|
 | **DMs** | Bot responds to every message — no @mention needed |
-| **Channels** | Bot **only responds when @mentioned** (e.g., `@Iskra what time is it?`). In channels, Iskra replies in a thread attached to that message. |
-| **Threads** | If you @mention Iskra inside an existing thread, it replies in that same thread. Once the bot has an active session in a thread, **subsequent replies in that thread do not require @mention** — the bot follows the conversation naturally. |
+| **Channels** | Bot **only responds when @mentioned** (e.g., `@Hermes what time is it?`). In channels, Hermes replies in a thread attached to that message. |
+| **Threads** | If you @mention Hermes inside an existing thread, it replies in that same thread. Once the bot has an active session in a thread, **subsequent replies in that thread do not require @mention** — the bot follows the conversation naturally. |
 
 :::tip
 In channels, always @mention the bot to start a conversation. Once the bot is active in a thread, you can reply in that thread without mentioning it. Outside of threads, messages without @mention are ignored to prevent noise in busy channels.
@@ -451,8 +451,8 @@ platforms:
 
       # Accept messages posted by other Slack bots (default: "none").
       # "none" ignores bots, "mentions" accepts a bot message only when
-      # that message itself @mentions Iskra, and "all" accepts every
-      # other bot. Iskra always ignores its own bot user to prevent
+      # that message itself @mentions Hermes, and "all" accepts every
+      # other bot. Hermes always ignores its own bot user to prevent
       # self-echoes.
       allow_bots: "none"
 
@@ -473,10 +473,10 @@ platforms:
 | `platforms.slack.extra.unfurl_media` | Slack default | Set to `false` to suppress automatic media previews while preserving clickable links. Same caption-ordering and streaming notes as `unfurl_links`. |
 | `platforms.slack.extra.rich_blocks` | `false` | When `true`, agent messages are rendered as [Block Kit](https://docs.slack.dev/block-kit/) blocks (headers, dividers, true nested lists, and native tables). Markdown `[label](url)` links and Slack `<url\|label>` autolinks both become clickable links inside lists, quotes and table cells; mentions (`<@U…>`, `<#C…>`, `<!here>`) are left as-is. A plain-text fallback is always sent. Tables over Slack's limits fall back to aligned monospace. No app reinstall required — it's a send-side change only. |
 | `platforms.slack.extra.feedback_buttons` | `false` | When `true` with `rich_blocks`, appends Slack-native feedback controls to final replies. |
-| `platforms.slack.extra.native_task_cards` | `false` | When `true`, renders live tool calls as Slack-native plan/task cards. Cards work with Slack's built-in default `tool_progress: off`; an explicitly configured `display.tool_progress: off` (global or `display.platforms.slack`; `/verbose` writes the same key) disables cards too. Cards need a thread: when the card lane is active and the chat has no thread to anchor on (a top-level DM with `reply_in_thread: false`), Iskra shows no tool progress instead of text bubbles, unless you explicitly set `tool_progress: new`/`all`, which falls back to editable text progress there. Recoverable native API failures fall back to one continuously edited text update. |
+| `platforms.slack.extra.native_task_cards` | `false` | When `true`, renders live tool calls as Slack-native plan/task cards. Cards work with Slack's built-in default `tool_progress: off`; an explicitly configured `display.tool_progress: off` (global or `display.platforms.slack`; `/verbose` writes the same key) disables cards too. Cards need a thread: when the card lane is active and the chat has no thread to anchor on (a top-level DM with `reply_in_thread: false`), Hermes shows no tool progress instead of text bubbles, unless you explicitly set `tool_progress: new`/`all`, which falls back to editable text progress there. Recoverable native API failures fall back to one continuously edited text update. |
 | `platforms.slack.extra.suggested_prompts` | `[]` | Up to four `{title, message}` prompts for Agent/Assistant DM entry points; accepts either a list or `{title, prompts}`. |
 | `platforms.slack.extra.assistant_thread_titles` | `true` | When `true`, names Agent/Assistant DM threads from the first user message. |
-| `platforms.slack.extra.allow_bots` | `"none"` | Controls messages from other Slack bots: `"none"` ignores them, `"mentions"` accepts a bot message only when **that message itself** @mentions Iskra, and `"all"` accepts all of them. Use `"mentions"` for the safest bot-to-bot collaboration mode. See [Accepting messages from other bots](#accepting-messages-from-other-bots-allow_bots). |
+| `platforms.slack.extra.allow_bots` | `"none"` | Controls messages from other Slack bots: `"none"` ignores them, `"mentions"` accepts a bot message only when **that message itself** @mentions Hermes, and `"all"` accepts all of them. Use `"mentions"` for the safest bot-to-bot collaboration mode. See [Accepting messages from other bots](#accepting-messages-from-other-bots-allow_bots). |
 | `platforms.slack.extra.api_human_users` | `[]` | Slack user IDs whose **Web-API (user-token) posts count as human**. Such posts carry the posting `app_id` and no `client_msg_id`, so by default they are dropped as app traffic; allowlist your own front-end's users here instead of `allow_bots: all`. See [Treating your own app's user-token posts as human](#treating-your-own-apps-user-token-posts-as-human-api_human_users). |
 | `platforms.slack.extra.cron_continuable_surface` | `"thread"` | Delivery surface for [continuable cron jobs](../features/cron.md#flat-in-channel-continuation-slack). `"thread"` opens a dedicated thread per delivery (default); `"in_channel"` delivers flat into the channel timeline. Pair `in_channel` with `reply_in_thread: false` (and `require_mention: false`) so a plain channel reply continues the job. |
 
@@ -489,7 +489,7 @@ their own reply policies can still create loops.
 ### Working-State Status Line
 
 While the agent processes a message, Slack shows a status line next to the bot
-name in the thread. By default Iskra sets it to `is thinking...`; customize it
+name in the thread. By default Hermes sets it to `is thinking...`; customize it
 with `typing_status_text` — e.g. a kitten assistant named Ada:
 
 ```yaml
@@ -508,7 +508,7 @@ The custom status appears in the **footer beneath the reply composer** ("*BotNam
 :::
 
 The same key customizes Google Chat's visible working-state marker message
-(`platforms.google_chat.typing_status_text`, default `"Iskra is thinking…"`) —
+(`platforms.google_chat.typing_status_text`, default `"Hermes is thinking…"`) —
 note that on Google Chat it is a real posted message that gets patched into the
 reply, not an ephemeral status.
 
@@ -546,14 +546,14 @@ Slack's [Agents & AI Apps](https://docs.slack.dev/ai/) feature ships a native
 streaming surface (`chat.startStream` / `chat.appendStream` /
 `chat.stopStream`) that renders the reply as a live-typing message — much
 smoother than the edit-based progressive updates used otherwise. When
-`streaming.enabled` is on (transport `auto` or `draft`), Iskra uses native
+`streaming.enabled` is on (transport `auto` or `draft`), Hermes uses native
 streaming automatically wherever it's available:
 
 - The stream starts on the first frame and appends only deltas (the API is
-  append-only). The streamed message **is** the final message — Iskra seals
+  append-only). The streamed message **is** the final message — Hermes seals
   it via `chat.stopStream` instead of posting a duplicate final reply.
 - If your Slack app doesn't have the AI features enabled (or lacks the
-  `assistant:write` scope), the first failure is cached and Iskra falls back
+  `assistant:write` scope), the first failure is cached and Hermes falls back
   to edit-based streaming with a single log warning naming the fix.
 - Opt-in Block Kit (`rich_blocks: true`) is applied to the sealed message,
   same as the edit-based finalize path.
@@ -593,13 +593,13 @@ platforms:
   asked for. Replies inside an existing thread still get cards.
 - Concurrent calls to the same tool are correlated by real tool-call ID, so
   parallel `web_search` calls each get their own row with the right status.
-- Iskra checks thread eligibility before attempting publication, so a
+- Hermes checks thread eligibility before attempting publication, so a
   disconnect or timeout cannot turn an unthreaded destination into text fallback.
 - On a supported threaded destination, if the native stream fails for a
-  recoverable reason (API error, rate limit), Iskra falls back to a single continuously edited text message so
+  recoverable reason (API error, rate limit), Hermes falls back to a single continuously edited text message so
   progress stays live for the turn. A relay egress refusal of the destination
   is not recoverable and suppresses progress for the turn.
-- If Slack closes a stream during a long turn, Iskra opens a fresh card in
+- If Slack closes a stream during a long turn, Hermes opens a fresh card in
   the same thread with the current task list and keeps updating there. The
   previous card remains visible.
 - The card stream is stopped exactly once when the turn finalizes, including
@@ -612,7 +612,7 @@ platforms:
 group_sessions_per_user: true
 ```
 
-When `true` (the default), each user in a shared channel gets their own isolated conversation session. Two people talking to Iskra in `#general` will have separate histories and contexts.
+When `true` (the default), each user in a shared channel gets their own isolated conversation session. Two people talking to Hermes in `#general` will have separate histories and contexts.
 
 Set to `false` if you want a collaborative mode where the entire channel shares one conversation session. Be aware this means users share context growth and token costs, and one user's `/reset` clears the session for everyone.
 
@@ -630,7 +630,7 @@ slack:
   # "auto-engage" — remembering past mentions in a thread and following
   # up on bot-message replies, and resuming active sessions without a
   # fresh mention. With strict_mention ON, every new channel message
-  # must @mention the bot before Iskra will respond.
+  # must @mention the bot before Hermes will respond.
   strict_mention: false
 
   # Ignore messages addressed to another user: when a channel or thread
@@ -652,7 +652,7 @@ slack:
   # Let a bare silence marker stand on unaddressed replies in a channel
   # thread the bot follows. Without it, when a human in that thread talks
   # to someone else without @mentioning them and the model answers with
-  # only [SILENT], Iskra posts the "model returned only a silence marker"
+  # only [SILENT], Hermes posts the "model returned only a silence marker"
   # notice instead. DMs (1:1 and group), @mentions of the bot, and flat
   # (reply_in_thread: false) channels are unaffected.
   # Opt-in; default off. Env: SLACK_THREAD_FOLLOWUP_SILENCE.
@@ -669,8 +669,8 @@ slack:
   # Custom mention patterns that trigger the bot
   # (in addition to the default @mention detection)
   mention_patterns:
-    - "hey iskra"
-    - "iskra,"
+    - "hey hermes"
+    - "hermes,"
 ```
 
 :::tip When to use `strict_mention`
@@ -682,7 +682,7 @@ Set this to `true` when the bot follows busy threads (via thread auto-engagement
 :::
 
 :::note Silence markers on messages not addressed to the bot
-When the bot answers a human message with only a [silence token](index.md#intentional-silence-tokens), Iskra normally posts a short notice instead so a question never goes unanswered. On Slack the token is allowed to stand when the message opened by @mentioning someone else, or was an unmentioned top-level message in a `free_response_channels` channel that starts its own thread (the default `reply_in_thread: true`). A 1:1 DM, a mention of the bot, a command, a reaction trigger, or a plain follow-up in a conversation the bot is part of (a thread, or a `reply_in_thread: false` channel) still gets the notice. Set `thread_followup_silence: true` to let the token stand on unaddressed replies in a channel thread too, for threads where people often talk to each other without @mentioning; DMs (1:1 and group), mentions of the bot, and flat channels keep the notice. To let a bare token stand in every Slack chat (including relay-fronted Slack and DMs), set `allow_silence: true` under `platforms.slack`; see [Per-Platform and Per-Room Intentional Silence](index.md#per-platform-and-per-room-intentional-silence).
+When the bot answers a human message with only a [silence token](index.md#intentional-silence-tokens), Hermes normally posts a short notice instead so a question never goes unanswered. On Slack the token is allowed to stand when the message opened by @mentioning someone else, or was an unmentioned top-level message in a `free_response_channels` channel that starts its own thread (the default `reply_in_thread: true`). A 1:1 DM, a mention of the bot, a command, a reaction trigger, or a plain follow-up in a conversation the bot is part of (a thread, or a `reply_in_thread: false` channel) still gets the notice. Set `thread_followup_silence: true` to let the token stand on unaddressed replies in a channel thread too, for threads where people often talk to each other without @mentioning; DMs (1:1 and group), mentions of the bot, and flat channels keep the notice. To let a bare token stand in every Slack chat (including relay-fronted Slack and DMs), set `allow_silence: true` under `platforms.slack`; see [Per-Platform and Per-Room Intentional Silence](index.md#per-platform-and-per-room-intentional-silence).
 :::
 
 :::info
@@ -710,7 +710,7 @@ Rules of thumb: `strict_mention` is the broadest hammer; `thread_require_mention
 
 ### Accepting messages from other bots (`allow_bots`)
 
-By default Iskra ignores every message authored by another Slack bot or app (including Workflow Builder posts). For multi-agent workspaces — several Iskra instances or peer bots collaborating in one channel — opt in with `allow_bots`:
+By default Hermes ignores every message authored by another Slack bot or app (including Workflow Builder posts). For multi-agent workspaces — several Hermes instances or peer bots collaborating in one channel — opt in with `allow_bots`:
 
 ```yaml
 platforms:
@@ -729,9 +729,9 @@ How `mentions` mode gates:
 
 - A peer-bot message is accepted **only when the message itself contains a current `@mention` of this bot** — in its text or its Block Kit blocks. Thread history does not count: a bot having been mentioned earlier in the thread, replies to the bot's own messages, and active thread sessions do **not** admit later unmentioned peer-bot messages. This is deliberate — it is what breaks agent-to-agent ack/status loops.
 - Human messages are unaffected; normal mention gating applies to them.
-- Iskra always ignores its own messages, in every mode, to prevent self-echo loops.
+- Hermes always ignores its own messages, in every mode, to prevent self-echo loops.
 
-`mentions` is the recommended mode for bot-to-bot collaboration: each agent must explicitly summon the other per turn. Avoid `all` unless every peer bot's own reply policy is loop-safe — two bots that answer everything will answer each other forever. Detection covers labeled bot messages (`bot_id`, `subtype: bot_message`), app-originated events, and unlabeled bot *users* (probed via `users.info`), so peer Iskras are filtered consistently across workspaces.
+`mentions` is the recommended mode for bot-to-bot collaboration: each agent must explicitly summon the other per turn. Avoid `all` unless every peer bot's own reply policy is loop-safe — two bots that answer everything will answer each other forever. Detection covers labeled bot messages (`bot_id`, `subtype: bot_message`), app-originated events, and unlabeled bot *users* (probed via `users.info`), so peer Hermess are filtered consistently across workspaces.
 
 For strict multi-bot deployments, pair with `require_mention: true` and `strict_mention: true` — see the smoke-check profile below.
 
@@ -739,9 +739,9 @@ For strict multi-bot deployments, pair with `require_mention: true` and `strict_
 
 A message posted through the Web API with a **user token** (`xoxp-`) is
 authored by a real person, but it arrives with the posting `app_id` and no
-`client_msg_id` — the same signature Iskra uses to recognise app posts — so it
+`client_msg_id` — the same signature Hermes uses to recognise app posts — so it
 is dropped as bot traffic. This blocks a common pattern: a custom front-end (an
-internal dashboard, a mobile shell, a kiosk) that sends messages to Iskra *as*
+internal dashboard, a mobile shell, a kiosk) that sends messages to Hermes *as*
 the logged-in user.
 
 `allow_bots: all` would let those posts through, but it opens the door to every
@@ -773,7 +773,7 @@ By default, emoji reactions are acknowledged and dropped — a 👍 on a bot
 message does nothing. Set `slack.reaction_triggers` to route reactions into
 the agent loop (requires the `reactions:read` scope plus the
 `reaction_added`/`reaction_removed` bot event subscriptions in your Slack app
-manifest — regenerate with `iskra slack manifest`):
+manifest — regenerate with `hermes slack manifest`):
 
 ```yaml
 slack:
@@ -921,7 +921,7 @@ platforms:
 
 ## Home Channel
 
-Set `SLACK_HOME_CHANNEL` to a channel ID where Iskra will deliver scheduled messages,
+Set `SLACK_HOME_CHANNEL` to a channel ID where Hermes will deliver scheduled messages,
 cron job results, and other proactive notifications. To find a channel ID:
 
 1. Right-click the channel name in Slack
@@ -932,7 +932,7 @@ cron job results, and other proactive notifications. To find a channel ID:
 SLACK_HOME_CHANNEL=C01234567890
 ```
 
-Make sure the bot has been **invited to the channel** (`/invite @Iskra`).
+Make sure the bot has been **invited to the channel** (`/invite @Hermes`).
 
 ### Cron delivery targeting
 
@@ -944,7 +944,7 @@ Cron jobs (see the [cron guide](../features/cron.md#delivery-options)) can targe
 | `slack:C0123456789` | A specific channel by ID |
 | `slack:U0123456789` | That user's **DM** — the bare user ID is resolved to a DM conversation automatically (requires the `im:write` scope) |
 
-Delivery works even when the cron process isn't co-located with the gateway — Iskra falls back to a standalone Web API sender using `SLACK_BOT_TOKEN`. `MEDIA:` attachments in the cron output are uploaded as native Slack file shares to the same target.
+Delivery works even when the cron process isn't co-located with the gateway — Hermes falls back to a standalone Web API sender using `SLACK_BOT_TOKEN`. `MEDIA:` attachments in the cron output are uploaded as native Slack file shares to the same target.
 
 ### Sending messages and media (`send_message`)
 
@@ -954,7 +954,7 @@ The agent's `send_message` tool accepts the same target shapes: a channel ID (`C
 
 ## Multi-Workspace Support
 
-Iskra can connect to **multiple Slack workspaces** simultaneously using a single gateway instance. Each workspace is authenticated independently with its own bot user ID.
+Hermes can connect to **multiple Slack workspaces** simultaneously using a single gateway instance. Each workspace is authenticated independently with its own bot user ID.
 
 ### Configuration
 
@@ -978,7 +978,7 @@ platforms:
 
 ### OAuth Token File
 
-In addition to tokens in the environment or config, Iskra also loads tokens from an **OAuth token file** at:
+In addition to tokens in the environment or config, Hermes also loads tokens from an **OAuth token file** at:
 
 ```
 ~/.hermes/slack_tokens.json
@@ -1001,14 +1001,14 @@ Tokens from this file are merged with any tokens specified via `SLACK_BOT_TOKEN`
 
 - The **first token** in the list is the primary token, used for the Socket Mode connection (AsyncApp).
 - Each token is authenticated via `auth.test` on startup. The gateway maps each `team_id` to its own `WebClient` and `bot_user_id`.
-- When a message arrives, Iskra uses the correct workspace-specific client to respond.
+- When a message arrives, Hermes uses the correct workspace-specific client to respond.
 - The primary `bot_user_id` (from the first token) is used for backward compatibility with features that expect a single bot identity.
 
 ---
 
 ## Voice Messages
 
-Iskra supports voice on Slack:
+Hermes supports voice on Slack:
 
 - **Incoming:** Voice/audio messages are automatically transcribed using the configured STT provider: local `faster-whisper`, Groq Whisper (`GROQ_API_KEY`), or OpenAI Whisper (`VOICE_TOOLS_OPENAI_KEY`)
 - **Outgoing:** TTS responses are sent as audio file attachments
@@ -1065,14 +1065,14 @@ Notes:
 | Problem | Solution |
 |---------|----------|
 | Bot doesn't respond to DMs | Verify `message.im` is in your event subscriptions and the app is reinstalled |
-| Bot works in DMs but not in channels | **Most common issue.** Add `message.channels` and `message.groups` to event subscriptions, reinstall the app, and invite the bot to the channel with `/invite @Iskra` |
+| Bot works in DMs but not in channels | **Most common issue.** Add `message.channels` and `message.groups` to event subscriptions, reinstall the app, and invite the bot to the channel with `/invite @Hermes` |
 | Bot doesn't respond to @mentions in channels | 1) Check `message.channels` event is subscribed. 2) Bot must be invited to the channel. 3) Ensure `channels:history` scope is added. 4) Reinstall the app after scope/event changes |
 | Bot ignores messages in private channels | Add both the `message.groups` event subscription and `groups:history` scope, then reinstall the app and `/invite` the bot |
 | Bot doesn't respond in group DMs (multi-person DMs) | Add the `message.mpim` event subscription and the `mpim:history` scope (plus `mpim:read`), then **reinstall** the app. Without `message.mpim`, Slack never delivers group-DM messages to the bot — even though 1:1 DMs work. |
 | "Sending messages to this app has been turned off" in DMs | Enable the **Messages Tab** in App Home settings (see Step 5) |
 | "not_authed" or "invalid_auth" errors | Regenerate your Bot Token and App Token, update `.env` |
-| Bot responds but can't post in a channel | Invite the bot to the channel with `/invite @Iskra` |
-| Bot can chat but can't read uploaded images/files | Add `files:read`, then **reinstall** the app. Iskra now surfaces attachment access diagnostics in-chat when Slack returns scope/auth/permission failures. |
+| Bot responds but can't post in a channel | Invite the bot to the channel with `/invite @Hermes` |
+| Bot can chat but can't read uploaded images/files | Add `files:read`, then **reinstall** the app. Hermes now surfaces attachment access diagnostics in-chat when Slack returns scope/auth/permission failures. |
 | `missing_scope` error | Add the required scope in OAuth & Permissions, then **reinstall** the app |
 | Socket disconnects frequently | Check your network; Bolt auto-reconnects but unstable connections cause lag |
 | Changed scopes/events but nothing changed | You **must reinstall** the app to your workspace after any scope or event subscription change |
@@ -1087,7 +1087,7 @@ If the bot isn't working in channels, verify **all** of the following:
 4. ✅ `channels:history` scope is added (for public channels)
 5. ✅ `groups:history` scope is added (for private channels)
 6. ✅ App was **reinstalled** after adding scopes/events
-7. ✅ Bot was **invited** to the channel (`/invite @Iskra`)
+7. ✅ Bot was **invited** to the channel (`/invite @Hermes`)
 8. ✅ You are **@mentioning** the bot in your message
 
 ---
@@ -1102,5 +1102,5 @@ treat them like passwords.
 
 - Tokens should be stored in `~/.hermes/.env` (file permissions `600`)
 - Rotate tokens periodically via the Slack app settings
-- Audit who has access to your Iskra config directory
+- Audit who has access to your Hermes config directory
 - Socket Mode means no public endpoint is exposed — one less attack surface

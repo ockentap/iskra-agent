@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from iskra_cli.active_sessions import (
+from hermes_cli.active_sessions import (
     SESSION_NOT_OWNED,
     active_session_liveness_guard,
     active_session_registry_snapshot,
@@ -46,8 +46,8 @@ import os
 import time
 from pathlib import Path
 
-from iskra_cli import active_sessions
-from iskra_cli.active_sessions import try_acquire_active_session
+from hermes_cli import active_sessions
+from hermes_cli.active_sessions import try_acquire_active_session
 
 boundary_file = os.environ.get("BOUNDARY_FILE")
 if boundary_file:
@@ -101,7 +101,7 @@ def _spawn_lease_holder(
         if key.endswith("_API_KEY") or key.endswith("_TOKEN"):
             env.pop(key)
     env.update({
-        "ISKRA_HOME": str(home),
+        "HERMES_HOME": str(home),
         "PYTHONPATH": os.pathsep.join(
             part for part in (str(repo_root), env.get("PYTHONPATH", "")) if part
         ),
@@ -178,7 +178,7 @@ def test_unlimited_session_lease_is_real_even_without_a_cap(
 def test_orphan_guard_fails_closed_when_registry_is_unavailable(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from iskra_cli import active_sessions
+    from hermes_cli import active_sessions
 
     def _unavailable(*_args, **_kwargs):
         raise OSError("registry unavailable")
@@ -326,7 +326,7 @@ def test_automatic_cleanup_reclaims_own_orphan_lease_not_treated_as_sibling(
     # The owner vanished minutes ago; a lease written seconds ago is still
     # inside the self-orphan grace window and must be left alone.
     monkeypatch.setattr(
-        "iskra_cli.active_sessions._SELF_ORPHAN_GRACE_SECONDS", 0.0
+        "hermes_cli.active_sessions._SELF_ORPHAN_GRACE_SECONDS", 0.0
     )
     ended: list[tuple[str, str]] = []
 
@@ -575,7 +575,7 @@ def test_new_runtime_never_takes_a_live_foreign_or_attached_lease(
 ) -> None:
     """Takeover is same-process AND client-less only: a lease held by a live foreign process, or by a sibling
     runtime that still has a client (second window), keeps refusing."""
-    hermes_home = Path(os.environ["ISKRA_HOME"])
+    hermes_home = Path(os.environ["HERMES_HOME"])
     ready_file, release_file = tmp_path / "ready", tmp_path / "release"
     child = _spawn_lease_holder(home=hermes_home, session_id="foreign-chat", ready_file=ready_file,
                                 release_file=release_file)

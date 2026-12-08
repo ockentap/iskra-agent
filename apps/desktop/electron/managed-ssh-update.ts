@@ -239,11 +239,11 @@ function buildPosixManagedUpdateLaunch(target: RemoteUpdateTarget, correlationId
   const launcherWord = expandRemotePath(hermesPath)
 
   const updateCommand =
-    `env ISKRA_HOME=${homeWord} ` +
-    `ISKRA_UPDATE_CORRELATION_ID=${shq(correlation)} ` +
-    'ISKRA_UPDATE_ORIGIN_PROFILE=default ' +
-    `ISKRA_UPDATE_ORIGIN_HOME=${homeWord} ` +
-    `ISKRA_UPDATE_OUTPUT_PATH=${outputWord} ` +
+    `env HERMES_HOME=${homeWord} ` +
+    `HERMES_UPDATE_CORRELATION_ID=${shq(correlation)} ` +
+    'HERMES_UPDATE_ORIGIN_PROFILE=default ' +
+    `HERMES_UPDATE_ORIGIN_HOME=${homeWord} ` +
+    `HERMES_UPDATE_OUTPUT_PATH=${outputWord} ` +
     `${launcherWord} update --yes`
 
   const inner =
@@ -283,16 +283,16 @@ function buildWindowsManagedUpdateLaunch(target: RemoteUpdateTarget, correlation
 
   const wrapper = [
     '$ErrorActionPreference="Continue"',
-    `$env:ISKRA_HOME=${psLiteral(home)}`,
-    `$env:ISKRA_UPDATE_CORRELATION_ID=${psLiteral(correlation)}`,
-    '$env:ISKRA_UPDATE_ORIGIN_PROFILE="default"',
-    `$env:ISKRA_UPDATE_ORIGIN_HOME=${psLiteral(home)}`,
-    `$env:ISKRA_UPDATE_OUTPUT_PATH=${psLiteral(outputPath)}`,
+    `$env:HERMES_HOME=${psLiteral(home)}`,
+    `$env:HERMES_UPDATE_CORRELATION_ID=${psLiteral(correlation)}`,
+    '$env:HERMES_UPDATE_ORIGIN_PROFILE="default"',
+    `$env:HERMES_UPDATE_ORIGIN_HOME=${psLiteral(home)}`,
+    `$env:HERMES_UPDATE_OUTPUT_PATH=${psLiteral(outputPath)}`,
     // The copied Windows coordinator verifies this correlation AND its actual
     // breakaway state before accepting it; the string alone grants nothing.
-    `$env:ISKRA_UPDATE_WINDOWS_DETACHED=${psLiteral(correlation)}`,
-    `$env:ISKRA_UPDATE_TAURI_OUTCOME_PATH=${psLiteral(statusPath)}`,
-    `$env:ISKRA_UPDATE_TAURI_READY_PATH=${psLiteral(readyPath)}`,
+    `$env:HERMES_UPDATE_WINDOWS_DETACHED=${psLiteral(correlation)}`,
+    `$env:HERMES_UPDATE_TAURI_OUTCOME_PATH=${psLiteral(statusPath)}`,
+    `$env:HERMES_UPDATE_TAURI_READY_PATH=${psLiteral(readyPath)}`,
     `$intentTmp=${psLiteral(intentPath)}+"."+$PID+".tmp"`,
     '$intentCreation="windows:"+[string]([Diagnostics.Process]::GetCurrentProcess().StartTime.ToUniversalTime().ToFileTimeUtc())',
     `$intentPayload=[ordered]@{correlation=${psLiteral(correlation)};pid=$PID;creation=$intentCreation}|ConvertTo-Json -Compress`,

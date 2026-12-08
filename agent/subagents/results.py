@@ -176,7 +176,7 @@ def _spill_summary_to_file(task_index: int, summary: str) -> Optional[str]:
     ``credential_files._CACHE_DIRS``, so the parent's terminal/``read_file`` can page it on any backend). Absolute
     path, or None on failure — the trimmed head+tail is still returned regardless."""
     try:
-        from iskra_constants import get_hermes_dir
+        from hermes_constants import get_hermes_dir
         import datetime as _dt
         cache_dir = get_hermes_dir("cache/delegation", "delegation_cache")
         cache_dir.mkdir(parents=True, exist_ok=True)
@@ -362,7 +362,7 @@ def _fire_subagent_stop_hooks(results, child_by_index, parent_agent) -> float:
     """Pop the model-hidden ``_child_role`` / ``_child_cost_usd`` fields from every
     entry, fire ``subagent_stop`` per child, and return the summed child cost."""
     try:
-        from iskra_cli.plugins import invoke_hook
+        from hermes_cli.plugins import invoke_hook
     except Exception:
         invoke_hook = None
     children_cost_total = 0.0

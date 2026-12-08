@@ -20,12 +20,12 @@ PROVIDER = "patience-fixture"
 
 @pytest.fixture
 def process_agent(monkeypatch):
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     from providers import get_provider_profile
     from run_agent import AIAgent
 
-    for name in ("ISKRA_API_CALL_STALE_TIMEOUT", "ISKRA_STREAM_STALE_TIMEOUT", "ISKRA_LOCAL_STREAM_STALE_TIMEOUT",
-                 "ISKRA_API_TIMEOUT"):
+    for name in ("HERMES_API_CALL_STALE_TIMEOUT", "HERMES_STREAM_STALE_TIMEOUT", "HERMES_LOCAL_STREAM_STALE_TIMEOUT",
+                 "HERMES_API_TIMEOUT"):
         monkeypatch.delenv(name, raising=False)
     plugin = get_hermes_home() / "plugins" / PROVIDER
     plugin.mkdir(parents=True)
@@ -53,7 +53,7 @@ def _budgets(agent, model: str) -> tuple[float, float]:
 
 
 def _write_config(text: str) -> None:
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
 
     (get_hermes_home() / "config.yaml").write_text(text)
 

@@ -1,6 +1,6 @@
 """Cron self-healer: attempt tracking + eligibility over the cron incident ledger.
 
-Additive self-healing for Hermes/Iskra cron. A monitor-gated healer job wakes only when a
+Additive self-healing for Hermes/Hermes cron. A monitor-gated healer job wakes only when a
 new, un-healed failure incident appears; the healing agent triages it, auto-fixes job-level
 faults, re-runs to verify, and escalates box-level faults. This module is the deterministic
 bookkeeping: which incidents are eligible, how many attempts each has had, and cooldowns so
@@ -22,7 +22,7 @@ OPEN_STATES = ("detected", "alerted")
 
 def _home() -> Path:
     try:
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
         return Path(get_hermes_home())
     except Exception:
         return Path.home() / ".hermes"

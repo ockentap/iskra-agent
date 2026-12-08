@@ -21,7 +21,7 @@ async def _multiplexed_secondary_profile(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     secondary = home / "profiles" / "secondary"
     secondary.mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
     monkeypatch.setattr(run, "_hermes_home", home)
     (home / "config.yaml").write_text(json.dumps({"model": {"default": "launch-model", "provider": "openrouter"}}))
@@ -71,7 +71,7 @@ async def _frozen_local_launch_policy(tmp_path, monkeypatch):
     from persistence.conversation.usage import BillingRoute, TokenCounts, UsageDelta
     from persistence_assembly import open_persistence, profile_scope
     monkeypatch.setattr(run, "_hermes_home", tmp_path)
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text(json.dumps({
         "model": {"provider": "custom", "default": "session-model", "base_url": "http://127.0.0.1:9/v1",
                   "api_key": "loopback-only"},

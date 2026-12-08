@@ -1,6 +1,6 @@
 """PowerShell's mkdir/md functions can create registry keys via the Registry provider."""
 
-from iskra_cli.approvals_suggest import is_unsafe_class
+from hermes_cli.approvals_suggest import is_unsafe_class
 from tools.approval import detect_dangerous_command
 
 

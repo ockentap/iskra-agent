@@ -25,8 +25,8 @@ def _stored_prompt(model: str, provider: str) -> str:
 
 @pytest.fixture()
 def store(tmp_path, monkeypatch):
-    """A storage interface handle on a temp state.db, isolated from the live ISKRA_HOME."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "hermes-home"))
+    """A storage interface handle on a temp state.db, isolated from the live HERMES_HOME."""
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes-home"))
     handle = open_persistence(profile_scope(home=tmp_path))
     yield handle
     handle.close()

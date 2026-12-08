@@ -7,7 +7,7 @@ from agent.redact import redact_for_egress, redact_sensitive_text, redact_termin
 
 @pytest.fixture(autouse=True)
 def _ensure_redaction_enabled(monkeypatch):
-    monkeypatch.delenv("ISKRA_REDACT_SECRETS", raising=False)
+    monkeypatch.delenv("HERMES_REDACT_SECRETS", raising=False)
     monkeypatch.setattr("agent.redact._REDACT_ENABLED", True)
 
 
@@ -52,7 +52,7 @@ def test_spaced_quoted_value_with_space_masked_whole(key):
     "auth = a or b",
     'auth_type = "oauth"',
     'auth = "header"',
-    'no_token_msg = "no Codex OAuth token found (run: iskra model)"',
+    'no_token_msg = "no Codex OAuth token found (run: hermes model)"',
     "password => value",
     "password =~ /re/",
     'password = "prefix-" + suffix',

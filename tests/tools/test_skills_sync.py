@@ -139,7 +139,7 @@ class TestReadSkillName:
 
 class TestRmtreeWritableScopeGuard:
     """``_rmtree_writable`` must refuse to remove anything outside
-    ``ISKRA_HOME/skills/``.
+    ``HERMES_HOME/skills/``.
 
     The previous implementation called ``shutil.rmtree(path)`` on whatever
     argument the caller passed. If any of the five call sites in
@@ -531,7 +531,7 @@ class TestDroppedBuiltinProvenance:
             return sync_skills(quiet=True)
 
     def test_catalog_drop_keeps_builtin_provenance_while_a_copy_exists(self, tmp_path):
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
         from tools.skill_usage import provenance
 
         skills = get_hermes_home() / "skills"
@@ -548,7 +548,7 @@ class TestDroppedBuiltinProvenance:
 
     def test_suppressed_builtin_is_not_agent_authored_after_manifest_cleanup(self, tmp_path):
         """Profiles an older sync already cleaned: the curator suppression list only records built-ins."""
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
         from tools.skill_usage import provenance
 
         skills = get_hermes_home() / "skills"
@@ -563,13 +563,13 @@ class TestGetBundledDir:
     def test_env_var_override_with_default_fallback(self, tmp_path, monkeypatch):
         custom_dir = tmp_path / "custom_skills"
         custom_dir.mkdir()
-        monkeypatch.setenv("ISKRA_BUNDLED_SKILLS", str(custom_dir))
+        monkeypatch.setenv("HERMES_BUNDLED_SKILLS", str(custom_dir))
         assert _get_bundled_dir() == custom_dir
 
         # Empty or unset falls back to the relative path from __file__.
-        monkeypatch.setenv("ISKRA_BUNDLED_SKILLS", "")
+        monkeypatch.setenv("HERMES_BUNDLED_SKILLS", "")
         assert _get_bundled_dir().name == "skills"
-        monkeypatch.delenv("ISKRA_BUNDLED_SKILLS", raising=False)
+        monkeypatch.delenv("HERMES_BUNDLED_SKILLS", raising=False)
         assert _get_bundled_dir().name == "skills"
 
 
@@ -741,9 +741,9 @@ class TestResetBundledSkill:
 class TestNoBundledSkillsOptOut:
     """The .no-bundled-skills marker makes sync_skills() a no-op.
 
-    This is what `iskra profile create --no-skills` (named profiles) and the
+    This is what `hermes profile create --no-skills` (named profiles) and the
     installer's `--no-skills` flag (default ~/.hermes) rely on so bundled
-    skills are never seeded at install time NOR re-injected by `iskra update`.
+    skills are never seeded at install time NOR re-injected by `hermes update`.
     """
 
     def test_marker_skips_sync_and_removal_seeds_normally(self, tmp_path):
@@ -767,7 +767,7 @@ class TestNoBundledSkillsOptOut:
             stack.enter_context(patch("tools.skills_sync._get_optional_dir", return_value=bundled.parent / "optional-skills"))
             stack.enter_context(patch("tools.skills_sync.SKILLS_DIR", skills_dir))
             stack.enter_context(patch("tools.skills_sync.MANIFEST_FILE", manifest_file))
-            stack.enter_context(patch("tools.skills_sync.ISKRA_HOME", hermes_home))
+            stack.enter_context(patch("tools.skills_sync.HERMES_HOME", hermes_home))
             return stack
 
         with _patches():
@@ -789,7 +789,7 @@ class TestNoBundledSkillsOptOut:
 
 
 class TestOptOutToggleAndRemove:
-    """`iskra skills opt-out/opt-in` core: marker toggle + safe removal."""
+    """`hermes skills opt-out/opt-in` core: marker toggle + safe removal."""
 
     def _setup_bundled(self, tmp_path):
         bundled = tmp_path / "bundled"
@@ -804,7 +804,7 @@ class TestOptOutToggleAndRemove:
         home = tmp_path / "home"
         home.mkdir()
         marker = home / ".no-bundled-skills"
-        with patch("tools.skills_sync.ISKRA_HOME", home):
+        with patch("tools.skills_sync.HERMES_HOME", home):
             assert not marker.exists()
             r = set_bundled_skills_opt_out(True)
             assert r["ok"] and r["changed"]
@@ -829,7 +829,7 @@ class TestOptOutToggleAndRemove:
              patch("tools.skills_sync._get_optional_dir", return_value=bundled.parent / "optional-skills"), \
              patch("tools.skills_sync.SKILLS_DIR", skills_dir), \
              patch("tools.skills_sync.MANIFEST_FILE", manifest_file), \
-             patch("tools.skills_sync.ISKRA_HOME", home):
+             patch("tools.skills_sync.HERMES_HOME", home):
             sync_skills(quiet=True)
             # User edits 'beta'
             (skills_dir / "beta" / "SKILL.md").write_text("---\nname: beta\n---\nEDITED\n")
@@ -973,7 +973,7 @@ class TestUpdateBackupRecovery:
 
 class TestCallTimeDirResolution:
     """Regression for #65828: skills_sync bound SKILLS_DIR/MANIFEST_FILE/
-    ISKRA_HOME at import, so a long-lived dashboard/TUI process serving a
+    HERMES_HOME at import, so a long-lived dashboard/TUI process serving a
     console skills command for another profile resolved (and for
     reset_bundled_skill DELETED) against whichever home was live at import.
     The accessors must follow set_hermes_home_override() at call time, while
@@ -982,7 +982,7 @@ class TestCallTimeDirResolution:
     """
 
     def test_accessors_follow_hermes_home_override(self, tmp_path):
-        from iskra_constants import set_hermes_home_override, reset_hermes_home_override
+        from hermes_constants import set_hermes_home_override, reset_hermes_home_override
         import tools.skills_sync as ss
 
         profile_home = tmp_path / "profiles" / "research"
@@ -995,7 +995,7 @@ class TestCallTimeDirResolution:
             reset_hermes_home_override(token)
 
     def test_explicit_module_patch_wins_over_override(self, tmp_path):
-        from iskra_constants import set_hermes_home_override, reset_hermes_home_override
+        from hermes_constants import set_hermes_home_override, reset_hermes_home_override
         import tools.skills_sync as ss
 
         patched = tmp_path / "patched-skills"
@@ -1014,7 +1014,7 @@ class TestCallTimeDirResolution:
         was computed against the wrong home (#65828's sharpest edge): a
         legitimate delete in the scoped profile would be refused, and a stale
         path under the import-time home would pass the guard."""
-        from iskra_constants import set_hermes_home_override, reset_hermes_home_override
+        from hermes_constants import set_hermes_home_override, reset_hermes_home_override
         import tools.skills_sync as ss
 
         profile_home = tmp_path / "profiles" / "worker"

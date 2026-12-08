@@ -385,7 +385,7 @@ posix(
     const python: string = path.join(builds['old-unit'], 'agent-payload', 'tools', 'python', 'bin', 'python3')
     fs.writeFileSync(
       path.join(units, 'hermes-gateway-work.service'),
-      `[Service]\nExecStart=${python} -m iskra_cli.main gateway run\n`
+      `[Service]\nExecStart=${python} -m hermes_cli.main gateway run\n`
     )
     fs.writeFileSync(path.join(units, 'other.service'), `[Service]\nExecStart=${path.join(builds.old, 'x')}\n`)
     const deadWriter: string = path.join(host.plan.root, '.partial-999999999-crashed')
@@ -434,7 +434,7 @@ posix('cleanup reads a unit path the way systemd quoting spells it', async (): P
 
   fs.writeFileSync(
     path.join(units, 'hermes-gateway.service'),
-    `[Service]\nExecStart="${python}" -m iskra_cli.main gateway run\n`
+    `[Service]\nExecStart="${python}" -m hermes_cli.main gateway run\n`
   )
 
   assert.deepEqual(await collectStalePayloadCopies({ ...host, plan, serviceUnitDirs: [units] }, false), [])

@@ -21,4 +21,4 @@ capabilities:
   provides_hooks: []
   provides_middleware: []
   requires_env:
-  - ISKRA_VITA_GATEWAY_KEY
+  - HERMES_VITA_GATEWAY_KEY

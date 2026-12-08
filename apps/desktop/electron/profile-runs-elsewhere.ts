@@ -2,7 +2,7 @@
 // host's backend (for example in a sandbox behind the plugin's launcher). One
 // file per profile: `<hermes root>/profiles_run_elsewhere/<profile>.json`, whose
 // presence is the marker and whose `{"plugin": "<id>"}` only names the owner
-// (`iskra_cli/profiles_run_elsewhere.py`).
+// (`hermes_cli/profiles_run_elsewhere.py`).
 //
 // The desktop reads it to fail closed: while a profile is marked, nothing on
 // this host may start or serve it, so a profile whose route to its launcher is

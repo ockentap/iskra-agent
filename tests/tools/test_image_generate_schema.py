@@ -95,7 +95,7 @@ class TestDynamicParamGating(unittest.TestCase):
                           return_value="codex"), \
              patch("agent.image_gen_registry.get_provider",
                    return_value=_Prov()), \
-             patch("iskra_cli.plugins._ensure_plugins_discovered"):
+             patch("hermes_cli.plugins._ensure_plugins_discovered"):
             schema = _build_dynamic_image_schema()
         props = schema["parameters"]["properties"]
         self.assertEqual(sorted(props), ["aspect_ratio", "prompt"])
@@ -151,7 +151,7 @@ class TestDynamicParamGating(unittest.TestCase):
         from plugins.image_gen.krea import KreaImageGenProvider
 
         # The tool and the plugin read the same stored selection, no env override needed.
-        home = Path(os.environ["ISKRA_HOME"])
+        home = Path(os.environ["HERMES_HOME"])
         home.mkdir(parents=True, exist_ok=True)
         (home / "config.yaml").write_text("image_gen:\n  provider: nous\n  model: krea-3\n")
         props = _build_dynamic_image_schema()["parameters"]["properties"]

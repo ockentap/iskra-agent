@@ -1,6 +1,6 @@
 """The side-environment setup blocks shipped in the document skills, run as written.
 
-Each block picks ``$PY`` for the helper scripts: Hermes's PM environment when ``iskra`` is on
+Each block picks ``$PY`` for the helper scripts: Hermes's PM environment when ``hermes`` is on
 PATH, otherwise a venv it builds and publishes under ``$HOME/.cache`` (a Docker sandbox has no
 Hermes). Every block is executed by bash against stub interpreters, so these tests need no
 network and no real pip.
@@ -68,7 +68,7 @@ def _sandbox(tmp_path, *, hermes=None, before_stage=""):
     creates its private stage, i.e. after its own import check failed."""
     system_path = _system_path()
     if shutil.which("hermes", path=system_path):
-        pytest.skip("a iskra on the system PATH would take the PM branch")
+        pytest.skip("a hermes on the system PATH would take the PM branch")
     home, stubs = tmp_path / "home", tmp_path / "stubs"
     home.mkdir()
     stubs.mkdir()
@@ -79,9 +79,9 @@ def _sandbox(tmp_path, *, hermes=None, before_stage=""):
         """))
     _script(stubs / "mktemp", f"{before_stage}\nexec {shlex.quote(shutil.which('mktemp'))} \"$@\"\n")
     if hermes is not None:
-        # The shipped docs invoke the `iskra` entry point; stub it (and the legacy
+        # The shipped docs invoke the `hermes` entry point; stub it (and the legacy
         # name) so the block resolves the same interpreter either way.
-        _script(stubs / "iskra", f"echo {hermes}\n")
+        _script(stubs / "hermes", f"echo {hermes}\n")
         _script(stubs / "hermes", f"echo {hermes}\n")
     return home, {"HOME": str(home), "PATH": f"{stubs}{os.pathsep}{system_path}", "LC_ALL": "C"}
 

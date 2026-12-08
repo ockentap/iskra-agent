@@ -272,7 +272,7 @@ class TestScopedCredential:
         doctor path surfaces the same refusal. Control: a standalone run keeps the ambient chain."""
         from agent import secret_scope
         from agent.azure_identity_adapter import EntraIdentityConfig, _probe_token, build_credential
-        from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
         home_a, home_b = tmp_path / "home-A", tmp_path / "home-B"
         for home in (home_a, home_b):
@@ -446,7 +446,7 @@ class TestHasAzureIdentityCredentials:
 
 
 # ---------------------------------------------------------------------------
-# describe_active_credential — used by iskra doctor + iskra auth
+# describe_active_credential — used by hermes doctor + hermes auth
 # ---------------------------------------------------------------------------
 
 
@@ -467,7 +467,7 @@ class TestDescribeActiveCredential:
         )
         assert info["ok"] is False
         assert "lazy installs disabled" in info["error"]
-        assert "iskra pm install --extra azure-identity" in info["hint"]
+        assert "hermes pm install --extra azure-identity" in info["hint"]
 
     def test_reports_env_sources_for_managed_identity(self, fake_azure_identity, monkeypatch):
         from agent.azure_identity_adapter import describe_active_credential

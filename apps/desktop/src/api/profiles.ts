@@ -28,7 +28,7 @@ export function getConnectionServedProfiles(connectionId: string): Promise<{ gat
   })
 }
 
-// Matches CREATE_RPC_TIMEOUT (iskra_cli/profile_provision_gateway.py): fresh profile creation
+// Matches CREATE_RPC_TIMEOUT (hermes_cli/profile_provision_gateway.py): fresh profile creation
 // seeds bundled skills (up to 60s) and runs the bounded default-plugins preflight (120s).
 export const PROFILE_CREATE_TIMEOUT_MS = 300_000
 

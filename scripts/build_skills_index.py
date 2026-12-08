@@ -4,7 +4,7 @@
 This script crawls every skill source (skills.sh, GitHub taps, official,
 clawhub, lobehub) and writes a JSON index with resolved
 GitHub paths. The index is served as a static file on the docs site so that
-`iskra skills search/install` can use it without hitting the GitHub API.
+`hermes skills search/install` can use it without hitting the GitHub API.
 
 Usage:
     # Local (uses gh CLI or GITHUB_TOKEN for auth)
@@ -29,8 +29,8 @@ from datetime import datetime, timezone, UTC
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_ROOT)
 
-# Ensure ISKRA_HOME is set (needed by tools/skills_hub*.py imports)
-os.environ.setdefault("ISKRA_HOME", os.path.join(os.path.expanduser("~"), ".hermes"))
+# Ensure HERMES_HOME is set (needed by tools/skills_hub*.py imports)
+os.environ.setdefault("HERMES_HOME", os.path.join(os.path.expanduser("~"), ".hermes"))
 
 from tools.skills_hub_clawhub import ClawHubSource
 from tools.skills_hub_github import GitHubAuth, GitHubSource

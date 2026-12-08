@@ -2,7 +2,7 @@
 session can't call (Blank Slate audit, Aug 2026).
 
 Covers:
-  * ISKRA_AGENT_HELP_GUIDANCE degrades to the docs-only variant when the
+  * HERMES_AGENT_HELP_GUIDANCE degrades to the docs-only variant when the
     skill tools aren't loaded.
   * execution_guidance_text() never names a web tool, and drops the
     terminal/execute_code/read_file/search_files lines the session's toolset
@@ -76,14 +76,14 @@ class TestEssentialSkillsUndisableable:
         assert "some-other-skill" in disabled
 
     def test_cli_side_reader_strips_essential(self):
-        from iskra_cli.skills_config import get_disabled_skills
+        from hermes_cli.skills_config import get_disabled_skills
         cfg = {"skills": {"disabled": ["hermes-agent", "other"]}}
         disabled = get_disabled_skills(cfg)
         assert "hermes-agent" not in disabled
         assert "other" in disabled
 
     def test_cli_side_writer_strips_essential(self, monkeypatch):
-        import iskra_cli.skills_config as sc
+        import hermes_cli.skills_config as sc
         saved = {}
         monkeypatch.setattr(sc, "save_config", lambda cfg: saved.update(cfg))
         cfg = {}

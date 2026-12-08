@@ -26,8 +26,8 @@ def _sqlite_backend_available() -> bool:
 
 @contextmanager
 def _open_sqlite_backend(scopes: Sequence[ProfileScope]) -> Iterator[ContractSQLiteBackend]:
-    """The SQLite backend over the test scopes, each a profile home under a folder of its own inside the test's ISKRA_HOME, so every factory call starts from empty stores; that folder is ISKRA_HOME while the backend is open; a profile a suite names beyond the two is served on first open under the same folder, and every handle carries the seeding seams of ``tests/contracts/_sqlite_seams.py``."""
-    from iskra_constants import get_hermes_home
+    """The SQLite backend over the test scopes, each a profile home under a folder of its own inside the test's HERMES_HOME, so every factory call starts from empty stores; that folder is HERMES_HOME while the backend is open; a profile a suite names beyond the two is served on first open under the same folder, and every handle carries the seeding seams of ``tests/contracts/_sqlite_seams.py``."""
+    from hermes_constants import get_hermes_home
     from persistence.sqlite import _registry
     from tests.contracts._sqlite_seams import ContractSQLiteBackend
 
@@ -38,8 +38,8 @@ def _open_sqlite_backend(scopes: Sequence[ProfileScope]) -> Iterator[ContractSQL
         home.mkdir(parents=True, exist_ok=True)
         stores[scope.hermes_home_key] = home / "state.db"
     # The backend's folder is the Hermes root while it is open: the store derives its owner profile from its path under that root, as the reference derives it from its own.
-    previous = os.environ.get("ISKRA_HOME")
-    os.environ["ISKRA_HOME"] = str(root)
+    previous = os.environ.get("HERMES_HOME")
+    os.environ["HERMES_HOME"] = str(root)
     backend = ContractSQLiteBackend(stores, root=root)
     try:
         yield backend
@@ -47,9 +47,9 @@ def _open_sqlite_backend(scopes: Sequence[ProfileScope]) -> Iterator[ContractSQL
         backend.close()
         _registry.close_all()
         if previous is None:
-            os.environ.pop("ISKRA_HOME", None)
+            os.environ.pop("HERMES_HOME", None)
         else:
-            os.environ["ISKRA_HOME"] = previous
+            os.environ["HERMES_HOME"] = previous
 
 
 def register(register_backend: Callable[..., None], scopes: Sequence[ProfileScope]) -> None:

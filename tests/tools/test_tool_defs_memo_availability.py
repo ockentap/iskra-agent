@@ -218,7 +218,7 @@ def test_long_running_agent_bridge_recovers_after_mcp_reconnect(mail_state, cloc
 def direct_tools():
     """Tool Search off, so the MCP tools sit in tools[] itself. Written once: a config write
     moves the memo key on its own and would hide a stale entry."""
-    from iskra_cli.config import atomic_config_write, get_config_path
+    from hermes_cli.config import atomic_config_write, get_config_path
 
     atomic_config_write(get_config_path(), {"tools": {"tool_search": {"enabled": "off"}}})
 
@@ -302,7 +302,7 @@ BRIDGE = {"tool_search", "tool_describe", "tool_call"}
 @pytest.fixture
 def tool_search_on():
     """Written once, before any agent is built (see ``direct_tools``)."""
-    from iskra_cli.config import atomic_config_write, get_config_path
+    from hermes_cli.config import atomic_config_write, get_config_path
 
     atomic_config_write(get_config_path(), {"tools": {"tool_search": {"enabled": "on"}}})
 
@@ -345,7 +345,7 @@ def test_selection_widened_by_a_late_connection_appends_with_the_generation_unch
     """``adopt_late_connections`` widens the selection to a server another session already
     connected in this process: nothing registers, the generation stays put, and the server's
     tools must still append between turns, as on main."""
-    from iskra_constants import hermes_home_key
+    from hermes_constants import hermes_home_key
     from tools.connectors import mcp as connectors_mcp
     from tools.mcp_tool_agent import refresh_agent_mcp_tools
 

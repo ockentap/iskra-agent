@@ -1,6 +1,6 @@
 # Bundled plugins
 
-Drop a `<name>/plugin.{ts,tsx}` here that default-exports a `IskraPlugin` and
+Drop a `<name>/plugin.{ts,tsx}` here that default-exports a `HermesPlugin` and
 it registers automatically at boot (vite glob in `../contrib/plugins.ts`), with
 the same inventory + live enable/disable contract as runtime plugins.
 
@@ -12,5 +12,5 @@ in the companion
 repo instead.
 
 User- and agent-authored plugins load at runtime from
-`$ISKRA_HOME/desktop-plugins/<name>/plugin.js` (the disk door) — see the
+`$HERMES_HOME/desktop-plugins/<name>/plugin.js` (the disk door) — see the
 `hermes-desktop-plugins` skill.

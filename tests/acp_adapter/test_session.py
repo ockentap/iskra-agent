@@ -91,7 +91,7 @@ class TestCreateSession:
             raising=False,
         )
         monkeypatch.setattr(
-            "iskra_cli.config.load_config",
+            "hermes_cli.config.load_config",
             lambda: {
                 "model": {
                     "default": "fake-model",
@@ -101,7 +101,7 @@ class TestCreateSession:
             },
         )
         monkeypatch.setattr(
-            "iskra_cli.runtime_provider.resolve_runtime_provider",
+            "hermes_cli.runtime_provider.resolve_runtime_provider",
             lambda requested=None: {
                 "provider": requested,
                 "api_mode": "codex_app_server",
@@ -110,7 +110,7 @@ class TestCreateSession:
             },
         )
         monkeypatch.setattr("acp_adapter.session._register_task_cwd", lambda task_id, cwd: None)
-        monkeypatch.setattr("iskra_cli.mcp_startup.ensure_mcp_discovery_before_agent_build", lambda **_kw: None)
+        monkeypatch.setattr("hermes_cli.mcp_startup.ensure_mcp_discovery_before_agent_build", lambda **_kw: None)
 
         SessionManager(db=None).create_session(cwd=str(workspace))
 
@@ -127,9 +127,9 @@ class TestCreateSession:
 
         config = {"model": {"default": "m", "provider": "p"}, "mcp_servers": {"cfg-server": {}}}
         monkeypatch.setattr("run_agent.AIAgent", FakeAgent)
-        monkeypatch.setattr("iskra_cli.config.load_config", lambda: config)
-        monkeypatch.setattr("iskra_cli.runtime_provider.resolve_runtime_provider", lambda **_kw: {})
-        monkeypatch.setattr("iskra_cli.mcp_startup.ensure_mcp_discovery_before_agent_build", lambda **_kw: None)
+        monkeypatch.setattr("hermes_cli.config.load_config", lambda: config)
+        monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", lambda **_kw: {})
+        monkeypatch.setattr("hermes_cli.mcp_startup.ensure_mcp_discovery_before_agent_build", lambda **_kw: None)
         monkeypatch.setattr("acp_adapter.session._register_task_cwd", lambda task_id, cwd: None)
         manager = SessionManager(db=None)
 
@@ -142,7 +142,7 @@ class TestCreateSession:
         assert (seen[1]["enabled_toolsets"], seen[1]["disabled_toolsets"]) == (["hermes-acp", "mcp-acp-server"], ["browser"])
 
     @pytest.mark.parametrize("config, offered, withheld", [
-        # agent.disabled_toolsets, in the JSON-string shape `iskra config set` stores (#74582).
+        # agent.disabled_toolsets, in the JSON-string shape `hermes config set` stores (#74582).
         ({"agent": {"disabled_toolsets": "['code_execution']"}}, "file", "code_execution"),
         # platform_toolsets.acp narrows the surface like every other platform (#79516).
         ({"platform_toolsets": {"acp": ["file"]}}, "file", "code_execution"),
@@ -160,9 +160,9 @@ class TestCreateSession:
                 seen.append(kwargs)
 
         monkeypatch.setattr("run_agent.AIAgent", FakeAgent)
-        monkeypatch.setattr("iskra_cli.config.load_config", lambda: {"model": {"default": "m"}, **config})
-        monkeypatch.setattr("iskra_cli.runtime_provider.resolve_runtime_provider", lambda **_kw: {})
-        monkeypatch.setattr("iskra_cli.mcp_startup.ensure_mcp_discovery_before_agent_build", lambda **_kw: None)
+        monkeypatch.setattr("hermes_cli.config.load_config", lambda: {"model": {"default": "m"}, **config})
+        monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", lambda **_kw: {})
+        monkeypatch.setattr("hermes_cli.mcp_startup.ensure_mcp_discovery_before_agent_build", lambda **_kw: None)
         monkeypatch.setattr("acp_adapter.session._register_task_cwd", lambda task_id, cwd: None)
 
         SessionManager(db=None)._make_agent(session_id="fresh", cwd=".")
@@ -195,9 +195,9 @@ class TestCreateSession:
         if acp_toolsets is not None:
             config["platform_toolsets"] = {"acp": acp_toolsets}
         monkeypatch.setattr("run_agent.AIAgent", FakeAgent)
-        monkeypatch.setattr("iskra_cli.config.load_config", lambda: config)
-        monkeypatch.setattr("iskra_cli.runtime_provider.resolve_runtime_provider", lambda **_kw: {})
-        monkeypatch.setattr("iskra_cli.mcp_startup.ensure_mcp_discovery_before_agent_build", lambda **_kw: None)
+        monkeypatch.setattr("hermes_cli.config.load_config", lambda: config)
+        monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", lambda **_kw: {})
+        monkeypatch.setattr("hermes_cli.mcp_startup.ensure_mcp_discovery_before_agent_build", lambda **_kw: None)
         monkeypatch.setattr("acp_adapter.session._register_task_cwd", lambda task_id, cwd: None)
 
         SessionManager(db=None)._make_agent(session_id="fresh", cwd=".")
@@ -211,19 +211,19 @@ class TestCreateSession:
         first-run "No LLM provider configured" text; the operator must get the swallowed cause
         instead. The fallback still stands when the bare build succeeds."""
         def _no_creds(**_kw):
-            raise RuntimeError("No Codex credentials stored. Run `iskra auth add openai-codex`")
+            raise RuntimeError("No Codex credentials stored. Run `hermes auth add openai-codex`")
 
         class BareFails:
             def __init__(self, **kwargs):
-                raise RuntimeError("No LLM provider configured. Run `iskra setup`")
+                raise RuntimeError("No LLM provider configured. Run `hermes setup`")
 
         class BareWorks:
             def __init__(self, **kwargs):
                 self.kwargs = kwargs
 
-        monkeypatch.setattr("iskra_cli.config.load_config", lambda: {"model": {"default": "m", "provider": "openai-codex"}})
-        monkeypatch.setattr("iskra_cli.runtime_provider.resolve_runtime_provider", _no_creds)
-        monkeypatch.setattr("iskra_cli.mcp_startup.ensure_mcp_discovery_before_agent_build", lambda **_kw: None)
+        monkeypatch.setattr("hermes_cli.config.load_config", lambda: {"model": {"default": "m", "provider": "openai-codex"}})
+        monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", _no_creds)
+        monkeypatch.setattr("hermes_cli.mcp_startup.ensure_mcp_discovery_before_agent_build", lambda **_kw: None)
         monkeypatch.setattr("acp_adapter.session._register_task_cwd", lambda task_id, cwd: None)
         manager = SessionManager(db=None)
 
@@ -247,11 +247,11 @@ class TestCreateSession:
                 seen.append(kwargs)
 
         monkeypatch.setattr("run_agent.AIAgent", FakeAgent)
-        monkeypatch.setattr("iskra_cli.config.load_config", lambda: {"model": {"default": "m", "provider": "openai-codex"}})
-        monkeypatch.setattr("iskra_cli.runtime_provider.resolve_runtime_provider", lambda **_kw: {
+        monkeypatch.setattr("hermes_cli.config.load_config", lambda: {"model": {"default": "m", "provider": "openai-codex"}})
+        monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", lambda **_kw: {
             "provider": "openai-codex", "api_mode": "codex_app_server", "api_key": "test-key", "credential_pool": sentinel_pool,
         })
-        monkeypatch.setattr("iskra_cli.mcp_startup.ensure_mcp_discovery_before_agent_build", lambda **_kw: None)
+        monkeypatch.setattr("hermes_cli.mcp_startup.ensure_mcp_discovery_before_agent_build", lambda **_kw: None)
         monkeypatch.setattr("acp_adapter.session._register_task_cwd", lambda task_id, cwd: None)
 
         SessionManager(db=None)._make_agent(session_id="s", cwd=".")
@@ -579,11 +579,11 @@ class TestPersistence:
         def fake_agent(**kwargs):
             return SimpleNamespace(model=kwargs.get("model"), _print_fn=None)
 
-        monkeypatch.setattr("iskra_cli.config.load_config", lambda: {
+        monkeypatch.setattr("hermes_cli.config.load_config", lambda: {
             "model": {"provider": "openrouter", "default": "test-model"}
         })
         monkeypatch.setattr(
-            "iskra_cli.runtime_provider.resolve_runtime_provider",
+            "hermes_cli.runtime_provider.resolve_runtime_provider",
             fake_resolve_runtime_provider,
         )
         db = storage_handle(tmp_path)

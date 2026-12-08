@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from agent import account_usage_nous, billing_usage
-from iskra_constants import (
+from hermes_constants import (
     get_hermes_home,
     reset_hermes_home_override,
     set_hermes_home_override,
@@ -22,7 +22,7 @@ def test_nous_account_fetch_preserves_profile_home_in_timeout_worker(
     profile_home = tmp_path / "profiles" / "secondary"
     launch_home.mkdir()
     profile_home.mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(launch_home))
+    monkeypatch.setenv("HERMES_HOME", str(launch_home))
 
     observed_homes: list[Path] = []
 
@@ -32,7 +32,7 @@ def test_nous_account_fetch_preserves_profile_home_in_timeout_worker(
         return observed_homes[-1]
 
     monkeypatch.setattr(
-        "iskra_cli.nous_account.get_nous_portal_account_info",
+        "hermes_cli.nous_account.get_nous_portal_account_info",
         fake_account_fetch,
     )
 

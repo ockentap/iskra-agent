@@ -26,18 +26,18 @@ from pathlib import Path
 
 import pytest
 
-from iskra_cli import kanban_db as kb
-from iskra_cli import kanban_db_connect as kbc
-from iskra_cli import kanban_db_dispatch as kbd
+from hermes_cli import kanban_db as kb
+from hermes_cli import kanban_db_connect as kbc
+from hermes_cli import kanban_db_dispatch as kbd
 
 
 @pytest.fixture
 def kanban_home(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     home.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(home))
-    monkeypatch.setenv("ISKRA_KANBAN_HOME", str(home))
-    monkeypatch.setenv("ISKRA_KANBAN_CRASH_GRACE_SECONDS", "0")
+    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("HERMES_KANBAN_HOME", str(home))
+    monkeypatch.setenv("HERMES_KANBAN_CRASH_GRACE_SECONDS", "0")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     db_path = kb.kanban_db_path(board="default")
     kb._INITIALIZED_PATHS.discard(str(db_path.resolve()))

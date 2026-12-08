@@ -55,7 +55,7 @@ def test_non_retryable_reasons_stop(reason):
 
 # ── delivery surfaces never run their own retry loop ─────────────────────────
 #
-# Retired: the relay handler and local runner used to re-run a `iskra -p ...`
+# Retired: the relay handler and local runner used to re-run a `hermes -p ...`
 # CLI turn on transient failure. Execution now belongs to the profile
 # authority's canonical admission; retry policy applies inside that turn.
 # These surfaces must only forward/refuse with a typed reason, never spawn.
@@ -66,7 +66,7 @@ def home(tmp_path, monkeypatch):
     h = tmp_path / ".hermes"
     (h / "profiles" / "ops").mkdir(parents=True)
     (h / "profiles" / "ops" / "config.yaml").touch()  # identity marker: bare dirs are not profiles
-    monkeypatch.setenv("ISKRA_HOME", str(h))
+    monkeypatch.setenv("HERMES_HOME", str(h))
     return h
 
 
@@ -79,7 +79,7 @@ def _deliver(params):
 def test_relay_deliver_refuses_with_typed_reason_and_never_spawns(home, monkeypatch):
     calls = []
     # The server module's import-time update prefetch runs `git ...`; only a
-    # `iskra` CLI spawn would be a delivery attempt.
+    # `hermes` CLI spawn would be a delivery attempt.
     monkeypatch.setattr("subprocess.run", lambda argv, **k: calls.append(list(argv)))
     out = _deliver({"id": "a" * 32, "profile": "ops", "message": "ping"})
     assert "error" in out

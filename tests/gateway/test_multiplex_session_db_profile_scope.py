@@ -38,7 +38,7 @@ from gateway.config import GatewayConfig
 from gateway.platforms.base import Platform, SessionSource
 from gateway.platforms.event import MessageEvent
 from gateway.session import SessionEntry, SessionStore
-from iskra_constants import (
+from hermes_constants import (
     get_hermes_home,
     reset_hermes_home_override,
     set_hermes_home_override,
@@ -49,7 +49,7 @@ from tests.fixtures.storage_seed import seed_messages, seed_session
 
 @pytest.fixture
 def multiplex_homes(tmp_path, monkeypatch):
-    """A root home plus a named profile home, with ISKRA_HOME on the root.
+    """A root home plus a named profile home, with HERMES_HOME on the root.
 
     Mirrors the reported layout: one gateway process launched under the root
     home, serving a ``fitness`` profile whose store lives under
@@ -61,8 +61,8 @@ def multiplex_homes(tmp_path, monkeypatch):
     profile.mkdir(parents=True)
     (profile / "config.yaml").write_text("{}\n", encoding="utf-8")  # identity marker: a bare dir is not a profile
     # Resolution goes through ``get_hermes_home()``, which is what production does;
-    # ``ISKRA_HOME`` keeps it inside ``tmp_path``, so no real store is ever opened.
-    monkeypatch.setenv("ISKRA_HOME", str(root))
+    # ``HERMES_HOME`` keeps it inside ``tmp_path``, so no real store is ever opened.
+    monkeypatch.setenv("HERMES_HOME", str(root))
     return root, profile
 
 
@@ -714,7 +714,7 @@ def test_profile_resolution_failure_fails_closed(multiplex_homes, monkeypatch):
     ownership check the failure would be indistinguishable from "no named
     owner" and silently route the row to root.
     """
-    import iskra_cli.profiles as profiles_mod
+    import hermes_cli.profiles as profiles_mod
 
     root, _profile = multiplex_homes
     store = _multiplex_store(root)
@@ -886,7 +886,7 @@ def test_a_conversation_its_chat_moved_past_keeps_its_profile_history(multiplex_
     that profile's store, so its turn loads its history and writes its transcript there."""
     from gateway.session_detached import detached_key
     from gateway.session_identity import replace_source
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     root, profile = multiplex_homes
     store = _multiplex_store(root)
     token = set_hermes_home_override(str(profile))

@@ -1,4 +1,4 @@
-"""The image's root s6 supervision tree must stay out of the unprivileged ``iskra`` user's reach.
+"""The image's root s6 supervision tree must stay out of the unprivileged ``hermes`` user's reach.
 
 Everything under the root ``s6-svscan`` scandir (``/run/service``) is supervised by a root
 ``s6-supervise``, which executes each slot's ``run``/``finish``/``log/run`` as root and writes
@@ -47,7 +47,7 @@ def _fake_bin(tmp_path: Path, log: Path, names: dict[str, str], sub: str = "fake
 
 
 def _run(script: Path, bindir: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    env = {k: v for k, v in os.environ.items() if k != "ISKRA_DASHBOARD"}
+    env = {k: v for k, v in os.environ.items() if k != "HERMES_DASHBOARD"}
     env["PATH"] = f"{bindir}{os.pathsep}{os.environ.get('PATH', '')}"
     return subprocess.run([_sh(), str(script), *args], capture_output=True, text=True, env=env, check=False)
 
@@ -69,7 +69,7 @@ def _under_root_scandir(path: str) -> bool:
 @pytest.mark.platforms("posix")
 def test_reconcile_cont_init_leaves_root_scandir_root_owned(tmp_path: Path) -> None:
     """02-reconcile-profiles must not hand /run/service (or its svscan control) to hermes:
-    a hermes-writable root scandir lets iskra publish a slot that root s6-supervise executes."""
+    a hermes-writable root scandir lets hermes publish a slot that root s6-supervise executes."""
     log = tmp_path / "calls.log"
     bindir = _fake_bin(
         tmp_path, log, {"chown": "", "chmod": "", "mkdir": "", "id": "0", "s6-setuidgid": ""}
@@ -81,7 +81,7 @@ def test_reconcile_cont_init_leaves_root_scandir_root_owned(tmp_path: Path) -> N
     for args in _calls(log, "chown") + _calls(log, "chmod"):
         assert not any(_under_root_scandir(a) for a in args), args
     # The reconciler itself still runs, dropped to hermes.
-    assert any(args[:1] == ["hermes"] and "iskra_cli.container_boot" in args
+    assert any(args[:1] == ["hermes"] and "hermes_cli.container_boot" in args
                for args in _calls(log, "s6-setuidgid"))
 
 
@@ -89,7 +89,7 @@ def test_reconcile_cont_init_leaves_root_scandir_root_owned(tmp_path: Path) -> N
 def test_profile_gateway_scandir_is_supervised_unprivileged(tmp_path: Path) -> None:
     """Per-profile gateway slots are hermes-writable, so the s6-svscan watching them must run as
     hermes (never as root), and on the same directory the service manager registers into."""
-    from iskra_cli.service_manager import S6ServiceManager
+    from hermes_cli.service_manager import S6ServiceManager
 
     gateway_scandir = str(S6ServiceManager().scandir)
     log = tmp_path / "calls.log"
@@ -130,8 +130,8 @@ def test_profile_gateway_scandir_is_supervised_unprivileged(tmp_path: Path) -> N
 
 @pytest.mark.platforms("posix")
 def test_static_supervise_trees_stay_root_owned(tmp_path: Path) -> None:
-    """015-supervise-perms may let the iskra group query/control static services, but must not
-    make iskra the owner of anything a root s6-supervise writes to."""
+    """015-supervise-perms may let the hermes group query/control static services, but must not
+    make hermes the owner of anything a root s6-supervise writes to."""
     svc_root = tmp_path / "servicedirs"
     for name in ("dashboard", "s6rc-oneshot-runner"):
         sup = svc_root / name / "supervise"
@@ -156,7 +156,7 @@ def test_static_supervise_trees_stay_root_owned(tmp_path: Path) -> None:
 
     assert proc.returncode == 0, proc.stderr
     chowns = _calls(log, "chown")
-    assert chowns, "static services were not made reachable for the iskra group"
+    assert chowns, "static services were not made reachable for the hermes group"
     for args in chowns:
         owner = next(a for a in args if not a.startswith("-"))
         assert owner.split(":")[0] == "root", args
@@ -164,7 +164,7 @@ def test_static_supervise_trees_stay_root_owned(tmp_path: Path) -> None:
 
     sup = svc_root / "dashboard" / "supervise"
     assert _mode(sup) & 0o002 == 0 and _mode(sup) & 0o020 == 0  # nobody but root may create entries
-    assert _mode(sup / "control") & 0o020  # iskra group can s6-svc
+    assert _mode(sup / "control") & 0o020  # hermes group can s6-svc
     assert _mode(sup / "status") & 0o040 and _mode(sup / "lock") & 0o040  # and s6-svstat
     assert _mode(svc_root / "dashboard" / "event") == 0o700  # event fifodir untouched
     assert _mode(svc_root / "s6rc-oneshot-runner" / "supervise") == 0o700

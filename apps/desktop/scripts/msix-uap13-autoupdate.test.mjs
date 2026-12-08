@@ -92,9 +92,9 @@ test.each([
     }
     const env = {
       ...process.env,
-      ISKRA_DESKTOP_VARIANT: 'bundled',
-      ISKRA_PAYLOAD_TAG: tag,
-      ISKRA_ARCHIVE_TAG: archive,
+      HERMES_DESKTOP_VARIANT: 'bundled',
+      HERMES_PAYLOAD_TAG: tag,
+      HERMES_ARCHIVE_TAG: archive,
       CLOUDFLARE_R2_PUBLIC_URL: `${assets}/`
     }
     const stagedPath = stageReleaseManifest(app, tag, env)
@@ -162,8 +162,8 @@ test('a tagged build that is not an eligible sideload release clears a stale Upd
   // (electron-builder.config.cjs refuses a non-HTTPS base before this hook runs).
   const env = {
     ...process.env,
-    ISKRA_DESKTOP_VARIANT: 'bundled',
-    ISKRA_PAYLOAD_TAG: 'v0.27.1',
+    HERMES_DESKTOP_VARIANT: 'bundled',
+    HERMES_PAYLOAD_TAG: 'v0.27.1',
     CLOUDFLARE_R2_PUBLIC_URL: ''
   }
   const manifest = fs.readFileSync(stageReleaseManifest(app, 'v0.27.1', env), 'utf8')
@@ -192,7 +192,7 @@ test('electron-builder win.extraResources includes Update.appinstaller only for 
 
   function loadConfig(env) {
     vi.unstubAllEnvs()
-    for (const key of ['ISKRA_DESKTOP_VARIANT', 'ISKRA_PAYLOAD_TAG', 'ISKRA_BUILD_COMMIT', 'CLOUDFLARE_R2_PUBLIC_URL', '_ISKRA_CHANNEL_REQUEST_JSON']) {
+    for (const key of ['HERMES_DESKTOP_VARIANT', 'HERMES_PAYLOAD_TAG', 'HERMES_BUILD_COMMIT', 'CLOUDFLARE_R2_PUBLIC_URL', '_HERMES_CHANNEL_REQUEST_JSON']) {
       vi.stubEnv(key, env[key] ?? '')
     }
     delete req.cache[identityPath]
@@ -203,10 +203,10 @@ test('electron-builder win.extraResources includes Update.appinstaller only for 
   const base = 'https://hermes-assets.nousresearch.com'
   const hasAi = cfg => cfg.win.extraResources.some(r => r.to === 'Update.appinstaller')
 
-  expect(hasAi(loadConfig({ ISKRA_DESKTOP_VARIANT: 'bundled', ISKRA_PAYLOAD_TAG: 'v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(true)
-  expect(hasAi(loadConfig({ ISKRA_DESKTOP_VARIANT: 'bundled', ISKRA_PAYLOAD_TAG: 'canary.20260907T001800Z-v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(true)
-  expect(hasAi(loadConfig({ ISKRA_DESKTOP_VARIANT: 'store', ISKRA_PAYLOAD_TAG: 'v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
-  expect(hasAi(loadConfig({ ISKRA_DESKTOP_VARIANT: 'light', ISKRA_PAYLOAD_TAG: 'v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
-  expect(hasAi(loadConfig({ ISKRA_DESKTOP_VARIANT: 'bundled', ISKRA_BUILD_COMMIT: 'a'.repeat(40), CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
-  expect(hasAi(loadConfig({ ISKRA_DESKTOP_VARIANT: 'bundled', ISKRA_PAYLOAD_TAG: '', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
+  expect(hasAi(loadConfig({ HERMES_DESKTOP_VARIANT: 'bundled', HERMES_PAYLOAD_TAG: 'v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(true)
+  expect(hasAi(loadConfig({ HERMES_DESKTOP_VARIANT: 'bundled', HERMES_PAYLOAD_TAG: 'canary.20260907T001800Z-v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(true)
+  expect(hasAi(loadConfig({ HERMES_DESKTOP_VARIANT: 'store', HERMES_PAYLOAD_TAG: 'v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
+  expect(hasAi(loadConfig({ HERMES_DESKTOP_VARIANT: 'light', HERMES_PAYLOAD_TAG: 'v0.27.1', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
+  expect(hasAi(loadConfig({ HERMES_DESKTOP_VARIANT: 'bundled', HERMES_BUILD_COMMIT: 'a'.repeat(40), CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
+  expect(hasAi(loadConfig({ HERMES_DESKTOP_VARIANT: 'bundled', HERMES_PAYLOAD_TAG: '', CLOUDFLARE_R2_PUBLIC_URL: base }))).toBe(false)
 })

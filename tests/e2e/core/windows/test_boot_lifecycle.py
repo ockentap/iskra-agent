@@ -4,12 +4,12 @@
   one-shot chat turn: the reply is
   printed, the prompt reached the wire, and both messages persisted to ``state.db`` under
   the session id the CLI announced.
-* ``iskra serve`` (the Desktop backend) — announces its port on stdout, and after the
+* ``hermes serve`` (the Desktop backend) — announces its port on stdout, and after the
   Desktop's Windows quit path (``taskkill /T /F``) leaves no process behind that it
   spawned (found by ownership of the scratch profile, not by parent links, which a
   detached grandchild does not keep) and a fresh backend boots again over the leftover
   host records.
-* ``iskra gateway run`` + ``iskra gateway stop`` — the Windows graceful-stop IPC (stop
+* ``hermes gateway run`` + ``hermes gateway stop`` — the Windows graceful-stop IPC (stop
   marker, not TerminateProcess) drains the gateway: it exits on its own, records
   ``stopped``, removes its pid file, and nothing it spawned survives.
 """
@@ -27,7 +27,7 @@ from pathlib import Path
 
 import pytest
 
-from iskra_cli.version_info import get_version_info
+from hermes_cli.version_info import get_version_info
 from tests.e2e.core.windows._helpers import (
     WinHome,
     db_rows,
@@ -47,7 +47,7 @@ from tests.e2e.core.windows._helpers import (
 from tests.fakes.fake_llm_provider import FakeLLMServer, Text
 
 # Real process-tree kills (taskkill /T /F, psutil) of children this test spawned with a
-# scratch USERPROFILE/ISKRA_HOME; the live-system guard would refuse the taskkill argv.
+# scratch USERPROFILE/HERMES_HOME; the live-system guard would refuse the taskkill argv.
 pytestmark = [pytest.mark.platforms("windows"), pytest.mark.integration, pytest.mark.live_system_guard_bypass]
 
 READY_TIMEOUT = 120.0
@@ -91,7 +91,7 @@ def _port_open(port: int) -> bool:
 
 def _spawn_serve(home: WinHome) -> subprocess.Popen:
     # Desktop spawn shape (electron/main.ts): token + desktop flag in env, stdin closed.
-    env = {"ISKRA_DESKTOP": "1", "ISKRA_DASHBOARD_SESSION_TOKEN": nonce("tok"),
+    env = {"HERMES_DESKTOP": "1", "HERMES_DASHBOARD_SESSION_TOKEN": nonce("tok"),
            "TERMINAL_CWD": str(home.project)}
     return subprocess.Popen(
         hermes_argv("serve", "--host", "127.0.0.1", "--port", "0"), cwd=home.profile, env=home.env(env),
@@ -112,7 +112,7 @@ def _serve_ready(home: WinHome) -> tuple[subprocess.Popen, int]:
         for raw in proc.stdout:
             line = raw.decode("utf-8", errors="replace")
             seen.append(line)
-            m = None if announced else re.search(r"ISKRA_BACKEND_READY port=(\d+)", line)
+            m = None if announced else re.search(r"HERMES_BACKEND_READY port=(\d+)", line)
             if m:
                 announced = True
                 found.put(int(m.group(1)))
@@ -143,7 +143,7 @@ def test_serve_tree_kill_leaves_no_orphans_and_reboots(tmp_path: Path) -> None:
             assert killed.returncode == 0, killed.stderr
             # Ownership, not ancestry: anything the backend spawned detached (a broken
             # parent link taskkill /T cannot follow) still carries this profile's
-            # ISKRA_HOME / cwd, and is an orphan the Desktop quit leaves behind.
+            # HERMES_HOME / cwd, and is an orphan the Desktop quit leaves behind.
             left = owned_survivors(home, since=started, timeout=30)
             assert not left, f"processes of the killed backend outlived taskkill /T /F: {left}"
             wait_until(lambda: not _port_open(port), 30, f"port {port} to be released")

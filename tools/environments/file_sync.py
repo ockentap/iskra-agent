@@ -26,7 +26,7 @@ from typing import Callable
 
 import psutil
 
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from tools.environments.base import _file_mtime_key
 from utils import mtime_is_racy
 
@@ -40,7 +40,7 @@ _sleep = time.sleep
 _monotonic = time.monotonic
 
 _SYNC_INTERVAL_SECONDS = 5.0
-_FORCE_SYNC_ENV = "ISKRA_FORCE_FILE_SYNC"
+_FORCE_SYNC_ENV = "HERMES_FORCE_FILE_SYNC"
 # Synced-state key no stat result equals (see _plan_sync): forces a content check next sync.
 _RACY_SYNC_KEY = (-1, -1, -1, -1)
 
@@ -68,7 +68,7 @@ _SYNC_BACK_STALE_SECONDS = 30 * 60
 def _sync_back_max_bytes() -> int:
     """Extraction cap; config.yaml ``terminal.sync_back_max_bytes`` overrides it for trees that
     legitimately exceed 2 GiB (a skipped extraction silently discards the whole download)."""
-    from iskra_cli.config import load_config
+    from hermes_cli.config import load_config
 
     raw = ((load_config() or {}).get("terminal") or {}).get(_SYNC_BACK_MAX_BYTES_KEY)
     if raw is not None:
@@ -215,7 +215,7 @@ class FileSyncManager:
 
     def sync(self, *, force: bool = False) -> None:
         """Run a sync cycle: upload changed files, delete removed files. Rate-limited to once
-        per ``sync_interval`` unless *force* or ``ISKRA_FORCE_FILE_SYNC=1``. Transactional:
+        per ``sync_interval`` unless *force* or ``HERMES_FORCE_FILE_SYNC=1``. Transactional:
         state is committed only if ALL operations succeed; on failure it rolls back so the
         next cycle retries everything."""
         with self._transaction_lock:

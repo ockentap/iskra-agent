@@ -9,7 +9,7 @@ description: >-
   Set require_warrant: true to block calls without one. A configured but
   unloadable warrant blocks calls, and a kanban worker without a per-task warrant
   is blocked. Tool names and arguments are appended to
-  $ISKRA_HOME/tenuo/audit.jsonl (disable with audit_log: false). When
+  $HERMES_HOME/tenuo/audit.jsonl (disable with audit_log: false). When
   TENUO_CONNECT_TOKEN or TENUO_CONTROL_PLANE_URL are set, the bundled tenuo SDK
   (compiled Rust core) streams those decisions, including arguments, to that
   control plane.

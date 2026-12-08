@@ -6,7 +6,7 @@ description: >-
   Hierarchical vectorless episodic memory, procedural attractor clustering,
   and O(1) complex coordinate anchoring for Hermes Agent. Eliminates external
   vector database and embedding model overhead via 3-ring orbital resonance
-  decay and local JSON state persistence under ISKRA_HOME/plugin-data.
+  decay and local JSON state persistence under HERMES_HOME/plugin-data.
 maintainer: pCwOrM
 tier: community
 category: memory

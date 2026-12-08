@@ -30,7 +30,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     from tests.pm._fixtures import _wheel, stage_host_python
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
     output = tmp_path / "payload"
     canonical = tmp_path / "canonical"
     lock, target = native._lockfile(), native.current_target()
@@ -54,13 +54,13 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     repo.mkdir()
     source = Path(__file__).resolve().parents[2]
     shutil.copytree(source / "pm", repo / "pm", ignore=shutil.ignore_patterns("__pycache__"))
-    (repo / "iskra_cli").mkdir()
+    (repo / "hermes_cli").mkdir()
     for name in ("__init__.py", "runtime_state.py"):
-        shutil.copy2(source / "iskra_cli" / name, repo / "iskra_cli" / name)
-    shutil.copy2(source / "iskra_constants.py", repo / "iskra_constants.py")
+        shutil.copy2(source / "hermes_cli" / name, repo / "hermes_cli" / name)
+    shutil.copy2(source / "hermes_constants.py", repo / "hermes_constants.py")
     # The Windows launcher imports the payload's bootstrap before the entry
-    # point; the real one needs all of iskra_cli, which this fixture omits.
-    (repo / "iskra_bootstrap.py").write_text('"""Fixture payload bootstrap."""\n', encoding="utf-8")
+    # point; the real one needs all of hermes_cli, which this fixture omits.
+    (repo / "hermes_bootstrap.py").write_text('"""Fixture payload bootstrap."""\n', encoding="utf-8")
     wheels = repo / "wheels"
     wheels.mkdir()
     witness = tmp_path / "inventory-python.json"
@@ -120,7 +120,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     canonical_before = {name: tree_digest(canonical / facts.get(name)["entry"]) for name in selected}
     canonical_facts = (canonical / "facts.json").read_bytes()
     env = {**os.environ, "UV_OFFLINE": "1", "UV_PYTHON_DOWNLOADS": "never",
-           "UV_CACHE_DIR": str(tmp_path / "cache"), "ISKRA_PAYLOAD_VERSION": "9.9.9"}
+           "UV_CACHE_DIR": str(tmp_path / "cache"), "HERMES_PAYLOAD_VERSION": "9.9.9"}
     subprocess.run([uv, "lock", "--python", sys.executable], cwd=repo, env=env, check=True, capture_output=True)
     subprocess.run(["git", "init", str(repo)], check=True, capture_output=True)
     subprocess.run(["git", "add", "."], cwd=repo, check=True)
@@ -168,7 +168,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
         return result
 
     monkeypatch.setattr(pm, "build_environment", build)
-    monkeypatch.setenv("ISKRA_RUNTIME_DIR", str(user_store))
+    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(user_store))
     monkeypatch.setenv("UV_CACHE_DIR", str(tmp_path / "cache"))
     prepared = native.prepare_native(out=output, ref="HEAD", source=repo, cache=tmp_path / "cache", tools=canonical, env=env)
     assert {name: tree_digest(canonical / facts.get(name)["entry"]) for name in selected} == canonical_before
@@ -246,13 +246,13 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
         (frontend / "index.html").write_text("store web", encoding="utf-8")
         (webapp / "index.html").write_text("store webapp", encoding="utf-8")
         assert native.finish_native(prepared, {"web": frontend, "webapp": webapp}) == 0
-    assert (output / "hermes-agent/iskra_cli/web_dist/index.html").read_text() == "store web"
+    assert (output / "hermes-agent/hermes_cli/web_dist/index.html").read_text() == "store web"
     assert (output / "hermes-agent/apps/desktop/dist-webapp/index.html").read_text() == "store webapp"
     assert calls[0]["all_extras"] is True
     assert calls[0]["cache"] == tmp_path / "cache"
     assert (output / "hermes-agent/pyproject.toml").is_file()
     assert 'version="1.0.0"' in (output / "hermes-agent/pyproject.toml").read_text()
-    assert not (output / "hermes-agent/iskra_cli/_version.py").exists()
+    assert not (output / "hermes-agent/hermes_cli/_version.py").exists()
     assert not (output / "hermes-agent/untracked").exists()
     assert not (output / "hermes-agent/.git").exists()
     facts = Facts(output / "tools/facts.json")
@@ -263,7 +263,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     from pm.install import venv_is_current
     with monkeypatch.context() as patch:
         # The desktop app points the bundled backend's store at the payload's tools dir.
-        patch.setenv("ISKRA_RUNTIME_DIR", str(output / "tools"))
+        patch.setenv("HERMES_RUNTIME_DIR", str(output / "tools"))
         patch.setattr("pm.paths.repo_root", lambda: output / "hermes-agent")
         assert venv_is_current(project_root=output / "hermes-agent")
     for name in stale:
@@ -286,7 +286,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     command = "bin/probe.exe" if os.name == "nt" else "bin/probe"
     assert manifest["runtime"]["commands"] == {"probe": command}
     feature_file = output / "enabled-features.json"
-    assert os.environ["ISKRA_RUNTIME_DIR"] == str(user_store)
+    assert os.environ["HERMES_RUNTIME_DIR"] == str(user_store)
 
     moved = tmp_path / "installed elsewhere"
     output.rename(moved)
@@ -311,7 +311,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     assert native._stage_native(args) == 1
     assert not (output / "manifest.json").exists()
     assert feature_file.read_bytes() == before
-    assert os.environ["ISKRA_RUNTIME_DIR"] == str(user_store)
+    assert os.environ["HERMES_RUNTIME_DIR"] == str(user_store)
 
     from pm.package import InstallError
     def fail_build(**kwargs):
@@ -319,7 +319,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     monkeypatch.setattr(pm, "build_environment", fail_build)
     assert native._stage_native(args) == 1
     assert not (output / "manifest.json").exists()
-    assert os.environ["ISKRA_RUNTIME_DIR"] == str(user_store)
+    assert os.environ["HERMES_RUNTIME_DIR"] == str(user_store)
 
     (repo / "pm/lock.json").write_text("{}", encoding="utf-8")
     subprocess.run(["git", "add", "pm/lock.json"], cwd=repo, check=True)
@@ -589,7 +589,7 @@ def test_linked_payload_cache_seeds_an_offline_rebuild_without_the_payload(tmp_p
 
     (payload / "tools").mkdir()
     monkeypatch.setattr(paths, "store_root", lambda: payload / "tools")
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
     machine = packages.uv_cache_dir()
     assert machine.is_relative_to(tmp_path) and (machine / ".seeded").is_file()
     for gone in (payload, cache, project / ".venv"):
@@ -758,8 +758,8 @@ def test_native_dispatch_isolates_process_state_on_real_child_failure(tmp_path, 
     # Compiler provisioning has its own native test; this probe must stop
     # at the invalid revision without installing tools on a developer host.
     monkeypatch.setattr("pm.native_build.prepare_windows_environment", lambda **kwargs: dict(kwargs["env"]))
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "user-home"))
-    monkeypatch.setenv("ISKRA_RUNTIME_DIR", str(tmp_path / "user-tools"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "user-home"))
+    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "user-tools"))
     before = dict(os.environ)
     out = tmp_path / "output"
     assert native.stage_native(SimpleNamespace(out=str(out), ref="missing-build-test-ref", cache=tmp_path / "cache")) != 0
@@ -793,7 +793,7 @@ def test_native_dispatch_child_environment(tmp_path, monkeypatch, cache_source, 
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "host")
     monkeypatch.setattr("pm.native_build.prepare_windows_environment", lambda **kwargs: dict(kwargs["env"]))
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "user"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "user"))
     monkeypatch.delenv("UV_CACHE_DIR", raising=False)
     ambient = tmp_path / "ambient"
     if cache_source != "default":
@@ -830,8 +830,8 @@ def test_native_dispatch_child_environment(tmp_path, monkeypatch, cache_source, 
         assert env["HOME"] == env["USERPROFILE"] != str(tmp_path / "host")
         assert {key: env[key] for key in compilers} == compilers
         assert Path(env["UV_CACHE_DIR"]) == cache
-        assert Path(env["ISKRA_RUNTIME_DIR"]) == out / "tools"
-        assert Path(env["ISKRA_HOME"]) == homes[-1] / ".hermes"
+        assert Path(env["HERMES_RUNTIME_DIR"]) == out / "tools"
+        assert Path(env["HERMES_HOME"]) == homes[-1] / ".hermes"
     assert (cache / "reused").read_text(encoding="utf-8-sig") == "xx"
     assert all(not home.exists() for home in homes)
     assert dict(os.environ) == before

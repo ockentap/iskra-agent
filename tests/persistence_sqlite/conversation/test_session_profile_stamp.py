@@ -23,7 +23,7 @@ from persistence.sqlite.conversation._store.sessions import backfill_null_sessio
 def hermes_root(tmp_path, monkeypatch):
     root = tmp_path / "hermes"
     (root / "profiles" / "workprof").mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(root))
+    monkeypatch.setenv("HERMES_HOME", str(root))
     return root
 
 

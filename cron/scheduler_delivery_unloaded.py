@@ -24,8 +24,8 @@ def _saved_home_channel(platform_name: str) -> dict:
     from the platform block as the gateway loader builds it (``left_core_migration.homes._merged_platform_block``): a
     platform nothing registers here has no gateway-config home, but the address the profile saved is still its
     home. ``{}`` when none is saved."""
-    from iskra_cli.left_core_migration.homes import _merged_platform_block
-    from iskra_constants import get_hermes_home
+    from hermes_cli.left_core_migration.homes import _merged_platform_block
+    from hermes_constants import get_hermes_home
     block = _merged_platform_block(get_hermes_home(), platform_name)
     home = block.get("home_channel") if isinstance(block, dict) else None
     return home if isinstance(home, dict) and home.get("chat_id") else {}
@@ -38,8 +38,8 @@ def _unloaded_home_platforms() -> list[str]:
     registers, so ``origin``/``all`` would otherwise skip that home without a word."""
     from gateway import config_loader
     from gateway.platform_registry import platform_registry
-    from iskra_cli.left_core_migration import LEFT_CORE
-    from iskra_constants import get_hermes_home
+    from hermes_cli.left_core_migration import LEFT_CORE
+    from hermes_constants import get_hermes_home
     moved = frozenset(f.platform for f in LEFT_CORE if f.platform)
     saved = sorted(name for name, block in config_loader.platform_blocks(get_hermes_home(), also=moved).items()
                    if isinstance(block.get("home_channel"), dict) and block["home_channel"].get("chat_id"))
@@ -50,9 +50,9 @@ def _unloaded_home_platforms() -> list[str]:
 
 def _unloaded_home_error(platform_name: str) -> str:
     """Job-result text for a saved home channel skipped because its platform plugin is not loaded."""
-    from iskra_cli.left_core_migration import platform_install_hint
+    from hermes_cli.left_core_migration import platform_install_hint
     remedy = platform_install_hint(platform_name) or (
-        f". Install or enable the plugin that provides '{platform_name}' (`iskra plugins list`)")
+        f". Install or enable the plugin that provides '{platform_name}' (`hermes plugins list`)")
     return (f"{platform_name} home channel skipped: no loaded plugin provides the platform{remedy}, "
             f"or remove platforms.{platform_name}.home_channel from config.yaml")
 
@@ -68,7 +68,7 @@ def moved_platform_hint(platform_name: str) -> str:
     platform that left core whose plugin is not loaded, else ``""``: a route saved while core shipped it
     names the install instead of failing as an unknown target."""
     from gateway.platform_registry import platform_registry
-    from iskra_cli.left_core_migration import platform_install_hint
+    from hermes_cli.left_core_migration import platform_install_hint
     name = platform_name.strip().lower()
     return "" if platform_registry.get(name) else platform_install_hint(name)
 
@@ -76,7 +76,7 @@ def moved_platform_hint(platform_name: str) -> str:
 def _primary_registration(platform_key: str):
     """The primary's loaded ``PlatformEntry`` for *platform_key*, or ``None``: a moved platform's ref syntax."""
     from gateway.platform_registry import platform_registry
-    from iskra_constants import get_default_hermes_root, hermes_home_key
+    from hermes_constants import get_default_hermes_root, hermes_home_key
     return platform_registry.snapshot_registration(platform_key, scope=hermes_home_key(get_default_hermes_root()))[0]
 
 

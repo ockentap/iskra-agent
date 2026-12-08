@@ -10,7 +10,7 @@ from gateway.config import GatewayConfig, Platform
 from gateway.platforms.event import MessageEvent, MessageType
 from gateway.run import GatewayRunner, _SESSION_DB_UNPINNED
 from gateway.session import SessionSource, SessionStore, build_session_key
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 
 
 @pytest.mark.asyncio

@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-import iskra_constants as hc
+import hermes_constants as hc
 
 
 def _uncached(path=None) -> str:
@@ -90,9 +90,9 @@ class TestHomeChanges:
         first.mkdir()
         second.mkdir()
 
-        monkeypatch.setenv("ISKRA_HOME", str(first))
+        monkeypatch.setenv("HERMES_HOME", str(first))
         key_one = hc.hermes_home_key()
-        monkeypatch.setenv("ISKRA_HOME", str(second))
+        monkeypatch.setenv("HERMES_HOME", str(second))
         key_two = hc.hermes_home_key()
 
         assert key_one != key_two

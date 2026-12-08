@@ -1,7 +1,7 @@
 """Post-commit outcomes (contract C3) on the real Windows hand-off script.
 
-A real ``windows.ps1`` drives a real published launcher whose ``iskra``
-application is a scripted stand-in: once ``iskra update`` exits 0 the install
+A real ``windows.ps1`` drives a real published launcher whose ``hermes``
+application is a scripted stand-in: once ``hermes update`` exits 0 the install
 is on the new version, so nothing afterwards may report "still on the previous
 version", and the hand-off's own supervision (watchdog, probes, marker
 release) must not turn healthy work into a failure.
@@ -52,7 +52,7 @@ def main():
         k32.GetProcessTimes(handle, *[ctypes.byref(t) for t in times])
         k32.CloseHandle(handle)
         ct = times[0].value / 1e7 - 11644473600
-        marker = Path(os.environ['ISKRA_HOME']) / '.hermes-update-in-progress'
+        marker = Path(os.environ['HERMES_HOME']) / '.hermes-update-in-progress'
         head = marker.read_bytes().decode().split('\\n')[:3]
         marker.write_bytes(('\\n'.join(head) + '\\ndelegate:%d ct:%.3f\\n' % (child.pid, ct)).encode())
     if os.environ.get('HANDOFF_HANG'):
@@ -61,9 +61,9 @@ def main():
     receipt = os.environ.get('HANDOFF_RECEIPT')   # this run's finalized receipt: outcome[,correlation]
     if receipt:
         outcome, correlation = (receipt.split(',') + [''])[:2]
-        path = Path(os.environ['ISKRA_HOME']) / 'logs' / 'update_receipts' / 'latest.json'
+        path = Path(os.environ['HERMES_HOME']) / 'logs' / 'update_receipts' / 'latest.json'
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({'correlation_id': correlation or os.environ.get('ISKRA_UPDATE_CORRELATION_ID'),
+        path.write_text(json.dumps({'correlation_id': correlation or os.environ.get('HERMES_UPDATE_CORRELATION_ID'),
                                     'outcome': outcome, 'finished_at': '2026-10-05T12:00:00+00:00'}, indent=2),
                         encoding='utf-8')
         return int(os.environ.get('HANDOFF_EXIT', '0'))
@@ -77,7 +77,7 @@ if __name__ == '__main__':
 def _handoff(tmp_path: Path, *args: str, verify: str = 'pass\n', timeout: int = 150, prepare=None, **env: str):
     install = tmp_path / 'checkout'
     publish_fixture_launcher(install, CLI)
-    (install / 'iskra_cli/desktop_update_verify.py').write_text(verify, encoding='utf-8')
+    (install / 'hermes_cli/desktop_update_verify.py').write_text(verify, encoding='utf-8')
     home = tmp_path / 'home'; home.mkdir()
     if prepare is not None:
         prepare(home, install)
@@ -86,7 +86,7 @@ def _handoff(tmp_path: Path, *args: str, verify: str = 'pass\n', timeout: int = 
         ['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(SCRIPT),
          '-InstallRoot', str(install), '-NoUi', *args],
         cwd=tmp_path, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-        env={**os.environ, 'ISKRA_HOME': str(home), 'ISKRA_RUNTIME_DIR': str(tmp_path / 'empty-store'),
+        env={**os.environ, 'HERMES_HOME': str(home), 'HERMES_RUNTIME_DIR': str(tmp_path / 'empty-store'),
              'HANDOFF_CALLS': str(calls), 'PYTHONIOENCODING': 'utf-8', **env},
     )
     try:
@@ -116,7 +116,7 @@ def test_verify_failure_after_a_committed_update_is_ok_with_warnings(tmp_path: P
 @pytest.mark.platforms('windows')
 def test_result_is_atomic_json_carrying_started_at_and_warnings(tmp_path: Path) -> None:
     started = int(time.time()) - 5
-    code, out, _, result, home = _handoff(tmp_path, ISKRA_UPDATE_STARTED_AT=str(started))
+    code, out, _, result, home = _handoff(tmp_path, HERMES_UPDATE_STARTED_AT=str(started))
     assert code == 0, out
     assert (result['ok'], result['started_at'], result['warnings']) == (True, started, []), result
     assert not list(home.glob('.hermes-update-result.json.*.tmp'))
@@ -137,7 +137,7 @@ def test_a_result_that_cannot_be_published_leaves_no_tmp_file(tmp_path: Path) ->
 @pytest.mark.parametrize(('receipt', 'ok'), [('interrupted', True), ('partial', True), ('interrupted,another-run', False),
                                              ('failed', False)])
 def test_nonzero_exit_after_the_commit_point_is_installed_with_a_followup(tmp_path: Path, receipt: str, ok: bool) -> None:
-    # Contract C3: `iskra update` exits 130 / 1 AFTER its commit point (Ctrl-C after the code
+    # Contract C3: `hermes update` exits 130 / 1 AFTER its commit point (Ctrl-C after the code
     # moved, a parked autostash). Its own receipt (matched by the correlation id) says so: the
     # result must report the update installed with an owed follow-up, never "update failed".
     code, out, argv, result, _ = _handoff(tmp_path, HANDOFF_RECEIPT=receipt, HANDOFF_EXIT='130')
@@ -156,7 +156,7 @@ _TIMED_CHECKOUT_HOLDER = """
 import msvcrt, os, sys, time
 fd = os.open(sys.argv[1], os.O_RDWR | os.O_CREAT | os.O_BINARY, 0o644)
 os.lseek(fd, 1 << 20, os.SEEK_SET)
-msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)   # iskra_cli/update_lock.py::_try_lock's byte
+msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)   # hermes_cli/update_lock.py::_try_lock's byte
 time.sleep(float(sys.argv[2]))
 """
 
@@ -201,7 +201,7 @@ def test_marker_with_a_live_delegate_is_handed_to_it_at_finish(tmp_path: Path) -
 def test_watchdog_remap_after_banner_reports_interrupted_followups(tmp_path: Path) -> None:
     code, out, _argv, result, _ = _handoff(
         tmp_path, '-NoGateway', HANDOFF_HANG='Update complete! (v1.0.0)',
-        ISKRA_UPDATE_STEP_IDLE_SECONDS='3',
+        HERMES_UPDATE_STEP_IDLE_SECONDS='3',
     )
     assert code == 0, out
     assert (result['ok'], result['manual']) == (True, True), result
@@ -211,7 +211,7 @@ def test_watchdog_remap_after_banner_reports_interrupted_followups(tmp_path: Pat
 @pytest.mark.platforms('windows')
 def test_cpu_busy_pipe_silent_update_is_not_killed_by_the_idle_watchdog(tmp_path: Path) -> None:
     code, out, _argv, result, _ = _handoff(
-        tmp_path, '-NoGateway', HANDOFF_BUSY_SECONDS='15', ISKRA_UPDATE_STEP_IDLE_SECONDS='4',
+        tmp_path, '-NoGateway', HANDOFF_BUSY_SECONDS='15', HERMES_UPDATE_STEP_IDLE_SECONDS='4',
     )
     assert code == 0, out
     assert (result['ok'], result['warnings']) == (True, []), result

@@ -14,19 +14,19 @@ Plan-in-code fan-outs, adversarial verification, waves.
 
 | | |
 |---|---|
-| Source | Optional — install with `iskra skills install official/autonomous-ai-agents/dynamic-workflow` |
+| Source | Optional — install with `hermes skills install official/autonomous-ai-agents/dynamic-workflow` |
 | Path | `optional-skills/autonomous-ai-agents/dynamic-workflow` |
 | Version | `2.1.0` |
-| Author | Teknium + Iskra |
+| Author | Teknium + Hermes |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `orchestration`, `fan-out`, `subagents`, `delegation`, `verification`, `migration`, `audit`, `research`, `campaign` |
-| Related skills | [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-iskra-agent.md), [`simplify-code`](../../bundled/software-development/software-development-simplify-code.md) |
+| Related skills | [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md), [`simplify-code`](../../bundled/software-development/software-development-simplify-code.md) |
 
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Iskra loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 :::
 
 # Dynamic Workflow Skill
@@ -167,7 +167,7 @@ The one-shot recipe does not scale to a whole-codebase pass. What did:
    conflicted files by directory to workers editing ONE merge worktree with
    no commits, then the parent commits the merge once. CI never runs on a
    conflicted PR, so re-merge main before every push.
-10. Live QA is its own wave: one squad per surface, isolated `ISKRA_HOME`,
+10. Live QA is its own wave: one squad per surface, isolated `HERMES_HOME`,
     expectation written before the check, evidence on disk, report only, and a
     PR-vs-main difference is the only thing that counts as a regression. Green
     unit tests missed the one P0 (a logged-in code path no test exercised).

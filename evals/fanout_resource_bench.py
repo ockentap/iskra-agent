@@ -30,7 +30,7 @@ import time
 
 # --------------------------------------------------------------------------
 # Fake OpenAI chat-completions server: each child does
-#   turn 1: call write_file on <its worktree>/iskra_cli/bench_<i>.py
+#   turn 1: call write_file on <its worktree>/hermes_cli/bench_<i>.py
 #   turn 2: call execute_code print(1)
 #   turn 3: final text
 # --------------------------------------------------------------------------
@@ -139,7 +139,7 @@ def main() -> None:
 
     _REPLY_KB[0] = a.reply_kb
     home = tempfile.mkdtemp(prefix="hermes_bench_home_")
-    os.environ["ISKRA_HOME"] = home
+    os.environ["HERMES_HOME"] = home
     os.environ["TERMINAL_ENV"] = "local"
     os.environ.pop("OPENROUTER_API_KEY", None)
     sys.path.insert(0, a.repo)
@@ -156,10 +156,10 @@ def main() -> None:
     base = tempfile.mkdtemp(prefix="hermes_bench_wt_")
     for w in range(a.worktrees):
         d = os.path.join(base, f"wt{w}")
-        os.makedirs(os.path.join(d, "iskra_cli"))
+        os.makedirs(os.path.join(d, "hermes_cli"))
         subprocess.run(["git", "init", "-q", d], check=True)
         open(os.path.join(d, "pyproject.toml"), "w", encoding="utf-8").write("[project]\nname='b'\n")
-        open(os.path.join(d, "iskra_cli", "__init__.py"), "w", encoding="utf-8").write("")
+        open(os.path.join(d, "hermes_cli", "__init__.py"), "w", encoding="utf-8").write("")
         wts.append(d)
 
     srv = _serve()
@@ -190,7 +190,7 @@ def main() -> None:
                 peak[k] = max(peak[k], v)
     threading.Thread(target=sampler, daemon=True).start()
 
-    tasks = [{"goal": json.dumps({"file": os.path.join(wts[i % len(wts)], "iskra_cli", f"bench_{i}.py")}),
+    tasks = [{"goal": json.dumps({"file": os.path.join(wts[i % len(wts)], "hermes_cli", f"bench_{i}.py")}),
               "context": "bench"} for i in range(a.children)]
     t0 = time.monotonic()
     res = delegate_tool.delegate_task(tasks=tasks, parent_agent=parent, background=False)

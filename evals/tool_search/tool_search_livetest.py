@@ -35,8 +35,8 @@ from typing import Any, Dict, List, Tuple
 # Scenario D reads this file back; lives in the temp dir, never a hard-coded /tmp.
 FIXTURE_NOTES = Path(tempfile.gettempdir()) / "livetest" / "notes.txt"
 
-# Force-isolate the test environment BEFORE any iskra imports.
-ORIGINAL_HOME = os.environ.get("ISKRA_HOME")
+# Force-isolate the test environment BEFORE any hermes imports.
+ORIGINAL_HOME = os.environ.get("HERMES_HOME")
 ORIGINAL_AUTH = Path.home() / ".hermes" / "auth.json"
 
 _THIS_DIR = Path(__file__).resolve().parent
@@ -277,7 +277,7 @@ def setup_isolated_home(enabled: bool, listing: str = "off",
         # hand — it never materializes the secret in a local variable in
         # this module, which both avoids a hand-rolled parser bug and keeps
         # static analysis from tainting the transcript records with the key.
-        from iskra_cli.env_loader import load_hermes_dotenv
+        from hermes_cli.env_loader import load_hermes_dotenv
         load_hermes_dotenv(hermes_home=str(Path.home() / ".hermes"))
 
     cfg = {
@@ -303,7 +303,7 @@ def setup_isolated_home(enabled: bool, listing: str = "off",
 
 def _yaml_dump(obj: Any) -> str:
     try:
-        import iskra_yaml as yaml
+        import hermes_yaml as yaml
         return yaml.safe_dump(obj, sort_keys=False)
     except ImportError:
         return json.dumps(obj, indent=2)
@@ -348,10 +348,10 @@ def register_fake_tools() -> int:
 
 
 def reset_module_state():
-    """Drop cached modules so the new ISKRA_HOME takes effect."""
+    """Drop cached modules so the new HERMES_HOME takes effect."""
     keys = [k for k in sys.modules.keys()
             if k.startswith(("tools.", "model_tools", "toolsets",
-                             "iskra_cli", "agent.", "run_agent"))]
+                             "hermes_cli", "agent.", "run_agent"))]
     for k in keys:
         del sys.modules[k]
 
@@ -360,7 +360,7 @@ def run_one_scenario(scenario: dict[str, Any], enabled: bool, out_dir: Path) -> 
     """Run one (scenario, enabled) combination. Returns the recorded transcript."""
     reset_module_state()
     home = setup_isolated_home(enabled=enabled)
-    os.environ["ISKRA_HOME"] = str(home)
+    os.environ["HERMES_HOME"] = str(home)
 
     # Pre-create the test file used by scenario D.
     FIXTURE_NOTES.parent.mkdir(parents=True, exist_ok=True)
@@ -545,11 +545,11 @@ def main():
     summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(f"\nSummary saved to: {summary_path}")
 
-    # Restore original ISKRA_HOME
+    # Restore original HERMES_HOME
     if ORIGINAL_HOME is not None:
-        os.environ["ISKRA_HOME"] = ORIGINAL_HOME
+        os.environ["HERMES_HOME"] = ORIGINAL_HOME
     else:
-        os.environ.pop("ISKRA_HOME", None)
+        os.environ.pop("HERMES_HOME", None)
 
 
 if __name__ == "__main__":

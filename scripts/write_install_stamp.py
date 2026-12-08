@@ -2,7 +2,7 @@
 
 All packagers (Docker, Nix, desktop) call this script to produce the same
 ``install-stamp.json`` file. Runtime surfaces (CLI, TUI, desktop) read the
-stamp through ``iskra_cli.version_info`` — no env vars, no separate
+stamp through ``hermes_cli.version_info`` — no env vars, no separate
 docker/nix code paths.
 
 Usage::
@@ -35,19 +35,19 @@ from datetime import datetime, timezone, UTC
 from pathlib import Path
 
 # Bootstrap the repo root onto sys.path so the canary tag shape can come
-# from iskra_cli.update_channel — the single authority — instead of a
-# re-typed regex (iskra_cli/__init__.py is import-light).
+# from hermes_cli.update_channel — the single authority — instead of a
+# re-typed regex (hermes_cli/__init__.py is import-light).
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from iskra_cli import update_channel
-from iskra_cli.steward import UPDATE_MECHANISMS
+from hermes_cli import update_channel
+from hermes_cli.steward import UPDATE_MECHANISMS
 
 STAMP_SCHEMA_VERSION = 2
 _REPO_ROOT = Path(__file__).parent.parent.resolve()
 
 # Who applies the next update to the tree this stamp describes. REQUIRED —
 # stamp readers hard-fail a stamp without it.
-#   self             — `iskra update` owns the tree (installer-created
+#   self             — `hermes update` owns the tree (installer-created
 #                      source checkouts).
 #   electron-updater — the in-app updater replaces the artifact (NSIS,
 #                      mac .app, AppImage).
@@ -115,7 +115,7 @@ def _require_commit_tag_pairing(commit_build: str | None, tag: str | None) -> No
     if commit_build and tag and not commit_tag:
         raise ValueError("Commit builds cannot also select a release tag")
     if commit_tag and not commit_build:
-        raise ValueError("A commit build tag requires ISKRA_BUILD_COMMIT (the commit identity)")
+        raise ValueError("A commit build tag requires HERMES_BUILD_COMMIT (the commit identity)")
 
 
 def build_stamp(
@@ -159,9 +159,9 @@ def build_stamp(
     if channel_request is not None:
         from scripts.bundles.desktop_prepare import git, require_source, validate_channel_request
         channel_request = validate_channel_request(channel_request)
-        if os.environ.get("ISKRA_BUILD_COMMIT") or os.environ.get("ISKRA_PAYLOAD_TAG"):
+        if os.environ.get("HERMES_BUILD_COMMIT") or os.environ.get("HERMES_PAYLOAD_TAG"):
             raise ValueError("channel request conflicts with commit-build or tag identity")
-        if os.environ.get("ISKRA_DESKTOP_VARIANT") != "bundled" or update_mechanism not in {"electron-updater", "app-installer"}:
+        if os.environ.get("HERMES_DESKTOP_VARIANT") != "bundled" or update_mechanism not in {"electron-updater", "app-installer"}:
             raise ValueError("channel builds require a bundled native update owner")
         if _run_git("rev-parse", "HEAD", cwd=_REPO_ROOT) != channel_request["commit"] or commit not in (None, channel_request["commit"]):
             raise ValueError("channel build identity does not match checkout HEAD")
@@ -170,8 +170,8 @@ def build_stamp(
         dirty, distance = False, 0
         commit_date = int(git(_REPO_ROOT, "log", "-1", "--format=%ct", "HEAD"))
 
-    commit_build = os.environ.get("ISKRA_BUILD_COMMIT")
-    _require_commit_tag_pairing(commit_build, os.environ.get("ISKRA_PAYLOAD_TAG"))
+    commit_build = os.environ.get("HERMES_BUILD_COMMIT")
+    _require_commit_tag_pairing(commit_build, os.environ.get("HERMES_PAYLOAD_TAG"))
     if commit_build:
         from scripts.releases.commit_build import require_commit
 
@@ -225,7 +225,7 @@ def build_stamp(
             display_version = f"{display_version}+?"
 
     # The desktop artifact kind, from the one build-time selector
-    # ISKRA_DESKTOP_VARIANT. Every stamp carries it:
+    # HERMES_DESKTOP_VARIANT. Every stamp carries it:
     #   bootstrap — no runtime in the artifact; first launch bootstraps a
     #               local install. The default (variable unset/empty; also
     #               the value for non-desktop stamps, where it is inert).
@@ -243,22 +243,22 @@ def build_stamp(
     #               enclosing desktop app (bundled_app.resolve_bundle_layout)
     #               and a tree without one is damage to them.
     # Release artifacts pin a tag. Commit builds never enter an update channel.
-    variant = os.environ.get("ISKRA_DESKTOP_VARIANT", "").strip()
+    variant = os.environ.get("HERMES_DESKTOP_VARIANT", "").strip()
     if variant not in ("", "bootstrap", "bundled", "light", "store", "runtime"):
         raise SystemExit(
-            f"write_install_stamp: unknown ISKRA_DESKTOP_VARIANT {variant!r} "
+            f"write_install_stamp: unknown HERMES_DESKTOP_VARIANT {variant!r} "
             "(expected unset, 'bootstrap', 'bundled', 'light', 'store', or 'runtime')"
         )
     payload = "bundled" if variant == "store" else (variant or "bootstrap")
-    tag = os.environ.get("ISKRA_PAYLOAD_TAG") or None
+    tag = os.environ.get("HERMES_PAYLOAD_TAG") or None
 
     _stable_tag = re.compile(r"^v(0|[1-9]\d{0,2})\.\d+\.\d+$")
     if payload != "bootstrap" and not commit_build and channel_request is None and not (
         tag and (_stable_tag.match(tag) or update_channel.is_canary_tag(tag))
     ):
         raise SystemExit(
-            f"write_install_stamp: ISKRA_DESKTOP_VARIANT={payload} requires "
-            f"ISKRA_PAYLOAD_TAG=vX.Y.Z or canary.YYYYMMDDTHHMMSSZ-vX.Y.Z (got {tag!r})"
+            f"write_install_stamp: HERMES_DESKTOP_VARIANT={payload} requires "
+            f"HERMES_PAYLOAD_TAG=vX.Y.Z or canary.YYYYMMDDTHHMMSSZ-vX.Y.Z (got {tag!r})"
         )
 
     stamp = {
@@ -315,7 +315,7 @@ def main() -> int:
         "--update-mechanism",
         required=True,
         choices=UPDATE_MECHANISMS,
-        help="Who applies the next update: 'self' (iskra update), "
+        help="Who applies the next update: 'self' (hermes update), "
         "'app-installer' (Windows App Installer), 'electron-updater' (in-app updater), "
         "'external' (nix/docker/store)",
     )

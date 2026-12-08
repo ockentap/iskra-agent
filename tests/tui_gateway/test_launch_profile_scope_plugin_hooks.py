@@ -1,6 +1,6 @@
 """Plugin hooks fired from a launch-profile turn see a bound profile scope under multiplexing.
 
-Regression for #118538: routed turns bind ``_profile_runtime_scope(home)`` (ISKRA_HOME override +
+Regression for #118538: routed turns bind ``_profile_runtime_scope(home)`` (HERMES_HOME override +
 secrets + terminal policy), but the launch profile's own turns went through
 ``launch_profile_runtime_scope`` / ``_profile_runtime_scope_tokens(None)`` which bound secrets and
 terminal policy only. Under multiplexing an unset override is the fail-closed "unbound context"
@@ -21,8 +21,8 @@ from pathlib import Path
 import pytest
 
 from agent.secret_scope import set_multiplex_active
-from iskra_cli import plugins as plugins_mod
-from iskra_constants import get_hermes_home, get_hermes_home_override
+from hermes_cli import plugins as plugins_mod
+from hermes_constants import get_hermes_home, get_hermes_home_override
 from tools.daemon_pool import DaemonThreadPoolExecutor
 from tools.context import propagate_context_to_thread
 from tui_gateway import server
@@ -39,7 +39,7 @@ def two_homes(tmp_path, monkeypatch):
             f"plugins:\n  enabled: [stub]\n  entries:\n    stub:\n      settings:\n        x: {tag}\n",
             encoding="utf-8")
         (home / ".env").write_text("", encoding="utf-8")
-    monkeypatch.setenv("ISKRA_HOME", str(launch))
+    monkeypatch.setenv("HERMES_HOME", str(launch))
     monkeypatch.setattr(server, "_hermes_home", launch)
     monkeypatch.setattr(server, "_served_profile_homes", set())
     monkeypatch.setattr(lpp, "_snapshot", None)
@@ -47,13 +47,13 @@ def two_homes(tmp_path, monkeypatch):
     seen: list[dict] = []
 
     def stub_pre_tool_call(**_kw):
-        from iskra_cli.config import load_config_readonly
+        from hermes_cli.config import load_config_readonly
         entry = ((load_config_readonly().get("plugins") or {}).get("entries") or {}).get("stub") or {}
         seen.append({"home": get_hermes_home().name, "x": (entry.get("settings") or {}).get("x"),
                      "bound": get_hermes_home_override() is not None})
 
     # Plugin managers are keyed per home: each profile loads its own copy of the plugin.
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     for home in (launch, routed):
         token = set_hermes_home_override(str(home))
         try:

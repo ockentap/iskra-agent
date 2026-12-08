@@ -72,7 +72,7 @@ def test_new_root_climb_and_module_sys_path_edit_fail_and_name_the_owner(tmp_pat
     }
     rises = lint.regressions(lint.tally(lint.collect(tmp_path)), {"root_from_file": {"top.py": 1}})
     assert rises == ["root_from_file: pkg/sub/mod.py (1, baseline 0)", "module_sys_path: pkg/sub/mod.py (1, baseline 0)"]
-    assert "iskra_cli._startup_fast.project_root_str()" in lint.FIX_HINT
+    assert "hermes_cli._startup_fast.project_root_str()" in lint.FIX_HINT
 
 
 def test_a_moved_file_is_judged_where_it_is_and_a_climb_to_its_old_root_blocks(tmp_path, monkeypatch):
@@ -98,13 +98,13 @@ def test_a_moved_file_is_judged_where_it_is_and_a_climb_to_its_old_root_blocks(t
 
 
 def test_a_file_moved_twice_is_judged_against_its_first_path(tmp_path, monkeypatch):
-    """``MOVES`` after a second move keeps both old names (``iskra_constants`` and the intermediate
-    ``hermes_agent.iskra_constants``); the baseline is keyed by the first path, and so is a module that
+    """``MOVES`` after a second move keeps both old names (``hermes_constants`` and the intermediate
+    ``hermes_agent.hermes_constants``); the baseline is keyed by the first path, and so is a module that
     moved again inside a package that had already moved."""
     lint = _load()
-    moves = PathMoves({"hermes_agent.iskra_constants": "hermes_agent.constants",
+    moves = PathMoves({"hermes_agent.hermes_constants": "hermes_agent.constants",
                        "hermes_agent.pkg.old": "hermes_agent.pkg.new",
-                       "iskra_constants": "hermes_agent.constants", "pkg": "hermes_agent.pkg"})
+                       "hermes_constants": "hermes_agent.constants", "pkg": "hermes_agent.pkg"})
     monkeypatch.setattr(lint, "original_path", moves.original)
     monkeypatch.setattr(lint, "current_path", moves.current)
     (tmp_path / "pyproject.toml").write_text(
@@ -114,5 +114,5 @@ def test_a_file_moved_twice_is_judged_against_its_first_path(tmp_path, monkeypat
     (tmp_path / "hermes_agent" / "constants.py").write_text(climb.format(1), encoding="utf-8")
     (tmp_path / "hermes_agent" / "pkg" / "new.py").write_text(climb.format(2), encoding="utf-8")
 
-    baseline = {"root_from_file": {"iskra_constants.py": 1, "pkg/old.py": 1}}
+    baseline = {"root_from_file": {"hermes_constants.py": 1, "pkg/old.py": 1}}
     assert lint.regressions(lint.tally(lint.collect(tmp_path)), baseline) == []

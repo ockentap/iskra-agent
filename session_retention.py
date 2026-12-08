@@ -13,12 +13,12 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from iskra_startup_watchdog import report_startup_progress
+from hermes_startup_watchdog import report_startup_progress
 from persistence.core.admin import AdminUnsupported, StoreAdmin
 from persistence.housekeeping.maintenance import AUTO_PRUNE_STALE_OPEN_SOURCES, PruneCriteria
 
-# caplog tests pin the "iskra_state" logger name.
-logger = logging.getLogger("iskra_state")
+# caplog tests pin the "hermes_state" logger name.
+logger = logging.getLogger("hermes_state")
 
 #: The automatic VACUUM runs only when more than this fraction of the store's pages is free.
 AUTO_VACUUM_MIN_FREELIST_RATIO = 0.25
@@ -33,8 +33,8 @@ def emit_session_deleted(store_home, deleted_ids, *, reason, primary=None, sessi
     if not ids:
         return
     try:
-        from iskra_cli.lifecycle import invoke_hook
-        from iskra_constants import (
+        from hermes_cli.lifecycle import invoke_hook
+        from hermes_constants import (
             get_hermes_home, profile_name_for_home, reset_hermes_home_override, set_hermes_home_override,
         )
 

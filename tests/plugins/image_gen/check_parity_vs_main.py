@@ -39,7 +39,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 # Pin one path to current main, one to the PR worktree.
 # ``REPO_ROOT`` is ``.../.worktrees/<name>``; the main checkout lives
 # two levels up. When running directly from a regular clone (no
-# worktree), ``MAIN_DIR`` falls back to a sibling ``iskra-agent-main``
+# worktree), ``MAIN_DIR`` falls back to a sibling ``hermes-agent-main``
 # checkout if one exists.
 def _resolve_main_dir() -> Path:
     candidate = REPO_ROOT.parent.parent
@@ -62,9 +62,9 @@ SUBPROCESS_SCRIPT = r"""
 import json, os, sys, tempfile
 sys.path.insert(0, sys.argv[1])
 
-# Isolated ISKRA_HOME so the config write is hermetic.
+# Isolated HERMES_HOME so the config write is hermetic.
 home = tempfile.mkdtemp()
-os.environ["ISKRA_HOME"] = home
+os.environ["HERMES_HOME"] = home
 
 # Clear FAL-related env so dispatch decisions are config-driven.
 for k in (
@@ -87,7 +87,7 @@ for name in list(sys.modules):
     if (name.startswith("tools.")
             or name.startswith("agent.")
             or name.startswith("plugins.")
-            or name.startswith("iskra_cli.")):
+            or name.startswith("hermes_cli.")):
         sys.modules.pop(name, None)
 
 import tools.image_generation_tool as image_tool

@@ -2,10 +2,10 @@
 """Ratchet lint for hand-written install-root paths in production code.
 
 * **root_from_file**: a ``__file__`` path expression that climbs to the install root
-  (``Path(__file__).resolve().parents[1]`` in ``iskra_cli/x.py``, ``os.path.dirname(__file__)`` in a
+  (``Path(__file__).resolve().parents[1]`` in ``hermes_cli/x.py``, ``os.path.dirname(__file__)`` in a
   root module). The climb counts ``.parent``, ``.parents[n]``, ``os.path.dirname`` and
   ``os.path.join(..., os.pardir)``; it reaches the root when it climbs as many levels as the file is
-  deep. ``iskra_cli._startup_fast.project_root_str()`` owns that answer.
+  deep. ``hermes_cli._startup_fast.project_root_str()`` owns that answer.
 * **module_sys_path**: a ``sys.path`` edit that runs when the module is imported (module level, outside
   functions and the ``if __name__ == "__main__"`` block).
 
@@ -36,8 +36,8 @@ KINDS = ("root_from_file", "module_sys_path")
 # A climb in a moved file that reached the root at the file's old depth now stops inside the package.
 MOVED = "moved_climb"
 # The owner looks for the folder that holds hermes_agent/, so its climb is right at either depth.
-OWNER = "iskra_cli/_startup_fast.py"
-FIX_HINT = ("Call iskra_cli._startup_fast.project_root_str() for the install root, and leave sys.path to"
+OWNER = "hermes_cli/_startup_fast.py"
+FIX_HINT = ("Call hermes_cli._startup_fast.project_root_str() for the install root, and leave sys.path to"
             " the entry point. If the site is intended, run `python scripts/install_root_lint.py --update`"
             " and say why in the PR.")
 _SKIP_PARTS = {"tests", "__pycache__", "node_modules"}

@@ -4,13 +4,13 @@ sidebar_position: 3
 
 # Profile 分发：共享完整 Agent
 
-**Profile 分发**将一个完整的 Iskra——个性、技能、cron 任务、MCP 连接、配置——打包为一个 git 仓库。任何有权访问该仓库的人都可以用一条命令安装整个 agent，就地更新，并保持自己的记忆、会话和 API 密钥不受影响。
+**Profile 分发**将一个完整的 Hermes——个性、技能、cron 任务、MCP 连接、配置——打包为一个 git 仓库。任何有权访问该仓库的人都可以用一条命令安装整个 agent，就地更新，并保持自己的记忆、会话和 API 密钥不受影响。
 
 如果说 [profile](./profiles.md) 是本地 agent，那么分发就是让该 agent 可共享的形式。
 
 ## 这意味着什么
 
-在分发功能出现之前，共享一个 Iskra 意味着要发送：
+在分发功能出现之前，共享一个 Hermes 意味着要发送：
 
 1. 你的 SOUL.md
 2. 需要安装的技能列表
@@ -36,10 +36,10 @@ my-research-agent/
 接收方运行：
 
 ```bash
-iskra profile install github.com/you/my-research-agent --alias
+hermes profile install github.com/you/my-research-agent --alias
 ```
 
-……他们就拥有了完整的 agent。填入自己的 API 密钥（`.env.EXAMPLE` → `.env`），即可运行 `my-research-agent chat`，或通过 Telegram / Discord / Slack / 任何 gateway 平台与其交互。当你推送新版本时，他们运行 `iskra profile update my-research-agent` 即可拉取你的更改——他们的记忆和会话保持不变。
+……他们就拥有了完整的 agent。填入自己的 API 密钥（`.env.EXAMPLE` → `.env`），即可运行 `my-research-agent chat`，或通过 Telegram / Discord / Slack / 任何 gateway 平台与其交互。当你推送新版本时，他们运行 `hermes profile update my-research-agent` 即可拉取你的更改——他们的记忆和会话保持不变。
 
 ## 为什么选择 git？
 
@@ -52,7 +52,7 @@ iskra profile install github.com/you/my-research-agent --alias
 - **私有仓库开箱即用。** SSH 密钥、`git credential` helper、GitHub CLI 存储的凭据——终端已配置好的任何认证方式都能透明生效。
 - **可复现性即 commit SHA。** 与 pip 和 npm 的记录方式相同。
 
-权衡之处：接收方需要安装 git。在 2026 年运行 Iskra 的任何机器上，这已是既成事实。
+权衡之处：接收方需要安装 git。在 2026 年运行 Hermes 的任何机器上，这已是既成事实。
 
 ## 什么时候应该使用分发？
 
@@ -65,8 +65,8 @@ iskra profile install github.com/you/my-research-agent --alias
 
 不适合的场景：
 
-- **你只想在自己的机器上备份一个 profile。** 使用 [`iskra profile export` / `import`](../reference/profile-commands.md#hermes-profile-export)——那正是这两个命令的用途。
-- **你想随 agent 一起共享 API 密钥。** `auth.json`、`.env` 以及 Iskra 从 profile 读取的其他凭据存储（`.op.env`、`npmrc`、OAuth 与机器人 token 文件、`honcho.json`、`mem0.json`、`teams_pipeline_store.json`、`mcp-tokens/`、`vault/`、`proxy/`、浏览器 profile、平台会话，以及位于根目录或嵌套在技能目录下的 `.ssh/`、`.aws/`、`.gnupg/`、`.kube/`、`.docker/`、`.azure/`、`.config/gh/`、`.config/gcloud/` 和 `.envrc`）被刻意排除在分发之外。每个安装者使用自己的凭据。（导出文件同样会去除它们。）
+- **你只想在自己的机器上备份一个 profile。** 使用 [`hermes profile export` / `import`](../reference/profile-commands.md#hermes-profile-export)——那正是这两个命令的用途。
+- **你想随 agent 一起共享 API 密钥。** `auth.json`、`.env` 以及 Hermes 从 profile 读取的其他凭据存储（`.op.env`、`npmrc`、OAuth 与机器人 token 文件、`honcho.json`、`mem0.json`、`teams_pipeline_store.json`、`mcp-tokens/`、`vault/`、`proxy/`、浏览器 profile、平台会话，以及位于根目录或嵌套在技能目录下的 `.ssh/`、`.aws/`、`.gnupg/`、`.kube/`、`.docker/`、`.azure/`、`.config/gh/`、`.config/gcloud/` 和 `.envrc`）被刻意排除在分发之外。每个安装者使用自己的凭据。（导出文件同样会去除它们。）
 - **你想共享记忆 / 会话 / 对话历史。** 这些是用户数据，不是分发内容，永远不会被发送。
 
 ## 生命周期：从作者到安装者再到更新
@@ -82,7 +82,7 @@ iskra profile install github.com/you/my-research-agent --alias
 像构建其他 profile 一样构建并打磨 agent：
 
 ```bash
-iskra profile create research-bot
+hermes profile create research-bot
 research-bot setup                    # configure model, API keys
 # Edit ~/.hermes/profiles/research-bot/SOUL.md
 # Install skills, wire up MCP servers, schedule cron jobs, etc.
@@ -146,7 +146,7 @@ git tag v1.1.0
 git push --tags
 ```
 
-运行 `iskra profile update research-bot` 的接收方将拉取最新版本。
+运行 `hermes profile update research-bot` 的接收方将拉取最新版本。
 
 ### 仓库结构示例
 
@@ -175,7 +175,7 @@ research-bot/
 |---|---|---|
 | **分发所有** | `SOUL.md`、`config.yaml`、`mcp.json`、`skills/`、`cron/`、`distribution.yaml` | 从新克隆中替换 |
 | **配置覆盖** | `config.yaml` | 默认实际保留——安装者可能已调整模型或 provider。更新时传入 `--force-config` 可重置。 |
-| **用户所有** | `memories/`、`sessions/`、`state.db*`、`auth.json`、`.env` 及其他凭据存储（包括位于分发所有目录之下的存储，例如 `platforms/pairing/` 和 `platforms/whatsapp/session/`）及 Iskra 为它们保留的恢复副本（`state-snapshots/`、`auth.json.corrupt`、`.env.bak-*`）、`logs/`、`workspace/`、`plans/`、`home/`、`*_cache/`、`local/` | 永不触碰，且 `distribution_owned` 不能声明凭据存储。如果更新在你的 profile 中存放凭据存储的目录位置上发送了一个文件（例如名为 `platforms` 的文件），则会在写入任何内容之前被拒绝 |
+| **用户所有** | `memories/`、`sessions/`、`state.db*`、`auth.json`、`.env` 及其他凭据存储（包括位于分发所有目录之下的存储，例如 `platforms/pairing/` 和 `platforms/whatsapp/session/`）及 Hermes 为它们保留的恢复副本（`state-snapshots/`、`auth.json.corrupt`、`.env.bak-*`）、`logs/`、`workspace/`、`plans/`、`home/`、`*_cache/`、`local/` | 永不触碰，且 `distribution_owned` 不能声明凭据存储。如果更新在你的 profile 中存放凭据存储的目录位置上发送了一个文件（例如名为 `platforms` 的文件），则会在写入任何内容之前被拒绝 |
 
 你可以在 manifest 中覆盖分发所有列表：
 
@@ -195,7 +195,7 @@ distribution_owned:
 ### 安装
 
 ```bash
-iskra profile install github.com/you/research-bot --alias
+hermes profile install github.com/you/research-bot --alias
 ```
 
 执行过程：
@@ -214,22 +214,22 @@ iskra profile install github.com/you/research-bot --alias
 
 ```bash
 # GitHub shorthand
-iskra profile install github.com/you/research-bot
+hermes profile install github.com/you/research-bot
 
 # Full HTTPS
-iskra profile install https://github.com/you/research-bot.git
+hermes profile install https://github.com/you/research-bot.git
 
 # SSH
-iskra profile install git@github.com:you/research-bot.git
+hermes profile install git@github.com:you/research-bot.git
 
 # Self-hosted, GitLab, Gitea, Forgejo — any Git host
-iskra profile install https://git.example.com/team/research-bot.git
+hermes profile install https://git.example.com/team/research-bot.git
 
 # Private repo using your configured git auth
-iskra profile install git@github.com:your-org/internal-bot.git
+hermes profile install git@github.com:your-org/internal-bot.git
 
 # Local directory during development (no git push needed)
-iskra profile install ~/my-profile-in-progress/
+hermes profile install ~/my-profile-in-progress/
 ```
 
 ### 覆盖 profile 名称
@@ -238,9 +238,9 @@ iskra profile install ~/my-profile-in-progress/
 
 ```bash
 # Alice
-iskra profile install github.com/acme/support-bot --name support-us --alias
+hermes profile install github.com/acme/support-bot --name support-us --alias
 # Bob（同一分发，不同本地名称）
-iskra profile install github.com/acme/support-bot --name support-eu --alias
+hermes profile install github.com/acme/support-bot --name support-eu --alias
 ```
 
 ### 填写环境变量
@@ -248,7 +248,7 @@ iskra profile install github.com/acme/support-bot --name support-eu --alias
 安装后，agent 的 profile 中包含一个 `.env.EXAMPLE`：
 
 ```
-# Environment variables required by this Iskra distribution.
+# Environment variables required by this Hermes distribution.
 # Copy to `.env` and fill in your own values before running.
 
 # OpenAI API key (for model access)
@@ -272,7 +272,7 @@ cp ~/.hermes/profiles/research-bot/.env.EXAMPLE ~/.hermes/profiles/research-bot/
 ### 查看已安装内容
 
 ```bash
-iskra profile info research-bot
+hermes profile info research-bot
 ```
 
 显示：
@@ -282,7 +282,7 @@ Distribution: research-bot
 Version:      1.0.0
 Description:  Autonomous research assistant with arXiv and web tools
 Author:       Your Name
-Requires:     Iskra >=0.12.0
+Requires:     Hermes >=0.12.0
 Source:       https://github.com/you/research-bot
 Installed:    2026-05-08T17:04:32+00:00
 
@@ -291,7 +291,7 @@ Environment variables:
   SERPAPI_KEY (optional) — SerpAPI key for web search
 ```
 
-`iskra profile list` 还会显示 `Distribution` 列，让你一眼看出哪些 profile 来自仓库，哪些是手动构建的：
+`hermes profile list` 还会显示 `Distribution` 列，让你一眼看出哪些 profile 来自仓库，哪些是手动构建的：
 
 ```
  Profile          Model                        Gateway      Alias        Distribution
@@ -305,7 +305,7 @@ Environment variables:
 ### 更新
 
 ```bash
-iskra profile update research-bot
+hermes profile update research-bot
 ```
 
 执行过程：
@@ -320,7 +320,7 @@ iskra profile update research-bot
 ### 删除
 
 ```bash
-iskra profile delete research-bot
+hermes profile delete research-bot
 ```
 
 删除确认提示会在要求你确认之前显示分发信息：
@@ -358,11 +358,11 @@ git remote add origin git@github.com:you/research-bot.git
 git push -u origin main
 
 # 工作站
-iskra profile install github.com/you/research-bot --alias
+hermes profile install github.com/you/research-bot --alias
 # 填写 .env，完成。
 ```
 
-在笔记本上的任何迭代（`git commit && push`）都可以通过 `iskra profile update research-bot` 同步到工作站。记忆按机器独立保存——笔记本记住自己的对话，工作站记住自己的，互不干扰。
+在笔记本上的任何迭代（`git commit && push`）都可以通过 `hermes profile update research-bot` 同步到工作站。记忆按机器独立保存——笔记本记住自己的对话，工作站记住自己的，互不干扰。
 
 ### 团队：发布经过审核的内部 agent
 
@@ -377,12 +377,12 @@ git tag v1.0.0
 git push -u origin main --tags    # push to your company's internal Git host
 
 # 每位工程师
-iskra profile install git@github.com:your-org/pr-reviewer.git --alias
+hermes profile install git@github.com:your-org/pr-reviewer.git --alias
 # 填写 .env，使用自己的 API 密钥（费用由自己承担），.env.EXAMPLE 指明了所需内容
 pr-reviewer chat
 ```
 
-当负责人发布 v1.1（更好的 SOUL、新技能）时，工程师运行 `iskra profile update pr-reviewer`，所有人在几分钟内就能用上新版本。
+当负责人发布 v1.1（更好的 SOUL、新技能）时，工程师运行 `hermes profile update pr-reviewer`，所有人在几分钟内就能用上新版本。
 
 ### 社区：发布公开 agent
 
@@ -399,14 +399,14 @@ git remote add origin https://github.com/you/hermes-polymarket-trader.git
 git push -u origin main --tags
 
 # 任何人
-iskra profile install github.com/you/hermes-polymarket-trader --alias
+hermes profile install github.com/you/hermes-polymarket-trader --alias
 ```
 
 发推分享安装命令。尝试的人会给你提 issue 和 PR。想要自定义的人可以 fork——与大家已熟悉的 git 工作流完全相同。
 
 ### 产品：发布有主见的 agent
 
-你在 Iskra 之上构建了产品——也许是合规监控框架、客服技术栈、特定领域的研究平台。你想以产品形式分发它。
+你在 Hermes 之上构建了产品——也许是合规监控框架、客服技术栈、特定领域的研究平台。你想以产品形式分发它。
 
 ```yaml
 # distribution.yaml
@@ -442,10 +442,10 @@ env_requires:
 git push -u origin main
 
 # 每位值班人员
-iskra profile install git@github.com:your-org/incident-2026-q2.git --alias
+hermes profile install git@github.com:your-org/incident-2026-q2.git --alias
 
 # 事故解决——清理
-iskra profile delete incident-2026-q2
+hermes profile delete incident-2026-q2
 ```
 
 安装-删除的成本足够低，可以当作一次性工具使用。
@@ -457,14 +457,14 @@ iskra profile delete incident-2026-q2
 ### 固定到特定版本
 
 :::note
-Git ref 固定（`#v1.2.0`）已在规划中，但不在初始版本中——目前安装时跟踪默认分支。通过 `iskra profile info <name>` 查看已安装版本，在准备好之前暂缓更新。
+Git ref 固定（`#v1.2.0`）已在规划中，但不在初始版本中——目前安装时跟踪默认分支。通过 `hermes profile info <name>` 查看已安装版本，在准备好之前暂缓更新。
 :::
 
 ### 查看当前版本与最新版本
 
 ```bash
 # 你已安装的版本
-iskra profile info research-bot | grep Version
+hermes profile info research-bot | grep Version
 
 # 上游最新版本（不安装）
 git ls-remote --tags https://github.com/you/research-bot | tail -5
@@ -485,11 +485,11 @@ git ls-remote --tags https://github.com/you/research-bot | tail -5
 
 ```bash
 # 彻底删除并重新安装（记忆/会话也会丢失）
-iskra profile delete research-bot --yes
-iskra profile install github.com/you/research-bot --alias
+hermes profile delete research-bot --yes
+hermes profile install github.com/you/research-bot --alias
 
 # 更新到当前 main，但将 config.yaml 重置为分发默认值
-iskra profile update research-bot --force-config --yes
+hermes profile update research-bot --force-config --yes
 ```
 
 ### Fork 并自定义
@@ -498,7 +498,7 @@ iskra profile update research-bot --force-config --yes
 
 ```bash
 # 在 GitHub 上 fork 仓库，然后安装你的 fork
-iskra profile install github.com/yourname/forked-research-bot --alias
+hermes profile install github.com/yourname/forked-research-bot --alias
 
 # 在 ~/.hermes/profiles/forked-research-bot/ 中本地迭代
 # 编辑 SOUL.md，提交，推送到你的 fork
@@ -511,11 +511,11 @@ iskra profile install github.com/yourname/forked-research-bot --alias
 
 ```bash
 # 从本地目录安装（无需 git push）
-iskra profile install ~/.hermes/profiles/research-bot --name research-bot-test --alias
+hermes profile install ~/.hermes/profiles/research-bot --name research-bot-test --alias
 
 # 调整、删除、重新安装，直到满意
-iskra profile delete research-bot-test --yes
-iskra profile install ~/.hermes/profiles/research-bot --name research-bot-test
+hermes profile delete research-bot-test --yes
+hermes profile install ~/.hermes/profiles/research-bot --name research-bot-test
 ```
 
 ---
@@ -545,7 +545,7 @@ Profile 分发默认不带签名。你信任的是：
 - **git 托管平台**（GitHub / GitLab / 其他平台）能够提供作者推送的原始内容。
 - **作者**不会发布恶意的 SOUL、技能或 cron 任务。
 
-来自分发的 cron 任务**不会自动调度**——安装器会打印 `iskra -p <name> cron list`，你需要显式启用它们。SOUL.md 和技能在你开始与 profile 对话后立即生效，因此如果你从不熟悉的来源安装，请在第一次运行前阅读它们。
+来自分发的 cron 任务**不会自动调度**——安装器会打印 `hermes -p <name> cron list`，你需要显式启用它们。SOUL.md 和技能在你开始与 profile 对话后立即生效，因此如果你从不熟悉的来源安装，请在第一次运行前阅读它们。
 
 粗略类比：安装分发就像安装浏览器扩展或 VS Code 扩展。低摩擦、高权限，信任来源。对于公司内部分发，使用私有仓库和你现有的 git 认证——无需额外配置。
 
@@ -557,17 +557,17 @@ Profile 分发默认不带签名。你信任的是：
 
 简要说明：
 
-- `install`、`update`、`info` 位于 `iskra profile` 下——不是独立的命令树。
+- `install`、`update`、`info` 位于 `hermes profile` 下——不是独立的命令树。
 - manifest 格式为 YAML，schema 极简（仅 `name` 为必填）。
 - 安装器使用你本地的 `git` 二进制文件进行克隆，因此 shell 已处理的任何认证（SSH 密钥、credential helper）都能透明生效。
 - 克隆完成后，`.git/` 会被剥离——已安装的 profile 本身不是 git checkout，避免了"不小心将 `.env` 提交到分发 git 历史"的陷阱。
-- 保留的 profile 名称（`iskra`、`test`、`tmp`、`root`、`sudo`）在安装时会被拒绝，以避免与常见二进制文件冲突。
+- 保留的 profile 名称（`hermes`、`test`、`tmp`、`root`、`sudo`）在安装时会被拒绝，以避免与常见二进制文件冲突。
 
 ## 另请参阅
 
 - [Profiles：运行多个 Agent](./profiles.md) — 基础概念
 - [Profile 命令参考](../reference/profile-commands.md) — 每个标志、每个选项
-- [`iskra profile export` / `import`](../reference/profile-commands.md#hermes-profile-export) — 本地备份 / 恢复（非分发）
-- [在 Iskra 中使用 SOUL](../guides/use-soul-with-hermes.md) — 编写个性
+- [`hermes profile export` / `import`](../reference/profile-commands.md#hermes-profile-export) — 本地备份 / 恢复（非分发）
+- [在 Hermes 中使用 SOUL](../guides/use-soul-with-hermes.md) — 编写个性
 - [个性与 SOUL](./features/personality.md) — SOUL 在 agent 中的作用
 - [技能目录](../reference/skills-catalog.md) — 可打包的技能

@@ -21,7 +21,7 @@ import pytest
 from agent.plugin_live_notes import attach_to_tool_message, pop_plugin_notices, queue_plugin_notice
 from agent.redact_secret_sources import publish_secret_source_values
 from agent.tool_dispatch_helpers import make_tool_result_message
-from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 from run_agent import AIAgent
 from tools.results import BudgetConfig
 

@@ -13,7 +13,7 @@ from gateway.config import GatewayConfig, Platform
 from gateway.platforms.base import MessageEvent, MessageType
 from gateway.run import GatewayRunner, _profile_runtime_scope
 from gateway.session import SessionSource
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from tools import write_approval as wa
 
 
@@ -23,7 +23,7 @@ def homes(tmp_path, monkeypatch):
     routed = tmp_path / "profiles" / "beta"
     (launch / "pending" / "memory").mkdir(parents=True)
     (routed / "pending" / "memory").mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(launch))
+    monkeypatch.setenv("HERMES_HOME", str(launch))
     return launch, routed
 
 
@@ -64,7 +64,7 @@ async def test_idle_dispatch_runs_table_handlers_under_the_routed_runtime(homes)
 @pytest.mark.asyncio
 async def test_busy_dispatch_binds_the_same_runtime_scope(homes):
     launch, routed = homes
-    from iskra_cli.commands import resolve_command
+    from hermes_cli.commands import resolve_command
     seen = {}
 
     async def _probe(_event):

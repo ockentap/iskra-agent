@@ -11,9 +11,9 @@ import { RELAYED_ROSTER_TIMEOUT_MS } from './browser-saved-connections'
 import { UnservedProfileError } from './browser-served-profiles'
 
 type RelayWindow = Window & {
-  __ISKRA_AUTH_REQUIRED__?: boolean
-  __ISKRA_BASE_PATH__?: string
-  __ISKRA_UI_SURFACE__?: string
+  __HERMES_AUTH_REQUIRED__?: boolean
+  __HERMES_BASE_PATH__?: string
+  __HERMES_UI_SURFACE__?: string
   hermesDesktop?: Window['hermesDesktop']
 }
 
@@ -133,9 +133,9 @@ function servingGateway({
 }
 
 function install({ surface = 'webapp' } = {}) {
-  win.__ISKRA_AUTH_REQUIRED__ = true
-  win.__ISKRA_BASE_PATH__ = '/hermes'
-  win.__ISKRA_UI_SURFACE__ = surface
+  win.__HERMES_AUTH_REQUIRED__ = true
+  win.__HERMES_BASE_PATH__ = '/hermes'
+  win.__HERMES_UI_SURFACE__ = surface
 
   expect(installBrowserDesktopBridge()).toBe(true)
 
@@ -143,9 +143,9 @@ function install({ surface = 'webapp' } = {}) {
 }
 
 afterEach(() => {
-  delete win.__ISKRA_AUTH_REQUIRED__
-  delete win.__ISKRA_BASE_PATH__
-  delete win.__ISKRA_UI_SURFACE__
+  delete win.__HERMES_AUTH_REQUIRED__
+  delete win.__HERMES_BASE_PATH__
+  delete win.__HERMES_UI_SURFACE__
   Reflect.deleteProperty(win, 'hermesDesktop')
   document.documentElement.removeAttribute('data-hermes-desktop-host')
   window.localStorage.clear()
@@ -286,7 +286,7 @@ describe('a Webapp on a machine with saved gateway connections', () => {
     const onMini = { ...(await desktop.getConnectionFor!({ connectionId: 'mini' })) }
     $connection.set(onMini)
     const dialed: URL[] = []
-    const META = '\u0000ISKRA_TERMINAL_META:'
+    const META = '\u0000HERMES_TERMINAL_META:'
 
     vi.stubGlobal(
       'WebSocket',

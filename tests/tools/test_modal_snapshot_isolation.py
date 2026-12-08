@@ -31,14 +31,14 @@ def _reset_modules(prefixes: tuple[str, ...]):
 
 @pytest.fixture(autouse=True)
 def _restore_tool_modules():
-    original_hermes_home = os.environ.get("ISKRA_HOME")
+    original_hermes_home = os.environ.get("HERMES_HOME")
     original_modules = {
         name: module
         for name, module in sys.modules.items()
         if name == "tools"
         or name.startswith("tools.")
-        or name == "iskra_cli"
-        or name.startswith("iskra_cli.")
+        or name == "hermes_cli"
+        or name.startswith("hermes_cli.")
         or name == "modal"
         or name.startswith("modal.")
     }
@@ -46,10 +46,10 @@ def _restore_tool_modules():
         yield
     finally:
         if original_hermes_home is None:
-            os.environ.pop("ISKRA_HOME", None)
+            os.environ.pop("HERMES_HOME", None)
         else:
-            os.environ["ISKRA_HOME"] = original_hermes_home
-        _reset_modules(("tools", "iskra_cli", "modal"))
+            os.environ["HERMES_HOME"] = original_hermes_home
+        _reset_modules(("tools", "hermes_cli", "modal"))
         sys.modules.update(original_modules)
 
 
@@ -59,13 +59,13 @@ def _install_modal_test_modules(
     fail_on_snapshot_ids: set[str] | None = None,
     snapshot_id: str = "im-fresh",
 ):
-    _reset_modules(("tools", "iskra_cli", "modal"))
+    _reset_modules(("tools", "hermes_cli", "modal"))
 
-    iskra_cli = types.ModuleType("iskra_cli")
-    iskra_cli.__path__ = [str(REPO_ROOT / "iskra_cli")]  # type: ignore[attr-defined]
-    sys.modules["iskra_cli"] = iskra_cli
+    hermes_cli = types.ModuleType("hermes_cli")
+    hermes_cli.__path__ = [str(REPO_ROOT / "hermes_cli")]  # type: ignore[attr-defined]
+    sys.modules["hermes_cli"] = hermes_cli
     hermes_home = tmp_path / "hermes-home"
-    os.environ["ISKRA_HOME"] = str(hermes_home)
+    os.environ["HERMES_HOME"] = str(hermes_home)
 
     tools_package = types.ModuleType("tools")
     tools_package.__path__ = [str(TOOLS_DIR)]  # type: ignore[attr-defined]
@@ -247,7 +247,7 @@ def test_concurrent_snapshot_stores_keep_both_tasks(tmp_path, monkeypatch):
     second store must not be overwritten by the first one's stale read of the file."""
     import threading
 
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "hermes-home"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes-home"))
     import tools.environments.base as base_module
     import tools.environments.modal as modal_module
     from tests.lock_contention import watch_file_lock_contention
@@ -292,10 +292,10 @@ def test_snapshot_store_update_proceeds_when_the_lock_is_unavailable(tmp_path, m
     fallback deletes the failed snapshot id and then retries with the base image."""
     import contextlib
 
-    import iskra_cli.auth as auth_module
+    import hermes_cli.auth as auth_module
     import tools.environments.modal as modal_module
 
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "hermes-home"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes-home"))
 
     @contextlib.contextmanager
     def wedged_lock(*_args, **_kwargs):

@@ -9,10 +9,10 @@
  *   import { runBootstrap }from './bootstrap-runner'
  *   const result = await runBootstrap({
  *     installStamp,        // INSTALL_STAMP from main.ts (may be null in dev)
- *     activeRoot,          // ACTIVE_ISKRA_ROOT
+ *     activeRoot,          // ACTIVE_HERMES_ROOT
  *     sourceRepoRoot,      // SOURCE_REPO_ROOT (for dev install.ps1 lookup)
- *     hermesHome,          // ISKRA_HOME
- *     logRoot,             // ISKRA_HOME/logs
+ *     hermesHome,          // HERMES_HOME
+ *     logRoot,             // HERMES_HOME/logs
  *     emit: ev => {...}    // event sink (sender.send or similar)
  *   })
  *
@@ -430,7 +430,7 @@ function cleanInstallerLogLine(raw: string): string {
 // when it is new enough), so store dirs already on PATH stay ahead of the
 // login-shell entries shell-path.ts merged in front of them.
 function installerEnv(hermesHome) {
-  const env = { ...process.env, ISKRA_HOME: hermesHome || process.env.ISKRA_HOME || '' }
+  const env = { ...process.env, HERMES_HOME: hermesHome || process.env.HERMES_HOME || '' }
   const key = pathEnvKey(env)
 
   env[key] = storeFirstPath(env[key] || '', { currentEnv: env })
@@ -448,7 +448,7 @@ function spawnPowerShell(scriptPath, args, { emit, stageName, abortSignal, herme
       fullArgs,
       hiddenWindowsChildOptions({
         stdio: ['ignore', 'pipe', 'pipe'],
-        // Pass ISKRA_HOME through so install.ps1 respects the caller's
+        // Pass HERMES_HOME through so install.ps1 respects the caller's
         // choice rather than re-computing the default.
         env: installerEnv(hermesHome)
       })

@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Optional
 
 from gateway.whatsapp_identity import expand_whatsapp_aliases, normalize_whatsapp_identifier
-from iskra_constants import get_default_hermes_root, get_hermes_dir, get_hermes_home
+from hermes_constants import get_default_hermes_root, get_hermes_dir, get_hermes_home
 from utils import atomic_json_write, file_cache_version
 
 logger = logging.getLogger(__name__)
@@ -37,18 +37,18 @@ MAX_FAILED_ATTEMPTS = 5             # Failed approvals before lockout
 DECLINE_DEDUPE_SECONDS = 24 * 3600  # One polite decline per (platform, sender) per window (#88028)
 
 # Default pairing directory override. Deliberately ``None``: an eagerly computed
-# path would freeze the ISKRA_HOME/profile context at gateway boot, ignoring later
-# context-local overrides, so the gateway and ``iskra pairing`` CLI wrote different
+# path would freeze the HERMES_HOME/profile context at gateway boot, ignoring later
+# context-local overrides, so the gateway and ``hermes pairing`` CLI wrote different
 # directories. ``_default_pairing_dir()`` resolves fresh per call; tests patch this.
 PAIRING_DIR = None
 
 
 # Default (non-profile-scoped) pairing directory. Left unresolved (``None``) here rather than computed
 # eagerly: this module is imported once by the long-lived gateway process at container/process boot, and
-# computing the path eagerly freezes it to whatever ISKRA_HOME/profile context existed at that exact import
+# computing the path eagerly freezes it to whatever HERMES_HOME/profile context existed at that exact import
 # moment for the rest of the process's lifetime -- even if a context-local override (see
-# iskra_constants.set_hermes_home_override) is established afterward. A freshly-started, short-lived
-# process (e.g. the ``iskra pairing`` CLI) re-imports this module later with the final environment already
+# hermes_constants.set_hermes_home_override) is established afterward. A freshly-started, short-lived
+# process (e.g. the ``hermes pairing`` CLI) re-imports this module later with the final environment already
 # in place, so it never observes the stale value -- the resulting asymmetry is what made pending pairing
 # codes issued by the gateway unrecoverable while CLI-side writes to the same directory kept working
 # (NousResearch/hermes-agent#93449). ``_default_pairing_dir()`` below resolves this fresh on every call in
@@ -65,11 +65,11 @@ def _allowlist_env_for_platform(platform: str) -> Optional[str]:
     Approving a code also writes the user into an already-configured allowlist (revoke removes
     them) so the operator's list stays the visible source of truth. Platforms without one (or with
     no allowlist configured) keep the pairing store as the sole grant record (authz union). See
-    #23778. Discovers plugins first: ``iskra pairing approve`` runs in a CLI process that may not
+    #23778. Discovers plugins first: ``hermes pairing approve`` runs in a CLI process that may not
     have loaded them yet."""
     platform = (platform or "").lower().strip()
     with contextlib.suppress(Exception):
-        from iskra_cli.plugins import discover_plugins
+        from hermes_cli.plugins import discover_plugins
         discover_plugins()  # idempotent
     with contextlib.suppress(Exception):
         from gateway.platform_env import authz_field
@@ -146,7 +146,7 @@ def _configured_allowlist(platform: str):
 def _write_allowlist_env(env_var: str, ids: list) -> None:
     """Best-effort persist (empty list removes the key); the pairing store grant still authorizes via the union."""
     with contextlib.suppress(Exception):
-        from iskra_cli.config import save_env_value, remove_env_value
+        from hermes_cli.config import save_env_value, remove_env_value
         save_env_value(env_var, ",".join(ids)) if ids else remove_env_value(env_var)
 
 
@@ -254,7 +254,7 @@ def _load_json_file(path: Path) -> dict:
     except PermissionError as e:
         try:
             # Surface this loudly: a 0600 file owned by a different user (classic Docker symptom: `docker
-            # exec` runs as root and writes the file, then the gateway process — running as `iskra` after
+            # exec` runs as root and writes the file, then the gateway process — running as `hermes` after
             # gosu drop — can't read it) would otherwise be swallowed by the generic OSError branch below,
             # silently leaving the user marked unauthorized. See issue #10270.
             st = path.stat()
@@ -264,9 +264,9 @@ def _load_json_file(path: Path) -> dict:
         euid = os.geteuid() if hasattr(os, "geteuid") else "n/a"  # no geteuid on Windows
         logger.warning(
             "Pairing file %s exists but is not readable as uid=%s (%s; %s). "
-            "If you ran `docker exec <container> iskra pairing approve ...` as root, "
+            "If you ran `docker exec <container> hermes pairing approve ...` as root, "
             "re-run with `docker exec -u hermes <container> ...` and "
-            "chown the existing file to the iskra user, or restart the "
+            "chown the existing file to the hermes user, or restart the "
             "container so the entrypoint can fix ownership.",
             path, euid, owner_info, e,
         )
@@ -338,7 +338,7 @@ class PairingStore:
 
     Files per platform: ``{platform}-pending.json``, ``{platform}-approved.json``, plus
     shared ``_rate_limits.json``. With ``profile="<name>"`` storage resolves from that
-    profile's ISKRA_HOME exactly as ``iskra -p <name> pairing ...`` does, so multiplex
+    profile's HERMES_HOME exactly as ``hermes -p <name> pairing ...`` does, so multiplex
     gateways and profile-scoped CLI approvals share one whitelist.
     """
 
@@ -391,7 +391,7 @@ class PairingStore:
         The file lock is taken FIRST: ``is_approved`` runs on the gateway event loop under
         ``self._lock``, so holding it while waiting (up to 10 s) on another process would stall
         every chat on that loop. ``is_approved`` never takes the file lock, so the order is safe."""
-        from iskra_cli.auth import _file_lock
+        from hermes_cli.auth import _file_lock
         with _file_lock(
             self._dir / ".lock", _dir_lock_holder(self._dir), 10.0,
             f"Timed out waiting for the pairing store lock ({self._dir})",

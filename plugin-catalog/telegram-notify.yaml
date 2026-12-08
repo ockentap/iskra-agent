@@ -12,7 +12,7 @@ description: >-
   delivery to that one chat; Telegram-origin lifecycle and approval-prompt copies (and, when
   notify_on_approval_response is enabled, Telegram-origin approval-response copies) are suppressed
   because the core Telegram gateway already delivers them in that chat; token and state are
-  stored 0600 under ISKRA_HOME/telegram-notify.
+  stored 0600 under HERMES_HOME/telegram-notify.
 maintainer: madpower2000
 tier: community
 category: automation

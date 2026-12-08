@@ -27,7 +27,7 @@ import pytest
 def _isolate_env(tmp_path, monkeypatch):
     hermes_home = tmp_path / ".hermes"
     hermes_home.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     monkeypatch.delenv("SECURITY_GUIDANCE_BLOCK", raising=False)
     monkeypatch.delenv("SECURITY_GUIDANCE_DISABLE", raising=False)
     yield hermes_home
@@ -250,7 +250,7 @@ class TestPreToolCallHook:
 class TestPluginDiscovery:
     def test_manifest_declares_registered_hooks(self):
         """Manifest metadata must use the field consumed by plugin discovery."""
-        import iskra_yaml as yaml
+        import hermes_yaml as yaml
 
         plugin_dir = _repo_root() / "plugins" / "security-guidance"
         manifest = yaml.safe_load(

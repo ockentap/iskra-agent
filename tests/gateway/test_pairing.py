@@ -62,7 +62,7 @@ class TestProfileScopedDiscovery:
         global_dir.mkdir(parents=True)
 
         # A profile's store anchors to the hermes ROOT, not the current
-        # ISKRA_HOME — the current home may itself be a profile, and nesting
+        # HERMES_HOME — the current home may itself be a profile, and nesting
         # profiles inside profiles is how a `-p work` CLI and its gateway end
         # up reading different files. Patch that seam, not get_hermes_home.
         with patch("gateway.pairing.PAIRING_DIR", global_dir), patch(
@@ -70,7 +70,7 @@ class TestProfileScopedDiscovery:
         ):
             store = PairingStore(profile="alice")
             # Scoped under the mocked root's profile dir, using the same
-            # consolidated layout a standalone `iskra -p alice` resolves —
+            # consolidated layout a standalone `hermes -p alice` resolves —
             # and provably distinct from the module-global PAIRING_DIR.
             assert store._dir == home / "profiles" / "alice" / "platforms" / "pairing"
             assert store._dir != global_dir
@@ -379,7 +379,7 @@ class TestApprovalFlow:
             json.dumps("15551234567@s.whatsapp.net"),
             encoding="utf-8",
         )
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
 
         approved_path = tmp_path / "whatsapp-approved.json"
         approved_path.write_text(
@@ -510,7 +510,7 @@ class TestRevoke:
             assert store.is_approved("telegram", "user1") is False
 
     def test_revoke_from_other_store_is_not_undone_by_inflight_approval(self, tmp_path, monkeypatch):
-        """Dashboard requests and the ``iskra pairing`` CLI each build their own store, so
+        """Dashboard requests and the ``hermes pairing`` CLI each build their own store, so
         an approval that read approved.json before a revoke landed must not write it back."""
         with patch("gateway.pairing.PAIRING_DIR", tmp_path), \
                 patch("gateway.pairing._sync_allowlist_add"), patch("gateway.pairing._sync_allowlist_remove"):
@@ -718,9 +718,9 @@ class TestProfileScopedStorage:
 
     def test_default_store_uses_global_dir(self, tmp_path, monkeypatch):
         """PairingStore() (no profile) keeps the legacy global path so the
-        ``iskra pairing`` CLI continues to work without a profile context."""
-        from iskra_constants import get_hermes_home
-        monkeypatch.setattr("iskra_constants.get_hermes_home", lambda: tmp_path)
+        ``hermes pairing`` CLI continues to work without a profile context."""
+        from hermes_constants import get_hermes_home
+        monkeypatch.setattr("hermes_constants.get_hermes_home", lambda: tmp_path)
         # Re-import PAIRING_DIR (it's a module-level constant resolved at
         # import time) so the test exercises the right path. We patch it
         # rather than re-importing so the assertion is unambiguous.
@@ -734,10 +734,10 @@ class TestProfileScopedStorage:
         """Regression test for #93449.
 
         PairingStore() (no profile) must not freeze its directory to
-        whatever ISKRA_HOME resolved to the first time this module's
+        whatever HERMES_HOME resolved to the first time this module's
         default path was computed. A long-lived process (the gateway,
         started once at container/process boot) can construct a
-        PairingStore before ISKRA_HOME/profile context is fully
+        PairingStore before HERMES_HOME/profile context is fully
         established; a later store in the same process must still pick up
         the real, current value instead of being stuck with a stale one.
         Deliberately does not patch PAIRING_DIR directly, unlike the sibling
@@ -747,17 +747,17 @@ class TestProfileScopedStorage:
         first_home = tmp_path / "first"
         second_home = tmp_path / "second"
 
-        monkeypatch.setattr("iskra_constants.get_hermes_home", lambda: first_home)
+        monkeypatch.setattr("hermes_constants.get_hermes_home", lambda: first_home)
         first_store = PairingStore()
         assert first_store._dir == first_home / "platforms" / "pairing"
 
-        monkeypatch.setattr("iskra_constants.get_hermes_home", lambda: second_home)
+        monkeypatch.setattr("hermes_constants.get_hermes_home", lambda: second_home)
         second_store = PairingStore()
         assert second_store._dir == second_home / "platforms" / "pairing"
 
     def test_profile_store_uses_profiles_subdir(self, tmp_path, monkeypatch):
         """Explicit profile stores use that profile's normal Hermes layout."""
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         store = PairingStore(profile="yangyang")
         assert store.profile == "yangyang"
         expected = tmp_path / "profiles" / "yangyang" / "platforms" / "pairing"
@@ -767,10 +767,10 @@ class TestProfileScopedStorage:
         assert expected.is_dir()
 
     def test_profile_store_matches_profile_cli_home(self, tmp_path, monkeypatch):
-        """Gateway and ``iskra -p`` must resolve the same pairing store."""
-        from iskra_constants import get_hermes_dir
+        """Gateway and ``hermes -p`` must resolve the same pairing store."""
+        from hermes_constants import get_hermes_dir
 
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         profile_home = tmp_path / "profiles" / "coder"
         profile_home.mkdir(parents=True)
 
@@ -785,9 +785,9 @@ class TestProfileScopedStorage:
 
     def test_default_profile_store_is_global_store(self, tmp_path, monkeypatch):
         """Multiplexing must not invent a ``profiles/default`` store."""
-        from iskra_constants import get_hermes_dir
+        from hermes_constants import get_hermes_dir
 
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         expected = get_hermes_dir(
             "platforms/pairing",
             "pairing",
@@ -801,7 +801,7 @@ class TestProfileScopedStorage:
         self, tmp_path, monkeypatch
     ):
         """Existing approvals survive either profile directory layout."""
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         profile_home = tmp_path / "profiles" / "coder"
         legacy_dir = profile_home / "pairing"
         consolidated_dir = profile_home / "platforms" / "pairing"
@@ -824,7 +824,7 @@ class TestProfileScopedStorage:
     def test_profile_approval_does_not_leak_to_global(self, tmp_path, monkeypatch):
         """Approving in a profile-scoped store must not appear in the global
         store — and vice versa. This is the whole point of the fix."""
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         with patch("gateway.pairing.PAIRING_DIR", tmp_path):
             global_store = PairingStore()
             profile_store = PairingStore(profile="yangyang")
@@ -843,7 +843,7 @@ class TestProfileScopedStorage:
     def test_profile_uses_distinct_rate_limit_file(self, tmp_path, monkeypatch):
         """Rate-limit state is per-profile, not shared globally — otherwise
         one profile's flood would lock out the other profile's users."""
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         with patch("gateway.pairing.PAIRING_DIR", tmp_path):
             global_store = PairingStore()
             profile_store = PairingStore(profile="yangyang")

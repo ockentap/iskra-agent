@@ -1,7 +1,7 @@
 """E2E tests for the per-profile MCP lifecycle RPCs (mcp.servers.*).
 
 These drive the real registered gateway handlers against a real temp
-``ISKRA_HOME`` with named profile dirs — no mocks of the config/mcp layer — and
+``HERMES_HOME`` with named profile dirs — no mocks of the config/mcp layer — and
 assert that every write lands in the RIGHT profile's ``config.yaml`` / ``.env``
 and NEVER leaks into the launch (default) profile.
 
@@ -22,18 +22,18 @@ from tui_gateway import server
 
 @pytest.fixture
 def hermes_root(tmp_path, monkeypatch):
-    """A temp ISKRA_HOME root with two named profiles: 'work' and 'other'.
+    """A temp HERMES_HOME root with two named profiles: 'work' and 'other'.
 
-    Pointing ISKRA_HOME at a dir outside ~/.hermes makes it the profile ROOT
+    Pointing HERMES_HOME at a dir outside ~/.hermes makes it the profile ROOT
     (get_default_hermes_root's Docker/custom branch), so named profiles live at
     ``<root>/profiles/<name>/`` and the launch/default profile is ``<root>``.
     """
     root = tmp_path / "hermes_home"
     (root / "profiles" / "work").mkdir(parents=True)
     (root / "profiles" / "other").mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(root))
+    monkeypatch.setenv("HERMES_HOME", str(root))
     # Make sure no stale process-wide home override leaks in from another test.
-    from iskra_constants import get_hermes_home_override
+    from hermes_constants import get_hermes_home_override
 
     assert get_hermes_home_override() is None
     return root
@@ -51,7 +51,7 @@ def _result(resp):
 
 def _read_yaml(path: Path) -> dict:
     """Read a config.yaml directly for assertions (test-side, not the guarded loader)."""
-    import iskra_yaml as yaml
+    import hermes_yaml as yaml
 
     if not path.is_file():
         return {}
@@ -211,7 +211,7 @@ def test_status_does_not_mix_launch_runtime_into_another_profile(hermes_root):
 
 def test_status_includes_named_profile_runtime_in_multiplex(hermes_root):
     from agent.secret_scope import is_multiplex_active, set_multiplex_active
-    from iskra_constants import (
+    from hermes_constants import (
         hermes_home_key,
         reset_hermes_home_override,
         set_hermes_home_override,
@@ -381,7 +381,7 @@ def test_add_requires_transport(hermes_root):
 
 def _catalog_http_entry(*, auth: str | None = None):
     """A real HTTP catalog entry. Assertions compare the saved block to this manifest."""
-    from iskra_cli.mcp_catalog import list_catalog
+    from hermes_cli.mcp_catalog import list_catalog
 
     for entry in list_catalog():
         if entry.transport.type != "http" or not entry.transport.url:
@@ -420,7 +420,7 @@ def test_oauth_catalog_add_follows_routed_profile_not_payload(hermes_root):
     """OAuth add sends {name, preset} only. requestGatewayForAgent carries the
     profile as routing metadata, so the write follows the bound scope."""
     from agent.secret_scope import is_multiplex_active, set_multiplex_active
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
     entry = _catalog_http_entry(auth="oauth")
     routed = hermes_root / "profiles" / "work"
@@ -491,8 +491,8 @@ def test_unknown_preset_returns_4063_and_writes_nothing(hermes_root):
 
 
 def test_cli_preset_still_fills_transport_when_not_in_catalog(hermes_root):
-    from iskra_cli import mcp_config
-    from iskra_cli.mcp_catalog import get_entry
+    from hermes_cli import mcp_config
+    from hermes_cli.mcp_catalog import get_entry
 
     preset_name = next(
         name for name in mcp_config._MCP_PRESETS if get_entry(name) is None
@@ -519,7 +519,7 @@ def test_default_profile_add_when_profile_omitted(hermes_root):
             {"name": "rootsvc", "config": {"command": "rootsvc-bin"}},
         )
     )
-    # Omitted profile → launch/default profile == ISKRA_HOME root config.yaml.
+    # Omitted profile → launch/default profile == HERMES_HOME root config.yaml.
     default_cfg = _read_yaml(root / "config.yaml")
     assert "rootsvc" in default_cfg.get("mcp_servers", {})
     # ...and NOT in a named profile.
@@ -533,7 +533,7 @@ def test_test_resolves_env_refs_from_requested_profile_secret_scope(hermes_root,
     secret scope, not the launch process's ``os.environ`` (the default profile's value) — the
     Desktop MCP setup "Test connection" otherwise reports green against the wrong credential.
     ``os.environ`` is never mutated by the scope."""
-    from iskra_cli import mcp_config
+    from hermes_cli import mcp_config
 
     work = hermes_root / "profiles" / "work"
     (work / ".env").write_text("ALPHA_ONLY_TOKEN=work-token\n", encoding="utf-8")

@@ -303,7 +303,7 @@ def test_idle_tick_reprobes_a_degraded_store_and_clears_it(cron_store, monkeypat
 @pytest.mark.platforms("posix")  # POSIX mode bits; root ignores them
 @pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="root bypasses directory modes")
 def test_unwritable_store_is_shown_in_cron_status_and_announced_once(cron_store, monkeypatch, capsys, caplog):
-    """`iskra cron status` probes the store itself (a real 0500 dir) and leads with the red
+    """`hermes cron status` probes the store itself (a real 0500 dir) and leads with the red
     headline + fix; the gateway posts ONE home-channel notice on entry, naming the store, the
     error and since-when, to the served profile owning the store. "recovered" waits out the repeat
     window and is dropped if the store degrades again meanwhile, so the last notice always matches
@@ -311,7 +311,7 @@ def test_unwritable_store_is_shown_in_cron_status_and_announced_once(cron_store,
     from types import SimpleNamespace
     from gateway import cron_store_notices
     from gateway.cron_store_notices import install_cron_store_notices
-    from iskra_cli import cron as cron_cli
+    from hermes_cli import cron as cron_cli
 
     from cron import scheduler
 
@@ -389,7 +389,7 @@ def test_unwritable_store_is_shown_in_cron_status_and_announced_once(cron_store,
     (profile / "cron").symlink_to(cron_dir, target_is_directory=True)
     runner = SimpleNamespace(_send_home_channel_message=send, _served_profile_homes={"p": profile},
                              _served_home_channel_transports=lambda: iter([("p", "telegram", None, home, object())]))
-    monkeypatch.setattr("iskra_constants.get_routing_process_hermes_home", lambda: cron_store / "launch")
+    monkeypatch.setattr("hermes_constants.get_routing_process_hermes_home", lambda: cron_store / "launch")
     # A manual loop clock: the real one-hour "recovered" window only elapses when the test says
     # so, so every case below is decided by event order, never by wall-clock timing.
     loop = asyncio.new_event_loop()

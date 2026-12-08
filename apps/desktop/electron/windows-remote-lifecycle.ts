@@ -8,7 +8,7 @@ import { WINDOWS_NO_REPARSE_PS, windowsHelperArgv } from './windows-runtime-comm
 
 const LOCKFILE_SCHEMA_VERSION = 2
 const PROTOCOL_VERSION = 1
-const READY_RE = /^ISKRA_(?:BACKEND|DASHBOARD)_READY port=(\d+)/gm
+const READY_RE = /^HERMES_(?:BACKEND|DASHBOARD)_READY port=(\d+)/gm
 const READY_POLL_INTERVAL_MS = 750
 
 function psLiteral(value) {
@@ -127,10 +127,10 @@ async function probeWindowsFiles(ssh, explicitHermesPath = '') {
     '}',
     `$explicit=${explicit}`,
     'if($explicit){Assert-NoReparse $explicit $false;$explicitPython=[IO.Path]::Combine([IO.Path]::GetDirectoryName($explicit), "python.exe");Assert-NoReparse $explicitPython $true}',
-    // ISKRA_HOME is only trusted when it names a directory on the REMOTE: a stale User-scope
+    // HERMES_HOME is only trusted when it names a directory on the REMOTE: a stale User-scope
     // value (older install.ps1 persisted one) or a client path leaked over SSH otherwise fails
     // assertSafeRemoteHome as "Unsafe remote Hermes home" (#118988).
-    '$hermesHome=$env:ISKRA_HOME',
+    '$hermesHome=$env:HERMES_HOME',
     'if(-not $hermesHome -or -not (Test-Path -LiteralPath $hermesHome -PathType Container)){$hermesHome=Join-Path $env:LOCALAPPDATA "hermes"}',
     'Assert-NoReparse $hermesHome $true',
     '$candidate=[IO.Path]::Combine($hermesHome, "hermes-agent\\venv\\Scripts\\hermes.exe")',
@@ -865,7 +865,7 @@ async function connectWindowsRemote(deps) {
     spawned = await atomicWindowsSpawn(
       ssh,
       runtime,
-      // The backend trusts a dev renderer's http origin only from the ISKRA_DESKTOP_DEV_SERVER it
+      // The backend trusts a dev renderer's http origin only from the HERMES_DESKTOP_DEV_SERVER it
       // inherits; the runtime helper sets it from devServer, as the POSIX spawn command does.
       JSON.stringify({ ownershipId, spawnNonce, profile, hermesPath: runtime.hermesPath, devServer }),
       {

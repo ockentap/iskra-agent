@@ -22,7 +22,7 @@ from agent import memory_caller_scope, secret_scope
 from gateway.config import GatewayConfig, Platform
 from gateway.run import GatewayRunner, _profile_runtime_scope
 from gateway.session import SessionSource
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 
 
 class _RecordingAgent:
@@ -57,7 +57,7 @@ def _profile_b(tmp_path, monkeypatch) -> Path:
     prof_b = default_home / "profiles" / "b"
     prof_b.mkdir(parents=True)
     (prof_b / ".env").write_text("HINDSIGHT_LLM_API_KEY=key-of-b\n")
-    monkeypatch.setenv("ISKRA_HOME", str(default_home))
+    monkeypatch.setenv("HERMES_HOME", str(default_home))
     return prof_b
 
 
@@ -66,9 +66,9 @@ async def test_reset_runs_memory_cleanup_and_session_hooks_under_the_owning_prof
     prof_b = _profile_b(tmp_path, monkeypatch)
     key = "agent:b:telegram:dm:1"
     seen: dict = {}
-    monkeypatch.setattr("iskra_cli.lifecycle.finalize_session",
+    monkeypatch.setattr("hermes_cli.lifecycle.finalize_session",
                         lambda **_kw: seen.__setitem__("finalize", str(get_hermes_home())))
-    monkeypatch.setattr("iskra_cli.lifecycle.invoke_hook", lambda name, **_kw: seen.__setitem__(name, (
+    monkeypatch.setattr("hermes_cli.lifecycle.invoke_hook", lambda name, **_kw: seen.__setitem__(name, (
         str(get_hermes_home()), (secret_scope.current_secret_scope() or {}).get("HINDSIGHT_LLM_API_KEY"))))
     runner = _runner({key: prof_b})
     runner._agent_cache[key] = (_RecordingAgent(seen, prof_b), "sig")
@@ -111,7 +111,7 @@ async def test_reset_gateway_events_reach_only_the_owning_profile_hooks(tmp_path
     names the owner of the session that ended, so a source that routes elsewhere (no profile on it)
     must not move the hooks either."""
     from gateway.hooks import HookRegistry, ProfileHookRegistries
-    from iskra_constants import hermes_home_key
+    from hermes_constants import hermes_home_key
 
     prof_b = _profile_b(tmp_path, monkeypatch)
     key = "agent:b:telegram:dm:1"

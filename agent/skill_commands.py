@@ -9,7 +9,7 @@ from collections import OrderedDict
 from pathlib import Path
 from typing import Any, Dict, Mapping, Optional
 
-from iskra_constants import display_hermes_home
+from hermes_constants import display_hermes_home
 from agent.prompt_cache_boundary import register_stable_prefix
 from agent.skill_preprocessing import load_skills_config as _load_skills_config, preprocess_skill_content
 from agent.skill_utils import AMBIGUOUS_SKILL_PREFIX
@@ -50,7 +50,7 @@ _skill_commands_sig_by_key: dict[tuple, tuple] = {}
 _publish_lock = threading.Lock()
 # ``\w`` keeps Unicode letters (CJK, Cyrillic) so a ``name: 小说拆条`` skill registers ``/小说拆条``
 # instead of slugging to "" and being dropped (#12351); Telegram's ``[a-z0-9_]`` menu limit is
-# applied by iskra_cli/commands_platforms.py, not here.
+# applied by hermes_cli/commands_platforms.py, not here.
 _SKILL_INVALID_CHARS = re.compile(r"[^\w-]")
 _SKILL_MULTI_HYPHEN = re.compile(r"-{2,}")
 
@@ -130,9 +130,9 @@ def _resolve_skill_commands_platform() -> Optional[str]:
     """
     try:
         from gateway.session_context import get_session_env
-        resolved_platform = os.getenv("ISKRA_PLATFORM") or get_session_env("ISKRA_SESSION_PLATFORM")
+        resolved_platform = os.getenv("HERMES_PLATFORM") or get_session_env("HERMES_SESSION_PLATFORM")
     except Exception:
-        resolved_platform = os.getenv("ISKRA_PLATFORM")
+        resolved_platform = os.getenv("HERMES_PLATFORM")
     return resolved_platform or None
 
 
@@ -146,7 +146,7 @@ def _resolve_skill_commands_home() -> str:
     profile's skill list cached, so ``get_skill_commands()`` reported a cache miss for skills that only
     exist under the new profile (#88023).
     """
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     return str(get_hermes_home())
 
 
@@ -371,7 +371,7 @@ def skill_command_collision_note(name: str) -> Optional[str]:
     built-in handlers), and the ``/skills`` listing plus the command palette render the note so
     the skipped skill is explained where the user looks, not only in the log.
     """
-    from iskra_cli.commands import resolve_command, retired_command
+    from hermes_cli.commands import resolve_command, retired_command
     cmd_name = slugify_skill_name(name)
     # A retired name stays reserved: it answers its rename notice on every surface.
     if not cmd_name or (resolve_command(cmd_name) is None and retired_command(cmd_name) is None):
@@ -495,7 +495,7 @@ def published_scopes_signature() -> tuple:
     Only command maps/catalogs refetch; a conversation's stored system prompt is never rebuilt.
     """
     from agent.runtime_cwd import reset_session_cwd, set_session_cwd
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     with _publish_lock:
         keys = list(_skill_commands_by_key)
     scopes = sorted({(home, project) for _platform, home, project in keys if home})[:_MAX_WATCHED_SCOPES]
@@ -578,10 +578,10 @@ def get_plugin_skill_commands() -> dict[str, dict[str, Any]]:
     config-only disable takes effect without a rescan.
     """
     from agent.skill_utils import get_disabled_skill_names
-    from iskra_cli.plugins import discover_plugins, get_plugin_manager
-    from iskra_cli.plugins_content import plugin_skill_owners
-    from iskra_cli.plugins_discovery import _get_disabled_plugins
-    from iskra_constants import get_hermes_home
+    from hermes_cli.plugins import discover_plugins, get_plugin_manager
+    from hermes_cli.plugins_content import plugin_skill_owners
+    from hermes_cli.plugins_discovery import _get_disabled_plugins
+    from hermes_constants import get_hermes_home
 
     discover_plugins()  # no-op once this home is discovered
     manager = get_plugin_manager()
@@ -856,7 +856,7 @@ def build_preloaded_skills_prompt(
 ) -> tuple[str, list[str], list[str]]:
     """Load skills for session-wide CLI/TUI preloading; returns (prompt_text,
     loaded_skill_names, missing_identifiers). Disabled skills count as missing:
-    this path bypasses the scan-time filter, and ``iskra -s <skill>`` must not
+    this path bypasses the scan-time filter, and ``hermes -s <skill>`` must not
     force-load an operator-disabled skill. *excluded_loaded_names* are canonical
     names the session already carries (skills.auto_load): they resolve as loaded
     but are not rendered again.
@@ -884,7 +884,7 @@ def resolve_auto_load_skills(user_config: dict | None = None) -> list[str]:
     empty when unset, malformed, or the config is unreadable."""
     if user_config is None:
         try:
-            from iskra_cli.config import load_config_readonly
+            from hermes_cli.config import load_config_readonly
             user_config = load_config_readonly()
         except Exception:
             return []
@@ -905,9 +905,9 @@ def build_auto_load_prompt(
 
     *home_override* makes home resolution EXPLICIT (same seam as ``build_skills_system_prompt``): the config,
     the disabled list and the ``<home>/skills`` lookup all resolve under that home, so a gateway build thread
-    that lost the ISKRA_HOME ContextVar cannot pin the launch profile's skills into another profile's prompt.
+    that lost the HERMES_HOME ContextVar cannot pin the launch profile's skills into another profile's prompt.
     """
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     if _skills_off():
         return "", [], []
     home_token = set_hermes_home_override(str(home_override)) if home_override is not None else None

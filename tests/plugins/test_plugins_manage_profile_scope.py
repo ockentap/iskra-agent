@@ -21,7 +21,7 @@ def test_plugins_manage_profile_reads_that_profiles_dir(tmp_path, monkeypatch):
     )
 
     # Route the profile name the handler resolves to our temp home.
-    from iskra_cli import profiles
+    from hermes_cli import profiles
 
     monkeypatch.setattr(profiles, "get_profile_dir", lambda name: profile_home)
 
@@ -41,13 +41,13 @@ def test_plugins_manage_profile_reads_that_profiles_dir(tmp_path, monkeypatch):
 
     # The override must not leak: an unscoped call after this one resolves the
     # launch profile again.
-    from iskra_constants import get_hermes_home_override
+    from hermes_constants import get_hermes_home_override
 
     assert get_hermes_home_override() is None
 
 
 def test_plugins_manage_unknown_profile_errors(tmp_path, monkeypatch):
-    from iskra_cli import profiles
+    from hermes_cli import profiles
 
     missing = tmp_path / "profiles" / "ghost"
     monkeypatch.setattr(profiles, "get_profile_dir", lambda name: missing)

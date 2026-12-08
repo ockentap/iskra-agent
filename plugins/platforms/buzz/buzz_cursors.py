@@ -8,14 +8,14 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 _SEEN_CAP = 500  # per-channel de-dupe set bound (events)
-_CURSOR_STATE_SUBDIR = "buzz"  # per-channel cursors survive a restart under ISKRA_HOME
+_CURSOR_STATE_SUBDIR = "buzz"  # per-channel cursors survive a restart under HERMES_HOME
 _CURSOR_STATE_FILENAME = "channel-cursors.json"
 
 
 class BuzzCursorMixin:
     @staticmethod
     def _cursor_path() -> Path:
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
         return get_hermes_home() / _CURSOR_STATE_SUBDIR / _CURSOR_STATE_FILENAME
 
     def _load_cursors(self) -> None:

@@ -62,7 +62,7 @@ def main():
             'gateway:\n  multiplex_profiles: false\nauxiliary:\n  title_generation:\n    enabled: false\n',
             encoding='utf-8')
         env = hermes_child_env(('PATH', 'LANG', 'TZ'))
-        env.update(HOME=str(home), USERPROFILE=str(home), ISKRA_HOME=str(state),
+        env.update(HOME=str(home), USERPROFILE=str(home), HERMES_HOME=str(state),
                    PYTHONPATH=str(repo), PYTHONUNBUFFERED='1')
         with args.output.with_suffix('.log').open('w', encoding='utf-8') as log:
             process = subprocess.Popen(

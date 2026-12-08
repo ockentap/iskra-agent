@@ -2,7 +2,7 @@
 
 Runs commands in Vercel cloud sandboxes through the shared ``BaseEnvironment``
 shell contract. With persistence enabled, task-scoped snapshot ids are stored
-under ``ISKRA_HOME`` and new sandboxes are restored from them on task reuse.
+under ``HERMES_HOME`` and new sandboxes are restored from them on task reuse.
 """
 
 from __future__ import annotations
@@ -21,8 +21,8 @@ from typing import TYPE_CHECKING, Any
 
 import httpx
 
-from iskra_cli.config_defaults import DEFAULT_VERCEL_IMAGE
-from iskra_constants import get_hermes_home
+from hermes_cli.config_defaults import DEFAULT_VERCEL_IMAGE
+from hermes_constants import get_hermes_home
 from tools.environments.base import BaseEnvironment, _update_json_store
 from tools.environments.base_output import _ThreadedProcessHandle
 from tools.environments.file_sync import FileSyncManager, iter_sync_files, quoted_rm_command

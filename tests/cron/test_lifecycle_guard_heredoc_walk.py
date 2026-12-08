@@ -43,13 +43,13 @@ def test_prefixed_inert_heredoc_body_path_not_walked_as_script(tmp_path):
     ("python3 - <<'PY' | grep x | sh", "x = 1\nbash {big}", True),
     ("python3 - <<'PY'; bash <<'SH'", "print(1)\nPY\nbash {big}\nSH", True),
     ("env -S 'bash -s' python3 <<'PY'", "bash {big}", True),
-    ("cat <<'PY' | sort --compress-program=sh", "iskra gateway restart", True),
-    ("timeout 600 python3 - <<'PY' 2>&1 | grep -v x", "import os\nos.system('iskra gateway restart')", True),
+    ("cat <<'PY' | sort --compress-program=sh", "hermes gateway restart", True),
+    ("timeout 600 python3 - <<'PY' 2>&1 | grep -v x", "import os\nos.system('hermes gateway restart')", True),
     # A later command on the line may run what the first one wrote, and a path-qualified filter is
     # whatever that file is (an earlier revision of this fix allowed all three).
-    ("cat <<'PY' > run.sh; f=run.sh; bash \"$f\"", "iskra gateway restart", True),
-    ("cat <<'PY' | cat > run.sh && bash run.sh", "iskra gateway restart", True),
-    ("cat <<'PY' | ./grep", "iskra gateway restart", True),
+    ("cat <<'PY' > run.sh; f=run.sh; bash \"$f\"", "hermes gateway restart", True),
+    ("cat <<'PY' | cat > run.sh && bash run.sh", "hermes gateway restart", True),
+    ("cat <<'PY' | ./grep", "hermes gateway restart", True),
 ])
 def test_heredoc_body_belongs_to_its_owner_through_wrappers_and_pipes(tmp_path, opener, body, blocked):
     """A wrapped (`timeout 600 python3 - <<'PY'`) or filter-piped Python heredoc that only reads a
@@ -102,7 +102,7 @@ class TestCodeConsumerBodyVisibleToLifecycleScan:
         """#88336 semantics unchanged: a cat-owned body is documentation, not a command."""
         command = (
             "cat > /tmp/runbook.txt <<'EOF'\n"
-            "a human can run: iskra gateway restart\n"
+            "a human can run: hermes gateway restart\n"
             "EOF"
         )
         assert guard(command, cwd="/tmp") is False
@@ -122,7 +122,7 @@ def test_mentioned_data_file_that_cannot_be_scanned_is_not_a_verdict(tmp_path, m
     in 64+ remote-read misses (a markdown table of paths) or be a live SQLite database: each is
     "nothing to scan", never a block (#113944). The same file *executed* still fails closed."""
     from cron import lifecycle_guard
-    from iskra_cli.sqlite_safe_read import connect_tracked
+    from hermes_cli.sqlite_safe_read import connect_tracked
 
     minified = tmp_path / "minified.json"
     minified.write_text("[" + "1," * 40000 + "1]", encoding="utf-8")
@@ -165,7 +165,7 @@ def test_unscannable_own_cron_script_raises_named_refusal(tmp_path, shape):
     """A cron job whose OWN script is oversized or a live SQLite database fails closed with the
     named "could not scan" refusal, never the misattributed "contains a gateway lifecycle command"."""
     from cron.lifecycle_guard import GatewayLifecycleBlocked, check_gateway_lifecycle
-    from iskra_cli.sqlite_safe_read import connect_tracked
+    from hermes_cli.sqlite_safe_read import connect_tracked
 
     if shape == "oversized":
         script, conn = _big_file(tmp_path), None

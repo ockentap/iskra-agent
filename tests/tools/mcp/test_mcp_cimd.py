@@ -29,7 +29,7 @@ pytest.importorskip(
 )
 
 from tools.mcp.oauth import (
-    IskraTokenStorage,
+    HermesTokenStorage,
     _CIMD_CLIENT_METADATA_URL,
     _CIMD_PORTS,
     _CIMD_REDIRECT_HOSTS,
@@ -95,7 +95,7 @@ def test_document_declares_every_callback_hermes_can_build(tmp_path, monkeypatch
     ``_build_client_metadata`` so pydantic's URL serialization — not an
     f-string that merely resembles it — is what gets compared.
     """
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     declared = set(_document()["redirect_uris"])
 
     for host in _CIMD_REDIRECT_HOSTS:
@@ -150,10 +150,10 @@ def test_generated_redirect_uri_is_registered_in_the_document(tmp_path, monkeypa
     be holding all of them; the invariant itself is covered port-by-port,
     without binding, by the document tests above.
     """
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     cfg: dict = {}
 
-    _configure_callback_port(cfg, IskraTokenStorage("srv"))
+    _configure_callback_port(cfg, HermesTokenStorage("srv"))
     if "_cimd_url" not in cfg:
         pytest.skip("every pinned CIMD port is held by another process")
     metadata = _build_client_metadata(cfg)
@@ -167,9 +167,9 @@ def test_generated_redirect_uri_is_registered_in_the_document(tmp_path, monkeypa
 # ---------------------------------------------------------------------------
 
 def test_eligible_flow_gets_a_pinned_port(tmp_path, monkeypatch, private_ports):
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
 
-    result = _maybe_use_cimd({}, IskraTokenStorage("srv"))
+    result = _maybe_use_cimd({}, HermesTokenStorage("srv"))
 
     assert result is not None
     url, port = result
@@ -184,9 +184,9 @@ def test_pinned_port_is_held_until_the_callback_adopts_it(
     bound rather than being probed and released."""
     import tools.mcp.oauth as mod
 
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
 
-    result = _maybe_use_cimd({}, IskraTokenStorage("srv"))
+    result = _maybe_use_cimd({}, HermesTokenStorage("srv"))
     assert result is not None
     port = result[1]
 
@@ -209,9 +209,9 @@ def test_pinned_socket_survives_the_ephemeral_eviction_cap(
     """
     import tools.mcp.oauth as mod
 
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
 
-    result = _maybe_use_cimd({}, IskraTokenStorage("srv"))
+    result = _maybe_use_cimd({}, HermesTokenStorage("srv"))
     assert result is not None
     pinned = result[1]
 
@@ -232,10 +232,10 @@ def test_pinned_socket_survives_the_ephemeral_eviction_cap(
 def test_concurrent_servers_get_different_pinned_ports(
     tmp_path, monkeypatch, private_ports
 ):
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
 
     ports = {
-        _maybe_use_cimd({}, IskraTokenStorage(f"srv-{i}"))[1]
+        _maybe_use_cimd({}, HermesTokenStorage(f"srv-{i}"))[1]
         for i in range(len(private_ports))
     }
 
@@ -245,7 +245,7 @@ def test_occupied_port_moves_to_the_next_in_the_range(
     tmp_path, monkeypatch, private_ports
 ):
     """Another profile mid-login holds a port; we take a different one."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     squatter = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     try:
         squatter.bind(("127.0.0.1", private_ports[0]))
@@ -254,7 +254,7 @@ def test_occupied_port_moves_to_the_next_in_the_range(
         pytest.skip(f"could not occupy port {private_ports[0]}")
 
     try:
-        result = _maybe_use_cimd({}, IskraTokenStorage("srv"))
+        result = _maybe_use_cimd({}, HermesTokenStorage("srv"))
     finally:
         squatter.close()
 
@@ -264,10 +264,10 @@ def test_occupied_port_moves_to_the_next_in_the_range(
 def test_self_hosted_document_url_overrides_the_default(
     tmp_path, monkeypatch, private_ports
 ):
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     cfg = {"client_metadata_url": "https://example.com/my-cimd.json"}
 
-    result = _maybe_use_cimd(cfg, IskraTokenStorage("srv"))
+    result = _maybe_use_cimd(cfg, HermesTokenStorage("srv"))
 
     assert result is not None
     assert result[0] == "https://example.com/my-cimd.json"
@@ -297,14 +297,14 @@ def test_config_that_conflicts_with_the_document_falls_back_to_dcr(
 ):
     """Each of these asks for an identity or a callback the document can't
     present."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
 
-    assert _maybe_use_cimd(dict(cfg), IskraTokenStorage("srv")) is None
+    assert _maybe_use_cimd(dict(cfg), HermesTokenStorage("srv")) is None
 
 def test_dashboard_flow_falls_back_to_dcr(tmp_path, monkeypatch, private_ports):
     """The dashboard redirects to its own public URL, which no static
     document can declare — it is per-deployment."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     from tools.mcp.dashboard_oauth import DashboardOAuthFlow, dashboard_oauth_flow
 
     flow = DashboardOAuthFlow(
@@ -316,7 +316,7 @@ def test_dashboard_flow_falls_back_to_dcr(tmp_path, monkeypatch, private_ports):
 
     cfg: dict = {}
     with dashboard_oauth_flow(flow):
-        _configure_callback_port(cfg, IskraTokenStorage("srv"))
+        _configure_callback_port(cfg, HermesTokenStorage("srv"))
 
     assert "_cimd_url" not in cfg
     assert cfg["redirect_uri"] == flow.redirect_uri
@@ -324,8 +324,8 @@ def test_dashboard_flow_falls_back_to_dcr(tmp_path, monkeypatch, private_ports):
 def test_existing_registration_falls_back_to_dcr(tmp_path, monkeypatch, private_ports):
     """A stored client_id is bound to the redirect URI it registered with;
     switching to CIMD now would invalidate it."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-    storage = IskraTokenStorage("srv")
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    storage = HermesTokenStorage("srv")
     storage._client_info_path().parent.mkdir(parents=True, exist_ok=True)
     storage._client_info_path().write_text('{"client_id": "dcr-issued"}')
 
@@ -334,7 +334,7 @@ def test_existing_registration_falls_back_to_dcr(tmp_path, monkeypatch, private_
 def test_exhausted_port_range_falls_back_to_dcr(tmp_path, monkeypatch, private_ports):
     """With every pinned port held elsewhere, the flow reverts to an
     ephemeral port and no CIMD client_id."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     squatters = []
     try:
         for port in private_ports:
@@ -348,7 +348,7 @@ def test_exhausted_port_range_falls_back_to_dcr(tmp_path, monkeypatch, private_p
 
     try:
         cfg: dict = {}
-        port = _configure_callback_port(cfg, IskraTokenStorage("srv"))
+        port = _configure_callback_port(cfg, HermesTokenStorage("srv"))
     finally:
         for sock in squatters:
             sock.close()
@@ -363,10 +363,10 @@ def test_more_servers_than_pinned_ports_all_get_cimd(
     """Providers are built per configured server, well before any browser
     flow runs, so the size of the port range must not cap how many servers
     can use CIMD."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
 
     results = [
-        _maybe_use_cimd({}, IskraTokenStorage(f"srv-{i}"))
+        _maybe_use_cimd({}, HermesTokenStorage(f"srv-{i}"))
         for i in range(len(private_ports) + 3)
     ]
 
@@ -399,8 +399,8 @@ def test_cached_metadata_decides_whether_to_pin(
     long after Hermes fixes the redirect URI. Metadata cached by an earlier
     connection closes that gap, so a known DCR-only server keeps the reserved
     ephemeral port it has always used instead of a guessable fixed one."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-    storage = IskraTokenStorage("srv")
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    storage = HermesTokenStorage("srv")
     _cache_server_metadata(storage, supports_cimd=supports_cimd)
 
     cfg: dict = {}
@@ -412,10 +412,10 @@ def test_cached_metadata_decides_whether_to_pin(
 def test_unknown_server_still_gets_a_document(tmp_path, monkeypatch, private_ports):
     """No cached metadata means a first-ever connect, where guessing CIMD is
     the only way to ever use it."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
 
     cfg: dict = {}
-    _configure_callback_port(cfg, IskraTokenStorage("srv"))
+    _configure_callback_port(cfg, HermesTokenStorage("srv"))
 
     assert cfg["_cimd_url"] == _CIMD_CLIENT_METADATA_URL
 
@@ -425,8 +425,8 @@ def test_cached_pinned_port_is_not_handed_to_a_sibling_server(
     """An earlier CIMD login leaves its pinned port in the registration on
     disk. Restoring it must also claim it, or the next server picks the same
     one and the two flows fight over one listener."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-    settled = IskraTokenStorage("settled")
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    settled = HermesTokenStorage("settled")
     settled._client_info_path().parent.mkdir(parents=True, exist_ok=True)
     settled._client_info_path().write_text(json.dumps({
         "client_id": _CIMD_CLIENT_METADATA_URL,
@@ -434,7 +434,7 @@ def test_cached_pinned_port_is_not_handed_to_a_sibling_server(
     }))
 
     restored = _configure_callback_port({}, settled)
-    fresh = _maybe_use_cimd({}, IskraTokenStorage("fresh"))
+    fresh = _maybe_use_cimd({}, HermesTokenStorage("fresh"))
 
     assert restored == private_ports[0]
     assert fresh is not None
@@ -445,7 +445,7 @@ def test_cached_pinned_port_is_not_handed_to_a_sibling_server(
 # ---------------------------------------------------------------------------
 
 def test_manager_omits_the_url_when_disabled(tmp_path, monkeypatch):
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     _set_interactive_stdin(monkeypatch)
     from tools.mcp.oauth_manager import MCPOAuthManager
 
@@ -473,7 +473,7 @@ def test_sdk_chooses_cimd_only_when_the_server_advertises_it(
 ):
     """Closes the loop on the handoff: feed what Hermes configured into the
     SDK's own branch condition rather than asserting on our side of it."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     _set_interactive_stdin(monkeypatch)
     from mcp.client.auth.utils import should_use_client_metadata_url
     from tools.mcp.oauth_manager import MCPOAuthManager
@@ -489,7 +489,7 @@ def test_sdk_chooses_cimd_only_when_the_server_advertises_it(
 
 def test_manager_forwards_the_document_url(tmp_path, monkeypatch, private_ports):
     """The manager is the path live MCP connections actually take."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     _set_interactive_stdin(monkeypatch)
     from tools.mcp.oauth_manager import MCPOAuthManager, reset_manager_for_tests
 
@@ -538,7 +538,7 @@ def _provider_rejected_at_token_endpoint(tmp_path, monkeypatch, client_id):
 def test_rejected_document_stops_being_presented(tmp_path, monkeypatch, private_ports):
     """A server that fetched our document and refused it would loop if we
     kept sending the same client_id, so the retry drops to DCR."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
 
     provider = _provider_rejected_at_token_endpoint(
         tmp_path, monkeypatch, _CIMD_CLIENT_METADATA_URL
@@ -553,20 +553,20 @@ def test_rejected_document_stays_rejected_after_a_restart(
 ):
     """The in-memory drop dies with the process; a fresh one would walk back
     into the same refusal without a marker on disk."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
 
     _provider_rejected_at_token_endpoint(
         tmp_path, monkeypatch, _CIMD_CLIENT_METADATA_URL
     )
-    storage = IskraTokenStorage("srv")
+    storage = HermesTokenStorage("srv")
 
     assert storage.cimd_rejected()
     assert _maybe_use_cimd({}, storage) is None
 
 def test_reauthorizing_clears_the_rejection(tmp_path, monkeypatch, private_ports):
-    """`iskra mcp login` wipes stored state, so a fixed document is retried."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-    storage = IskraTokenStorage("srv")
+    """`hermes mcp login` wipes stored state, so a fixed document is retried."""
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    storage = HermesTokenStorage("srv")
     storage.mark_cimd_rejected()
 
     storage.remove()
@@ -578,14 +578,14 @@ def test_rejected_dcr_client_leaves_cimd_available(
     tmp_path, monkeypatch, private_ports
 ):
     """A dead DCR registration says nothing about our document."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
 
     provider = _provider_rejected_at_token_endpoint(
         tmp_path, monkeypatch, "dcr-issued-id"
     )
 
     assert provider.context.client_metadata_url == _CIMD_CLIENT_METADATA_URL
-    assert not IskraTokenStorage("srv").cimd_rejected()
+    assert not HermesTokenStorage("srv").cimd_rejected()
 
 # ---------------------------------------------------------------------------
 # Diagnosing a refusal the protocol gives us no signal for

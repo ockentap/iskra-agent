@@ -14,10 +14,10 @@ from collections import deque
 from pathlib import Path
 from typing import IO, Callable, Protocol
 
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from tools.environments.fd_wait import open_fd_waiter
 from tools.results import head_tail_split, truncation_notice
-from iskra_cli._subprocess_compat import windows_hide_flags
+from hermes_cli._subprocess_compat import windows_hide_flags
 
 # Sentinel capacity for full-fidelity capture: large enough that the collector
 # never evicts, so bounded and unbounded modes share one code path.
@@ -205,7 +205,7 @@ class _BoundedOutputCollector:
 def _new_output_collector(proc, bounded_capture: bool, control_marker: str = "") -> _BoundedOutputCollector:
     """Build the collector for one ``_wait_for_process`` call. ``bounded_capture`` (foreground
     terminal path only) caps retention at ``tool_output.max_bytes`` and tees overflow to a
-    spill file under ``$ISKRA_HOME/cache/terminal-output`` (created only on actual overflow;
+    spill file under ``$HERMES_HOME/cache/terminal-output`` (created only on actual overflow;
     spills older than 7 days are pruned opportunistically). Otherwise the collector is
     effectively unbounded so internal consumers keep full-fidelity output."""
     if not bounded_capture:

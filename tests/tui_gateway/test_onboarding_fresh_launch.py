@@ -10,7 +10,7 @@ import pytest
 
 from agent import onboarding_record
 from session_rules.onboarding_flow import PENDING, Answered, Facts, Shown
-from iskra_cli.config import read_user_config_raw
+from hermes_cli.config import read_user_config_raw
 from persistence.conversation.messages import NewMessage
 from tui_gateway import server
 
@@ -22,7 +22,7 @@ def root(tmp_path, monkeypatch) -> Path:
     home = tmp_path / ".hermes"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr(server, "_hermes_home", str(home))
     monkeypatch.setattr(server, "_db", None)
     monkeypatch.setattr("agent.onboarding_facts.read_facts", lambda **kw: FACTS)
@@ -47,7 +47,7 @@ def client(root, monkeypatch):
 
     monkeypatch.setitem(server._methods, "session.resume", resume)
     monkeypatch.setitem(server._methods, "prompt.submit", submit)
-    from iskra_cli.process_identity import serving_local_desktop
+    from hermes_cli.process_identity import serving_local_desktop
     with serving_local_desktop(True):  # the local Desktop's requests: only it starts a first run
         yield calls
 

@@ -24,7 +24,7 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
-      label: 'Using Iskra',
+      label: 'Using Hermes',
       collapsed: true,
       items: [
         'user-guide/cli',
@@ -185,7 +185,7 @@ const sidebars: SidebarsConfig = {
                     'user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code',
                     'user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex',
                     'user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-computer-use',
-                    'user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-iskra-agent',
+                    'user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent',
                   ],
                 },
                 {
@@ -606,7 +606,7 @@ const sidebars: SidebarsConfig = {
                     'user-guide/skills/optional/software-development/software-development-ast-grep',
                     'user-guide/skills/optional/software-development/software-development-code-wiki',
                     'user-guide/skills/optional/software-development/software-development-grill-me',
-                    'user-guide/skills/optional/software-development/software-development-iskra-agent-skill-authoring',
+                    'user-guide/skills/optional/software-development/software-development-hermes-agent-skill-authoring',
                     'user-guide/skills/optional/software-development/software-development-inspecting-hermes-desktop-dom',
                     'user-guide/skills/optional/software-development/software-development-node-inspect-debugger',
                     'user-guide/skills/optional/software-development/software-development-pr-lens',

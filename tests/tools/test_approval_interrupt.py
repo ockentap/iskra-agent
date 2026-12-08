@@ -43,12 +43,12 @@ class TestApprovalInterrupt:
         set_interrupt(False)
         self._saved_env = {
             k: os.environ.get(k)
-            for k in ("ISKRA_GATEWAY_SESSION", "ISKRA_YOLO_MODE",
-                      "ISKRA_SESSION_KEY")
+            for k in ("HERMES_GATEWAY_SESSION", "HERMES_YOLO_MODE",
+                      "HERMES_SESSION_KEY")
         }
-        os.environ.pop("ISKRA_YOLO_MODE", None)
-        os.environ["ISKRA_GATEWAY_SESSION"] = "1"
-        os.environ["ISKRA_SESSION_KEY"] = self.SESSION_KEY
+        os.environ.pop("HERMES_YOLO_MODE", None)
+        os.environ["HERMES_GATEWAY_SESSION"] = "1"
+        os.environ["HERMES_SESSION_KEY"] = self.SESSION_KEY
 
     def teardown_method(self):
         from tools.context import set_interrupt

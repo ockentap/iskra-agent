@@ -19,11 +19,11 @@ Two invariants pinned here:
 import json
 import logging
 
-import iskra_cli.auth as auth_mod
-from iskra_cli import auth_nous
+import hermes_cli.auth as auth_mod
+from hermes_cli import auth_nous
 from agent.credential_pool import CredentialPool, PooledCredential
 
-from tests.iskra_cli.test_auth_nous_provider import _invoke_jwt, _setup_nous_auth
+from tests.hermes_cli.test_auth_nous_provider import _invoke_jwt, _setup_nous_auth
 
 
 def test_forced_refresh_adopts_peer_rotation_instead_of_reposting(tmp_path, monkeypatch):
@@ -40,7 +40,7 @@ def test_forced_refresh_adopts_peer_rotation_instead_of_reposting(tmp_path, monk
         ).isoformat(),
         expires_in=3600,
     )
-    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
     posts = []
 

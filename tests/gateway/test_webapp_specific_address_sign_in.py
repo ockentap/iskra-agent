@@ -28,9 +28,9 @@ BINDS = ("0.0.0.0", ADDRESS)
 @pytest.fixture
 def stub_sign_in(monkeypatch):
     """The stub identity provider, the only sign-in a mount finds; the shared app state restored after."""
-    from iskra_cli import web_server
-    from iskra_cli.dashboard_auth import clear_providers, register_provider
-    from tests.iskra_cli.conftest_dashboard_auth import StubAuthProvider
+    from hermes_cli import web_server
+    from hermes_cli.dashboard_auth import clear_providers, register_provider
+    from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider
 
     for key in ("bound_host", "bound_port", "auth_required", "trusted_public_hosts", "trusted_public_origins",
                 "loopback_companion"):
@@ -43,7 +43,7 @@ def stub_sign_in(monkeypatch):
 
 def _mount(tmp_path, bind: str, public_url: str = "") -> GatewayDashboardMount:
     """The gateway's dashboard mount for a Webapp bound to *bind*, as ``start_gateway_api`` builds it."""
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
 
     dist = tmp_path / f"dist-{bind.replace(':', '_')}"
     dist.mkdir(parents=True, exist_ok=True)
@@ -147,13 +147,13 @@ def test_a_specific_address_checks_the_host_a_wildcard_bind_cannot(tmp_path, stu
 def test_a_dashboard_bound_to_the_address_after_the_mount_closed_refuses_a_loopback_host(tmp_path, stub_sign_in):
     """The loopback socket goes with the mount: a standalone dashboard bound to the same address later
     in the process (no loopback socket) refuses a loopback Host through the real Host check, as main does."""
-    from iskra_cli import web_server
+    from hermes_cli import web_server
 
     async def scenario() -> dict:
         mount = _mount(tmp_path, ADDRESS)
         await mount.ensure()
         await mount.close()
-        web_server.app.state.bound_host = ADDRESS  # as ``iskra dashboard --host <address>`` binds it
+        web_server.app.state.bound_host = ADDRESS  # as ``hermes dashboard --host <address>`` binds it
         transport = httpx.ASGITransport(app=web_server.app, client=REMOTE_PEER)
         async with httpx.AsyncClient(transport=transport, base_url=f"http://{ADDRESS}:{PORT}") as client:
             return {host: (await client.get("/api/status", headers={"Host": host})).status_code
@@ -165,7 +165,7 @@ def test_a_dashboard_bound_to_the_address_after_the_mount_closed_refuses_a_loopb
 
 
 def test_without_a_sign_in_provider_a_specific_address_is_refused_like_a_wildcard_bind(tmp_path, stub_sign_in):
-    from iskra_cli.dashboard_auth import clear_providers
+    from hermes_cli.dashboard_auth import clear_providers
 
     clear_providers()
 
@@ -183,7 +183,7 @@ def test_without_a_sign_in_provider_a_specific_address_is_refused_like_a_wildcar
 
 @pytest.mark.parametrize("origin", [f"http://{ADDRESS}:{PORT}", f"http://127.0.0.1:{PORT}", None])
 def test_the_socket_host_and_origin_checks_admit_the_webapps_own_pages_like_a_wildcard_bind(origin):
-    from iskra_cli.web_server_boundary import ws_client_reason, ws_host_origin_reason
+    from hermes_cli.web_server_boundary import ws_client_reason, ws_host_origin_reason
 
     host = (origin or f"http://{ADDRESS}:{PORT}").split("//")[1]
     headers = {"host": host, **({"origin": origin} if origin else {})}
@@ -198,7 +198,7 @@ def test_the_socket_host_and_origin_checks_admit_the_webapps_own_pages_like_a_wi
 def test_a_page_on_another_site_or_port_cannot_open_the_socket_at_a_specific_address():
     """A page on another loopback port is refused on both binds; a page on another site is refused
     by a specific address's Origin check, where a wildcard bind leaves it to the credential check."""
-    from iskra_cli.web_server_boundary import ws_host_origin_reason
+    from hermes_cli.web_server_boundary import ws_host_origin_reason
 
     def reason(bind: str, origin: str):
         state = types.SimpleNamespace(bound_host=bind, bound_port=PORT, auth_required=True,

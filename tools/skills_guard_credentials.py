@@ -12,7 +12,7 @@ import tokenize
 
 # The Hermes name must sit inside the load_dotenv / dotenv_values call's own arguments, not in a trailing
 # comment or a later statement. A regex cannot balance parens, so the span is spelled out for the call plus 3
-# nested levels (pitfall 12 is ``load_dotenv(join(environ.get("ISKRA_HOME", expanduser("~/.hermes")), ...))``).
+# nested levels (pitfall 12 is ``load_dotenv(join(environ.get("HERMES_HOME", expanduser("~/.hermes")), ...))``).
 def _closed(depth: int) -> str:  # a balanced (...) group at most *depth* levels deep
     return r'\([^()\n]*\)' if depth == 1 else rf'\((?:[^()\n]|{_closed(depth - 1)})*\)'
 
@@ -23,10 +23,10 @@ def _open_prefix(depth: int) -> str:  # text inside an open group, possibly ente
 
 # Case-sensitive, and ``.hermes`` must be a whole path segment, so ``.hermes-project.env``, ``myapp.hermes.env``
 # or a ``hermes_home_env_path`` variable do not match. Prose that quotes the call ("Never call
-# ``load_dotenv(ISKRA_HOME/.env)``") matches too: that is a caution the user confirms, not a hard block.
+# ``load_dotenv(HERMES_HOME/.env)``") matches too: that is a caution the user confirms, not a hard block.
 SKILL_ONLY_PATTERNS = [(re.compile(
     rf'\b(?:load_dotenv|dotenv_values)\s*\({_open_prefix(4)}'
-    r'(?:ISKRA_HOME|get_hermes_home|[~/\\"\']\.(?:hermes|iskra)(?:[/\\"\']|$))'),
+    r'(?:HERMES_HOME|get_hermes_home|[~/\\"\']\.(?:hermes|hermes)(?:[/\\"\']|$))'),
     "hermes_env_dotenv", "high", "exfiltration", "loads the Hermes .env (every key of the profile) into the script")]
 _ENV_READ_IDS = frozenset({"python_getenv_secret", "python_environ_get_secret"})
 # The name a getenv / environ.get / environ[...] call reads: its first argument only, so a provider name in a
@@ -66,13 +66,13 @@ def model_provider_key_names() -> frozenset:
     secret provider entries of ``OPTIONAL_ENV_VARS`` (``OPENROUTER_API_KEY`` is declared only there), kept
     only where the child-env scrub removes them. A name the scrub passes on purpose
     (``CLAUDE_CODE_OAUTH_TOKEN``, #55878) does reach the skill, so reading it stays medium."""
-    from iskra_cli.auth import PROVIDER_REGISTRY
-    from iskra_cli.config import OPTIONAL_ENV_VARS
-    from tools.environments.local_env_policy import _ISKRA_PROVIDER_ENV_BLOCKLIST
+    from hermes_cli.auth import PROVIDER_REGISTRY
+    from hermes_cli.config import OPTIONAL_ENV_VARS
+    from tools.environments.local_env_policy import _HERMES_PROVIDER_ENV_BLOCKLIST
     names = {var.upper() for pconfig in PROVIDER_REGISTRY.values() for var in pconfig.api_key_env_vars}
     names.update(name.upper() for name, meta in OPTIONAL_ENV_VARS.items()
                  if meta.get("category") == "provider" and meta.get("password"))
-    return frozenset(names & {n.upper() for n in _ISKRA_PROVIDER_ENV_BLOCKLIST})
+    return frozenset(names & {n.upper() for n in _HERMES_PROVIDER_ENV_BLOCKLIST})
 
 
 def raise_provider_key_reads(findings: list, lines: list, in_text: list | None = None) -> None:

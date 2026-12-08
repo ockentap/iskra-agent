@@ -21,7 +21,7 @@ on:
         default: ''
       strict_acceptance:
         description: >-
-          Acceptance runs only: known_failure owners whose gaps FAIL this run instead of xfailing ('upd-txn', a comma list, or '1' for every gap). Sets ISKRA_E2E_STRICT_ACCEPTANCE for the E2E suites (tests/e2e/core/_pending_fixes.py).
+          Acceptance runs only: known_failure owners whose gaps FAIL this run instead of xfailing ('upd-txn', a comma list, or '1' for every gap). Sets HERMES_E2E_STRICT_ACCEPTANCE for the E2E suites (tests/e2e/core/_pending_fixes.py).
         type: string
         required: false
         default: ''
@@ -31,7 +31,7 @@ on:
     inputs:
       strict_acceptance:
         description: >-
-          Acceptance runs only: known_failure owners whose gaps FAIL this run instead of xfailing ('upd-txn', a comma list, or '1' for every gap). Sets ISKRA_E2E_STRICT_ACCEPTANCE for the E2E suites (tests/e2e/core/_pending_fixes.py).
+          Acceptance runs only: known_failure owners whose gaps FAIL this run instead of xfailing ('upd-txn', a comma list, or '1' for every gap). Sets HERMES_E2E_STRICT_ACCEPTANCE for the E2E suites (tests/e2e/core/_pending_fixes.py).
         type: string
         required: false
         default: ''
@@ -122,20 +122,20 @@ jobs:
             -m "platforms and integration" -v --tb=short -rA
         env:
           SHARD: ${{ matrix.shard }}
-          ISKRA_E2E_WINDOWS_INSTALL: '1'
-          ISKRA_E2E_STRICT_ACCEPTANCE: ${{ inputs.strict_acceptance }}
+          HERMES_E2E_WINDOWS_INSTALL: '1'
+          HERMES_E2E_STRICT_ACCEPTANCE: ${{ inputs.strict_acceptance }}
           # Machine work dirs (serve.git, transcripts) stay short under runner.temp. The fake
           # user profiles live in C:\Users itself, where a real one does: the checkout carries
           # 159-character paths, so a deeper profile hits MAX_PATH where no user would (the
           # runner is disposable, so writing C:\Users is fine).
-          ISKRA_E2E_MACHINE_ROOT: ${{ runner.temp }}\wm
-          ISKRA_E2E_PROFILES_ROOT: C:\Users
-          ISKRA_E2E_ARTIFACTS: ${{ runner.temp }}\win-update-e2e
+          HERMES_E2E_MACHINE_ROOT: ${{ runner.temp }}\wm
+          HERMES_E2E_PROFILES_ROOT: C:\Users
+          HERMES_E2E_ARTIFACTS: ${{ runner.temp }}\win-update-e2e
           # test_crash_cells.py runs its whole journey (install, gateway phase, six crash cells)
           # inside one file: 840-1,000 s on its own runner (2,100-2,400 s back when every journey
           # shared one runner and queued for the gateway-phase lock).
-          ISKRA_TEST_FILE_TIMEOUT: '2400'
-          ISKRA_TEST_FILE_RETRIES: '0'
+          HERMES_TEST_FILE_TIMEOUT: '2400'
+          HERMES_TEST_FILE_RETRIES: '0'
           OPENROUTER_API_KEY: ''
           OPENAI_API_KEY: ''
           NOUS_API_KEY: ''
@@ -147,9 +147,9 @@ jobs:
         # this manifest only when it ran (tests/e2e/core/windows_update/test_crash_cells.py).
         shell: pwsh
         env:
-          ISKRA_E2E_ARTIFACTS: ${{ runner.temp }}\win-update-e2e
+          HERMES_E2E_ARTIFACTS: ${{ runner.temp }}\win-update-e2e
         run: |
-          $manifest = Join-Path $env:ISKRA_E2E_ARTIFACTS 'crash-cells-ran.txt'
+          $manifest = Join-Path $env:HERMES_E2E_ARTIFACTS 'crash-cells-ran.txt'
           if (-not (Test-Path -LiteralPath $manifest)) {
             throw "test_crash_cells.py ran no crash cells: $manifest is missing"
           }

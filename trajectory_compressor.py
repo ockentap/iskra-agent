@@ -17,7 +17,7 @@ import random
 import shutil
 import tempfile
 import time
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 import logging
 import asyncio
 from pathlib import Path
@@ -29,13 +29,13 @@ from utils import base_url_host_matches, base_url_hostname
 import fire
 from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn, TimeElapsedColumn, TimeRemainingColumn
 from rich.console import Console
-from iskra_constants import OPENROUTER_BASE_URL, get_hermes_home
+from hermes_constants import OPENROUTER_BASE_URL, get_hermes_home
 from agent.compression_marker import elide_middle
 from agent.retry_utils import jittered_backoff
-from iskra_cli.env_loader import load_hermes_dotenv
-from iskra_cli._startup_fast import project_root_str
+from hermes_cli.env_loader import load_hermes_dotenv
+from hermes_cli._startup_fast import project_root_str
 
-# Load .env from ISKRA_HOME first, then project root as a dev fallback.
+# Load .env from HERMES_HOME first, then project root as a dev fallback.
 load_hermes_dotenv(hermes_home=get_hermes_home(), project_env=Path(project_root_str()) / ".env")
 
 
@@ -311,7 +311,7 @@ class TrajectoryCompressor:
             from agent.auxiliary_client import resolve_provider_client
             client, _ = resolve_provider_client(provider, model=self.config.summarization_model)
             if client is None:
-                raise RuntimeError(f"Provider '{provider}' is not configured. Check your API key or run: iskra setup")
+                raise RuntimeError(f"Provider '{provider}' is not configured. Check your API key or run: hermes setup")
             self.client = self.async_client = None  # Not used directly
         else:
             # Custom endpoint — use config's raw base_url + api_key_env

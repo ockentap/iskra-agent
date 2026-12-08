@@ -23,7 +23,7 @@ for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
         with suppress(ValueError, TypeError):
             _stream.reconfigure(encoding="utf-8", errors="replace")
-from iskra_constants import get_bundled_skills_dir, get_hermes_home, get_optional_skills_dir
+from hermes_constants import get_bundled_skills_dir, get_hermes_home, get_optional_skills_dir
 from agent.skill_utils import ESSENTIAL_SKILLS, is_excluded_skill_path
 from tools.skill_usage import read_skill_name
 from tools.skills_sync_optional import (
@@ -33,19 +33,19 @@ from utils import atomic_write_text
 
 logger = logging.getLogger(__name__)
 
-ISKRA_HOME = get_hermes_home()
-SKILLS_DIR = ISKRA_HOME / "skills"
+HERMES_HOME = get_hermes_home()
+SKILLS_DIR = HERMES_HOME / "skills"
 MANIFEST_FILE = SKILLS_DIR / ".bundled_manifest"
 
 # Import-time snapshots backing the call-time accessors: long-lived multi-profile runtimes
-# retarget ISKRA_HOME after import, and frozen constants would resolve (and for
+# retarget HERMES_HOME after import, and frozen constants would resolve (and for
 # reset_bundled_skill() DELETE) against the wrong profile. Accessors honor an explicitly
 # patched module global and otherwise re-resolve on every call.
 # Same bug class and same fix as skills_tool (f8723c478) and skill_manager_tool (c6a3d412d): long-lived
 # multi-profile runtimes (Dashboard console, TUI/Desktop backend, cron, kanban workers) import this module
-# once under the launch ISKRA_HOME and later scope requests to a different profile via
+# once under the launch HERMES_HOME and later scope requests to a different profile via
 # set_hermes_home_override(). See #65828.
-_ISKRA_HOME_AT_IMPORT = ISKRA_HOME
+_HERMES_HOME_AT_IMPORT = HERMES_HOME
 _SKILLS_DIR_AT_IMPORT = SKILLS_DIR
 _MANIFEST_FILE_AT_IMPORT = MANIFEST_FILE
 
@@ -56,7 +56,7 @@ def _live(configured, at_import: Path, fallback) -> Path:
 
 
 def _hermes_home() -> Path:
-    return _live(ISKRA_HOME, _ISKRA_HOME_AT_IMPORT, get_hermes_home)
+    return _live(HERMES_HOME, _HERMES_HOME_AT_IMPORT, get_hermes_home)
 
 
 def _skills_dir() -> Path:
@@ -67,18 +67,18 @@ def _manifest_file() -> Path:
     return _live(MANIFEST_FILE, _MANIFEST_FILE_AT_IMPORT, lambda: _skills_dir() / ".bundled_manifest")
 
 
-# Written by `iskra profile create --no-skills` / installer `--no-skills`: sync seeds only
-# essential skills. Mirrors iskra_cli.profiles.NO_BUNDLED_SKILLS_MARKER (no CLI import here).
+# Written by `hermes profile create --no-skills` / installer `--no-skills`: sync seeds only
+# essential skills. Mirrors hermes_cli.profiles.NO_BUNDLED_SKILLS_MARKER (no CLI import here).
 NO_BUNDLED_SKILLS_MARKER = ".no-bundled-skills"
 
 
-def _get_bundled_dir() -> Path:  # ISKRA_BUNDLED_SKILLS env first, then repo-relative
-    from iskra_cli._startup_fast import project_root_str
+def _get_bundled_dir() -> Path:  # HERMES_BUNDLED_SKILLS env first, then repo-relative
+    from hermes_cli._startup_fast import project_root_str
     return get_bundled_skills_dir(Path(project_root_str()) / "skills")
 
 
 def _get_optional_dir() -> Path:
-    from iskra_cli._startup_fast import project_root_str
+    from hermes_cli._startup_fast import project_root_str
     return get_optional_skills_dir(Path(project_root_str()) / "optional-skills")
 
 
@@ -160,7 +160,7 @@ def _read_suppressed_names() -> set:
 
 def _write_manifest(entries: dict[str, str]):
     """Atomic v2 write, preserving an existing file's mode/owner (not mkstemp's 0600)."""
-    from iskra_constants import mkdir_under_hermes_home
+    from hermes_constants import mkdir_under_hermes_home
     mkdir_under_hermes_home(_manifest_file().parent)
     try:
         data = "".join(f"{n}:{h}\n" for n, h in sorted(entries.items()))
@@ -249,7 +249,7 @@ def _recover_renamed_skill(st: "_SyncState", skill_name: str, dest: Path) -> Opt
             st.say(
                 f"  ⚠ {skill_name}: upstream moved this skill to {_rel_skills_posix(dest)}, but your "
                 f"modified copy at {rel} was kept — it will not receive updates. "
-                f"Run `iskra skills reset {skill_name} --restore` to move to the new location.")
+                f"Run `hermes skills reset {skill_name} --restore` to move to the new location.")
             continue
         try:
             _move_dir(candidate, dest)
@@ -319,7 +319,7 @@ def _install_new_skill(st: _SyncState, skill_name: str, skill_src: Path, dest: P
             else:
                 st.say(
                     f"  ⚠ {skill_name}: bundled version shipped but you already have a local skill "
-                    f"by this name — yours was kept. Run `iskra skills reset {skill_name}` to "
+                    f"by this name — yours was kept. Run `hermes skills reset {skill_name}` to "
                     f"replace it with the bundled version.")
         else:
             _copy_dir(skill_src, dest)
@@ -398,7 +398,7 @@ def _seed_category_descriptions(bundled_dir: Path, only_dirs: Optional[set[Path]
 def sync_skills(quiet: bool = False) -> dict:
     """Sync bundled skills into ~/.hermes/skills/ using the manifest; returns the per-category
     result dict. Opted-out profiles seed ONLY ESSENTIAL_SKILLS (the system prompt always
-    points at ``iskra-agent``)."""
+    points at ``hermes-agent``)."""
     essential_only = (_hermes_home() / NO_BUNDLED_SKILLS_MARKER).exists()
     if essential_only and not quiet:
         print("  (profile opted out of bundled skills via .no-bundled-skills — seeding essential skills only)")
@@ -462,7 +462,7 @@ def sync_skills(quiet: bool = False) -> dict:
 def _rmtree_writable(path: Path) -> None:
     """rmtree that first makes read-only entries writable (Nix/deb/rpm keep r-x dirs; unlinking
     a child needs a writable parent, so chmod both). Scope guard: refuses anything not a STRICT
-    child of the active skills root (bad join / missing ISKRA_HOME / malicious manifest entry).
+    child of the active skills root (bad join / missing HERMES_HOME / malicious manifest entry).
 
     Handles immutable package sources (Nix store, deb/rpm installs) that preserve read-only permissions on
     copied files *and* directories (``r-xr-xr-x``). Removing a child requires write permission on its parent

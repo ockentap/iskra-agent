@@ -15,7 +15,7 @@ later than it does today.
 """
 
 import time
-from iskra_time import deadline_clock
+from hermes_time import deadline_clock
 from unittest.mock import MagicMock, patch
 
 from run_agent import AIAgent

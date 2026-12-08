@@ -5,7 +5,7 @@ import json
 import pytest
 
 from cron import jobs, executions, scheduler_authority
-from iskra_cli import gateway_client
+from hermes_cli import gateway_client
 
 
 def peer(monkeypatch, call):

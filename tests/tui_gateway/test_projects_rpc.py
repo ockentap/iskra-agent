@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 from persistence.conversation.sessions import NewSession
 from tui_gateway import server
 
@@ -167,7 +167,7 @@ def test_record_repos_persists_and_shows_zero_session_repo(tmp_path):
     repo = tmp_path / "fresh-repo"
     repo.mkdir()
 
-    # Repo-first: a scanned repo with no iskra sessions still surfaces.
+    # Repo-first: a scanned repo with no hermes sessions still surfaces.
     _call("projects.record_repos", {"repos": [{"root": str(repo), "label": "fresh-repo"}]})
 
     by_label = {r["label"]: r for r in _call("projects.discover_repos")["repos"]}
@@ -217,7 +217,7 @@ def test_remote_scan_failure_merges_instead_of_replacing_cache(tmp_path, monkeyp
     state of #81723 (regression for MEDIUM: `replace=True` was wiping on every
     call regardless of success).
     """
-    from iskra_cli import projects_db as pdb
+    from hermes_cli import projects_db as pdb
     from tui_gateway import server
 
     def _git_repo(path):
@@ -270,7 +270,7 @@ def test_remote_scan_missing_root_does_not_wipe_cache(tmp_path):
     set and DELETE-replace every cached repo that lived under it. The missing
     root must contribute nothing, and the scan must merge — never wipe.
     """
-    from iskra_cli import projects_db as pdb
+    from hermes_cli import projects_db as pdb
     from tui_gateway import server
 
     def _git_repo(path):
@@ -308,7 +308,7 @@ def test_remote_scan_missing_root_does_not_wipe_cache(tmp_path):
 
 def test_remote_scan_full_authoritative_replaces_cache(tmp_path):
     """Only a fully-walked scan may replace the stale cache."""
-    from iskra_cli import projects_db as pdb
+    from hermes_cli import projects_db as pdb
     from tui_gateway import server
 
     def _git_repo(path):
@@ -537,7 +537,7 @@ def _bind_profiles(monkeypatch, tmp_path: Path, homes: dict[str, Path]) -> None:
     gateway detects "not a real profile on this host" and stays on launch.
     """
     monkeypatch.setattr(
-        "iskra_cli.profiles.get_profile_dir",
+        "hermes_cli.profiles.get_profile_dir",
         lambda name: homes.get(name, tmp_path / "homes" / "missing" / name),
     )
 
@@ -587,7 +587,7 @@ def _serving_launch_profile(launch_home: Path):
 
 def _cached_repo_labels(home: Path) -> list[str]:
     """Labels in ``home``'s discovered-repo cache, read straight off disk."""
-    from iskra_cli import projects_db as pdb
+    from hermes_cli import projects_db as pdb
 
     with pdb.connect_closing(home / "projects.db") as conn:
         return sorted(str(entry.get("label") or "") for entry in pdb.list_discovered_repos(conn))
@@ -755,7 +755,7 @@ def test_projects_without_a_profile_stay_on_the_launch_home(monkeypatch, tmp_pat
 
     assert _cached_repo_labels(launch_home) == ["only"]
     assert not (coder_home / "projects.db").exists()
-    assert not (Path(os.environ["ISKRA_HOME"]) / "projects.db").exists()
+    assert not (Path(os.environ["HERMES_HOME"]) / "projects.db").exists()
 
 
 def test_projects_tree_leaves_messaging_sessions_to_their_own_section(monkeypatch, tmp_path):

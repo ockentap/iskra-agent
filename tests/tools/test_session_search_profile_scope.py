@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from gateway.session_policy import _ACTIVE_POLICY, SURFACES, LocalSessionPolicy
-from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_messages, seed_session
 from tools.session_search_tool import session_search
@@ -28,7 +28,7 @@ def _seed(home: Path, sid: str, text: str) -> None:
 def two_profiles(tmp_path, monkeypatch):
     root = tmp_path / ".hermes"
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("ISKRA_HOME", str(root))  # the multiplexer's launch home
+    monkeypatch.setenv("HERMES_HOME", str(root))  # the multiplexer's launch home
     eva = root / "profiles" / "eva"
     _seed(root, "s_owner", "owner secret marker")
     _seed(eva, "s_eva", "eva own marker")
@@ -101,6 +101,6 @@ def test_standalone_secondary_profile_is_unchanged(two_profiles, monkeypatch):
     _root, eva = two_profiles
     from agent import secret_scope
     monkeypatch.setattr(secret_scope, "_MULTIPLEX_ACTIVE", False)
-    monkeypatch.setenv("ISKRA_HOME", str(eva))
+    monkeypatch.setenv("HERMES_HOME", str(eva))
     result = json.loads(session_search(session_id="s_owner", profile="default"))
     assert result["success"] is True and result["messages"][0]["content"] == "owner secret marker"

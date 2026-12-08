@@ -46,8 +46,8 @@ def fake_hermes(tmp_path, monkeypatch):
 
     # Monkeypatch the resolver functions used by file_safety so each test
     # can choose which profile is "active".
-    import iskra_constants
-    monkeypatch.setattr(iskra_constants, "get_default_hermes_root", lambda: root)
+    import hermes_constants
+    monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: root)
 
     import agent.file_safety as fs
     monkeypatch.setattr(fs, "_hermes_root_path", lambda: root)
@@ -79,7 +79,7 @@ class TestResolveActiveProfileName:
 
 
     def test_falls_back_to_default_on_resolution_failure(self, fake_hermes, monkeypatch):
-        """If ISKRA_HOME resolution raises, return 'default' rather than crashing the tool."""
+        """If HERMES_HOME resolution raises, return 'default' rather than crashing the tool."""
         import agent.file_safety as fs
 
         def _boom():

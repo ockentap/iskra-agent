@@ -45,6 +45,6 @@ capabilities:
     - transform_llm_output
   provides_middleware: []
   requires_env:
-    - ISKRA_LINE_TWILIO_ACCOUNT_SID
-    - ISKRA_LINE_TWILIO_API_KEY_SID
-    - ISKRA_LINE_TWILIO_API_KEY_SECRET
+    - HERMES_LINE_TWILIO_ACCOUNT_SID
+    - HERMES_LINE_TWILIO_API_KEY_SID
+    - HERMES_LINE_TWILIO_API_KEY_SECRET

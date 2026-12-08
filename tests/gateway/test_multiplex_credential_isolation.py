@@ -99,8 +99,8 @@ def test_turn_scoped_dotenv_reload_does_not_pollute_process_env(tmp_path, monkey
 
     from agent.secret_scope import get_secret
     from gateway.run import _profile_runtime_scope
-    from iskra_cli.env_loader import load_hermes_dotenv
-    from iskra_constants import get_hermes_home
+    from hermes_cli.env_loader import load_hermes_dotenv
+    from hermes_constants import get_hermes_home
 
     profile_a = tmp_path / "profiles" / "a"
     profile_b = tmp_path / "profiles" / "b"
@@ -145,8 +145,8 @@ def test_launch_home_dotenv_still_loads_under_multiplex(tmp_path, monkeypatch):
     """
     import os
 
-    from iskra_cli.env_loader import load_hermes_dotenv
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_cli.env_loader import load_hermes_dotenv
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
     launch = tmp_path / "launch"
     routed = tmp_path / "profiles" / "routed"
@@ -154,7 +154,7 @@ def test_launch_home_dotenv_still_loads_under_multiplex(tmp_path, monkeypatch):
     routed.mkdir(parents=True)
     (launch / ".env").write_text("LAUNCH_ONLY_FALLBACK_KEY=launch-key\n", encoding="utf-8")
     (routed / ".env").write_text("LAUNCH_ONLY_FALLBACK_KEY=routed-secret\n", encoding="utf-8")
-    monkeypatch.setenv("ISKRA_HOME", str(launch))
+    monkeypatch.setenv("HERMES_HOME", str(launch))
     monkeypatch.delenv("LAUNCH_ONLY_FALLBACK_KEY", raising=False)
     ss.set_multiplex_active(True)
 
@@ -179,8 +179,8 @@ def test_launch_home_load_inside_foreign_turn_keeps_routed_cwd_out_of_process_en
     into the shared ``TERMINAL_CWD`` that the launch profile's own turns and cron jobs read."""
     import os
 
-    from iskra_cli.env_loader import load_hermes_dotenv
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_cli.env_loader import load_hermes_dotenv
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
     launch = tmp_path / "launch"
     routed = tmp_path / "profiles" / "routed"
@@ -191,7 +191,7 @@ def test_launch_home_load_inside_foreign_turn_keeps_routed_cwd_out_of_process_en
     (launch / ".env").write_text("LAUNCH_ONLY_FALLBACK_KEY=launch-key\n", encoding="utf-8")
     (launch / "config.yaml").write_text(f"terminal:\n  backend: local\n  cwd: {launch_work}\n", encoding="utf-8")
     (routed / "config.yaml").write_text(f"terminal:\n  backend: local\n  cwd: {routed_work}\n", encoding="utf-8")
-    monkeypatch.setenv("ISKRA_HOME", str(launch))
+    monkeypatch.setenv("HERMES_HOME", str(launch))
     monkeypatch.setenv("TERMINAL_CWD", str(launch_work))
     ss.set_multiplex_active(True)
 
@@ -213,7 +213,7 @@ def test_cold_profile_hydrates_external_source_without_global_env(
     from agent.secret_sources.registry import AppliedVar, ApplyReport, SourceReport
     from agent.secret_sources import registry
     from agent.secret_scope import get_secret
-    from iskra_cli import env_loader
+    from hermes_cli import env_loader
     from gateway.run import _profile_runtime_scope
 
     profile = tmp_path / "profiles" / "secondary"

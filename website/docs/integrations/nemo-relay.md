@@ -1,26 +1,26 @@
 ---
 sidebar_position: 5
 title: "NeMo Relay"
-description: "Record Iskra model and tool calls, export traces, and configure NeMo Relay plugins"
+description: "Record Hermes model and tool calls, export traces, and configure NeMo Relay plugins"
 ---
 
 # NeMo Relay
 
-[NeMo Relay](https://docs.nvidia.com/nemo/relay/v0.11.1/about-nemo-relay/overview) lets you follow a Iskra conversation through its model requests, tool calls, and delegated agents. You can see which commands ran, what they returned, which model requests were retried, and where the run spent its time.
+[NeMo Relay](https://docs.nvidia.com/nemo/relay/v0.11.1/about-nemo-relay/overview) lets you follow a Hermes conversation through its model requests, tool calls, and delegated agents. You can see which commands ran, what they returned, which model requests were retried, and where the run spent its time.
 
-Iskra supports Relay directly. Start Iskra normally; you do not need a separate Relay daemon, the `nemo-relay run` command, or a Iskra observability plugin.
+Hermes supports Relay directly. Start Hermes normally; you do not need a separate Relay daemon, the `nemo-relay run` command, or a Hermes observability plugin.
 
 Start with a local trace file, then choose whether to keep files, send traces to a dashboard, or save completed trajectories for analysis. Relay plugins can also redact exported data and add cost and resource measurements.
 
-Beyond observability, Iskra also runs model and tool calls through Relay's [middleware](https://docs.nvidia.com/nemo/relay/v0.11.1/about-nemo-relay/concepts/middleware), including asynchronous middleware. Configured plugins can inspect or modify requests and results, apply policy checks, and serve cached responses. Observability redaction is separate: it changes exported copies without changing the live model or tool payload.
+Beyond observability, Hermes also runs model and tool calls through Relay's [middleware](https://docs.nvidia.com/nemo/relay/v0.11.1/about-nemo-relay/concepts/middleware), including asynchronous middleware. Configured plugins can inspect or modify requests and results, apply policy checks, and serve cached responses. Observability redaction is separate: it changes exported copies without changing the live model or tool payload.
 
-:::note Different from Iskra Relay
-NeMo Relay handles agent observability and middleware. [Iskra Relay](../user-guide/messaging/relay.md) connects a Iskra gateway to messaging platforms.
+:::note Different from Hermes Relay
+NeMo Relay handles agent observability and middleware. [Hermes Relay](../user-guide/messaging/relay.md) connects a Hermes gateway to messaging platforms.
 :::
 
 ## What gets recorded
 
-Relay records work that passes through Iskra's `AIAgent` conversation path. That includes conversations from the CLI, TUI, Desktop, dashboard, ACP, messaging gateway, API server, scheduled and batch jobs, and the Python library when they use that path.
+Relay records work that passes through Hermes's `AIAgent` conversation path. That includes conversations from the CLI, TUI, Desktop, dashboard, ACP, messaging gateway, API server, scheduled and batch jobs, and the Python library when they use that path.
 
 | Activity | What you can inspect |
 |---|---|
@@ -30,25 +30,25 @@ Relay records work that passes through Iskra's `AIAgent` conversation path. That
 | Token usage and cost | Usage reported by the provider. The optional pricing plugin adds estimates when it has matching model prices and usable usage data. |
 | Tool calls | Tool name, call ID, arguments, returned result, timing, and managed-call outcome. For a terminal command, inspect the returned output and exit status as well: an error returned as data need not mark the span as failed. |
 | Streaming | Stream lifecycle, chunk receipt metadata, available usage and finish information, and a reconstructed final response when the provider format supports it. |
-| Delegated agents | Child Iskra sessions under the turn that started them when Iskra has that relationship. |
-| Skills, memory, and MCP | Calls made through Iskra tools, with their arguments and results. These are ordinary tool records, not a separate trace of everything inside those systems. |
+| Delegated agents | Child Hermes sessions under the turn that started them when Hermes has that relationship. |
+| Skills, memory, and MCP | Calls made through Hermes tools, with their arguments and results. These are ordinary tool records, not a separate trace of everything inside those systems. |
 
 The available fields depend on the provider, codec, plugins, and export format. OpenAI Chat Completions, OpenAI Responses, and Anthropic Messages use [provider-aware codecs](https://docs.nvidia.com/nemo/relay/v0.11.1/integrate-into-frameworks/provider-codecs). Other routes use a generic JSON projection and may lack normalized model fields.
 
 ### Reading one run
 
-Suppose you ask Iskra to investigate a failing test. In the trace, look for:
+Suppose you ask Hermes to investigate a failing test. In the trace, look for:
 
 1. **`hermes.session`** for the conversation and **`hermes.turn`** for your request.
 2. **`hermes.logical_llm_call`** for a model call, with a child for each provider attempt, such as `openai.chat_completions`.
-3. **`terminal`** or other tool scopes for the commands Iskra ran, their arguments, results, and duration.
-4. Further model calls and tools under the turn as Iskra works toward its answer. Delegated Iskras can have their own child sessions.
+3. **`terminal`** or other tool scopes for the commands Hermes ran, their arguments, results, and duration.
+4. Further model calls and tools under the turn as Hermes works toward its answer. Delegated Hermess can have their own child sessions.
 
 This lets you distinguish a slow provider request from a slow tool, or a successful tool run from a model request that needed several attempts.
 
 ### What is not automatically recorded
 
-Relay does not capture every part of Iskra or your machine. Slash commands, message delivery, voice transcription, and scheduler bookkeeping are outside this conversation path. A call to an external MCP server records the Iskra-level request and result, not the server's internal tools, subprocesses, or network activity.
+Relay does not capture every part of Hermes or your machine. Slash commands, message delivery, voice transcription, and scheduler bookkeeping are outside this conversation path. A call to an external MCP server records the Hermes-level request and result, not the server's internal tools, subprocesses, or network activity.
 
 Streaming chunk marks contain receipt metadata, not every raw text fragment. Resource measurements are optional: the resource-metrics plugin adds host/process readings, not automatic per-tool or per-sandbox accounting. See [available plugins](#available-relay-plugins).
 
@@ -62,7 +62,7 @@ You can export the same run in more than one format from one observability compo
 | [ATIF](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/atif) | A completed trajectory in JSON, organized into conversation and tool steps. It is written when the top-level agent scope closes. | Offline analysis and preparing evaluation or training datasets. |
 | [OpenTelemetry / OTLP](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/opentelemetry) | Traces sent to an OTLP collector, with separate configuration for logs and metrics. Completed spans can appear before the whole session ends. | Viewing timing, failures, and nested calls in Phoenix or another observability backend. |
 
-**Start with ATOF** if you want to check exactly what Iskra is recording. Use **OpenTelemetry** for a trace dashboard and **ATIF** for a completed trajectory file. ATIF is not a recording that can automatically replay every external tool or model call.
+**Start with ATOF** if you want to check exactly what Hermes is recording. Use **OpenTelemetry** for a trace dashboard and **ATIF** for a completed trajectory file. ATIF is not a recording that can automatically replay every external tool or model call.
 
 The [Quick Start](#quick-start-write-a-local-trace) writes ATOF. The examples below add [Phoenix](#arize-phoenix), [other OpenTelemetry collectors](#other-opentelemetry-collectors), or [ATIF](#atif-trajectories).
 
@@ -70,9 +70,9 @@ The [Quick Start](#quick-start-write-a-local-trace) writes ATOF. The examples be
 
 ### Before you start
 
-Complete the normal Iskra setup and confirm that you can run a conversation with your model provider.
+Complete the normal Hermes setup and confirm that you can run a conversation with your model provider.
 
-Iskra uses `nemo-relay>=0.11,<0.12`. Its dependency configuration installs Relay on **Python 3.14** on these platforms:
+Hermes uses `nemo-relay>=0.11,<0.12`. Its dependency configuration installs Relay on **Python 3.14** on these platforms:
 
 | Operating system | Architecture |
 |---|---|
@@ -80,13 +80,13 @@ Iskra uses `nemo-relay>=0.11,<0.12`. Its dependency configuration installs Relay
 | Linux, including glibc and musl distributions | x86_64 or ARM64 |
 | Windows | x86_64 or ARM64 |
 
-Intel Macs and Android/Termux are not supported by this integration. A missing Relay binding does not prevent Iskra from running, but Relay recording and middleware are unavailable. Use the normal Iskra install or update process rather than changing packages in its managed environment. See Relay's [support matrix](https://docs.nvidia.com/nemo/relay/v0.11.1/reference/support-matrix).
+Intel Macs and Android/Termux are not supported by this integration. A missing Relay binding does not prevent Hermes from running, but Relay recording and middleware are unavailable. Use the normal Hermes install or update process rather than changing packages in its managed environment. See Relay's [support matrix](https://docs.nvidia.com/nemo/relay/v0.11.1/reference/support-matrix).
 
-Run `iskra doctor` to check whether Relay configuration already applies to the machine. Iskra reads Relay's user and system files; the optional override below replaces only the user file. An enabled observability component can also pick up inherited OTLP endpoint settings. Review [configuration](#how-configuration-is-applied) before assuming a test will export only to a local file.
+Run `hermes doctor` to check whether Relay configuration already applies to the machine. Hermes reads Relay's user and system files; the optional override below replaces only the user file. An enabled observability component can also pick up inherited OTLP endpoint settings. Review [configuration](#how-configuration-is-applied) before assuming a test will export only to a local file.
 
 ### 1. Create the configuration file
 
-Save the following as `relay-plugins.toml` in the directory where you will start Iskra:
+Save the following as `relay-plugins.toml` in the directory where you will start Hermes:
 
 ```toml
 version = 1
@@ -109,27 +109,27 @@ filename = "events.jsonl"
 mode = "append"
 ```
 
-This writes [ATOF events](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/atof) to `./hermes-relay/events.jsonl`. Relative output paths use Iskra's working directory, not the configuration file's directory. Use an absolute output path for a service.
+This writes [ATOF events](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/atof) to `./hermes-relay/events.jsonl`. Relative output paths use Hermes's working directory, not the configuration file's directory. Use an absolute output path for a service.
 
 `enable_full_payloads = false` reduces repeated model history; it does **not** remove prompts, responses, tool arguments, or tool results. Treat the file as sensitive.
 
-### 2. Select the file and run Iskra
+### 2. Select the file and run Hermes
 
 On macOS or Linux:
 
 ```bash
-export ISKRA_NEMO_RELAY_PLUGINS_TOML="$PWD/relay-plugins.toml"
-iskra chat --oneshot -q "Use the terminal tool to run pwd, then report the result."
+export HERMES_NEMO_RELAY_PLUGINS_TOML="$PWD/relay-plugins.toml"
+hermes chat --oneshot -q "Use the terminal tool to run pwd, then report the result."
 ```
 
 On Windows PowerShell:
 
 ```powershell
-$env:ISKRA_NEMO_RELAY_PLUGINS_TOML = Join-Path (Get-Location) "relay-plugins.toml"
-iskra chat --oneshot -q "Use the terminal tool to run pwd, then report the result."
+$env:HERMES_NEMO_RELAY_PLUGINS_TOML = Join-Path (Get-Location) "relay-plugins.toml"
+hermes chat --oneshot -q "Use the terminal tool to run pwd, then report the result."
 ```
 
-The override applies to Iskra processes started from that shell. For regular use, configure Relay's user file instead, or set the override in the environment that starts your Iskra service. Restart Iskra after changing Relay configuration.
+The override applies to Hermes processes started from that shell. For regular use, configure Relay's user file instead, or set the override in the environment that starts your Hermes service. Restart Hermes after changing Relay configuration.
 
 ### 3. Check the output
 
@@ -147,15 +147,15 @@ On Windows PowerShell:
 Get-Content .\hermes-relay\events.jsonl -Tail 1
 ```
 
-Look for records named `hermes.session`, `hermes.turn`, and the model operation. If Iskra ran the requested tool, there will also be `terminal` records. Each scope normally has a start and end record with the same `uuid`; `parent_uuid` links it to its parent. The number of records depends on the run, and append mode keeps previous runs in the same file.
+Look for records named `hermes.session`, `hermes.turn`, and the model operation. If Hermes ran the requested tool, there will also be `terminal` records. Each scope normally has a start and end record with the same `uuid`; `parent_uuid` links it to its parent. The number of records depends on the run, and append mode keeps previous runs in the same file.
 
-If no file appears, run `iskra doctor` and check `iskra logs --level WARNING`. A Relay initialization failure does not necessarily stop Iskra from answering.
+If no file appears, run `hermes doctor` and check `hermes logs --level WARNING`. A Relay initialization failure does not necessarily stop Hermes from answering.
 
-Removing the override restores normal Relay discovery; it does **not** turn off a user or system exporter. To stop exporting, update the configuration that enabled the destination and restart Iskra. `OTEL_SDK_DISABLED=true` disables Relay's OTLP exporters, but not ATOF or ATIF.
+Removing the override restores normal Relay discovery; it does **not** turn off a user or system exporter. To stop exporting, update the configuration that enabled the destination and restart Hermes. `OTEL_SDK_DISABLED=true` disables Relay's OTLP exporters, but not ATOF or ATIF.
 
 ## Export to a collector
 
-Keep a local ATOF file while setting up a remote destination. It helps distinguish a Iskra recording problem from an exporter or collector problem.
+Keep a local ATOF file while setting up a remote destination. It helps distinguish a Hermes recording problem from an exporter or collector problem.
 
 ### Arize Phoenix
 
@@ -183,7 +183,7 @@ service_name = "hermes-agent"
 "openinference.project.name" = "hermes-relay"
 ```
 
-Start a fresh Iskra process and complete a request. Open [http://127.0.0.1:6006](http://127.0.0.1:6006) and select the `hermes-relay` project. Allow a few seconds for batched export. Stop the local test with `docker stop hermes-relay-phoenix`.
+Start a fresh Hermes process and complete a request. Open [http://127.0.0.1:6006](http://127.0.0.1:6006) and select the `hermes-relay` project. Allow a few seconds for batched export. Stop the local test with `docker stop hermes-relay-phoenix`.
 
 This example binds Phoenix to your machine and has no authentication. Use your collector's authentication and deployment instructions for shared installations. The Relay [OpenInference reference](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/openinference) covers the exported fields.
 
@@ -208,7 +208,7 @@ To write completed trajectories, add:
 ```toml
 [components.config.atif]
 enabled = true
-agent_name = "Iskra"
+agent_name = "Hermes"
 model_name = "unknown"
 output_directory = "./hermes-relay"
 filename_template = "trajectory-{session_id}.json"
@@ -216,11 +216,11 @@ filename_template = "trajectory-{session_id}.json"
 
 [ATIF](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/atif) writes a trajectory when its top-level agent scope closes. A long-running gateway session may therefore show turn spans before it has a completed session trajectory; see [continuous gateway sessions](#continuous-gateway-sessions).
 
-The filename uses a Relay trajectory identifier, not necessarily the ID shown by `iskra sessions`. If you need to join ATIF files to traces, use Relay's [correlation reference](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/about#correlating-trajectories-and-traces).
+The filename uses a Relay trajectory identifier, not necessarily the ID shown by `hermes sessions`. If you need to join ATIF files to traces, use Relay's [correlation reference](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/about#correlating-trajectories-and-traces).
 
 ## Available Relay plugins
 
-Relay plugins are separate from [Iskra plugins](../user-guide/features/plugins.md). Configure them in Relay's `plugins.toml`, not with `iskra plugins enable`. The following components are included in the Relay Python package used by Iskra:
+Relay plugins are separate from [Hermes plugins](../user-guide/features/plugins.md). Configure them in Relay's `plugins.toml`, not with `hermes plugins enable`. The following components are included in the Relay Python package used by Hermes:
 
 | Plugin | What it adds | Does it change live calls? |
 |---|---|---|
@@ -231,7 +231,7 @@ Relay plugins are separate from [Iskra plugins](../user-guide/features/plugins.m
 | [`adaptive`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/adaptive/about) | Prompt-cache planning, response caching, and other adaptive features. | It can. A cache hit can skip the real provider or tool call. |
 | [`nemo_guardrails`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/nemo-guardrails/about) | Legacy Guardrails policy checks. **Deprecated; do not choose it for a new setup.** | Yes; policy checks can affect live execution. |
 
-[NeMo Switchyard](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/switchyard) is a separately installed NVIDIA plugin for model routing. It is not bundled with Iskra. Use a release compatible with your Relay version and follow its installation instructions.
+[NeMo Switchyard](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/switchyard) is a separately installed NVIDIA plugin for model routing. It is not bundled with Hermes. Use a release compatible with your Relay version and follow its installation instructions.
 
 For an observability setup, start with `observability`, add `pii_redaction` if needed, and then consider pricing or resource measurements. Execution-changing plugins need testing with your actual provider and tools. Observability redaction does not sanitize response-cache contents.
 
@@ -281,28 +281,28 @@ manifest = "./plugins/example/relay-plugin.toml"
 
 The manifest path is relative to the configuration file. If the plugin documents configuration fields, put them under `[plugins.dynamic.config]`.
 
-Iskra passes configuration to Relay's plugin host, which applies its validation, compatibility, integrity, and trust rules. A manifest entry alone does not bypass those checks. Use a plugin release compatible with your Relay version and follow Relay's [installation and validation instructions](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/discoverable-plugins).
+Hermes passes configuration to Relay's plugin host, which applies its validation, compatibility, integrity, and trust rules. A manifest entry alone does not bypass those checks. Use a plugin release compatible with your Relay version and follow Relay's [installation and validation instructions](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/discoverable-plugins).
 
-Iskra does not download artifacts or install dependencies when a conversation starts. Native plugins run inside the Iskra process; worker plugins run in separate processes, but are not security sandboxes. Restart Iskra after changing the configuration and exercise the plugin's documented behavior to confirm that it works.
+Hermes does not download artifacts or install dependencies when a conversation starts. Native plugins run inside the Hermes process; worker plugins run in separate processes, but are not security sandboxes. Restart Hermes after changing the configuration and exercise the plugin's documented behavior to confirm that it works.
 
 :::caution Enforcement coverage
-Iskra can continue without Relay plugins after initialization fails. It also skips managed recording and middleware for a later overlapping turn in one session, or a model/tool call nested inside an active managed callback. Do not treat this integration as the only security boundary when every operation must be checked.
+Hermes can continue without Relay plugins after initialization fails. It also skips managed recording and middleware for a later overlapping turn in one session, or a model/tool call nested inside an active managed callback. Do not treat this integration as the only security boundary when every operation must be checked.
 :::
 
 ## How configuration is applied
 
 - Without an override, Relay reads its user file and then its system file.
-- With `ISKRA_NEMO_RELAY_PLUGINS_TOML`, the selected file replaces the user file. The system file still takes precedence.
-- Dynamic plugin records follow Relay's configuration and policy rules, not a separate Iskra loader.
+- With `HERMES_NEMO_RELAY_PLUGINS_TOML`, the selected file replaces the user file. The system file still takes precedence.
+- Dynamic plugin records follow Relay's configuration and policy rules, not a separate Hermes loader.
 - The first hosted profile initializes one Relay plugin host for the process. Other profiles in that process share its middleware, exporter destinations, plugin code, and plugin credentials.
-- Sessions remain separately scoped, but that is not separate plugin policy. Use separate Iskra processes when profiles need different destinations or trust settings.
+- Sessions remain separately scoped, but that is not separate plugin policy. Use separate Hermes processes when profiles need different destinations or trust settings.
 - Changes take effect after the process restarts. Reading a file with no enabled component or selected dynamic plugin does not by itself enable managed middleware.
 
-Run `iskra doctor` to inspect the effective file paths and validation findings. See [Relay's configuration reference](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/plugin-configuration-files) for discovery locations and merge rules.
+Run `hermes doctor` to inspect the effective file paths and validation findings. See [Relay's configuration reference](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/plugin-configuration-files) for discovery locations and merge rules.
 
 ## Continuous gateway sessions
 
-A gateway session can stay open for days. To close session-level spans and trajectories periodically, configure segmentation in Iskra's `config.yaml`:
+A gateway session can stay open for days. To close session-level spans and trajectories periodically, configure segmentation in Hermes's `config.yaml`:
 
 ```yaml
 gateway:
@@ -312,7 +312,7 @@ gateway:
       max_turns: 0
 ```
 
-Set `on_compaction: true` to rotate the Relay session scope after compaction, or set `max_turns` to a positive number to rotate after that many completed turns. Rotation happens at a turn boundary and does not reset the Iskra conversation. The defaults above leave segmentation disabled.
+Set `on_compaction: true` to rotate the Relay session scope after compaction, or set `max_turns` to a positive number to rotate after that many completed turns. Rotation happens at a turn boundary and does not reset the Hermes conversation. The defaults above leave segmentation disabled.
 
 ## Data and privacy
 
@@ -326,7 +326,7 @@ ATOF, ATIF, and OpenTelemetry can include prompts, responses, tool arguments and
 
 ### Shared metrics are separate
 
-Iskra's optional [shared metrics](../developer-guide/relay-shared-metrics.md) collect bounded usage counters rather than full conversations. Collection and remote sending have separate settings:
+Hermes's optional [shared metrics](../developer-guide/relay-shared-metrics.md) collect bounded usage counters rather than full conversations. Collection and remote sending have separate settings:
 
 ```yaml
 telemetry:
@@ -339,37 +339,37 @@ This example enables local collection, not remote sending by the shared-metrics 
 
 ## Migrate an older setup
 
-The former Iskra `observability/nemo_relay` plugin and the old `ISKRA_NEMO_RELAY_ATOF_*` / `ISKRA_NEMO_RELAY_ATIF_*` exporter variables are no longer the configuration path.
+The former Hermes `observability/nemo_relay` plugin and the old `HERMES_NEMO_RELAY_ATOF_*` / `HERMES_NEMO_RELAY_ATIF_*` exporter variables are no longer the configuration path.
 
-`iskra update` migrates supported legacy exporter variables in Iskra's `.env`. To run the migration yourself:
+`hermes update` migrates supported legacy exporter variables in Hermes's `.env`. To run the migration yourself:
 
 ```bash
-iskra migrate relay
+hermes migrate relay
 ```
 
-Use `iskra migrate relay --all-profiles` for all profile homes. Unless an explicit override is already set, the migration validates the generated configuration, writes `<iskra home>/relay-plugins.toml`, sets the override in that profile's `.env`, and comments out the old variables. The generated file replaces the user file; system configuration still applies. Restart Iskra and check the output.
+Use `hermes migrate relay --all-profiles` for all profile homes. Unless an explicit override is already set, the migration validates the generated configuration, writes `<hermes home>/relay-plugins.toml`, sets the override in that profile's `.env`, and comments out the old variables. The generated file replaces the user file; system configuration still applies. Restart Hermes and check the output.
 
-Remove the former Iskra plugin entry from `plugins.enabled` as well; the exporter migration does not do that for you. For manual migration, move exporter settings into `plugins.toml`. The [built-in plugin migration note](../user-guide/features/built-in-plugins.md#nemo-relay-native-integration-migration-note) includes a complete migrated configuration.
+Remove the former Hermes plugin entry from `plugins.enabled` as well; the exporter migration does not do that for you. For manual migration, move exporter settings into `plugins.toml`. The [built-in plugin migration note](../user-guide/features/built-in-plugins.md#nemo-relay-native-integration-migration-note) includes a complete migrated configuration.
 
 ## Troubleshooting
 
 | Symptom | Check |
 |---|---|
-| No trace file | Run `iskra doctor`, check Relay initialization warnings, and confirm the output directory is writable. If using the override, check that its file exists. |
-| File is in an unexpected directory | Relative output paths use Iskra's working directory. Use an absolute path for services. |
+| No trace file | Run `hermes doctor`, check Relay initialization warnings, and confirm the output directory is writable. If using the override, check that its file exists. |
+| File is in an unexpected directory | Relative output paths use Hermes's working directory. Use an absolute path for services. |
 | Duplicate records | A start/end pair sharing a UUID is normal. For duplicate starts or ends, check old append-mode output and whether multiple exporters target the same destination. |
-| Iskra works but a Relay plugin does not | Initialization can fail without stopping Iskra. Check validation, plugin compatibility, integrity, trust policy, and startup warnings. |
-| Configuration changes have no effect | Restart the owning Iskra process. Check system configuration and the first profile's process-wide configuration. |
+| Hermes works but a Relay plugin does not | Initialization can fail without stopping Hermes. Check validation, plugin compatibility, integrity, trust policy, and startup warnings. |
+| Configuration changes have no effect | Restart the owning Hermes process. Check system configuration and the first profile's process-wide configuration. |
 | Turns appear but the parent session does not | The session scope may still be open. End it normally or configure segmentation. |
 | A model or tool call is missing | Check overlapping turns, nested managed callbacks, work outside an agent turn, and the selected provider's codec support. |
 | Unexpected remote export | Inspect user/system configuration and inherited `OTEL_EXPORTER_OTLP_*ENDPOINT` variables. Explicit Relay endpoints and automatic export can coexist. |
 
-For more detail, enable [Relay operational logging](https://docs.nvidia.com/nemo/relay/v0.11.1/reference/operational-logging) before starting a fresh Iskra process. Relay's operational logs are separate from its exported OpenTelemetry logs.
+For more detail, enable [Relay operational logging](https://docs.nvidia.com/nemo/relay/v0.11.1/reference/operational-logging) before starting a fresh Hermes process. Relay's operational logs are separate from its exported OpenTelemetry logs.
 
 ## Related documentation
 
 - [Relay observability](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/about)
 - [Relay plugin development](https://docs.nvidia.com/nemo/relay/v0.11.1/build-plugins/about)
-- [Iskra environment variables](../reference/environment-variables.md#nemo-relay)
-- [Iskra sessions](../user-guide/sessions.md)
-- [Iskra delegation](../user-guide/features/delegation.md)
+- [Hermes environment variables](../reference/environment-variables.md#nemo-relay)
+- [Hermes sessions](../user-guide/sessions.md)
+- [Hermes delegation](../user-guide/features/delegation.md)

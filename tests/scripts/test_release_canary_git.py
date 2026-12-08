@@ -198,7 +198,7 @@ def _every_download(tag):
     version = release.release_version(tag)
     names = [
         f"releases/tag/{tag}/{app}-{version}-{os_name}-{arch}.{extension}"
-        for app in ("IskraBundled", "HermesLight")
+        for app in ("HermesBundled", "HermesLight")
         for os_name, arch, extension in (("mac", "arm64", "dmg"), ("win", "x64", "msix"), ("win", "arm64", "msix"),
                                          ("linux", "x64", "AppImage"), ("linux", "arm64", "AppImage"))
     ]

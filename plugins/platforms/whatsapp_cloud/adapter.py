@@ -51,7 +51,7 @@ from gateway.platforms.whatsapp_common import WhatsAppBehaviorMixin, _get_wsecre
 from gateway.platforms.access_policy_mixin import OPTIN_TRUTHY as _OPTIN_TRUTHY
 from gateway.platforms.media_cache import ext_for_mime
 from gateway import rich_sent_store
-from iskra_constants import get_hermes_dir, mkdir_under_hermes_home
+from hermes_constants import get_hermes_dir, mkdir_under_hermes_home
 
 logger = logging.getLogger(__name__)
 
@@ -157,7 +157,7 @@ def _optional_module(name: str, unavailable_log: str) -> Any:
         return None
 
 
-# Under the iskra dir so it survives restarts/reloads — same as the Baileys bridge.
+# Under the hermes dir so it survives restarts/reloads — same as the Baileys bridge.
 _INBOUND_MEDIA_CACHE = Path(get_hermes_dir("platforms/whatsapp_cloud/media", "whatsapp_cloud/media"))
 
 
@@ -1120,17 +1120,17 @@ class WhatsAppCloudAdapter(WhatsAppBehaviorMixin, BasePlatformAdapter):
 
 def _is_connected(config) -> bool:
     """Phone-number id + access token, from ``PlatformConfig.extra`` (YAML / env seeding) or the
-    scope-aware env reader (``iskra_cli.gateway.get_env_value`` so setup-status patches see it)."""
+    scope-aware env reader (``hermes_cli.gateway.get_env_value`` so setup-status patches see it)."""
     extra = (getattr(config, "extra", None) or {}) if config is not None else {}
     if extra.get("phone_number_id") and extra.get("access_token"):
         return True
-    import iskra_cli.gateway as gateway_mod
+    import hermes_cli.gateway as gateway_mod
     return all((gateway_mod.get_env_value(name) or "").strip()
                for name in ("WHATSAPP_CLOUD_PHONE_NUMBER_ID", "WHATSAPP_CLOUD_ACCESS_TOKEN"))
 
 
 def _interactive_setup() -> None:
-    """``iskra gateway setup`` entry: the same wizard ``iskra whatsapp-cloud`` runs."""
+    """``hermes gateway setup`` entry: the same wizard ``hermes whatsapp-cloud`` runs."""
     from .setup_wizard import run_whatsapp_cloud_setup
     run_whatsapp_cloud_setup()
 
@@ -1158,7 +1158,7 @@ def register(ctx) -> None:
         name="whatsapp_cloud", label="WhatsApp Business (Cloud)", adapter_factory=WhatsAppCloudAdapter,
         dashboard_label="WhatsApp Cloud API",
         dashboard_description="Use Hermes via Meta's hosted WhatsApp Cloud API (no local bridge).",
-        docs_url="https://ockentap.github.io/iskra-agent/docs/user-guide/messaging/whatsapp-cloud",
+        docs_url="https://ockentap.github.io/hermes-agent/docs/user-guide/messaging/whatsapp-cloud",
         check_fn=check_whatsapp_cloud_requirements, is_connected=_is_connected,
         config_connected_fn=config_connected_extra("phone_number_id", "access_token"),
         required_env=["WHATSAPP_CLOUD_PHONE_NUMBER_ID", "WHATSAPP_CLOUD_ACCESS_TOKEN"],

@@ -4,7 +4,7 @@
  *
  *   source (plain ESM js) -> import allowlist (`@hermes/plugin-sdk` / `react*`
  *   only) -> bare-specifier rewrite to live shim blobs (see sdk/runtime.ts)
- *   -> blob `import()` -> validate default IskraPlugin -> register(ctx)
+ *   -> blob `import()` -> validate default HermesPlugin -> register(ctx)
  *
  * Loading the same plugin id again disposes the previous registrations first
  * (agent rewrites a plugin file -> clean reload) — everything taken out
@@ -25,7 +25,7 @@
  * listeners) — a plugin can't crash the app, but it can do anything the app
  * can. That's acceptable for local sources (disk files can already run code),
  * and for catalog installs the trust comes from admission (human review of
- * an exact pinned SHA + the static lint in iskra_cli/plugin_validate_desktop.py),
+ * an exact pinned SHA + the static lint in hermes_cli/plugin_validate_desktop.py),
  * not from this loader. The import allowlist below is the one runtime tripwire:
  * a plugin cannot pull a second stage from a URL. The Webapp's HTTP door
  * (`/api/desktop-plugins/*`, browser-desktop-plugins.ts) counts as local: it is
@@ -44,7 +44,7 @@ import { notifyError } from '@/store/notifications'
 import { forgetPluginPreviewAccess } from '@/store/plugin-preview-grants'
 
 import { trackGatewayEventDisposers } from './events'
-import { createPluginContext, declaredCapabilities, type IskraPlugin } from './plugin'
+import { createPluginContext, declaredCapabilities, type HermesPlugin } from './plugin'
 import {
   $pluginRecords,
   dropPlugin,
@@ -409,12 +409,12 @@ export async function loadRuntimePlugin(
 
     const url = URL.createObjectURL(new Blob([rewriteSpecifiers(source)], { type: 'text/javascript' }))
 
-    let mod: { default?: IskraPlugin }
+    let mod: { default?: HermesPlugin }
     let deadline: ReturnType<typeof setTimeout> | undefined
 
     try {
       mod = await Promise.race([
-        import(/* @vite-ignore */ url) as Promise<{ default?: IskraPlugin }>,
+        import(/* @vite-ignore */ url) as Promise<{ default?: HermesPlugin }>,
         new Promise<never>((_, reject) => {
           deadline = setTimeout(
             () =>
@@ -433,7 +433,7 @@ export async function loadRuntimePlugin(
     const plugin = mod.default
 
     if (!plugin?.id || typeof plugin.register !== 'function') {
-      throw new Error(`${origin} has no valid default IskraPlugin export`)
+      throw new Error(`${origin} has no valid default HermesPlugin export`)
     }
 
     // A disk/runtime copy of a plugin that now ships BUNDLED (e.g. a

@@ -117,7 +117,7 @@ def _start_continue(runner: Any, record: dict[str, Any], unit: dict[str, Any], m
 
 
 def _profile_homes(runner: Any) -> list[tuple[str, Path]]:
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     homes = dict(getattr(runner, "_served_profile_homes", None) or {})
     primary = getattr(runner, "_primary_profile_name", None) or "default"
     homes.setdefault(primary, get_hermes_home())
@@ -126,7 +126,7 @@ def _profile_homes(runner: Any) -> list[tuple[str, Path]]:
 
 def _capacity() -> int:
     """The bound profile's ``delegation.max_concurrent_children`` minus the units THIS profile has running."""
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     from agent.subagents.background import active_count
     from agent.subagents.config import _get_max_concurrent_children
     return _get_max_concurrent_children() - active_count(home=get_hermes_home())

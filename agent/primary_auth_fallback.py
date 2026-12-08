@@ -13,7 +13,7 @@ import contextvars
 from dataclasses import dataclass
 from typing import Any, Optional
 
-from iskra_cli.auth_constants import MODEL_RATE_LIMITED_CODE
+from hermes_cli.auth_constants import MODEL_RATE_LIMITED_CODE
 
 # Private runtime-dict key stamped by the resolution-time fallback walker.
 RUNTIME_KEY = "_primary_auth_failure"
@@ -40,7 +40,7 @@ def primary_auth_failure_from_exc(exc: Any, provider: Any, backup: Any = "") -> 
 
     A quota/rate-limit cap, a retryable refusal and an entitlement (credits/subscription) code
     leave the login valid: telling the user to sign in again would send them the wrong way."""
-    from iskra_cli.auth import _ENTITLEMENT_ERROR_CODES, AuthError, is_rate_limited_auth_error
+    from hermes_cli.auth import _ENTITLEMENT_ERROR_CODES, AuthError, is_rate_limited_auth_error
 
     if not isinstance(exc, AuthError) or is_rate_limited_auth_error(exc) or exc.retryable is True:
         return None

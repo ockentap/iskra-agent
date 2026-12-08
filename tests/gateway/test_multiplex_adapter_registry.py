@@ -257,7 +257,7 @@ def _install_secondary_reconnect_context(
 
     monkeypatch.setattr(gateway_run, "_profile_runtime_scope", fake_scope)
     monkeypatch.setattr(
-        "iskra_cli.profiles.get_profile_dir", lambda name: Path("/profiles") / name
+        "hermes_cli.profiles.get_profile_dir", lambda name: Path("/profiles") / name
     )
     monkeypatch.setattr(
         "gateway.config.load_gateway_config",
@@ -277,10 +277,10 @@ def _stub_secondary_start(monkeypatch, runner):
     async def connect(adapter, platform):
         return True
 
-    monkeypatch.setattr("iskra_cli.env_loader.hydrate_profile_secret_sources", lambda h: {})
+    monkeypatch.setattr("hermes_cli.env_loader.hydrate_profile_secret_sources", lambda h: {})
     monkeypatch.setattr(gateway_run, "_load_gateway_config", dict)
     monkeypatch.setattr(runner, "_snapshot_profile_busy_modes", lambda *a, **k: None)
-    monkeypatch.setattr("iskra_cli.plugins.discover_plugins", lambda: None)
+    monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
     monkeypatch.setattr(runner, "_connect_initial_adapter_with_timeout", connect)
 
 
@@ -323,13 +323,13 @@ class TestSecondaryProfileFatalRecovery:
             return True
 
         monkeypatch.setattr(
-            "iskra_cli.env_loader.hydrate_profile_secret_sources", slow_hydrate
+            "hermes_cli.env_loader.hydrate_profile_secret_sources", slow_hydrate
         )
         monkeypatch.setattr(runner, "_connect_adapter_with_timeout", connect)
         monkeypatch.setattr(runner, "_connect_initial_adapter_with_timeout", connect)
         monkeypatch.setattr(gateway_run, "_load_gateway_config", dict)
         monkeypatch.setattr(runner, "_snapshot_profile_busy_modes", lambda *a, **k: None)
-        monkeypatch.setattr("iskra_cli.plugins.discover_plugins", lambda: None)
+        monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
         if entry == "startup":
             coro = runner._start_one_profile_adapters(
                 "reviewer", Path("/profiles/reviewer"), {}
@@ -360,10 +360,10 @@ class TestSecondaryProfileFatalRecovery:
         _install_secondary_reconnect_context(monkeypatch, runner, adapter)
         synced = []
         runner._sync_voice_mode_state_to_adapter = synced.append
-        monkeypatch.setattr("iskra_cli.env_loader.hydrate_profile_secret_sources", lambda h: {})
+        monkeypatch.setattr("hermes_cli.env_loader.hydrate_profile_secret_sources", lambda h: {})
         monkeypatch.setattr(gateway_run, "_load_gateway_config", dict)
         monkeypatch.setattr(runner, "_snapshot_profile_busy_modes", lambda *a, **k: None)
-        monkeypatch.setattr("iskra_cli.plugins.discover_plugins", lambda: None)
+        monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
 
         async def connect(a, platform):
             return True
@@ -396,7 +396,7 @@ class TestSecondaryProfileFatalRecovery:
         redelivery_homes = []
 
         async def redeliver(platform, *, profile=None):
-            from iskra_constants import get_hermes_home
+            from hermes_constants import get_hermes_home
 
             redelivery_homes.append(Path(get_hermes_home()))
             return 0
@@ -917,11 +917,11 @@ class TestSecondaryProfileConfigHandling:
             ]
 
         monkeypatch.setattr(
-            "iskra_cli.profiles.profiles_to_serve",
+            "hermes_cli.profiles.profiles_to_serve",
             fake_profiles_to_serve,
         )
         monkeypatch.setattr(
-            "iskra_cli.profiles.get_active_profile_name",
+            "hermes_cli.profiles.get_active_profile_name",
             lambda: "default",
         )
         monkeypatch.setattr(runner, "_prepare_one_profile_adapters", fake_start_one)
@@ -943,12 +943,12 @@ class TestSecondaryProfileConfigHandling:
     @pytest.mark.asyncio
     async def test_single_profile_start_clears_inherited_served_profiles(self, monkeypatch, tmp_path):
         """Runtime-status publication re-stamps the previous writer's record in place, so a multiplexer's
-        ``served_profiles`` survived into a later single-profile run and every `iskra -p X` surface
+        ``served_profiles`` survived into a later single-profile run and every `hermes -p X` surface
         kept treating X as served (exit 78 on start, "running via multiplexer" on status)."""
         import json
         from gateway.status import read_runtime_status
 
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         (tmp_path / "gateway_state.json").write_text(json.dumps(
             {"pid": 1, "gateway_state": "stopped", "served_profiles": ["default", "coder"]}))
         runner = GatewayRunner.__new__(GatewayRunner)
@@ -975,14 +975,14 @@ class TestSecondaryProfileConfigHandling:
             )
 
         monkeypatch.setattr(
-            "iskra_cli.profiles.profiles_to_serve",
+            "hermes_cli.profiles.profiles_to_serve",
             lambda multiplex, **kw: [
                 ("default", Path("/tmp/default")),
                 ("unsafe", Path("/tmp/unsafe")),
             ],
         )
         monkeypatch.setattr(
-            "iskra_cli.profiles.get_active_profile_name",
+            "hermes_cli.profiles.get_active_profile_name",
             lambda: "default",
         )
         monkeypatch.setattr(runner, "_prepare_one_profile_adapters", fake_start_one)
@@ -1158,7 +1158,7 @@ class TestSecondaryProfileConfigHandling:
         assert factory_calls == ([Platform.WHATSAPP, Platform.DISCORD] if paired else [Platform.DISCORD])
         if not paired:
             assert statuses[-1][1]["error_code"] == "whatsapp_unpaired"
-            assert "iskra -p clientbot whatsapp" in statuses[-1][1]["error_message"]
+            assert "hermes -p clientbot whatsapp" in statuses[-1][1]["error_message"]
 
 
 class TestSecondaryProfileHookRegistration:
@@ -1190,7 +1190,7 @@ class TestSecondaryProfileHookRegistration:
                 ],
             }
         }
-        monkeypatch.setattr("iskra_cli.config.load_config", lambda: profile_cfg)
+        monkeypatch.setattr("hermes_cli.config.load_config", lambda: profile_cfg)
 
         seen = []
         monkeypatch.setattr(
@@ -1215,7 +1215,7 @@ class TestTransportTraitsAcrossProfiles:
     def test_an_entry_loaded_only_in_a_secondary_answers_from_the_launch_scope(self, tmp_path):
         from gateway.config import platform_binds_port
         from gateway.platform_registry import PlatformEntry, platform_registry, registered_trait
-        from iskra_constants import hermes_home_key
+        from hermes_constants import hermes_home_key
 
         secondary = tmp_path / "profiles" / "reviewer"
         secondary.mkdir(parents=True)
@@ -1236,8 +1236,8 @@ class TestTransportTraitsAcrossProfiles:
         from types import SimpleNamespace
 
         from gateway.platform_registry import PlatformEntry, platform_registry
-        from iskra_cli.profiles import get_profile_dir
-        from iskra_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
+        from hermes_cli.profiles import get_profile_dir
+        from hermes_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
 
         homes = {name: get_profile_dir(name) for name in ("binder", "outbound")}
         for name, home in homes.items():

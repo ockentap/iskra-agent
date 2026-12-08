@@ -1,6 +1,6 @@
 """The standalone backend serves the Desktop Daybreak switch (`agent.daybreak`) like the native owner.
 
-Desktop shows the switch on catalog-eligible models from any backend, including `iskra serve` over
+Desktop shows the switch on catalog-eligible models from any backend, including `hermes serve` over
 SSH, so `config.get` / `config.set` must know the key here too, and a flip must reach this profile's
 live agents (requests check eligibility themselves: agent/codex_service_tiers.py).
 """
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 import pytest
 
 from tui_gateway import server
@@ -21,7 +21,7 @@ def homes(tmp_path, monkeypatch):
     launch.mkdir(parents=True)
     worker.mkdir(parents=True)
     monkeypatch.setattr(server, "_hermes_home", launch)
-    monkeypatch.setenv("ISKRA_HOME", str(launch))
+    monkeypatch.setenv("HERMES_HOME", str(launch))
     monkeypatch.setattr(server, "_profile_home", lambda name: worker if (name or "").strip() == "code" else None)
     server._cfg_cache = server._cfg_sig = server._cfg_path = None
     yield launch, worker

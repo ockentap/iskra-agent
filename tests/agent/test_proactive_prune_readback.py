@@ -28,7 +28,7 @@ def test_archive_readback_reuses_the_original_pointer(tmp_path, monkeypatch, pat
     """A read-back of a file in this home's cache/pruned points at that file again: no second copy."""
     home = tmp_path / "home" / "hermes"
     home.mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     archive = _own_archive(home)
     path = str(archive) if path_style == "absolute" else "~/hermes/cache/pruned/x.json"
@@ -44,7 +44,7 @@ def test_a_reused_call_id_keeps_the_older_results_own_original(tmp_path, monkeyp
     """A resumed history repeats call_0: the older terminal result is archived itself, not pointed at the later read-back."""
     home = tmp_path / "home" / "hermes"
     home.mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     archive = _own_archive(home)
     messages = [{"role": "system", "content": "sys"}, {"role": "user", "content": "go"}]
@@ -66,7 +66,7 @@ def test_a_path_that_is_not_an_existing_archive_is_archived_normally(tmp_path, m
     """Only an existing file in this home's cache/pruned counts; anything else keeps its own archive."""
     home = tmp_path / "home" / "hermes"
     home.mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     if case == "lookalike_elsewhere":
         other = tmp_path / "work" / "cache" / "pruned" / "x.json"

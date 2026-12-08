@@ -312,7 +312,7 @@ def new_env_var(tree: ast.Module, ctx: Ctx) -> Iterable[int]:
     for node in ast.walk(tree):
         read = _env_read_name(node)
         names = [read] if read else _env_write_names(node)
-        if any(n.startswith("ISKRA_") and n not in ctx.known_env for n in names):
+        if any(n.startswith("HERMES_") and n not in ctx.known_env for n in names):
             yield getattr(node, "lineno", 0)
 
 
@@ -877,7 +877,7 @@ def raw_thread(tree: ast.Module, ctx: Ctx) -> Iterable[int]:
 # profile moves the whole scope; hosted scopes refuse), but new code binds a scope instead. Only a
 # new call blocks: an existing one stays until it is migrated, even when its function changes.
 _LEGACY_PROFILE_SETTERS = frozenset({
-    "iskra_constants.set_hermes_home_override",
+    "hermes_constants.set_hermes_home_override",
     "agent.secret_scope.set_secret_scope",
     "tools.terminal_scope.set_terminal_scope",
     "tools.terminal_scope.install_profile_terminal_scope",

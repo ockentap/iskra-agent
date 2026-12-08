@@ -10,10 +10,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 from tui_gateway import server
-from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
 
 LAUNCH_CWD = "/workspace/default"
@@ -52,7 +52,7 @@ def _reset_cfg_cache() -> None:
 
 def _bind_homes(monkeypatch, launch: Path, worker: Path) -> None:
     monkeypatch.setattr(server, "_hermes_home", launch)
-    monkeypatch.setenv("ISKRA_HOME", str(launch))
+    monkeypatch.setenv("HERMES_HOME", str(launch))
     monkeypatch.setattr(
         server,
         "_profile_home",

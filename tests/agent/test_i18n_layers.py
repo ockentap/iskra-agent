@@ -4,11 +4,11 @@ manifest loaded through the real discovery path — no loader mocks."""
 
 from __future__ import annotations
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 import pytest
 
 from agent import i18n, i18n_layers
-from iskra_cli.plugins import PluginManager
+from hermes_cli.plugins import PluginManager
 
 # A bundled key every test can lean on (approval prompts ship in every locale).
 _KEY = "approval.denied"
@@ -29,16 +29,16 @@ def clean_layers():
 
 @pytest.fixture
 def home(tmp_path, monkeypatch, clean_layers):
-    """A temp ISKRA_HOME with no plugins and an empty bundled plugin dir."""
-    from iskra_cli import plugins as plugins_mod
+    """A temp HERMES_HOME with no plugins and an empty bundled plugin dir."""
+    from hermes_cli import plugins as plugins_mod
 
     home = tmp_path / "home"
     (home / "locales").mkdir(parents=True)
     empty_bundled = tmp_path / "bundled"
     empty_bundled.mkdir()
     monkeypatch.setenv("HOME", str(tmp_path / "os-home"))
-    monkeypatch.setenv("ISKRA_HOME", str(home))
-    monkeypatch.delenv("ISKRA_LANGUAGE", raising=False)
+    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.delenv("HERMES_LANGUAGE", raising=False)
     monkeypatch.setattr(plugins_mod, "get_bundled_plugins_dir", lambda: empty_bundled)
     i18n.reset_language_cache()
     return home
@@ -94,13 +94,13 @@ def test_overlay_only_language_is_supported_and_falls_back_to_english(home):
 
 def test_overlay_is_profile_scoped_across_two_homes(tmp_path, monkeypatch, clean_layers):
     """Home A overlays de; home B does not. A → B → A must never serve A's overlay to B or B's miss to A."""
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
     home_a, home_b = tmp_path / "a", tmp_path / "b"
     (home_a / "locales").mkdir(parents=True)
     home_b.mkdir()
     (home_a / "locales" / "de.yaml").write_text(yaml.safe_dump({"approval": {"denied": "Nur A"}}), encoding="utf-8")
-    monkeypatch.setenv("ISKRA_HOME", str(home_a))
+    monkeypatch.setenv("HERMES_HOME", str(home_a))
     i18n.reset_language_cache()
     bundled_de = i18n_layers.parse_locale_file(i18n._locales_dir() / "de.yaml")[_KEY]
 
@@ -191,8 +191,8 @@ def test_later_pack_wins_over_earlier_pack(home):
 
 
 def test_register_locale_accepts_dicts_and_rejects_bad_ids(home):
-    from iskra_cli.plugins import PluginContext
-    from iskra_cli.plugins_manifest import PluginManifest
+    from hermes_cli.plugins import PluginContext
+    from hermes_cli.plugins_manifest import PluginManifest
 
     manager = PluginManager()
     ctx = PluginContext(PluginManifest(name="inline-pack", source="user", path=str(home)), manager)

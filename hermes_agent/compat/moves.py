@@ -19,7 +19,7 @@ MOVES: dict[str, str] = {
     "tools.mcp_elicitation_form": "tools.mcp.elicitation_form",
     "tools.mcp_oauth": "tools.mcp.oauth",
     "tools.mcp_tool_discovery": "tools.mcp.discovery",
-    "tools.plugin_guard": "iskra_cli.plugins_install_scan",
+    "tools.plugin_guard": "hermes_cli.plugins_install_scan",
     "tools.process_registry_awaiting": "agent.completion_notices.awaiting",
     "tools.tts_streaming": "speech.synthesis.streaming",
     "tools.url_safety": "utils.url_safety",

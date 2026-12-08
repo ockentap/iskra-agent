@@ -290,7 +290,7 @@ def check(world: World, scenario: str, sink: str) -> None:
 
 class LoggingGateway(GatewayProcess):
     """The delivery suite's real GatewayRunner child, with the gateway's file logging installed the way
-    ``start_gateway`` does (agent.log / errors.log / gateway.log under the child's ISKRA_HOME)."""
+    ``start_gateway`` does (agent.log / errors.log / gateway.log under the child's HERMES_HOME)."""
 
     def start(self) -> LoggingGateway:
         assert self.proc is None
@@ -317,7 +317,7 @@ def files_with(root: Path, needles: list[str]) -> list[str]:
 
 if __name__ == "__main__":  # pragma: no cover - gateway child entry
     if len(sys.argv) >= 3 and sys.argv[1] == "serve":
-        from iskra_logging import setup_logging
+        from hermes_logging import setup_logging
 
         setup_logging(mode="gateway")
         from tests.e2e.core.delivery._fake_platform import _serve

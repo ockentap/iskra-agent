@@ -41,11 +41,11 @@ def test_documentation_only_cell_is_not_refused(code):
     f'os.system("{_CMD}")',
     f'sh("{_CMD}")',
     f'sh = sh\nsh("{_CMD}")',  # the right-hand side still reads the earlier cell's helper
-    f'from iskra_tools import terminal\nterminal("{_CMD}")',
+    f'from hermes_tools import terminal\nterminal("{_CMD}")',
     f'exec("import os; os.system(\'{_CMD}\')")',
     f'import pathlib\npathlib.os.system("{_CMD}")',
     f'print("{_CMD}"',  # unparsable -> scanned as before
-    f'import iskra_tools\niskra_tools.terminal("{_CMD}")',  # only the import allowlist sees this
+    f'import hermes_tools\nhermes_tools.terminal("{_CMD}")',  # only the import allowlist sees this
     f'with sh("{_CMD}"):\n    pass',  # the with-item expression runs
     f'with open("notes.md") as fh:\n    sh = sh\n    sh("{_CMD}")',  # with-body reads see earlier lines only
     f'p = ().__class__.__base__.__subclasses__()\nprint("{_CMD}")',  # dunder walk to any loaded class

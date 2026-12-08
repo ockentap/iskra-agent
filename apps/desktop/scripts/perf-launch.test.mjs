@@ -68,8 +68,8 @@ describe.skipIf(process.platform !== 'linux')('perf first-spawn display selectio
       expect(launch.spawns).toHaveLength(1)
       const [{ args, env: childEnv }] = launch.spawns
       expect(args).toContain('--remote-debugging-port=41123')
-      expect(childEnv.ISKRA_DESKTOP_CDP_PORT).toBe('41123')
-      expect(childEnv.ISKRA_HOME).toBe(home)
+      expect(childEnv.HERMES_DESKTOP_CDP_PORT).toBe('41123')
+      expect(childEnv.HERMES_HOME).toBe(home)
       expect(args.filter(arg => arg.startsWith('--ozone-platform='))).toEqual(
         ozone ? [`--ozone-platform=${ozone}`] : []
       )

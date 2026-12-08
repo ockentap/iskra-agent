@@ -15,7 +15,7 @@ import types
 
 import pytest
 
-from iskra_cli.active_sessions import active_session_registry_snapshot
+from hermes_cli.active_sessions import active_session_registry_snapshot
 from tui_gateway import server
 
 SID = "closing-sid"

@@ -2,7 +2,7 @@ import type { FreeTierChallengePayload, FreeTierChallengeResultParams } from '@h
 
 /**
  * The free tier's browser challenge, renderer half: a relay. The backend
- * (`iskra_cli/anon_challenge.py`) announces a challenge and polls the account
+ * (`hermes_cli/anon_challenge.py`) announces a challenge and polls the account
  * service for the result itself; the Electron main process
  * (`electron/challenge-window.ts`) loads the page hidden and decides when to
  * reveal it. This relays each presentation attempt and reports how the window

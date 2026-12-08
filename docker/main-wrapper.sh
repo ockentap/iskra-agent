@@ -8,7 +8,7 @@
 #
 # Env note: /init scrubs env before invoking CMD, so when this wrapper
 # is launched through the supervised path it must rehydrate via
-# with-contenv before touching ISKRA_HOME / PATH. On the non-PID-1
+# with-contenv before touching HERMES_HOME / PATH. On the non-PID-1
 # fallback path the Dockerfile env is still intact, so we skip the
 # re-exec and continue directly.
 #
@@ -21,17 +21,17 @@
 set -e
 
 # Legacy installs set HERMES_HOME; honour it as the pre-rename name.
-ISKRA_HOME="${ISKRA_HOME:-${HERMES_HOME:-}}"
+HERMES_HOME="${HERMES_HOME:-${HERMES_HOME:-}}"
 
-export ISKRA_HOME
+export HERMES_HOME
 
-if [ -z "${ISKRA_MAIN_WRAPPER_ENV_READY:-}" ] && \
-   [ -z "${ISKRA_HOME:-}" ] && \
+if [ -z "${HERMES_MAIN_WRAPPER_ENV_READY:-}" ] && \
+   [ -z "${HERMES_HOME:-}" ] && \
    [ -x /command/with-contenv ]; then
-    export ISKRA_MAIN_WRAPPER_ENV_READY=1
+    export HERMES_MAIN_WRAPPER_ENV_READY=1
     exec /command/with-contenv sh "$0" "$@"
 fi
-unset ISKRA_MAIN_WRAPPER_ENV_READY
+unset HERMES_MAIN_WRAPPER_ENV_READY
 
 drop() { [ "$(id -u)" = 0 ] && set -- s6-setuidgid hermes "$@"; exec "$@"; }
 
@@ -50,7 +50,7 @@ if [ "$cur_uid" != 0 ] && [ "$cur_uid" != "$(id -u hermes)" ]; then
 To make container-written files match your HOST user, don't use --user.
 Start as root (the default) and pass your host UID/GID instead:
 
-    docker run -e ISKRA_UID=\$(id -u) -e ISKRA_GID=\$(id -g) ...
+    docker run -e HERMES_UID=\$(id -u) -e HERMES_GID=\$(id -g) ...
 
 NAS users (Synology / unRAID / UGOS) can use the PUID/PGID aliases:
 
@@ -72,7 +72,7 @@ export HOME=/opt/data
 # Save the Docker -w (or default) working directory before init
 # scripts cd to /opt/data, so the container starts in the
 # directory the user requested.
-_hermes_orig_cwd="${ISKRA_ORIG_CWD:-$PWD}"
+_hermes_orig_cwd="${HERMES_ORIG_CWD:-$PWD}"
 
 cd /opt/data
 
@@ -82,7 +82,7 @@ cd /opt/data
 cd "$_hermes_orig_cwd"
 
 if [ $# -eq 0 ]; then
-    drop iskra
+    drop hermes
 fi
 
 # A leading flag is a hermes global option (`-p <profile> gateway run`), never an executable:
@@ -99,4 +99,4 @@ case "$1" in
 esac
 
 # Hermes subcommand pass-through.
-drop iskra "$@"
+drop hermes "$@"

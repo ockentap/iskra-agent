@@ -143,7 +143,7 @@ cli_target=$(readlink -f "$cli_link")
 isolated_env=(
   env -i
   "HOME=$smoke_home"
-  "ISKRA_HOME=$work/home"
+  "HERMES_HOME=$work/home"
   "XDG_CONFIG_HOME=$smoke_home/.config"
   "XDG_DATA_HOME=$smoke_home/.local/share"
   "XDG_CACHE_HOME=$smoke_home/.cache"

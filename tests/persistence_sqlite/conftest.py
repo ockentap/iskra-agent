@@ -1,4 +1,4 @@
-"""Fixtures for the SQLite backend's tests: a backend over two profile stores under the test's ISKRA_HOME, with
+"""Fixtures for the SQLite backend's tests: a backend over two profile stores under the test's HERMES_HOME, with
 the contract suites' two scopes, and a registry left empty after every test."""
 
 from __future__ import annotations
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from persistence import ProfileScope
 from persistence.sqlite import SQLiteBackend
 from persistence.sqlite import _registry
@@ -25,12 +25,12 @@ def scope_b() -> ProfileScope:
 
 
 def store_for(scope: ProfileScope) -> Path:
-    """Where a test scope's store lives: a profile home under the test's ISKRA_HOME."""
+    """Where a test scope's store lives: a profile home under the test's HERMES_HOME."""
     return get_hermes_home() / "profiles" / scope.name / "state.db"
 
 
 def profile_home(name: str) -> Path:
-    """A created profile home under the test's ISKRA_HOME (a writable open never creates a missing one)."""
+    """A created profile home under the test's HERMES_HOME (a writable open never creates a missing one)."""
     home = get_hermes_home() / "profiles" / name
     home.mkdir(parents=True, exist_ok=True)
     return home

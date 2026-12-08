@@ -20,7 +20,7 @@ from contextlib import contextmanager
 from typing import Any, Optional
 from urllib.parse import quote, unquote, urljoin, urlparse, urlsplit, urlunsplit
 
-from iskra_constants import get_hermes_home_override
+from hermes_constants import get_hermes_home_override
 from utils import is_truthy_value
 
 logger = logging.getLogger(__name__)
@@ -127,7 +127,7 @@ _fake_ip_resolved, _cached_fake_ip_ranges = False, ()
 
 def _global_allow_private_urls() -> bool:
     """True when the user has opted out of private-IP blocking. Priority: a managed-scope pin, then
-    ``ISKRA_ALLOW_PRIVATE_URLS`` env, ``security.allow_private_urls``, legacy
+    ``HERMES_ALLOW_PRIVATE_URLS`` env, ``security.allow_private_urls``, legacy
     ``browser.allow_private_urls``. Profile-scoped turns (``get_hermes_home_override()`` set) bypass the
     process-global cache — a multiplex gateway serves several profiles in one process; the first
     profile's opt-out must not disable blocking for later ones."""
@@ -144,7 +144,7 @@ def _resolve_allow_private_urls() -> bool:
     pinned = _managed_allow_private_urls()
     if pinned is not None:
         return pinned  # an administrator's pin outranks the environment variable and the profile's keys
-    env_val = os.getenv("ISKRA_ALLOW_PRIVATE_URLS", "").strip().lower()
+    env_val = os.getenv("HERMES_ALLOW_PRIVATE_URLS", "").strip().lower()
     if env_val in {"true", "1", "yes"}:
         return True
     if env_val in {"false", "0", "no"}:
@@ -153,7 +153,7 @@ def _resolve_allow_private_urls() -> bool:
         # The profile's own keys, not the managed scope laid over them: it pinned neither spelling
         # (decided above), and a null there, which pins nothing, would erase the profile's value.
         # health: allow HX018 -- the SSRF guard reads the profile's own allow_private_urls keys
-        from iskra_cli.config import read_raw_config
+        from hermes_cli.config import read_raw_config
         cfg = read_raw_config()
         for section in ("security", "browser"):  # preferred, then legacy
             block = cfg.get(section, {})
@@ -168,13 +168,13 @@ def _managed_allow_private_urls() -> Optional[bool]:
     """The managed scope's own value for the toggle, or None when it pins neither spelling.
 
     Read apart from the profile so a pin is resolved before everything the user controls:
-    ``ISKRA_ALLOW_PRIVATE_URLS`` (shell or profile ``.env``) and the profile's two keys, either of
+    ``HERMES_ALLOW_PRIVATE_URLS`` (shell or profile ``.env``) and the profile's two keys, either of
     which opts in. ``security.allow_private_urls`` first, then the legacy
     ``browser.allow_private_urls``; a null value pins nothing.
     """
     try:
         # health: allow HX018 -- a managed pin of allow_private_urls outranks the env and the profile
-        from iskra_cli.managed_scope import apply_managed_overlay
+        from hermes_cli.managed_scope import apply_managed_overlay
     except ImportError:
         return None  # managed scope unavailable (early import): nothing is pinned
     managed = apply_managed_overlay({})  # fail-open: {} without a scope or when its file cannot be read
@@ -194,9 +194,9 @@ def _policy_config() -> dict:
     value. Raises like ``read_raw_config()``; the callers keep their secure defaults on failure.
     """
     # health: allow HX018 -- the SSRF policy keys (fake_ip_ranges, allow_private_urls) live in config.yaml
-    from iskra_cli.config import read_raw_config
+    from hermes_cli.config import read_raw_config
     # health: allow HX018 -- managed scope is laid over those policy keys as load_config() lays it
-    from iskra_cli.managed_scope import apply_managed_overlay
+    from hermes_cli.managed_scope import apply_managed_overlay
 
     return apply_managed_overlay(read_raw_config())
 

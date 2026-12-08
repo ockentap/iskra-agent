@@ -59,7 +59,7 @@ class WhatsAppBehaviorMixin(OwnAccessPolicyMixin):
     ALLOW_ALL_ENV_PREFIX = "WHATSAPP"
     supports_code_blocks = True  # WhatsApp renders fenced code blocks (monospace)
 
-    DEFAULT_REPLY_PREFIX: str = "☤ *Iskra*\n────────────\n"
+    DEFAULT_REPLY_PREFIX: str = "☤ *Hermes Agent*\n────────────\n"
 
     _OUTBOUND_INVISIBLE_CHARS_RE = re.compile(r"[\u200b\u2060\u2063\ufeff]")
     _OUTBOUND_ODD_SPACE_RE = re.compile(r"[\u00a0\u1680\u180e\u2000-\u200a\u202f\u205f\u3000]")
@@ -292,9 +292,9 @@ def locate_whatsapp_bridge_dir(project_root: Optional[Path] = None) -> Path:
     """Read-only bridge lookup for diagnostics: resolve_whatsapp_bridge_dir()'s choice without its write
     probe or mirror copy. os.access stands in for the probe, so a leftover mirror never outranks a
     writable install tree the bridge actually runs from."""
-    from iskra_cli._startup_fast import project_root_str
-    from iskra_cli.steward import is_bundled_payload
-    from iskra_constants import get_hermes_home
+    from hermes_cli._startup_fast import project_root_str
+    from hermes_cli.steward import is_bundled_payload
+    from hermes_constants import get_hermes_home
 
     root = Path(project_root) if project_root is not None else Path(project_root_str())
     install_bridge = root / "scripts" / "whatsapp-bridge"
@@ -312,11 +312,11 @@ class WhatsAppBridgeUnavailable(RuntimeError):
 
 def resolve_whatsapp_bridge_dir() -> Path:
     """Bridge directory for CLI and adapter. A sealed desktop bundle or read-only
-    install tree (e.g. Docker /opt/hermes) is mirrored to ISKRA_HOME so npm install works."""
+    install tree (e.g. Docker /opt/hermes) is mirrored to HERMES_HOME so npm install works."""
     import shutil
-    from iskra_cli._startup_fast import project_root_str
-    from iskra_cli.steward import is_bundled_payload
-    from iskra_constants import get_hermes_home, mkdir_under_hermes_home
+    from hermes_cli._startup_fast import project_root_str
+    from hermes_cli.steward import is_bundled_payload
+    from hermes_constants import get_hermes_home, mkdir_under_hermes_home
 
     project_root = Path(project_root_str())
     install_bridge = project_root / "scripts" / "whatsapp-bridge"

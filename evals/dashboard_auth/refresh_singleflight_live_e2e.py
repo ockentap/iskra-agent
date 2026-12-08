@@ -16,16 +16,16 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = sys.argv[1]
 sys.path.insert(0, ROOT)
-os.environ["ISKRA_HOME"] = tempfile.mkdtemp(prefix="hermes-e2e-55712-")
+os.environ["HERMES_HOME"] = tempfile.mkdtemp(prefix="hermes-e2e-55712-")
 for m in [k for k in sys.modules if k.startswith(("hermes", "tools", "plugins"))]:
     del sys.modules[m]
 
 import uvicorn
 
-from iskra_cli import web_server
-from iskra_cli.dashboard_auth import register_provider
-from iskra_cli.dashboard_auth.base import RefreshExpiredError, Session
-from tests.iskra_cli.conftest_dashboard_auth import StubAuthProvider
+from hermes_cli import web_server
+from hermes_cli.dashboard_auth import register_provider
+from hermes_cli.dashboard_auth.base import RefreshExpiredError, Session
+from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider
 
 
 class SlowRotatingIdP(StubAuthProvider):

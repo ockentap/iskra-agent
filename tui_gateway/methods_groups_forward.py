@@ -1,6 +1,6 @@
 """Standalone backend -> owning gateway for Group Chat calls (WA-19).
 
-A standalone ``iskra serve``/``iskra dashboard`` has no session authority: on its own it keeps
+A standalone ``hermes serve``/``hermes dashboard`` has no session authority: on its own it keeps
 rooms in the root ``shared-state.db`` and drives them here. Once a ready gateway serves the
 profile, that gateway's store is the one Group Chat list native Desktop and the Webapp share, so
 the room calls a Desktop makes go to it instead (the owner-forward path prompts already use:
@@ -60,7 +60,7 @@ def _home(server, params: dict):
         if home is None:
             raise ValueError(f"profile '{profile}' is unavailable")
         return Path(home)
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     return Path(get_hermes_home())
 
 
@@ -71,7 +71,7 @@ def _root_home():
 
 
 def _discover(home):
-    from iskra_cli.gateway_runtime import discover_gateway_endpoint
+    from hermes_cli.gateway_runtime import discover_gateway_endpoint
     return discover_gateway_endpoint(home, timeout=5)
 
 
@@ -122,7 +122,7 @@ def _standalone_rooms(params: dict | None = None) -> list[dict]:
 
 
 def _call(server, rid, home, endpoint, method: str, params: dict) -> dict:
-    from iskra_cli.gateway_client import GatewayRPCError
+    from hermes_cli.gateway_client import GatewayRPCError
     from tui_gateway import owner_forward
     try:
         result = owner_forward.forward_rpc(home, endpoint, method, params)

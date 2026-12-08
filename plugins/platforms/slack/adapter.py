@@ -87,7 +87,7 @@ except ImportError:  # pragma: no cover - plugin loaded outside package context
 logger = logging.getLogger(__name__)
 
 # User-Agent prefix (``HermesAgent/<version>``) for platform-partner attribution of API calls.
-from iskra_cli.version_info import hermes_user_agent
+from hermes_cli.version_info import hermes_user_agent
 
 _SLACK_ERROR_BODY_LIMIT_BYTES = 8 * 1024
 _BOOL_WORDS = frozenset({"1", "0", "true", "false", "yes", "no", "on", "off"})
@@ -412,7 +412,7 @@ def _rewrite_known_bang_command(text: str) -> str:
     if not text.startswith("!"):
         return text
     try:
-        from iskra_cli.commands import is_command_on_input
+        from hermes_cli.commands import is_command_on_input
         first_token = text[1:].split(maxsplit=1)[0]
         cmd_name = first_token.split("@", 1)[0].lower()
         if cmd_name and "/" not in cmd_name and is_command_on_input(cmd_name):
@@ -1545,7 +1545,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
                     "is missing the 'mpim:history' scope and 'message.mpim' event. Add "
                     "'mpim:history' (and 'mpim:read') to bot scopes, add 'message.mpim' to event "
                     "subscriptions, then REINSTALL the app to the workspace. Regenerating the app "
-                    "from `iskra slack` produces a manifest with these already included.",
+                    "from `hermes slack` produces a manifest with these already included.",
                     team_key or "this workspace")
         except Exception:  # pragma: no cover - diagnostics must never break connect
             pass
@@ -1635,13 +1635,13 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
             logger.debug(
                 "[Slack] Ignoring unhandled event type=%s (no listener registered; subscribed "
                 "events not handled by Hermes can be removed from the Slack app manifest via "
-                "`iskra slack manifest`)",
+                "`hermes slack manifest`)",
                 (event or {}).get("type", (body or {}).get("event", {}).get("type", "unknown")))
 
         # Every COMMAND_REGISTRY command is a native slash via one regex matcher. Commands must
-        # ALSO be declared in the app manifest (`iskra slack manifest`): Socket Mode won't
+        # ALSO be declared in the app manifest (`hermes slack manifest`): Socket Mode won't
         # deliver undeclared commands at all.
-        from iskra_cli.commands_platforms import slack_native_slashes
+        from hermes_cli.commands_platforms import slack_native_slashes
         _slash_names = [name for name, _d, _h in slack_native_slashes()]
         if _slash_names:
             _slash_pattern = re.compile(
@@ -1677,7 +1677,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
         a ``(action_id, plugin)`` already registered on the live app is skipped, so the late
         re-wire (#87770) never stacks a second listener that would run the callback twice."""
         try:
-            from iskra_cli.plugins import get_plugin_manager
+            from hermes_cli.plugins import get_plugin_manager
             _plugin_handlers = get_plugin_manager().get_slack_action_handlers()
         except Exception as e:  # pragma: no cover - defensive
             logger.warning("[Slack] Could not load plugin action handlers: %s", e)
@@ -1823,12 +1823,12 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
     def _fatal_missing_env(self, env_name: str) -> None:
         """Log + record the permanent config error for a missing SLACK_* token."""
         logger.error(
-            "[Slack] %s not set — this is a permanent config error; set %s via `iskra "
+            "[Slack] %s not set — this is a permanent config error; set %s via `hermes "
             "gateway setup` or in the active profile's ~/.hermes/.env file, then restart the "
             "gateway.", env_name, env_name)
         self._set_fatal_error(
             f"missing_{env_name.lower()}",
-            f"{env_name} not configured. Use `iskra gateway setup` "
+            f"{env_name} not configured. Use `hermes gateway setup` "
             "or add it to your active profile's ~/.hermes/.env file, then restart the gateway.",
             retryable=False)
 
@@ -1849,7 +1849,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
             logger.info(
                 "[Slack] allow_bots=%s — for bot-to-bot interop also ensure: (a) the Slack "
                 "app manifest subscribes to message.channels / message.groups / message.im as "
-                "appropriate (run 'iskra slack manifest' if unsure), and (b) the other bot's "
+                "appropriate (run 'hermes slack manifest' if unsure), and (b) the other bot's "
                 "Slack user id is in SLACK_ALLOWED_USERS or GATEWAY_ALLOW_ALL_USERS=true. "
                 "Without these, bot events are silently dropped upstream of the allow_bots "
                 "gate.", _allow_bots_cfg)
@@ -5174,7 +5174,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
         provider = next((p for p in providers if p["slug"] == provider_slug), None)
         pname = provider.get("name", provider_slug) if provider else provider_slug
         models = (provider or {}).get("models", [])[:100]
-        from iskra_cli.model_picker_usage import picker_row_suffix
+        from hermes_cli.model_picker_usage import picker_row_suffix
         options = []
         for idx, model_id in enumerate(models):
             short = model_id.split("/")[-1] if "/" in model_id else model_id
@@ -5247,7 +5247,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
             thread_ts = self._resolve_thread_ts(None, metadata)
 
             try:
-                from iskra_cli.providers import get_label
+                from hermes_cli.providers import get_label
                 provider_label = get_label(current_provider)
             except Exception:
                 provider_label = current_provider
@@ -5420,7 +5420,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
             state["stage"] = "provider"
             state["selected_provider_slug"] = ""
             try:
-                from iskra_cli.providers import get_label
+                from hermes_cli.providers import get_label
                 provider_label = get_label(
                     state.get("current_provider", "")
                 )
@@ -6223,7 +6223,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
         # must carry the same names as a message here or the next message flips them. A command
         # that interrupts, unblocks or pauses work starts no turn of its own, and a slow
         # users.info must not hold /stop or /pause back while the worker keeps running.
-        from iskra_cli.commands import resolve_command
+        from hermes_cli.commands import resolve_command
         cmd = resolve_command(event.get_command() or "")
         controls_running_turn = cmd is not None and (
             cmd.busy_policy == "interrupt_then_dispatch" or cmd.name in ("approve", "deny", "pause"))
@@ -6628,7 +6628,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
 # ``interactive_setup``, ``_apply_yaml_config``, ``_is_connected``) that replace the
 # per-platform core touchpoints (the ``Platform.SLACK`` elif in ``gateway/run.py``, the ``slack_cfg``
 # YAML→env block in ``gateway/config.py``, the ``_setup_slack`` wizard + ``_PLATFORMS["slack"]`` static dict
-# in ``iskra_cli/{setup,gateway}.py``, and the ``_send_slack`` dispatch in ``gateway/outbound/send.py``).
+# in ``hermes_cli/{setup,gateway}.py``, and the ``_send_slack`` dispatch in ``gateway/outbound/send.py``).
 # ──────────────────────────────────────────────────────────────────────────
 _slack_dm_cache: dict[str, str] = {}
 _SLACK_DM_CACHE_MAX = 5000
@@ -6652,7 +6652,7 @@ def _load_slack_bot_tokens(raw_token: str, *, quiet: bool) -> list[str]:
     order). ``quiet`` (standalone): no permission warning / per-token INFO; failures swallowed."""
     tokens = [t.strip() for t in raw_token.split(",") if t.strip()]
     try:
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
         tokens_file = get_hermes_home() / "slack_tokens.json"
         present = tokens_file.exists()
     except Exception:
@@ -6940,11 +6940,11 @@ _SETUP_HOME_CHANNEL_HELP = (
 
 
 def _write_slack_manifest_and_instruct() -> None:
-    """Write the manifest under ISKRA_HOME and print paste instructions; non-fatal."""
-    from iskra_cli.cli_output import print_info, print_success, print_warning
+    """Write the manifest under HERMES_HOME and print paste instructions; non-fatal."""
+    from hermes_cli.cli_output import print_info, print_success, print_warning
     try:
-        from iskra_cli.slack_cli import _build_full_manifest
-        from iskra_constants import get_hermes_home
+        from hermes_cli.slack_cli import _build_full_manifest
+        from hermes_constants import get_hermes_home
         manifest = _build_full_manifest(
             bot_name="Hermes", bot_description="Your Hermes agent on Slack")
         target = _Path(get_hermes_home()) / "slack-manifest.json"
@@ -6957,7 +6957,7 @@ def _write_slack_manifest_and_instruct() -> None:
             "→ App Manifest → Edit, then Save.  Slack will prompt to "
             "reinstall if scopes or slash commands changed.")
         print_info(
-            "   Re-run `iskra slack manifest --write` anytime to refresh after "
+            "   Re-run `hermes slack manifest --write` anytime to refresh after "
             "Hermes adds new commands.")
     except Exception as e:
         print_warning(f"Could not write Slack manifest: {e}")
@@ -6966,23 +6966,23 @@ def _write_slack_manifest_and_instruct() -> None:
 def interactive_setup() -> None:
     """Guide the user through Slack bot setup (manifest, tokens, allowlist, home channel).
     CLI helpers are lazy-imported to keep the plugin's import surface small."""
-    from iskra_cli.config import remove_env_value, save_env_value
-    from iskra_cli.cli_output import (
+    from hermes_cli.config import remove_env_value, save_env_value
+    from hermes_cli.cli_output import (
         prompt, prompt_yes_no, print_header, print_info, print_success, print_warning)
-    from iskra_cli.setup_platforms import declines_reconfigure
+    from hermes_cli.setup_platforms import declines_reconfigure
 
     print_header("Slack")
     if declines_reconfigure("Slack", "Reconfigure Slack?", "SLACK_BOT_TOKEN"):
         # Still offer a manifest refresh so new commands get registered.
         if prompt_yes_no(
             "Regenerate the Slack app manifest with the latest command "
-            "list? (recommended after `iskra update`)", True):
+            "list? (recommended after `hermes update`)", True):
             _write_slack_manifest_and_instruct()
         return
     for line in _SETUP_STEPS:
         print_info(line)
     print()
-    print_info("   Full guide: https://ockentap.github.io/iskra-agent/docs/user-guide/messaging/slack/")
+    print_info("   Full guide: https://ockentap.github.io/hermes-agent/docs/user-guide/messaging/slack/")
     print()
     # Write the manifest up-front for the "Create from manifest" flow.
     _write_slack_manifest_and_instruct()
@@ -7058,7 +7058,7 @@ def register(ctx) -> None:
         ensure_deps_fn=check_slack_requirements,
         is_connected=_is_connected,
         required_env=["SLACK_BOT_TOKEN", "SLACK_APP_TOKEN"],
-        install_hint="Run `iskra setup` to install Slack support.",
+        install_hint="Run `hermes setup` to install Slack support.",
         setup_fn=interactive_setup,
         # YAML→env config bridge — owns the translation of config.yaml slack: keys (require_mention,
         # strict_mention, ignore_other_user_mentions, thread_require_mention, allow_bots,

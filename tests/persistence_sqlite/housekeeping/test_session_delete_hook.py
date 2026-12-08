@@ -10,8 +10,8 @@ import os
 import pytest
 
 import session_retention
-from iskra_cli.plugins import get_plugin_manager
-from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+from hermes_cli.plugins import get_plugin_manager
+from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 from persistence import SessionId
 from persistence.authority.runtime import Delete, Sidebar
 from persistence.sqlite.authority._runtime_ends import begin_runtime_epoch
@@ -87,7 +87,7 @@ def test_every_delete_and_archive_path_fires_once_after_commit(store, hook):
         holder._execute_write(lambda c, t=tip: c.execute(
             "UPDATE sessions SET parent_session_id = ? WHERE id = ?", (f"{t}-root", t)))
 
-    removed = store.sessions.delete(SessionId("cli"), media_root=MEDIA_ROOT)  # iskra sessions delete, /exit --delete
+    removed = store.sessions.delete(SessionId("cli"), media_root=MEDIA_ROOT)  # hermes sessions delete, /exit --delete
     assert removed
     _deleted(store, removed, "delete", primary="cli")
     removed = store.sessions.delete(SessionId("missing"), media_root=MEDIA_ROOT)  # unknown id: silent

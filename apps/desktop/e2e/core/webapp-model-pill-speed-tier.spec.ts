@@ -38,7 +38,7 @@ test('Webapp model pill omits Ultrafast on an unsupported model with agent.servi
 
   try {
     const link = webappLaunchLink(sandbox)
-    browser = await chromium.launch({ executablePath: process.env.ISKRA_E2E_CHROMIUM || undefined })
+    browser = await chromium.launch({ executablePath: process.env.HERMES_E2E_CHROMIUM || undefined })
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 860 } })).newPage()
     const ws = recordWebSockets(page)
 

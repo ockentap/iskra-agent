@@ -32,9 +32,9 @@ def _log_tick_yield_once(reason: str) -> None:
 
 def tick(verbose=True, adapters=None, loop=None, sync=True, *, can_dispatch=None,
          headless: bool = False):
-    from iskra_cli.backend_retirement import retirement
-    from iskra_cli.profiles_run_elsewhere import run_elsewhere_for_home
-    from iskra_constants import get_hermes_home
+    from hermes_cli.backend_retirement import retirement
+    from hermes_cli.profiles_run_elsewhere import run_elsewhere_for_home
+    from hermes_constants import get_hermes_home
 
     # A plugin runs this profile's backend elsewhere, and that backend ticks this store: leave the
     # lock, the due scan and every job (``no_agent`` scripts build no agent) to it. Checked here
@@ -120,7 +120,7 @@ def _tick_admitted(
         return 0
 
     try:
-        # `iskra pause` ESTOP: skip dispatch, never touch in-flight runs; check_paused logs once.
+        # `hermes pause` ESTOP: skip dispatch, never touch in-flight runs; check_paused logs once.
         with contextlib.suppress(ImportError):
             from agent.estop import check_paused as _estop_check_paused
             if _estop_check_paused("cron", _sched.logger):

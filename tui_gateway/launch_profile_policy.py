@@ -1,5 +1,5 @@
-"""Launch-profile policy for a process that hosts several profile homes (``iskra serve`` /
-``iskra dashboard`` pooling, ``?profile=``, hosted rooms; the multiplexed gateway's own worker).
+"""Launch-profile policy for a process that hosts several profile homes (``hermes serve`` /
+``hermes dashboard`` pooling, ``?profile=``, hosted rooms; the multiplexed gateway's own worker).
 
 Two facts anchor this module:
 
@@ -54,7 +54,7 @@ def capture_launch_env() -> dict[str, str]:
             return dict(_snapshot)
     # The first capture holds the dotenv loader's publication lock (taken before ``_lock``, the order
     # env_loader documents), so a ``.env`` reload can't land between the env copy and the record copy.
-    loader = sys.modules.get("iskra_cli.env_loader")  # not imported yet: nothing published
+    loader = sys.modules.get("hermes_cli.env_loader")  # not imported yet: nothing published
     with loader.dotenv_publication_lock() if loader is not None else contextlib.nullcontext(), _lock:
         if _snapshot is None:
             _snapshot = dict(os.environ)
@@ -72,7 +72,7 @@ def launch_template_env() -> dict[str, str]:
         snapshot = dict(_snapshot)
         held = {name for (_home, name), rec in _source_writes.items() if snapshot.get(name) == rec[1]}
         record = {name: rec for name, rec in _snapshot_dotenv_record.items() if name not in held}
-    loader = sys.modules.get("iskra_cli.env_loader")
+    loader = sys.modules.get("hermes_cli.env_loader")
     return loader.dotenv_lookup_from(snapshot, record) if loader is not None else snapshot
 
 
@@ -80,7 +80,7 @@ def _source_writes_held_by(snapshot: dict[str, str]) -> dict[tuple[str, str], tu
     """The secret-source writes still in ``os.environ`` at capture, which the snapshot now holds too.
     Before activation ``os.environ`` IS the launch env, so a write's ``os.environ`` prior is the
     snapshot's pre-write value."""
-    loader = sys.modules.get("iskra_cli.env_loader")
+    loader = sys.modules.get("hermes_cli.env_loader")
     if loader is None:
         return {}
     return {(home, name): (source, value, prior)
@@ -152,17 +152,17 @@ def _servable_profile_homes() -> set:
     carrying a real servability marker.
 
     ``named_profile_has_identity`` accepts an EMPTY ``.env``, which is all a crashed
-    ``iskra profile create`` leaves behind — counting it would flip a single-profile host
+    ``hermes profile create`` leaves behind — counting it would flip a single-profile host
     fail-closed at its next boot.
     """
-    from iskra_constants import named_profile_has_servable_identity
-    from iskra_cli.profiles import profiles_to_serve
+    from hermes_constants import named_profile_has_servable_identity
+    from hermes_cli.profiles import profiles_to_serve
 
     # A profile a plugin runs elsewhere counts: the host serves it again as soon as it comes back.
     homes = {Path(home).resolve() for name, home in profiles_to_serve(
                  multiplex=True, include_standalone=True, include_parked=True, include_run_elsewhere=True)
              if name == "default" or named_profile_has_servable_identity(home)}
-    homes.add(Path(os.environ.get("ISKRA_HOME") or Path.home() / ".hermes").resolve())
+    homes.add(Path(os.environ.get("HERMES_HOME") or Path.home() / ".hermes").resolve())
     return homes
 
 
@@ -173,7 +173,7 @@ def activate_multi_profile_hosting_eagerly() -> bool:
     home. Everything the host had already done by then (idle-reaper ticks, cron start, adapter
     connects, MCP discovery) ran under single-profile assumptions and is never re-scoped, and the
     launch profile's env had already been mutated by then, so ``capture_launch_env`` froze a
-    polluted snapshot. One ``iskra serve`` / ``iskra gateway run`` per host means the process
+    polluted snapshot. One ``hermes serve`` / ``hermes gateway run`` per host means the process
     knows at boot whether it can be asked for a second home: decide there, once. Call it as the LAST
     boot step: the frozen snapshot is the only source for launch keys with no ``.env`` to rebuild
     from, so every credential the boot still injects must already be in ``os.environ``.
@@ -207,7 +207,7 @@ def activate_multi_profile_hosting_eagerly() -> bool:
     # Route each home's records to its own logs/ now: the Desktop cron ticker used to be the only
     # caller, and it stands down when a live gateway owns cron, leaving every secondary profile's
     # model/cwd lines in the launch profile's agent.log.
-    from iskra_logging import enable_profile_log_routing
+    from hermes_logging import enable_profile_log_routing
     enable_profile_log_routing(sorted(homes))
     return True
 
@@ -270,7 +270,7 @@ def follow_launch_bridged_env() -> None:
     bridge not skipped, so the mapping is never another profile's."""
     from agent.secret_scope import build_profile_secret_scope, current_secret_scope
     from gateway.bridged_env import follow_bridged_env
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
 
     scope = current_secret_scope()
     if isinstance(scope, dict):
@@ -298,7 +298,7 @@ def launch_body() -> Iterator[None]:
     profile switches the gateway to fail-closed mid-body, an unscoped read resolves from
     ``launch_secret_scope`` (frozen env + ``.env``) instead of raising ``UnscopedSecretError``."""
     from agent.secret_scope import reset_launch_body_scope, set_launch_body_scope
-    from iskra_constants import get_process_hermes_home
+    from hermes_constants import get_process_hermes_home
     home = get_process_hermes_home()
     token = set_launch_body_scope(lambda: launch_secret_scope(home))
     try:
@@ -309,7 +309,7 @@ def launch_body() -> Iterator[None]:
 
 @contextlib.contextmanager
 def launch_profile_runtime_scope(launch_home: str | Path, *, prepared: Optional[tuple] = None) -> Iterator[None]:
-    """Bind the launch profile's own runtime scope for one body: ISKRA_HOME override naming the
+    """Bind the launch profile's own runtime scope for one body: HERMES_HOME override naming the
     launch home, ``launch_secret_scope``, and its terminal policy over the frozen launch
     ``TERMINAL_*`` overlay. For hosts whose launch-profile bodies are not RPC sessions (the
     standalone messaging gateway after a hosted room activated multiplexing, #112878).
@@ -346,7 +346,7 @@ def profile_config_scope(home: str | Path, *, launch_home: str | Path | None = N
     home gets only its own files, stamped as foreign. No external-source hydration.
     """
     from agent.secret_scope import build_profile_secret_scope, is_multiplex_active, reset_secret_scope, set_secret_scope
-    from iskra_constants import get_process_hermes_home, reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import get_process_hermes_home, reset_hermes_home_override, set_hermes_home_override
     from tools.terminal_scope import install_profile_terminal_scope, reset_terminal_scope, set_terminal_scope
 
     home = Path(home)
@@ -385,7 +385,7 @@ def launch_profile_scope_if_multiplexed():
     from agent.secret_scope import is_multiplex_active
     if not is_multiplex_active():
         return contextlib.nullcontext()
-    from iskra_constants import get_process_hermes_home
+    from hermes_constants import get_process_hermes_home
     return launch_profile_runtime_scope(get_process_hermes_home())
 
 
@@ -408,7 +408,7 @@ async def async_launch_profile_scope_if_multiplexed():
     if not is_multiplex_active():
         yield
         return
-    from iskra_constants import get_process_hermes_home
+    from hermes_constants import get_process_hermes_home
     home = Path(get_process_hermes_home())
     prepared = await asyncio.to_thread(_prepare_launch_profile_runtime_scope, home)
     with launch_profile_runtime_scope(home, prepared=prepared):

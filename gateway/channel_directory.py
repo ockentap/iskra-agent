@@ -1,6 +1,6 @@
 """Channel directory -- cached map of reachable channels/contacts per platform.
 
-Built on gateway startup, refreshed every 5 min, saved to ``<ISKRA_HOME>/channel_directory.json``.
+Built on gateway startup, refreshed every 5 min, saved to ``<HERMES_HOME>/channel_directory.json``.
 send_message reads it to resolve friendly channel names to IDs.
 """
 
@@ -13,7 +13,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-from iskra_cli.config import get_hermes_home
+from hermes_cli.config import get_hermes_home
 from utils import atomic_json_write
 
 logger = logging.getLogger(__name__)
@@ -449,7 +449,7 @@ def resolve_channel_name(platform_name: str, name: str) -> Optional[str]:
         if ch.get("id") == raw:
             return ch["id"]
     query = _normalize_channel_query(name)
-    # 1. Exact name match, including the display labels shown by `iskra send --list`
+    # 1. Exact name match, including the display labels shown by `hermes send --list`
     for ch in channels:
         if query in (_normalize_channel_query(ch["name"]), _normalize_channel_query(_channel_target_name(platform_name, ch))):
             return ch["id"]
@@ -468,7 +468,7 @@ def resolve_channel_name(platform_name: str, name: str) -> Optional[str]:
 def format_directory_for_display(platforms: Optional[dict[str, Any]] = None) -> str:
     """Format the channel directory as a human-readable list for the model.
 
-    ``platforms`` overrides the on-disk directory (``iskra send --list`` merges in
+    ``platforms`` overrides the on-disk directory (``hermes send --list`` merges in
     configured-but-undiscovered platforms); an empty channel list renders a "(no channels
     discovered yet)" hint because the platform is still a valid send target.
     """

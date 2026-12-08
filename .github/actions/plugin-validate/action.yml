@@ -19,13 +19,13 @@ runs:
       id: source
       shell: bash
       env:
-        _ISKRA_REF: ${{ inputs.hermes-ref }}
+        _HERMES_REF: ${{ inputs.hermes-ref }}
       run: |
         set -euo pipefail
         source=$(mktemp -d "$RUNNER_TEMP/hermes-plugin-validator.XXXXXX")
         git init "$source"
         git -C "$source" remote add origin https://github.com/NousResearch/hermes-agent.git
-        git -C "$source" fetch --depth=1 -- origin "$_ISKRA_REF"
+        git -C "$source" fetch --depth=1 -- origin "$_HERMES_REF"
         git -C "$source" checkout --detach FETCH_HEAD
         printf 'source=%s\n' "$source" >> "$GITHUB_OUTPUT"
         if [ "$RUNNER_OS" = Windows ]; then bootstrap=python; else bootstrap=python3; fi
@@ -50,7 +50,7 @@ runs:
         _SOURCE: ${{ steps.source.outputs.source }}
       run: |
         set -euo pipefail
-        "$ISKRA_PYTHON" - <<'PY'
+        "$HERMES_PYTHON" - <<'PY'
         import os
         from pathlib import Path
         from pm import build_environment
@@ -67,4 +67,4 @@ runs:
         _VALIDATOR_PYTHON: ${{ steps.runtime.outputs.python }}
       run: |
         set -euo pipefail
-        "$_VALIDATOR_PYTHON" -I -m iskra_cli.main plugins validate "$_PLUGIN_PATH"
+        "$_VALIDATOR_PYTHON" -I -m hermes_cli.main plugins validate "$_PLUGIN_PATH"

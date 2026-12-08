@@ -1,4 +1,4 @@
-"""Sandbox RPC authorization: drive the real generated ``iskra_tools._call()``
+"""Sandbox RPC authorization: drive the real generated ``hermes_tools._call()``
 against the UDS server loop and the remote file-RPC poller, and check that only
 the authenticated grant intersection is ever dispatched (#84271)."""
 
@@ -15,7 +15,7 @@ import unittest
 from typing import Any, Callable, cast
 from unittest.mock import MagicMock, patch
 
-from tools.code_execution_tool import _sandbox_tools_for, generate_iskra_tools_module
+from tools.code_execution_tool import _sandbox_tools_for, generate_hermes_tools_module
 
 
 def _mock_handle_function_call(function_name, function_args, task_id=None, user_task=None):
@@ -125,16 +125,16 @@ class TestSandboxRpcAuthorization(unittest.TestCase):
 
             server_thread = threading.Thread(target=run_server, daemon=True)
             server_thread.start()
-            namespace: dict[str, object] = {"__name__": "iskra_tools"}
+            namespace: dict[str, object] = {"__name__": "hermes_tools"}
             try:
                 with patch.dict(
                     os.environ,
                     {
-                        "ISKRA_RPC_TOKEN": self._RPC_TOKEN,
+                        "HERMES_RPC_TOKEN": self._RPC_TOKEN,
                     },
                 ):
                     exec(
-                        generate_iskra_tools_module(
+                        generate_hermes_tools_module(
                             list(allowed_tools),
                             transport="uds",
                         ),
@@ -193,17 +193,17 @@ class TestSandboxRpcAuthorization(unittest.TestCase):
 
             poller_thread = threading.Thread(target=run_poller, daemon=True)
             poller_thread.start()
-            namespace = {"__name__": "iskra_tools"}
+            namespace = {"__name__": "hermes_tools"}
             try:
                 with patch.dict(
                     os.environ,
                     {
-                        "ISKRA_RPC_DIR": rpc_dir,
-                        "ISKRA_RPC_TOKEN": self._RPC_TOKEN,
+                        "HERMES_RPC_DIR": rpc_dir,
+                        "HERMES_RPC_TOKEN": self._RPC_TOKEN,
                     },
                 ):
                     exec(
-                        generate_iskra_tools_module(
+                        generate_hermes_tools_module(
                             list(allowed_tools),
                             transport="file",
                         ),

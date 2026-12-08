@@ -44,12 +44,12 @@ def owner(tmp_path, monkeypatch):
     from cron import jobs
     import cron.scheduler as sched
     from cron import executions
-    from iskra_cli import runtime_provider
+    from hermes_cli import runtime_provider
 
     home = tmp_path / 'home'
     for sub in ('cron', 'scripts', 'sessions'):
         (home / sub).mkdir(parents=True)
-    monkeypatch.setenv('ISKRA_HOME', str(home))
+    monkeypatch.setenv('HERMES_HOME', str(home))
     monkeypatch.delenv('INVOCATION_ID', raising=False)
     monkeypatch.setattr(executions, 'EXECUTIONS_FILE', home / 'cron' / 'executions.db')
     monkeypatch.setattr(sched, '_hermes_home', home)

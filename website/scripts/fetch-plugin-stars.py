@@ -33,13 +33,13 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 # Run as `python website/scripts/fetch-plugin-stars.py`, so sys.path[0] is this directory and the
-# repo-root `iskra_yaml` shim is not importable without this (broke every scheduled probe).
+# repo-root `hermes_yaml` shim is not importable without this (broke every scheduled probe).
 sys.path.insert(0, str(REPO_ROOT))
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 DEFAULT_CATALOG_DIR = REPO_ROOT / "plugin-catalog"
 DEFAULT_OUTPUT = REPO_ROOT / "website" / "static" / "api" / "plugin-stars.json"
-LIVE_URL = "https://ockentap.github.io/iskra-agent/api/plugin-stars.json"
+LIVE_URL = "https://ockentap.github.io/hermes-agent/api/plugin-stars.json"
 _GITHUB_REPO_RE = re.compile(r"^https://github\.com/([^/\s]+)/([^/\s#?]+?)(?:\.git)?/?$")
 
 

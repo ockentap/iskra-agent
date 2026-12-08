@@ -10,7 +10,7 @@ from unittest.mock import patch
 import pytest
 
 from gateway.session_context import clear_session_vars, set_session_vars
-from iskra_cli.config import load_config
+from hermes_cli.config import load_config
 from tools import approval, approval_prompt
 from tools.mcp import client as mcp_tool
 from tools.mcp import handlers

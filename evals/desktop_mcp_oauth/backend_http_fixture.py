@@ -184,11 +184,11 @@ def run_probe(repo, receipt):
     sys.path.insert(0, str(repo))
     logging.disable(logging.CRITICAL)
     import httpx
-    from iskra_constants import set_hermes_home_override, reset_hermes_home_override
+    from hermes_constants import set_hermes_home_override, reset_hermes_home_override
     from tui_gateway import mcp_oauth_sessions as sessions
-    from tools.mcp.oauth import IskraTokenStorage
+    from tools.mcp.oauth import HermesTokenStorage
 
-    owner = Path(os.environ["ISKRA_HOME"])
+    owner = Path(os.environ["HERMES_HOME"])
     other = owner.parent / "other-profile"
     other.mkdir()
     checks = receipt["checks"]
@@ -239,7 +239,7 @@ def run_probe(repo, receipt):
         check("disk_token_matches_provider", stored["access_token"] in provider.tokens)
         check("disk_refresh_token_and_absolute_expiry", bool(stored.get("refresh_token")) and stored["expires_at"] > time.time())
         check("token_file_private", token_path.stat().st_mode & 0o777 == 0o600)
-        reloaded = asyncio.run(IskraTokenStorage("positive", hermes_home=owner).get_tokens())
+        reloaded = asyncio.run(HermesTokenStorage("positive", hermes_home=owner).get_tokens())
         check("fresh_storage_reload", reloaded.access_token in provider.tokens)
         check("wrong_profile_has_no_token", not (other / "mcp-tokens" / "positive.json").exists())
         check("config_saved_to_owner", "positive" in (owner / "config.yaml").read_text(encoding="utf-8"))
@@ -307,7 +307,7 @@ def main():
     if args.cold_probe:
         sys.path.insert(0, str(repo))
         logging.disable(logging.CRITICAL)
-        from iskra_cli.mcp_config import _get_mcp_servers, _probe_single_server
+        from hermes_cli.mcp_config import _get_mcp_servers, _probe_single_server
         from tools.mcp.oauth import suppress_interactive_oauth
         with suppress_interactive_oauth():
             tools = _probe_single_server("positive", _get_mcp_servers()["positive"])
@@ -317,7 +317,7 @@ def main():
         with tempfile.TemporaryDirectory(prefix="hermes-oauth-http-") as temp:
             home = Path(temp)
             (home / ".hermes").mkdir()
-            env = hermes_child_env(("PATH",), HOME=temp, ISKRA_HOME=str(home / ".hermes"),
+            env = hermes_child_env(("PATH",), HOME=temp, HERMES_HOME=str(home / ".hermes"),
                                    LANG="C.UTF-8", TZ="UTC", PYTHONNOUSERSITE="1")
             completed = subprocess.run([sys.executable, str(Path(__file__).resolve()),
                 "--repo", str(repo), "--output", str(output), "--isolated-worker"],

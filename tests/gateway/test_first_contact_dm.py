@@ -2,7 +2,7 @@
 
 from unittest.mock import AsyncMock
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 import pytest
 
 from gateway.config import GatewayConfig, Platform

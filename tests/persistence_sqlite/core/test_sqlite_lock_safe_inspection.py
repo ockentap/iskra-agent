@@ -8,7 +8,7 @@ EXCLUSIVE lock and an in-flight BEGIN IMMEDIATE's RESERVED lock:
 
 Hermes used to byte-probe live databases in several places (kanban's
 post-commit page-count check, the zeroed-state.db detector run on every
-store open, backup header verification). Under `iskra sessions
+store open, backup header verification). Under `hermes sessions
 optimize` this let an external process write into a database while VACUUM was
 rewriting it, producing "database disk image is malformed".
 
@@ -26,7 +26,7 @@ import threading
 
 import pytest
 
-from iskra_cli.sqlite_safe_read import (
+from hermes_cli.sqlite_safe_read import (
     file_length_matches_header,
     has_live_connection,
     page_count_bytes,
@@ -81,7 +81,7 @@ def _make_db(path, journal_mode: str) -> None:
 def clean_registry():
     yield
     # Keep the module-level registry from leaking across tests.
-    import iskra_cli.sqlite_safe_read as mod
+    import hermes_cli.sqlite_safe_read as mod
 
     with mod._live_lock:
         mod._live_connections.clear()
@@ -123,7 +123,7 @@ def test_tracking_registry_does_not_leak_across_close_paths(tmp_path, clean_regi
     """
     import contextlib
 
-    from iskra_cli.sqlite_safe_read import connect_tracked
+    from hermes_cli.sqlite_safe_read import connect_tracked
 
     db = tmp_path / "state.db"
     boot = connect_tracked(db, isolation_level=None)
@@ -175,7 +175,7 @@ def test_failed_close_keeps_connection_tracked(tmp_path, clean_registry):
     ``has_live_connection`` reports false, so the byte-probe guard permits
     ``open``/``close`` on a live database: cancelling POSIX advisory locks.
     """
-    from iskra_cli.sqlite_safe_read import connect_tracked
+    from hermes_cli.sqlite_safe_read import connect_tracked
 
     class ControllableConnection(sqlite3.Connection):
         def close(self):
@@ -219,7 +219,7 @@ def test_probe_and_connect_do_not_race(tmp_path, clean_registry, monkeypatch):
     interleaving is possible. If the lock is only held across the check, that
     thread slips in and the probe's ``close()`` cancels its POSIX locks.
     """
-    import iskra_cli.sqlite_safe_read as ssr
+    import hermes_cli.sqlite_safe_read as ssr
 
     db = tmp_path / "state.db"
     _make_db(db, "DELETE")
@@ -274,7 +274,7 @@ def test_probe_and_connect_do_not_race(tmp_path, clean_registry, monkeypatch):
 
 def test_read_only_holder_is_tracked(tmp_path, clean_registry, monkeypatch):
     """End-to-end: a real read-only store holder blocks byte-probes."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     db_path = tmp_path / "state.db"
     seed = StoreHolder(db_path)
     create_session(seed, "s1", "cli")
@@ -303,7 +303,7 @@ def test_repair_connections_are_tracked_for_byte_probe_safety(tmp_path, clean_re
     (``howtocorrupt`` §2.2), letting an external writer commit into the database
     the repair still believed it owned.
     """
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     from persistence.sqlite._state.repair import _connect_repair_durable, _repair_conn
 
     db_path = tmp_path / "state.db"

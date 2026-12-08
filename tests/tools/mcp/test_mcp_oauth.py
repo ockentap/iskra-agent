@@ -18,7 +18,7 @@ pytest.importorskip(
 )
 
 from tools.mcp.oauth import (
-    IskraTokenStorage,
+    HermesTokenStorage,
     OAuthNonInteractiveError,
     remove_oauth_tokens,
     _cached_redirect,
@@ -69,13 +69,13 @@ def _hit_callback_when_ready(url: str, timeout: float = 15.0) -> None:
 
 
 # ---------------------------------------------------------------------------
-# IskraTokenStorage
+# HermesTokenStorage
 # ---------------------------------------------------------------------------
 
-class TestIskraTokenStorage:
+class TestHermesTokenStorage:
     def test_roundtrip_tokens(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-        storage = IskraTokenStorage("test-server")
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        storage = HermesTokenStorage("test-server")
 
         import asyncio
 
@@ -106,8 +106,8 @@ class TestIskraTokenStorage:
         0o644 = world-readable) before tightening to owner-only. Mirrors
         the fix shipped for ``agent/google_oauth.py`` in #19673.
         """
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-        storage = IskraTokenStorage("perm-test-server")
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        storage = HermesTokenStorage("perm-test-server")
 
         import asyncio
         mock_token = MagicMock()
@@ -131,8 +131,8 @@ class TestIskraTokenStorage:
     def test_client_info_with_secret_uses_client_secret_post(self, tmp_path, monkeypatch):
         from mcp.shared.auth import OAuthClientInformationFull
 
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-        storage = IskraTokenStorage("supabase")
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        storage = HermesTokenStorage("supabase")
         client_info = OAuthClientInformationFull.model_validate({
             "client_id": "client-id",
             "client_secret": "secret",
@@ -148,7 +148,7 @@ class TestIskraTokenStorage:
         assert json.loads(client_path.read_text())["token_endpoint_auth_method"] == "client_secret_post"
 
     def test_client_info_with_secret_and_none_method_is_coerced(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         token_dir = tmp_path / "mcp-tokens"
         token_dir.mkdir(parents=True)
         client_path = token_dir / "supabase.client.json"
@@ -159,7 +159,7 @@ class TestIskraTokenStorage:
             "token_endpoint_auth_method": "none",
         }))
 
-        loaded = asyncio.run(IskraTokenStorage("supabase").get_client_info())
+        loaded = asyncio.run(HermesTokenStorage("supabase").get_client_info())
 
         assert loaded is not None
         assert loaded.token_endpoint_auth_method == "client_secret_post"
@@ -171,8 +171,8 @@ class TestIskraTokenStorage:
         from mcp.shared.auth import OAuthMetadata
         from tools.mcp.oauth_device import DeviceOAuthMetadata
 
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-        storage = IskraTokenStorage("bad-server")
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        storage = HermesTokenStorage("bad-server")
         d = tmp_path / "mcp-tokens"
         d.mkdir(parents=True)
         (d / "bad-server.json").write_text("NOT VALID JSON{{{")
@@ -202,8 +202,8 @@ class TestIskraTokenStorage:
         import asyncio
         import logging
 
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-        storage = IskraTokenStorage("bad-server")
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        storage = HermesTokenStorage("bad-server")
         d = tmp_path / "mcp-tokens"
         d.mkdir(parents=True)
         secret = "sk-live-QQQQQQQQ"  # short enough that pydantic's input echo does not elide it
@@ -232,7 +232,7 @@ class TestOAuthProvider:
     def test_scope_passed_through(self, tmp_path, monkeypatch):
         pytest.importorskip("mcp.client.auth")
 
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         _set_interactive_stdin(monkeypatch)
         provider = MCPOAuthManager().get_or_build_provider("scoped", "https://example.com/mcp", {
             "scope": "read write admin",
@@ -245,7 +245,7 @@ class TestOAuthProvider:
     async def test_token_response_accepts_201_created(self, tmp_path, monkeypatch):
         import httpx
 
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         _set_interactive_stdin(monkeypatch)
         provider = MCPOAuthManager().get_or_build_provider("supabase", "https://mcp.supabase.com/mcp", None)
         assert provider is not None
@@ -272,7 +272,7 @@ class TestOAuthProvider:
         import httpx
         from mcp.client.auth.oauth2 import OAuthTokenError
 
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         _set_interactive_stdin(monkeypatch)
         provider = MCPOAuthManager().get_or_build_provider("supabase", "https://mcp.supabase.com/mcp", None)
         waf = ("<HTML><HEAD><TITLE>ERROR</TITLE></HEAD><BODY><H1>403 ERROR</H1>\n  Request blocked.\n"
@@ -321,20 +321,20 @@ class TestPathTraversal:
     """Verify server_name is sanitized to prevent path traversal."""
 
     def test_dots_and_slashes_sanitized(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-        storage = IskraTokenStorage("../../../etc/passwd")
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        storage = HermesTokenStorage("../../../etc/passwd")
         path = storage._tokens_path()
         resolved = path.resolve()
         assert resolved.is_relative_to((tmp_path / "mcp-tokens").resolve())
 
     def test_normal_name_unchanged(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-        storage = IskraTokenStorage("my-mcp-server")
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        storage = HermesTokenStorage("my-mcp-server")
         assert "my-mcp-server.json" in str(storage._tokens_path())
 
     def test_special_chars_sanitized(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-        storage = IskraTokenStorage("server@host:8080/path")
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        storage = HermesTokenStorage("server@host:8080/path")
         path = storage._tokens_path()
         assert "@" not in path.name
         assert ":" not in path.name
@@ -519,7 +519,7 @@ class TestCallbackPortReservation:
     @staticmethod
     def _seed_client_info(tmp_path, payload):
         """Write *payload* verbatim to the real ``mcp-tokens/srv.client.json`` under a temp home."""
-        storage = IskraTokenStorage("srv", hermes_home=tmp_path)
+        storage = HermesTokenStorage("srv", hermes_home=tmp_path)
         path = storage._client_info_path()
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(payload), encoding="utf-8")
@@ -585,7 +585,7 @@ class TestCallbackPortReservation:
 
 class TestRemoveOAuthTokens:
     def test_removes_files(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         d = tmp_path / "mcp-tokens"
         d.mkdir()
         (d / "myserver.json").write_text("{}")
@@ -608,8 +608,8 @@ class TestInvalidateTokensOnClientChange:
 
     def _seed(self, tmp_path, monkeypatch, client_id="client-a",
               client_secret=None):
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-        storage = IskraTokenStorage("chg-server")
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        storage = HermesTokenStorage("chg-server")
         d = tmp_path / "mcp-tokens"
         d.mkdir(parents=True, exist_ok=True)
         info = {"client_id": client_id, "redirect_uris": ["http://localhost:1455/callback"]}
@@ -652,8 +652,8 @@ class TestInvalidateTokensOnClientChange:
 
     def test_no_prior_client_info_is_noop(self, tmp_path, monkeypatch):
         from tools.mcp.oauth import _invalidate_tokens_on_client_change
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-        storage = IskraTokenStorage("fresh-server")
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        storage = HermesTokenStorage("fresh-server")
         d = tmp_path / "mcp-tokens"
         d.mkdir(parents=True, exist_ok=True)
         (d / "fresh-server.json").write_text(json.dumps({
@@ -780,7 +780,7 @@ class TestOAuthProviderNonInteractive:
         """Without cached tokens, non-interactive mode skips browser auth."""
         pytest.importorskip("mcp.client.auth")
 
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         mock_stdin = MagicMock()
         mock_stdin.isatty.return_value = False
         monkeypatch.setattr("tools.mcp.oauth.sys.stdin", mock_stdin)
@@ -914,10 +914,10 @@ def test_provider_preserves_server_url_path():
             captured.update(kwargs)
 
     with patch.object(mcp_oauth, "_OAUTH_AVAILABLE", True), \
-         patch.object(mcp_oauth_manager, "_ISKRA_PROVIDER_CLS", _FakeProvider), \
+         patch.object(mcp_oauth_manager, "_HERMES_PROVIDER_CLS", _FakeProvider), \
          patch.object(mcp_oauth, "_is_interactive", return_value=True), \
          patch.object(mcp_oauth, "_maybe_preregister_client"), \
-         patch.object(mcp_oauth, "IskraTokenStorage") as mock_storage_cls:
+         patch.object(mcp_oauth, "HermesTokenStorage") as mock_storage_cls:
         mock_storage_cls.return_value = MagicMock(has_cached_tokens=lambda: True)
         MCPOAuthManager().get_or_build_provider(
             server_name="notion",
@@ -1024,8 +1024,8 @@ class TestWaitForCallbackSkipIntegration:
 
 class TestPoisonClientRegistration:
     def test_poison_backs_up_and_removes_client_and_meta(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-        storage = IskraTokenStorage("srv")
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        storage = HermesTokenStorage("srv")
         d = tmp_path / "mcp-tokens"
         d.mkdir(parents=True)
         (d / "srv.json").write_text('{"access_token": "keep-me"}')
@@ -1120,7 +1120,7 @@ def test_humanize_404_registration_error_guidance():
     assert msg is not None
     assert "does not support automatic client registration" in msg
     assert "client_id" in msg
-    assert "iskra mcp login gmail" in msg
+    assert "hermes mcp login gmail" in msg
 
 
 def test_humanize_404_non_registration_passthrough():

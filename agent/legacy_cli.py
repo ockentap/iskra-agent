@@ -1,6 +1,6 @@
-"""Argument layer for the legacy ``iskra-agent`` runner (``run_agent.main``).
+"""Argument layer for the legacy ``hermes-agent`` runner (``run_agent.main``).
 
-A console script calls its target with no arguments, so pointing ``iskra-agent``
+A console script calls its target with no arguments, so pointing ``hermes-agent``
 at ``run_agent.main`` ignored argv entirely: ``--help``, ``--version`` and a bare
 invocation all ran a real model turn with ``main()``'s built-in demo query, and
 ``--query`` was silently dropped (#54648). ``python run_agent.py`` routes through
@@ -9,15 +9,15 @@ here too, so the installer's PATH launcher behaves the same way.
 
 from __future__ import annotations
 
-# iskra_bootstrap first (UTF-8 stdio on Windows; no-op on POSIX), like every other entry point.
+# hermes_bootstrap first (UTF-8 stdio on Windows; no-op on POSIX), like every other entry point.
 try:
-    import iskra_bootstrap
+    import hermes_bootstrap
 except ModuleNotFoundError:
-    pass  # partial `iskra update` — only skips the Windows UTF-8 stdio setup
+    pass  # partial `hermes update` — only skips the Windows UTF-8 stdio setup
 
-# The `iskra-agent` console script lands here without iskra_cli.main: repair a `iskra update` killed
+# The `hermes-agent` console script lands here without hermes_cli.main: repair a `hermes update` killed
 # while git wrote the new tree before importing anything else from the checkout.
-from iskra_cli import _early_recovery
+from hermes_cli import _early_recovery
 
 if _early_recovery.restore_interrupted_pull():
     _early_recovery.relaunch_after_restore()
@@ -27,13 +27,13 @@ from typing import Callable, List, Optional
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    from iskra_cli import __release_date__, __version__
+    from hermes_cli import __release_date__, __version__
 
     parser = argparse.ArgumentParser(
-        prog="iskra-agent",
-        description="Legacy single-query Iskra runner. For the full CLI use `iskra`.",
+        prog="hermes-agent",
+        description="Legacy single-query Hermes Agent runner. For the full CLI use `hermes`.",
     )
-    parser.add_argument("--version", action="version", version=f"Iskra v{__version__} ({__release_date__})")
+    parser.add_argument("--version", action="version", version=f"Hermes Agent v{__version__} ({__release_date__})")
     parser.add_argument("prompt", nargs="*", help="query to run (same as --query)")
     parser.add_argument("--query", "-q", help="natural-language query to run")
     parser.add_argument("--model", default="", help="model id (provider/model)")
@@ -71,7 +71,7 @@ def main(argv: Optional[list[str]] = None, *, run: Optional[Callable[..., object
     query = args.query or positional or None
     if query is None and not args.list_tools:
         parser.print_help()
-        print("\nNo query given: pass one with --query (or run `iskra` for the interactive CLI).")
+        print("\nNo query given: pass one with --query (or run `hermes` for the interactive CLI).")
         return 0
 
     if run is None:

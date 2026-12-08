@@ -12,7 +12,7 @@ export function resolveMainHermesHome(home: string): string {
   const hermesHome = resolveDesktopHermesHome({
     home,
     directoryExists,
-    readWindowsHome: (): string | null => readWindowsUserEnvVar('ISKRA_HOME')
+    readWindowsHome: (): string | null => readWindowsUserEnvVar('HERMES_HOME')
   })
 
   setSensitiveHermesHome(hermesHome)

@@ -16,7 +16,7 @@ import unicodedata
 from pathlib import Path
 
 from agent.file_safety import deny_key, get_nt_namespace_error
-from iskra_constants import get_hermes_home, named_profile_home
+from hermes_constants import get_hermes_home, named_profile_home
 from tools import file_state
 from tools.binary_extensions import (
     has_binary_extension,
@@ -54,7 +54,7 @@ def _get_hermes_config_resolved() -> str | None:
 def _get_real_hermes_home() -> str | None:
     """Realpath of the authoritative Hermes home for the ACTIVE profile.
 
-    Resolved per call so it tracks the per-turn ``ISKRA_HOME`` scope (#107327).
+    Resolved per call so it tracks the per-turn ``HERMES_HOME`` scope (#107327).
     ``None`` fails closed at the consumer: the ``~/.hermes`` exemption is skipped,
     so the gate runs. Consumers exempting a whole TREE want ``_hermes_exempt_homes()``:
     under a named profile this home is ``<root>/profiles/<name>`` and the root is
@@ -74,7 +74,7 @@ def _hermes_exempt_homes() -> tuple[str, ...]:
     (#110630). They are the agent's own store, governed by their own guards, exactly like
     ``~/.hermes`` under the default profile. The root is added only when the shape really is a
     named profile (``named_profile_home``), so a coincidental ``profiles/`` dir elsewhere never
-    exempts its parent; the home comes from the ACTIVE scope, never ``ISKRA_HOME`` alone.
+    exempts its parent; the home comes from the ACTIVE scope, never ``HERMES_HOME`` alone.
     The exemption only skips the ``.hermes`` component rule: instruction files (SOUL.md,
     AGENTS.md, ...) and ``extra_patterns`` are still gated inside these homes (#92146)."""
     home = _get_real_hermes_home()
@@ -147,7 +147,7 @@ def _check_sensitive_path(filepath: str, task_id: str = "default") -> str | None
         return (
             f"Refusing to write to Hermes config file: {filepath}\n"
             "Agent cannot modify security-sensitive configuration. "
-            "Edit ~/.hermes/config.yaml directly or use 'iskra config' instead.")
+            "Edit ~/.hermes/config.yaml directly or use 'hermes config' instead.")
     # A hosted path names the tenant's sandbox, and its skills are not this host's: resolving it
     # against this profile's locked skills would stat host paths and name host skills.
     from tools.context import host_feature_enabled
@@ -186,7 +186,7 @@ def _protected_instruction_config() -> tuple[bool, list[str]]:
     ``security.protected_instruction_extra_patterns`` (fnmatch on basename). Config read
     failures keep the gate ON — fail-safe for a security boundary."""
     try:
-        from iskra_cli.config import load_config, cfg_get
+        from hermes_cli.config import load_config, cfg_get
         cfg = load_config()
         enabled = cfg_get(cfg, "security", "protected_instruction_files", default=True)
         extra = cfg_get(cfg, "security", "protected_instruction_extra_patterns", default=[])

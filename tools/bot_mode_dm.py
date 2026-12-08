@@ -3,8 +3,8 @@
 Resolves each target (a profile on this install, an agent on a registered peer gateway, or one
 on another Desktop-connected machine), writes the DM file and starts the background runner whose
 completion notification carries the reply. Transports:
-local → ``iskra -p <name> chat --in ~ -c "Bot Chat" --create-if-missing -Q
---query-file <tmp>``; peer → ``iskra peer dm <peer>[/<name>] < <tmp>``; both via
+local → ``hermes -p <name> chat --in ~ -c "Bot Chat" --create-if-missing -Q
+--query-file <tmp>``; peer → ``hermes peer dm <peer>[/<name>] < <tmp>``; both via
 ``terminal_tool(background=True, notify_on_complete=True)``.
 """
 
@@ -47,14 +47,14 @@ _LIVE_WAIT_SECONDS = 300
 # sender's notify slot: past this the runner reports pending (do not resend) and exits.
 _LIVE_WAIT_MAX_SECONDS = 30 * 60
 
-# '<peer>/<agent>' — peer names are lowercase (``iskra peer`` normalizes them).
+# '<peer>/<agent>' — peer names are lowercase (``hermes peer`` normalizes them).
 _PEER_TARGET_RE = re.compile(r"^([a-z0-9][a-z0-9_-]{0,63})/([a-zA-Z0-9][a-zA-Z0-9_-]{0,63})$")
 # Same shape as ``tools.bot_relay._HANDLE_RE`` (kept local: see import note above).
 _LOCAL_TARGET_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$")
 
 
 def _default_home() -> str:
-    from iskra_constants import get_process_hermes_home
+    from hermes_constants import get_process_hermes_home
     return str(get_process_hermes_home())
 
 
@@ -129,7 +129,7 @@ def _dispatch(raw_target: str, content: str, sender: Sender, *, wake: Any) -> st
     back: ``"notify"`` (a tracked runner whose completion wakes the sender), ``"none"`` (notify-only:
     nothing waits), or a list collecting the runner commands one fan-out runner joins."""
     from tools.bot_mode_probe import _handle, _profile_name as _self_profile_name
-    from tools.bot_relay import _iskra_cli
+    from tools.bot_relay import _hermes_cli
 
     root, me, roster_homes, peers = sender.root, sender.me, sender.roster_homes, sender.peers
     roster = list(roster_homes)
@@ -160,15 +160,15 @@ def _dispatch(raw_target: str, content: str, sender: Sender, *, wake: Any) -> st
         # A peer dm crosses installs: qualify the id with this host so the peer's own '<me>' stays distinct.
         from agent.turn_author import bot_author_id, local_origin
         peer_author = {**author, "id": bot_author_id(me, local_origin())}
-        # Pin the registry-owning profile: `iskra peer` resolves bot_peers via the profile-scoped
+        # Pin the registry-owning profile: `hermes peer` resolves bot_peers via the profile-scoped
         # load_config(), while the roster above reads the machine-root config — the CLI must run
         # in that same profile or a secondary-profile bot sees an empty registry.
         # The delivery runs in a background service context whose PATH lacks the gateway's
         # venv bin dir, so a bare "hermes" resolves to a system install and dies on import
-        # under the wrong interpreter (#108628). _iskra_cli pins the entrypoint beside
+        # under the wrong interpreter (#108628). _hermes_cli pins the entrypoint beside
         # this interpreter; _local_delivery_home matches argv[0] by basename,
         # so the absolute path stays compatible.
-        return _start_delivery([_iskra_cli(), "-p", _self_profile_name(root), "peer", "dm", dm_target], content,
+        return _start_delivery([_hermes_cli(), "-p", _self_profile_name(root), "peer", "dm", dm_target], content,
                                f"@{peer_profile or peer_name} on peer '{peer_name}'", stdin_file=True,
                                author=peer_author, **delivery)
 
@@ -204,7 +204,7 @@ def _dispatch(raw_target: str, content: str, sender: Sender, *, wake: Any) -> st
                     "to them: put your reply in it instead of messaging them. Do not retry.")
     # Local teammates are admitted through the profile authority; the argv only names the
     # profile for the runner's home lookup and is never executed.
-    return _start_delivery([_iskra_cli(), "-p", resolved], content, f"@{_handle(resolved, roster)}",
+    return _start_delivery([_hermes_cli(), "-p", resolved], content, f"@{_handle(resolved, roster)}",
                            stdin_file=False, profile_home=roster_homes[resolved], author=author, **delivery)
 
 
@@ -417,7 +417,7 @@ def _admit_live_dm(profile_home: Path | None, dm_file: str, author: Optional[dic
     home = intent["owner"]["profile_home"]
     record = read_delivery_result(home, intent["delivery_id"])
     if record is None or intent["owner"].get("canonical"):
-        from iskra_cli.gateway_client import GatewayRPCError
+        from hermes_cli.gateway_client import GatewayRPCError
         from tools.bot_failure_reasons import HELD_NOT_SENT
         from tools.bot_live_delivery import settle_held_delivery
 
@@ -691,7 +691,7 @@ def _spawn_delivery(command: str, label: str, *, dm_file: Optional[str] = None, 
     try:
         from tools.terminal_tool import terminal_tool
 
-        from iskra_cli._startup_fast import project_root_str
+        from hermes_cli._startup_fast import project_root_str
         raw = terminal_tool(command, background=True, notify_on_complete=wake != "none", task_id=task_id,
                             workdir=project_root_str(), _host_local=True,
                             _completion_output_chars=completion_chars)
@@ -867,7 +867,7 @@ if __name__ == "__main__":  # pragma: no cover - exercised as a background proce
     # sender's wake-up, and any other argv exits 2 before a Hermes import.
     if sys.argv[1:2] == ["--run-delivery"]:
         try:
-            import iskra_bootstrap
+            import hermes_bootstrap
         except (Exception, SystemExit) as exc:
             # A pinned live intent means the sender may already have admitted this DM and was
             # told not to resend; a bare repair hint would read as "NOT delivered". Without an

@@ -103,8 +103,8 @@ fallback_providers:
     def fake_resolve_runtime_provider(*, requested=None, explicit_base_url=None, explicit_api_key=None,
                                       target_model=None):
         if requested in {None, "", "openai-codex"}:
-            from iskra_cli.auth import AuthError
-            raise AuthError("No Codex credentials stored. Run `iskra auth` to authenticate.")
+            from hermes_cli.auth import AuthError
+            raise AuthError("No Codex credentials stored. Run `hermes auth` to authenticate.")
         assert requested == "openrouter"
         # The fallback rung is resolved against the model it will send, not the primary default.
         assert target_model == "minimax/minimax-m2.7"
@@ -118,7 +118,7 @@ fallback_providers:
             "credential_pool": None,
         }
 
-    from iskra_cli import runtime_provider
+    from hermes_cli import runtime_provider
 
     monkeypatch.setattr(runtime_provider, "resolve_runtime_provider", fake_resolve_runtime_provider)
 

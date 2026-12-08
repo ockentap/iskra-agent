@@ -39,12 +39,12 @@ on CLI, Telegram, Discord, or any platform.
 Run the setup script with Python from the Hermes environment, not an unrelated
 system Python. `--install-deps` syncs Hermes' declared Google extra through PM;
 after syncing, restart Hermes and rerun the OAuth command. If Hermes is not
-importable, use `iskra setup` first rather than installing packages with pip.
+importable, use `hermes setup` first rather than installing packages with pip.
 
 Define a shorthand first:
 
 ```bash
-GSETUP="python ${ISKRA_HOME:-$HOME/.hermes}/skills/productivity/google-workspace/scripts/setup.py"
+GSETUP="python ${HERMES_HOME:-$HOME/.hermes}/skills/productivity/google-workspace/scripts/setup.py"
 ```
 
 ### Step 0: Check if already set up
@@ -175,7 +175,7 @@ Should print `AUTHENTICATED`. Setup is complete — token refreshes automaticall
 All commands go through the API script. Set `GAPI` as a shorthand:
 
 ```bash
-GAPI="python ${ISKRA_HOME:-$HOME/.hermes}/skills/productivity/google-workspace/scripts/google_api.py"
+GAPI="python ${HERMES_HOME:-$HOME/.hermes}/skills/productivity/google-workspace/scripts/google_api.py"
 ```
 
 ### Gmail

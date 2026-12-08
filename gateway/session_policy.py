@@ -81,7 +81,7 @@ SELECTION_KEYS = ('default', 'provider', 'base_url', 'api_mode', 'selection_prof
 BYPASS_FIELDS = ('safe_mode', 'ignore_user_config')
 _ACTIVE_POLICY: ContextVar = ContextVar('local_session_policy', default=None)
 _TURN_PROFILE: ContextVar = ContextVar('follow_profile_read', default=None)  # (policy, live) for a turn
-# Creation label -> agent surface. ``tool`` (third-party integrations, ``iskra chat --source tool``) and
+# Creation label -> agent surface. ``tool`` (third-party integrations, ``hermes chat --source tool``) and
 # ``oneshot`` (finite ``chat -q`` / ``-z`` runs) run as the CLI but keep their own stored label, so human
 # pickers hide them (INTERNAL_LISTING_SOURCES).
 SURFACES = {'cli': 'cli', 'tui': 'tui', 'gui': 'desktop', 'acp': 'acp', 'tool': 'cli', 'oneshot': 'cli'}
@@ -287,7 +287,7 @@ class LocalSessionPolicy:
         if not self.follows_profile:
             return self.reasoning_config
         from gateway.session_authorities import active_authority
-        from iskra_constants import resolve_reasoning_config
+        from hermes_constants import resolve_reasoning_config
         config, model = self.effective(active_authority(runner), secrets=False)
         return resolve_reasoning_config(config, model or '')
 
@@ -320,8 +320,8 @@ class LocalSessionPolicy:
 
     @property
     def yolo(self):
-        """`iskra chat --yolo`: this session's dangerous-command approvals are bypassed, exactly the
-        scope `/yolo` gives a messaging chat; never the process-wide ISKRA_YOLO_MODE."""
+        """`hermes chat --yolo`: this session's dangerous-command approvals are bypassed, exactly the
+        scope `/yolo` gives a messaging chat; never the process-wide HERMES_YOLO_MODE."""
         return json.loads(self.request_json).get('yolo', False)
 
     @property
@@ -337,13 +337,13 @@ class LocalSessionPolicy:
 
     @property
     def max_turns(self):
-        from iskra_cli.config import resolve_turn_limit
+        from hermes_cli.config import resolve_turn_limit
         cfg = self.config()
         return resolve_turn_limit(cfg.get('agent', {}).get('max_turns', cfg.get('max_turns')))
 
     @property
     def verbose(self):
-        """`iskra chat -v`: the session's agent runs with quiet_mode off, so its status lines reach the
+        """`hermes chat -v`: the session's agent runs with quiet_mode off, so its status lines reach the
         viewer (``agent.print``) as main's in-process verbose agent printed them."""
         return json.loads(self.request_json).get('verbose', False)
 
@@ -355,7 +355,7 @@ class LocalSessionPolicy:
 
     @property
     def reasoning_config(self):
-        from iskra_constants import resolve_reasoning_config
+        from hermes_constants import resolve_reasoning_config
         return resolve_reasoning_config(self.config(), self.model or '')
 
 
@@ -370,7 +370,7 @@ def profile_target(config):
 
 def model_route(block):
     """``(provider, endpoint)`` identity of a ``model:`` block: what an endpoint-bound credential belongs to."""
-    from iskra_cli.route_identity import normalize_route_base_url
+    from hermes_cli.route_identity import normalize_route_base_url
     block = block if isinstance(block, dict) else {}
     return str(block.get('provider') or '').strip().lower(), normalize_route_base_url(block.get('base_url'))
 
@@ -393,7 +393,7 @@ def entry_serves(block, config):
     serves in *config*: its named provider (``providers:`` / ``custom_providers:``), or the alias its
     ``api_key_from`` points into. That entry's key (inline, ``key_env``, ``key_cmd``) authenticates the
     entry's own endpoint, so a pick held on the old one ends rather than carry the new key there."""
-    from iskra_cli.route_identity import normalize_route_base_url
+    from hermes_cli.route_identity import normalize_route_base_url
     block = block if isinstance(block, dict) else {}
     url = normalize_route_base_url(block.get('base_url'))
     if not url:
@@ -434,7 +434,7 @@ def build_policy(params, config, *, private_secrets=None, profile_terminal=True,
                  client_local=False):
     from agent.runtime_cwd import resolve_agent_cwd
     from tools.terminal_scope import build_profile_terminal_scope, default_terminal_scope
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
 
     source = params.get('source', 'cli')
     if source == 'a2a':
@@ -524,10 +524,10 @@ def _profile_workspace_cwd(home):
     """A NAMED profile's configured ``terminal.cwd``, which beats a client cwd the Desktop only inherited
     (``cwd_explicit: false``; main's ``_completion_cwd``). Placeholders and missing dirs are unset."""
     import os
-    from iskra_constants import profile_name_for_home
+    from hermes_constants import profile_name_for_home
     if profile_name_for_home(home) in {None, 'default'}:
         return None
-    from iskra_cli.config import read_user_config_raw
+    from hermes_cli.config import read_user_config_raw
     terminal = read_user_config_raw(Path(home) / 'config.yaml').get('terminal')
     raw = str((terminal if isinstance(terminal, dict) else {}).get('cwd') or '').strip()
     configured = os.path.abspath(os.path.expanduser(raw)) if raw not in {'', '.', 'auto', 'cwd'} else None
@@ -575,7 +575,7 @@ def _with_entry_pick(params, config):
         return params
     identity = profile_route_identity(config)
     if picked.strip().lower() == 'custom':
-        from iskra_cli.runtime_provider_custom import _route_key, routed_custom_identity
+        from hermes_cli.runtime_provider_custom import _route_key, routed_custom_identity
         url, model = params.get('base_url'), str(params.get('model') or '')
         own_url = _route_key(model_route(config.get('model'))[1])
         if identity == 'custom' and own_url and (
@@ -598,8 +598,8 @@ def _with_entry_pick(params, config):
 def _apply_launch_overrides(params, config):
     """Validate the explicit model/agent launch overrides and fold them into *config*."""
     from urllib.parse import urlsplit
-    from iskra_cli.config import resolve_turn_limit
-    from iskra_constants import parse_reasoning_effort
+    from hermes_cli.config import resolve_turn_limit
+    from hermes_constants import parse_reasoning_effort
     params = _with_entry_pick(_without_auto_pick(params), config)
     picks_profile_entry = 'provider' in params and _keeps_profile_route(params['provider'], config)
     if 'provider' in params and not picks_profile_entry:
@@ -671,8 +671,8 @@ def _resolve_toolsets(params, config, source, safe_mode, coding_posture=False, b
     """Validate explicit toolsets and return the session's enabled toolset set. Without a pick, a
     *coding_posture* session runs ``focus_toolsets`` instead of the profile default while the profile
     stays on ``focus``; the gateway decides it, never the client."""
-    from iskra_cli.tools_config import _get_platform_tools, enabled_mcp_server_names
-    from iskra_cli.toolset_validation import saved_toolset_resolver
+    from hermes_cli.tools_config import _get_platform_tools, enabled_mcp_server_names
+    from hermes_cli.toolset_validation import saved_toolset_resolver
     from toolsets import validate_toolset
     explicit = params.get('toolsets')
     if 'toolsets' in params:
@@ -705,7 +705,7 @@ def _resolve_toolsets(params, config, source, safe_mode, coding_posture=False, b
         requested = {t for name in explicit for t in resolve_toolset(name)}
         dropped = _unnamed_extension_toolsets(explicit, requested, config) & enabled
         enabled -= dropped
-        # ``iskra-api-server`` expands into built-in names; keep one an MCP server or plugin shares (``web``) when
+        # ``hermes-api-server`` expands into built-in names; keep one an MCP server or plugin shares (``web``) when
         # the pick needs its built-in tools and asked for all of them, instead of refusing the pick. A wider name
         # (a plugin key called ``coding``) would grant tools the pick never asked for.
         missing = requested - {t for name in enabled for t in resolve_toolset(name)}
@@ -726,7 +726,7 @@ def _resolve_toolsets(params, config, source, safe_mode, coding_posture=False, b
         enabled |= surface - (disabled - {'desktop_ui'})
     if safe_mode:
         # Plugin toolsets are user customizations; the safe worker never imports them.
-        from iskra_cli.tools_config import _get_plugin_toolset_keys
+        from hermes_cli.tools_config import _get_plugin_toolset_keys
         enabled -= _get_plugin_toolset_keys()
     return enabled
 
@@ -737,12 +737,12 @@ def _unnamed_extension_toolsets(explicit, requested, config):
     also got a plugin's terminal/file tools (#147832). ``all``/``*`` names everything."""
     if {'all', '*'} & set(explicit):
         return set()
-    from iskra_cli.tools_config import _get_plugin_toolset_keys, enabled_mcp_server_names
+    from hermes_cli.tools_config import _get_plugin_toolset_keys, enabled_mcp_server_names
     from toolsets import TOOLSETS, resolve_toolset
     configured = config.get('mcp_servers') if isinstance(config.get('mcp_servers'), dict) else {}
     named = set(explicit) | {n[4:] for n in explicit if n.startswith('mcp-') and n not in configured}
     plugin_keys = _get_plugin_toolset_keys()
-    # A plugin key may share a built-in name (``coding``); a composite pick like ``iskra-cli`` covers it only
+    # A plugin key may share a built-in name (``coding``); a composite pick like ``hermes-cli`` covers it only
     # when every tool it resolves to is already in the pick, otherwise the name alone would smuggle tools in.
     covered = {k for k in plugin_keys & set(TOOLSETS) if set(resolve_toolset(k)) <= requested}
     return (plugin_keys | enabled_mcp_server_names(config)) - named - covered
@@ -762,7 +762,7 @@ def _in_coding_workspace(config, source, cwd):
 def _extract_config_secrets(value, private, path=()):
     # Reuse the configuration owner's structural classification; opaque keys need
     # not match a vendor prefix. Only the authority keeps their original values.
-    from iskra_cli.config import _SECRET_CONFIG_KEYS
+    from hermes_cli.config import _SECRET_CONFIG_KEYS
     from agent.credential_persistence import _is_secret_payload_key
     containers = {'env', 'headers', 'extra_headers', 'docker_env', 'docker_extra_args',
                   'terminal_docker_env', 'terminal_docker_extra_args'}
@@ -811,7 +811,7 @@ def render_launch_skills(params, session_id):
 
 
 def accept_launch_hooks(policy):
-    """`--accept-hooks` / `ISKRA_ACCEPT_HOOKS=1` on a launch: consent to the profile's configured
+    """`--accept-hooks` / `HERMES_ACCEPT_HOOKS=1` on a launch: consent to the profile's configured
     shell hooks in the per-user allowlist (no prompt; kept in memory if that write fails), which
     the open's ``refresh_profile_hooks`` then registers. A bypass launch has no profile hooks to
     consent to, so the flag is a no-op there rather than a refusal. Allowlist I/O: off the loop."""
@@ -1217,7 +1217,7 @@ def local_desktop_turn(runner, source, scope):
 
 @contextmanager
 def _serving_local_desktop_within(scope):
-    from iskra_cli.process_identity import serving_local_desktop
+    from hermes_cli.process_identity import serving_local_desktop
     with scope, serving_local_desktop(True):
         yield
 
@@ -1332,7 +1332,7 @@ def bind_turn_workspace(policy, task_id):
 
     The client's cwd (or ``--in DIR``) is frozen into the policy at admission, but the terminal tool
     mounts ``resolve_task_overrides(task_id)['cwd']`` into a per-session Docker container. Before the
-    one-gateway runtime each ``iskra chat`` was its own process with its own ``TERMINAL_CWD``; now the
+    one-gateway runtime each ``hermes chat`` was its own process with its own ``TERMINAL_CWD``; now the
     turn runs here, so register it under the turn's own task id (inside the turn's routed scope, which
     qualifies the key). Docker mounting the host cwd only: the local backend already runs in the
     policy's ``TERMINAL_CWD``, and ssh and the other sandboxes keep their own cwd. Re-registered only

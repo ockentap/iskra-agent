@@ -180,9 +180,9 @@ def canary_candidates(tag=CANARY, *, digest="2" * 64):
         suffix = ".msixbundle" if platform == "windows" else ".zip"
         packages.append({
             "platform": platform, "arch": arch, "tag": tag, "commit": COMMIT,
-            "identity": "NousResearch.IskraBundledCanary",
+            "identity": "NousResearch.HermesBundledCanary",
             "version": quad if platform == "windows" else stable.payload_version(tag),
-            **({"executableVersion": quad, "publisher": "CN=Test", "applicationId": "IskraBundledCanary"}
+            **({"executableVersion": quad, "publisher": "CN=Test", "applicationId": "HermesBundledCanary"}
                if platform == "windows" else {"teamId": "ABCDEFGHIJ"}),
             "artifact": {"sha256": digest, "url": f"{BASE}/releases/tag/{tag}/{arch}{suffix}"},
         })
@@ -327,7 +327,7 @@ def _custody_run(*, default="main"):
 
 
 def test_the_canary_controller_custody_is_the_stable_pipeline_after_its_accepted_candidate():
-    from iskra_cli.release_channels import ChannelError
+    from hermes_cli.release_channels import ChannelError
     from scripts.releases import channel_releases
 
     needs = {"admit": {"result": "success"}, "candidate-manifest": {"result": "success"},

@@ -23,11 +23,11 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 try:
     import httpx
-except ImportError:  # pragma: no cover - httpx is a iskra dependency
+except ImportError:  # pragma: no cover - httpx is a hermes dependency
     httpx = None  # type: ignore[assignment]
 
 from gateway.platforms._shared import get_scoped_secret as _get_scoped_secret
-from iskra_constants import get_hermes_home, mkdir_under_hermes_home
+from hermes_constants import get_hermes_home, mkdir_under_hermes_home
 import contextlib
 
 logger = logging.getLogger(__name__)
@@ -103,7 +103,7 @@ def _pool_first(auth: dict[str, Any], key: str) -> Any:
 
 def _store_pool_record(key: str, record: dict[str, Any]) -> None:
     """Replace ``credential_pool.<key>`` with ``[record]`` under the cross-process lock."""
-    from iskra_cli.auth import _auth_store_lock
+    from hermes_cli.auth import _auth_store_lock
     with _auth_store_lock():
         auth = _load_auth()
         auth.setdefault("credential_pool", {})[key] = [record]
@@ -204,9 +204,9 @@ def _persist_runtime_env(spectrum_project_id: str, project_secret: str) -> None:
     """Write the SDK creds to ``~/.hermes/.env`` (secret never bound to a printable local
     in a caller — CodeQL clean flow)."""
     try:
-        from iskra_cli.config import save_env_value
+        from hermes_cli.config import save_env_value
     except ImportError:
-        logger.warning("photon: iskra_cli.config unavailable — skipping .env write")
+        logger.warning("photon: hermes_cli.config unavailable — skipping .env write")
         return
     try:
         save_env_value("PHOTON_PROJECT_ID", spectrum_project_id)
@@ -700,7 +700,7 @@ def _configured_operator_phone() -> Optional[str]:
 
 def _get_config_env_value(key: str) -> Optional[str]:
     try:
-        from iskra_cli.config import get_env_value
+        from hermes_cli.config import get_env_value
     except Exception:
         return os.getenv(key)
     return get_env_value(key)
@@ -746,11 +746,11 @@ def print_credential_summary(emit: Any = print) -> None:
         "Photon iMessage status",
         "──────────────────────",
         "  device token        : " + (
-            "✓ stored" if load_photon_token() else "✗ missing (run `iskra photon setup`)"),
+            "✓ stored" if load_photon_token() else "✗ missing (run `hermes photon setup`)"),
         "  project id          : " + (sid if sid else "✗ missing"),
         "  project secret      : " + ("✓ stored" if sec else "✗ missing"),
-        "  my number           : " + (phone if phone else "✗ missing (run `iskra photon setup --phone ...`)"),
-        "  assigned number     : " + (assigned if assigned else "✗ missing (run `iskra photon setup`)")]
+        "  my number           : " + (phone if phone else "✗ missing (run `hermes photon setup --phone ...`)"),
+        "  assigned number     : " + (assigned if assigned else "✗ missing (run `hermes photon setup`)")]
     emit("\n".join(rows))
 
 

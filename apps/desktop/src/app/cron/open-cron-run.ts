@@ -7,7 +7,7 @@ type CronRunLiveness = Pick<SessionInfo, 'ended_at' | 'last_active' | 'scheduler
 
 type CronRunRow = CronRunLiveness & Pick<SessionInfo, 'id'>
 
-// Mirrors the backend's activity window (`iskra_cli/web_routers/cron.py`,
+// Mirrors the backend's activity window (`hermes_cli/web_routers/cron.py`,
 // `sessions.py::_ACTIVE_WINDOW_S`). Used ONLY against an older backend that
 // predates `scheduler_owned`.
 const ACTIVITY_WINDOW_MS = 300_000

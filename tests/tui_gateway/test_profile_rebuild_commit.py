@@ -3,18 +3,18 @@ import threading
 from types import SimpleNamespace
 
 import pytest
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 
 @pytest.mark.parametrize("explicit_profile", [None, "default"])
 def test_tools_configure_uses_live_session_profile(tmp_path, monkeypatch, explicit_profile):
     from tui_gateway import server
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
 
     home = tmp_path / ".hermes"
     profile = home / "profiles" / "worker"
     profile.mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
     config = {"platform_toolsets": {"cli": ["terminal", "web"]}}
     for path in (home, profile):
@@ -48,14 +48,14 @@ def test_tools_configure_uses_live_session_profile(tmp_path, monkeypatch, explic
 @pytest.mark.parametrize("has_agent_db", [True, False])
 def test_rebuild_preparation_failure_keeps_reachable_owner(tmp_path, monkeypatch, path, has_agent_db):
     from tui_gateway import server
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_session
 
     home = tmp_path / ".hermes"
     profile = home / "profiles" / "worker"
     profile.mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
     db = open_persistence(profile_scope(home=profile))
     old = SimpleNamespace(_session_db=db if has_agent_db else None,

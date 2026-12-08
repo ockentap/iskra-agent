@@ -30,7 +30,7 @@ def root(tmp_path, monkeypatch) -> Path:
     home = tmp_path / ".hermes"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr(server, "_hermes_home", str(home))
     monkeypatch.setattr(server, "_db", None)
     monkeypatch.setattr("agent.onboarding_facts.read_facts", lambda **kw: FACTS)
@@ -56,7 +56,7 @@ def client(root, monkeypatch):
 
     monkeypatch.setitem(server._methods, "session.resume", resume)
     monkeypatch.setitem(server._methods, "prompt.submit", submit)
-    from iskra_cli.process_identity import serving_local_desktop
+    from hermes_cli.process_identity import serving_local_desktop
     with serving_local_desktop(True):  # the local Desktop's requests: only it starts a first run
         yield calls
 
@@ -135,7 +135,7 @@ def test_only_a_chat_with_a_run_in_progress_gets_the_onboarding_toolset(root):
 
 
 def test_an_unrestricted_chat_with_a_run_keeps_every_tool_and_gets_setup_beat(root):
-    """ISKRA_TUI_TOOLSETS=all loads None, which selects no session-gated toolset (onboarding is one)."""
+    """HERMES_TUI_TOOLSETS=all loads None, which selects no session-gated toolset (onboarding is one)."""
     from model_tools import _select_tool_names
     db = server._get_db()
     _create(db, "onb")
@@ -229,7 +229,7 @@ def test_skip_setup_ends_the_run_and_closes_the_waiting_card(root, monkeypatch):
     assert reply == [None]
     assert events == [("request.cancel", {"id": frames[0]["id"], "method": "setup_beat", "reason": "resolved"})]
     assert onboarding_record.load(db, "onb", persistence=db)["phase"] == "skipped"
-    from iskra_cli.config import read_user_config_raw
+    from hermes_cli.config import read_user_config_raw
     onboarding = read_user_config_raw(root / "config.yaml")["onboarding"]
     assert onboarding["run"] is False and onboarding["seen"]["profile_build_offered"] is True
 
@@ -283,7 +283,7 @@ def test_a_compression_rotation_carries_the_run_record(root):
 
 def test_skip_that_read_the_id_before_a_rotation_ends_the_run_at_the_tip(root, monkeypatch):
     """Compression published a child between Skip reading the agent's id and writing the record."""
-    from iskra_cli.config import read_user_config_raw
+    from hermes_cli.config import read_user_config_raw
     db = server._get_db()
     _create(db, "parent")
     onboarding_record.start(db, "parent", FACTS, persistence=db)
@@ -298,8 +298,8 @@ def test_skip_that_read_the_id_before_a_rotation_ends_the_run_at_the_tip(root, m
 
 
 def test_a_skip_retried_after_a_failed_config_write_closes_the_install_flag(root, monkeypatch):
-    from iskra_cli import onboarding_run
-    from iskra_cli.config import read_user_config_raw
+    from hermes_cli import onboarding_run
+    from hermes_cli.config import read_user_config_raw
     db = server._get_db()
     _create(db, "onb")
     onboarding_record.start(db, "onb", FACTS, persistence=db)
@@ -320,7 +320,7 @@ def test_a_skip_retried_after_a_failed_config_write_closes_the_install_flag(root
 
 
 def test_an_old_ended_chat_never_closes_the_flag_of_a_newer_run(root):
-    from iskra_cli.config import read_user_config_raw
+    from hermes_cli.config import read_user_config_raw
     db = server._get_db()
     _create(db, "old")
     onboarding_record.start(db, "old", FACTS, persistence=db)
@@ -334,7 +334,7 @@ def test_an_old_ended_chat_never_closes_the_flag_of_a_newer_run(root):
 
 
 def test_a_rerun_ends_the_run_it_replaces_so_finishing_the_new_one_closes_the_flag(client, root, monkeypatch):
-    from iskra_cli.config import read_user_config_raw
+    from hermes_cli.config import read_user_config_raw
     broadcast = []
     monkeypatch.setattr(server, "_broadcast_global_event", lambda event, payload: broadcast.append((event, payload)))
     old = _call("onboarding.start")["result"]
@@ -354,7 +354,7 @@ def test_a_rerun_ends_the_run_it_replaces_so_finishing_the_new_one_closes_the_fl
 
 
 def test_a_rerun_never_writes_the_install_flag_off_and_heals_leftover_open_runs(client, monkeypatch):
-    from iskra_cli import onboarding_run
+    from hermes_cli import onboarding_run
     db = server._get_db()
     for leftover in ("crash-a", "crash-b"):  # two open runs, as a crash mid-rerun could leave
         _create(db, leftover)
@@ -401,12 +401,12 @@ def test_deleting_the_onboarding_chat_ends_its_run_and_closes_the_flag(root):
 
 
 def test_the_onboarding_facts_are_read_in_the_default_profile(root, client, monkeypatch):
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     work = root / "profiles" / "work"
     (work / "skills").mkdir(parents=True)
     (work / "config.yaml").write_text("model: {}\n", encoding="utf-8")
     monkeypatch.setattr(server, "_hermes_home", str(work))
-    monkeypatch.setenv("ISKRA_HOME", str(work))  # a backend launched with -p work
+    monkeypatch.setenv("HERMES_HOME", str(work))  # a backend launched with -p work
     monkeypatch.setitem(server._methods, "prompt.submit", lambda rid, params: {"result": {}})  # launch db is work's
     homes = []
     monkeypatch.setattr("agent.onboarding_facts.read_facts", lambda **kw: (homes.append(get_hermes_home()), FACTS)[1])
@@ -417,7 +417,7 @@ def test_the_onboarding_facts_are_read_in_the_default_profile(root, client, monk
 
 def test_a_start_outside_the_local_desktop_schedules_nothing(root):
     """A CLI or TUI calling onboarding.start is refused before ``onboarding.run`` is written."""
-    from iskra_cli.onboarding_run import _explicit_run
+    from hermes_cli.onboarding_run import _explicit_run
     assert _call("onboarding.start")["error"]["code"] == 5080
     assert _explicit_run() is None
 

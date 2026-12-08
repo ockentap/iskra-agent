@@ -1,4 +1,4 @@
-"""B1-17: an unattended (auto-approving) finite turn is ``iskra -z`` only. Main set ISKRA_YOLO_MODE inside
+"""B1-17: an unattended (auto-approving) finite turn is ``hermes -z`` only. Main set HERMES_YOLO_MODE inside
 the one-shot's own process; over the wire only the local bootstrap principal on its own CLI session may
 ask for it. Every other submitter (dashboard identity, operator attach, a Desktop/TUI/Bot Chat session)
 gets invalid_params and nothing is admitted. Real SessionStore/SessionAuthority/AuthorityConnection."""
@@ -28,7 +28,7 @@ async def _rpc(connection, method, **params):
 async def test_only_the_local_cli_owner_may_submit_an_unattended_turn(monkeypatch):
     from gateway import run
     from gateway.session_controls import AuthorityConnection
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     home = get_hermes_home()
     home.mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr(run, '_hermes_home', home)

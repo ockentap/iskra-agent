@@ -5,8 +5,8 @@ identity, each accepting only its own randomly minted key. ``check_routing`` is 
 invariant every scenario shares: a request on a host the scenario did not select, or a
 selected host receiving any bearer other than its own, is a credential leak.
 
-Hermes itself runs for real in child processes (``iskra chat -q`` / ``iskra -z`` /
-``python -m tui_gateway.entry``) with HOME and ISKRA_HOME inside the test's tmp dir,
+Hermes itself runs for real in child processes (``hermes chat -q`` / ``hermes -z`` /
+``python -m tui_gateway.entry``) with HOME and HERMES_HOME inside the test's tmp dir,
 every credential/endpoint env var stripped, and only these fake hosts configured.
 """
 
@@ -27,7 +27,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 from tests.fakes.fake_llm_provider import Error, FakeLLMServer, Text
 
@@ -47,7 +47,7 @@ def assert_routing(problems: list[str], ctx: str) -> None:
 
 # Env that could route or authenticate a child Hermes outside the fake fleet.
 _STRIP_SUFFIXES = ("_API_KEY", "_TOKEN", "_BASE_URL", "_SECRET", "_ACCESS_KEY", "_KEY_ID")
-_STRIP_PREFIXES = ("ISKRA_", "OPENAI", "ANTHROPIC", "OPENROUTER", "AWS_", "AZURE_", "GOOGLE_",
+_STRIP_PREFIXES = ("HERMES_", "OPENAI", "ANTHROPIC", "OPENROUTER", "AWS_", "AZURE_", "GOOGLE_",
                    "GEMINI", "PYTEST_", "NOUS_", "XAI_", "LLM_", "CUSTOM_")
 
 
@@ -61,12 +61,12 @@ def hermetic_env(home: Path, hermes_home: Path | None = None, proxy: str | None 
            if not (k.endswith(_STRIP_SUFFIXES) or k.startswith(_STRIP_PREFIXES))}
     env.update(
         HOME=str(home),
-        ISKRA_HOME=str(hermes_home or home / ".hermes"),
+        HERMES_HOME=str(hermes_home or home / ".hermes"),
         PYTHONPATH=str(REPO_ROOT),
         NO_COLOR="1",
         TERM="dumb",
         # A pytest-descendant child treats $HOME/.hermes/state.db as production; that HOME is ours.
-        ISKRA_STATE_DB_GUARD_BYPASS="1",
+        HERMES_STATE_DB_GUARD_BYPASS="1",
     )
     for var in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "all_proxy", "no_proxy"):
         env.pop(var, None)
@@ -246,14 +246,14 @@ def inference_hosts() -> frozenset[str]:
     """
     from urllib.parse import urlparse
 
-    from iskra_cli.auth import PROVIDER_REGISTRY
-    from iskra_constants import OPENROUTER_BASE_URL
+    from hermes_cli.auth import PROVIDER_REGISTRY
+    from hermes_constants import OPENROUTER_BASE_URL
 
     urls = [getattr(p, "inference_base_url", "") or "" for p in PROVIDER_REGISTRY.values()] + [OPENROUTER_BASE_URL]
     return frozenset(h for h in (urlparse(u).hostname for u in urls) if h and h not in {"127.0.0.1", "localhost"})
 
 
-# ISKRA_HOME writing ------------------------------------------------------------
+# HERMES_HOME writing ------------------------------------------------------------
 
 
 def write_home(hermes_home: Path, config: dict[str, Any], env: dict[str, str],
@@ -288,10 +288,10 @@ class RunResult:
 
 def run_hermes(argv: list[str], home: Path, *, hermes_home: Path | None = None, proxy: str | None = None,
                timeout: float = 240.0) -> RunResult:
-    """Run the real ``iskra`` entry point in its own process group; kill only that group."""
+    """Run the real ``hermes`` entry point in its own process group; kill only that group."""
     start = time.monotonic()
     proc = subprocess.Popen(
-        [sys.executable, "-m", "iskra_cli.main", *argv],
+        [sys.executable, "-m", "hermes_cli.main", *argv],
         cwd=str(home), env=hermetic_env(home, hermes_home, proxy), stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True,
     )

@@ -22,11 +22,11 @@ import { fileURLToPath } from "node:url";
 
 const configDir: string = fileURLToPath(new URL(".", import.meta.url));
 
-const BACKEND = process.env.ISKRA_DASHBOARD_URL ?? "http://127.0.0.1:9119";
+const BACKEND = process.env.HERMES_DASHBOARD_URL ?? "http://127.0.0.1:9119";
 
 /**
  * In production the Python `hermes dashboard` server injects a one-shot
- * session token into `index.html` (see `iskra_cli/web_server.py`). The
+ * session token into `index.html` (see `hermes_cli/web_server.py`). The
  * Vite dev server serves its own `index.html`, so unless we forward that
  * token, every protected `/api/*` call 401s.
  *
@@ -35,11 +35,11 @@ const BACKEND = process.env.ISKRA_DASHBOARD_URL ?? "http://127.0.0.1:9119";
  * production builds.
  */
 function hermesDevToken(): Plugin {
-  const TOKEN_RE = /window\.__ISKRA_SESSION_TOKEN__\s*=\s*"([^"]+)"/;
+  const TOKEN_RE = /window\.__HERMES_SESSION_TOKEN__\s*=\s*"([^"]+)"/;
   const EMBEDDED_RE =
-    /window\.__ISKRA_DASHBOARD_EMBEDDED_CHAT__\s*=\s*(true|false)/;
+    /window\.__HERMES_DASHBOARD_EMBEDDED_CHAT__\s*=\s*(true|false)/;
   const INITIAL_PROFILE_RE =
-    /window\.__ISKRA_INITIAL_PROFILE__\s*=\s*("(?:\\.|[^"\\])*")/;
+    /window\.__HERMES_INITIAL_PROFILE__\s*=\s*("(?:\\.|[^"\\])*")/;
 
   return {
     name: "hermes:dev-session-token",
@@ -65,15 +65,15 @@ function hermesDevToken(): Plugin {
             tag: "script",
             injectTo: "head",
             children:
-              `window.__ISKRA_SESSION_TOKEN__="${match[1]}";` +
-              `window.__ISKRA_DASHBOARD_EMBEDDED_CHAT__=${embeddedJs};` +
-              `window.__ISKRA_INITIAL_PROFILE__=${initialProfileJs};`,
+              `window.__HERMES_SESSION_TOKEN__="${match[1]}";` +
+              `window.__HERMES_DASHBOARD_EMBEDDED_CHAT__=${embeddedJs};` +
+              `window.__HERMES_INITIAL_PROFILE__=${initialProfileJs};`,
           },
         ];
       } catch (err) {
         console.warn(
           `[hermes] Dashboard at ${BACKEND} unreachable — ` +
-            `start it with \`hermes dashboard\` or set ISKRA_DASHBOARD_URL. ` +
+            `start it with \`hermes dashboard\` or set HERMES_DASHBOARD_URL. ` +
             `(${(err as Error).message})`,
         );
       }
@@ -120,7 +120,7 @@ export default defineConfig({
     ],
   },
   build: {
-    outDir: "../iskra_cli/web_dist",
+    outDir: "../hermes_cli/web_dist",
     emptyOutDir: true,
     // Shell stays a bit over Vite's 500 kB default after vendor splits;
     // page/xterm chunks load on demand. Keep a modest ceiling so a true

@@ -98,11 +98,11 @@ def test_cold_cli_builds_own_runtime_discovers_plugins_and_repairs_app(tmp_path,
     source = Path(__file__).resolve().parents[2]
     repo = tmp_path / "source"
     repo.mkdir()
-    for name in ("pm", "iskra_cli", "hermes_agent", "utils"):
+    for name in ("pm", "hermes_cli", "hermes_agent", "utils"):
         shutil.copytree(source / name, repo / name,
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-    for name in ("iskra_constants.py", "iskra_yaml.py",
-                 "iskra_bootstrap.py"):
+    for name in ("hermes_constants.py", "hermes_yaml.py",
+                 "hermes_bootstrap.py"):
         shutil.copy2(source / name, repo / name)
     # No production application lock or metadata enters this source snapshot.
     recipe = tomllib.loads((repo / "pm" / "pyproject.toml").read_text())
@@ -129,8 +129,8 @@ def test_cold_cli_builds_own_runtime_discovers_plugins_and_repairs_app(tmp_path,
     scratch = tmp_path / "scratch"
     scratch.mkdir()
     env = {
-        "HOME": str(home), "ISKRA_HOME": str(hermes_home),
-        "ISKRA_RUNTIME_DIR": str(store), "PATH": os.defpath,
+        "HOME": str(home), "HERMES_HOME": str(hermes_home),
+        "HERMES_RUNTIME_DIR": str(store), "PATH": os.defpath,
         "TMPDIR": str(scratch), "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8",
         "UV_PYTHON_DOWNLOADS": "never", "UV_NO_CONFIG": "1",
         "UV_CACHE_DIR": str(tmp_path / "seed-cache"),
@@ -182,7 +182,7 @@ assert importlib.util.find_spec('yaml') is None
 assert importlib.util.find_spec('packaging') is None
 assert importlib.util.find_spec('idna') is None
 """
-    cli = "\nsys.argv = ['hermes', 'pm', {action!r}]; import iskra_cli.main\n"
+    cli = "\nsys.argv = ['hermes', 'pm', {action!r}]; import hermes_cli.main\n"
     try:
         assert not store.exists()
         assert not (hermes_home / "installs").exists()
@@ -200,7 +200,7 @@ assert importlib.util.find_spec('idna') is None
             lock.write_bytes(lock.read_bytes() + b"\n# source update\n")
             entry = repo / "launch_probe.py"
             entry.write_text(
-                "import iskra_bootstrap\n"
+                "import hermes_bootstrap\n"
                 "import idna, json, sys\n"
                 "print(json.dumps({'python': sys.executable, 'version': list(sys.version_info[:2]), "
                 "'idna': idna.__file__}))\n", encoding="utf-8",

@@ -5,20 +5,20 @@ import subprocess
 import sys
 from pathlib import Path
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 
 def test_agent_build_arms_only_consented_profile_policy(tmp_path, monkeypatch):
     from agent import shell_hooks
-    from iskra_cli import plugins
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_cli import plugins
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     from tui_gateway import server
 
-    monkeypatch.setenv('ISKRA_HOME', str(tmp_path))
+    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
     monkeypatch.setenv('HOME', str(tmp_path / 'os-home'))
     monkeypatch.setattr(Path, 'home', lambda: tmp_path / 'os-home')
-    monkeypatch.setenv('ISKRA_IGNORE_RULES', '1')
-    monkeypatch.delenv('ISKRA_ACCEPT_HOOKS', raising=False)
+    monkeypatch.setenv('HERMES_IGNORE_RULES', '1')
+    monkeypatch.delenv('HERMES_ACCEPT_HOOKS', raising=False)
     monkeypatch.setattr(server, '_hermes_home', tmp_path)
     monkeypatch.setattr(server, '_get_db', lambda: None)
     # Only provider resolution is a fixture; registration, agent, hook process,

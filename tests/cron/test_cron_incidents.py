@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from cron import incidents
 import cron.jobs as cron_jobs
 import cron.scheduler as sched
-from iskra_time import now as _hermes_now
+from hermes_time import now as _hermes_now
 
 
 def _point_db(monkeypatch, tmp_path):
@@ -62,10 +62,10 @@ def _tick_failing(job, tmp_path, deliveries, error="boom unrelated", *, settle=F
     with cron_jobs.use_cron_store(tmp_path), \
          patch("cron.scheduler._hermes_home", tmp_path), \
          patch("cron.scheduler_delivery._resolve_origin", return_value=None), \
-         patch("iskra_cli.env_loader.load_hermes_dotenv"), \
-         patch("iskra_cli.env_loader.reset_secret_source_cache"), \
+         patch("hermes_cli.env_loader.load_hermes_dotenv"), \
+         patch("hermes_cli.env_loader.reset_secret_source_cache"), \
          patch("tools.mcp.discovery.discover_mcp_tools", return_value=[]), \
-         patch("iskra_cli.runtime_provider.resolve_runtime_provider",
+         patch("hermes_cli.runtime_provider.resolve_runtime_provider",
                return_value={
                    "api_key": "test-key",
                    "base_url": "https://example.invalid/v1",
@@ -149,11 +149,11 @@ def test_error_change_mints_new_incident(monkeypatch, tmp_path):
 
 
 def test_redaction_applied_to_incident_error(monkeypatch, tmp_path):
-    # agent.redact snapshots _REDACT_ENABLED from ISKRA_REDACT_SECRETS at
+    # agent.redact snapshots _REDACT_ENABLED from HERMES_REDACT_SECRETS at
     # module-import time. When another collected test module imports the
     # gateway/scheduler chain (e.g. test_codex_execution_paths.py), that
     # import happens at COLLECTION time — before the conftest env scrub —
-    # so a developer shell exporting ISKRA_REDACT_SECRETS=false freezes
+    # so a developer shell exporting HERMES_REDACT_SECRETS=false freezes
     # redaction off and this test fails only in full-directory runs.
     # Pin the flag explicitly, matching the repo-wide pattern.
     monkeypatch.setattr("agent.redact._REDACT_ENABLED", True, raising=False)
@@ -360,7 +360,7 @@ def test_best_effort_incident_store_failure_returns_false(monkeypatch, tmp_path)
 
 
 def test_cli_list_and_ack(monkeypatch, tmp_path, capsys):
-    from iskra_cli.cron import cron_incidents
+    from hermes_cli.cron import cron_incidents
 
     inc = _point_db(monkeypatch, tmp_path)
     inc_id, _ = inc.upsert_incident("job-1", "provider timeout boom")

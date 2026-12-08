@@ -14,13 +14,13 @@ if (Test-Path $Work) { throw "Refusing to reuse $Work" }
 $Proof = Join-Path $Work 'proof'
 $LegStart = Get-Date
 New-Item -ItemType Directory -Path $Proof -Force | Out-Null
-$env:ISKRA_HOME = Join-Path $Work 'home'
-New-Item -ItemType Directory -Path $env:ISKRA_HOME | Out-Null
-$env:ISKRA_DESKTOP_USER_DATA_DIR = Join-Path $Work 'electron-user-data'
+$env:HERMES_HOME = Join-Path $Work 'home'
+New-Item -ItemType Directory -Path $env:HERMES_HOME | Out-Null
+$env:HERMES_DESKTOP_USER_DATA_DIR = Join-Path $Work 'electron-user-data'
 $env:HOME = Join-Path $Work 'os-home'
 New-Item -ItemType Directory -Path $env:HOME | Out-Null
 . (Join-Path $Assets 'desktop-smoke-windows.ps1')
-$Node = if ($env:ISKRA_E2E_NODE) { $env:ISKRA_E2E_NODE } else { (Get-Command node.exe).Source }
+$Node = if ($env:HERMES_E2E_NODE) { $env:HERMES_E2E_NODE } else { (Get-Command node.exe).Source }
 function Run-Node([string[]]$Argv) {
     & $Node @Argv
     if ($LASTEXITCODE -ne 0) { throw "Node failed: $($Argv[0])" }
@@ -96,16 +96,16 @@ try {
     $old = Installed $m.old
     # Pin a real OS-registered update source before launching the application.
     $old.package | Select-Object Name, Version, Publisher, Architecture, InstallLocation | ConvertTo-Json | Set-Content (Join-Path $Proof 'old-package.json')
-    $marker = Join-Path $env:ISKRA_HOME 'bundle-state-marker'
+    $marker = Join-Path $env:HERMES_HOME 'bundle-state-marker'
     $witness = [Guid]::NewGuid().ToString()
     Set-Content -LiteralPath $marker -Value $witness
     $python = (Get-Command python.exe).Source
     $verifier = Join-Path $Assets 'verify-plugin-preservation.py'
-    & $python $verifier seed --home $env:ISKRA_HOME --external (Join-Path $Work 'external-plugin')
+    & $python $verifier seed --home $env:HERMES_HOME --external (Join-Path $Work 'external-plugin')
     if ($LASTEXITCODE -ne 0) { throw 'Plugin seed failed' }
-    & $python $verifier snapshot --home $env:ISKRA_HOME --out (Join-Path $Work 'plugins-before.json')
+    & $python $verifier snapshot --home $env:HERMES_HOME --out (Join-Path $Work 'plugins-before.json')
     if ($LASTEXITCODE -ne 0) { throw 'Plugin snapshot failed' }
-    $mock = Start-DesktopJourneyMock $Node $Assets $Work $env:ISKRA_HOME $Proof
+    $mock = Start-DesktopJourneyMock $Node $Assets $Work $env:HERMES_HOME $Proof
     # Keep Playwright's actual OLD window alive across chat and the native UIA
     # trigger. The NEW descriptor is not published until OLD chat has passed.
     $oldChatReady = Join-Path $Proof 'old-chat-ready.json'
@@ -167,7 +167,7 @@ try {
         if (-not $healthy) { Start-Sleep -Seconds 2 }
     } while (-not $healthy -and (Get-Date) -lt $deadline)
     if (-not $healthy) { throw 'New packaged backend never returned HTTP 200 health' }
-    & $python $verifier verify --home $env:ISKRA_HOME --snapshot (Join-Path $Work 'plugins-before.json') --report (Join-Path $Proof 'plugin-preservation.json')
+    & $python $verifier verify --home $env:HERMES_HOME --snapshot (Join-Path $Work 'plugins-before.json') --report (Join-Path $Proof 'plugin-preservation.json')
     if ($LASTEXITCODE -ne 0) { throw 'Plugin preservation failed' }
     if ((Get-Content -Raw $marker).Trim() -cne $witness) { throw 'User-state witness changed' }
     # Record automatic relaunch before ANY driver-owned NEW launch.
@@ -177,8 +177,8 @@ try {
     @{ phase='new'; launch='post-update-launch'; automaticRelaunchProof='relaunch-proof.json' } |
         ConvertTo-Json | Set-Content (Join-Path $Proof 'desktop-chat-new-launch.json')
     Run-Node @((Join-Path $Assets 'desktop-smoke.ts'), '--exe', $new.exe, '--root', $payloadRoot, '--origin', 'bundled',
-        '--home', $env:ISKRA_HOME, '--user-data', $env:ISKRA_DESKTOP_USER_DATA_DIR, '--out', $Proof,
-        '--phase', 'new', '--expect-commit', $m.new.commit, '--mock-url', $env:ISKRA_E2E_MOCK_URL)
+        '--home', $env:HERMES_HOME, '--user-data', $env:HERMES_DESKTOP_USER_DATA_DIR, '--out', $Proof,
+        '--phase', 'new', '--expect-commit', $m.new.commit, '--mock-url', $env:HERMES_E2E_MOCK_URL)
     @{ ok=$true; oldVersion=$m.old.version; newVersion=$m.new.version; oldPid=$oldProcess.ProcessId; oldBirth=$oldProcess.CreationDate; newPid=$newProcess.ProcessId; newBirth=$newProcess.CreationDate; newPath=$newProcess.ExecutablePath; stamp=$new.stamp; automaticRelaunch=$true } | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $Proof 'acceptance.json')
     $passed = $true
 } finally {

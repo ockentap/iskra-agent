@@ -3,7 +3,7 @@
  *
  * Real Electron + real `hermes serve`; only the LLM is faked. Process facts
  * come from a /proc census of every process carrying this sandbox's
- * ISKRA_HOME (so an orphan reparented to init is still counted), sampled
+ * HERMES_HOME (so an orphan reparented to init is still counted), sampled
  * continuously in the background so a transient extra spawn is seen too.
  *
  *  1. boot: composer interactive, exactly one backend, first turn completes
@@ -16,7 +16,7 @@
  *     client of the profile's gateway (`hermes gateway ensure`): closing the
  *     app never takes cron, messaging adapters, bots or an in-flight turn down
  *     with it. `hermes gateway stop` then proves teardown works when asked.
- *  4. relaunch the same ISKRA_HOME repeatedly: each boot ATTACHES to the one
+ *  4. relaunch the same HERMES_HOME repeatedly: each boot ATTACHES to the one
  *     gateway (same PID throughout, never a second backend), and the transcript
  *     persisted by the first launch cold-hydrates exactly once every time.
  */

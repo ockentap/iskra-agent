@@ -81,7 +81,7 @@ def _schedule_persist(adapter: Any) -> None:
         return
 
     async def _flush() -> None:
-        from iskra_constants import mkdir_under_hermes_home
+        from hermes_constants import mkdir_under_hermes_home
         from utils import atomic_json_write
         while adapter._telegram_send_cooldown_dirty:
             adapter._telegram_send_cooldown_dirty = False

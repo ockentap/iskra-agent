@@ -19,7 +19,7 @@ import pytest
 
 @pytest.fixture
 def fake_hermes(tmp_path, monkeypatch):
-    """Build a two-profile Hermes layout and point ISKRA_HOME at
+    """Build a two-profile Hermes layout and point HERMES_HOME at
     the hermes-security profile (matching the original-incident shape).
     """
     root = tmp_path / "fake-hermes"
@@ -34,10 +34,10 @@ def fake_hermes(tmp_path, monkeypatch):
     coder_home = root / "profiles" / "coder"
     (coder_home / "skills").mkdir(parents=True)
 
-    monkeypatch.setenv("ISKRA_HOME", str(sec_home))
+    monkeypatch.setenv("HERMES_HOME", str(sec_home))
 
-    import iskra_constants
-    monkeypatch.setattr(iskra_constants, "get_default_hermes_root", lambda: root)
+    import hermes_constants
+    monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: root)
 
     import agent.file_safety as fs
     monkeypatch.setattr(fs, "_hermes_home_path", lambda: sec_home)
@@ -127,7 +127,7 @@ class TestSkillManageCrossProfileErrorUX:
         profile, but 'foo' lives in default. Error must point at default."""
         self._make_skill_in_profile(fake_hermes["root"], "default-only-skill")
 
-        # Re-import the module so SKILLS_DIR picks up ISKRA_HOME (set in
+        # Re-import the module so SKILLS_DIR picks up HERMES_HOME (set in
         # the fixture). Skill_manager_tool computes SKILLS_DIR at import.
         import importlib
         import tools.skill_manager_tool

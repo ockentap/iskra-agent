@@ -205,9 +205,9 @@ def test_content_selector_assignments_need_human(selector, smart_interactive):
 def smart_interactive(monkeypatch):
     """Interactive smart mode with a guardian that would APPROVE everything and records its calls."""
     session_key = "test-141346"
-    monkeypatch.setenv("ISKRA_SESSION_KEY", session_key)
-    monkeypatch.setenv("ISKRA_INTERACTIVE", "1")
-    for name in ("ISKRA_EXEC_ASK", "ISKRA_GATEWAY_SESSION", "ISKRA_CRON_SESSION", "ISKRA_YOLO_MODE"):
+    monkeypatch.setenv("HERMES_SESSION_KEY", session_key)
+    monkeypatch.setenv("HERMES_INTERACTIVE", "1")
+    for name in ("HERMES_EXEC_ASK", "HERMES_GATEWAY_SESSION", "HERMES_CRON_SESSION", "HERMES_YOLO_MODE"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(approval_context, "_get_approval_mode", lambda: "smart")
     monkeypatch.setattr(approval_module, "_YOLO_MODE_FROZEN", False)

@@ -310,7 +310,7 @@ class TestGenerate:
         cap, and a path the credential-read guard denies (before its existence is probed)."""
         from plugins.image_gen import krea
 
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         monkeypatch.setattr(krea, "_MAX_LOCAL_REFERENCE_BYTES", 10)
         for name in ("a.png", "b.png"):
             (tmp_path / name).write_bytes(b"\x89PNG\r\n")

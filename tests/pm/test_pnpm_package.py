@@ -44,7 +44,7 @@ class _LocalArchives:
 def test_every_target_with_a_pinned_node_can_install_the_js_workspaces():
     """The dashboard, TUI and desktop source builds all install through pnpm on PM's node, so a
     target with a node pin but no pnpm pin cannot build them (Termux: "unavailable on
-    linux-arm64-bionic" from `iskra dashboard`)."""
+    linux-arm64-bionic" from `hermes dashboard`)."""
     package = get_package("pnpm")
     lock = Lockfile(paths.lockfile_path())
     version = lock.version("pnpm")
@@ -79,7 +79,7 @@ def test_pm_doctor_on_termux_does_not_fail_on_the_pnpm_it_fetches_on_demand(
     lock["packages"] = {name: lock["packages"][name] for name in locked}
     (tmp_path / "lock.json").write_text(json.dumps(lock), encoding="utf-8")
     monkeypatch.setattr(cli, "_lockfile", lambda: Lockfile(tmp_path / "lock.json"))
-    monkeypatch.setenv("ISKRA_RUNTIME_DIR", str(tmp_path / "runtime"))
+    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "runtime"))
     monkeypatch.setattr(cli, "current_target", lambda: "linux-arm64-bionic")
     monkeypatch.setattr(cli, "_doctor_uv_cache", lambda **_: 0)
 

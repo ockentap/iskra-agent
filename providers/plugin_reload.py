@@ -1,4 +1,4 @@
-"""Load ``$ISKRA_HOME`` provider plugins into a home layer, and swap in an updated one whole (#153300).
+"""Load ``$HERMES_HOME`` provider plugins into a home layer, and swap in an updated one whole (#153300).
 
 A provider plugin used to be imported once per process. An update then never reached a running gateway, and a
 plugin importing part of its package on first use (inside ``create_client``) read that one file from the new
@@ -33,8 +33,8 @@ import threading
 import uuid
 from pathlib import Path
 
-from iskra_cli.home_data_layout import PROVIDER_PLUGIN_SNAPSHOT_PARTS
-from iskra_constants import get_default_hermes_root, mkdir_under_hermes_home
+from hermes_cli.home_data_layout import PROVIDER_PLUGIN_SNAPSHOT_PARTS
+from hermes_constants import get_default_hermes_root, mkdir_under_hermes_home
 
 logger = logging.getLogger(__name__)
 

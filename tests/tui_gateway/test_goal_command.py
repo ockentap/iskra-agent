@@ -24,10 +24,10 @@ def hermes_home(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
 
-    # Bust the goal-module DB cache so it re-resolves ISKRA_HOME.
-    from iskra_cli import goals
+    # Bust the goal-module DB cache so it re-resolves HERMES_HOME.
+    from hermes_cli import goals
 
     goals._DB_CACHE.clear()
     yield home
@@ -41,13 +41,13 @@ def server(hermes_home, monkeypatch):
     with patch.dict(
         "sys.modules",
         {
-            "iskra_cli.env_loader": MagicMock(),
-            "iskra_cli.banner": MagicMock(),
+            "hermes_cli.env_loader": MagicMock(),
+            "hermes_cli.banner": MagicMock(),
         },
     ):
         mod = importlib.import_module("tui_gateway.server")
 
-    # Pin config resolution to the isolated ISKRA_HOME. Sibling test
+    # Pin config resolution to the isolated HERMES_HOME. Sibling test
     # files (test_billing_rpc, test_delegation_session_lifecycle,
     # test_gateway_owned_session_reap, ...) import tui_gateway.server at
     # collection time — BEFORE the conftest env isolation runs — so the
@@ -222,12 +222,12 @@ def test_successful_goal_turn_accepts_only_valid_completion_outcomes(
 
 def _exhaust_budget(session_key: str, goal_text: str = "finish the benchmark"):
     """Set a 1-turn goal and drive it to budget-exhaustion auto-pause."""
-    from iskra_cli.goals import GoalManager
+    from hermes_cli.goals import GoalManager
 
     mgr = GoalManager(session_key)
     mgr.set(goal_text, max_turns=1)
     with patch(
-        "iskra_cli.goals.judge_goal",
+        "hermes_cli.goals.judge_goal",
         return_value=("continue", "needs more steps", False, None, False),
     ):
         decision = mgr.evaluate_after_turn("worked a bit")
@@ -246,7 +246,7 @@ def test_goal_resume_after_budget_exhaustion_dispatches_continuation(
     must return a sendable dispatch carrying the canonical continuation
     prompt, with a concise `/goal resume` transcript projection.
     """
-    from iskra_cli.goals import GoalManager
+    from hermes_cli.goals import GoalManager
 
     sid, session_key, _ = session
     _exhaust_budget(session_key)
@@ -289,7 +289,7 @@ def test_slash_exec_routes_goal_to_command_dispatch(server, session):
 def test_iteration_limit_fallback_is_judged_and_can_continue(
     server, turn_env, monkeypatch
 ):
-    from iskra_cli.goals import GoalManager
+    from hermes_cli.goals import GoalManager
 
     session_key = "goal-iteration-limit-fallback"
     mgr = GoalManager(session_key)
@@ -343,7 +343,7 @@ def test_iteration_limit_fallback_is_judged_and_can_continue(
 def test_active_goal_retries_once_without_judging_failed_turn(
     server, turn_env, monkeypatch
 ):
-    from iskra_cli.goals import GoalManager
+    from hermes_cli.goals import GoalManager
 
     session_key = "goal-compression-retry"
     mgr = GoalManager(session_key)
@@ -383,7 +383,7 @@ def test_active_goal_retries_once_without_judging_failed_turn(
 def test_second_consecutive_exhaustion_pauses_goal_instead_of_looping(
     server, turn_env, monkeypatch
 ):
-    from iskra_cli.goals import GoalManager
+    from hermes_cli.goals import GoalManager
 
     session_key = "goal-compression-pause"
     GoalManager(session_key).set("finish the current task")
@@ -426,7 +426,7 @@ def test_second_consecutive_exhaustion_pauses_goal_instead_of_looping(
 def test_real_queued_prompt_preempts_goal_compression_retry(
     server, turn_env, monkeypatch
 ):
-    from iskra_cli.goals import GoalManager
+    from hermes_cli.goals import GoalManager
 
     session_key = "goal-compression-user-preempts"
     mgr = GoalManager(session_key)
@@ -463,7 +463,7 @@ def test_real_queued_prompt_preempts_goal_compression_retry(
 
 
 def test_compression_deferred_is_not_treated_as_exhaustion(server):
-    from iskra_cli.goals import GoalManager
+    from hermes_cli.goals import GoalManager
 
     session_key = "goal-compression-deferred"
     GoalManager(session_key).set("finish the current task")
@@ -497,7 +497,7 @@ def test_exhaustion_without_active_goal_keeps_error_only_behavior(server):
 
 
 def test_new_goal_does_not_inherit_previous_goal_recovery_attempt(server):
-    from iskra_cli.goals import GoalManager
+    from hermes_cli.goals import GoalManager
 
     session_key = "goal-compression-replaced"
     mgr = GoalManager(session_key)
@@ -538,8 +538,8 @@ def _write_moa_config(home, text):
 def test_goal_draft_uses_session_profile_without_blocking_rpc_reader(
     server, session, monkeypatch, tmp_path, method,
 ):
-    from iskra_cli import goals
-    from iskra_constants import get_hermes_home
+    from hermes_cli import goals
+    from hermes_constants import get_hermes_home
 
     sid, key, record = session
     secondary = tmp_path / "secondary"

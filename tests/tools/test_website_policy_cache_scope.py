@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 from tools import website_policy
-from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
 
 @contextmanager

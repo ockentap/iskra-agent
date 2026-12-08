@@ -125,7 +125,7 @@ class FakeConnectorClient:
 def owned_session(monkeypatch, tmp_path):
     home = tmp_path / "hermes-home"
     home.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     reset_session_vars()
     live._open.clear()
     with ExitStack() as stack:

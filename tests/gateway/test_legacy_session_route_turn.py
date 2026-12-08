@@ -65,7 +65,7 @@ def _write_profile(home, profile_url, extra=''):
 def test_adopted_legacy_session_turn_goes_to_its_route_with_its_own_key(monkeypatch, shape):
     from run_agent import AIAgent
     with FakeLLMServer([Text('profile')]) as profile, FakeLLMServer([Text('legacy ok')]) as legacy:
-        home = Path(os.environ['ISKRA_HOME'])  # the per-test home conftest isolates
+        home = Path(os.environ['HERMES_HOME'])  # the per-test home conftest isolates
         monkeypatch.setattr('gateway.run._hermes_home', home)
         _write_profile(home, profile.base_url, extra=(
             f'custom_providers:\n  - name: legacy-box\n    base_url: {legacy.base_url}\n    api_key: sk-legacy-own\n'))
@@ -101,7 +101,7 @@ def test_adopted_cli_custom_session_keeps_custom_route_when_profile_moved_to_ano
     on Anthropic, adoption must not pair ``anthropic`` (its wire mode and key) with the legacy endpoint."""
     from run_agent import AIAgent
     with FakeLLMServer([Text('legacy ok')]) as legacy:
-        home = Path(os.environ['ISKRA_HOME'])
+        home = Path(os.environ['HERMES_HOME'])
         monkeypatch.setattr('gateway.run._hermes_home', home)
         monkeypatch.setenv('ANTHROPIC_API_KEY', 'sk-ant-profile-only')
         home.mkdir(parents=True, exist_ok=True)
@@ -123,7 +123,7 @@ def test_adopted_cli_custom_session_keeps_custom_route_when_profile_moved_to_ano
 
 def test_adopted_legacy_session_whose_provider_lost_credentials_is_refused_by_name(monkeypatch):
     with FakeLLMServer([Text('profile')]) as profile:
-        home = Path(os.environ['ISKRA_HOME'])
+        home = Path(os.environ['HERMES_HOME'])
         monkeypatch.setattr('gateway.run._hermes_home', home)
         _write_profile(home, profile.base_url)  # the ``legacy-box`` entry is gone from config.yaml
         with pytest.raises(Exception) as caught:
@@ -145,7 +145,7 @@ def test_named_provider_moved_never_sends_its_new_key_to_the_saved_endpoint(monk
     """The session saved ``custom:legacy-box`` at B; ``legacy-box`` now serves A with A's key. A's key
     belongs to A: B gets the credential of the entry that still serves B, or adoption is refused."""
     with FakeLLMServer([Text('new')]) as new, FakeLLMServer([Text('legacy ok')], api_key='sk-legacy-own') as legacy:
-        home = Path(os.environ['ISKRA_HOME'])
+        home = Path(os.environ['HERMES_HOME'])
         monkeypatch.setattr('gateway.run._hermes_home', home)
         _write_profile(home, new.base_url, extra=(
             f'providers:\n  legacy-box:\n    base_url: {new.base_url}\n    api_key: sk-new-endpoint-only\n'
@@ -173,7 +173,7 @@ def test_unchanged_route_keeps_the_profile_credential_for_that_endpoint(monkeypa
     adopted session keeps using it (literal key, ``${ENV}`` key, CLI billing row, or an ``ollama``
     profile whose saved provider is its resolved ``custom``)."""
     with FakeLLMServer([Text('legacy ok')], api_key='sk-profile-only') as legacy:
-        home = Path(os.environ['ISKRA_HOME'])
+        home = Path(os.environ['HERMES_HOME'])
         monkeypatch.setattr('gateway.run._hermes_home', home)
         monkeypatch.setenv('PROFILE_PROBE_KEY', 'sk-profile-only')
         credential = {'inline': 'api_key: sk-profile-only', 'cli-billing': 'api_key: sk-profile-only',
@@ -204,7 +204,7 @@ def test_billing_only_custom_endpoint_the_profile_moved_off_resumes_on_the_profi
     policy, where every turn retries until it gives up."""
     with FakeLLMServer([Text('profile')], api_key='sk-profile-only') as profile, \
             FakeLLMServer([Text('stale')]) as old:
-        home = Path(os.environ['ISKRA_HOME'])
+        home = Path(os.environ['HERMES_HOME'])
         monkeypatch.setattr('gateway.run._hermes_home', home)
         _write_profile(home, profile.base_url)  # no entry serves the old endpoint
         policy, (model, runtime) = _adopt_and_resolve(home, {}, source=source, billing={
@@ -227,7 +227,7 @@ def test_v0_21_19_row_shapes_go_to_their_own_endpoint_with_its_own_key(monkeypat
     stored row key is never sent anywhere."""
     with FakeLLMServer([Text('profile')], api_key='sk-profile-only') as profile, \
             FakeLLMServer([Text('legacy ok')], api_key='sk-legacy-own') as legacy:
-        home = Path(os.environ['ISKRA_HOME'])
+        home = Path(os.environ['HERMES_HOME'])
         monkeypatch.setattr('gateway.run._hermes_home', home)
         _write_profile(home, profile.base_url, extra=(
             f'custom_providers:\n  - name: legacy-box\n    base_url: {legacy.base_url}\n    api_key: sk-legacy-own\n'))

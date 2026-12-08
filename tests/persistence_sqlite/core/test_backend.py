@@ -19,7 +19,7 @@ from persistence import (
 )
 from persistence.sqlite import SQLiteBackend, translated
 from persistence.sqlite import _registry
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from persistence.sqlite._state.errors import StateDbCorruptError, StateDbReplacedError
 from tests.persistence_sqlite.conftest import store_for
 

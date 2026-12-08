@@ -28,7 +28,7 @@ use crate::powershell::{pump_child, DRAIN_GRACE};
 
 /// `hermes update` exit code meaning "another hermes process is holding the
 /// venv shim open / dirty precondition" — see _cmd_update_impl in
-/// iskra_cli/main.py (sys.exit(2)). We surface a targeted message for this.
+/// hermes_cli/main.py (sys.exit(2)). We surface a targeted message for this.
 pub(crate) const UPDATE_EXIT_CONCURRENT: i32 = 2;
 
 /// How long to wait for the old desktop process to release files under the
@@ -127,7 +127,7 @@ async fn run_update(app: AppHandle) -> Result<()> {
     // straggler-cleanup kills it, and the relaunch/kill cycle loops. The guard
     // removes the marker on every exit path (incl. early returns / panics).
     //
-    // The same marker is the cross-process update lock (iskra_cli/
+    // The same marker is the cross-process update lock (hermes_cli/
     // update_lock.py claims it too), so a live foreign owner means another
     // updater — most often a dashboard-spawned `hermes update` — is already
     // mutating this checkout. Refuse instead of running a second one over it.
@@ -262,7 +262,7 @@ async fn run_update(app: AppHandle) -> Result<()> {
     // Self-owned-marker heal (#75788). Exit 2 means the child refused over a
     // live update marker with a foreign owner. When that "foreign" owner is
     // THIS process, the child simply failed to recognize the handoff — a
-    // checkout predating the ISKRA_UPDATE_HANDOFF_PID env fix (8c76fe19f)
+    // checkout predating the HERMES_UPDATE_HANDOFF_PID env fix (8c76fe19f)
     // and the ancestor-pid fallback runs its pre-pull update_lock.py, reads
     // our marker, and exits 2 every time. The refusal loop is unbreakable
     // from the user's side because the update being refused is the one that
@@ -700,7 +700,7 @@ async fn resolve_hermes(install_root: &Path) -> Option<PathBuf> {
     }
     // Earlier PM publication lived in user-bin only. The CLI's existing
     // version surface proves which source tree that command belongs to.
-    if install_root.join("iskra_cli/_launchers.py").is_file() {
+    if install_root.join("hermes_cli/_launchers.py").is_file() {
         let mut directories = vec![crate::paths::hermes_home().join("bin")];
         if let Some(home) = dirs::home_dir() { directories.push(home.join(".local/bin")); }
         if let Some(parent) = install_root.parent() { directories.push(parent.join("bin")); }
@@ -743,7 +743,7 @@ async fn launcher_targets_installation(launcher: &Path, root: &Path) -> bool {
 fn update_child_env(install_root: &Path) -> Vec<(String, OsString)> {
     let hermes_home = crate::paths::hermes_home();
     let mut envs = vec![(
-        "ISKRA_HOME".to_string(),
+        "HERMES_HOME".to_string(),
         hermes_home.as_os_str().to_os_string(),
     )];
     // `hermes update` is a Python CLI writing to a pipe here, so CPython
@@ -754,17 +754,17 @@ fn update_child_env(install_root: &Path) -> Vec<(String, OsString)> {
     // output instead.
     envs.push(("PYTHONUNBUFFERED".to_string(), OsString::from("1")));
     // We hold the update-in-progress marker for this whole run, and the
-    // `hermes update` child claims that SAME lock (iskra_cli/update_lock.py).
+    // `hermes update` child claims that SAME lock (hermes_cli/update_lock.py).
     // Name our pid so the child recognizes the live holder as its own
     // orchestrator and runs under our claim — without this every GUI update
     // refuses its parent's marker with exit 2 ("Hermes is still running")
     // and no number of retries can ever succeed. Keep the variable name in
-    // sync with HANDOFF_PID_ENV in iskra_cli/update_lock.py.
+    // sync with HANDOFF_PID_ENV in hermes_cli/update_lock.py.
     envs.push((
-        "ISKRA_UPDATE_HANDOFF_PID".to_string(),
+        "HERMES_UPDATE_HANDOFF_PID".to_string(),
         OsString::from(std::process::id().to_string()),
     ));
-    envs.push(("ISKRA_INSTALL_ROOT".to_string(), install_root.as_os_str().to_os_string()));
+    envs.push(("HERMES_INSTALL_ROOT".to_string(), install_root.as_os_str().to_os_string()));
     envs
 }
 
@@ -1097,7 +1097,7 @@ mod tests {
     fn update_child_env_names_our_pid_for_the_lock_handoff() {
         let envs = update_child_env(Path::new("/x/hermes-agent"));
         assert!(
-            envs.iter().any(|(k, v)| k == "ISKRA_UPDATE_HANDOFF_PID"
+            envs.iter().any(|(k, v)| k == "HERMES_UPDATE_HANDOFF_PID"
                 && v.to_str() == Some(std::process::id().to_string().as_str())),
             "the hermes update child claims the same marker we hold; without our pid \
              it refuses its own parent's lock and every GUI update dead-ends on exit 2"

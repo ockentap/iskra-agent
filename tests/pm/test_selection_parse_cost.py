@@ -12,7 +12,7 @@ import pytest
 
 import pm.plugin_declarations as declarations
 import pm.plugins_state as pstate
-from iskra_cli.plugin_identity import bundled_plugins_dir
+from hermes_cli.plugin_identity import bundled_plugins_dir
 
 
 def _home(home: Path) -> None:
@@ -27,13 +27,13 @@ def _home(home: Path) -> None:
 def parses(tmp_path, monkeypatch):
     """``make(n)`` builds a default home plus *n* profiles; the returned list collects every manifest parsed. The
     timestamp clock is pinned racy, so a cache key keeps its content digest however slow the runner is."""
-    import iskra_constants
+    import hermes_constants
     import utils.files
 
     monkeypatch.setattr(utils.files, "mtime_is_racy", lambda _ns: True)
 
     default_home = tmp_path / "default-home"
-    monkeypatch.setattr(iskra_constants, "get_default_hermes_root", lambda: default_home)
+    monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: default_home)
     monkeypatch.setattr(pstate, "_profiles_root", lambda: tmp_path / "profiles")
     seen: list[Path] = []
     real = declarations.read_native_manifest
@@ -72,7 +72,7 @@ def test_an_edited_manifest_is_read_again(parses, tmp_path):
     parses(0)
     manifest = tmp_path / "default-home" / "plugins" / "probe-plug" / "plugin.yaml"
     plugins = tmp_path / "default-home" / "plugins"
-    from iskra_cli.plugin_identity import installed_trees
+    from hermes_cli.plugin_identity import installed_trees
 
     assert "probe-plug" in next(iter(installed_trees(plugins).values()))
     manifest.write_text("name: renamed-plug\n# longer, so the size moves too\n", encoding="utf-8")
@@ -87,7 +87,7 @@ def test_a_same_size_edit_inside_one_timestamp_tick_is_read_again(parses, tmp_pa
     parses(0)
     plugins = tmp_path / "default-home" / "plugins"
     manifest = plugins / "probe-plug" / "plugin.yaml"
-    from iskra_cli.plugin_identity import installed_trees
+    from hermes_cli.plugin_identity import installed_trees
 
     frozen = manifest.stat()
     real_stat = Path.stat

@@ -174,9 +174,9 @@ export default function UserStoriesCollage(): React.JSX.Element {
       <div className={styles.hero}>
         <h1>User Stories &amp; Use Cases</h1>
         <p>
-          What the Iskra community is actually building. Every tile
+          What the Hermes community is actually building. Every tile
           below links to a real post, issue, video, or gist where someone
-          describes how they use Iskra &mdash; scraped from X, GitHub, Reddit,
+          describes how they use Hermes &mdash; scraped from X, GitHub, Reddit,
           Hacker News, YouTube, blogs, and podcasts.
         </p>
         <div className={styles.meta}>
@@ -293,9 +293,9 @@ export default function UserStoriesCollage(): React.JSX.Element {
       )}
 
       <div className={styles.footer}>
-        Built something with Iskra?{' '}
+        Built something with Hermes?{' '}
         <a
-          href="https://github.com/ockentap/iskra-agent/edit/main/website/src/data/userStories.json"
+          href="https://github.com/ockentap/hermes-agent/edit/main/website/src/data/userStories.json"
           target="_blank"
           rel="noopener noreferrer"
         >

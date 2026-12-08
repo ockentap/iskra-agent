@@ -69,7 +69,7 @@ MAX_USD_PER_TEST = 0.12
 @dataclass(frozen=True)
 class LiveCase:
     id: str
-    provider: str  # iskra provider id passed to resolve_runtime_provider
+    provider: str  # hermes provider id passed to resolve_runtime_provider
     key_env: str
     model_prefs: tuple[str, ...]
     hosts: tuple[str, ...]  # the only hosts allowed to see the credential
@@ -83,7 +83,7 @@ class LiveCase:
 # Cheapest tool-capable model per family (verified live Sep 2026). The first
 # preference present in the provider's live /models listing is used, so a
 # retired slug fails the listing test loudly instead of 404ing mid-conversation.
-# Override with ISKRA_LIVE_MODEL_<ID> (upper-cased, '-' -> '_').
+# Override with HERMES_LIVE_MODEL_<ID> (upper-cased, '-' -> '_').
 LIVE_CASES: tuple[LiveCase, ...] = (
     LiveCase("openrouter-openai", "openrouter", "OPENROUTER_API_KEY",
              ("openai/gpt-4.1-nano", "openai/gpt-5-nano"), ("openrouter.ai",), 0.10, 0.40),
@@ -128,7 +128,7 @@ def live_key(env_name: str) -> str:
 
 
 def model_override(case: LiveCase) -> str | None:
-    return os.environ.get("ISKRA_LIVE_MODEL_" + case.id.upper().replace("-", "_")) or None
+    return os.environ.get("HERMES_LIVE_MODEL_" + case.id.upper().replace("-", "_")) or None
 
 
 # HTTP wire recorder -----------------------------------------------------------
@@ -271,7 +271,7 @@ def register_lookup_tool() -> Callable[[], None]:
     return lambda: registry.deregister(TOOL_NAME)
 
 
-# ISKRA_HOME wiring -------------------------------------------------------------
+# HERMES_HOME wiring -------------------------------------------------------------
 
 def write_live_home(hermes_home: Path, provider: str, model: str) -> None:
     """Minimal real config: the provider under test, eager tools (no tool_search
@@ -373,7 +373,7 @@ def usage_line(case: LiveCase, model: str, agent: Any, wire: WireLog) -> dict:
 
 def emit_usage(line: dict) -> None:
     print("LIVE-USAGE " + json.dumps(line, sort_keys=True), flush=True)
-    target = os.environ.get("ISKRA_LIVE_USAGE_FILE")
+    target = os.environ.get("HERMES_LIVE_USAGE_FILE")
     if target:
         with open(target, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(line, sort_keys=True) + "\n")

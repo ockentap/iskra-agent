@@ -1,7 +1,7 @@
 """The agent keeps the storage interface handle it is given and closes it with a store it owns."""
 from types import SimpleNamespace
 
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from run_agent import AIAgent
 
 
@@ -84,7 +84,7 @@ def test_recall_has_no_store_when_the_handle_cannot_open(monkeypatch):
 
 def test_lookup_reader_yields_the_label_reader_when_its_handle_cannot_open(monkeypatch):
     import persistence_assembly
-    from iskra_cli import main
+    from hermes_cli import main
 
     persistence_assembly.open_persistence(persistence_assembly.profile_scope(home=get_hermes_home()), eager=True).close()
 

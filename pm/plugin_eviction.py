@@ -95,10 +95,10 @@ def _list(plugins, key: str) -> list:
 
 
 def _tree_names(plugins_dir: Path, plugin_dir: Path, name: str) -> tuple[set[str], set[str]]:
-    """``(identity, own)``: every entry that names *plugin_dir* (``iskra_cli.plugin_identity``, the loader's
+    """``(identity, own)``: every entry that names *plugin_dir* (``hermes_cli.plugin_identity``, the loader's
     rule) and those that name no other tree discovery loads from *plugins_dir*, so dropping *own* from
     plugins.enabled turns off this tree alone. A tree outside the home (bundled) keeps its spellings."""
-    from iskra_cli.plugin_identity import installed_trees
+    from hermes_cli.plugin_identity import installed_trees
     from pm.plugins_state import plugin_spellings
 
     trees = installed_trees(plugins_dir)
@@ -211,7 +211,7 @@ class PluginEviction:
         # The snapshot the update decided from: a user edit since then refuses publication.
         self.configs = selection_snapshot() if configs is None else configs
         self.tried = tried = tried or {}
-        from iskra_cli.plugin_identity import registry_key
+        from hermes_cli.plugin_identity import registry_key
 
         by_home: dict[Path, list[tuple[str, Path, str | None]]] = {}
         for plugins_dir, name, plugin_dir in entries:
@@ -227,7 +227,7 @@ class PluginEviction:
 
     def _render(self, home: Path) -> tuple[Path, bytes | None, bytes]:
         """*home*'s config.yaml as it is now, with this update's edits to its ``plugins`` section."""
-        from iskra_yaml import roundtrip_yaml
+        from hermes_yaml import roundtrip_yaml
 
         path = home / "config.yaml"
         previous = read_bytes_or_none(path)  # config-reader: ok — pm publication: byte-level compare-and-swap rewrite of the local file
@@ -475,7 +475,7 @@ def _outcome_notices(entries: list[Entry], recorded: dict[Entry, dict], reasons:
         key = plugin_dir.resolve()
         if key in reasons:
             notices.append(f"Disabled plugin '{name}' in {plugins_dir.parent}: {reasons[key]}; {_RETRY} and turns it "
-                           f"back on once it fits, or run `iskra plugins enable {name}` sooner")
+                           f"back on once it fits, or run `hermes plugins enable {name}` sooner")
         elif key in waiting:
             notices.append(f"Left plugin '{name}' in {plugins_dir.parent} out of this update: {waiting[key]}; "
                            "it stays enabled and rejoins once Hermes reports a version it accepts")

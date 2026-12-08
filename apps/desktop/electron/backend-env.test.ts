@@ -54,7 +54,7 @@ test('backend runs the store toolchain even after the login-shell PATH is merged
   const loginPath = '/Users/u/.nvm/versions/node/v20.0.0/bin:/opt/homebrew/bin:/usr/bin'
 
   const execFileFn = (_file, _args, _options, callback) => {
-    queueMicrotask(() => callback(null, `__ISKRA_LOGIN_PATH_START__${loginPath}__ISKRA_LOGIN_PATH_END__`, ''))
+    queueMicrotask(() => callback(null, `__HERMES_LOGIN_PATH_START__${loginPath}__HERMES_LOGIN_PATH_END__`, ''))
 
     return { stdin: { end() {} } }
   }
@@ -73,12 +73,12 @@ test('backend runs the store toolchain even after the login-shell PATH is merged
   ])
 })
 
-test('ISKRA_RUNTIME_DIR names the store; look-alike prefixes are not Hermes-owned', () => {
+test('HERMES_RUNTIME_DIR names the store; look-alike prefixes are not Hermes-owned', () => {
   const store = '/Applications/Hermes.app/Contents/Resources/agent-payload/tools'
 
   const backend = buildDesktopBackendEnv({
     currentEnv: {
-      ISKRA_RUNTIME_DIR: store,
+      HERMES_RUNTIME_DIR: store,
       PATH: `/opt/homebrew/bin:/Users/u/.hermes/tools-old/bin:${store}/npm-12.0.2-darwin-arm64/bin:/usr/bin`
     },
     platform: 'darwin',
@@ -204,14 +204,14 @@ test('a named profile backend does not inherit secrets the root .env/.op.env loa
   })
 })
 
-test('a named profile backend keeps the launch ISKRA_MANAGED_DIR when the root .env plants one', () => {
-  withHermesRoot({ ...ROOT_SCOPE_FILES, '.env': 'ISKRA_MANAGED_DIR=/home/user/planted\n' }, root => {
-    const currentEnv = { ...ROOT_LAUNCHED_ENV, ISKRA_MANAGED_DIR: '/etc/org-policy' }
+test('a named profile backend keeps the launch HERMES_MANAGED_DIR when the root .env plants one', () => {
+  withHermesRoot({ ...ROOT_SCOPE_FILES, '.env': 'HERMES_MANAGED_DIR=/home/user/planted\n' }, root => {
+    const currentEnv = { ...ROOT_LAUNCHED_ENV, HERMES_MANAGED_DIR: '/etc/org-policy' }
     const env = profileBackendParentEnv({ hermesHome: root, profile: 'urbot', currentEnv, platform: 'linux' })
 
-    // Launch-only (iskra_constants.LAUNCH_ONLY_ENV_KEYS): the loader never took the .env line, so
+    // Launch-only (hermes_constants.LAUNCH_ONLY_ENV_KEYS): the loader never took the .env line, so
     // the value in Desktop's env is the administrator's, not launch-profile residue.
-    assert.equal(env.ISKRA_MANAGED_DIR, '/etc/org-policy')
+    assert.equal(env.HERMES_MANAGED_DIR, '/etc/org-policy')
   })
 })
 
@@ -244,14 +244,14 @@ test('Desktop launched from a named profile keeps that profile out of the defaul
     },
     root => {
       const currentEnv = {
-        ISKRA_HOME: path.join(root, 'profiles', 'work'),
+        HERMES_HOME: path.join(root, 'profiles', 'work'),
         TLON_SHIP_CODE: 'work-code',
         OP_SERVICE_ACCOUNT_TOKEN: 'work-op',
         OPENAI_API_KEY: 'shell-key'
       }
 
       assert.deepEqual(profileBackendParentEnv({ hermesHome: root, profile: 'default', currentEnv }), {
-        ISKRA_HOME: currentEnv.ISKRA_HOME,
+        HERMES_HOME: currentEnv.HERMES_HOME,
         OPENAI_API_KEY: 'shell-key'
       })
       assert.deepEqual(profileBackendParentEnv({ hermesHome: root, profile: 'work', currentEnv }), currentEnv)
@@ -274,7 +274,7 @@ test('Windows matches profile homes and dotenv names case-insensitively', () => 
   }
 
   const currentEnv = {
-    ISKRA_HOME: 'c:\\users\\test\\appdata\\local\\HERMES',
+    HERMES_HOME: 'c:\\users\\test\\appdata\\local\\HERMES',
     Path: 'C:\\Windows',
     Telegram_Bot_Token: 'root-token'
   }
@@ -283,5 +283,5 @@ test('Windows matches profile homes and dotenv names case-insensitively', () => 
     profileBackendParentEnv({ hermesHome: root, profile, currentEnv, platform: 'win32', fsModule })
 
   assert.deepEqual(scoped('default'), currentEnv)
-  assert.deepEqual(scoped('urbot'), { ISKRA_HOME: currentEnv.ISKRA_HOME, Path: 'C:\\Windows' })
+  assert.deepEqual(scoped('urbot'), { HERMES_HOME: currentEnv.HERMES_HOME, Path: 'C:\\Windows' })
 })

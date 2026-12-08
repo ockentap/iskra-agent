@@ -1,4 +1,4 @@
-"""The runtime scope (``iskra_scope`` + ``agent/runtime_scope.py``) is one value.
+"""The runtime scope (``hermes_scope`` + ``agent/runtime_scope.py``) is one value.
 
 Inside a bound scope, home, secrets and terminal policy always describe the same profile. The
 legacy setters cannot split them: on a local install a call naming another profile moves the
@@ -20,8 +20,8 @@ from agent.secret_scope import (
     reset_secret_scope,
     set_secret_scope,
 )
-from iskra_constants import get_hermes_home, hermes_home_key, reset_hermes_home_override, set_hermes_home_override
-from iskra_scope import (
+from hermes_constants import get_hermes_home, hermes_home_key, reset_hermes_home_override, set_hermes_home_override
+from hermes_scope import (
     LOCAL_OWNER,
     Fence,
     Group,
@@ -61,7 +61,7 @@ def _profile(root: Path, name: str, backend: str) -> Path:
 def two_profiles(tmp_path, monkeypatch):
     launch = tmp_path / "launch"
     launch.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(launch))
+    monkeypatch.setenv("HERMES_HOME", str(launch))
     monkeypatch.delenv("TERMINAL_ENV", raising=False)
     return _profile(tmp_path, "a", "local"), _profile(tmp_path, "b", "docker")
 
@@ -269,11 +269,11 @@ def test_a_cross_profile_terminal_switch_keeps_the_callers_overlay(two_profiles)
 
 
 def test_setters_whose_tokens_are_discarded_do_not_grow_the_state(two_profiles):
-    import iskra_scope
+    import hermes_scope
     a, _b = two_profiles
 
     def depth() -> int:
-        node, n = iskra_scope._STATE.get(), 0
+        node, n = hermes_scope._STATE.get(), 0
         while node is not None:
             node, n = node.parent, n + 1
         return n
@@ -363,19 +363,19 @@ def test_a_reset_cannot_leave_a_hosted_agent_from_inside_it(two_profiles):
 
 
 def test_a_mirrored_hermes_home_is_not_mistaken_for_the_launch_profile(tmp_path, monkeypatch):
-    """An embedding host pins the launch home and mirrors the served profile into ``ISKRA_HOME``:
+    """An embedding host pins the launch home and mirrors the served profile into ``HERMES_HOME``:
     binding that profile must give it its own secrets, never the launch profile's env-only keys."""
-    from iskra_constants import pin_process_hermes_home
+    from hermes_constants import pin_process_hermes_home
     from tui_gateway.launch_profile_policy import activate_multi_profile_hosting
     launch, served = tmp_path / "launch", _profile(tmp_path, "b", "local")
     launch.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(launch))
+    monkeypatch.setenv("HERMES_HOME", str(launch))
     monkeypatch.setenv("OPENAI_API_KEY", "launch-only-key")
     monkeypatch.setattr("agent.secret_scope._MULTIPLEX_ACTIVE", False)
     pin_process_hermes_home(launch)
     try:
         activate_multi_profile_hosting()
-        monkeypatch.setenv("ISKRA_HOME", str(served))
+        monkeypatch.setenv("HERMES_HOME", str(served))
         with bind_profile_scope(served, hydrate_secrets=False):
             assert (current_secret_scope() or {}).get("OPENAI_API_KEY") is None
             assert current_secret_scope_home() == str(served)
@@ -384,25 +384,25 @@ def test_a_mirrored_hermes_home_is_not_mistaken_for_the_launch_profile(tmp_path,
 
 
 def test_home_reads_during_another_threads_first_scope_import_see_no_override(monkeypatch):
-    """``iskra_scope`` is in ``sys.modules`` before its body has run; a home read in that window is
+    """``hermes_scope`` is in ``sys.modules`` before its body has run; a home read in that window is
     an unbound read, not an AttributeError."""
     import sys
     import types
-    from iskra_constants import get_hermes_home_override
-    monkeypatch.setitem(sys.modules, "iskra_scope", types.ModuleType("iskra_scope"))
+    from hermes_constants import get_hermes_home_override
+    monkeypatch.setitem(sys.modules, "hermes_scope", types.ModuleType("hermes_scope"))
     assert get_hermes_home_override() is None
 
 
 def test_a_reassigned_token_variable_does_not_grow_the_state(two_profiles):
     import contextvars
-    import iskra_scope
+    import hermes_scope
     a, _b = two_profiles
 
     def run() -> int:
         token = None
         for _ in range(500):
             token = set_hermes_home_override(str(a))
-        node, depth = iskra_scope._STATE.get(), 0
+        node, depth = hermes_scope._STATE.get(), 0
         while node is not None:
             node, depth = node.parent, depth + 1
         del token
@@ -441,7 +441,7 @@ def test_a_bind_hydrates_the_target_profile_under_its_own_home(two_profiles, mon
     """Secret sources are hydrated from the TARGET profile's ``secrets:`` config: hydration reads it
     through ``get_hermes_home()``, so the bind moves the home first, as main's per-turn loader did.
     Entering profile B from inside A must never hydrate B from A's configuration."""
-    from iskra_cli import env_loader
+    from hermes_cli import env_loader
 
     a, b = two_profiles
     (a / "config.yaml").write_text("secrets:\n  command:\n    enabled: false\nterminal:\n  backend: local\n")
@@ -480,12 +480,12 @@ def test_a_managed_reference_in_the_terminal_policy_resolves_against_the_target_
     """A managed ``${VAR}`` in ``terminal:`` reads the profile being bound, as a standalone load of
     that profile reads its own environment: entering B from inside A's bind must not freeze A's
     value into B's policy, and an unbound entry must not take the launch environment's."""
-    from iskra_cli import managed_scope
+    from hermes_cli import managed_scope
 
     managed = tmp_path / "managed"
     managed.mkdir()
     (managed / "config.yaml").write_text("terminal:\n  ssh_host: ${SSH_TARGET}\n", encoding="utf-8")
-    monkeypatch.setenv("ISKRA_MANAGED_DIR", str(managed))
+    monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
     monkeypatch.setenv("SSH_TARGET", "launch-host")
     managed_scope.invalidate_managed_cache()
     a, b = two_profiles

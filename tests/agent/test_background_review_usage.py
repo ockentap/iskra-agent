@@ -189,7 +189,7 @@ def test_classify_review_result():
 
 def test_enabled_config_failure_logs_warning(caplog):
     with patch(
-        "iskra_cli.config.load_config_readonly",
+        "hermes_cli.config.load_config_readonly",
         side_effect=RuntimeError("boom"),
     ), caplog.at_level(logging.WARNING, logger="agent.background_review"):
         assert background_review.load_background_review_settings()[0] is True

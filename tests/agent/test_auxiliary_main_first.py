@@ -90,7 +90,7 @@ class TestResolveAutoMainFirst:
         acting model). The virtual moa://local base_url + placeholder key must
         be dropped so the aggregator resolves via its own provider credentials.
         """
-        import iskra_yaml as yaml
+        import hermes_yaml as yaml
 
         home = tmp_path / ".hermes"
         home.mkdir()
@@ -110,7 +110,7 @@ class TestResolveAutoMainFirst:
                 }
             )
         )
-        monkeypatch.setenv("ISKRA_HOME", str(home))
+        monkeypatch.setenv("HERMES_HOME", str(home))
 
         with patch(
             "agent.auxiliary_client.resolve_provider_client"

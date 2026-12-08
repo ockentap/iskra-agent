@@ -195,7 +195,7 @@ _ACCOUNT_CREATES_GUEST = {"status": False, "connect": True}
 
 
 def _account_connector_list(rid):
-    from iskra_cli.free_tier_offer import note_connected_apps_seen
+    from hermes_cli.free_tier_offer import note_connected_apps_seen
     from tools.connectors.managed import managed_client
     from tools.managed_tool_gateway import read_nous_access_token
 
@@ -298,7 +298,7 @@ def _account_home(request):
 def _desktop_page_vars():
     """Bind the session vars of a sessionless request from the desktop Connectors page. Only that
     page sends account-owned and account RPCs, so the surface comes from the request: the backend's
-    ``ISKRA_DESKTOP`` is absent on a URL or cloud backend and would name the caller ``tui``."""
+    ``HERMES_DESKTOP`` is absent on a URL or cloud backend and would name the caller ``tui``."""
     from gateway.session_context import set_session_vars
 
     tokens = set_session_vars(source="desktop", profile=_current_profile_name(), cron_session="")
@@ -400,7 +400,7 @@ def _operation_view(operation):
 
 
 def _connection_update(operation, change, snapshot):
-    from iskra_constants import get_process_hermes_home, hermes_home_key
+    from hermes_constants import get_process_hermes_home, hermes_home_key
     from tui_gateway import server
     from tui_gateway.connector_payload import connector_ui_payload
 

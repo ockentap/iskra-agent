@@ -9,7 +9,7 @@ The supply-chain half of the plugin-catalog admission gate. For every entry path
 * a repo that does not clone, or a pin that is not a reachable commit object;
 * a subdir or any symlink in the clone that resolves outside the pinned clone;
 * a subdir with no ``plugin.yaml``/``plugin.yml``/``plugin.json``;
-* a failing ``iskra plugins validate --install-deps``. When the entry's own ``requires_hermes``
+* a failing ``hermes plugins validate --install-deps``. When the entry's own ``requires_hermes``
   excludes the core it is validated against (an entry capped below this core loads on the older
   Hermes it names, not on this one), only the capability probe, the one check that imports the
   pin on this core, may fail; every other admission check must pass, and the PASS line names the
@@ -20,7 +20,7 @@ The supply-chain half of the plugin-catalog admission gate. For every entry path
 * a self-updater (README rule 3).
 
 Entries arrive in the environment, not on stdin, and every child runs with stdin closed:
-``iskra plugins validate`` executes plugin-declared install code that could otherwise read stdin
+``hermes plugins validate`` executes plugin-declared install code that could otherwise read stdin
 and silently drain the remaining entry list. Run it with ``python3 -I``: cwd is the PR tree.
 
 Exit 0 = every entry passed, 1 = at least one failed (one ``::error file=<entry>::`` line each).
@@ -268,13 +268,13 @@ def _import_from_workspace() -> None:
 def core_version() -> str:
     """The release the checked-out Hermes reports, as an install by catalog name compares it."""
     _import_from_workspace()
-    from iskra_cli.plugins_manifest import running_hermes_version
+    from hermes_cli.plugins_manifest import running_hermes_version
 
     return running_hermes_version()
 
 
 # The admission check that imports the pin and runs register() on this core. Every other check in
-# `iskra plugins validate` reads the pinned files (manifest, scanner, core overrides, Desktop SDK use).
+# `hermes plugins validate` reads the pinned files (manifest, scanner, core overrides, Desktop SDK use).
 _LOAD_CHECKS = frozenset({"capability probe"})
 
 
@@ -284,7 +284,7 @@ def _report_line(text: object) -> str:
 
 
 def _validate_without_load(plugin_dir: str) -> None:
-    """``iskra plugins validate`` for a pin capped below this core: only the load may fail."""
+    """``hermes plugins validate`` for a pin capped below this core: only the load may fail."""
     run = _run(["hermes", "plugins", "validate", "--json", "--install-deps", plugin_dir],
                timeout=_VALIDATE_SECONDS, stdout=subprocess.PIPE)
     out = os.fsdecode(run.stdout or b"")
@@ -294,7 +294,7 @@ def _validate_without_load(plugin_dir: str) -> None:
         checks, warnings = report["checks"], report.get("warnings") or []
         failed = [check["name"] for check in checks if not check["ok"]]
     except (ValueError, KeyError, TypeError, AttributeError):
-        raise EntryRejected("iskra plugins validate gave no readable report") from None
+        raise EntryRejected("hermes plugins validate gave no readable report") from None
     # The report the plain run prints, for the reviewer: caution scan findings pass admission and
     # are read here. Details are plugin-controlled (_report_line neutralises them).
     for check in checks:
@@ -303,15 +303,15 @@ def _validate_without_load(plugin_dir: str) -> None:
         print(_report_line(f"⚠ {warning}"))
     static = [str(name).replace("\n", " ") for name in failed if name not in _LOAD_CHECKS]
     if static:
-        raise EntryRejected(f"iskra plugins validate failed: {', '.join(static)}")
+        raise EntryRejected(f"hermes plugins validate failed: {', '.join(static)}")
     if run.returncode != 0 and not failed:
-        raise EntryRejected("iskra plugins validate failed")
+        raise EntryRejected("hermes plugins validate failed")
 
 
 def core_excluded(requires_hermes: str, version: str) -> str:
     """Why the entry's ``requires_hermes`` excludes this core, or ``""`` when it admits it."""
     _import_from_workspace()
-    from iskra_cli.plugins_manifest import version_satisfies
+    from hermes_cli.plugins_manifest import version_satisfies
 
     if not requires_hermes or version_satisfies(requires_hermes, version):
         return ""
@@ -411,7 +411,7 @@ def validate_entry(entry: str, workroot: str, *, core_version: str,
         _validate_without_load(plugin_dir)
     elif _run(["hermes", "plugins", "validate", "--install-deps", plugin_dir],
               timeout=_VALIDATE_SECONDS).returncode != 0:
-        raise EntryRejected("iskra plugins validate failed")
+        raise EntryRejected("hermes plugins validate failed")
     _check_self_updater(plugin_dir, repo, sha)
     _check_attested(fields["ATTESTED"], plugin_dir, repo, sha)
     _check_payloads(plugin_dir)

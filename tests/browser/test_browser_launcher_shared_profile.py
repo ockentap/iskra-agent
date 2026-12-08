@@ -45,7 +45,7 @@ _PROFILE_USER = textwrap.dedent("""\
 def _user(home: Path, script: Path, udd: Path) -> tuple[subprocess.Popen, int, bool]:
     home.mkdir(parents=True, exist_ok=True)
     proc = subprocess.Popen([sys.executable, "-c", _PROFILE_USER, str(script), str(udd)], cwd=_REPO,
-                            env={**os.environ, "ISKRA_HOME": str(home)}, stdin=subprocess.PIPE,
+                            env={**os.environ, "HERMES_HOME": str(home)}, stdin=subprocess.PIPE,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     line = proc.stdout.readline().split()
     assert line and line[0].isdigit(), proc.stderr.read()[-2000:] if proc.poll() is not None else line
@@ -87,7 +87,7 @@ def test_two_homes_pinning_one_profile_share_its_browser_until_the_last_one_leav
 
 
 def test_shared_profile_state_lives_in_a_private_per_user_dir_outside_every_home(tmp_path):
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     script = write_fake_chromium(tmp_path / "chromium")
     udd = tmp_path / "pinned-profile"
     browser, err = launcher.launch_chromium(f"profile:{udd}", executable=str(script), user_data_dir=str(udd),

@@ -40,7 +40,7 @@ accept_installer_marker() {
       return 0
     fi
   fi
-  node_bin="${ISKRA_E2E_NODE:-$(command -v node 2>/dev/null || true)}"
+  node_bin="${HERMES_E2E_NODE:-$(command -v node 2>/dev/null || true)}"
   if [ -n "$node_bin" ] && "$node_bin" "$SOURCE_DRIVER_ASSETS_DIR/case-collision.cjs" --only-collisions "$root"; then
     return 0
   fi
@@ -54,11 +54,11 @@ accept_installer_marker() {
 # A pre-handoff release cannot flip during `hermes update` -- there is no
 # retired-hook seam on its update path to reach, so the update ends with the
 # tree at HEAD and no `.hermes/bin/*`. The NEXT ordinary startup is what
-# completes it: iskra_bootstrap calls prepare_launch() before importing
+# completes it: hermes_bootstrap calls prepare_launch() before importing
 # anything, which syncs PM and publishes the launchers.
 #
 # Deliberately NOT used for `--version` probes: those stay under
-# ISKRA_DISABLE_LAZY_INSTALLS so a probe can never complete an unfinished
+# HERMES_DISABLE_LAZY_INSTALLS so a probe can never complete an unfinished
 # update. Only a real startup may heal.
 source_hermes_for_startup() {
   local root="$1" command="$1/.hermes/bin/hermes"

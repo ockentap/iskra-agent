@@ -1,9 +1,9 @@
-"""Ink's gateway bootstrap: a thin wrapper over ``iskra_cli.gateway_runtime_attach.attach_gateway``,
-the attach ``iskra gateway attach`` runs. The child is a client, never an agent owner.
+"""Ink's gateway bootstrap: a thin wrapper over ``hermes_cli.gateway_runtime_attach.attach_gateway``,
+the attach ``hermes gateway attach`` runs. The child is a client, never an agent owner.
 
 ``--start`` ensures the owner (first launch). A reconnect discovers only, except ``--recover``
 (a bounded slot, ``@hermes/shared/gateway-client`` ``OWNER_RECOVERY_LIMIT`` per window) re-ensures whenever the
-owner is not ready: it crashed, ended by its idle exit, was stopped with ``iskra gateway stop``
+owner is not ready: it crashed, ended by its idle exit, was stopped with ``hermes gateway stop``
 while this TUI was open, or an older Hermes's gateway answers (ensure replaces that one). Main's TUI
 ran its own sidecar and never depended on an external daemon, so an open TUI comes back on its own.
 """
@@ -17,23 +17,23 @@ import sys
 # dist/scripts/ (a separate Nix store path), so parents[2] is only right in a source tree.
 # localGatewayBootstrap.ts passes the root it put on PYTHONPATH.
 def python_root() -> Path:
-    return Path(os.environ.get("ISKRA_PYTHON_SRC_ROOT") or Path(__file__).resolve().parents[2])
+    return Path(os.environ.get("HERMES_PYTHON_SRC_ROOT") or Path(__file__).resolve().parents[2])
 
 
 sys.path.insert(0, str(python_root()))
 
 # The terminal verdict's next step: the client stops retrying on it, so the user needs one. A
 # verdict line like the rest, so the TUI echoes it inline (userMessages.ts STDERR_PROBLEM_RE).
-BOOTSTRAP_REMEDY = "gateway unavailable: run `iskra pm repair`, then restart the TUI"
+BOOTSTRAP_REMEDY = "gateway unavailable: run `hermes pm repair`, then restart the TUI"
 
 
 def bootstrap(start: bool, recover: bool = False) -> dict:
     from pm.environments import NoCommittedEnvironment, activate_dependencies
 
-    # Ink runs this on ISKRA_PYTHON with PYTHONPATH=<root> only. On a source install that is PM's
+    # Ink runs this on HERMES_PYTHON with PYTHONPATH=<root> only. On a source install that is PM's
     # store Python, which owns no packages, and the no-owner discovery fallback already imports one
-    # (gateway.status -> utils -> iskra_yaml -> ruamel): boot the committed generation first, as
-    # iskra_bootstrap does for every other entry point.
+    # (gateway.status -> utils -> hermes_yaml -> ruamel): boot the committed generation first, as
+    # hermes_bootstrap does for every other entry point.
     try:
         activate_dependencies(python_root())
     except NoCommittedEnvironment as exc:
@@ -41,20 +41,20 @@ def bootstrap(start: bool, recover: bool = False) -> dict:
         # or a damaged record (RuntimeError) reaches the ordinary failure path below, which the
         # client retries: a one-off read error must not end the TUI's gateway for its lifetime.
         raise ImportError(f"dependency environment unavailable: {exc}") from exc
-    from iskra_constants import get_hermes_home
-    from iskra_cli.gateway_client import gateway_ws_target
-    from iskra_cli.gateway_runtime import GatewayDiscovery
-    from iskra_cli.gateway_runtime_attach import (GatewayAttach, TicketUnavailable, attach_gateway,
+    from hermes_constants import get_hermes_home
+    from hermes_cli.gateway_client import gateway_ws_target
+    from hermes_cli.gateway_runtime import GatewayDiscovery
+    from hermes_cli.gateway_runtime_attach import (GatewayAttach, TicketUnavailable, attach_gateway,
                                                    failure_message, scrub_client_launch_env)
 
     scrub_client_launch_env()
-    # The same attach `iskra gateway attach` runs; Ink keeps its own 30 s start budget. The home goes in
+    # The same attach `hermes gateway attach` runs; Ink keeps its own 30 s start budget. The home goes in
     # as the environment names it: attach asks whether a plugin runs the profile elsewhere before it
     # resolves the path, and resolving a link can lead out of the Hermes root, past its marker.
     try:
         attached = attach_gateway(get_hermes_home(), start=start, recover=recover, timeout=30)
     except TicketUnavailable as exc:
-        # Attachable, then no ticket: the verdict `iskra gateway attach` reports. Ink echoes only its
+        # Attachable, then no ticket: the verdict `hermes gateway attach` reports. Ink echoes only its
         # `gateway inaccessible:` lines inline, the refusal's repair command among them.
         attached = GatewayAttach(GatewayDiscovery("inaccessible", reason_code="ticket_unavailable",
                                                   detail=exc.detail or exc.reason))

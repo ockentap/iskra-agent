@@ -48,7 +48,7 @@ def verify_products(root: Path, desktop: str, node: Path | None = None) -> None:
             raise RuntimeError("desktop executable is missing or empty")
     if node is None:
         return  # Historical builds have no compiler receipt contract.
-    products = [("tui", root / "ui-tui/dist"), ("web", root / "iskra_cli/web_dist")]
+    products = [("tui", root / "ui-tui/dist"), ("web", root / "hermes_cli/web_dist")]
     if desktop == "present":
         products.extend(("desktop", out) for out in outputs)
     for product, out in products:
@@ -65,7 +65,7 @@ def probe_pm(root: Path, desktop: str, command: list[str]) -> None:
     # Use the launcher's Python ABI, but deliberately do NOT execute its
     # bootstrap: that would complete dependencies or recover markers for it.
     sys.path.insert(0, str(root))
-    from iskra_cli._launchers import runtime_command
+    from hermes_cli._launchers import runtime_command
     from pm.environments import selected_venv, site_packages
 
     if command != runtime_command(root):
@@ -94,7 +94,7 @@ def main() -> None:
     if args.runtime_command:
         probe_pm(root, args.desktop, json.loads(args.runtime_command))
     elif (root / "pm/lock.json").is_file():
-        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", ISKRA_DISABLE_LAZY_INSTALLS="1")
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", HERMES_DISABLE_LAZY_INSTALLS="1")
         result = subprocess.run([str(args.launcher), "--print-runtime-command"],
                                 capture_output=True, text=True, check=True, env=env, timeout=30)
         command = json.loads(result.stdout)

@@ -52,7 +52,7 @@ def _split_frontmatter(text: str) -> Optional[dict[str, Any]]:
     if not stripped.startswith("---") or (end := stripped.find("\n---", 3)) == -1:
         return None
     try:
-        import iskra_yaml as yaml
+        import hermes_yaml as yaml
 
         data = yaml.safe_load(stripped[3:end])
     except Exception as e:  # pragma: no cover - malformed YAML

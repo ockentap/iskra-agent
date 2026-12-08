@@ -16,7 +16,7 @@ def test_bundled_table_matches_bundled_catalogs():
 
 
 def test_language_options_are_en_first_sorted_and_sourced(monkeypatch, tmp_path):
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     i18n.reset_language_cache()
     try:
         options = i18n.language_options()
@@ -45,13 +45,13 @@ def test_language_surfaces_report_each_layer(monkeypatch, tmp_path):
     """Bundled Korean has core + TUI strings and no Desktop catalog; a user overlay or a pack adds the
     surface it ships. ``i18n.languages`` carries this so the Desktop can leave out a language it would
     only show in English."""
-    import iskra_yaml as yaml
+    import hermes_yaml as yaml
 
     from agent import i18n_layers
 
     home = tmp_path / "home"
     (home / "locales").mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     i18n_layers._reset_registry_for_tests()
     i18n.reset_language_cache()
     try:

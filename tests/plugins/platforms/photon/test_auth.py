@@ -52,7 +52,7 @@ _PHOTON_ENV = (
 def tmp_hermes_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     home = tmp_path / "hermes"
     home.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     for key in _PHOTON_ENV:
         monkeypatch.delenv(key, raising=False)
     yield home
@@ -106,7 +106,7 @@ def test_store_project_credentials_round_trip(
 def test_load_user_numbers_falls_back_to_home_channel(
     tmp_hermes_home: Path,
 ) -> None:
-    from iskra_cli.config import save_env_value
+    from hermes_cli.config import save_env_value
 
     save_env_value("PHOTON_HOME_CHANNEL", "+15551234567")
 
@@ -155,12 +155,12 @@ def test_load_project_credentials_env_override(
 
 # ---------------------------------------------------------------------------
 # Cross-process auth.json lock (issue: photon wrote auth.json without the
-# cross-process lock iskra_cli/auth.py's ~15 other writers all use, so a
+# cross-process lock hermes_cli/auth.py's ~15 other writers all use, so a
 # concurrent refresh from elsewhere could silently lose photon's update or
 # vice versa).
 
 def _hold_auth_lock_then_release(hold_event: threading.Event, release_event: threading.Event) -> None:
-    from iskra_cli.auth import _auth_store_lock
+    from hermes_cli.auth import _auth_store_lock
 
     with _auth_store_lock():
         hold_event.set()
@@ -230,7 +230,7 @@ def test_find_project_by_name_case_insensitive(monkeypatch: pytest.MonkeyPatch) 
     def fake_get(url: str, **kwargs: Any) -> _FakeResponse:
         return _FakeResponse(json_body={"data": [
             {"id": "p1", "name": "Other"},
-            {"id": "p2", "name": "iskra agent"},
+            {"id": "p2", "name": "hermes agent"},
         ]})
 
     monkeypatch.setattr(photon_auth.httpx, "get", fake_get)
@@ -500,13 +500,13 @@ def test_login_device_flow_validates_before_persisting(
 @pytest.mark.parametrize("move", ("delete", "rename"))
 def test_save_auth_refuses_a_deleted_or_renamed_profile_home(tmp_path, monkeypatch, move):
     """A late token write fails instead of recreating the profile with only auth.json (#155595 U3)."""
-    import iskra_constants
+    import hermes_constants
     from tests.fixtures.dead_profile_home import dead_named_home
 
     home = dead_named_home(tmp_path, move)
-    monkeypatch.setattr(iskra_constants, "get_hermes_home", lambda: home)
+    monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: home)
     monkeypatch.setattr(photon_auth, "get_hermes_home", lambda: home)
-    monkeypatch.setattr("iskra_cli.auth._auth_file_path", lambda: home / "auth.json")
+    monkeypatch.setattr("hermes_cli.auth._auth_file_path", lambda: home / "auth.json")
     with pytest.raises(FileNotFoundError, match="Named profile home does not exist"):
         photon_auth._store_pool_record("photon", {"access_token": "t"})  # takes the auth lock first
     with pytest.raises(FileNotFoundError, match="Named profile home does not exist"):

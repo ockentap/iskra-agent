@@ -68,7 +68,7 @@ def _serve_file(monkeypatch, content: str = CONFIG) -> None:
 
     def execute(self, command, **kwargs):
         result = original(self, command, **kwargs)
-        found = re.search(r"echo (__ISKRA_RF_[0-9a-f]+__)", command)
+        found = re.search(r"echo (__HERMES_RF_[0-9a-f]+__)", command)
         if not found:
             return result
         mark, data = found.group(1) + "\n", content.encode()
@@ -117,7 +117,7 @@ def test_a_hosted_read_under_a_hermes_directory_is_still_a_secret_file(provider,
 
 def test_a_local_config_yaml_under_the_hermes_home_is_still_recognized():
     from agent.redact import _is_under_hermes_home
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     from tools.file_tools import read_file_tool
     home = get_hermes_home()
     home.mkdir(parents=True, exist_ok=True)

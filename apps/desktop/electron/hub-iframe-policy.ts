@@ -2,7 +2,7 @@
  * Capability carve-outs for the embedded Skills Hub iframe ONLY.
  *
  * The Skills Hub picker (Bot Mode) embeds the public docs site
- * (`https://ockentap.github.io/iskra-agent/docs/skills?embed=picker`, or the
+ * (`https://ockentap.github.io/hermes-agent/docs/skills?embed=picker`, or the
  * GitHub Pages mirror when Vercel refuses the network). Three default denials
  * make that embed nearly unusable — window.open is killed by the CVE-2026-70608
  * handler, clipboard writes by the session permission handlers, and the frame
@@ -12,11 +12,11 @@
  */
 
 /** The docs site served from Vercel. */
-export const ISKRA_HUB_ORIGIN = 'https://ockentap.github.io/iskra-agent'
+export const HERMES_HUB_ORIGIN = 'https://ockentap.github.io/hermes-agent'
 /** The equivalent GitHub Pages deployment of the same site. */
-export const ISKRA_HUB_FALLBACK_ORIGIN = 'https://nousresearch.github.io'
+export const HERMES_HUB_FALLBACK_ORIGIN = 'https://nousresearch.github.io'
 
-const HUB_ORIGINS = new Set([ISKRA_HUB_ORIGIN, ISKRA_HUB_FALLBACK_ORIGIN])
+const HUB_ORIGINS = new Set([HERMES_HUB_ORIGIN, HERMES_HUB_FALLBACK_ORIGIN])
 
 /**
  * Exact-origin membership — `origin` comes from the frame's own `origin`

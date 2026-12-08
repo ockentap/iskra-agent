@@ -7,10 +7,10 @@
 //
 // Nothing new has to be published for this. The backend already writes a
 // machine-root `spawn-ledger.json` entry AFTER its socket binds
-// (`iskra_cli/process_identity.py::register_self`, called from
+// (`hermes_cli/process_identity.py::register_self`, called from
 // `web_server.py` with `detail={host, port, profile}`), and an ungated
 // loopback backend serves its session token at `GET /`
-// (`window.__ISKRA_SESSION_TOKEN__`, `web_server_dashboard.py`). The ledger is
+// (`window.__HERMES_SESSION_TOKEN__`, `web_server_dashboard.py`). The ledger is
 // DISCOVERY ONLY — a record is never trusted as proof of a usable backend; the
 // HTTP probe and the token handshake are the boundary that validates it.
 //

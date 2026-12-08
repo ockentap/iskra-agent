@@ -477,7 +477,7 @@ def browser_vault_list() -> str:
     if not items:
         out["hint"] = ("No saved logins. On a login page, call browser_vault action=save_login to ask the user to save one. "
                        "Never type a password into the page yourself. If the owner pastes a credential in chat and asks "
-                       "you to keep it, say once that chat carried it in the clear, then store it with `iskra vault add "
+                       "you to keep it, say once that chat carried it in the clear, then store it with `hermes vault add "
                        "--kind login --label ... --origin ... --identifier ... --password-stdin`.")
     if locked:
         out["locked"] = locked
@@ -532,7 +532,7 @@ def browser_vault_save_login(label: str = "", task_id: Optional[str] = None) -> 
     if prompt is None or not can_prompt_here():
         return json.dumps({"success": False, "error_type": "prompt_unavailable",
                            "error": (f"This session cannot ask the user for a login (headless/cron/API). Tell them to run "
-                                     f"`iskra vault add` or use Desktop → Settings → Passwords & Logins for {origin}.")})
+                                     f"`hermes vault add` or use Desktop → Settings → Passwords & Logins for {origin}.")})
     host = origin.split("://", 1)[-1]
     site = label.strip() or host
     answer = prompt(origin, host)  # the prompt names the site by host: the user recognises URLs, not agent labels
@@ -702,7 +702,7 @@ def browser_vault_fill(handle: str, task_id: Optional[str] = None, *, with_ident
                 "success": False,
                 "error": (
                     f"No vault item with handle {handle!r}. Use browser_vault action=list. "
-                    "To save a credential: run `iskra vault add` in a terminal, or "
+                    "To save a credential: run `hermes vault add` in a terminal, or "
                     "in the desktop app open Settings → Credential Vault."
                 ),
             }

@@ -18,12 +18,12 @@ from gateway.kanban_watchers_common import _board_slugs, _positive_int_setting, 
 
 
 def _kbc():
-    from iskra_cli import kanban_db_connect
+    from hermes_cli import kanban_db_connect
     return kanban_db_connect
 
 
 def _kbd():
-    from iskra_cli import kanban_db_dispatch
+    from hermes_cli import kanban_db_dispatch
     return kanban_db_dispatch
 
 _CORRUPT_DB_MARKERS = ("file is not a database", "database disk image is malformed")
@@ -137,7 +137,7 @@ class _KanbanDispatcher:
         return _board_slugs(self.kb)
 
     def board_db_fingerprint(self, slug: str) -> tuple[str, int | None, int | None]:
-        from iskra_cli import kanban_db as _kb
+        from hermes_cli import kanban_db as _kb
         with _kb.pin_first_board_resolution():
             path = self.kb.kanban_db_path(slug)
         try:
@@ -187,9 +187,9 @@ class _KanbanDispatcher:
             # No explicit init_db(): connect() runs the migration once per
             # process (see the matching note in the notifier collector).
             # Pin-first: the tick is machine flow — on a box whose env pins
-            # ISKRA_KANBAN_DB every enumerated slug must resolve to the pinned
+            # HERMES_KANBAN_DB every enumerated slug must resolve to the pinned
             # file, or the dispatcher reads per-slug DBs nobody writes.
-            from iskra_cli import kanban_db as _kb
+            from hermes_cli import kanban_db as _kb
             with _kb.pin_first_board_resolution():
                 conn = _kbc().connect(board=slug)
                 return _kbd().dispatch_once(conn, board=slug, **kwargs)
@@ -201,7 +201,7 @@ class _KanbanDispatcher:
                     "SQLite database; pausing dispatch for this board until "
                     "the file changes, the gateway restarts, or the "
                     "quarantine timer expires. Move or restore the file, "
-                    "then run `iskra kanban init` if you need a fresh board.",
+                    "then run `hermes kanban init` if you need a fresh board.",
                     slug, fingerprint[0],
                 )
                 return None
@@ -227,7 +227,7 @@ class _KanbanDispatcher:
         """
         kbd = _kbd()
         _review_probe = kbd.review_dispatch_enabled()
-        from iskra_cli import kanban_db as _kb
+        from hermes_cli import kanban_db as _kb
         with _kb.pin_first_board_resolution():
             for slug in self._board_slugs():
                 conn = None
@@ -250,14 +250,14 @@ class _KanbanDispatcher:
         load from burst-spending the aux LLM. Returns the number decomposed.
         """
         try:
-            from iskra_cli import kanban_decompose as _decomp
-            from iskra_cli.kanban_db import scoped_current_board
+            from hermes_cli import kanban_decompose as _decomp
+            from hermes_cli.kanban_db import scoped_current_board
         except Exception as exc:  # pragma: no cover
             logger.warning("kanban auto-decompose: import failed (%s); skipping", exc)
             return 0
         attempted = 0
         successes = 0
-        from iskra_cli import kanban_db as _kb
+        from hermes_cli import kanban_db as _kb
         with _default_profile_secret_scope(), _kb.pin_first_board_resolution():
             for slug in self._board_slugs():
                 if attempted >= auto_decompose_per_tick:
@@ -307,7 +307,7 @@ def _default_profile_secret_scope():
     from that same home. No-op for single-profile gateways.
     """
     from agent.secret_scope import is_multiplex_active, reset_secret_scope, set_secret_scope
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     from tui_gateway.launch_profile_policy import owner_secret_scope
 
     if not is_multiplex_active():

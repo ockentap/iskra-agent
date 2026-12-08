@@ -43,8 +43,8 @@ function mountProbe(env: NodeJS.ProcessEnv = {}) {
   vi.useFakeTimers()
   vi.setSystemTime(SPEC_TIME * 1000)
   consumeProgramResumeEnv({
-    ISKRA_TUI_OWNER_PID: String(SPEC_PID),
-    ISKRA_TUI_RESUME_ARGV: JSON.stringify(PREFIX),
+    HERMES_TUI_OWNER_PID: String(SPEC_PID),
+    HERMES_TUI_RESUME_ARGV: JSON.stringify(PREFIX),
     OSC7577_TOKEN: SPEC_TOKEN,
     ...env
   })
@@ -142,8 +142,8 @@ describe('OSC 7577 program resume encoder', () => {
 
   it('caches env metadata and strips OSC7577_TOKEN from process.env before spawning children', () => {
     const fakeEnv: NodeJS.ProcessEnv = {
-      ISKRA_TUI_OWNER_PID: String(SPEC_PID),
-      ISKRA_TUI_RESUME_ARGV: JSON.stringify(['/usr/local/bin/hermes', '-p', 'work', '--tui']),
+      HERMES_TUI_OWNER_PID: String(SPEC_PID),
+      HERMES_TUI_RESUME_ARGV: JSON.stringify(['/usr/local/bin/hermes', '-p', 'work', '--tui']),
       OSC7577_TOKEN: SPEC_TOKEN,
       OTHER_VAR: 'keep'
     }
@@ -151,8 +151,8 @@ describe('OSC 7577 program resume encoder', () => {
     consumeProgramResumeEnv(fakeEnv)
 
     expect(fakeEnv.OSC7577_TOKEN).toBeUndefined()
-    expect(fakeEnv.ISKRA_TUI_OWNER_PID).toBeUndefined()
-    expect(fakeEnv.ISKRA_TUI_RESUME_ARGV).toBeUndefined()
+    expect(fakeEnv.HERMES_TUI_OWNER_PID).toBeUndefined()
+    expect(fakeEnv.HERMES_TUI_RESUME_ARGV).toBeUndefined()
     expect(fakeEnv.OTHER_VAR).toBe('keep')
 
     expect(buildTuiResumeArgv('sess-42')).toEqual(['/usr/local/bin/hermes', '-p', 'work', '--tui', '--resume', 'sess-42'])
@@ -163,13 +163,13 @@ describe('OSC 7577 program resume encoder', () => {
 
   it('a bypass launch reports only a saved session (no bare form)', () => {
     const env: NodeJS.ProcessEnv = {
-      ISKRA_TUI_RESUME_ARGV: JSON.stringify(['/usr/local/bin/hermes', '-p', 'default', '--tui', '--safe-mode']),
-      ISKRA_TUI_RESUME_SESSION_ONLY: '1',
+      HERMES_TUI_RESUME_ARGV: JSON.stringify(['/usr/local/bin/hermes', '-p', 'default', '--tui', '--safe-mode']),
+      HERMES_TUI_RESUME_SESSION_ONLY: '1',
       OSC7577_TOKEN: SPEC_TOKEN
     }
 
     consumeProgramResumeEnv(env)
-    expect(env.ISKRA_TUI_RESUME_SESSION_ONLY).toBeUndefined()
+    expect(env.HERMES_TUI_RESUME_SESSION_ONLY).toBeUndefined()
     expect(buildTuiResumeArgv(null)).toBeNull()
     expect(buildTuiResumeArgv('s1')).toEqual(['/usr/local/bin/hermes', '-p', 'default', '--tui', '--safe-mode', '--resume', 's1'])
   })
@@ -205,7 +205,7 @@ describe('OSC 7577 program resume encoder', () => {
   })
 
   it('argv[0] rules match the Python reporter', () => {
-    // Same table as tests/iskra_cli/test_program_resume.py ARGV0_CASES.
+    // Same table as tests/hermes_cli/test_program_resume.py ARGV0_CASES.
     const cases: [string, boolean][] = [
       ['/usr/local/bin/hermes', true],
       ['hermes', true],
@@ -228,7 +228,7 @@ describe('OSC 7577 program resume encoder', () => {
   })
 
   it('reports nothing without the launcher prefix (a home no command can reach)', () => {
-    const probe = mountProbe({ ISKRA_TUI_RESUME_ARGV: '' })
+    const probe = mountProbe({ HERMES_TUI_RESUME_ARGV: '' })
     expect(buildTuiResumeArgv('sess-1')).toBeNull()
     $programResumeEnabled.set(true)
     patchUiState({ storedSid: 'sess-1' })
@@ -321,7 +321,7 @@ describe('OSC 7577 program resume encoder', () => {
 
   it('suppresses OSC 7577 completely in DASHBOARD_TUI_MODE and non-TTY streams', async () => {
     vi.useFakeTimers()
-    vi.stubEnv('ISKRA_TUI_DASHBOARD', '1')
+    vi.stubEnv('HERMES_TUI_DASHBOARD', '1')
     vi.resetModules()
 
     const { useProgramResume: useDashboardResume } = await import('../app/useProgramResume.js')

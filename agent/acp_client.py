@@ -59,7 +59,7 @@ _PROMPT_PREAMBLE = (
 _INITIALIZE_PARAMS = {
     "protocolVersion": 1,
     "clientCapabilities": {"fs": {"readTextFile": True, "writeTextFile": True}},
-    "clientInfo": {"name": "iskra-agent", "title": "Iskra", "version": "0.0.0"},
+    "clientInfo": {"name": "hermes-agent", "title": "Hermes Agent", "version": "0.0.0"},
 }
 def _acp_supported(command: str, args: list[str]) -> bool | None:
     """Tri-state ``--acp`` probe (a CLI without the flag exits 1 and the parent would wait the
@@ -105,9 +105,9 @@ def _resolve_home_dir() -> str:
 
 
 def _build_subprocess_env() -> dict[str, str]:
-    # Lazy: the env policy imports iskra_cli.config, and provider plugins import this module
-    # while iskra_cli.config is still initializing (discovery runs from it).
-    from iskra_constants import apply_subprocess_home_env
+    # Lazy: the env policy imports hermes_cli.config, and provider plugins import this module
+    # while hermes_cli.config is still initializing (discovery runs from it).
+    from hermes_constants import apply_subprocess_home_env
     from tools.environments.local import hermes_subprocess_env
 
     # An ACP agent drives a model and needs LLM provider credentials; the central helper still
@@ -277,8 +277,8 @@ class ACPClient:
 
     # Declared for agent/auxiliary_client.py: this shim drives an ACP subprocess over stdio, so it is
     # already a complete client (never re-dispatch through a wire adapter) and async-safe as-is.
-    ISKRA_SKIP_TRANSPORT_WRAP = True
-    ISKRA_SKIP_ASYNC_WRAP = True
+    HERMES_SKIP_TRANSPORT_WRAP = True
+    HERMES_SKIP_ASYNC_WRAP = True
 
     #: Binary and argv tail used when the caller passes no command/args; env vars win, in order.
     default_command: str = ""
@@ -401,7 +401,7 @@ class ACPClient:
                 + self.unsupported_transport_hint
             )
         try:
-            from iskra_cli._subprocess_compat import windows_hide_flags  # hide the Windows console flash (#56747); pipes intact for the ACP wire
+            from hermes_cli._subprocess_compat import windows_hide_flags  # hide the Windows console flash (#56747); pipes intact for the ACP wire
 
             # Hide the console the CLI child would otherwise flash on Windows (#56747). Hide-only — stdio
             # pipes stay intact for the ACP wire.

@@ -81,7 +81,7 @@ def nix_package() -> NixPackage | None:
     """The Nix package PM serves, or None when the tree it serves is any other install.
 
     A PM worker's ``repo_root`` is the tree its caller named (pm/worker.py), and
-    ``install_stamp_path`` reads ``ISKRA_INSTALL_ROOT``'s stamp for it, which update staging relies
+    ``install_stamp_path`` reads ``HERMES_INSTALL_ROOT``'s stamp for it, which update staging relies
     on. Only the tree executing this code is the Nix package, so a checkout a Nix-installed Hermes
     was asked to sync is judged by its own stamp.
     """
@@ -93,7 +93,7 @@ def nix_package() -> NixPackage | None:
     if root.resolve() == executing:
         stamp_path = install_stamp_path(root)
     elif (root / ".git").exists():
-        return None  # A stamped checkout is a developer's tree and owns its venv (iskra_cli.steward).
+        return None  # A stamped checkout is a developer's tree and owns its venv (hermes_cli.steward).
     else:
         stamp_path = root / "install-stamp.json"
     try:

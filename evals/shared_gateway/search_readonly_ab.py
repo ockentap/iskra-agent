@@ -15,7 +15,7 @@ def child(repo, case, account):
     home = account / '.hermes'
     home.mkdir()
     os.environ['HOME'] = str(account)
-    os.environ['ISKRA_HOME'] = str(home)
+    os.environ['HERMES_HOME'] = str(home)
     sys.path.insert(0, str(repo))
     from persistence.conversation.messages import NewMessage
     from persistence.conversation.sessions import NewSession
@@ -72,7 +72,7 @@ def main():
         for case in ['empty', 'foreign', 'existing']:
             with tempfile.TemporaryDirectory(prefix='hermes-reader-ab-') as tmp:
                 env = hermes_child_env(('PATH',), LANG='C.UTF-8', TZ='UTC', HOME=tmp,
-                                       ISKRA_HOME=str(Path(tmp) / '.hermes'), PYTHONDONTWRITEBYTECODE='1')
+                                       HERMES_HOME=str(Path(tmp) / '.hermes'), PYTHONDONTWRITEBYTECODE='1')
                 proc = subprocess.run([sys.executable, str(Path(__file__).resolve()), '--child', str(repo),
                                        '--case', case, '--account', tmp], cwd=repo, env=env,
                                       stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=45, check=False)

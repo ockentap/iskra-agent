@@ -51,8 +51,8 @@ _lock = threading.Lock()
 
 def _consented_plugin_loaded() -> bool:
     """True when a loaded, enabled plugin declares a lease capability AND it is granted."""
-    from iskra_cli.plugin_capabilities import plugin_capability_granted
-    from iskra_cli.plugins import get_plugin_manager
+    from hermes_cli.plugin_capabilities import plugin_capability_granted
+    from hermes_cli.plugins import get_plugin_manager
 
     return any(
         loaded.enabled
@@ -101,7 +101,7 @@ def issue_side_question_token(
     unattended turn (fork, cron run, subagent) or when no consented plugin is loaded. Turn thread
     only: the captured context and profile are the turn's. ``replace_older`` drops ``agent``'s
     earlier leases (a new turn); a command lease keeps them."""
-    from iskra_constants import hermes_home_key
+    from hermes_constants import hermes_home_key
 
     if is_unattended_turn(agent) or not _consented_plugin_loaded():
         return None
@@ -146,7 +146,7 @@ def _redeemable(lease: Optional[_Lease], prompt: Any, max_prompt_chars: int = MA
 def lease_parent(token: Any, home: Any = None) -> Any:
     """The session agent behind an unexpired ``token`` of ``home``'s profile (the active one when
     omitted), or None; the lease stays unspent."""
-    from iskra_constants import hermes_home_key
+    from hermes_constants import hermes_home_key
 
     with _lock:
         lease = _leases.get(token) if isinstance(token, str) else None
@@ -164,7 +164,7 @@ def take_lease(
     ``home`` is the redeeming plugin's profile home (the active one when omitted). A lease from
     another profile is refused and left for its owner; otherwise this call consumes it whatever
     the outcome."""
-    from iskra_constants import hermes_home_key
+    from hermes_constants import hermes_home_key
 
     home_key = hermes_home_key(home)
     with _lock:

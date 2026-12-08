@@ -1,15 +1,15 @@
 """Sibling launch-home check: _is_routed_home compares through the hermes_home_key cache.
 
 tools.environments.local._is_routed_home is named alongside secret_scope._is_process_home by
-iskra_constants.pin_process_hermes_home as a launch-home identity check; both must share the
-one identity seam (iskra_constants.hermes_home_key), not a raw Path.resolve() round-trip per
+hermes_constants.pin_process_hermes_home as a launch-home identity check; both must share the
+one identity seam (hermes_constants.hermes_home_key), not a raw Path.resolve() round-trip per
 call (#145022)."""
 
 import pathlib
 
 import pytest
 
-from iskra_constants import reset_hermes_home_key_cache
+from hermes_constants import reset_hermes_home_key_cache
 from tools.environments.local import _is_routed_home
 
 
@@ -29,7 +29,7 @@ def resolve_calls(monkeypatch):
 def _launch_home(tmp_path, monkeypatch):
     home = tmp_path / "launch"
     home.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     reset_hermes_home_key_cache()
     return home
 

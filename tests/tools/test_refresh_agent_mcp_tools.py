@@ -207,10 +207,10 @@ def test_refresh_is_thread_safe_under_concurrent_calls(monkeypatch):
 def test_wait_returns_instantly_when_no_discovery_thread(monkeypatch):
     """The common case (no MCP / discovery done) pays ~0s regardless of bound."""
     import time
-    from iskra_cli import mcp_startup
+    from hermes_cli import mcp_startup
 
     monkeypatch.setattr(mcp_startup, "_mcp_discovery_thread", {})
-    import iskra_cli.config as cfg
+    import hermes_cli.config as cfg
     monkeypatch.setattr(cfg, "load_config", lambda: {"mcp_discovery_timeout": 999.0})
 
     t0 = time.time()
@@ -409,7 +409,7 @@ def test_resume_on_another_surface_restores_the_pinned_tool_bytes(monkeypatch, t
     bytes for the SAME tools (tool_search's per-surface deferred catalog, per-surface dynamic
     PARAMETERS like delegate_task's, the one-shot footprint pruning skill_manage). tools[] heads
     every request, so a pin written by the same code hands back exactly what the session sent;
-    one written by other code (``iskra update``) takes the current definitions instead."""
+    one written by other code (``hermes update``) takes the current definitions instead."""
     from tests.fixtures.storage_holder import raw_holder
     from tests.fixtures.storage_read import session_row
     from tests.fixtures.storage_seed import seed_session

@@ -17,7 +17,7 @@ test('a commit claim keeps the same native identity as its tagless SHA', () => {
 
 test.each(['darwin', 'win32'])('the real %s commit claim stamp passes fresh-install smoke but never enables updates', platform => {
   const stamp = buildStampPayload({ commit, source: 'commit-build', dirty: false, branch: null },
-    { ISKRA_DESKTOP_VARIANT: 'bundled', ISKRA_BUILD_COMMIT: commit, ISKRA_PAYLOAD_TAG: tag },
+    { HERMES_DESKTOP_VARIANT: 'bundled', HERMES_BUILD_COMMIT: commit, HERMES_PAYLOAD_TAG: tag },
     platform, { runtime: { commands: { hermes: { executable: 'python', args: [] } } } })
   const options = { commit, tag, platform }
   expect(verifyBundleStamp(stamp, options)).toBe(releaseVersion(tag))

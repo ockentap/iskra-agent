@@ -44,14 +44,14 @@ the feature.
 
 ### Relocating the directory
 
-The location can be relocated with the `ISKRA_MANAGED_DIR` environment variable
+The location can be relocated with the `HERMES_MANAGED_DIR` environment variable
 (for containers or non-`/etc` deployments). This is a deployment/bootstrap path
-knob — like `ISKRA_HOME` — set by the same administrator who owns the managed
-files. Iskra ignores the variable (in any letter case) in every `.env`, secret
+knob — like `HERMES_HOME` — set by the same administrator who owns the managed
+files. Hermes ignores the variable (in any letter case) in every `.env`, secret
 source and top-level `config.yaml` key, and logs a warning when it skips one: set
 it in the launch environment (service unit `Environment=`, container image), not
 in `~/.hermes/.env`. On NixOS, `services.hermes-agent.environment` is written to
-`$ISKRA_HOME/.env`, so it can't carry this variable: use
+`$HERMES_HOME/.env`, so it can't carry this variable: use
 `systemd.services.hermes-agent.environment` (and
 `systemd.services.hermes-backend.environment` when the backend runs),
 `environment.variables` for interactive shells, or, in container mode, an `--env`
@@ -65,14 +65,14 @@ on macOS.
 
 ```bash
 # Point managed scope at a custom directory (set by IT / the deployment, not the user)
-export ISKRA_MANAGED_DIR=/opt/org/hermes-policy
+export HERMES_MANAGED_DIR=/opt/org/hermes-policy
 ```
 
 :::warning
-A user who can set `ISKRA_MANAGED_DIR` can repoint managed scope at a directory
+A user who can set `HERMES_MANAGED_DIR` can repoint managed scope at a directory
 they control, defeating it. In a real deployment this variable should be fixed
 by the administrator (e.g. baked into the service unit / container image), not
-left user-settable. `iskra doctor` reports the *resolved* managed directory so
+left user-settable. `hermes doctor` reports the *resolved* managed directory so
 a redirect is visible.
 :::
 
@@ -107,24 +107,24 @@ to the specific keys the managed layer specifies.
 When the managed `config.yaml` pins a non-empty `terminal.backend`, a profile
 `.env` or `.op.env` that exists but cannot be read (a sandbox launcher withholds
 them and passes the keys as environment) loads as absent with a warning; without
-that pin the read error still stops Iskra.
+that pin the read error still stops Hermes.
 
 ## Seeing what's managed
 
 ```bash
-iskra config        # shows a header naming the managed source + the pinned keys
-iskra doctor        # reports the resolved managed dir + pinned key counts
+hermes config        # shows a header naming the managed source + the pinned keys
+hermes doctor        # reports the resolved managed dir + pinned key counts
 ```
 
-If you try to change a managed value, Iskra refuses and names the source:
+If you try to change a managed value, Hermes refuses and names the source:
 
 ```bash
-$ iskra config set model.default my/model
+$ hermes config set model.default my/model
 Cannot set 'model.default': it is managed by your administrator
 (/etc/hermes/config.yaml) and cannot be changed.
 ```
 
-The same applies to managed secrets — `iskra config set` / setup will not write
+The same applies to managed secrets — `hermes config set` / setup will not write
 a user value for an env key pinned by the managed `.env`.
 
 ## Setting up a managed scope (administrators)
@@ -149,14 +149,14 @@ sudo chmod 0755 /etc/hermes
 sudo chmod 0644 /etc/hermes/config.yaml /etc/hermes/.env
 ```
 
-Changes take effect on the next Iskra start (a malformed managed file is logged
+Changes take effect on the next Hermes start (a malformed managed file is logged
 loudly and ignored — it never blocks startup, but the admin should check
-`iskra doctor` to confirm the policy is being applied).
+`hermes doctor` to confirm the policy is being applied).
 
 ## Security model and limitations (v1)
 
 - **Enforcement is filesystem permissions only.** If a user has write access to
-  the managed directory (or runs Iskra as `root`), managed scope is advisory.
+  the managed directory (or runs Hermes as `root`), managed scope is advisory.
 - **The managed `.env` is world-readable** (`0644`), so any local user can read
   secrets pushed through it. Use it for shared, non-sensitive values (an org API
   base URL, feature defaults) rather than high-sensitivity secrets.

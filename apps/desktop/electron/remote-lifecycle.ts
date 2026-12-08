@@ -11,14 +11,14 @@
  *   - reuse an existing desktop-dedicated dashboard via a lockfile + an
  *     AUTHENTICATED /api/status probe (pid liveness alone is insufficient),
  *   - spawn a fresh detached `--isolated --port 0` dashboard and scrape its
- *     `ISKRA_DASHBOARD_READY port=<n>` readiness line,
+ *     `HERMES_DASHBOARD_READY port=<n>` readiness line,
  *   - adopt the token the dashboard actually serves (served-token adoption),
  *   - clean up a stale dashboard only when it is provably ours.
  *
  * No `import 'electron'` so it's unit-testable with `node --test`. main.ts wires
  * the real SshConnection, fetch, adoptServedDashboardToken, and waitForHermes in.
  *
- * The minted ISKRA_DASHBOARD_SESSION_TOKEN is the SPAWN credential. After
+ * The minted HERMES_DASHBOARD_SESSION_TOKEN is the SPAWN credential. After
  * readiness the caller runs served-token adoption against the tunneled baseUrl
  * and the SERVED token's fingerprint is what lands in the lockfile — so the
  * reuse probe checks the credential that actually authenticates /api/ws, not
@@ -69,12 +69,12 @@ function classifySshReuseProof(proof, spawnNonce) {
 
 /**
  * Resolve the remote ready-port deadline. Honors the
- * ISKRA_DESKTOP_REMOTE_READY_TIMEOUT_MS env override (for users on busy
+ * HERMES_DESKTOP_REMOTE_READY_TIMEOUT_MS env override (for users on busy
  * hosts whose cold boots routinely exceed the default), clamped to a sane
  * floor so a bad value can't make boot flakier than the default.
  */
 function resolveReadyTimeoutMs(env = process.env) {
-  const parsed = Number(env.ISKRA_DESKTOP_REMOTE_READY_TIMEOUT_MS)
+  const parsed = Number(env.HERMES_DESKTOP_REMOTE_READY_TIMEOUT_MS)
 
   if (Number.isFinite(parsed) && parsed > 0) {
     return Math.max(MIN_READY_TIMEOUT_MS, Math.round(parsed))
@@ -264,7 +264,7 @@ async function locateHermes(ssh, remoteHermesPath) {
 
   const err: any = new Error(
     'Hermes is not installed on the remote host (could not find a `hermes` executable). ' +
-      'Install it on the remote with:  curl -fsSL https://ockentap.github.io/iskra-agent/install.sh | sh  ' +
+      'Install it on the remote with:  curl -fsSL https://ockentap.github.io/hermes-agent/install.sh | sh  ' +
       '— or set the Hermes path explicitly in the SSH connection settings.'
   )
 
@@ -304,12 +304,12 @@ async function probeRemotePlatform(ssh) {
   return { os: osName, arch }
 }
 
-// The ISKRA_HOME the remote dashboard will use (explicit env wins, else
+// The HERMES_HOME the remote dashboard will use (explicit env wins, else
 // ~/.hermes). Recorded in the lockfile so a future reuse can tell it's the same
 // state store; best-effort.
 async function probeRemoteHermesHome(ssh) {
   try {
-    const out = (await ssh.exec('echo "${ISKRA_HOME:-$HOME/.hermes}"')).trim().split('\n').pop()
+    const out = (await ssh.exec('echo "${HERMES_HOME:-$HOME/.hermes}"')).trim().split('\n').pop()
 
     return out || '~/.hermes'
   } catch (cause) {
@@ -409,7 +409,7 @@ async function readRemoteInstallId(ssh, platform: any = null) {
     return readWindowsRemoteInstallId(ssh, platform)
   }
 
-  // The stable backend identity the roster collapses on (`iskra_cli/install_identity.py`:
+  // The stable backend identity the roster collapses on (`hermes_cli/install_identity.py`:
   // `<install root>/install_id`, opaque hex). Read from the INSTALL root, so an ssh connection
   // pinned to `<root>/profiles/<name>` reports the same id as one pointed at the root — they are
   // one backend. Read-only: a missing file is left missing (minting identity is the install's job,
@@ -680,7 +680,7 @@ async function pidIsOurDashboard(
     `expected=os.path.expanduser(${shq(hermesPath)})\n` +
     // The installer-facing launcher is intentionally preserved for invocation
     // (#74411), but it may `exec python <install-dir>/hermes`, leaving neither
-    // launcher nor ISKRA_HOME-derived entrypoint in argv. The ownership-scoped
+    // launcher nor HERMES_HOME-derived entrypoint in argv. The ownership-scoped
     // token path + random nonce + exact profile below are the alternative proof.
     `hermes_home=os.path.expanduser(${shq(hermesHome)}) if ${shq(hermesHome)} else ""\n` +
     'expected_entries={expected}\n' +
@@ -1151,14 +1151,14 @@ function buildSpawnCommand(hermesPath, profile, opts: any = {}) {
   // when its owning remote shell is dead.
   const markerAbsent = `[ ! -e ${marker} ]`
 
-  // A dev build's renderer is served from ISKRA_DESKTOP_DEV_SERVER, an http origin the backend
+  // A dev build's renderer is served from HERMES_DESKTOP_DEV_SERVER, an http origin the backend
   // trusts only when it inherits the variable, exactly as a locally spawned backend does. A value the
   // remote login shell exports is cleared first, so a packaged build never hands one on.
-  const devServerEnv = opts.devServer ? ` ISKRA_DESKTOP_DEV_SERVER=${shq(opts.devServer)}` : ''
+  const devServerEnv = opts.devServer ? ` HERMES_DESKTOP_DEV_SERVER=${shq(opts.devServer)}` : ''
 
   const dashCmd =
-    `ulimit -n ${REMOTE_NOFILE_SOFT_LIMIT} 2>/dev/null || true; unset ISKRA_DESKTOP_DEV_SERVER; ` +
-    `exec env ISKRA_DESKTOP=1${devServerEnv} ${hermes} ${profileArgs}${subCmd}`
+    `ulimit -n ${REMOTE_NOFILE_SOFT_LIMIT} 2>/dev/null || true; unset HERMES_DESKTOP_DEV_SERVER; ` +
+    `exec env HERMES_DESKTOP=1${devServerEnv} ${hermes} ${profileArgs}${subCmd}`
 
   const detachedShell: string = `eval "exec $1>&-"; ${dashCmd} </dev/null >> ${logPath} 2>&1 & echo $!`
   // The inner shell backgrounds Hermes and reports its PID; backgrounding the
@@ -1517,7 +1517,7 @@ async function waitForRemoteSpawnCompletion(ssh, ownershipId, timeoutMs) {
 }
 
 // Whether a published backend record serves this connect as-is. The backend trusts a dev
-// renderer's origin only from the ISKRA_DESKTOP_DEV_SERVER it was spawned with; one spawned for
+// renderer's origin only from the HERMES_DESKTOP_DEV_SERVER it was spawned with; one spawned for
 // another renderer (or none, as older records and packaged builds are) would refuse every renderer
 // socket, so it is replaced rather than reused.
 function lockServesConnect(lock, { profile, reuseToken, hermesPath, hermesHome, devServer }) {

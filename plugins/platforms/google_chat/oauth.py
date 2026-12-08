@@ -5,7 +5,7 @@ attachments each user grants the bot ``chat.messages.create`` ONCE in their own 
 the bot stores per-user refresh tokens and uploads *as the user*
 (https://developers.google.com/chat/api/guides/auth/users). Library API for the
 adapter plus a CLI driven by ``/setup-files`` (``--help``; ``--email`` omitted ==
-legacy single-user mode). Files under ``${ISKRA_HOME}``: ``google_chat_user_tokens/
+legacy single-user mode). Files under ``${HERMES_HOME}``: ``google_chat_user_tokens/
 <email>.json`` (per-user) / ``google_chat_user_token.json`` (legacy); pending PKCE state
 in ``google_chat_user_oauth_pending[/<email>].json``; ``google_chat_user_client_secret.json``.
 """
@@ -25,7 +25,7 @@ from typing import Any, List, NoReturn, Optional, Tuple
 
 from packaging.requirements import Requirement
 
-from iskra_constants import display_hermes_home, get_hermes_home
+from hermes_constants import display_hermes_home, get_hermes_home
 from utils import atomic_write_text
 
 # Pinned legacy logger name so operator log filters keep matching (see adapter.py).
@@ -63,7 +63,7 @@ def _sanitize_email(email: str) -> str:
 
 
 def _token_rel(email: Optional[str]) -> str:
-    """ISKRA_HOME-relative token file: per-user under the tokens dir, else the legacy path."""
+    """HERMES_HOME-relative token file: per-user under the tokens dir, else the legacy path."""
     return f"google_chat_user_tokens/{_sanitize_email(email)}.json" if email else "google_chat_user_token.json"
 
 
@@ -125,7 +125,7 @@ def load_user_credentials(email: Optional[str] = None) -> Optional[Any]:
     except ImportError:
         logger.warning(
             "[google_chat_user_oauth] google-auth not installed; user-OAuth "
-            "attachment delivery is disabled. Run `iskra setup` to install Google Chat support."
+            "attachment delivery is disabled. Run `hermes setup` to install Google Chat support."
         )
         return None
     try:
@@ -197,7 +197,7 @@ def _chmod_quiet(path: Path, mode: int) -> None:
 
 def _write_private_json(path: Path, data: Any) -> None:
     """Atomically write JSON with 0o600 permissions (0o700 parent) where supported."""
-    from iskra_constants import mkdir_under_hermes_home
+    from hermes_constants import mkdir_under_hermes_home
     mkdir_under_hermes_home(path.parent)
     _chmod_quiet(path.parent, 0o700)
     # mkstemp's 0o600 temp + atomic rename never exposes the token at process umask.
@@ -249,7 +249,7 @@ def install_deps() -> bool:
         return True
     except Exception as exc:
         print(f"ERROR: Failed to install dependencies: {exc}")
-        print("Run `iskra setup` to repair the managed installation, then retry.")
+        print("Run `hermes setup` to repair the managed installation, then retry.")
         return False
 
 
@@ -267,7 +267,7 @@ def check_auth(email: Optional[str] = None) -> bool:
 
 
 def store_client_secret(path: str) -> None:
-    """Validate and copy the user's OAuth client_secret.json into ISKRA_HOME."""
+    """Validate and copy the user's OAuth client_secret.json into HERMES_HOME."""
     src = Path(path).expanduser().resolve()
     if not src.exists():
         _fail(f"ERROR: File not found: {src}")

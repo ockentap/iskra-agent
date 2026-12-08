@@ -34,8 +34,8 @@ def test_secondary_native_ticket_implicit_selectors_touch_only_the_secondary_hom
     launch_before = (home / 'config.yaml').read_bytes()
     root = Path(__file__).resolve().parents[2]
     env = hermes_child_env(('PATH', 'LANG', 'TZ', 'TIRITH_ENABLED'))
-    env.update(HOME=str(user), USERPROFILE=str(user), ISKRA_HOME=str(home), PYTHONPATH=str(root),
-               PYTHONUNBUFFERED='1', ISKRA_DASHBOARD_SESSION_TOKEN='normal-http-owner')
+    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(root),
+               PYTHONUNBUFFERED='1', HERMES_DASHBOARD_SESSION_TOKEN='normal-http-owner')
     with (tmp_path / 'gateway.log').open('w+') as log:
         process = subprocess.Popen([sys.executable, '-m', 'gateway.run'], cwd=root, env=env,
                                    stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
@@ -69,7 +69,7 @@ def test_secondary_native_ticket_implicit_selectors_touch_only_the_secondary_hom
                     updated = client.put('/api/config', json={**body, 'config': {'display': {'skin': 'warrior'}}},
                                          headers={'X-Hermes-Gateway-Ticket': ticket()})
                     assert updated.status_code == 200, (body, updated.text)
-            import iskra_yaml as yaml
+            import hermes_yaml as yaml
             assert yaml.safe_load((beta / 'config.yaml').read_text())['display']['skin'] == 'warrior'
             assert (home / 'config.yaml').read_bytes() == launch_before
         finally:

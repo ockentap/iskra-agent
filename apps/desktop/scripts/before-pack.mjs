@@ -138,6 +138,6 @@ export default async function beforePack(context) {
   if (!platform || !arch) return
   const app = context.packager.projectDir
   const source = path.resolve(app, '../..')
-  const nativeDeps = process.env.ISKRA_PREPARED_NATIVE_DEPS || path.join(app, 'build/native-deps')
+  const nativeDeps = process.env.HERMES_PREPARED_NATIVE_DEPS || path.join(app, 'build/native-deps')
   copyNativeInputs({ source, nativeDeps, out: path.join(app, 'dist/node_modules'), platform, arch })
 }

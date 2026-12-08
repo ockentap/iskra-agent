@@ -1,4 +1,4 @@
-"""A writable ``iskra_state.SessionDB`` stand-in collected unclosed releases its store handle without deadlocking.
+"""A writable ``hermes_state.SessionDB`` stand-in collected unclosed releases its store handle without deadlocking.
 
 The cyclic GC runs a finalizer on whatever thread allocates, including one inside a lock the release takes: the store
 handle's own, the shared-backend cache's, the registry's, a path's lifecycle lock, the file's read budget, the WAL
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-import iskra_state
+import hermes_state
 import persistence_assembly
 from persistence.sqlite import _registry as holders
 from persistence_assembly import close_all_stores, open_persistence, profile_scope
@@ -29,7 +29,7 @@ _PRELUDE = f"""
 import faulthandler, gc, os, shutil, sys, threading, time, warnings
 from pathlib import Path
 warnings.simplefilter("ignore", DeprecationWarning)
-import iskra_state
+import hermes_state
 import persistence_assembly
 from persistence.sqlite import _registry as holders
 from persistence.sqlite._state import lockguard
@@ -75,7 +75,7 @@ class _Owner:
 
 @pytest.fixture(autouse=True)
 def quiet(monkeypatch):
-    monkeypatch.setattr(iskra_state, "_warned", True)
+    monkeypatch.setattr(hermes_state, "_warned", True)
 
 
 def _run_bounded(tmp_path, scenario: str) -> str:
@@ -103,7 +103,7 @@ def _handles(scope):
 def test_a_collection_under_a_lock_the_release_takes_releases_the_handle_once_it_is_free(tmp_path, lock):
     out = _run_bounded(tmp_path, f"""
         gc.disable()
-        owner = Owner(iskra_state.SessionDB(path))  # the store's only handle: its release closes the store
+        owner = Owner(hermes_state.SessionDB(path))  # the store's only handle: its release closes the store
         handle = owner.db._store
         budget = _read_budget_for(path)
         del owner
@@ -124,7 +124,7 @@ def test_a_collection_under_a_lock_the_release_takes_releases_the_handle_once_it
 def test_a_collection_inside_the_replacement_open_releases_the_retired_store(tmp_path):
     out = _run_bounded(tmp_path, """
         gc.disable()
-        Owner(iskra_state.SessionDB(path))  # the store's only handle
+        Owner(hermes_state.SessionDB(path))  # the store's only handle
         copy = path.with_suffix(".copy")
         shutil.copy2(path, copy)
         os.replace(copy, path)  # a new inode: the next acquire retires the generation
@@ -152,7 +152,7 @@ def test_handles_collected_at_default_thresholds_never_stall_registry_readers(tm
 
         def churn():
             while time.monotonic() < stop:
-                Owner(iskra_state.SessionDB(path))
+                Owner(hermes_state.SessionDB(path))
                 churned[0] += 1
 
         def read_registry():
@@ -175,7 +175,7 @@ def test_a_stand_in_dropped_unclosed_releases_its_handle_without_a_later_open_or
     scope = profile_scope(home=tmp_path)
     anchor = open_persistence(scope, eager=True)
     try:
-        db = iskra_state.SessionDB(tmp_path / "state.db")
+        db = hermes_state.SessionDB(tmp_path / "state.db")
         db.create_session("s1", "cli")
         assert _handles(scope) == 2
         del db  # refcount collection: nothing opens or closes a store afterwards
@@ -201,7 +201,7 @@ def test_shutdown_closes_a_store_whose_collected_handle_is_still_queued(tmp_path
         done.set()
 
     monkeypatch.setattr(persistence_assembly, "_release_shared", reaper_stalls_before_releasing)
-    _Owner(iskra_state.SessionDB(tmp_path / "state.db"))
+    _Owner(hermes_state.SessionDB(tmp_path / "state.db"))
     gc.collect()
     try:
         assert reaping.wait(DEADLINE_S)
@@ -222,12 +222,12 @@ def test_an_explicit_close_releases_at_once_and_its_collection_releases_nothing(
     scope = profile_scope(home=tmp_path)
     anchor = open_persistence(scope, eager=True)
     try:
-        db = iskra_state.SessionDB(tmp_path / "state.db")
+        db = hermes_state.SessionDB(tmp_path / "state.db")
         db.close()
         assert _handles(scope) == 1
         del db
         gc.collect()
-        iskra_state.SessionDB(tmp_path / "state.db").close()
+        hermes_state.SessionDB(tmp_path / "state.db").close()
         assert _handles(scope) == 1
     finally:
         anchor.close()
@@ -242,13 +242,13 @@ def test_a_reaper_that_fails_to_start_leaves_no_handle_behind(tmp_path, monkeypa
         def start(self):
             raise RuntimeError("can't start new thread")
 
-    monkeypatch.setattr(iskra_state, "_reaper", None)
-    monkeypatch.setattr(iskra_state, "_ReaperThread", Unstartable)
+    monkeypatch.setattr(hermes_state, "_reaper", None)
+    monkeypatch.setattr(hermes_state, "_ReaperThread", Unstartable)
     scope = profile_scope(home=tmp_path)
     anchor = open_persistence(scope, eager=True)
     try:
         with pytest.raises(RuntimeError, match="can't start new thread"):
-            iskra_state.SessionDB(tmp_path / "state.db")
+            hermes_state.SessionDB(tmp_path / "state.db")
         assert _handles(scope) == 1
     finally:
         anchor.close()
@@ -259,7 +259,7 @@ def test_a_stand_in_opened_again_after_close_and_dropped_releases_the_new_handle
     scope = profile_scope(home=tmp_path)
     anchor = open_persistence(scope, eager=True)
     try:
-        db = iskra_state.SessionDB(tmp_path / "state.db")
+        db = hermes_state.SessionDB(tmp_path / "state.db")
         db.close()
         db.create_session("s1", "cli")  # used after close(): opens the store again
         assert _handles(scope) == 2
@@ -273,11 +273,11 @@ def test_a_stand_in_opened_again_after_close_and_dropped_releases_the_new_handle
 def test_a_release_that_raises_leaves_the_reaper_releasing_the_next_handle():
     from contextlib import ExitStack
 
-    iskra_state._ensure_reaper()
+    hermes_state._ensure_reaper()
     failing, later, released = ExitStack(), ExitStack(), threading.Event()
     failing.callback(lambda: 1 / 0)
     later.callback(released.set)
-    iskra_state._collected_stacks.put(failing)
-    iskra_state._collected_stacks.put(later)
+    hermes_state._collected_stacks.put(failing)
+    hermes_state._collected_stacks.put(later)
     wait_until(released.is_set, timeout=DEADLINE_S, what="the handle queued after a failed release")
-    assert iskra_state._reaper.is_alive()
+    assert hermes_state._reaper.is_alive()

@@ -10,8 +10,8 @@
  * bootstrap marker first: a usable install is recognised off the filesystem.
  *
  * Real entry point: the packaged app the install built, launched with the
- * install's environment and no ISKRA_DESKTOP_ISKRA_ROOT override, so the app
- * resolves the backend the way it does for a user ($ISKRA_HOME/hermes-agent).
+ * install's environment and no HERMES_DESKTOP_HERMES_ROOT override, so the app
+ * resolves the backend the way it does for a user ($HERMES_HOME/hermes-agent).
  */
 
 import * as fs from 'node:fs'

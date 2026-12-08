@@ -1,4 +1,4 @@
-"""Cron ``deliver: room:<id>`` posts into a real hosted room store under a temp ISKRA_HOME."""
+"""Cron ``deliver: room:<id>`` posts into a real hosted room store under a temp HERMES_HOME."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import pytest
 
 from cron import scheduler_delivery as delivery
 from gateway import hosted_rooms
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_holder import hosted_owner_key
 

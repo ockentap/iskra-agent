@@ -93,14 +93,14 @@ def test_parse_liveness_rejects_non_identifier_field_names(tmp_path, field):
         parse_liveness({"kind": "server_json", "path": path, "fields": {field: 'a b"c'}})
 
 def test_invalid_registered_liveness_degrades_to_static(monkeypatch):
-    from iskra_cli import agent_plugins
+    from hermes_cli import agent_plugins
     from tools.mcp.liveness import liveness_for
 
     monkeypatch.setattr(agent_plugins, "liveness_for", lambda name: {"kind": "server_json"}, raising=False)
     assert liveness_for("example-server").kind == "static"
 
 def test_live_endpoint_reloads_file_and_registers_token_before_use(tmp_path, monkeypatch, caplog):
-    from iskra_cli import agent_plugins
+    from hermes_cli import agent_plugins
     from agent import redact
     from tools.mcp.transport import _live_endpoint
 
@@ -129,7 +129,7 @@ def test_live_endpoint_reloads_file_and_registers_token_before_use(tmp_path, mon
     assert all(secret not in record.getMessage() for record in caplog.records for secret in calls)
 
 def test_runtime_file_without_token_connects_without_authorization(tmp_path, monkeypatch):
-    from iskra_cli import agent_plugins
+    from hermes_cli import agent_plugins
     from agent import redact
     from tools.mcp.transport import _live_endpoint
 
@@ -157,7 +157,7 @@ def test_live_endpoint_never_dials_a_hostile_endpoint_path(tmp_path, monkeypatch
     """E2E through the real transport seam: a registered declaration carrying an
     authority-rewriting endpoint_path must make _live_endpoint fail closed, so the
     bearer token is never handed to a socket."""
-    from iskra_cli import agent_plugins
+    from hermes_cli import agent_plugins
     from hermes_platform.host import facts
     from hermes_platform.declaration import AppSpec, Declaration, RequiresSpec
     from hermes_platform.resolver.app import AppDef, AppLocation
@@ -187,7 +187,7 @@ def test_live_endpoint_never_dials_a_hostile_endpoint_path(tmp_path, monkeypatch
 
 
 def test_missing_runtime_file_never_falls_back(tmp_path, monkeypatch):
-    from iskra_cli import agent_plugins
+    from hermes_cli import agent_plugins
     from tools.mcp.transport import LiveEndpointUnavailable, _live_endpoint
 
     decl = _decl(tmp_path)
@@ -204,7 +204,7 @@ def test_missing_runtime_file_never_falls_back(tmp_path, monkeypatch):
         declaration.unregister("example-server")
 
 def test_hydrated_error_shape_for_registered_declaration(tmp_path, monkeypatch):
-    from iskra_cli import agent_plugins
+    from hermes_cli import agent_plugins
     from tools.mcp import client as mcp_tool, discovery as mcp_tool_discovery, handlers as mcp_tool_handlers
 
     decl = _decl(tmp_path)
@@ -227,7 +227,7 @@ def test_hydrated_error_shape_for_registered_declaration(tmp_path, monkeypatch):
     assert payload["retry"] == "after_user_action"
 
 def test_connected_interactive_session_server_is_offerable_from_a_service_session(tmp_path, monkeypatch):
-    from iskra_cli import agent_plugins
+    from hermes_cli import agent_plugins
     from hermes_platform.host import facts
     from tools.mcp import handlers as mcp_tool_handlers
 
@@ -243,7 +243,7 @@ def test_running_app_with_live_endpoint_reports_the_missing_connection(tmp_path,
     """The #119975 report: the app runs and its endpoint answers, only Hermes' MCP connection
     is missing. That must read as a missing connection with a reconnect action — not as
     \"<slug> is not running. Start <slug>\" for an app that IS running."""
-    from iskra_cli import agent_plugins
+    from hermes_cli import agent_plugins
     from hermes_platform.resolver.core import CheckState
     from tools.mcp import liveness as mcp_liveness
 
@@ -281,7 +281,7 @@ def test_running_app_with_live_endpoint_reports_the_missing_connection(tmp_path,
 def test_static_liveness_cannot_claim_the_app_is_not_running(tmp_path, monkeypatch):
     """Static/unknown liveness kinds have no app probe, so their honest state is the missing
     connection — not a verdict that an app they cannot see is stopped (#119975)."""
-    from iskra_cli import agent_plugins
+    from hermes_cli import agent_plugins
     from tools.mcp import liveness as mcp_liveness
 
     monkeypatch.setattr(agent_plugins, "liveness_for", lambda name: {"kind": "static"}, raising=False)
@@ -301,7 +301,7 @@ def test_static_liveness_cannot_claim_the_app_is_not_running(tmp_path, monkeypat
 def test_gpu_requirement_hides_a_connected_server_and_says_which_gpu(monkeypatch):
     """A connected server whose `requires.gpu` the host misses is not offered, and its status is a
     state the Plugins tab can carry, with a sentence that names the GPU instead of "Install <app>"."""
-    from iskra_cli import agent_plugins
+    from hermes_cli import agent_plugins
     from hermes_platform.host import facts
     from tools.mcp import liveness as mcp_liveness, handlers as mcp_tool_handlers
     from tui_gateway.contracts.tools_mcp_plugins import PluginServerState

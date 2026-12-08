@@ -12,7 +12,7 @@ import {
   attachmentPreviewDataUrl,
   type DroppedFile,
   extractDroppedFiles,
-  ISKRA_PATHS_MIME,
+  HERMES_PATHS_MIME,
   partitionDroppedFiles,
   resolveImageAttachmentPreview,
   stageDroppedFilePath,
@@ -163,7 +163,7 @@ function stubTransfer(
   })
 
   return {
-    getData: (mime: string) => (mime === ISKRA_PATHS_MIME ? internalRaw : mime === 'text/uri-list' ? uriList : ''),
+    getData: (mime: string) => (mime === HERMES_PATHS_MIME ? internalRaw : mime === 'text/uri-list' ? uriList : ''),
     files: {
       length: files.length,
       item: (i: number) => files[i] ?? null

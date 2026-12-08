@@ -6,8 +6,8 @@ import os
 def _is_under_hermes_home(path: str) -> bool:
     """True when an absolute ``config.yaml`` path sits under the active Hermes home or root.
 
-    The default home's basename is an installation detail — ``.hermes`` on POSIX, ``iskra``
-    under ``AppData/Local`` on Windows — and a resolved path never spells ``$ISKRA_HOME``,
+    The default home's basename is an installation detail — ``.hermes`` on POSIX, ``hermes``
+    under ``AppData/Local`` on Windows — and a resolved path never spells ``$HERMES_HOME``,
     so the literal-segment test in ``_is_secret_file_arg`` cannot see a native Windows path.
     Compare against the resolved homes instead. Only reached for a ``config.yaml`` basename,
     so the resolve cost stays off the per-token command scan.

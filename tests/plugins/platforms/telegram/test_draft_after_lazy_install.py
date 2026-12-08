@@ -24,7 +24,7 @@ _FIRST_RUN_PROBE = r"""
 import asyncio, importlib.abc, json, os, sys
 from unittest.mock import AsyncMock, MagicMock
 home = sys.argv[1]
-os.environ["ISKRA_HOME"] = home
+os.environ["HERMES_HOME"] = home
 with open(os.path.join(home, "config.yaml"), "w", encoding="utf-8") as fh:
     fh.write("platforms:\n  telegram:\n    enabled: true\n    token: '123456:offline'\n")
 class Block(importlib.abc.MetaPathFinder):
@@ -33,7 +33,7 @@ class Block(importlib.abc.MetaPathFinder):
             raise ModuleNotFoundError("No module named " + repr(name), name=name)
 blocker = Block()
 sys.meta_path.insert(0, blocker)
-from iskra_cli.plugins import discover_plugins
+from hermes_cli.plugins import discover_plugins
 discover_plugins()
 from gateway.config import Platform, load_gateway_config
 from gateway.platform_registry import platform_registry

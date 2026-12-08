@@ -2,7 +2,7 @@
 """MCP OAuth 2.1 client support: browser authorization-code flow with PKCE.
 
 The SDK's ``OAuthClientProvider`` does discovery, client identification, PKCE, exchange and
-refresh; this module supplies ``IskraTokenStorage`` (on-disk persistence) and the localhost callback
+refresh; this module supplies ``HermesTokenStorage`` (on-disk persistence) and the localhost callback
 listener. client_id is Hermes' Client ID Metadata
 Document URL (CIMD) when the server supports it, else RFC 7591 DCR. ``mcp_servers.<name>.oauth`` keys
 (all optional): client_id, client_secret, scope, redirect_port, redirect_uri (proxy callback),
@@ -42,7 +42,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlparse
 
-from iskra_constants import secure_parent_dir
+from hermes_constants import secure_parent_dir
 from utils import atomic_json_write
 from tools.mcp.dashboard_oauth import contextvar_set as _contextvar_set, get_dashboard_oauth_flow
 
@@ -108,7 +108,7 @@ async def acquire_refresh_fence(path: Path, *, timeout: float = _REFRESH_FENCE_T
     """
     lock_path = _refresh_lock_path(path)
     try:
-        from iskra_constants import mkdir_under_hermes_home
+        from hermes_constants import mkdir_under_hermes_home
 
         mkdir_under_hermes_home(lock_path.parent)
         secure_parent_dir(lock_path)
@@ -222,8 +222,8 @@ _USER_SKIPPED_SENTINEL = "__hermes_user_skipped__"
 
 
 def _get_token_dir(hermes_home: str | Path | None = None) -> Path:
-    """``ISKRA_HOME/mcp-tokens/`` — per-profile token directory."""
-    from iskra_constants import get_hermes_home
+    """``HERMES_HOME/mcp-tokens/`` — per-profile token directory."""
+    from hermes_constants import get_hermes_home
 
     return Path(hermes_home if hermes_home is not None else get_hermes_home()) / "mcp-tokens"
 
@@ -270,7 +270,7 @@ def _reserve_callback_port() -> int:
     return _bind_reserved(0)  # type: ignore[return-value]  # port 0 never returns None
 
 
-def _cached_client_info(storage: "IskraTokenStorage | None") -> dict | None:
+def _cached_client_info(storage: "HermesTokenStorage | None") -> dict | None:
     """The on-disk client registration for *storage*, or None."""
     try:
         info = _read_json(storage._client_info_path()) if storage is not None else None
@@ -281,7 +281,7 @@ def _cached_client_info(storage: "IskraTokenStorage | None") -> dict | None:
     return info if isinstance(info, dict) else None
 
 
-def _cached_redirect(storage: "IskraTokenStorage | None") -> tuple[str | None, int | None]:
+def _cached_redirect(storage: "HermesTokenStorage | None") -> tuple[str | None, int | None]:
     """``(https proxy URI, loopback callback port)`` from the cached client registration (None when
     absent): a DCR ``client_id`` is bound to its registered redirect URI, so a new random port under
     it gets ``redirect_uri does not match any registered URIs``."""
@@ -344,7 +344,7 @@ def _raise_if_non_interactive(lead: str) -> None:
     """
     if not _is_interactive():
         raise OAuthNonInteractiveError(
-            f"{lead} Run `iskra mcp login <server>` interactively to (re)authorize, then restart or reload the gateway."
+            f"{lead} Run `hermes mcp login <server>` interactively to (re)authorize, then restart or reload the gateway."
         )
 
 
@@ -392,7 +392,7 @@ def _read_json(path: Path) -> dict | None:
 def _write_json(path: Path, data: dict) -> None:
     """OAuth tokens/client info at 0600 from creation, parent tightened to 0700 (``secure_parent_dir``
     refuses ``/``, top-level dirs and the install tree — #25821, #93050)."""
-    from iskra_constants import mkdir_under_hermes_home
+    from hermes_constants import mkdir_under_hermes_home
 
     mkdir_under_hermes_home(path.parent)
     secure_parent_dir(path)
@@ -404,8 +404,8 @@ def _model_json(model: Any) -> dict:
     return model.model_dump(mode="json", exclude_none=True)
 
 
-class IskraTokenStorage:
-    """Persist OAuth state as ``ISKRA_HOME/mcp-tokens/<server_name>`` + ``.json`` (tokens),
+class HermesTokenStorage:
+    """Persist OAuth state as ``HERMES_HOME/mcp-tokens/<server_name>`` + ``.json`` (tokens),
     ``.client.json`` (client info), ``.meta.json`` (server metadata), ``.cimd-off`` (CIMD refused)."""
 
     def __init__(self, server_name: str, *, hermes_home: str | Path | None = None):
@@ -569,7 +569,7 @@ class IskraTokenStorage:
         the refused client_id. Cleared by ``remove()`` so a fixed document gets a retry."""
         path = self._cimd_rejected_path()
         try:
-            from iskra_constants import mkdir_under_hermes_home
+            from hermes_constants import mkdir_under_hermes_home
 
             mkdir_under_hermes_home(path.parent)
             path.touch()
@@ -608,7 +608,7 @@ class IskraTokenStorage:
         if not snapshot:
             return
         token_dir = _get_token_dir(self._hermes_home)
-        from iskra_constants import mkdir_under_hermes_home
+        from hermes_constants import mkdir_under_hermes_home
 
         mkdir_under_hermes_home(token_dir)
         for fname, data in snapshot.items():
@@ -743,7 +743,7 @@ def _paste_callback_reader(result: dict, lock: threading.Lock | None = None) -> 
         if not _claim_result(result, lock, error=_USER_SKIPPED_SENTINEL):
             return
         print(
-            "  OAuth skipped. Run `iskra mcp login <server>` later to authenticate, "
+            "  OAuth skipped. Run `hermes mcp login <server>` later to authenticate, "
             "or set ``enabled: false`` on that server in config.yaml to disable persistently.",
             file=sys.stderr)
         return
@@ -784,7 +784,7 @@ _SSH_HINT_LOOPBACK = (
     "         ssh -N -L {port}:127.0.0.1:{port} <user>@<this-host>\n"
     "       then open the URL above and let it redirect normally.\n"
     "\n"
-    "  See: https://ockentap.github.io/iskra-agent/docs/guides/oauth-over-ssh\n")
+    "  See: https://ockentap.github.io/hermes-agent/docs/guides/oauth-over-ssh\n")
 
 
 def _announce_authorization_url(
@@ -981,7 +981,7 @@ def _make_callback_waiter(port: int, cimd_url: str | None = None, timeout: float
 
 def remove_oauth_tokens(server_name: str, *, hermes_home: str | Path | None = None) -> None:
     """Delete stored OAuth tokens and client info for a server."""
-    IskraTokenStorage(server_name, hermes_home=hermes_home).remove()
+    HermesTokenStorage(server_name, hermes_home=hermes_home).remove()
     logger.info("OAuth tokens removed for '%s'", server_name)
 
 
@@ -1035,7 +1035,7 @@ def _pick_cimd_port() -> int | None:
     return _assigned_cimd_ports[0] if _assigned_cimd_ports else None
 
 
-def _server_declined_cimd(storage: IskraTokenStorage | None) -> bool:
+def _server_declined_cimd(storage: HermesTokenStorage | None) -> bool:
     """True when cached metadata shows this server doesn't advertise CIMD. The SDK decides CIMD vs DCR
     in its 401 branch — after Hermes must fix the redirect URI — so cached metadata closes the gap;
     only a genuinely unknown server pays the optimistic pin."""
@@ -1046,7 +1046,7 @@ def _server_declined_cimd(storage: IskraTokenStorage | None) -> bool:
     return metadata is not None and getattr(metadata, "client_id_metadata_document_supported", None) is not True
 
 
-def _maybe_use_cimd(cfg: dict, storage: IskraTokenStorage | None = None) -> tuple[str, int] | None:
+def _maybe_use_cimd(cfg: dict, storage: HermesTokenStorage | None = None) -> tuple[str, int] | None:
     """``(client_id URL, pinned callback port)``, or None to use DCR. Each ineligibility case means the
     redirect URI is not one the document declares, the client identity is already settled, or the
     server is known not to want a document — a metadata URL would be rejected."""
@@ -1086,7 +1086,7 @@ def token_request_user_agent(cfg: dict) -> str | None:
 
 
 def login_connect_timeout(config: dict) -> float:
-    """Connect bound for an interactive OAuth login probe (CLI ``iskra mcp login``, dashboard and
+    """Connect bound for an interactive OAuth login probe (CLI ``hermes mcp login``, dashboard and
     Desktop re-auth): the server's ``connect_timeout`` or its ``oauth.timeout`` callback window
     (default 300 s) plus 15 s headroom for the token exchange, whichever is longer. A fixed 315 s
     floor here made raising ``oauth.timeout`` alone a no-op — the probe timed out first (#116278)."""
@@ -1100,7 +1100,7 @@ def login_connect_timeout(config: dict) -> float:
                _seconds(oauth_cfg.get("timeout"), 300.0) + 15.0)
 
 
-def _configure_callback_port(cfg: dict, storage: IskraTokenStorage | None = None) -> int:
+def _configure_callback_port(cfg: dict, storage: HermesTokenStorage | None = None) -> int:
     """Resolve the callback port into ``cfg['_resolved_port']`` (0 = non-loopback URI). Precedence:
     dashboard flow / cached https redirect URI → CIMD pinned port (sets ``cfg['_cimd_url']``) →
     ``oauth.redirect_port`` → cached registration port → fresh ephemeral port (the only parked one).
@@ -1186,7 +1186,7 @@ def _build_client_metadata(cfg: dict) -> "OAuthClientMetadata":
     # Public client by default; confidential only with a known secret or a provider (Figma) needing confidential-style token posts.
     auth_method = cfg.get("token_endpoint_auth_method") or ("client_secret_post" if cfg.get("client_secret") else "none")
     metadata_kwargs: dict[str, Any] = {
-        "client_name": cfg.get("client_name", "Iskra"),
+        "client_name": cfg.get("client_name", "Hermes Agent"),
         "redirect_uris": [AnyUrl(_resolve_redirect_uri(cfg, port))],
         "grant_types": ["authorization_code", "refresh_token"],
         "response_types": ["code"],
@@ -1204,7 +1204,7 @@ def _build_client_metadata(cfg: dict) -> "OAuthClientMetadata":
 
 
 def _invalidate_tokens_on_client_change(
-    storage: IskraTokenStorage, new_client_id: str, new_client_secret: str | None) -> None:
+    storage: HermesTokenStorage, new_client_id: str, new_client_secret: str | None) -> None:
     """Drop cached tokens when the configured client identity changes: tokens minted under the old
     ``client_id`` fail refresh with ``invalid_client``, and pre-registered clients are exempt from
     auto-poison, so stale tokens would wedge every request until a manual wipe. Compares on-disk
@@ -1229,11 +1229,11 @@ def _invalidate_tokens_on_client_change(
     if removed:
         logger.warning(
             "MCP OAuth '%s': configured OAuth client changed (client_id %r -> %r); discarded tokens minted under "
-            "the previous client. Re-authorize with: iskra mcp login %s",
+            "the previous client. Re-authorize with: hermes mcp login %s",
             storage._server_name, old_client_id, new_client_id, storage._server_name)
 
 
-def _maybe_preregister_client(storage: IskraTokenStorage, cfg: dict, client_metadata: "OAuthClientMetadata") -> None:
+def _maybe_preregister_client(storage: HermesTokenStorage, cfg: dict, client_metadata: "OAuthClientMetadata") -> None:
     """If cfg has a pre-registered client_id, persist it to storage."""
     client_id = cfg.get("client_id")
     if not client_id:
@@ -1269,7 +1269,7 @@ def humanize_oauth_registration_error(
             f"'{server_name}' does not support automatic client registration — the registration request returned "
             "404 (typical for Google's hosted Gmail/Drive MCP servers and other providers without RFC 7591 dynamic "
             "client registration). Create an OAuth client for this provider and add it under config.yaml as "
-            f"`oauth: {{client_id: ..., client_secret: ...}}`, then re-run:\n  iskra mcp login {server_name}")
+            f"`oauth: {{client_id: ..., client_secret: ...}}`, then re-run:\n  hermes mcp login {server_name}")
     looks_like_registration = ("403" in msg or "forbidden" in lowered) and (
         any(k in lowered for k in ("regist", "dcr", "dynamic client"))
         or lowered.strip() in {"forbidden", "403 forbidden", "http 403: forbidden"}
@@ -1281,7 +1281,7 @@ def humanize_oauth_registration_error(
             f"'{server_name}' is Figma's remote MCP — DCR is allowlisted by exact client_name "
             f"(\"{_FIGMA_DCR_CLIENT_NAME}\" and \"Codex\" work; most other names 403). Hermes defaults to "
             f"client_name: {_FIGMA_DCR_CLIENT_NAME!r} automatically. If you set oauth.client_name yourself, "
-            f"change it to one of those, or clear it and re-run:\n  iskra mcp login {server_name}")
+            f"change it to one of those, or clear it and re-run:\n  hermes mcp login {server_name}")
     return (
         f"'{server_name}' only allows pre-approved OAuth clients — it rejected client registration (403), so no "
         "browser flow can start. Options: set oauth.client_name to a name the provider allowlists, add a "
@@ -1289,4 +1289,4 @@ def humanize_oauth_registration_error(
         "API-key / local server instead.")
 
 # Backwards-compatible alias for existing OAuth token stores.
-HermesTokenStorage = IskraTokenStorage
+HermesTokenStorage = HermesTokenStorage

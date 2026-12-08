@@ -1,7 +1,7 @@
 """Gateway slash commands must do their blocking work inside the routed profile.
 
 The multiplexed inbound handler wraps the whole message in
-``_profile_runtime_scope``, which installs the routed profile's ``ISKRA_HOME``
+``_profile_runtime_scope``, which installs the routed profile's ``HERMES_HOME``
 override and its secret scope as **contextvars**. A bare
 ``loop.run_in_executor(None, ...)`` starts the worker with an EMPTY context, so
 a store opened / ``get_hermes_home()`` called inside the worker resolve the LAUNCH
@@ -27,7 +27,7 @@ def profile_home(tmp_path, monkeypatch):
     home = root / "profiles" / "coder"
     home.mkdir(parents=True)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("ISKRA_HOME", str(root))
+    monkeypatch.setenv("HERMES_HOME", str(root))
     return home
 
 
@@ -63,7 +63,7 @@ async def test_insights_opens_session_db_under_the_routed_home(
     import agent.insights as insights_mod
     import persistence_assembly
     from gateway.run import _profile_runtime_scope
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
 
     seen: dict = {}
 

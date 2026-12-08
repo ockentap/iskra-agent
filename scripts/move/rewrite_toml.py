@@ -1,5 +1,5 @@
 """Old module names a move leaves in ``pyproject.toml``: entry points and package-data keys change, package-list rows
-with no generated old-path file behind them go, ``[tool.iskra] update-startup-files`` follows its files; the rest is
+with no generated old-path file behind them go, ``[tool.hermes] update-startup-files`` follows its files; the rest is
 flagged."""
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ _ENTRY_TABLES = ("project.scripts", "project.gui-scripts")
 _PACKAGE_TABLES = ("tool.setuptools.packages.find",)
 _REQUIRED = "hermes_agent/compat/required_names.py"
 _SHIM_WRITER = "scripts/move/generate_shims.py"
-_STARTUP_TABLE, _STARTUP_KEY = "tool.iskra", "update-startup-files"
+_STARTUP_TABLE, _STARTUP_KEY = "tool.hermes", "update-startup-files"
 _STARTUP_START = re.compile(rf"^\s*{_STARTUP_KEY}\s*=\s*\[")
 _STARTUP_ENTRY = re.compile(r'"([^"\\\n]+)"')
 _STARTUP_WIDTH = 120
@@ -88,7 +88,7 @@ def _rewrite_line(line: str, table: str, plan, shimmed: set[str]) -> tuple[str |
 
 
 def _startup_span(lines: list[str]) -> tuple[int, int] | None:
-    """First and last index of the ``[tool.iskra] update-startup-files`` array; None when there is none."""
+    """First and last index of the ``[tool.hermes] update-startup-files`` array; None when there is none."""
     table, first = "", None
     for index, line in enumerate(lines):
         if first is None:

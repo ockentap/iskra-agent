@@ -4,7 +4,7 @@ The builtin cron ticker only runs inside the gateway process. Before the
 fix, ``cronjob(action="create")`` returned a clean success even with no
 gateway running, so the agent confidently told the user a recurring task
 was scheduled while the job could never fire. The CLI already warned
-(``iskra cron list`` / ``iskra cron status``); the agent path did not.
+(``hermes cron list`` / ``hermes cron status``); the agent path did not.
 
 Contract pinned here:
 
@@ -24,16 +24,16 @@ import pytest
 
 @pytest.fixture
 def hermes_env(tmp_path, monkeypatch):
-    """Isolate ISKRA_HOME for each test so jobs don't leak."""
+    """Isolate HERMES_HOME for each test so jobs don't leak."""
     home = tmp_path / ".hermes"
     home.mkdir()
     (home / "cron").mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
 
     import importlib
 
-    import iskra_constants
-    importlib.reload(iskra_constants)
+    import hermes_constants
+    importlib.reload(hermes_constants)
     import cron.jobs
     importlib.reload(cron.jobs)
     import cron.scheduler
@@ -173,19 +173,19 @@ class _LivenessPatches:
 
         self._stack.enter_context(
             patch(
-                "iskra_cli.cron._active_cron_provider_name",
+                "hermes_cli.cron._active_cron_provider_name",
                 side_effect=_fake_provider_name,
             )
         )
         self._stack.enter_context(
             patch(
-                "iskra_cli.gateway.find_gateway_pids",
+                "hermes_cli.gateway.find_gateway_pids",
                 return_value=list(self._pids),
             )
         )
         self._stack.enter_context(
             patch(
-                "iskra_cli.gateway.named_profile_served_by_running_multiplexer",
+                "hermes_cli.gateway.named_profile_served_by_running_multiplexer",
                 return_value=False,
             )
         )
@@ -228,26 +228,26 @@ class TestRuntimeLockFirstLiveness:
     def test_lock_inactive_falls_back_to_pid_scan(self):
         from unittest.mock import patch
 
-        import iskra_cli.cron as cron_cli
+        import hermes_cli.cron as cron_cli
 
         with (
-            patch("iskra_cli.cron._active_cron_provider_name", return_value="builtin"),
+            patch("hermes_cli.cron._active_cron_provider_name", return_value="builtin"),
             patch("gateway.status.is_gateway_runtime_lock_active", return_value=False),
-            patch("iskra_cli.gateway.find_gateway_pids", return_value=[424242]),
+            patch("hermes_cli.gateway.find_gateway_pids", return_value=[424242]),
         ):
             assert cron_cli._builtin_gateway_liveness() is True
 
     def test_no_lock_no_pids_is_false(self):
         from unittest.mock import patch
 
-        import iskra_cli.cron as cron_cli
+        import hermes_cli.cron as cron_cli
 
         with (
-            patch("iskra_cli.cron._active_cron_provider_name", return_value="builtin"),
+            patch("hermes_cli.cron._active_cron_provider_name", return_value="builtin"),
             patch("gateway.status.is_gateway_runtime_lock_active", return_value=False),
-            patch("iskra_cli.gateway.find_gateway_pids", return_value=[]),
+            patch("hermes_cli.gateway.find_gateway_pids", return_value=[]),
             patch(
-                "iskra_cli.gateway.named_profile_served_by_running_multiplexer",
+                "hermes_cli.gateway.named_profile_served_by_running_multiplexer",
                 return_value=False,
             ),
         ):
@@ -259,15 +259,15 @@ class TestRuntimeLockFirstLiveness:
         when both probes fail)."""
         from unittest.mock import patch
 
-        import iskra_cli.cron as cron_cli
+        import hermes_cli.cron as cron_cli
 
         with (
-            patch("iskra_cli.cron._active_cron_provider_name", return_value="builtin"),
+            patch("hermes_cli.cron._active_cron_provider_name", return_value="builtin"),
             patch(
                 "gateway.status.is_gateway_runtime_lock_active",
                 side_effect=OSError("lock probe failed"),
             ),
-            patch("iskra_cli.gateway.find_gateway_pids", return_value=[424242]),
+            patch("hermes_cli.gateway.find_gateway_pids", return_value=[424242]),
         ):
             assert cron_cli._builtin_gateway_liveness() is True
 
@@ -276,15 +276,15 @@ class TestRuntimeLockFirstLiveness:
         from unittest.mock import patch
 
         from cron.jobs import record_ticker_heartbeat
-        import iskra_cli.cron as cron_cli
+        import hermes_cli.cron as cron_cli
 
         record_ticker_heartbeat(success=True)
         with (
-            patch("iskra_cli.cron._active_cron_provider_name", return_value="builtin"),
+            patch("hermes_cli.cron._active_cron_provider_name", return_value="builtin"),
             patch("gateway.status.is_gateway_runtime_lock_active", return_value=False),
-            patch("iskra_cli.gateway.find_gateway_pids", return_value=[]),
+            patch("hermes_cli.gateway.find_gateway_pids", return_value=[]),
             patch(
-                "iskra_cli.gateway.named_profile_served_by_running_multiplexer",
+                "hermes_cli.gateway.named_profile_served_by_running_multiplexer",
                 return_value=True,
             ),
         ):

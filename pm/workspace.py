@@ -128,7 +128,7 @@ def _shared_member_key(identity: Path, inputs: dict) -> str:
     """``<plugin dir name>-<sha256(inputs)[:16]>``: equal for every home carrying the same metadata.
 
     The name part is PEP 503-normalized: the key is also the member's package name
-    (``iskra-plugin-<key>``), and uv treats ``acme-tools`` and ``acme_tools`` as one name, so two
+    (``hermes-plugin-<key>``), and uv treats ``acme-tools`` and ``acme_tools`` as one name, so two
     dirs differing only in separators must give one key, never two members named alike.
     """
     import re
@@ -204,8 +204,8 @@ def _copy_core_inputs(source: Path, destination: Path) -> None:
                 or name in published or name.endswith(".egg-info") or (Path(directory) / name).is_symlink()]
 
     # Runtime data dirs ride the same one-pass directory sweep: they are read beside the
-    # project root (agent/i18n.py, tools/skills_sync.py, iskra_cli/plugin_catalog.py,
-    # iskra_cli/mcp_catalog.py), not as package data, and are deliberately not setuptools
+    # project root (agent/i18n.py, tools/skills_sync.py, hermes_cli/plugin_catalog.py,
+    # hermes_cli/mcp_catalog.py), not as package data, and are deliberately not setuptools
     # packages. Naming them here keeps a single copy even when the include patterns (or their
     # ["*"] default) already match — a second pass would collide with the copied directory.
     for entry in source.iterdir():
@@ -263,7 +263,7 @@ def _generate_pyproject(plugin_dirs: list[Path] | Mapping[Path, Path], root: Pat
         uv_policy.pop("exclude-newer", None)
         uv_policy.pop("exclude-newer-package", None)
         uv_policy["workspace"] = {"members": sorted(members)}
-        # A member requirement naming core (a selected extra's ``iskra-agent[x] @ git+…``)
+        # A member requirement naming core (a selected extra's ``hermes-agent[x] @ git+…``)
         # names a workspace member, which uv refuses without a source; root sources apply
         # to every member, renamed virtual ones included.
         uv_policy.setdefault("sources", {})[document["project"]["name"]] = {"workspace": True}
@@ -451,10 +451,10 @@ def enabled_plugin_entries(*, proposed_home=None, enabled=None, disabled=None,
 
 def selected_plugin_dir(plugins_dir: Path, name: str, *, installing: Path | None = None) -> Path | None:
     """The tree a home's selection key names: the first installed tree in *plugins_dir* the key names
-    (``iskra_cli.plugin_identity``, the loader's rule), else the dir it names by path there
+    (``hermes_cli.plugin_identity``, the loader's rule), else the dir it names by path there
     (``plugin_identity.path_tree``: a manifest-less or staged tree, the home's own ``<name>`` before a core-era
     key's catalog dir), then core's, else None."""
-    from iskra_cli.plugin_identity import installed_trees, path_tree
+    from hermes_cli.plugin_identity import installed_trees, path_tree
     from pm.plugins_state import _is_directory
 
     relative = Path(name)
@@ -506,7 +506,7 @@ def enabled_member_dirs(*, proposed_home=None, enabled=None, disabled=None,
 
 def build_member_dirs(extras: Iterable[str], python: Path | None = None) -> list[Path]:
     """``enabled_member_dirs`` for a build selecting core *extras*: a plugin extra they select
-    can add a ``iskra-agent`` requirement the running Hermes misses, which sits out too.
+    can add a ``hermes-agent`` requirement the running Hermes misses, which sits out too.
     A build passes its interpreter *python*, whose markers the generation (and so the loader)
     sees; PM itself may run under a bootstrap Python."""
     extras = list(extras)
@@ -526,7 +526,7 @@ def build_member_dirs(extras: Iterable[str], python: Path | None = None) -> list
 def _member_key(identity: Path) -> str:
     """``<plugin dir name>-<sha256(path)[:16]>``: the hash keeps two same-named plugins from
     different homes apart; the name is what a user sees in uv's conflict text
-    (``iskra-plugin-<key> depends on …``) — a bare hash told them nothing to disable.
+    (``hermes-plugin-<key> depends on …``) — a bare hash told them nothing to disable.
     Only members bound to their tree use it; metadata-only ones use ``_shared_member_key``."""
     digest = hashlib.sha256(str(identity.resolve()).encode()).hexdigest()[:16]
     return f"{_member_name(identity)}-{digest}"
@@ -675,9 +675,9 @@ def _recorded_extras() -> list[str]:
 
 def core_requirement_error(declaration, extras: Iterable[str] | None = None,
                            target: Mapping[str, str] | None = None) -> Optional[str]:
-    """Why the plugin's applicable requirement on ``iskra-agent`` rejects the running Hermes.
+    """Why the plugin's applicable requirement on ``hermes-agent`` rejects the running Hermes.
 
-    PM satisfies ``iskra-agent`` from the checkout itself: a runtime requirement naming it is
+    PM satisfies ``hermes-agent`` from the checkout itself: a runtime requirement naming it is
     dropped, and a selected extra naming it binds to the workspace root, where uv ignores the
     specifier. So the specifier is judged here, PEP 440 like any requirement, under *extras*
     (the core extras the build selects; ``None`` reads the recorded selection) and the markers
@@ -691,7 +691,7 @@ def core_requirement_error(declaration, extras: Iterable[str] | None = None,
     from packaging.markers import default_environment
     from packaging.version import InvalidVersion, Version
 
-    from iskra_cli.plugins_manifest import running_hermes_version
+    from hermes_cli.plugins_manifest import running_hermes_version
     from pm.install import _extra_key
 
     if declaration.external:
@@ -719,10 +719,10 @@ def core_requirement_error(declaration, extras: Iterable[str] | None = None,
 
 def hermes_fit_error(declaration, extras: Iterable[str] | None = None) -> Optional[str]:
     """Why this Hermes is not one the plugin accepts: its ``requires_hermes`` or an applicable
-    ``iskra-agent`` requirement rejects the running version. Either verdict is only as good as
+    ``hermes-agent`` requirement rejects the running version. Either verdict is only as good as
     our version identity, so a selected misfit sits out of the build (config untouched) and
     rejoins once it flips; admission refuses it."""
-    from iskra_cli.plugins_manifest import requires_hermes_error
+    from hermes_cli.plugins_manifest import requires_hermes_error
 
     return requires_hermes_error(declaration.manifest) or core_requirement_error(declaration, extras)
 
@@ -845,7 +845,7 @@ def install_node_sidecar(
 
     # Tool availability does not authorize mutation of the sidecar itself.
     if not explicit and not lazy_installs_allowed():
-        return "lazy installs are disabled — run `iskra plugins install` and approve Node dependencies"
+        return "lazy installs are disabled — run `hermes plugins install` and approve Node dependencies"
 
     # a lockfile means reproducible `npm ci`; plain `npm install` otherwise
     install_cmd = ["ci"] if (plugin_dir / "package-lock.json").is_file() else ["install"]

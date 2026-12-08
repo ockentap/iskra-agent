@@ -21,7 +21,7 @@
 # recorded tool digest instead of re-hashing every entry. `hermes pm
 # install` and `hermes update` keep that check.
 # ============================================================================
-_ISKRA_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+_HERMES_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Options: `--test-extras a,b` selects the test environment's runtime extras
 # (default: [all]); `--` ends options.
 # A bare `source ./activate` inherits the caller's positional parameters.
@@ -49,9 +49,9 @@ fi
 unset _hermes_arg _hermes_expect_extras
 
 # shellcheck source=scripts/_activation.sh
-. "$_ISKRA_REPO/scripts/_activation.sh"
+. "$_HERMES_REPO/scripts/_activation.sh"
 
-if ! iskra_sync "$_ISKRA_REPO" "$_hermes_test_env"; then
+if ! hermes_sync "$_HERMES_REPO" "$_hermes_test_env"; then
     printf '%s\n' 'activate: setup failed; shell environment unchanged' >&2
     unset _hermes_test_env
     return 1 2>/dev/null || exit 1
@@ -60,13 +60,13 @@ unset _hermes_test_env
 
 # Guard against double-sourcing: venv activate precedent (re-activating is a
 # no-op re-save; we keep it idempotent by deactivating first). Key on the
-# function, not the sentinel: child shells inherit __ISKRA_ACTIVATED from an
+# function, not the sentinel: child shells inherit __HERMES_ACTIVATED from an
 # activated parent but never the function, and there is nothing to undo there.
 if [ "$(type -t deactivate 2>/dev/null)" = "function" ]; then
     deactivate
 fi
 
-_hermes_script="$(iskra_compose_env "$_ISKRA_REPO" sh)" || {
+_hermes_script="$(hermes_compose_env "$_HERMES_REPO" sh)" || {
     echo "activate: could not compose the environment (see above)" >&2
     unset _hermes_script
     return 1 2>/dev/null || exit 1
@@ -74,39 +74,39 @@ _hermes_script="$(iskra_compose_env "$_ISKRA_REPO" sh)" || {
 _hermes_keys="$(printf '%s\n' "$_hermes_script" | sed -n 's/^export \([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p' | tr '\n' ' ')"
 
 # --- snapshot what we are about to change (deactivate restores this) ---
-# __ISKRA_ACTIVATED is part of the composed env below (it carries the
+# __HERMES_ACTIVATED is part of the composed env below (it carries the
 # installed-state path this environment was built from), so it is snapshotted
 # and exported with every other key — no separate assignment here.
-__ISKRA_SAVED_PATH="$PATH"
+__HERMES_SAVED_PATH="$PATH"
 for _hermes_k in $_hermes_keys; do
-    eval "__ISKRA_SAVED_$_hermes_k=\"\${$_hermes_k+set}\""
-    eval "__ISKRA_PRIOR_$_hermes_k=\${$_hermes_k-__ISKRA_UNSET__}"
+    eval "__HERMES_SAVED_$_hermes_k=\"\${$_hermes_k+set}\""
+    eval "__HERMES_PRIOR_$_hermes_k=\${$_hermes_k-__HERMES_UNSET__}"
 done
-iskra_apply_env "$_hermes_script"
+hermes_apply_env "$_hermes_script"
 
 # This checkout, not whichever `hermes` PATH finds. A function beats PATH, an
 # alias, and a hashed command, including the MSIX execution alias.
-__ISKRA_WORKTREE="$_ISKRA_REPO"
+__HERMES_WORKTREE="$_HERMES_REPO"
 # The branch names the worktree. A checkout cannot share a branch with another.
-__ISKRA_WORKTREE_NAME="$(git -C "$_ISKRA_REPO" rev-parse --abbrev-ref HEAD 2>/dev/null || :)"
-if [ -z "$__ISKRA_WORKTREE_NAME" ] || [ "$__ISKRA_WORKTREE_NAME" = HEAD ]; then
-    __ISKRA_WORKTREE_NAME="$(basename "$_ISKRA_REPO")"
+__HERMES_WORKTREE_NAME="$(git -C "$_HERMES_REPO" rev-parse --abbrev-ref HEAD 2>/dev/null || :)"
+if [ -z "$__HERMES_WORKTREE_NAME" ] || [ "$__HERMES_WORKTREE_NAME" = HEAD ]; then
+    __HERMES_WORKTREE_NAME="$(basename "$_HERMES_REPO")"
 fi
-__ISKRA_SAVED_PS1="${PS1-__ISKRA_UNSET__}"
-__ISKRA_SAVED_PROMPT_COMMAND="${PROMPT_COMMAND-__ISKRA_UNSET__}"
+__HERMES_SAVED_PS1="${PS1-__HERMES_UNSET__}"
+__HERMES_SAVED_PROMPT_COMMAND="${PROMPT_COMMAND-__HERMES_UNSET__}"
 
 _hermes_worktree_here() {
     _hermes_top="$(git rev-parse --show-toplevel 2>/dev/null)" || return 1
-    [ "$(cd "$_hermes_top" && pwd -P)" = "$(cd "$__ISKRA_WORKTREE" && pwd -P)" ]
+    [ "$(cd "$_hermes_top" && pwd -P)" = "$(cd "$__HERMES_WORKTREE" && pwd -P)" ]
 }
 
 hermes() {
     _hermes_worktree_here || {
-        printf '%s\n' "hermes: $(pwd) is outside $__ISKRA_WORKTREE; refusing (the installed command is hidden while this checkout is active)" >&2
+        printf '%s\n' "hermes: $(pwd) is outside $__HERMES_WORKTREE; refusing (the installed command is hidden while this checkout is active)" >&2
         return 1
     }
     (
-        cd "$__ISKRA_WORKTREE" || exit 1
+        cd "$__HERMES_WORKTREE" || exit 1
         if [ -n "${PYTHON-}" ]; then
             exec "$PYTHON" hermes "$@"
         elif [ -x .venv/Scripts/python.exe ]; then
@@ -124,13 +124,13 @@ hermes() {
 }
 
 _hermes_prompt() {
-    if [ "$__ISKRA_SAVED_PS1" = "__ISKRA_UNSET__" ]; then
+    if [ "$__HERMES_SAVED_PS1" = "__HERMES_UNSET__" ]; then
         _hermes_base_ps1=""
     else
-        _hermes_base_ps1="$__ISKRA_SAVED_PS1"
+        _hermes_base_ps1="$__HERMES_SAVED_PS1"
     fi
     if _hermes_worktree_here; then
-        PS1="($__ISKRA_WORKTREE_NAME) $_hermes_base_ps1"
+        PS1="($__HERMES_WORKTREE_NAME) $_hermes_base_ps1"
     else
         PS1="$_hermes_base_ps1"
     fi
@@ -144,38 +144,38 @@ fi
 _hermes_prompt
 
 deactivate() {
-    export PATH="$__ISKRA_SAVED_PATH"
-    for _hermes_k in $__ISKRA_KEY_LIST; do
-        eval "_hermes_was=\"\$__ISKRA_SAVED_$_hermes_k\""
-        eval "_hermes_old=\"\$__ISKRA_PRIOR_$_hermes_k\""
+    export PATH="$__HERMES_SAVED_PATH"
+    for _hermes_k in $__HERMES_KEY_LIST; do
+        eval "_hermes_was=\"\$__HERMES_SAVED_$_hermes_k\""
+        eval "_hermes_old=\"\$__HERMES_PRIOR_$_hermes_k\""
         if [ "$_hermes_was" != "set" ]; then
             unset "$_hermes_k"
         else
             export "$_hermes_k=$_hermes_old"
         fi
-        unset "__ISKRA_SAVED_$_hermes_k" "__ISKRA_PRIOR_$_hermes_k"
+        unset "__HERMES_SAVED_$_hermes_k" "__HERMES_PRIOR_$_hermes_k"
     done
-    if [ "$__ISKRA_SAVED_PS1" = "__ISKRA_UNSET__" ]; then
+    if [ "$__HERMES_SAVED_PS1" = "__HERMES_UNSET__" ]; then
         unset PS1
     else
-        PS1="$__ISKRA_SAVED_PS1"
+        PS1="$__HERMES_SAVED_PS1"
     fi
-    if [ "$__ISKRA_SAVED_PROMPT_COMMAND" = "__ISKRA_UNSET__" ]; then
+    if [ "$__HERMES_SAVED_PROMPT_COMMAND" = "__HERMES_UNSET__" ]; then
         unset PROMPT_COMMAND
     else
-        PROMPT_COMMAND="$__ISKRA_SAVED_PROMPT_COMMAND"
+        PROMPT_COMMAND="$__HERMES_SAVED_PROMPT_COMMAND"
     fi
-    unset __ISKRA_SAVED_PATH __ISKRA_KEY_LIST __ISKRA_ACTIVATED \
-          __ISKRA_WORKTREE __ISKRA_WORKTREE_NAME \
-          __ISKRA_SAVED_PS1 __ISKRA_SAVED_PROMPT_COMMAND
+    unset __HERMES_SAVED_PATH __HERMES_KEY_LIST __HERMES_ACTIVATED \
+          __HERMES_WORKTREE __HERMES_WORKTREE_NAME \
+          __HERMES_SAVED_PS1 __HERMES_SAVED_PROMPT_COMMAND
     unset -f deactivate hermes _hermes_worktree_here _hermes_prompt
     unset _hermes_k _hermes_was _hermes_old _hermes_top
 }
 
 # remember the key list for deactivate (kept out of the loop vars above)
-__ISKRA_KEY_LIST="$_hermes_keys"
+__HERMES_KEY_LIST="$_hermes_keys"
 
 # The composition library is not part of the user's shell.
-unset -f iskra_sync iskra_bootstrap_python iskra_compose_env iskra_apply_env \
-         iskra_activation_current iskra_ensure_env
-unset _ISKRA_REPO _hermes_script _hermes_keys _hermes_k _hermes_top
+unset -f hermes_sync hermes_bootstrap_python hermes_compose_env hermes_apply_env \
+         hermes_activation_current hermes_ensure_env
+unset _HERMES_REPO _hermes_script _hermes_keys _hermes_k _hermes_top

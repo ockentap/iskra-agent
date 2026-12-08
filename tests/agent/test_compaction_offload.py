@@ -4,7 +4,7 @@ Threshold ``compress()``, the prepared pass (``compression.prepare_ahead``) and 
 (``compress_now``, also the cache-expiry and gateway-hygiene owners) all plan through the write-free
 ``_plan_compaction_window``; the summarizer reads the window's original results (``summary_view``), and only
 once a summary exists is each tool result the compaction removed or shortened written byte-exact to
-``$ISKRA_HOME/cache/pruned/`` with its stub naming the file (and the summary row listing it). A failed or
+``$HERMES_HOME/cache/pruned/`` with its stub naming the file (and the summary row listing it). A failed or
 aborted summary writes nothing; a failed write keeps that result whole and the compaction still commits; a
 sandboxed backend (which cannot ``read_file`` host paths) keeps plain stubs and writes nothing.
 """
@@ -28,7 +28,7 @@ _SUMMARY = "## Goal\nRead the files.\n## Progress\nRead them."
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setenv("TERMINAL_ENV", "local")
     return tmp_path
 
@@ -93,7 +93,7 @@ def _archived(home) -> list[Path]:
 
 
 def _archived_dir() -> list[Path]:
-    return _archived(Path(os.environ["ISKRA_HOME"]))
+    return _archived(Path(os.environ["HERMES_HOME"]))
 
 
 def _assert_pointers_name_byte_exact_originals(home, originals, rows):

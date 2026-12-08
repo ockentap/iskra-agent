@@ -50,10 +50,10 @@ def repo(tmp_path: Path) -> Path:
         "hermes_agent/oldpkg/data.py": "# copied byte for byte\nX = 1\n",
         "hermes_agent/oldtop.py": "",
         "oldtop.py": "# hand-written\n",
-        "iskra_bootstrap.py": "import sys\nsys.stderr.write('bootstrap ran\\n')\n",
+        "hermes_bootstrap.py": "import sys\nsys.stderr.write('bootstrap ran\\n')\n",
         ".gitattributes": "*.py text eol=lf\n" + BLOCK,
         ".gitignore": "__pycache__/\noldpkg/build/\n",
-        "pyproject.toml": '[tool.iskra]\nupdate-startup-files = ["oldtop.py"]\n',
+        "pyproject.toml": '[tool.hermes]\nupdate-startup-files = ["oldtop.py"]\n',
     })
     subprocess.run(["git", "init", "-q"], cwd=root, check=True)
     assert _generate(root).returncode == 0
@@ -96,7 +96,7 @@ def test_run_as_a_script_does_not_import_from_the_old_folder(repo):
 
 
 def test_old_name_launch_repairs_a_torn_update_before_importing_hermes_agent(repo):
-    # The entry's first import, iskra_bootstrap, repairs a killed update; a merge killed while writing
+    # The entry's first import, hermes_bootstrap, repairs a killed update; a merge killed while writing
     # hermes_agent/ must not stop `python -m <old name>` from reaching it.
     (repo / "hermes_agent/compat/__init__.py").write_text("def install(", encoding="utf-8")
     assert "bootstrap ran" in _run(repo, "-m", "oldpkg.tool").stderr
@@ -119,7 +119,7 @@ def test_old_name_launch_from_a_cwd_with_another_hermes_agent_runs_this_trees_mo
 def test_old_name_launch_on_a_healthy_tree_does_not_run_the_bootstrap(repo):
     # Light -m targets (an old updater's abort recovery, uninstall) never imported the bootstrap, so a
     # bootstrap that fails (dependencies that do not activate) must not stop them.
-    (repo / "iskra_bootstrap.py").write_text("import sys\nsys.exit('bootstrap ran')\n", encoding="utf-8")
+    (repo / "hermes_bootstrap.py").write_text("import sys\nsys.exit('bootstrap ran')\n", encoding="utf-8")
     result = _run(repo, "-m", "oldpkg.tool", "a")
     assert (result.returncode, result.stdout.strip()) == (0, "argv ['a']"), result.stderr
 
@@ -131,7 +131,7 @@ def test_loaded_by_path_carries_the_moved_names(repo):
 
 
 def test_copy_row_for_a_data_file_copies_that_file(repo):
-    # Released apps fetch iskra_cli/local_runtime/catalog.json from main by URL, so the old path must
+    # Released apps fetch hermes_cli/local_runtime/catalog.json from main by URL, so the old path must
     # keep the moved data file's bytes, not its sibling module's.
     _write(repo, {"hermes_agent/oldpkg/data.json": '{"schema_version": 3}\n'})
     names = repo / "hermes_agent/compat/required_names.py"
@@ -189,13 +189,13 @@ def test_check_fails_on_drift_and_strays_but_not_on_ignored_output(repo):
 
 
 def test_startup_list_and_hand_files_fail_only_the_check(repo):
-    (repo / "pyproject.toml").write_text('[tool.iskra]\nupdate-startup-files = ["oldpkg/gone.py"]\n')
+    (repo / "pyproject.toml").write_text('[tool.hermes]\nupdate-startup-files = ["oldpkg/gone.py"]\n')
     for args, code in ((["--check"], 1), ([], 0)):
         result = _generate(repo, *args)
         assert result.returncode == code
-        assert "oldpkg/gone.py: listed in [tool.iskra] update-startup-files" in result.stdout
-        assert "oldtop.py: hand-written file is not in [tool.iskra] update-startup-files" in result.stdout
+        assert "oldpkg/gone.py: listed in [tool.hermes] update-startup-files" in result.stdout
+        assert "oldtop.py: hand-written file is not in [tool.hermes] update-startup-files" in result.stdout
 
-    (repo / "pyproject.toml").write_text('[tool.iskra]\nupdate-startup-files = ["oldtop.py"]\n')
+    (repo / "pyproject.toml").write_text('[tool.hermes]\nupdate-startup-files = ["oldtop.py"]\n')
     (repo / "oldtop.py").unlink()
     assert "oldtop.py: hand-written file (required_names kind 'hand') is missing" in _generate(repo, "--check").stdout

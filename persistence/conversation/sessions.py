@@ -514,7 +514,7 @@ class SessionQuery:
     include_hidden: bool = False
     include_subagents: bool = False
     local_created_sources: Optional[tuple[str, ...]] = None
-    #: Only rows in this workspace (``iskra -c``'s rule): the git repo root equals it, or a row without one has its cwd at or under it.
+    #: Only rows in this workspace (``hermes -c``'s rule): the git repo root equals it, or a row without one has its cwd at or under it.
     workspace_key: Optional[str] = None
 
 
@@ -1220,7 +1220,7 @@ class SessionRepository(Protocol):
         ...
 
     def records_created_surface(self) -> bool:
-        """Whether the store records the creating surface of its sessions (``created_source``); an older store opened read-only may not, and a listing then filters on the raw source (iskra_cli/gateway_session_store.py:404-410)."""
+        """Whether the store records the creating surface of its sessions (``created_source``); an older store opened read-only may not, and a listing then filters on the raw source (hermes_cli/gateway_session_store.py:404-410)."""
         ...
 
     def last_active(self, session_id: SessionId) -> Optional[float]:

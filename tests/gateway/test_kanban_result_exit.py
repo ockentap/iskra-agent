@@ -6,13 +6,13 @@ from types import SimpleNamespace
 import pytest
 
 from gateway import session_kanban
-from iskra_cli import kanban_db as kb
-from iskra_cli.kanban_db_connect import connect_closing
+from hermes_cli import kanban_db as kb
+from hermes_cli.kanban_db_connect import connect_closing
 
 
 def _bound_claim(tmp_path, monkeypatch):
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-    monkeypatch.delenv("ISKRA_KANBAN_TASK", raising=False)
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.delenv("HERMES_KANBAN_TASK", raising=False)
     kb.init_db()
     path = kb.kanban_db_path()
     with connect_closing(path) as conn:
@@ -54,8 +54,8 @@ def test_managed_result_persists_exact_worker_exit(tmp_path, monkeypatch, result
 
 
 def _credential_failures():
-    from iskra_cli.auth import AuthError
-    from iskra_cli.auth_constants import CODEX_RATE_LIMITED_CODE
+    from hermes_cli.auth import AuthError
+    from hermes_cli.auth_constants import CODEX_RATE_LIMITED_CODE
     wrapped = RuntimeError("agent init failed")
     wrapped.__cause__ = AuthError("refresh revoked", provider="nous", relogin_required=True)
     return [

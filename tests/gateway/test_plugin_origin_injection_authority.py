@@ -5,9 +5,9 @@ message the dispatch then drops (PLG-6). Real GatewayRunner, DiscordAdapter and 
 import asyncio
 
 import pytest
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
-from iskra_cli.plugins import PluginContext, PluginManager, PluginManifest
+from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
 from tests.waiting import async_wait_until
 
 pytestmark = pytest.mark.usefixtures("authority_cwd_in_tmp")  # symbolic profile ids are relative homes
@@ -42,7 +42,7 @@ async def test_origin_injection_is_refused_up_front_until_the_chat_holds_a_human
     from gateway.run import GatewayRunner
     from gateway.session_authority import initialize_session_authority
     from gateway.session_results import execution_result
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     from plugins.platforms.discord.adapter import DiscordAdapter
 
     monkeypatch.setenv("DISCORD_ALLOWED_USERS", "42")

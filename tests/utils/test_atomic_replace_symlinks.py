@@ -20,7 +20,7 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 from utils import (
     atomic_json_write,

@@ -148,7 +148,7 @@ class MSGraphWebhookAdapter(BasePlatformAdapter):
                          "Configure the Microsoft Graph source CIDRs or bind to loopback (127.0.0.1/::1) behind a "
                          "tunnel or reverse proxy.", self._host)
             return False
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
         self._profile_home = Path(get_hermes_home())
         self._pipeline_expected()
         app = web.Application(client_max_size=self._max_body_bytes)
@@ -328,13 +328,13 @@ class MSGraphWebhookAdapter(BasePlatformAdapter):
                 self._unbound_pipeline_warned = True
                 logger.warning("[msgraph_webhook] The Teams meeting pipeline is enabled for this profile but is not "
                                "loaded, so Graph notifications are acknowledged and not processed (never sent to "
-                               "the agent). `iskra plugins list` shows why; under plugins.isolation: host it "
+                               "the agent). `hermes plugins list` shows why; under plugins.isolation: host it "
                                "needs plugins.isolation: in_process.")
             return
         await self._admit_notification(event)
 
     def _pipeline_expected(self) -> bool:
-        from iskra_cli.left_core_migration import teams_pipeline_selected
+        from hermes_cli.left_core_migration import teams_pipeline_selected
         if self._profile_home is not None:
             selected = teams_pipeline_selected(self._profile_home)
             if selected is not None:

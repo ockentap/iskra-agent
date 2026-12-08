@@ -11,18 +11,18 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 from tui_gateway import server
 
 
 @pytest.fixture
 def profile_dir(tmp_path, monkeypatch) -> Path:
-    """A temp ISKRA_HOME root with one named profile, ``bot``, at ``<root>/profiles/bot``."""
+    """A temp HERMES_HOME root with one named profile, ``bot``, at ``<root>/profiles/bot``."""
     root = tmp_path / "hermes_home"
     path = root / "profiles" / "bot"
     path.mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(root))
+    monkeypatch.setenv("HERMES_HOME", str(root))
     return path
 
 
@@ -47,14 +47,14 @@ def _described() -> dict:
 def test_describe_matches_the_runtime_once_legacy_disabled_is_migrated(profile_dir):
     """Describe reads ``enabled``; a legacy ``disabled: true`` reads as off, and the config
     migration turns it into the ``enabled: false`` the runtime resolver honours."""
-    from iskra_cli.config_migrations import run_migrations
-    from iskra_cli.tools_config import enabled_mcp_server_names
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_cli.config_migrations import run_migrations
+    from hermes_cli.tools_config import enabled_mcp_server_names
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
     _write_mcp(profile_dir, {
         "on": {"command": "on", "enabled": True},
         "off": {"command": "off", "enabled": False},
-        # `iskra mcp add` writes `enabled: true`; the old editor then only added `disabled: true`.
+        # `hermes mcp add` writes `enabled: true`; the old editor then only added `disabled: true`.
         "legacy-off": {"command": "legacy", "enabled": True, "disabled": True},
         "implicit-on": {"command": "implicit"},
     })
@@ -72,7 +72,7 @@ def test_describe_matches_the_runtime_once_legacy_disabled_is_migrated(profile_d
 
 
 def test_configure_toggle_is_what_the_runtime_resolver_and_describe_see(profile_dir):
-    from iskra_cli.tools_config import enabled_mcp_server_names
+    from hermes_cli.tools_config import enabled_mcp_server_names
 
     _write_mcp(profile_dir, {
         "keep": {"command": "keep", "enabled": False},

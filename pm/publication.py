@@ -72,7 +72,7 @@ def selection_projection(data: bytes | None) -> bytes | None:
 
 def _project(data: bytes) -> bytes:
     """:func:`selection_projection` of *data*, parsed."""
-    from iskra_yaml import safe_load
+    from hermes_yaml import safe_load
     from ruamel.yaml.error import YAMLError
 
     try:
@@ -112,7 +112,7 @@ def validate_manifest(source: Path) -> dict:
 
 def _admitted(source: Path, *, new: bool) -> bool:
     """Refuse a change that newly enables or stages a plugin which does not fit; one enabled
-    before it whose ``iskra-agent`` requirement misses this Hermes sits out (False), as the
+    before it whose ``hermes-agent`` requirement misses this Hermes sits out (False), as the
     build leaves it out, rather than refusing every other plugin's change."""
     from pm.plugin_declarations import read_python_declaration, manifest_version_error
     from pm.workspace import core_requirement_error
@@ -145,7 +145,7 @@ class PluginSelection:
 
     def _render(self, previous: bytes | None) -> bytes:
         """*previous* with this selection written into its ``plugins`` section, every other key as it is."""
-        from iskra_yaml import roundtrip_yaml
+        from hermes_yaml import roundtrip_yaml
         from pm.plugin_eviction import settle_record
 
         yaml = roundtrip_yaml()
@@ -236,7 +236,7 @@ class StagedPlugin:
     def publish(self, project: Path) -> None:
         import os
         import uuid
-        from iskra_cli.auth import _file_lock
+        from hermes_cli.auth import _file_lock
         from pm.store import tree_digest
 
         if selection_snapshot() != self.configs:

@@ -896,7 +896,7 @@ class TestSecurityScanGate:
         """If load_config raises, _guard_agent_created_enabled defaults to False (fail-safe off)."""
         from tools.skill_manager_tool import _guard_agent_created_enabled
 
-        with patch("iskra_cli.config.load_config", side_effect=RuntimeError("boom")):
+        with patch("hermes_cli.config.load_config", side_effect=RuntimeError("boom")):
             assert _guard_agent_created_enabled() is False
 
     def test_guard_flag_quoted_false_stays_disabled(self):
@@ -904,7 +904,7 @@ class TestSecurityScanGate:
         from tools.skill_manager_tool import _guard_agent_created_enabled
 
         for quoted in ("false", "False", "0", "no", "off"):
-            with patch("iskra_cli.config.load_config",
+            with patch("hermes_cli.config.load_config",
                        return_value={"skills": {"guard_agent_created": quoted}}):
                 assert _guard_agent_created_enabled() is False, \
                     f"guard_agent_created={quoted!r} must coerce to False"
@@ -1051,7 +1051,7 @@ class TestBackgroundOwnershipPolicyConsistency:
 
     def test_repeated_identical_delete_gets_the_same_answer(self, tmp_path, monkeypatch):
         """No stubbing of load_usage: telemetry side effects are live. Both attempts agree."""
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path / ".hermes"))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
         (tmp_path / ".hermes" / "skills").mkdir(parents=True, exist_ok=True)
         with _skill_dir(tmp_path):
             _create_skill("flip-skill", VALID_SKILL_CONTENT)
@@ -1065,7 +1065,7 @@ class TestBackgroundOwnershipPolicyConsistency:
     def test_foreground_write_to_unmanaged_skill_still_allowed(self, tmp_path, monkeypatch):
         """Fail-closed applies to AUTONOMOUS writes only. A user-directed
         foreground edit to their own skill must keep working."""
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path / ".hermes"))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
         with _skill_dir(tmp_path):
             _create_skill("no-record", VALID_SKILL_CONTENT)
             with patch("tools.skill_usage.load_usage", return_value={}):
@@ -1077,7 +1077,7 @@ class TestBackgroundOwnershipPolicyConsistency:
 
     def test_adoption_lifts_the_autonomous_delete_refusal(self, tmp_path, monkeypatch):
         """Adoption is the documented path from refused to allowed for archival."""
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path / ".hermes"))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
         with _skill_dir(tmp_path):
             _create_skill("adopt-me", VALID_SKILL_CONTENT)
             with patch("tools.skill_usage.load_usage", return_value={}):
@@ -1098,7 +1098,7 @@ class TestBackgroundOwnershipPolicyConsistency:
 # ---------------------------------------------------------------------------
 # Pinned-skill guard — skill_manage refuses only `delete` on pinned skills.
 # Patches and edits go through so pinned skills can still evolve as pitfalls
-# come up. The user unpins via `iskra curator unpin <name>` to delete.
+# come up. The user unpins via `hermes curator unpin <name>` to delete.
 # ---------------------------------------------------------------------------
 
 class TestPinnedGuard:
@@ -1217,7 +1217,7 @@ class TestDeleteSkillRmtreeGuard:
 def _curator_pass(tmp_path, *, monkeypatch):
     """Run the body as the curator/background-review fork.
 
-    Points ISKRA_HOME at ``tmp_path/.hermes`` so skill_usage's archive path
+    Points HERMES_HOME at ``tmp_path/.hermes`` so skill_usage's archive path
     (``get_hermes_home()``) resolves into the same tree the skill manager
     searches, and flips ``is_background_review()`` → True so the consolidation
     guard fires.
@@ -1234,7 +1234,7 @@ def _curator_pass(tmp_path, *, monkeypatch):
     hermes_home = tmp_path / ".hermes"
     skills_root = hermes_home / "skills"
     skills_root.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     with patch("tools.skills_tool.SKILLS_DIR", skills_root), \
          patch("agent.skill_utils.get_all_skills_dirs", return_value=[skills_root]), \
          patch("tools.skill_usage._is_curator_managed_record", return_value=True), \
@@ -1379,7 +1379,7 @@ class TestCuratorConsolidationDeleteGuard:
 
 
 # ---------------------------------------------------------------------------
-# Content lock (#25083, #140332) — `iskra curator lock <name>` makes skill_manage refuse
+# Content lock (#25083, #140332) — `hermes curator lock <name>` makes skill_manage refuse
 # AUTONOMOUS mutations (review fork / curator pass) of that one skill: whole directory,
 # single-op and batch paths. Foreground user-directed writes are not gated; unlocked
 # siblings keep learning; an unreadable sidecar fails closed for autonomous writes only.
@@ -1412,11 +1412,11 @@ class TestLockedGuard:
 
     @staticmethod
     def _profile(tmp_path, monkeypatch, name="default"):
-        """Isolated ISKRA_HOME whose skills/ dir doubles as the patched SKILLS_DIR, so the lock
+        """Isolated HERMES_HOME whose skills/ dir doubles as the patched SKILLS_DIR, so the lock
         sidecar (<home>/skills/.usage.json) and the skill files share one profile root."""
         skills = tmp_path / name / ".hermes" / "skills"
         skills.mkdir(parents=True)
-        monkeypatch.setenv("ISKRA_HOME", str(skills.parent))
+        monkeypatch.setenv("HERMES_HOME", str(skills.parent))
         return skills
 
     @staticmethod
@@ -1454,7 +1454,7 @@ class TestLockedGuard:
         for op, res in zip(self._MUTATIONS, results):
             assert res["success"] is False, (op, res)
             assert "locked" in res["error"], (op, res)
-            assert "iskra curator unlock locked-skill" in res["error"], (op, res)
+            assert "hermes curator unlock locked-skill" in res["error"], (op, res)
         assert after == before
 
     def test_unlocked_sibling_keeps_learning_and_unlock_lifts_refusal(self, tmp_path, monkeypatch):
@@ -1485,7 +1485,7 @@ class TestLockedGuard:
             results = [json.loads(skill_manage(name="locked-skill", **op)) for op in self._MUTATIONS]
             after = self._tree(d)
         for op, res in zip(self._MUTATIONS, results):
-            assert res["success"] is False and "iskra curator unlock locked-skill" in res["error"], (op, res)
+            assert res["success"] is False and "hermes curator unlock locked-skill" in res["error"], (op, res)
         assert after == before
 
     def test_batch_refuses_before_any_sibling_op_is_applied(self, tmp_path, monkeypatch):
@@ -1558,7 +1558,7 @@ def test_index_desc_limit_sets_the_skill_manage_description_budget(tmp_path, mon
     """A profile that widens its index accepts descriptions up to that width, and the tool schema the
     model reads states the same budget; the default keeps 60 and the static schema bytes."""
     from model_tools import get_tool_definitions
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     desc = "Use when pulling index weights, options chains or risk factors from the shared market data API."
     content = f"---\nname: market-data\ndescription: {desc}\n---\n\nBody.\n"
 

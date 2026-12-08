@@ -23,7 +23,7 @@ import { PROFILE_ID_ARG_RE } from '../../shared/src/profile-id'
 // Bare + prefixed variants of the session cookies the gateway may set,
 // depending on its deploy shape (HTTPS direct → __Host-, behind a path prefix
 // → __Secure-, loopback HTTP → bare). Mirrors
-// iskra_cli/dashboard_auth/cookies.py.
+// hermes_cli/dashboard_auth/cookies.py.
 //
 // Two cookies are in play (see that module):
 //   - hermes_session_at: the OAuth access token. Short-lived (~15 min); its
@@ -50,7 +50,7 @@ function isCookieVariant(name: unknown, variants: string[]): boolean {
   return typeof name === 'string' && (variants.includes(name) || variants.includes(name.replace(GATEWAY_COOKIE_SUFFIX, '')))
 }
 
-// Keep this aligned with iskra_cli.profiles.validate_profile_name(). `default`
+// Keep this aligned with hermes_cli.profiles.validate_profile_name(). `default`
 // is the built-in root alias; these names cannot be created as profiles.
 const RESERVED_REMOTE_PROFILES = new Set(['hermes', 'test', 'tmp', 'root', 'sudo'])
 
@@ -544,7 +544,7 @@ function profileHasRemoteConnection(config, profile) {
   return Boolean(profileRemoteOverride(config, profile) || profileSshOverride(config, profile))
 }
 
-// Plugin ids follow the profile id grammar (`iskra_constants.PROFILE_ID_RE`).
+// Plugin ids follow the profile id grammar (`hermes_constants.PROFILE_ID_RE`).
 const LAUNCHER_PLUGIN_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/
 
 /**
@@ -689,7 +689,7 @@ export interface ProfileRouteOptions {
   primaryLaunched?: boolean
   /** A stored per-profile entry exists for this profile (local or remote). */
   ownEntry?: boolean
-  /** `ISKRA_DESKTOP_ISOLATED_BACKEND=1`: opt out of the host singleton. */
+  /** `HERMES_DESKTOP_ISOLATED_BACKEND=1`: opt out of the host singleton. */
   isolatedBackend?: boolean
   requestMethod?: null | string
   requestPath?: null | string
@@ -860,7 +860,7 @@ const SAFE_REQUEST_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
  * `?profile=`, no `body.profile`, no target named in the path).
  *
  * Such a route has exactly one scope left — the backend process's own
- * `ISKRA_HOME` — so it keeps a pooled, profile-scoped backend even though every
+ * `HERMES_HOME` — so it keeps a pooled, profile-scoped backend even though every
  * other local request now shares the host one. Mechanical on purpose: the day a
  * handler learns to read `profile` it joins `LOCAL_PRIMARY_SCOPED_ROUTES` (or a
  * family above), `localPrimaryRequestScope` stops returning null, and this
@@ -904,9 +904,9 @@ export function unscopableMutatingRequest(opts: ProfileRouteOptions = {}): boole
  *     `requestGatewayForAgent` family): the profile's calls ride the primary
  *     socket with a `profile` param, never a second socket to the same
  *     process (#120005). The two ways out are
- *     `ISKRA_DESKTOP_ISOLATED_BACKEND=1`, which gives this app a private
+ *     `HERMES_DESKTOP_ISOLATED_BACKEND=1`, which gives this app a private
  *     backend, and a MUTATING request the server cannot scope at all — that
- *     one keeps a pooled backend whose ISKRA_HOME does the scoping, so a
+ *     one keeps a pooled backend whose HERMES_HOME does the scoping, so a
  *     destructive call can never fall through to the primary's home.
  *
  * A launched primary (a plugin's sandbox) serves only its own home, so under
@@ -927,7 +927,7 @@ function resolveProfileBackendRoute(profile, opts: ProfileRouteOptions = {}): Pr
   if (scopedProfile === primaryProfile) {
     // A global remote is a multi-profile dashboard, not a backend process
     // launched for this Desktop label. Even its "primary" label must travel on
-    // the wire: the dashboard's process ISKRA_HOME can belong to a different
+    // the wire: the dashboard's process HERMES_HOME can belong to a different
     // launch profile, so a bare request silently reads that profile instead.
     if (opts.globalRemote) {
       return { backend: 'primary', descriptorProfile: scopedProfile, scopePath: true }
@@ -956,7 +956,7 @@ function resolveProfileBackendRoute(profile, opts: ProfileRouteOptions = {}): Pr
 
   // A launched primary serves only its own home, though it resolves remote:
   // every other local profile gets this host's own backend, the pooled route
-  // ISKRA_DESKTOP_ISOLATED_BACKEND also takes.
+  // HERMES_DESKTOP_ISOLATED_BACKEND also takes.
   if (opts.primaryLaunched) {
     return { backend: 'pool', descriptorProfile: null, scopePath: false }
   }
@@ -989,7 +989,7 @@ function resolveProfileBackendRoute(profile, opts: ProfileRouteOptions = {}): Pr
   //    too, carrying `?profile=` / the `profile` RPC param instead of getting
   //    a `hermes serve` child of its own — UNLESS this request mutates state
   //    the server cannot scope, in which case the pooled backend's own
-  //    ISKRA_HOME is the only scope left and it keeps one.
+  //    HERMES_HOME is the only scope left and it keeps one.
   if (sharesHostBackend({ isolated: opts.isolatedBackend, unscopableRequest: unscopableMutatingRequest(opts) })) {
     return { backend: 'primary', descriptorProfile: scopedProfile, scopePath: true }
   }

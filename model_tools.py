@@ -57,7 +57,7 @@ def _is_delegated_child_context() -> bool:
 
 
 def _is_dispatcher_owned_worker() -> bool:
-    """False when ISKRA_KANBAN_* is present but this execution does not own it
+    """False when HERMES_KANBAN_* is present but this execution does not own it
     (delegate_task child, or a cron job fired in-process from a worker)."""
     try:
         from agent.delegation_context import is_dispatcher_owned_worker_context
@@ -79,7 +79,7 @@ try:  # plugin tool discovery (user/project/pip plugins)
     # message — freezing Discord/Telegram heartbeats for up to 120s whenever any configured MCP server was
     # slow or unreachable (#16856). - gateway/run.py            -> start_gateway() uses run_in_executor -
     # acp_adapter/server.py     -> asyncio.to_thread on session init
-    from iskra_cli.plugins import discover_plugins
+    from hermes_cli.plugins import discover_plugins
     discover_plugins()
 except Exception as e:
     logger.debug("Plugin discovery failed: %s", e)
@@ -201,8 +201,8 @@ def _tool_defs_cache_key(
     if profile_scope == CHECK_FN_CACHE_BYPASS:
         return None
     try:
-        from iskra_cli.config import get_config_path
-        from iskra_cli.config_backend import config_version
+        from hermes_cli.config import get_config_path
+        from hermes_cli.config_backend import config_version
         cfg_fp = config_version(get_config_path())
     except (FileNotFoundError, OSError, ImportError):
         cfg_fp = None
@@ -210,7 +210,7 @@ def _tool_defs_cache_key(
     return (
         registry.current_scope_key(), frozenset(enabled_toolsets) if enabled_toolsets is not None else None,
         frozenset(disabled_toolsets) if disabled_toolsets else None, registry._generation, cfg_fp,
-        bool(os.environ.get("ISKRA_KANBAN_TASK")), bool(skip_tool_search_assembly),
+        bool(os.environ.get("HERMES_KANBAN_TASK")), bool(skip_tool_search_assembly),
         _is_delegated_child_context(), _is_dispatcher_owned_worker(), profile_scope, check_fn_cache_epoch(),
         hosted_scope() is not None,
     )
@@ -256,7 +256,7 @@ def _select_tool_names(enabled_toolsets: Optional[list[str]], disabled_toolsets:
         enabled = list(enabled_toolsets)
         # Dispatcher-spawned kanban workers always get the lifecycle handoff
         # tools, even when the assignee profile restricts its chat toolsets.
-        if (os.environ.get("ISKRA_KANBAN_TASK") and not _is_delegated_child_context()
+        if (os.environ.get("HERMES_KANBAN_TASK") and not _is_delegated_child_context()
                 and _is_dispatcher_owned_worker() and "kanban" not in enabled):
             enabled.append("kanban")
         _apply_toolset_selection(tools, enabled, quiet_mode, disable=False)
@@ -389,7 +389,7 @@ def _rewrite_browser_vault(td: dict[str, Any], available: set) -> Optional[dict[
 _VAULT_NO_PASSWORD_NOTE = (" Vault: on a login, checkout or 2FA form, call browser_vault through tool_call (action=list first). "
                            "Never type a password, card number, CVC or code into the page with this tool, even if the "
                            "page shows it. If the owner hands you a credential in chat and asks you to keep it, say once "
-                           "that chat carried it in the clear, then store it with `iskra vault add --kind login --label "
+                           "that chat carried it in the clear, then store it with `hermes vault add --kind login --label "
                            "... --origin ... --identifier ... --password-stdin` (password on a stdin heredoc, never "
                            "argv); a save the owner asked for is not refused.")
 
@@ -502,12 +502,12 @@ def _compute_tool_definitions(enabled_toolsets: Optional[list[str]] = None, disa
 
 def _active_model_config() -> tuple[str, dict[str, Any]]:
     """(model_id, model section) from config.yaml; model_id is "" when unset."""
-    from iskra_cli.config import load_config
+    from hermes_cli.config import load_config
     cfg = load_config() or {}
     model_cfg = cfg.get("model") if isinstance(cfg.get("model"), dict) else {}
     raw_model_id = model_cfg.get("model") or model_cfg.get("default") or ""
     if isinstance(raw_model_id, dict):
-        from iskra_cli.config import split_model_config_default
+        from hermes_cli.config import split_model_config_default
         raw_model_id, _ = split_model_config_default(raw_model_id)
     return str(raw_model_id).strip(), model_cfg
 
@@ -537,7 +537,7 @@ def _resolve_active_context_length() -> int:
             # Credential resolution failing (offline, no keys) degrades to a
             # provider+base_url-only lookup so static fallbacks still apply.
             try:
-                from iskra_cli.runtime_provider import resolve_runtime_provider
+                from hermes_cli.runtime_provider import resolve_runtime_provider
                 rt = resolve_runtime_provider(requested=provider, target_model=model_id) or {}
                 base_url = str(rt.get("base_url") or base_url or "").strip()
                 api_key = str(rt.get("api_key") or "").strip()
@@ -628,7 +628,7 @@ def _emit_post_tool_call_hook(
     if _post_tool_call_hook_suppressed.get():
         return
     try:
-        from iskra_cli.lifecycle import has_hook, invoke_hook
+        from hermes_cli.lifecycle import has_hook, invoke_hook
         if not has_hook("post_tool_call"):
             return
         if status is None:
@@ -700,7 +700,7 @@ def _apply_request_middleware(
 ) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
     """tool_request middleware: returns (args, original_args, trace); fail-open."""
     try:
-        from iskra_cli.middleware import apply_tool_request_middleware
+        from hermes_cli.middleware import apply_tool_request_middleware
         mw = apply_tool_request_middleware(function_name, function_args, **ids.hook_kwargs())
         return mw.payload, mw.original_payload, mw.trace
     except Exception as _mw_err:
@@ -721,7 +721,7 @@ def _pre_dispatch_guards(function_name: str, function_args: dict[str, Any], skip
     if not skip_pre_tool_call_hook:
         block_message: Optional[str] = None
         try:
-            from iskra_cli.plugins import _dispatch_pre_tool_call_hooks
+            from hermes_cli.plugins import _dispatch_pre_tool_call_hooks
             block_message, modified_args = _dispatch_pre_tool_call_hooks(
                 function_name, function_args, middleware_trace=list(middleware_trace), **ids.hook_kwargs(),
             )
@@ -793,7 +793,7 @@ def _execute_tool(function_name: str, function_args: dict[str, Any], original_ar
     with _approval_observability(ids):
         if skip_tool_execution_middleware:
             return _dispatch(function_args)
-        from iskra_cli.middleware import run_tool_execution_middleware
+        from hermes_cli.middleware import run_tool_execution_middleware
         return run_tool_execution_middleware(function_name, function_args, _dispatch, original_args=original_args,
                                              **ids.hook_kwargs())
 
@@ -806,7 +806,7 @@ def _apply_transform_tool_result_hook(function_name: str, function_args: dict[st
     first string return wins. Gated on has_hook so the no-listener path is cheap.
     """
     try:
-        from iskra_cli.lifecycle import has_hook, invoke_hook
+        from hermes_cli.lifecycle import has_hook, invoke_hook
         if has_hook("transform_tool_result"):
             status, error_type, error_message = _tool_result_observer_fields(function_name, result)
             hook_results = invoke_hook("transform_tool_result", tool_name=function_name, args=function_args,

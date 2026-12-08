@@ -218,7 +218,7 @@ class TestAdapterInit:
             staticmethod(lambda model="": {"enabled": True, "effort": "xhigh"}),
         )
         monkeypatch.setattr("gateway.run.GatewayRunner._load_fallback_model", staticmethod(lambda: None))
-        monkeypatch.setattr("iskra_cli.tools_config._get_platform_tools", lambda *_: set())
+        monkeypatch.setattr("hermes_cli.tools_config._get_platform_tools", lambda *_: set())
 
         adapter = APIServerAdapter(PlatformConfig(enabled=True))
         monkeypatch.setattr(adapter, "_ensure_store", lambda: None)
@@ -788,7 +788,7 @@ class TestHealthEndpoint:
             data = await resp.json()
             assert "version" in data
             assert isinstance(data["version"], str)
-            from iskra_cli.version_info import get_version_info
+            from hermes_cli.version_info import get_version_info
             assert data["version"] == get_version_info().base_version
 
 
@@ -960,16 +960,16 @@ class TestToolsetsEndpoint:
         ]
         feature_snapshot = object()
         with patch(
-            "iskra_cli.tools_config._get_effective_configurable_toolsets",
+            "hermes_cli.tools_config._get_effective_configurable_toolsets",
             return_value=fake_toolsets,
         ), patch(
-            "iskra_cli.tools_config._get_platform_tools",
+            "hermes_cli.tools_config._get_platform_tools",
             return_value={"default"},
         ), patch(
-            "iskra_cli.tools_config.get_nous_subscription_features",
+            "hermes_cli.tools_config.get_nous_subscription_features",
             return_value=feature_snapshot,
         ) as resolve_features, patch(
-            "iskra_cli.tools_config._toolset_has_keys",
+            "hermes_cli.tools_config._toolset_has_keys",
             return_value=True,
         ) as has_keys, patch(
             "toolsets.resolve_toolset",
@@ -1369,12 +1369,12 @@ class TestDeriveChatSessionId:
     def test_launch_profile_prefix_keeps_the_unprefixed_id(self, monkeypatch, tmp_path):
         """A gateway launched as ``work`` serves ``/p/work/`` and the bare route as ONE profile:
         both must derive one id, or the same conversation forks by URL."""
-        import iskra_constants
-        from iskra_cli import profiles
+        import hermes_constants
+        from hermes_cli import profiles
 
         work = tmp_path / "profiles" / "work"
         work.mkdir(parents=True)
-        monkeypatch.setattr(iskra_constants, "get_routing_process_hermes_home", lambda: work)
+        monkeypatch.setattr(hermes_constants, "get_routing_process_hermes_home", lambda: work)
         monkeypatch.setattr(profiles, "get_profile_dir", lambda name: tmp_path / "profiles" / name)
         assert _derive_chat_session_id("sys", "hello", "work") == _derive_chat_session_id("sys", "hello")
         assert _derive_chat_session_id("sys", "hello", "research") != _derive_chat_session_id("sys", "hello")
@@ -2538,7 +2538,7 @@ def _patch_create_agent_runtime(monkeypatch, captured: dict, fake_agent_cls):
         "gateway.run.GatewayRunner._load_fallback_model", staticmethod(lambda: None)
     )
     monkeypatch.setattr("gateway.run._current_max_iterations", lambda: 90)
-    monkeypatch.setattr("iskra_cli.tools_config._get_platform_tools", lambda *_: set())
+    monkeypatch.setattr("hermes_cli.tools_config._get_platform_tools", lambda *_: set())
 
 
 class TestModelRoutesParsing:
@@ -2655,7 +2655,7 @@ class TestModelRoutesAgentCreation:
 class TestStoredSessionModelFilter:
     """A session row that persisted the advertised virtual model must read as
     "no stored model" — replaying "hermes-agent" upstream 400s. Found live
-    (Aug 2026): the first cross-gateway `iskra peer dm` against a fresh
+    (Aug 2026): the first cross-gateway `hermes peer dm` against a fresh
     api_server failed every turn with "hermes-agent is not a valid model ID".
     """
 
@@ -2826,8 +2826,8 @@ class TestApiKeyStartupGuardFailsClosed:
         real_import = __import__
 
         def _blocked(name, *args, **kwargs):
-            if name == "iskra_cli.auth":
-                raise ImportError("simulated: iskra_cli.auth unavailable")
+            if name == "hermes_cli.auth":
+                raise ImportError("simulated: hermes_cli.auth unavailable")
             return real_import(name, *args, **kwargs)
 
         return patch("builtins.__import__", _blocked)
@@ -2963,7 +2963,7 @@ class TestCreateAgentModelRecovery:
     def test_create_agent_defaults_to_provider_catalog_model_when_empty(self, monkeypatch):
         """api_server.py had no equivalent of run.py's provider-catalog
         default when model resolves empty but a provider did resolve (e.g.
-        `iskra auth add openai-codex` without `iskra model`) —
+        `hermes auth add openai-codex` without `hermes model`) —
         AIAgent(model="") 400s every call."""
         captured = {}
 
@@ -2979,7 +2979,7 @@ class TestCreateAgentModelRecovery:
         )
         monkeypatch.setattr("gateway.run._resolve_gateway_model", lambda: "")
         monkeypatch.setattr(
-            "iskra_cli.models.get_default_model_for_provider",
+            "hermes_cli.models.get_default_model_for_provider",
             lambda provider: "gpt-5.5-codex" if provider == "openai-codex" else None,
         )
 
@@ -3028,7 +3028,7 @@ class TestCreateAgentModelRecovery:
     # ── Recovery-net alias guards (PR for #79101) ──────────────────────
 
     def test_create_agent_does_not_cache_virtual_alias(self, monkeypatch):
-        """Write-side guard: the advertised virtual model (``iskra-agent``)
+        """Write-side guard: the advertised virtual model (``hermes-agent``)
         must never enter ``_last_resolved_model``, even when a prior turn
         (or the session-row bug) dispatched it."""
         captured = []

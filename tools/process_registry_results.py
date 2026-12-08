@@ -9,9 +9,9 @@ import json
 import logging
 import re
 import time
-from iskra_dir_acl import make_user_dir
+from hermes_dir_acl import make_user_dir
 
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from persistence import STORE_FAILURES
 from utils import atomic_json_write
 
@@ -62,7 +62,7 @@ def save_completed_result(session) -> None:
     record["command"] = redact_sensitive_text(record["command"], code_file=True, force=True)
     directory = get_hermes_home() / "logs" / "process-results"
     try:
-        from iskra_constants import assert_named_profile_home_live
+        from hermes_constants import assert_named_profile_home_live
         assert_named_profile_home_live(directory)
         make_user_dir(directory, mode=0o700, parents=True, exist_ok=True)
         atomic_json_write(directory / f"{session.id}.json", record, mode=0o600)
@@ -92,7 +92,7 @@ def load_completed_results(prefix: str = "") -> dict:
     from gateway.session_context import get_session_env
     from tools.environments.sandbox_scope import hosted_scope
 
-    owner = get_session_env("ISKRA_SESSION_ID", "")
+    owner = get_session_env("HERMES_SESSION_ID", "")
     # A hosted agent's processes leave no receipt here and it sees no local one: never read or prune them.
     if not owner or hosted_scope() is not None:
         return {}

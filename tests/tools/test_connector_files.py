@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from iskra_constants import CONNECTOR_DOWNLOADS_SUBDIR, get_hermes_home
+from hermes_constants import CONNECTOR_DOWNLOADS_SUBDIR, get_hermes_home
 from tools.connectors.gateway import files
 from tools.connectors.gateway.bridge import connector_describe, run_remote
 from tools.connectors.gateway.client import ConnectorClient
@@ -89,7 +89,7 @@ class Storage:
 @pytest.fixture(autouse=True)
 def _fresh_schema_cache(monkeypatch):
     monkeypatch.setattr(files, "_FILE_INPUTS", {})
-    for name in ("ISKRA_MEDIA_DELIVERY_STRICT", "TERMINAL_ENV", "TERMINAL_DOCKER_VOLUMES", "TERMINAL_CWD"):
+    for name in ("HERMES_MEDIA_DELIVERY_STRICT", "TERMINAL_ENV", "TERMINAL_DOCKER_VOLUMES", "TERMINAL_CWD"):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -235,8 +235,8 @@ def test_a_replayed_file_without_a_link_passes_through():
 
 
 def test_strict_mode_refuses_a_fresh_file_but_resends_a_downloaded_one(tmp_path, monkeypatch):
-    monkeypatch.setenv("ISKRA_MEDIA_DELIVERY_STRICT", "1")
-    monkeypatch.setenv("ISKRA_MEDIA_TRUST_RECENT_FILES", "0")
+    monkeypatch.setenv("HERMES_MEDIA_DELIVERY_STRICT", "1")
+    monkeypatch.setenv("HERMES_MEDIA_TRUST_RECENT_FILES", "0")
     output = {"name": "invoice.pdf", "mimetype": "application/pdf", "url": DOWNLOAD_URL}
     downloaded = _execute(Gateway(data=output), Storage(content=b"%PDF received"), {"id": "1"})["response"]["path"]
 

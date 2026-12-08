@@ -20,7 +20,7 @@ out = Path(args.output).resolve()
 out.mkdir(parents=True, exist_ok=False)
 home = Path(tempfile.mkdtemp(prefix='history-'+tag+'-', dir=out))
 os.environ['HOME'] = str(home)
-os.environ['ISKRA_HOME'] = str(home)
+os.environ['HERMES_HOME'] = str(home)
 from persistence.conversation.messages import NewMessage
 from persistence.conversation.sessions import NewSession
 from persistence_assembly import open_persistence, profile_scope
@@ -36,8 +36,8 @@ with open_persistence(profile_scope(home=home), eager=True) as store:
     store.messages.append('history-control', NewMessage(role='user', content='CONTROL_USER'))
     store.messages.append('history-control', NewMessage(role='assistant', content='CONTROL_REPLY'))
 env = {k: v for k, v in os.environ.items() if k in ['PATH', 'HOME', 'LANG', 'USER', 'VIRTUAL_ENV']}
-env.update(HOME=str(home), ISKRA_HOME=str(home), ISKRA_DASHBOARD_SESSION_TOKEN='history-fixture-token', PYTHONPATH=repo, ISKRA_NONINTERACTIVE='1')
-cmd=[sys.executable, '-m', 'iskra_cli.main', 'serve', '--host', '127.0.0.1', '--port', str(args.port), '--isolated']
+env.update(HOME=str(home), HERMES_HOME=str(home), HERMES_DASHBOARD_SESSION_TOKEN='history-fixture-token', PYTHONPATH=repo, HERMES_NONINTERACTIVE='1')
+cmd=[sys.executable, '-m', 'hermes_cli.main', 'serve', '--host', '127.0.0.1', '--port', str(args.port), '--isolated']
 log=open(out/(tag+'-serve.log'),'w',encoding='utf-8')
 p=subprocess.Popen(cmd,cwd=repo,env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
 frames=[]

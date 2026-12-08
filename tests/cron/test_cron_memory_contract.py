@@ -66,11 +66,11 @@ def _run_job_patches(tmp_path):
     base = [
         patch("cron.scheduler._hermes_home", tmp_path),
         patch("cron.scheduler_delivery._resolve_origin", return_value=None),
-        patch("iskra_cli.env_loader.load_hermes_dotenv"),
-        patch("iskra_cli.env_loader.reset_secret_source_cache"),
+        patch("hermes_cli.env_loader.load_hermes_dotenv"),
+        patch("hermes_cli.env_loader.reset_secret_source_cache"),
         patch("persistence_assembly.open_persistence", return_value=fake_db),
         patch(
-            "iskra_cli.runtime_provider.resolve_runtime_provider",
+            "hermes_cli.runtime_provider.resolve_runtime_provider",
             return_value={
                 "api_key": "test-key",
                 "base_url": "https://example.invalid/v1",

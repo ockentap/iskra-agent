@@ -636,7 +636,7 @@ async def test_profile_command_reports_source_stamped_profile(monkeypatch, tmp_p
     )
     runner = _make_runner(session_entry)
     runner.config.multiplex_profiles = True
-    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
     event = _make_event("/profile")
     event.source.profile = "milo"
@@ -647,7 +647,7 @@ async def test_profile_command_reports_source_stamped_profile(monkeypatch, tmp_p
     # The reply renders display_hermes_home() for the routed profile, which abbreviates a home
     # under $HOME to ``~/…``; compare against the same rendering rather than the raw path.
     from gateway.run import _profile_runtime_scope
-    from iskra_constants import display_hermes_home
+    from hermes_constants import display_hermes_home
 
     with _profile_runtime_scope(profile_home):
         expected_home = display_hermes_home()
@@ -696,7 +696,7 @@ async def test_context_command_keeps_configured_window_without_resident_agent():
     with patch("gateway.run._load_gateway_config", return_value=config), patch(
         "gateway.run._resolve_runtime_agent_kwargs", return_value=runtime
     ), patch(
-        "iskra_cli.config.get_compatible_custom_providers",
+        "hermes_cli.config.get_compatible_custom_providers",
         return_value=config["custom_providers"],
     ), patch(
         "agent.model_metadata.get_model_context_length",

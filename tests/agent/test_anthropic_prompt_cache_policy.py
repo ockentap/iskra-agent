@@ -282,9 +282,9 @@ class TestThirdPartyAnthropicGateway:
                 """
             )
         )
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         # load_config's cache is keyed by resolved config path, so pointing
-        # ISKRA_HOME at a fresh tempdir needs no cache invalidation.
+        # HERMES_HOME at a fresh tempdir needs no cache invalidation.
         agent = _make_agent(
             provider="custom:anthropic-proxy",
             base_url="https://gateway.example.com/anthropic",
@@ -357,7 +357,7 @@ class TestCustomProviderOpenAIWireCapability:
             pytest.fail("unrelated built-in route performed custom capability lookup")
 
         monkeypatch.setattr(
-            "iskra_cli.config.get_custom_provider_model_capability",
+            "hermes_cli.config.get_custom_provider_model_capability",
             unexpected_lookup,
         )
 
@@ -410,7 +410,7 @@ class TestCustomProviderOpenAIWireCapability:
         must stay off the network: get_provider must be called with
         allow_network=False so a cold models.dev cache cannot trigger a
         foreground registry download from the send path."""
-        import iskra_cli.providers as _providers
+        import hermes_cli.providers as _providers
 
         seen: list = []
         real_get_provider = _providers.get_provider
@@ -452,7 +452,7 @@ class TestCustomProviderOpenAIWireCapability:
                 """
             )
         )
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         agent = _make_agent(
             provider="edge-router",
             base_url="https://models.example.net/v1",

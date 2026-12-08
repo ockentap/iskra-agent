@@ -29,11 +29,11 @@ def _prepare_test_tools() -> tuple[Path, dict] | None:
     # node runs the TUI behind the dashboard's /api/pty; carry it when the
     # runner's store has it, or PM in the sandbox reports it not installed.
     names = ("uv", "python") + (("node",) if facts.get("node") else ())
-    if "node" not in names and os.environ.get("ISKRA_E2E_REQUIRE_TUI") == "1":
+    if "node" not in names and os.environ.get("HERMES_E2E_REQUIRE_TUI") == "1":
         # A node on PATH alone (actions/setup-node) is invisible to PM, so
         # every /api/pty chat would fail later with an opaque close 1011.
         raise AssertionError(
-            f"ISKRA_E2E_REQUIRE_TUI=1 but the PM store has no node: {source} "
+            f"HERMES_E2E_REQUIRE_TUI=1 but the PM store has no node: {source} "
             "(install it with setup-pm `toolchain: all`)"
         )
     records = {name: facts.get(name) for name in names}

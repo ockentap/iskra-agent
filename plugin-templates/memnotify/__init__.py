@@ -44,7 +44,7 @@ def _log_line(line: str) -> None:
 
 
 def _home() -> pathlib.Path:
-    return pathlib.Path(os.environ.get("ISKRA_HOME") or (pathlib.Path.home() / ".hermes"))
+    return pathlib.Path(os.environ.get("HERMES_HOME") or (pathlib.Path.home() / ".hermes"))
 
 
 def _stores() -> list[pathlib.Path]:
@@ -166,7 +166,7 @@ def _telegram_adapter():
         resolve = getattr(runner, "_authorization_adapter", None)
         if callable(resolve):
             try:
-                from iskra_cli.profiles import get_active_profile_name
+                from hermes_cli.profiles import get_active_profile_name
 
                 adapter = resolve(Platform.TELEGRAM, get_active_profile_name())
             except Exception:

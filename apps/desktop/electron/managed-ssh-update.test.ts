@@ -365,7 +365,7 @@ test.runIf(process.platform !== 'win32').each([0, 23])(
     try {
       await writeFile(
         launcher,
-        `#!${shell}\nprintf '%s\\n' "$@" "$ISKRA_HOME" "$ISKRA_UPDATE_CORRELATION_ID" "$ISKRA_UPDATE_ORIGIN_PROFILE" "$ISKRA_UPDATE_ORIGIN_HOME" "$ISKRA_UPDATE_OUTPUT_PATH"\nexit ${exitCode}\n`,
+        `#!${shell}\nprintf '%s\\n' "$@" "$HERMES_HOME" "$HERMES_UPDATE_CORRELATION_ID" "$HERMES_UPDATE_ORIGIN_PROFILE" "$HERMES_UPDATE_ORIGIN_HOME" "$HERMES_UPDATE_OUTPUT_PATH"\nexit ${exitCode}\n`,
         { encoding: 'utf8', mode: 0o700 }
       )
 
@@ -379,7 +379,7 @@ test.runIf(process.platform !== 'win32').each([0, 23])(
         CORRELATION
       )
 
-      const { stdout, stderr } = await exec(command, { shell, env: { ...process.env, HOME: home, ISKRA_HOME: home } })
+      const { stdout, stderr } = await exec(command, { shell, env: { ...process.env, HOME: home, HERMES_HOME: home } })
       const statusPath: string = path.join(home, `.update_exit_code.${CORRELATION}`)
       const logPath: string = path.join(home, 'logs', `desktop-update-${CORRELATION}.log`)
       let status: string | undefined
@@ -439,9 +439,9 @@ test('Windows managed launcher starts a hidden child and leaves exit 75 to the e
 
   assert.match(wrapper, /update --yes/)
   assert.doesNotMatch(wrapper, /update --yes --gateway/)
-  assert.match(wrapper, /ISKRA_UPDATE_WINDOWS_DETACHED/)
-  assert.match(wrapper, /ISKRA_UPDATE_TAURI_READY_PATH/)
-  assert.match(wrapper, /ISKRA_UPDATE_TAURI_OUTCOME_PATH/)
+  assert.match(wrapper, /HERMES_UPDATE_WINDOWS_DETACHED/)
+  assert.match(wrapper, /HERMES_UPDATE_TAURI_READY_PATH/)
+  assert.match(wrapper, /HERMES_UPDATE_TAURI_OUTCOME_PATH/)
   assert.match(wrapper, /\$rc -ne 75/)
   assert.match(wrapper, /\$handoffAccepted=/)
   assert.match(wrapper, new RegExp(`update_launch_intent\\.${CORRELATION}`))

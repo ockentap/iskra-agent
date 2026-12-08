@@ -14,7 +14,7 @@ import pytest
 @pytest.mark.parametrize("stream", [False, True], ids=["json", "sse"])
 @pytest.mark.parametrize("guard_continue", [False, True], ids=["tool-recovery", "intake-continue"])
 def test_recovery_is_request_only(tmp_path, monkeypatch, after_tool, parts, stream, guard_continue):
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text(
         "model:\n  supports_vision: true\n  context_length: 128000\n"
         "auxiliary:\n  title_generation:\n    enabled: false\n"

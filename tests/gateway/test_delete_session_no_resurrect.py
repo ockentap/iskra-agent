@@ -26,7 +26,7 @@ import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
-import iskra_constants
+import hermes_constants
 from gateway.config import GatewayConfig, Platform, PlatformConfig
 from gateway.platforms.api_server import APIServerAdapter
 from gateway.session import SessionEntry, SessionSource, SessionStore
@@ -47,8 +47,8 @@ def _source(user_id: str = "user-1") -> SessionSource:
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    """Isolated ISKRA_HOME so the store, its DB and the mirror all land in tmp."""
-    monkeypatch.setattr(iskra_constants, "get_hermes_home", lambda: tmp_path)
+    """Isolated HERMES_HOME so the store, its DB and the mirror all land in tmp."""
+    monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: tmp_path)
     return tmp_path
 
 
@@ -101,7 +101,7 @@ class TestOutOfProcessDeleteSelfHeals:
         db = store._persistence_for_key(key)
         assert session_row(db, entry.session_id) is not None
 
-        # Out-of-process hard delete (CLI `iskra sessions delete`, TUI): only the
+        # Out-of-process hard delete (CLI `hermes sessions delete`, TUI): only the
         # durable row goes; the gateway's in-memory index is untouched.
         removed = db.sessions.delete(entry.session_id, media_root=str(native_inputs_root()))
         after_sessions_removed(db, db.scope.profile_dir, removed, reason="delete", primary=entry.session_id,

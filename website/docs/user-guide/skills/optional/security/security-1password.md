@@ -14,10 +14,10 @@ Set up op CLI, sign in, and read or inject secrets.
 
 | | |
 |---|---|
-| Source | Optional — install with `iskra skills install official/security/1password` |
+| Source | Optional — install with `hermes skills install official/security/1password` |
 | Path | `optional-skills/security/1password` |
 | Version | `1.1.0` |
-| Author | arceus77-7, enhanced by Iskra |
+| Author | arceus77-7, enhanced by Hermes |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `security`, `secrets`, `1password`, `op`, `cli` |
@@ -25,7 +25,7 @@ Set up op CLI, sign in, and read or inject secrets.
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Iskra loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 :::
 
 # 1Password CLI
@@ -36,12 +36,12 @@ Use this skill when the user wants secrets managed through 1Password instead of 
 
 - 1Password account
 - 1Password CLI (`op`) installed
-- One of: desktop app integration or a Connect server for `op` in the Iskra terminal
-- `tmux` available for stable authenticated sessions during Iskra terminal calls (desktop app flow only)
+- One of: desktop app integration or a Connect server for `op` in the Hermes terminal
+- `tmux` available for stable authenticated sessions during Hermes terminal calls (desktop app flow only)
 
-Iskra never passes `OP_SERVICE_ACCOUNT_TOKEN` to the terminal or `execute_code`, even when it is in
+Hermes never passes `OP_SERVICE_ACCOUNT_TOKEN` to the terminal or `execute_code`, even when it is in
 `.env` or `terminal.env_passthrough`: it unlocks every secret the service account can read. A service
-account is still the right way to feed provider keys to Iskra itself (`iskra secrets onepassword setup`).
+account is still the right way to feed provider keys to Hermes itself (`hermes secrets onepassword setup`).
 
 ## When to Use
 
@@ -53,12 +53,12 @@ account is still the right way to feed provider keys to Iskra itself (`iskra sec
 
 ## Authentication Methods
 
-### Service Account (Iskra's own secret resolution, or your own shell)
+### Service Account (Hermes's own secret resolution, or your own shell)
 
-A service-account token in `${ISKRA_HOME:-~/.hermes}/.env` lets Iskra resolve `op://` references for
-its own provider keys at startup (`iskra secrets onepassword setup`). It is stripped from the processes the
-agent spawns, so `op` run through the Iskra terminal does not see it. To use the token with `op`
-directly, run those commands in your own shell, outside Iskra:
+A service-account token in `${HERMES_HOME:-~/.hermes}/.env` lets Hermes resolve `op://` references for
+its own provider keys at startup (`hermes secrets onepassword setup`). It is stripped from the processes the
+agent spawns, so `op` run through the Hermes terminal does not see it. To use the token with `op`
+directly, run those commands in your own shell, outside Hermes:
 
 ```bash
 export OP_SERVICE_ACCOUNT_TOKEN="your-token-here"
@@ -101,16 +101,16 @@ op --version
 
 3. Choose an auth method above and configure it.
 
-## Iskra Execution Pattern (desktop app flow)
+## Hermes Execution Pattern (desktop app flow)
 
-Iskra terminal commands are non-interactive by default and can lose auth context between calls.
+Hermes terminal commands are non-interactive by default and can lose auth context between calls.
 For reliable `op` use with desktop app integration, run sign-in and secret operations inside a dedicated tmux session.
 
 Note: a service-account token is never available here (see Requirements), so headless `op` use from the
-Iskra terminal needs a Connect server instead.
+Hermes terminal needs a Connect server instead.
 
 ```bash
-SOCKET_DIR="${TMPDIR:-${ISKRA_HOME:-$HOME/.hermes}/cache/scratch}/hermes-tmux-sockets"
+SOCKET_DIR="${TMPDIR:-${HERMES_HOME:-$HOME/.hermes}/cache/scratch}/hermes-tmux-sockets"
 mkdir -p "$SOCKET_DIR"
 SOCKET="$SOCKET_DIR/hermes-op.sock"
 SESSION="op-auth-$(date +%Y%m%d-%H%M%S)"
@@ -165,12 +165,12 @@ op run -- sh -c '[ -n "$DB_PASSWORD" ] && echo "DB_PASSWORD is set" || echo "DB_
 - Never print raw secrets back to user unless they explicitly request the value.
 - Prefer `op run` / `op inject` instead of writing secrets into files.
 - If command fails with "account is not signed in", run `op signin` again in the same tmux session.
-- If desktop app integration is unavailable (headless/CI), use a Connect server from the Iskra terminal; a service-account token only works in the user's own shell or for Iskra's own `op://` resolution.
+- If desktop app integration is unavailable (headless/CI), use a Connect server from the Hermes terminal; a service-account token only works in the user's own shell or for Hermes's own `op://` resolution.
 
 ## CI / Headless note
 
-For non-interactive use outside Iskra, authenticate with `OP_SERVICE_ACCOUNT_TOKEN` and avoid interactive
-`op signin`. Service accounts require CLI v2.18.0+. Inside the Iskra terminal, use a Connect server.
+For non-interactive use outside Hermes, authenticate with `OP_SERVICE_ACCOUNT_TOKEN` and avoid interactive
+`op signin`. Service accounts require CLI v2.18.0+. Inside the Hermes terminal, use a Connect server.
 
 ## References
 

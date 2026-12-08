@@ -169,12 +169,12 @@ class TestFireOverdueJobs:
     def test_estop_skips_sweep_and_next_sweep_after_resume_catches_up(
         self, tmp_cron_dir, tmp_path, monkeypatch
     ):
-        """`iskra pause` must silence the backstop too — otherwise it force-fires every job
-        that ESTOP held back. Nothing to unwind: the first sweep after `iskra resume`
+        """`hermes pause` must silence the backstop too — otherwise it force-fires every job
+        that ESTOP held back. Nothing to unwind: the first sweep after `hermes resume`
         catches up through the ordinary claim_fire path."""
         from agent import estop
 
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         estop._logged_components.clear()
         job = create_job(prompt="p", schedule="every 1h")
         _park_in_past(job["id"], minutes=30)

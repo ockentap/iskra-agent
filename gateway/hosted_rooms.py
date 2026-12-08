@@ -306,7 +306,7 @@ def default_db_path(home: Path | None = None) -> Path:
     session store writable.
     """
     if home is None:
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
         home = get_hermes_home()
     home = Path(home)
     return (home.parent.parent if home.parent.name == "profiles" else home) / "shared-state.db"
@@ -314,7 +314,7 @@ def default_db_path(home: Path | None = None) -> Path:
 
 def local_authority_gateway_id() -> str:
     """Return the stable server-owned identity for hosted-room authority."""
-    from iskra_cli.install_identity import get_install_id
+    from hermes_cli.install_identity import get_install_id
     install_id = get_install_id()
     if not install_id:
         raise HostedRoomError("stable gateway install identity is unavailable")

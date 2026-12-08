@@ -27,7 +27,7 @@ def ensure_install_id(config: dict[str, Any]) -> str:
         return existing
     minted = str(uuid.uuid4())
     try:
-        from iskra_cli.config import load_config, save_config
+        from hermes_cli.config import load_config, save_config
         fresh = load_config()
         if isinstance(fresh, dict):
             slot = fresh.setdefault("monitoring", {})

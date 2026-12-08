@@ -1,11 +1,11 @@
-# Plugins the Iskra fork installs into every home at first boot.
+# Plugins the Hermes fork installs into every home at first boot.
 #
 # Each name is a plugin-catalog entry; it is installed at the catalog's pinned sha and
-# enabled, once per home, by `python -m iskra_cli.fork_defaults ensure` (the Docker
+# enabled, once per home, by `python -m hermes_cli.fork_defaults ensure` (the Docker
 # stage2 hook runs it before the gateway starts). Only needed for plugins the catalog
 # cannot mark `default: true` itself — that flag is reserved for official/verified tiers.
 #
-# A settled install is recorded under $ISKRA_HOME/state/fork-defaults.json, so removing
+# A settled install is recorded under $HERMES_HOME/state/fork-defaults.json, so removing
 # or disabling the plugin later sticks across restarts and updates.
 #
 # memory-shaper: dynmem — the keyword-index memory architecture (routing index in the

@@ -74,10 +74,10 @@ def _resolve_gateway_exit_verdict(runner, signal_initiated_shutdown: bool) -> bo
     return True
 
 # Windows has no bash/setsid chain: a tiny detached Python watcher waits for the gateway PID to
-# exit (bounded), then spawns ``iskra gateway restart``.
+# exit (bounded), then spawns ``hermes gateway restart``.
 _WINDOWS_RESTART_WATCHER = """
 import os, subprocess, sys, time
-from iskra_cli._subprocess_compat import windows_detach_flags_without_breakaway
+from hermes_cli._subprocess_compat import windows_detach_flags_without_breakaway
 pid = int(sys.argv[1])
 restart_after_s = float(sys.argv[2])
 cmd = sys.argv[3:]
@@ -800,7 +800,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
         )
         logger.warning(
             "%s paused after %d consecutive failures (%s) — fix the underlying issue then run `/platforms "
-            "resume %s` to retry, or `iskra gateway restart` to restart the gateway.",
+            "resume %s` to retry, or `hermes gateway restart` to restart the gateway.",
             platform.value, info.get("attempts", 0), info["pause_reason"], platform.value,
         )
 
@@ -1347,7 +1347,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
     # Restart orchestration
     @staticmethod
     def _restart_watcher_env() -> dict:
-        """Watcher env minus ``_ISKRA_GATEWAY`` (else the CLI's self-restart guard refuses; gateway stays down).
+        """Watcher env minus ``_HERMES_GATEWAY`` (else the CLI's self-restart guard refuses; gateway stays down).
 
         The host multiplexer is respawned with ``host_gateway_child_env`` (default-root
         secrets plus available launch stamps, not ``os.environ.copy()``). A standalone
@@ -1355,7 +1355,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
         already on the default root, is the host.
         """
         from gateway.config_loader import drop_bridged_env
-        from iskra_constants import get_default_hermes_root, get_hermes_home
+        from hermes_constants import get_default_hermes_root, get_hermes_home
         from tools.environments.local import gateway_child_env, host_gateway_child_env
 
         home = get_hermes_home()
@@ -1392,7 +1392,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
         else:
             watcher_env = gateway_child_env(home)
         watcher_env = drop_bridged_env(watcher_env)
-        watcher_env.pop("_ISKRA_GATEWAY", None)
+        watcher_env.pop("_HERMES_GATEWAY", None)
         from gateway.restart_watcher_env import keep_running_checkout_importable
         return keep_running_checkout_importable(watcher_env)
 
@@ -1400,7 +1400,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
     def _spawn_windows_restart_watcher(hermes_cmd: list, current_pid: int, restart_after_s: float) -> None:
         """Spawn the detached Windows watcher (``python -c``), retrying once without job breakaway."""
         import subprocess
-        from iskra_cli._subprocess_compat import (
+        from hermes_cli._subprocess_compat import (
             windows_detach_flags_without_breakaway, windows_detach_popen_kwargs
         )
         watcher_env = GatewayShutdownMixin._restart_watcher_env()
@@ -1411,13 +1411,13 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
             inherited = os.environ.get("VIRTUAL_ENV")
             if inherited:
                 watcher_env["VIRTUAL_ENV"] = inherited
-        from iskra_cli._startup_fast import project_root_str
+        from hermes_cli._startup_fast import project_root_str
         project_root = Path(project_root_str())
         # Console python (NOT pythonw.exe) under CREATE_NO_WINDOW: the watcher owns one hidden console its
-        # `iskra gateway restart` child inherits; a console-less watcher makes every descendant allocate a
+        # `hermes gateway restart` child inherits; a console-less watcher makes every descendant allocate a
         # visible conhost (#54220/#56747).
-        from iskra_cli._launchers import runtime_command
-        if hermes_cmd[1:] == ["-m", "iskra_cli.main"]:  # bootstrap drops PYTHONPATH: bind the respawn to this checkout too
+        from hermes_cli._launchers import runtime_command
+        if hermes_cmd[1:] == ["-m", "hermes_cli.main"]:  # bootstrap drops PYTHONPATH: bind the respawn to this checkout too
             hermes_cmd = runtime_command(project_root, python=hermes_cmd[0])
         watcher_argv = runtime_command(project_root,
             [str(current_pid), str(restart_after_s), *hermes_cmd, "gateway", "restart"],
@@ -1451,7 +1451,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
         import subprocess
         hermes_cmd = _resolve_hermes_bin()
         if not hermes_cmd:
-            logger.error("Could not locate iskra binary for detached /restart")
+            logger.error("Could not locate hermes binary for detached /restart")
             return
         if self._detached_restart_helper_started:
             return
@@ -1513,7 +1513,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
         an unreadable activity summary means "not wedged".
         """
         from gateway.run import _AGENT_PENDING_SENTINEL, _float_env
-        timeout = _float_env("ISKRA_AGENT_TIMEOUT", 1800)
+        timeout = _float_env("HERMES_AGENT_TIMEOUT", 1800)
         if timeout <= 0:
             return 0
 
@@ -1558,7 +1558,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
 
     def _describe_active_work(self) -> list:
         """One dict per in-flight work unit the restart wait is holding for, so an observer
-        (``iskra update``, ``iskra gateway status``) can name it instead of printing a bare count.
+        (``hermes update``, ``hermes gateway status``) can name it instead of printing a bare count.
 
         ``kind`` ∈ ``chat`` (session turn), ``cron`` (job id + external worker pid when the run was handed to a
         restart-safe scope), ``managed`` (session + worker pid when a worker holds it), ``api`` / ``deferred``
@@ -1619,7 +1619,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
         if not watchdog.start():
             return False
         self._systemd_watchdog = watchdog
-        watchdog.ready("Iskra Gateway running")
+        watchdog.ready("Hermes Gateway running")
         return True
 
     async def _stop_systemd_watchdog(self) -> None:

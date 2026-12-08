@@ -103,20 +103,20 @@ def _join_url(base: str, prefix: str) -> str:
 
 def _active_profile_name() -> str:
     try:
-        from iskra_cli.profiles import get_active_profile_name
+        from hermes_cli.profiles import get_active_profile_name
         return get_active_profile_name() or "default"
     except Exception:
-        return os.getenv("ISKRA_PROFILE", "default") or "default"
+        return os.getenv("HERMES_PROFILE", "default") or "default"
 
 
 def _profile_home(profile: str) -> Optional[str]:
     with contextlib.suppress(Exception):
-        from iskra_cli.profiles import get_profile_dir
+        from hermes_cli.profiles import get_profile_dir
         return str(get_profile_dir(profile))
     if profile and profile != "default":
         return os.path.expanduser(f"~/.hermes/profiles/{profile}")
     with contextlib.suppress(Exception):
-        from iskra_cli.config import get_hermes_home
+        from hermes_cli.config import get_hermes_home
         return str(get_hermes_home())
     return None
 
@@ -401,7 +401,7 @@ class A2AAdapter(BasePlatformAdapter):
         raw = extra.get("agents") or extra.get("served_agents")
         if raw is None:
             try:
-                from iskra_cli.config import load_config
+                from hermes_cli.config import load_config
                 cfg = load_config() or {}
             except Exception:
                 cfg = {}

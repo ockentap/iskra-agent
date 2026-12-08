@@ -18,11 +18,11 @@ import sys
 import threading
 from pathlib import Path
 
-from iskra_cli.process_identity import release_process_group_once_empty, spawn_owned
-from iskra_constants import get_hermes_home
+from hermes_cli.process_identity import release_process_group_once_empty, spawn_owned
+from hermes_constants import get_hermes_home
 
 from .method_ctx import bind_module
-from iskra_cli._startup_fast import project_root_str
+from hermes_cli._startup_fast import project_root_str
 
 
 def _prepend_tool_paths(env: dict[str, str]) -> dict[str, str]:
@@ -43,7 +43,7 @@ def _prepend_tool_paths(env: dict[str, str]) -> dict[str, str]:
 
 
 class _SlashWorker:
-    """Persistent IskraCLI subprocess for slash commands."""
+    """Persistent HermesCLI subprocess for slash commands."""
 
     def __init__(self, session_key: str, model: str, profile_home: str | None = None,
                  provider: str | None = None, base_url: str | None = None):
@@ -60,18 +60,18 @@ class _SlashWorker:
             + (["--provider", provider] if provider else []) \
             + (["--base-url", base_url] if base_url else [])
         self._closed = False
-        from iskra_cli._subprocess_compat import windows_hide_flags
+        from hermes_cli._subprocess_compat import windows_hide_flags
         # slash_worker runs the Hermes agent → needs provider credentials. Tier-1 secrets
         # (gateway/GitHub/infra) are still stripped (#29157). Global-remote / multi-profile sessions: the
         # worker must resolve config/skills/state against the session's profile home, not the gateway's
-        # launch ISKRA_HOME (#40677).
+        # launch HERMES_HOME (#40677).
         from tools.environments.local import served_profile_child_env
         from agent.secret_scope import is_multiplex_active
 
         # The worker runs the agent → needs provider credentials; tier-1 secrets (gateway/GitHub/
         # infra) are still stripped. A served profile's worker gets THAT profile's home + secrets and
         # none of the launch profile's .env / TERMINAL_* residue, exactly what a standalone
-        # `iskra -p X` would load itself. The launch profile is a profile too: once the process hosts
+        # `hermes -p X` would load itself. The launch profile is a profile too: once the process hosts
         # a second home (multiplex flipped), its worker must name its own home or the fail-closed
         # no-target/no-scope path raises UnscopedSecretError (#115427).
         env = _prepend_tool_paths(served_profile_child_env(

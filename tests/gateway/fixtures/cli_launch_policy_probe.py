@@ -92,7 +92,7 @@ def probe(tmp_path):
     before = config.read_bytes()
     (home / 'SOUL.md').write_text('SOUL_LAUNCH_MARKER')
     env = hermes_child_env(('PATH', 'LANG', 'TZ', 'SYSTEMROOT'))
-    env.update(HOME=str(user), USERPROFILE=str(user), ISKRA_HOME=str(home), PYTHONPATH=str(root))
+    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(root))
     sessions, pids = {}, []
     keys = {'left': 'private-left-launch-token', 'right': 'private-right-launch-token'}
 

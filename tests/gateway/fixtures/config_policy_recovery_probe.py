@@ -31,7 +31,7 @@ def probe(tmp_path):
     config.write_text(json.dumps(cfg))
     before = config.read_bytes()
     env = hermes_child_env(('PATH', 'LANG', 'TZ', 'SYSTEMROOT'))
-    env.update(HOME=str(user), USERPROFILE=str(user), ISKRA_HOME=str(home), PYTHONPATH=str(root))
+    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(root))
     sessions, pids, snapshots = {}, [], {}
     params = {s: dict(request_id=s, cwd=str(home), model='gpt-5-' + s, provider='custom:' + s,
                      toolsets=[]) for s in keys}

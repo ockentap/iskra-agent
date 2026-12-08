@@ -10,9 +10,9 @@ import time
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
-from iskra_cli.plugins import PluginContext, PluginManager, PluginManifest
+from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
 from tui_gateway import server
 
 
@@ -22,7 +22,7 @@ def _write_plugin_config(tmp_path, monkeypatch, entry: dict) -> None:
     (hermes_home / "config.yaml").write_text(
         yaml.safe_dump({"plugins": {"entries": {"notify-plugin": entry}}})
     )
-    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
 
 def _context() -> tuple[PluginContext, PluginManager]:

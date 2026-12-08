@@ -21,7 +21,7 @@ from typing import Any, Iterable, Optional
 
 logger = logging.getLogger(__name__)
 
-SCALE_TO_ZERO_ENV = "ISKRA_SCALE_TO_ZERO"  # stamped by NAS when the Labs toggle is on
+SCALE_TO_ZERO_ENV = "HERMES_SCALE_TO_ZERO"  # stamped by NAS when the Labs toggle is on
 FLY_APP_NAME_ENV = "FLY_APP_NAME"  # Fly-injected identity; both needed for self_suspend_available()
 FLY_MACHINE_ID_ENV = "FLY_MACHINE_ID"
 # Local flaps (Fly Machines API) socket; POST .../suspend freezes THIS machine.
@@ -90,12 +90,12 @@ def is_idle(*, active_work_count: int, seconds_since_last_inbound: float,
 
 
 def dashboard_client_heartbeat_path(hermes_home: Optional[os.PathLike | str] = None):
-    """Path of the dashboard-client liveness marker under the process's own ISKRA_HOME.
+    """Path of the dashboard-client liveness marker under the process's own HERMES_HOME.
 
     One marker per process, never per profile scope: the gateway's idle watcher reads it with no
     override, so a socket served in a secondary profile's scope must stamp the same file."""
     if hermes_home is None:
-        from iskra_constants import get_process_hermes_home
+        from hermes_constants import get_process_hermes_home
         hermes_home = get_process_hermes_home()
     return Path(hermes_home) / DASHBOARD_CLIENT_HEARTBEAT_REL
 

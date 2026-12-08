@@ -1,7 +1,7 @@
 /**
  * `hermes://` deep-link registration. Every launch rewrites the OS handler (on Windows,
  * HKCU\Software\Classes\<protocol>), so a test or dev run of an unpackaged checkout would
- * repoint the user's installed handler at that checkout. `ISKRA_DESKTOP_SKIP_PROTOCOL_REGISTRATION=1`
+ * repoint the user's installed handler at that checkout. `HERMES_DESKTOP_SKIP_PROTOCOL_REGISTRATION=1`
  * (set by the E2E harnesses) leaves the OS registration untouched; deep links that arrive
  * through argv / second-instance still route normally.
  */
@@ -66,8 +66,8 @@ export function extractDeepLink(argv: unknown, schemes: readonly string[]): stri
 export function registerDeepLinkProtocol(options: DeepLinkProtocolOptions): void {
   const { app, protocol, env, defaultApp, argv, execPath, resolve, log } = options
 
-  if (env.ISKRA_DESKTOP_SKIP_PROTOCOL_REGISTRATION === '1') {
-    log(`[deeplink] ${protocol}:// registration skipped (ISKRA_DESKTOP_SKIP_PROTOCOL_REGISTRATION)`)
+  if (env.HERMES_DESKTOP_SKIP_PROTOCOL_REGISTRATION === '1') {
+    log(`[deeplink] ${protocol}:// registration skipped (HERMES_DESKTOP_SKIP_PROTOCOL_REGISTRATION)`)
 
     return
   }

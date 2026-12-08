@@ -47,10 +47,10 @@ API_KEY = "AIzaFakeGeminiKeyForHermesE2E0000000000"
 SKIP_SIGNATURES = frozenset({"skip_thought_signature_validator", "context_engineering_is_the_way_to_go"})
 # Hermes-side config for a home that talks to this fake: the user-facing provider id + model and the
 # key in ``.env`` (``model.base_url`` may pin another Google API version, e.g. ``.../v1``).
-ISKRA_ENV = {"GEMINI_API_KEY": API_KEY}
+HERMES_ENV = {"GEMINI_API_KEY": API_KEY}
 # This fake speaks the ``generateContent`` dialect only, so its homes pin the provider to it (Gemini 3+
 # defaults to the Interactions API).
-ISKRA_CONFIG = {"providers": {"gemini": {"gemini_api": "generate_content"}}}
+HERMES_CONFIG = {"providers": {"gemini": {"gemini_api": "generate_content"}}}
 
 
 def hermes_model(base_url: str | None = None, **extra: Any) -> dict[str, Any]:
@@ -476,7 +476,7 @@ class GeminiFake:
         return f"http://127.0.0.1:{self._server.server_address[1]}"
 
     def child_env(self) -> dict[str, str]:
-        """Env for the ``iskra`` child: route HTTPS through the proxy and trust the fake CA."""
+        """Env for the ``hermes`` child: route HTTPS through the proxy and trust the fake CA."""
         ca = str(self.ca_pem)
         return {"HTTPS_PROXY": self.proxy_url, "https_proxy": self.proxy_url,
                 "HTTP_PROXY": self.proxy_url, "http_proxy": self.proxy_url,
@@ -599,7 +599,7 @@ class GeminiFake:
                 if self.tunneled or host != GEMINI_HOST:
                     with fake._lock:
                         fake.refused_hosts.append(host)
-                    self.send_response(403, "Forbidden by iskra e2e fake proxy")
+                    self.send_response(403, "Forbidden by hermes e2e fake proxy")
                     self.send_header("Content-Length", "0")
                     self.end_headers()
                     self.close_connection = True

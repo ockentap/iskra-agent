@@ -5,10 +5,10 @@
  * `hermes update` against one.
  */
 
-const ISKRA_CLOUD_HOST_SUFFIXES = ['.agents.nousresearch.com', '.agents.staging-nousresearch.com']
+const HERMES_CLOUD_HOST_SUFFIXES = ['.agents.nousresearch.com', '.agents.staging-nousresearch.com']
 
 /** Why an update target is skipped: the platform updates it. */
-export const ISKRA_CLOUD_MANAGED = 'cloud-managed'
+export const HERMES_CLOUD_MANAGED = 'cloud-managed'
 
 export function isHermesCloudUrl(url: null | string | undefined): boolean {
   if (!url) {
@@ -18,7 +18,7 @@ export function isHermesCloudUrl(url: null | string | undefined): boolean {
   try {
     const host = new URL(url).hostname.toLowerCase()
 
-    return ISKRA_CLOUD_HOST_SUFFIXES.some(suffix => host.endsWith(suffix))
+    return HERMES_CLOUD_HOST_SUFFIXES.some(suffix => host.endsWith(suffix))
   } catch {
     return false
   }

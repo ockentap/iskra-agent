@@ -3,7 +3,7 @@
 Provider profiles can live in three places:
 
 1. Bundled plugins: ``plugins/model-providers/<name>/`` (shipped with hermes-agent)
-2. User plugins: ``$ISKRA_HOME/plugins/model-providers/<name>/``
+2. User plugins: ``$HERMES_HOME/plugins/model-providers/<name>/``
 3. Pip-installed plugins: distributions exposing a ``hermes_agent.plugins``
    entry point (``module:func`` callable or a self-registering ``module``)
 
@@ -13,7 +13,7 @@ Each plugin directory contains:
 
 Discovery is lazy: the first call to ``get_provider_profile()`` or
 ``list_providers()`` imports the bundled and pip-installed plugins once per
-process; the ``$ISKRA_HOME`` plugins of the profile home bound at lookup time
+process; the ``$HERMES_HOME`` plugins of the profile home bound at lookup time
 load into that home's own layer, so one process serving several profiles
 (multiplex gateway, Desktop ``serve``) resolves each profile's installs. User
 plugins override bundled plugins on name collision, so third parties can
@@ -47,7 +47,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from iskra_cli.plugins import get_bundled_plugins_dir
+from hermes_cli.plugins import get_bundled_plugins_dir
 from providers.base import ProviderProfile
 
 logger = logging.getLogger(__name__)
@@ -56,7 +56,7 @@ logger = logging.getLogger(__name__)
 _REGISTRY: dict[str, ProviderProfile] = {}
 _ALIASES: dict[str, str] = {}
 # Where the CURRENT registration of each name came from: "bundled" / "user" (a
-# ``$ISKRA_HOME`` plugin dir) / "runtime" (entry point, legacy module, direct call).
+# ``$HERMES_HOME`` plugin dir) / "runtime" (entry point, legacy module, direct call).
 _SOURCES: dict[str, str] = {}
 _current_source: str | None = None
 _PROVIDER_LIST_CACHE: list[ProviderProfile] | None = None
@@ -72,13 +72,13 @@ _PLUGIN_DIR_MTIME_TICK_NS = 2_000_000_000
 
 @dataclass
 class _HomeLayer:
-    """The ``$ISKRA_HOME/plugins`` providers of ONE profile home.
+    """The ``$HERMES_HOME/plugins`` providers of ONE profile home.
 
     One process serves many profiles (multiplex gateway, Desktop ``serve``) and each profile installs
     its own plugins, so user plugins are keyed by the home bound at lookup time instead of the home
     that happened to be bound at first discovery — that made a plugin installed in a secondary
     profile ``Unknown provider`` in Desktop while the same profile worked in a terminal (#88143).
-    ``stamps`` are the plugin dirs' mtimes: a directory added by ``iskra plugins install`` while the
+    ``stamps`` are the plugin dirs' mtimes: a directory added by ``hermes plugins install`` while the
     process runs changes them, and the next lookup imports it without a restart.
     """
     registry: dict[str, ProviderProfile] = field(default_factory=dict)
@@ -103,9 +103,9 @@ class _HomeLayer:
 
 _HOME_LAYERS: dict[str, _HomeLayer] = {}
 _HOME_LAYERS_LOCK = threading.Lock()
-# The layer a ``$ISKRA_HOME`` plugin import registers into. A ContextVar, not a module global:
+# The layer a ``$HERMES_HOME`` plugin import registers into. A ContextVar, not a module global:
 # two turn threads scanning two profile homes at once must not cross-register. Never a lock held
-# across the import itself — a thread mid-``import iskra_cli.auth`` (whose import calls
+# across the import itself — a thread mid-``import hermes_cli.auth`` (whose import calls
 # ``list_providers()``) would block on it while the scanning thread waits on that module's import lock.
 _REGISTRATION_TARGET: ContextVar[_HomeLayer | None] = ContextVar("_provider_registration_target", default=None)
 # Set by :func:`bundled_profiles`: registrations made in this context are collected, nothing else.
@@ -119,20 +119,20 @@ _BUNDLED_PLUGINS_DIR = get_bundled_plugins_dir() / "model-providers"
 
 
 def _sync_auth_registry() -> None:
-    """Mirror profiles into the ``iskra_cli`` snapshots (auth registry, picker catalog) that are loaded.
+    """Mirror profiles into the ``hermes_cli`` snapshots (auth registry, picker catalog) that are loaded.
 
-    ``iskra_cli.auth`` takes its own snapshot of ``list_providers()`` when it is imported. If a
+    ``hermes_cli.auth`` takes its own snapshot of ``list_providers()`` when it is imported. If a
     plugin's imports pull that module in while :func:`_discover_providers` is still running, the
     snapshot is partial and later plugins never reach the auth registry ("Unknown provider",
     #102123). Calling back into auth once discovery is complete closes that window. Looked up via
-    ``sys.modules`` on purpose: this layer must never import ``iskra_cli`` (that would run auth's
+    ``sys.modules`` on purpose: this layer must never import ``hermes_cli`` (that would run auth's
     top-level code mid-scan and risk a circular import). Never raises: registration must not fail
     because of the auth mirror.
     """
     for module, attr in (
-        ("iskra_cli.auth", "sync_plugin_provider_registry"),
-        ("iskra_cli.models_catalog_static", "sync_plugin_provider_catalog"),
-        ("iskra_cli.config_provider_env", "sync_registered_providers"),
+        ("hermes_cli.auth", "sync_plugin_provider_registry"),
+        ("hermes_cli.models_catalog_static", "sync_plugin_provider_catalog"),
+        ("hermes_cli.config_provider_env", "sync_registered_providers"),
     ):
         sync = getattr(sys.modules.get(module), attr, None)
         if sync is None:
@@ -147,9 +147,9 @@ def register_provider(profile: ProviderProfile) -> None:
     """Register a provider profile by name and aliases.
 
     Later registrations with the same name replace earlier ones — so user
-    plugins under ``$ISKRA_HOME/plugins/model-providers/`` can override
+    plugins under ``$HERMES_HOME/plugins/model-providers/`` can override
     bundled profiles without editing repo code. A registration made while a
-    ``$ISKRA_HOME`` plugin is being imported lands in that home's layer.
+    ``$HERMES_HOME`` plugin is being imported lands in that home's layer.
     """
     global _PROVIDER_LIST_CACHE, _REGISTRY_GENERATION
     collect = _COLLECT.get()
@@ -178,8 +178,8 @@ def register_provider(profile: ProviderProfile) -> None:
 def provider_source(name: str) -> str | None:
     """Discovery source of the profile currently registered under *name* (see ``_SOURCES``), or None.
 
-    ``"user"`` is what lets a ``$ISKRA_HOME`` plugin re-registering a bundled name win in
-    ``iskra_cli.auth.PROVIDER_REGISTRY`` too — a bundled profile never rewrites a built-in row.
+    ``"user"`` is what lets a ``$HERMES_HOME`` plugin re-registering a bundled name win in
+    ``hermes_cli.auth.PROVIDER_REGISTRY`` too — a bundled profile never rewrites a built-in row.
     """
     layer = _home_layer()
     canonical = layer.aliases.get(name) or _ALIASES.get(name, name)
@@ -202,7 +202,7 @@ _NAMED_CUSTOM_MEMO_NO_SIG = object()
 
 def _has_named_custom_provider(name: str, home: Path | None, hkey: str) -> bool:
     """``has_named_custom_provider`` memoized on the home's config cache version."""
-    from iskra_cli.config_backend import config_cache_version
+    from hermes_cli.config_backend import config_cache_version
 
     try:
         sig = config_cache_version(home / "config.yaml") if home is not None else None
@@ -215,7 +215,7 @@ def _has_named_custom_provider(name: str, home: Path | None, hkey: str) -> bool:
         _NAMED_CUSTOM_MEMO_SIG[hkey] = sig
     if name in memo:
         return memo[name]
-    from iskra_cli.runtime_provider_custom import has_named_custom_provider
+    from hermes_cli.runtime_provider_custom import has_named_custom_provider
 
     memo[name] = has_named_custom_provider(name)
     return memo[name]
@@ -295,7 +295,7 @@ def routed_model_rejects_vision_tool_messages(provider: str, model: str) -> bool
     # Routing aggregators accept a ``vendor/model`` identifier while the request is sent
     # to the aggregator; the target provider can have stricter message-shape support than
     # the aggregator's generic OpenAI-compatible transport profile.
-    from iskra_cli.providers import is_routing_aggregator
+    from hermes_cli.providers import is_routing_aggregator
     if not is_routing_aggregator(provider_name):
         return False
 
@@ -336,7 +336,7 @@ def profile_for_host(url: str, *, metadata: bool = False) -> ProviderProfile | N
     """The registered profile whose declared ``hostnames`` match *url*'s host (exact or subdomain).
 
     *metadata* also matches ``metadata_hostnames``. Resolved against the bound home's providers, so a
-    ``$ISKRA_HOME`` plugin installed after import (or in another profile) is seen; memoized per
+    ``$HERMES_HOME`` plugin installed after import (or in another profile) is seen; memoized per
     (home, host) until the registry changes, because wire paths ask on every request.
     """
     from agent.safe_worker_policy import safe_worker_enabled
@@ -366,7 +366,7 @@ def profile_for_host(url: str, *, metadata: bool = False) -> ProviderProfile | N
 
 def list_providers() -> list[ProviderProfile]:
     """Return all registered provider profiles (one per canonical name); the bound home's
-    ``$ISKRA_HOME`` plugins shadow process-wide profiles of the same name."""
+    ``$HERMES_HOME`` plugins shadow process-wide profiles of the same name."""
     from agent.safe_worker_policy import safe_worker_enabled
 
     if safe_worker_enabled():
@@ -411,7 +411,7 @@ def unlisted_provider_names() -> set[str]:
 def bound_profile_resolver():
     """``resolve(name) -> (home plugin profile, process-wide profile)`` for the home bound now.
 
-    *name* may be an alias. For process-wide mirrors read per home (``iskra_cli.auth``'s
+    *name* may be an alias. For process-wide mirrors read per home (``hermes_cli.auth``'s
     ``PROVIDER_REGISTRY``), so cheap enough per lookup: no discovery, no miss re-scan; only the
     periodic plugin-dir stamp check, skipped mid-scan so a plugin reading the mirror while it imports
     cannot re-enter its own scan.
@@ -442,7 +442,7 @@ def refresh_bound_home() -> None:
 
 def _bound_home_layer() -> tuple[_HomeLayer, Path | None, str]:
     try:
-        from iskra_constants import get_hermes_home, hermes_home_key
+        from hermes_constants import get_hermes_home, hermes_home_key
 
         home = Path(get_hermes_home())
         key = hermes_home_key(home)
@@ -500,7 +500,7 @@ def _skipped_plugin_enabled(layer: _HomeLayer) -> bool:
     """Whether ``plugins.disabled`` moved since a scan skipped a plugin; config is read only in that case."""
     if layer.disabled is None:
         return False
-    from iskra_cli.plugins_discovery import _get_disabled_plugins
+    from hermes_cli.plugins_discovery import _get_disabled_plugins
 
     return frozenset(_get_disabled_plugins()) != layer.disabled
 
@@ -522,9 +522,9 @@ def _plugin_dir_stamps_settled(stamps: tuple) -> bool:
 
 
 def _user_plugins_dir() -> Path | None:
-    """Return ``$ISKRA_HOME/plugins/model-providers/`` if it exists."""
+    """Return ``$HERMES_HOME/plugins/model-providers/`` if it exists."""
     try:
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
 
         d = get_hermes_home() / "plugins" / "model-providers"
         return d if d.is_dir() else None
@@ -533,14 +533,14 @@ def _user_plugins_dir() -> Path | None:
 
 
 def _installed_plugins_dir() -> Path | None:
-    """Return ``$ISKRA_HOME/plugins/`` if it exists.
+    """Return ``$HERMES_HOME/plugins/`` if it exists.
 
-    This is where ``iskra plugins install`` clones a plugin — flat, one
+    This is where ``hermes plugins install`` clones a plugin — flat, one
     directory per plugin, NOT under ``model-providers/``. See
     :func:`_discover_installed_provider_plugins`.
     """
     try:
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
 
         d = get_hermes_home() / "plugins"
         return d if d.is_dir() else None
@@ -559,7 +559,7 @@ def _manifest_field(plugin_dir: Path, key: str) -> str | None:
             text = manifest.read_text(encoding="utf-8", errors="replace")
         except OSError:
             return None
-        from iskra_yaml import YAMLError
+        from hermes_yaml import YAMLError
         from utils import fast_safe_load
         try:
             data = fast_safe_load(text)
@@ -588,8 +588,8 @@ def _declares_model_provider_kind(plugin_dir: Path) -> bool:
 def _scan_home_layer(layer: _HomeLayer, key: str) -> None:
     """Import the bound home's not-yet-imported provider plugins into *layer*.
 
-    ``$ISKRA_HOME/plugins/model-providers/<name>/`` first, then plugins cloned flat by
-    ``iskra plugins install`` into ``$ISKRA_HOME/plugins/<name>/`` that declare
+    ``$HERMES_HOME/plugins/model-providers/<name>/`` first, then plugins cloned flat by
+    ``hermes plugins install`` into ``$HERMES_HOME/plugins/<name>/`` that declare
     ``kind: model-provider`` (PluginManager owns every other kind there). Per-home module names
     let two profiles carry the same plugin without aliasing each other's registrations.
     """
@@ -617,7 +617,7 @@ def _scan_home_layer(layer: _HomeLayer, key: str) -> None:
 def _plugin_disabled(plugin_dir: Path) -> bool:
     """Whether ``plugins.disabled`` names this plugin, so its import-time code never runs (#137671).
     Names mirror ``gate_manifest``: the manifest name, the dir, and ``model-providers/<dir>``."""
-    from iskra_cli.plugins import _get_disabled_plugins
+    from hermes_cli.plugins import _get_disabled_plugins
 
     disabled = _get_disabled_plugins()
     if not disabled:
@@ -636,14 +636,14 @@ def _plugin_recalled(plugin_dir: Path) -> bool:
     recalled after it was installed stops loading here as it does in the general loader (``gate_manifest``),
     through the same offline check, which honours an install made with ``--allow-removed``. The refusal is
     the dir's recorded load error (``plugin_load_error``)."""
-    from iskra_cli.plugins_cmd_catalog import installed_plugin_removal
+    from hermes_cli.plugins_cmd_catalog import installed_plugin_removal
 
     name = _manifest_field(plugin_dir, "name") or plugin_dir.name
     removed = installed_plugin_removal(name, plugin_dir)
     if removed is None:
         return False
     error = f"removed from the Hermes plugin catalog: {removed.reason or 'no reason recorded'}"
-    logger.warning("Refusing to load provider plugin '%s' — %s; run `iskra plugins remove`", name, error)
+    logger.warning("Refusing to load provider plugin '%s' — %s; run `hermes plugins remove`", name, error)
     layer = _REGISTRATION_TARGET.get()
     if layer is not None:
         layer.errors[plugin_dir.name] = error
@@ -676,7 +676,7 @@ def _import_plugin_dir(plugin_dir: Path, source: str, *, home_key: str = "") -> 
 
 
 def _import_user_plugin_dir(plugin_dir: Path, source: str, module_name: str) -> None:
-    """Import a ``$ISKRA_HOME`` plugin: into the layer being scanned through ``providers.plugin_reload``,
+    """Import a ``$HERMES_HOME`` plugin: into the layer being scanned through ``providers.plugin_reload``,
     which also swaps in an updated tree whole (#153300); outside a scan (``plugin_dev``) directly."""
     if _REGISTRATION_TARGET.get() is not None:
         from providers.plugin_reload import import_into_layer
@@ -687,7 +687,7 @@ def _import_user_plugin_dir(plugin_dir: Path, source: str, module_name: str) -> 
 
 def _import_user_module(plugin_dir: Path, source: str, module_name: str, code_dir: Path | None = None) -> None:
     """*code_dir*: where in-process code is imported from (a frozen copy of *plugin_dir*), default the dir."""
-    from iskra_cli.plugin_isolation import ISOLATION_HOST, isolation_mode
+    from hermes_cli.plugin_isolation import ISOLATION_HOST, isolation_mode
     if isolation_mode() == ISOLATION_HOST:  # the plugin's code runs in the plugin host
         _import_hosted_plugin_dir(plugin_dir, source, module_name, code_dir=code_dir)
     else:
@@ -701,7 +701,7 @@ def _import_hosted_plugin_dir(plugin_dir: Path, source: str, module_name: str, *
     so it never takes its hosted siblings down with it. The host is keyed by *plugin_dir*; that in-process
     import reads *code_dir* (a frozen copy) when given."""
     global _current_source
-    from iskra_cli.plugin_host_profiles import load_hosted_profiles
+    from hermes_cli.plugin_host_profiles import load_hosted_profiles
     layer = _REGISTRATION_TARGET.get()
     if layer is not None and module_name in layer.hosted:
         return  # already imported into this home's layer
@@ -758,7 +758,7 @@ def _exec_plugin_module(plugin_dir: Path, source: str, module_name: str) -> None
 
 
 def _note_load_result(plugin_dir: Path, exc: BaseException | None) -> None:
-    """Record (or clear) a ``$ISKRA_HOME`` plugin's import error on the home layer importing it: the
+    """Record (or clear) a ``$HERMES_HOME`` plugin's import error on the home layer importing it: the
     general plugin manager lists a model-provider dir with no error, so this is the only record of why it
     registered nothing."""
     layer = _REGISTRATION_TARGET.get()
@@ -803,7 +803,7 @@ def _discover_entry_point_providers() -> None:
 
     Failures are swallowed per-entry (a broken third-party package must not
     break provider discovery) and logged at warning level. This scan runs
-    first, so filesystem plugins (bundled + ``$ISKRA_HOME``) keep their
+    first, so filesystem plugins (bundled + ``$HERMES_HOME``) keep their
     documented override precedence via last-writer-wins in
     ``register_provider()`` — a pip package cannot hijack a first-party
     provider name.
@@ -816,7 +816,7 @@ def _discover_entry_point_providers() -> None:
     # Same opt-in gate as the general PluginManager: only entry points named
     # in ``plugins.enabled`` load, and ``plugins.disabled`` always wins.
     try:
-        from iskra_cli.plugins import _get_disabled_plugins, _get_enabled_plugins
+        from hermes_cli.plugins import _get_disabled_plugins, _get_enabled_plugins
 
         enabled = _get_enabled_plugins()  # None = nothing enabled yet (opt-in default)
         disabled = _get_disabled_plugins()
@@ -843,7 +843,7 @@ def _discover_entry_point_providers() -> None:
                 "entry-point provider %r skipped: not enabled in config", ep.name
             )
             continue
-        from iskra_cli.plugin_isolation import in_process_import_refusal
+        from hermes_cli.plugin_isolation import in_process_import_refusal
         refusal = in_process_import_refusal(f"pip-installed model-provider plugin {ep.name!r}")
         if refusal:
             logger.warning("%s", refusal)
@@ -941,7 +941,7 @@ def _discover_providers() -> None:
       2. Legacy per-file modules at ``providers/<name>.py`` (back-compat)
 
     Each step imports its plugins, which call ``register_provider()`` at
-    module-level. Later steps win on name collision. ``$ISKRA_HOME`` plugins are
+    module-level. Later steps win on name collision. ``$HERMES_HOME`` plugins are
     per profile home and load through :func:`_home_layer` at lookup time.
     """
     from agent.safe_worker_policy import safe_worker_enabled
@@ -957,7 +957,7 @@ def _discover_providers() -> None:
         _run_discovery_steps()
     finally:
         _discovering = False
-        # iskra_cli.auth may have been imported by a plugin during discovery and snapshotted a
+        # hermes_cli.auth may have been imported by a plugin during discovery and snapshotted a
         # partial profile list — hand it the complete one (no-op unless auth is already loaded).
         _sync_auth_registry()
 
@@ -973,7 +973,7 @@ def _run_discovery_steps() -> None:
     #
     #    Discovered FIRST, i.e. lowest precedence: because
     #    ``register_provider()`` is last-writer-wins, running this before the
-    #    filesystem steps means a bundled or ``$ISKRA_HOME`` profile of the
+    #    filesystem steps means a bundled or ``$HERMES_HOME`` profile of the
     #    same name always overrides a pip-installed one. That prevents a
     #    third-party package from silently hijacking a first-party provider
     #    name (e.g. ``openrouter``) while still letting pip packages add

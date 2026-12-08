@@ -1,11 +1,11 @@
 """Ink's Python helpers boot PM's committed dependency generation themselves (regression for #138878).
 
 Ink runs ``ui-tui/scripts/gateway_bootstrap.py`` (``localGatewayBootstrap.ts``) and
-``ui-tui/scripts/clipboard_image.py`` (``imageAttachments.ts``) on ``ISKRA_PYTHON`` with
-``PYTHONPATH=<root>`` only. On a source install ``ISKRA_PYTHON`` is PM's store Python, which owns no
+``ui-tui/scripts/clipboard_image.py`` (``imageAttachments.ts``) on ``HERMES_PYTHON`` with
+``PYTHONPATH=<root>`` only. On a source install ``HERMES_PYTHON`` is PM's store Python, which owns no
 packages, so the launcher's own activation never reaches these children. Each child here runs with
 ``-S`` -- the test interpreter's site-packages are out of reach, exactly like the store Python's --
-and its dependencies are importable only through a generation committed in the temp ISKRA_HOME.
+and its dependencies are importable only through a generation committed in the temp HERMES_HOME.
 """
 
 from __future__ import annotations
@@ -42,17 +42,17 @@ def _commit_generation() -> None:
 
 
 def _ink_child(script: str, *args: str, scripts: Path = _SCRIPTS, **env: str) -> subprocess.CompletedProcess:
-    """Exactly what localGatewayBootstrap.ts runs: PYTHONPATH and ISKRA_PYTHON_SRC_ROOT name the Python root."""
+    """Exactly what localGatewayBootstrap.ts runs: PYTHONPATH and HERMES_PYTHON_SRC_ROOT name the Python root."""
     child_env = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"}
-    child_env.update(PYTHONPATH=str(_ROOT), ISKRA_PYTHON_SRC_ROOT=str(_ROOT), **env)
+    child_env.update(PYTHONPATH=str(_ROOT), HERMES_PYTHON_SRC_ROOT=str(_ROOT), **env)
     return subprocess.run([sys.executable, "-S", str(scripts / script), *args], cwd=_ROOT,
                           env=child_env, capture_output=True, text=True, timeout=60, check=False)
 
 
 def test_gateway_bootstrap_reaches_a_verdict_on_the_store_python():
     """With no owner running, discovery's fallback imports a dependency (gateway.status -> utils ->
-    iskra_yaml -> ruamel). The bootstrap must answer with its bounded gateway verdict, not die on
-    the import -- which left a fresh `iskra --tui` unable to start or recover a gateway at all."""
+    hermes_yaml -> ruamel). The bootstrap must answer with its bounded gateway verdict, not die on
+    the import -- which left a fresh `hermes --tui` unable to start or recover a gateway at all."""
     _commit_generation()
 
     child = _ink_child("gateway_bootstrap.py")
@@ -85,8 +85,8 @@ def test_packaged_gateway_bootstrap_boots_the_root_it_is_given_or_names_why_it_c
 def _store_python_child(script: str, *args: str) -> subprocess.CompletedProcess:
     """The helper on PM's store Python: a non-venv interpreter living under the runtime dir."""
     child_env = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"}
-    child_env.update(PYTHONPATH=str(_ROOT), ISKRA_PYTHON_SRC_ROOT=str(_ROOT),
-                     ISKRA_RUNTIME_DIR=str(Path(sys.base_prefix).resolve().parent))
+    child_env.update(PYTHONPATH=str(_ROOT), HERMES_PYTHON_SRC_ROOT=str(_ROOT),
+                     HERMES_RUNTIME_DIR=str(Path(sys.base_prefix).resolve().parent))
     python = getattr(sys, "_base_executable", sys.executable)
     return subprocess.run([python, "-S", str(_SCRIPTS / script), *args], cwd=_ROOT, env=child_env,
                           capture_output=True, text=True, timeout=60, check=False)
@@ -99,7 +99,7 @@ def test_store_python_without_a_generation_names_the_remedy():
     lines = bootstrap.stderr.strip().splitlines()
     assert bootstrap.returncode == 1
     assert lines[0] == "gateway unavailable: bootstrap_dependencies", bootstrap.stderr
-    assert lines[-1] == "gateway unavailable: run `iskra pm repair`, then restart the TUI", bootstrap.stderr
+    assert lines[-1] == "gateway unavailable: run `hermes pm repair`, then restart the TUI", bootstrap.stderr
 
 
 def test_clipboard_helper_without_a_generation_answers_false(tmp_path):

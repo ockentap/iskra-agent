@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from agent.skill_utils import EXCLUDED_SKILL_DIRS
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 
 _USAGE_TS_KEYS = ("last_activity_at", "last_used_at", "last_viewed_at", "last_patched_at", "created_at")
 
@@ -218,7 +218,7 @@ def _has_learning_signal(node: SkillNode) -> bool:
 def build_learning_graph() -> dict[str, Any]:
     """Full payload for the desktop learning panel: non-base skills with real
     learning signal (agent-created or used) plus memory chunks as graph nodes."""
-    from iskra_cli._startup_fast import project_root_str
+    from hermes_cli._startup_fast import project_root_str
     roots = [("base", Path(project_root_str()) / "skills"), ("profile", get_hermes_home() / "skills")]
     learned_skills = {
         name: node for name, node in build_skill_nodes(roots).items()

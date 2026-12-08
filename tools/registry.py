@@ -19,7 +19,7 @@ from contextvars import ContextVar, copy_context
 from pathlib import Path
 from typing import Callable, Dict, Iterable, List, Optional, Set
 
-from iskra_constants import hermes_home_key, normalize_scope
+from hermes_constants import hermes_home_key, normalize_scope
 from tools.context import hosted_tool_refusal, run_async
 
 logger = logging.getLogger(__name__)
@@ -199,7 +199,7 @@ _OVERRIDE_DENIED_MSG = (
 
 # ---- check_fn TTL cache ----------------------------------------------------
 # check_fns probe external state (Docker, Modal SDK, playwright) that changes on human
-# timescales, so results are cached ~30 s: env-var flips via ``iskra tools`` still land
+# timescales, so results are cached ~30 s: env-var flips via ``hermes tools`` still land
 # within a turn or two. Transient-failure suppression: a flapping probe (``docker version``
 # timing out under load) would silently strip a whole toolset from the agent being built —
 # most visibly a subagent reporting "Tool read_file does not exist" — so a failure within a
@@ -283,7 +283,7 @@ def check_fn_cache_scope() -> Optional[str]:
     per profile turn, so the canonical profile key is the boundary."""
     try:
         from agent.secret_scope import serves_routed_profile
-        from iskra_constants import get_hermes_home_override
+        from hermes_constants import get_hermes_home_override
         if not serves_routed_profile():
             return None
         override = get_hermes_home_override()
@@ -506,7 +506,7 @@ def _memo_check(fn: Callable, memo: dict[Callable, bool]) -> bool:
 
 
 def invalidate_check_fn_cache() -> None:
-    """Drop all cached ``check_fn`` results (after config changes like ``iskra tools enable``)."""
+    """Drop all cached ``check_fn`` results (after config changes like ``hermes tools enable``)."""
     global _check_fn_epoch
     with _check_fn_cache_lock:
         _check_fn_epoch += 1
@@ -534,7 +534,7 @@ class ToolRegistry:
 
     def __init__(self):
         self._tools: dict[str, ToolEntry] = {}  # built-in / process-global registrations
-        # Plugin overlays keyed by resolved ISKRA_HOME; a profile sees its overlay first.
+        # Plugin overlays keyed by resolved HERMES_HOME; a profile sees its overlay first.
         self._scoped_tools: dict[str, dict[str, ToolEntry]] = {}
         # Plugin namespace -> operator opt-in for built-in override (lifecycle-managed);
         # scope attribution stays durable after policy removal so delayed callbacks
@@ -954,7 +954,7 @@ class ToolRegistry:
 
     def get_definitions(self, tool_names: set[str], quiet: bool = False) -> list[dict]:
         """OpenAI-format schemas for the requested tools whose ``check_fn`` passes (or is
-        absent). Probes use the ~30 s TTL cache so ``iskra tools enable`` lands quickly."""
+        absent). Probes use the ~30 s TTL cache so ``hermes tools enable`` lands quickly."""
         result = []
         check_results: dict[Callable, bool] = {}
         entries_by_name = {entry.name: entry for entry in self._snapshot_entries()}

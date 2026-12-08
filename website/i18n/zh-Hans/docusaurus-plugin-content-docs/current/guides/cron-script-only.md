@@ -8,7 +8,7 @@ description: "完全跳过 LLM 的经典看门狗 cron 任务——脚本按计�
 
 有时你已经清楚地知道要发送什么消息。你不需要 agent 来推理——你只需要一个脚本按计时器运行，并将其输出（如有）发送到 Telegram / Discord / Slack / Signal。
 
-Iskra 将此称为**无 agent 模式**。这是去掉 LLM 的 cron 系统。
+Hermes 将此称为**无 agent 模式**。这是去掉 LLM 的 cron 系统。
 
 <!-- ascii-guard-ignore -->
 ```
@@ -45,13 +45,13 @@ Iskra 将此称为**无 agent 模式**。这是去掉 LLM 的 cron 系统。
 
 ## 通过聊天创建
 
-无 agent 模式的真正优势在于：agent 本身可以为你设置看门狗——无需编辑器、无需 shell、无需记忆 CLI 参数。你描述需求，Iskra 编写脚本、安排计划，并告知你何时触发。
+无 agent 模式的真正优势在于：agent 本身可以为你设置看门狗——无需编辑器、无需 shell、无需记忆 CLI 参数。你描述需求，Hermes 编写脚本、安排计划，并告知你何时触发。
 
 ### 示例对话
 
 > **你：** 每 5 分钟检查一次，如果内存超过 85% 就在 telegram 通知我
 >
-> **Iskra：** *（写入 `~/.hermes/scripts/memory-watchdog.sh`，然后以 `no_agent=true` 调用 `cronjob(...)`）*
+> **Hermes：** *（写入 `~/.hermes/scripts/memory-watchdog.sh`，然后以 `no_agent=true` 调用 `cronjob(...)`）*
 >
 > 已设置。每 5 分钟运行一次，仅在内存超过 85% 时告警 Telegram。脚本：`memory-watchdog.sh`。任务 ID：`abc123`。
 
@@ -85,7 +85,7 @@ cronjob(
 
 ### agent 为你决定的内容
 
-当你的请求类似"当 X 时告警我"或"每 N 分钟检查 Y，如果 Z 则通知我"，Iskra 的 `cronjob` 工具描述会指示它在消息内容完全由脚本决定时使用 `no_agent=True`。当请求需要推理时（*"总结新 issue"*、*"挑选最有趣的头条"*、*"起草一条友好提醒"*），则回退到普通的 LLM 驱动路径。
+当你的请求类似"当 X 时告警我"或"每 N 分钟检查 Y，如果 Z 则通知我"，Hermes 的 `cronjob` 工具描述会指示它在消息内容完全由脚本决定时使用 `no_agent=True`。当请求需要推理时（*"总结新 issue"*、*"挑选最有趣的头条"*、*"起草一条友好提醒"*），则回退到普通的 LLM 驱动路径。
 
 你不必自己指定 `--no-agent`。只需描述你想要的行为即可。
 
@@ -95,13 +95,13 @@ agent 可以用与创建任务相同的方式暂停、恢复、编辑和删除�
 
 > **你：** 今晚先停掉内存看门狗
 >
-> **Iskra：** *（调用 `cronjob(action='pause', job_id='abc123')`）*
+> **Hermes：** *（调用 `cronjob(action='pause', job_id='abc123')`）*
 >
-> 已暂停。说"重新开启"或执行 `iskra cron resume abc123` 可恢复。
+> 已暂停。说"重新开启"或执行 `hermes cron resume abc123` 可恢复。
 
 > **你：** 改成每 15 分钟一次
 >
-> **Iskra：** *（调用 `cronjob(action='update', job_id='abc123', schedule='every 15m')`）*
+> **Hermes：** *（调用 `cronjob(action='update', job_id='abc123', schedule='every 15m')`）*
 
 完整生命周期（创建 / 列出 / 更新 / 暂停 / 恢复 / 立即运行 / 删除）均可由 agent 操作，无需你学习任何 CLI 命令。
 
@@ -123,15 +123,15 @@ EOF
 chmod +x ~/.hermes/scripts/memory-watchdog.sh
 
 # 2. 调度任务
-iskra cron create "every 5m" \
+hermes cron create "every 5m" \
   --no-agent \
   --script memory-watchdog.sh \
   --deliver telegram \
   --name "memory-watchdog"
 
 # 3. 验证
-iskra cron list
-iskra cron run <job_id>    # 触发一次以测试
+hermes cron list
+hermes cron run <job_id>    # 触发一次以测试
 ```
 
 就这些。无 prompt（提示词），无技能，无模型。
@@ -164,44 +164,44 @@ iskra cron run <job_id>    # 触发一次以测试
 
 ### 使用你自己的 Python 环境
 
-默认情况下，Python cron 脚本运行在 Iskra 自身的 Python 环境中，该环境只包含 Iskra 自身的依赖——因此如果你的脚本 `import openpyxl`、数据库驱动或任何其他你安装的包，会因 `ModuleNotFoundError` 而失败。
+默认情况下，Python cron 脚本运行在 Hermes 自身的 Python 环境中，该环境只包含 Hermes 自身的依赖——因此如果你的脚本 `import openpyxl`、数据库驱动或任何其他你安装的包，会因 `ModuleNotFoundError` 而失败。
 
 你可以通过 `--interpreter` 让任务指向一个**用户自管的 venv**：
 
 ```bash
-# 1. 创建一个属于你自己的 venv——它在 Iskra 重装/重建后依然保留。
+# 1. 创建一个属于你自己的 venv——它在 Hermes 重装/重建后依然保留。
 uv venv ~/venvs/hermes-reporting --python 3.11
 uv pip install --python ~/venvs/hermes-reporting/bin/python openpyxl
 
 # 2. 用该解释器调度任务。
-iskra cron create "0 8 * * *" \
+hermes cron create "0 8 * * *" \
   --no-agent \
   --script daily-report.py \
   --interpreter ~/venvs/hermes-reporting/bin/python \
   --deliver telegram
 ```
 
-与 `--model` 一样，这是用户自有的设置：通过 `iskra cron create/edit` 设置；agent 的 `cronjob` 工具无法设置它。
+与 `--model` 一样，这是用户自有的设置：通过 `hermes cron create/edit` 设置；agent 的 `cronjob` 工具无法设置它。
 
 规则：
 
-- 该 venv 是**用户自管**的。Iskra 不会创建、冻结、恢复或向其中安装包——它只是调用你指定的路径。
+- 该 venv 是**用户自管**的。Hermes 不会创建、冻结、恢复或向其中安装包——它只是调用你指定的路径。
 - 路径必须是**绝对路径或以 `~` 开头**（例如 `~/venvs/reporting/bin/python3`）。像 `python3` 这样的裸名会被拒绝，因为它们在 `PATH` 变化时并不稳定。
 - 必须是 **Python 可执行文件**（`python`、`python3`、`python3.12` 等），符号链接的目标同样要求如此——`/bin/bash` 或其他解释器会被拒绝。
 - 仅对 **Python 脚本**生效。`.sh` / `.bash` 始终用 bash 运行，不受影响。
 - 这是任务级设置；当 `script` 或 `monitor_script` 是 Python 文件时都会使用它。
 - 解释器在**运行时**校验，而非创建时——cron 任务是长期存在的，venv 可能在你创建任务和它真正触发之间被重建或移动。缺失或不可执行的解释器会产生一个清晰的脚本失败，像其他错误一样被投递。
-- 之后想清除它：`iskra cron edit <job_id> --interpreter ""`。
+- 之后想清除它：`hermes cron edit <job_id> --interpreter ""`。
 
 ## 计划语法
 
 与所有其他 cron 任务相同：
 
 ```bash
-iskra cron create "every 5m"        # 间隔
-iskra cron create "every 2h"
-iskra cron create "0 9 * * *"       # 标准 cron：每天上午 9 点
-iskra cron create "30m"             # 单次：30 分钟后运行一次
+hermes cron create "every 5m"        # 间隔
+hermes cron create "every 2h"
+hermes cron create "0 9 * * *"       # 标准 cron：每天上午 9 点
+hermes cron create "30m"             # 单次：30 分钟后运行一次
 ```
 
 完整语法请参阅 [cron 功能参考](../user-guide/features/cron.md)。
@@ -225,13 +225,13 @@ iskra cron create "30m"             # 单次：30 分钟后运行一次
 ## 编辑与生命周期
 
 ```bash
-iskra cron list                                    # 查看所有任务
-iskra cron pause <job_id>                          # 停止触发，保留定义
-iskra cron resume <job_id>
-iskra cron edit <job_id> --schedule "every 10m"    # 调整频率
-iskra cron edit <job_id> --agent                   # 切换为 LLM 模式
-iskra cron edit <job_id> --no-agent --script …     # 切换回无 agent 模式
-iskra cron remove <job_id>                         # 删除任务
+hermes cron list                                    # 查看所有任务
+hermes cron pause <job_id>                          # 停止触发，保留定义
+hermes cron resume <job_id>
+hermes cron edit <job_id> --schedule "every 10m"    # 调整频率
+hermes cron edit <job_id> --agent                   # 切换为 LLM 模式
+hermes cron edit <job_id> --no-agent --script …     # 切换回无 agent 模式
+hermes cron remove <job_id>                         # 删除任务
 ```
 
 所有适用于 LLM 任务的操作（暂停、恢复、手动触发、投递目标变更）同样适用于无 agent 任务。
@@ -251,7 +251,7 @@ df -h / /home 2>/dev/null | awk -v t="$THRESHOLD" '
 EOF
 chmod +x ~/.hermes/scripts/disk-alert.sh
 
-iskra cron create "*/15 * * * *" \
+hermes cron create "*/15 * * * *" \
   --no-agent \
   --script disk-alert.sh \
   --deliver telegram \
@@ -264,11 +264,11 @@ iskra cron create "*/15 * * * *" \
 
 | 方式 | 运行内容 | 适用场景 |
 |----------|-----------|-------------|
-| `cronjob --no-agent`（本页） | 你的脚本，由 Iskra 调度 | 不需要推理的周期性看门狗 / 告警 / 指标 |
+| `cronjob --no-agent`（本页） | 你的脚本，由 Hermes 调度 | 不需要推理的周期性看门狗 / 告警 / 指标 |
 | `cronjob`（默认，LLM） | 带可选预检脚本的 agent | 消息内容需要对数据进行推理时 |
-| OS cron + `curl` 到 [webhook 订阅](../user-guide/messaging/webhooks.md) | 你的脚本，由 OS 调度 | 当 Iskra 本身可能不健康时（即被监控对象） |
+| OS cron + `curl` 到 [webhook 订阅](../user-guide/messaging/webhooks.md) | 你的脚本，由 OS 调度 | 当 Hermes 本身可能不健康时（即被监控对象） |
 
-对于必须在 **gateway 宕机时也能触发**的关键系统健康看门狗，请使用 OS 级 cron 配合 `curl` 调用 Iskra webhook 订阅（或任何外部告警端点）——这些作为独立 OS 进程运行，不依赖 Iskra 是否在线。当被监控对象是外部系统时，in-gateway 调度器才是正确选择。
+对于必须在 **gateway 宕机时也能触发**的关键系统健康看门狗，请使用 OS 级 cron 配合 `curl` 调用 Hermes webhook 订阅（或任何外部告警端点）——这些作为独立 OS 进程运行，不依赖 Hermes 是否在线。当被监控对象是外部系统时，in-gateway 调度器才是正确选择。
 
 ## 相关文档
 

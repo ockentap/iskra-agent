@@ -2,7 +2,7 @@
 
 Cron reloads ``fallback_providers`` from disk on every job. The gateway used to
 freeze ``self._fallback_model`` at process start, so a chain configured (or
-edited) after ``iskra gateway`` was already running never reached messaging
+edited) after ``hermes gateway`` was already running never reached messaging
 sessions — even though cron in the same process fell back correctly.
 
 These tests pin the reload + cached-agent apply helpers without driving the
@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from iskra_time import deadline_clock
+from hermes_time import deadline_clock
 
 
 def test_refresh_fallback_model_rereads_config(tmp_path, monkeypatch):

@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 import tui_gateway.server as srv
-from iskra_cli.dashboard_auth.ws_tickets import INTERNAL_PROVIDER, INTERNAL_USER_ID
+from hermes_cli.dashboard_auth.ws_tickets import INTERNAL_PROVIDER, INTERNAL_USER_ID
 from tools import bot_relay
 
 
@@ -25,7 +25,7 @@ def home(tmp_path, monkeypatch):
     h = tmp_path / ".hermes"
     (h / "profiles" / "ops").mkdir(parents=True)
     (h / "profiles" / "ops" / "config.yaml").write_text("{}\n")  # identity marker: a bare dir is no target
-    monkeypatch.setenv("ISKRA_HOME", str(h))
+    monkeypatch.setenv("HERMES_HOME", str(h))
     return h
 
 
@@ -105,7 +105,7 @@ def test_deliver_forwards_stable_id_to_target_profile_authority(home, monkeypatc
 
     def _fake_run(argv, *a, **k):
         # The server module's import-time update prefetch runs `git ...`; only
-        # a `iskra` spawn would be a delivery attempt.
+        # a `hermes` spawn would be a delivery attempt.
         if argv and argv[0] != "git":
             spawned.append(argv)
         return type("P", (), {"returncode": 0, "stdout": "", "stderr": ""})()
@@ -209,7 +209,7 @@ def test_deliver_accepts_a_sender_from_an_admitted_non_login_client(home, monkey
     """A caller with no identity, or one holding the ``?internal=`` credential, keeps its sender fields.
 
     NOT the Desktop: it mints a ws-ticket carrying the signed-in ``{user_id, provider}`` on every
-    gateway that requires sign-in (``iskra_cli/dashboard_auth/routes.py``), so it is a login
+    gateway that requires sign-in (``hermes_cli/dashboard_auth/routes.py``), so it is a login
     identity and takes the principal-author branch below."""
     from tools import bot_live_delivery as live
     forwarded = []
@@ -281,7 +281,7 @@ def test_deliver_restamps_relayed_sender_with_a_reply_safe_handle(home, monkeypa
 
 @pytest.mark.parametrize("subdir", ["profiles/ops", "dev"])
 def test_gateway_drains_the_mailbox_the_tools_write_to(tmp_path, monkeypatch, subdir):
-    """Both ends of the relay mailbox derive the install root from ISKRA_HOME with ONE formula.
+    """Both ends of the relay mailbox derive the install root from HERMES_HOME with ONE formula.
     The writer side (``message_agent``'s ``_hermes_root``) and the drain side
     (``methods_bot_relay._relay_root``) must agree for a ``profiles/<name>`` home AND for an
     arbitrary subdir of the native ``~/.hermes`` — a split here is silent non-delivery."""
@@ -291,7 +291,7 @@ def test_gateway_drains_the_mailbox_the_tools_write_to(tmp_path, monkeypatch, su
     monkeypatch.setenv("HOME", str(tmp_path))
     home = tmp_path / ".hermes" / subdir
     home.mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
 
     writer_root = _hermes_root(Path(_default_home()))
     target = {"profile": "scout", "handle": "scout", "connection_id": "cloud-1",

@@ -1,7 +1,7 @@
 """Offline real-worktree prompt prefix probe (no provider requests).
 
 Run with the checkout's Python and PROBE_OUT pointing at a new empty directory.
-The subprocesses use isolated HOME/ISKRA_HOME and a localhost dummy provider.
+The subprocesses use isolated HOME/HERMES_HOME and a localhost dummy provider.
 """
 
 import os, sys, json, subprocess, pathlib, hashlib, dataclasses
@@ -64,7 +64,7 @@ if len(sys.argv) == 1:
     env = hermes_child_env(
         ("PATH",),
         HOME=str(home),
-        ISKRA_HOME=str(hh),
+        HERMES_HOME=str(hh),
         PYTHONDONTWRITEBYTECODE="1",
         PYTHONPATH=str(SRC),
         PYTHONHASHSEED="0",

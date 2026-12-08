@@ -32,7 +32,7 @@ def served(tmp_path, monkeypatch):
     skill_dir.mkdir(parents=True)
     (skill_dir / "SKILL.md").write_text(
         "---\nname: demo-skill\ndescription: Demo.\n---\n# demo-skill\n\nDo the demo steps.\n", encoding="utf-8")
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     reset_skill_view_dedup()
     call = {"id": "call_skill", "type": "function",
             "function": {"name": "skill_view", "arguments": json.dumps({"name": "demo-skill"})}}

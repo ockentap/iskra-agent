@@ -1,6 +1,6 @@
 """Atomic writers must not resurrect a deleted named profile home.
 
-``iskra profile delete`` removes the tree and writes a tombstone under
+``hermes profile delete`` removes the tree and writes a tombstone under
 ``profiles/.deleted/<name>``. Background writers that still carry the dead
 profile as their Hermes home (reasoning-caps warm thread, models.dev refresh,
 gateway lifecycle ledger, MCP OAuth token writes, memory store mutations) used
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from iskra_constants import (
+from hermes_constants import (
     mark_named_profile_deleted,
     named_profile_home,
     set_hermes_home_override,
@@ -51,7 +51,7 @@ class TestAtomicWritersRefuseDeletedProfileHome:
         assert not profile.exists()
 
     def test_late_models_cache_save_after_delete(self, tmp_path):
-        from iskra_cli.models import _write_json_cache
+        from hermes_cli.models import _write_json_cache
 
         profile = _tombstoned_profile(tmp_path)
         token = set_hermes_home_override(profile)
@@ -66,7 +66,7 @@ class TestAtomicWritersRefuseDeletedProfileHome:
                     separators=(",", ":"),
                 )
         finally:
-            from iskra_constants import reset_hermes_home_override
+            from hermes_constants import reset_hermes_home_override
 
             reset_hermes_home_override(token)
         assert not profile.exists()
@@ -100,7 +100,7 @@ class TestAtomicWritersRefuseDeletedProfileHome:
             ):
                 store.add("memory", "entry")
         finally:
-            from iskra_constants import reset_hermes_home_override
+            from hermes_constants import reset_hermes_home_override
 
             reset_hermes_home_override(token)
         assert not profile.exists()

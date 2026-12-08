@@ -1,7 +1,7 @@
 """The Nous plane credential resolves under its own profile's secret scope when the gateway multiplexes.
 
 The Remote Config poller is a bare thread with no profile scope. Without a binding, the resolver's
-read of ``ISKRA_PORTAL_BASE_URL`` fails closed, the override counts as absent, the stored
+read of ``HERMES_PORTAL_BASE_URL`` fails closed, the override counts as absent, the stored
 non-production ``portal_base_url`` fails the host allowlist and the refresh token is sent to the
 production Portal (``invalid_grant`` -> the login is quarantined).
 """
@@ -23,7 +23,7 @@ OTHER = "https://portal.other-nousresearch.com"
 
 def _profile(home: Path, portal: str) -> Path:
     home.mkdir(parents=True, exist_ok=True)
-    (home / ".env").write_text(f"ISKRA_PORTAL_BASE_URL={portal}\n", encoding="utf-8")
+    (home / ".env").write_text(f"HERMES_PORTAL_BASE_URL={portal}\n", encoding="utf-8")
     nous = {"access_token": "expired-access", "refresh_token": f"refresh-for-{portal}",
             "client_id": "hermes-cli-vps", "portal_base_url": portal,
             "expires_at": "2000-01-01T00:00:00+00:00"}
@@ -35,16 +35,16 @@ def _profile(home: Path, portal: str) -> Path:
 @pytest.fixture
 def launch_home(tmp_path, monkeypatch):
     home = _profile(tmp_path / "hermes", STAGING)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
-    monkeypatch.setenv("ISKRA_SHARED_AUTH_DIR", str(tmp_path / "shared"))
-    monkeypatch.delenv("ISKRA_PORTAL_BASE_URL", raising=False)
+    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
+    monkeypatch.delenv("HERMES_PORTAL_BASE_URL", raising=False)
     monkeypatch.delenv("NOUS_PORTAL_BASE_URL", raising=False)
     return home
 
 
 @pytest.fixture
 def refreshes(monkeypatch):
-    from iskra_cli import auth, auth_nous
+    from hermes_cli import auth, auth_nous
 
     seen: list[tuple[str, str]] = []
 
@@ -116,7 +116,7 @@ def test_another_profiles_bound_scope_does_not_route_this_profiles_token(launch_
     set_multiplex_active(True)
     caplog.set_level(logging.WARNING)
 
-    bound = set_secret_scope({"ISKRA_PORTAL_BASE_URL": STAGING}, profile_home=str(launch_home))
+    bound = set_secret_scope({"HERMES_PORTAL_BASE_URL": STAGING}, profile_home=str(launch_home))
     try:
         credentials.plane_token(secondary)
         assert current_secret_scope_home() == str(launch_home)
@@ -129,7 +129,7 @@ def test_another_profiles_bound_scope_does_not_route_this_profiles_token(launch_
 
 def test_scope_is_reset_when_resolution_fails(launch_home, monkeypatch):
     from agent.secret_scope import current_secret_scope
-    from iskra_cli import auth
+    from hermes_cli import auth
 
     set_multiplex_active(True)
 
@@ -149,7 +149,7 @@ def test_scope_is_reset_when_resolution_fails(launch_home, monkeypatch):
 
 def test_home_and_scope_are_restored_when_the_scope_build_fails(launch_home, monkeypatch):
     from agent.secret_scope import current_secret_scope_home
-    from iskra_constants import get_hermes_home_override, reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import get_hermes_home_override, reset_hermes_home_override, set_hermes_home_override
     from tui_gateway import launch_profile_policy
 
     secondary = _profile(launch_home / "profiles" / "work", OTHER)
@@ -176,12 +176,12 @@ def test_launch_profile_keeps_its_env_only_override_frozen_at_activation(tmp_pat
     own: it survives later live-env mutation because the launch scope reads the frozen env."""
     home = _profile(tmp_path / "hermes", STAGING)
     (home / ".env").write_text("", encoding="utf-8")
-    monkeypatch.setenv("ISKRA_HOME", str(home))
-    monkeypatch.setenv("ISKRA_SHARED_AUTH_DIR", str(tmp_path / "shared"))
-    monkeypatch.setenv("ISKRA_PORTAL_BASE_URL", STAGING)
+    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
+    monkeypatch.setenv("HERMES_PORTAL_BASE_URL", STAGING)
     from tui_gateway.launch_profile_policy import activate_multi_profile_hosting
     activate_multi_profile_hosting()  # freezes the launch env
-    monkeypatch.setenv("ISKRA_PORTAL_BASE_URL", OTHER)  # poisoned afterwards
+    monkeypatch.setenv("HERMES_PORTAL_BASE_URL", OTHER)  # poisoned afterwards
 
     _in_fresh_thread(lambda: credentials.plane_token(home))
 
@@ -193,7 +193,7 @@ def test_secondary_never_borrows_the_launch_profiles_env_override(launch_home, m
     on the launch profile's process-env override."""
     secondary = _profile(launch_home / "profiles" / "work", "https://portal.nousresearch.com")
     (secondary / ".env").write_text("", encoding="utf-8")
-    monkeypatch.setenv("ISKRA_PORTAL_BASE_URL", STAGING)
+    monkeypatch.setenv("HERMES_PORTAL_BASE_URL", STAGING)
     set_multiplex_active(True)
 
     _in_fresh_thread(lambda: credentials.plane_token(secondary))
@@ -204,9 +204,9 @@ def test_secondary_never_borrows_the_launch_profiles_env_override(launch_home, m
 def test_single_profile_binds_nothing(launch_home, refreshes, monkeypatch):
     """Not multiplexing: no scope is bound and the process env still routes (unchanged behaviour)."""
     from agent.secret_scope import current_secret_scope
-    from iskra_cli import auth
+    from hermes_cli import auth
 
-    monkeypatch.setenv("ISKRA_PORTAL_BASE_URL", OTHER)
+    monkeypatch.setenv("HERMES_PORTAL_BASE_URL", OTHER)
     real = auth.resolve_nous_access_token
     scopes = []
 

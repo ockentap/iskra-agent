@@ -203,7 +203,7 @@ def test_room_agent_uses_target_policy_toolsets_and_turn_limit(monkeypatch):
     )
     monkeypatch.setattr("gateway.run._current_max_iterations", lambda: 999)
     monkeypatch.setattr(
-        "iskra_cli.tools_config._get_platform_tools",
+        "hermes_cli.tools_config._get_platform_tools",
         lambda *_: {"terminal", "file", "web"},
     )
     adapter = APIServerAdapter(PlatformConfig(enabled=True))
@@ -260,7 +260,7 @@ def test_policy_drift_requires_reauthorization_without_retry():
 
 
 def _two_profile_homes(tmp_path, monkeypatch) -> None:
-    """alpha is the launch/active home (``ISKRA_PROFILE=alpha``); beta is a served sibling."""
+    """alpha is the launch/active home (``HERMES_PROFILE=alpha``); beta is a served sibling."""
     root = tmp_path / ".hermes"
     for name, turns in (("alpha", 12), ("beta", 7)):
         home = root / "profiles" / name
@@ -269,14 +269,14 @@ def _two_profile_homes(tmp_path, monkeypatch) -> None:
             f"agent:\n  max_turns: {turns}\napprovals:\n  mode: manual\n"
             "platform_toolsets:\n  api_server: [hermes-api-server, web]\n")
         (home / ".env").write_text("")
-    from iskra_cli import profiles
+    from hermes_cli import profiles
     import gateway.run as gateway_run
     alpha = root / "profiles" / "alpha"
     monkeypatch.setattr(profiles, "_get_default_hermes_home", lambda: root)
     monkeypatch.setattr(gateway_run, "_hermes_home", alpha)
-    monkeypatch.setenv("ISKRA_HOME", str(alpha))
-    monkeypatch.setenv("ISKRA_PROFILE", "alpha")
-    monkeypatch.delenv("ISKRA_YOLO_MODE", raising=False)
+    monkeypatch.setenv("HERMES_HOME", str(alpha))
+    monkeypatch.setenv("HERMES_PROFILE", "alpha")
+    monkeypatch.delenv("HERMES_YOLO_MODE", raising=False)
 
 
 def test_catalog_policy_comes_from_the_served_profile_not_the_launch_env(tmp_path, monkeypatch):
@@ -295,7 +295,7 @@ def test_catalog_policy_comes_from_the_served_profile_not_the_launch_env(tmp_pat
 
 
 def test_catalog_requires_the_served_profile_and_never_reads_hermes_profile(monkeypatch):
-    monkeypatch.setenv("ISKRA_PROFILE", "reviewer")
+    monkeypatch.setenv("HERMES_PROFILE", "reviewer")
     with pytest.raises(TypeError, match="target_profile"):
         catalog_mapping(installation_id="install-peer", persistent_process=True)  # type: ignore[call-arg]
     with pytest.raises(ValueError, match="target_profile"):

@@ -133,7 +133,7 @@ class TestScopedAwsSessionKwargs:
         Control: a standalone run keeps the ambient chain (``{}`` + process-env bearer)."""
         from agent import bedrock_adapter, secret_scope
         from agent.bedrock_adapter import _cached_client, resolve_bedrock_bearer_token, scoped_aws_session_kwargs
-        from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
         home_a, home_b = tmp_path / "home-A", tmp_path / "home-B"
         for home in (home_a, home_b):
@@ -1179,7 +1179,7 @@ class TestBedrockContextLength:
         Anthropic id, so a model added to the picker can't silently land on the 128K default."""
         from agent.bedrock_adapter import get_bedrock_context_length
         from agent.model_metadata import DEFAULT_CONTEXT_LENGTHS, _longest_key_match
-        from iskra_cli.models_catalog_static import _PROVIDER_MODELS
+        from hermes_cli.models_catalog_static import _PROVIDER_MODELS
 
         mismatched = []
         for model_id in _PROVIDER_MODELS["bedrock"]:
@@ -1725,7 +1725,7 @@ class TestBearerTokenRoutesToConverse:
     def _resolve(self, monkeypatch, *, bearer: bool):
         import os
 
-        from iskra_cli import runtime_provider as rp
+        from hermes_cli import runtime_provider as rp
 
         if bearer:
             monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "test-bearer-token-123")

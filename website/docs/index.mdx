@@ -1,15 +1,15 @@
 ---
 slug: /
 sidebar_position: 0
-title: "Iskra Documentation"
-description: "Iskra — the self-improving AI agent, built by Ockentap. A built-in learning loop creates skills from experience, improves them during use, and remembers across sessions."
+title: "Hermes Documentation"
+description: "Hermes — the self-improving AI agent, built by Ockentap. A built-in learning loop creates skills from experience, improves them during use, and remembers across sessions."
 hide_table_of_contents: true
 displayed_sidebar: docs
 ---
 
-# Iskra
+# Hermes
 
-**Iskra** is the spark of brilliance you need in your daily life — a self-improving AI agent built
+**Hermes** is the spark of brilliance you need in your daily life — a self-improving AI agent built
 by Ockentap. It is not a coding copilot tethered to an IDE or a wrapper around one API: it is an
 **autonomous agent** that gets more capable the longer it runs. It creates skills from experience,
 improves them during use, nudges itself to persist knowledge, and builds a deepening model of who
@@ -23,7 +23,7 @@ nothing while it sleeps — and you talk to it from Telegram, Discord, or the CL
 ### Linux / macOS / WSL2
 
 ```bash
-curl -fsSL https://ockentap.github.io/iskra-agent/install.sh | bash
+curl -fsSL https://ockentap.github.io/hermes-agent/install.sh | bash
 ```
 
 ### Windows (native)
@@ -31,7 +31,7 @@ curl -fsSL https://ockentap.github.io/iskra-agent/install.sh | bash
 Run in PowerShell:
 
 ```powershell
-iex (irm https://ockentap.github.io/iskra-agent/install.ps1)
+iex (irm https://ockentap.github.io/hermes-agent/install.ps1)
 ```
 
 For aarch64 Android devices, use the separate [Termux APT guide](./getting-started/termux.md). See the
@@ -40,7 +40,7 @@ locations, and platform notes, and **[Platform Support](./getting-started/platfo
 support matrix.
 
 :::tip Fastest path to a working agent
-After installing, run `iskra setup` to pick a model and start talking. See
+After installing, run `hermes setup` to pick a model and start talking. See
 [Configuration](./user-guide/configuration.md) for providers and endpoints.
 :::
 
@@ -57,9 +57,9 @@ After installing, run `iskra setup` to pick a model and start talking. See
 | 🔧 **[Tools & Toolsets](./user-guide/features/tools.md)**                   | 60+ built-in tools and how to configure them                          |
 | 🧠 **[Memory System](./user-guide/features/memory.md)**                     | Persistent memory that grows across sessions                          |
 | 📚 **[Skills System](./user-guide/features/skills.md)**                     | Procedural memory the agent creates and reuses                        |
-| 🔌 **[MCP Integration](./user-guide/features/mcp.md)**                      | Connect to MCP servers, filter their tools, and extend Iskra safely   |
+| 🔌 **[MCP Integration](./user-guide/features/mcp.md)**                      | Connect to MCP servers, filter their tools, and extend Hermes safely   |
 | 🎙️ **[Voice Mode](./user-guide/features/voice-mode.md)**                    | Real-time voice interaction in CLI, Telegram and Discord              |
-| 🎭 **[Personality & SOUL.md](./user-guide/features/personality.md)**        | Define Iskra's default voice with a global SOUL.md                    |
+| 🎭 **[Personality & SOUL.md](./user-guide/features/personality.md)**        | Define Hermes's default voice with a global SOUL.md                    |
 | 🔒 **[Security](./user-guide/security.md)**                                 | Command approval, authorization, container isolation                  |
 | 🏗️ **[Architecture](./developer-guide/architecture.md)**                    | How it works under the hood                                           |
 | ❓ **[FAQ & Troubleshooting](./reference/faq.md)**                          | Common questions and solutions                                        |
@@ -82,16 +82,16 @@ After installing, run `iskra setup` to pick a model and start talking. See
 
 ## Fork notes
 
-Iskra is a **surface rebrand**: internal module names, `ISKRA_*` environment variables, config keys and
+Hermes is a **surface rebrand**: internal module names, `HERMES_*` environment variables, config keys and
 the database schema are unchanged, so it merges its upstream engine cleanly and loads existing skills
-and plugins. The default data directory is `~/.iskra`; set `ISKRA_HOME=~/.hermes` to share an existing
+and plugins. The default data directory is `~/.hermes`; set `HERMES_HOME=~/.hermes` to share an existing
 install. Upstream copyright is retained in `LICENSE` (MIT).
 
 ## For LLMs and coding agents
 
 Machine-readable entry points to this documentation:
 
-- **[`llms.txt`](https://ockentap.github.io/iskra-agent/llms.txt)** — curated index of every doc page with
+- **[`llms.txt`](https://ockentap.github.io/hermes-agent/llms.txt)** — curated index of every doc page with
   short descriptions, safe to load into an LLM context.
-- **[`llms-full.txt`](https://ockentap.github.io/iskra-agent/llms-full.txt)** — every doc page concatenated
+- **[`llms-full.txt`](https://ockentap.github.io/hermes-agent/llms-full.txt)** — every doc page concatenated
   into a single markdown file for one-shot ingestion.

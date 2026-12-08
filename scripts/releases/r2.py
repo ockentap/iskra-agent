@@ -544,7 +544,7 @@ def channel_for_tag(tag: str) -> str:
     """Return the release channel encoded by a canonical tag.
 
     A commit build publishes to no channel; asking for its channel is a bug, never ``stable``."""
-    from iskra_cli.update_channel import is_canary_tag, is_commit_tag
+    from hermes_cli.update_channel import is_canary_tag, is_commit_tag
 
     if is_commit_tag(tag):
         raise ValueError(f"Commit builds publish to no release channel: {tag!r}")
@@ -641,7 +641,7 @@ def feed_dir_for(platform: str, channel: str) -> str:
 
 def channel_dmg_key_for(channel: str, arch: str = "arm64") -> str:
     """The mutable unversioned macOS DMG alias for a release channel."""
-    return f"{feed_dir_for('darwin', channel)}/IskraBundled-mac-{arch}.dmg"
+    return f"{feed_dir_for('darwin', channel)}/HermesBundled-mac-{arch}.dmg"
 
 
 def cache_control_for(key: str) -> str | None:
@@ -1357,7 +1357,7 @@ def prune(
     # The live canary's own objects (its archive, which its upgrade baseline points into, and its
     # Termux pool) stay while it is live however old it is: releases/canary/release-candidates.json
     # names its archive ref, which is in every one of those keys.
-    from iskra_cli.update_channel import is_canary_tag
+    from hermes_cli.update_channel import is_canary_tag
 
     pointer_key = "releases/canary/release-candidates.json"
 
@@ -1463,7 +1463,7 @@ def main(argv: list[str] | None = None) -> None:
         i += 1
 
     if cmd == "put":
-        tag = args.get("tag") or os.environ.get("ISKRA_PAYLOAD_TAG")
+        tag = args.get("tag") or os.environ.get("HERMES_PAYLOAD_TAG")
         key, file = args.get("key"), args.get("file")
         if not tag or not key or not file:
             print(USAGE, file=sys.stderr)

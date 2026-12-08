@@ -107,7 +107,7 @@ def test_quoted_yaml_reads_preserve_source_policy(ops, env, tmp_path, monkeypatc
 
     home = tmp_path / "profile"
     home.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     config = (home if secret_source else tmp_path) / "config.yaml"
     text = 'password: "shortsecret"\napi_key: "os.getenv(\'OPENAI_API_KEY\')"\n'
     config.write_text(text, encoding="utf-8")
@@ -142,7 +142,7 @@ def test_credential_store_reads_mask_the_stored_secret(ops, env, tmp_path, monke
     from tools import file_tools
     from tools.terminal_tool_result import finalize_foreground_result
 
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "profile"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "profile"))
     secret = "hunter2weak"
     store = tmp_path / rel
     store.parent.mkdir(parents=True, exist_ok=True)

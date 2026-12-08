@@ -36,7 +36,7 @@ from gateway.run_inbound_unauthorized import (
 )
 from gateway.session import SessionSource, build_session_context, label_shared_sender
 from gateway.turn_lease import TurnLeaseTimeoutError
-from iskra_cli.observability.shared_metrics_busy import (
+from hermes_cli.observability.shared_metrics_busy import (
     note_busy_admitting, note_busy_outcome, settle_busy_arrival, stamp_busy_arrival)
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -135,7 +135,7 @@ class GatewayInboundMixin(
     async def _hm_report_ignored_dm(self, source: SessionSource) -> None:
         """Unauthorized DM under behaviour ``ignore``: nothing goes to the sender. The owner gets the
         sender's ID and the allowlist fix in the WARNING log and, once per sender, in the home channel."""
-        from iskra_constants import display_hermes_home
+        from hermes_constants import display_hermes_home
         platform_name = source.platform.value if source.platform else "unknown"
         hint = unauthorized_owner_hint(
             platform_name, source.user_id, source.user_name or "", hermes_home=display_hermes_home(),
@@ -158,7 +158,7 @@ class GatewayInboundMixin(
         _config = getattr(self, "config", None)
 
         # 🔴 Cross-session leak guard: this per-message task was create_task()'d with a copy of the
-        # spawning context, which may carry ANOTHER message's ISKRA_SESSION_* ContextVars; until
+        # spawning context, which may carry ANOTHER message's HERMES_SESSION_* ContextVars; until
         # _set_session_env binds ours a subprocess would read the foreign identity. Reset to _UNSET.
         try:
             from gateway.session_context import reset_session_vars
@@ -259,7 +259,7 @@ class GatewayInboundMixin(
         with suppress(Exception):
             _estop_cmd = event.get_command()
             if _estop_cmd:
-                from iskra_cli.commands import resolve_command as _resolve_estop_cmd
+                from hermes_cli.commands import resolve_command as _resolve_estop_cmd
                 if _resolve_estop_cmd(_estop_cmd) is not None:
                     return True
         with suppress(Exception):
@@ -282,7 +282,7 @@ class GatewayInboundMixin(
     def _hm_estop_gate(
         self, event: MessageEvent, source: SessionSource, is_internal: bool
     ) -> Optional[str]:
-        """Global emergency-stop (`iskra pause`) notice when this turn must be blocked, else None.
+        """Global emergency-stop (`hermes pause`) notice when this turn must be blocked, else None.
         Placed after auth so unauthorized senders can't probe pause state. A synthetic heartbeat that
         slipped past the poller's pause check gets "" (blocked, nothing sent): nobody typed it, and
         settle_heartbeat_attempt leaves its tick due for after resume."""
@@ -348,7 +348,7 @@ class GatewayInboundMixin(
         else:
             if cmd:
                 with suppress(Exception):
-                    from iskra_cli.commands import resolve_command as _resolve_update_cmd, retired_command
+                    from hermes_cli.commands import resolve_command as _resolve_update_cmd, retired_command
                     _cmd_def = _resolve_update_cmd(cmd)
                     _recognized_cmd = _cmd_def.name if _cmd_def else retired_command(cmd)  # retired: not an answer
             response_text = "" if _recognized_cmd else (event.text or "").strip()
@@ -567,7 +567,7 @@ class GatewayInboundMixin(
         wall-clock age. The pending sentinel is never evicted (no get_activity_summary() → idle
         reads inf and would race the async setup path)."""
         from gateway.run import _AGENT_PENDING_SENTINEL, _float_env
-        _raw_stale_timeout = _float_env("ISKRA_AGENT_TIMEOUT", 1800)
+        _raw_stale_timeout = _float_env("HERMES_AGENT_TIMEOUT", 1800)
         _quick_state = self._peek_session_state(_quick_key)
         _stale_ts = _quick_state.turn.started_ts if _quick_state else 0
         if _quick_state is None or _quick_state.turn.agent is None or not _stale_ts:
@@ -661,7 +661,7 @@ class GatewayInboundMixin(
     ) -> tuple[bool, Optional[str]]:
         """Slash-command / photo-burst handling on the busy fast-path → ``(handled, result)``. Each
         command's mid-run behavior is declared on its CommandDef (busy_policy / busy_handler)."""
-        from iskra_cli.commands import resolve_command as _resolve_cmd_inner, retired_command_notice
+        from hermes_cli.commands import resolve_command as _resolve_cmd_inner, retired_command_notice
         _evt_cmd = event.get_command()
         _cmd_def_inner = _resolve_cmd_inner(_evt_cmd) if _evt_cmd else None
         if _cmd_def_inner is None and (retired := retired_command_notice(_evt_cmd)):
@@ -749,9 +749,9 @@ class GatewayInboundMixin(
 
     def _hm_in_telegram_grace(self, event: MessageEvent, source: SessionSource, _quick_key: str) -> bool:
         """A Telegram text or voice follow-up inside the post-start grace window (it waits, never interrupts).
-        Invalid or empty ``ISKRA_TELEGRAM_FOLLOWUP_GRACE_SECONDS`` falls back to 3.0 via ``_float_env``."""
+        Invalid or empty ``HERMES_TELEGRAM_FOLLOWUP_GRACE_SECONDS`` falls back to 3.0 via ``_float_env``."""
         from gateway.run import _float_env
-        _grace = _float_env("ISKRA_TELEGRAM_FOLLOWUP_GRACE_SECONDS", 3.0)
+        _grace = _float_env("HERMES_TELEGRAM_FOLLOWUP_GRACE_SECONDS", 3.0)
         _grace_state = self._peek_session_state(_quick_key)
         _started_at = _grace_state.turn.started_ts if _grace_state else 0
         # Send time (batching can admit 1.5s later); an edit keeps its message's ``date``, so use ``edit_date``.
@@ -919,7 +919,7 @@ class GatewayInboundMixin(
     ) -> tuple[bool, Optional[str], Optional[str], Optional[str]]:
         """Resolve the slash command (aliases, access gate, hooks) → ``(handled, result, command,
         canonical)``; when ``handled`` the caller returns ``result`` as-is (may be None)."""
-        from iskra_cli.commands import (is_gateway_known_command, is_interrupt_then_dispatch,
+        from hermes_cli.commands import (is_gateway_known_command, is_interrupt_then_dispatch,
                                          resolve_command as _resolve_cmd, retired_command_notice)
 
         def _canon(cmd):
@@ -1017,7 +1017,7 @@ class GatewayInboundMixin(
 
     async def _hm_cmd_init(self, event, source, _quick_key):
         # /init builds the prompt first: the ack wording depends on whether AGENTS.md exists.
-        from iskra_cli.init_command import build_init_prompt_for_cwd
+        from hermes_cli.init_command import build_init_prompt_for_cwd
 
         try:
             # The SESSION's active directory, not this process's launch dir: the desktop app
@@ -1141,7 +1141,7 @@ class GatewayInboundMixin(
     def _hm_unknown_slash_reply(command: str, source: SessionSource) -> Optional[str]:
         """Reply for a /command that is not built-in/plugin/skill; None when it is known."""
         from gateway.run import _check_unavailable_skill
-        from iskra_cli.commands import GATEWAY_KNOWN_COMMANDS
+        from hermes_cli.commands import GATEWAY_KNOWN_COMMANDS
         # Known: no unavailable-skill hint (a cold scan). Re-normalized: an alias target can leave the def stale.
         if command.replace("_", "-") in GATEWAY_KNOWN_COMMANDS:
             return None
@@ -1379,7 +1379,7 @@ class GatewayInboundMixin(
             return None
         event, source, is_internal = _admitted
         if not is_internal:
-            from iskra_cli.observability.shared_metrics_events import record_gateway_slash_command
+            from hermes_cli.observability.shared_metrics_events import record_gateway_slash_command
             record_gateway_slash_command(event)
         # TERMINAL-DECLINE LATCH TEARDOWN. Deliberately placed AFTER admission,
         # not on the adapter's raw inbound: profile routing, the ignored-channel
@@ -1445,7 +1445,7 @@ class GatewayInboundMixin(
         _claim_state.turn.agent = _AGENT_PENDING_SENTINEL
         _claim_state.turn.event = event
         _claim_state.turn.started_ts = time.time()
-        from iskra_cli.observability.shared_metrics_gateway import start_reply_clock
+        from hermes_cli.observability.shared_metrics_gateway import start_reply_clock
         start_reply_clock(source, internal=is_internal)
         self._persist_active_agents()
         _run_generation = self._begin_session_run_generation(_quick_key)
@@ -1744,7 +1744,7 @@ class GatewayInboundMixin(
                 if _msg_raw_ctx is not None:
                     _msg_config_ctx = int(_msg_raw_ctx)
             try:
-                from iskra_cli.config import get_compatible_custom_providers
+                from hermes_cli.config import get_compatible_custom_providers
 
                 _msg_custom_providers = get_compatible_custom_providers(_msg_cfg)
             except Exception:
@@ -1762,7 +1762,7 @@ class GatewayInboundMixin(
             _msg_config_ctx = None
         if _msg_config_ctx is not None:
             try:
-                from iskra_cli.route_identity import should_clear_context_pin_async
+                from hermes_cli.route_identity import should_clear_context_pin_async
 
                 if await should_clear_context_pin_async(
                     None, None,  # model match already checked above
@@ -1774,7 +1774,7 @@ class GatewayInboundMixin(
                 _msg_config_ctx = None
         if _msg_custom_providers and _msg_base_url:
             with suppress(Exception):
-                from iskra_cli.config import get_custom_provider_context_length
+                from hermes_cli.config import get_custom_provider_context_length
 
                 _msg_config_ctx = get_custom_provider_context_length(
                     model=_msg_model, base_url=_msg_base_url, custom_providers=_msg_custom_providers,
@@ -1917,7 +1917,7 @@ class GatewayInboundMixin(
         try:
             from agent.image_routing import decide_image_input_mode
             from agent.auxiliary_client import _read_main_model, _read_main_provider
-            from iskra_cli.config import load_config
+            from hermes_cli.config import load_config
 
             cfg = user_config if isinstance(user_config, dict) else load_config()
             resolved_provider = (provider or "").strip()

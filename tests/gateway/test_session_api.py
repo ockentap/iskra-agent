@@ -12,7 +12,7 @@ from aiohttp.test_utils import TestClient, TestServer
 from gateway.config import PlatformConfig
 from gateway.platforms import api_server_store
 from gateway.platforms.api_server import APIServerAdapter
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from persistence.conversation.messages import NewMessage, ReplaceMode
 from persistence.conversation.sessions import RuntimeLock
 from persistence_assembly import open_persistence, profile_scope
@@ -302,7 +302,7 @@ async def test_fork_session_writes_branched_from_marker(adapter, session_db):
 @pytest.mark.asyncio
 async def test_run_agent_binds_api_session_context_for_tool_env(adapter, monkeypatch):
     """API-server request sessions should reach tools and terminal subprocess env."""
-    monkeypatch.setenv("ISKRA_SESSION_ID", "stale-session")
+    monkeypatch.setenv("HERMES_SESSION_ID", "stale-session")
     observed = {}
 
     class FakeAgent:
@@ -318,10 +318,10 @@ async def test_run_agent_binds_api_session_context_for_tool_env(adapter, monkeyp
             from tools.environments.local import _make_run_env
 
             observed["task_id"] = task_id
-            observed["context_session_id"] = get_session_env("ISKRA_SESSION_ID")
-            observed["context_platform"] = get_session_env("ISKRA_SESSION_PLATFORM")
-            observed["context_session_key"] = get_session_env("ISKRA_SESSION_KEY")
-            observed["child_session_id"] = _make_run_env({}).get("ISKRA_SESSION_ID")
+            observed["context_session_id"] = get_session_env("HERMES_SESSION_ID")
+            observed["context_platform"] = get_session_env("HERMES_SESSION_PLATFORM")
+            observed["context_session_key"] = get_session_env("HERMES_SESSION_KEY")
+            observed["child_session_id"] = _make_run_env({}).get("HERMES_SESSION_ID")
             return {"final_response": "ok"}
 
     def fake_create_agent(**kwargs):
@@ -730,7 +730,7 @@ def _patch_api_server_runtime(monkeypatch):
         staticmethod(lambda: None),
     )
     monkeypatch.setattr("gateway.run._current_max_iterations", lambda: 90)
-    monkeypatch.setattr("iskra_cli.tools_config._get_platform_tools", lambda *_: set())
+    monkeypatch.setattr("hermes_cli.tools_config._get_platform_tools", lambda *_: set())
     monkeypatch.setattr(
         "gateway.run._resolve_runtime_agent_kwargs_for_provider",
         lambda provider, target_model=None: {

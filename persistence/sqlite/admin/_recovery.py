@@ -180,10 +180,10 @@ def _copy_source_bundle(source: Path, snapshot_dir: Path) -> tuple[Path, list[st
 
     Checking for a live connection and *then* copying would be a check/use race: a connection could open in
     that window, and the copy's ``close()`` would cancel its POSIX advisory locks -- the failure class
-    ``iskra_cli.sqlite_safe_read`` exists to prevent. Holding the lock means no connection can
+    ``hermes_cli.sqlite_safe_read`` exists to prevent. Holding the lock means no connection can
     appear mid-copy, across the main file and every sidecar.
     """
-    from iskra_cli.sqlite_safe_read import LiveConnectionError, offline_file_access
+    from hermes_cli.sqlite_safe_read import LiveConnectionError, offline_file_access
     snapshot_source = snapshot_dir / source.name
     copied: list[str] = []
     try:
@@ -321,10 +321,10 @@ def _snapshot_and_inspect(
         if _source_fingerprint(source) != before:
             raise SessionRecoverySafetyError(
                 "The source database bundle changed while it was being copied. Stop every Hermes process using this "
-                "profile and retry. This includes the interactive `iskra` CLI session this command may have been "
+                "profile and retry. This includes the interactive `hermes` CLI session this command may have been "
                 "launched from: a running parent CLI writes session bookkeeping (compression ticks, context "
                 "tracking) to state.db in the background and counts as a Hermes process even after the gateway is "
-                "stopped. Run the recovery from a fresh shell with no `iskra` session open, or point --source at an "
+                "stopped. Run the recovery from a fresh shell with no `hermes` session open, or point --source at an "
                 "immutable snapshot copy of the database."
             )
         conn = _connect(snapshot_source)

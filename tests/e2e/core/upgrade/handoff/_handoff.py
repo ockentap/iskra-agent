@@ -1,11 +1,11 @@
 """Staging for the hand-off suite: a real install at release N-1 (or HEAD), processes running
-from it, and the real ``iskra update`` to the next commit, all in one shared PID namespace.
+from it, and the real ``hermes update`` to the next commit, all in one shared PID namespace.
 
 Two columns, both git-mode installs over a local bare ``origin`` (the official URL rewritten to it,
 so the updater takes the normal non-fork path and never touches the network):
 
 * ``n1``: ``main`` parked at release N-1 (``_install_helpers.upgrade_base``, overridable with
-  ``ISKRA_E2E_UPGRADE_BASE``), its venv built from N-1's own ``uv.lock`` (the installer's tier 0),
+  ``HERMES_E2E_UPGRADE_BASE``), its venv built from N-1's own ``uv.lock`` (the installer's tier 0),
   then ``main`` moves to HEAD;
 * ``head``: HEAD's ``scripts/install.sh`` into an empty HOME, then ``main`` gets NEXT, a synthetic
   child commit adding a marker file.
@@ -33,7 +33,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 from tests.e2e.core.upgrade import _helpers as H
 from tests.e2e.core.upgrade import _install_helpers as I
@@ -42,7 +42,7 @@ from tests.e2e.core.upgrade.handoff._nshost import NamespaceHost
 TRACEBACK = I.TRACEBACK
 UPDATE_TIMEOUT = 1500
 # ``agent.restart_after_turn_timeout`` in every cell. Since #155532 it never stops live work: the gateway
-# warns at each interval and keeps waiting, and ``iskra update`` waits about this long before it leaves
+# warns at each interval and keeps waiting, and ``hermes update`` waits about this long before it leaves
 # a busy gateway running with its restart pending (instead of the 30-minute default).
 RESTART_AFTER_TURN_S = 120
 API_KEY = "e2e-handoff-api-server-key"
@@ -98,7 +98,7 @@ class Install:
 
     @property
     def hermes_home(self) -> Path:
-        return Path(self.env["ISKRA_HOME"])
+        return Path(self.env["HERMES_HOME"])
 
     @property
     def checkout(self) -> Path:
@@ -176,7 +176,7 @@ def stage_n1(root: Path) -> Install:
     origin = I.make_origin(root, refs().base)
     sb = I.new_sandbox(root / "sb", origin)
     env = sb.env
-    hermes_home = Path(env["ISKRA_HOME"])
+    hermes_home = Path(env["HERMES_HOME"])
     hermes_home.mkdir(parents=True, exist_ok=True)
     checkout = hermes_home / "hermes-agent"
     # Local-path clone (objects shared, nothing packed), then the official URL as the remote; the
@@ -381,7 +381,7 @@ def cell(column: str, root: Path, provider_url: str, *, extra: dict | None = Non
 
 
 def start_gateway(inst: Install, *args: str) -> dict:
-    """``iskra gateway run`` as a user starts it by hand; returns its ``identify`` answer."""
+    """``hermes gateway run`` as a user starts it by hand; returns its ``identify`` answer."""
     inst.spawn("gateway", "gateway", "run", *args)
     try:
         wait_for(lambda: health(inst.port), timeout=240, what="the gateway API server /health")
@@ -407,7 +407,7 @@ def gateway_starts(inst: Install) -> list[int]:
 
 
 def pid_file_pid(inst: Install) -> int | None:
-    """The PID ``$ISKRA_HOME/gateway.pid`` names (JSON record or a bare number)."""
+    """The PID ``$HERMES_HOME/gateway.pid`` names (JSON record or a bare number)."""
     p = inst.hermes_home / "gateway.pid"
     try:
         raw = p.read_text(encoding="utf-8").strip()
@@ -426,7 +426,7 @@ def receipt(inst: Install) -> dict:
     return read_json(inst.hermes_home / "logs" / "update_receipts" / "latest.json") or {}
 
 
-# ``iskra update`` on a gateway still doing live work when its wait runs out (#155532): the gateway is
+# ``hermes update`` on a gateway still doing live work when its wait runs out (#155532): the gateway is
 # left running with its restart pending, and the update says so and names each unit it waits on
 # (``update_cmd_drain_report.report_restart_left_pending``), then lists it in the fleet check.
 _LEFT_RUNNING = re.compile(r"↻ (?P<label>[^:\n]+): still running live work(?: \((?P<what>[^\n]*?)\))? — left running")

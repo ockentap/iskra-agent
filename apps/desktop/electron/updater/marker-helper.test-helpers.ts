@@ -23,8 +23,8 @@ export function scratchRoot(tag: string): string {
 
 /**
  * Text of a REAL fake hand-off script: it records its argv to
- * `$ISKRA_HOME/helper-calls.log`, prints the verdict staged in
- * `$ISKRA_HOME/helper-verdict`, exits with `$ISKRA_HOME/helper-exit`
+ * `$HERMES_HOME/helper-calls.log`, prints the verdict staged in
+ * `$HERMES_HOME/helper-verdict`, exits with `$HERMES_HOME/helper-exit`
  * (default 0), and — like the real helper — removes the marker when it
  * answers `reclaimed`/`withdrawn`.
  */
@@ -32,13 +32,13 @@ export function fakeHelperScript(protocolLine = '# hermes-handoff-protocol: 2'):
   return [
     '#!/usr/bin/env bash',
     protocolLine,
-    'printf "%s\\n" "$*" >> "$ISKRA_HOME/helper-calls.log"',
+    'printf "%s\\n" "$*" >> "$HERMES_HOME/helper-calls.log"',
     'if [ "$1" != "--marker-op" ]; then exit 3; fi',
-    '[ -f "$ISKRA_HOME/helper-sleep" ] && sleep "$(cat "$ISKRA_HOME/helper-sleep")"',
-    'verdict="$(cat "$ISKRA_HOME/helper-verdict" 2>/dev/null)"',
-    'case "$verdict" in reclaimed|withdrawn) rm -f "$ISKRA_HOME/.hermes-update-in-progress" ;; esac',
+    '[ -f "$HERMES_HOME/helper-sleep" ] && sleep "$(cat "$HERMES_HOME/helper-sleep")"',
+    'verdict="$(cat "$HERMES_HOME/helper-verdict" 2>/dev/null)"',
+    'case "$verdict" in reclaimed|withdrawn) rm -f "$HERMES_HOME/.hermes-update-in-progress" ;; esac',
     'printf "%s\\n" "$verdict"',
-    'exit "$(cat "$ISKRA_HOME/helper-exit" 2>/dev/null || echo 0)"',
+    'exit "$(cat "$HERMES_HOME/helper-exit" 2>/dev/null || echo 0)"',
     ''
   ].join('\n')
 }

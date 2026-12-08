@@ -15,7 +15,7 @@ description: >-
   and the reply parsed as JSON and never evaluated; it accepts only https on
   tweakcn.com and refuses every other host and scheme. Writes the chosen skin
   through config.set('skin', …), skin YAML under the active profile's
-  ISKRA_HOME/skins/ with a .chroma sidecar, and ten chroma-* keys through
+  HERMES_HOME/skins/ with a .chroma sidecar, and ten chroma-* keys through
   ctx.storage (chroma-* localStorage fallback). Never writes hermes-desktop-*
   or hermes-boot-* keys: those are read only as a one-shot seed, and the SDK-gap
   request is filed as NousResearch/hermes-agent#156281. No agent

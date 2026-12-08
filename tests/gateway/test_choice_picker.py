@@ -13,7 +13,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 import gateway.run as gateway_run
 from gateway.config import Platform
@@ -84,7 +84,7 @@ class TestReasoningChoicePicker:
         call = adapter.calls[0]
         values = [c["value"] for c in call["choices"]]
         # Full canonical ladder + none + subcommands, in order
-        from iskra_constants import VALID_REASONING_EFFORTS
+        from hermes_constants import VALID_REASONING_EFFORTS
         assert values[0] == "none"
         assert values[1:1 + len(VALID_REASONING_EFFORTS)] == list(VALID_REASONING_EFFORTS)
         assert values[-3:] == ["reset", "show", "hide"]
@@ -149,7 +149,7 @@ class TestReasoningChoicePicker:
         default_home.mkdir(parents=True)
         named_home.mkdir(parents=True)
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        monkeypatch.setenv("ISKRA_HOME", str(default_home))
+        monkeypatch.setenv("HERMES_HOME", str(default_home))
         default_cfg = {"marker": "default"}
         named_cfg = {"marker": "named"}
         (default_home / "config.yaml").write_text(
@@ -199,7 +199,7 @@ class TestFastChoicePicker:
         # ``_resolve_session_agent_runtime``; with no session override that path
         # calls runtime provider resolution, so stub it (no real credentials in CI).
         monkeypatch.setattr(gateway_run, "_resolve_runtime_agent_kwargs", dict)
-        import iskra_cli.models as models_mod
+        import hermes_cli.models as models_mod
         monkeypatch.setattr(models_mod, "model_supports_fast_mode", lambda m: True)
 
     @pytest.mark.asyncio

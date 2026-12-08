@@ -16,7 +16,7 @@ description: >-
   analog-design skill, a /hotwire command and a Desktop Bench pane with live
   knobs. Disclosure — runs entirely locally with numpy (installed with consent);
   no network calls, no credentials, no shell commands; writes designs, plots and
-  audio under <ISKRA_HOME>/plugin-data/hotwire/ and reads only the .cir/.wav
+  audio under <HERMES_HOME>/plugin-data/hotwire/ and reads only the .cir/.wav
   files you or the agent name; the Desktop half plays audio in the browser
   (microphone only after you press Live and grant access).
 maintainer: RohanGlitched

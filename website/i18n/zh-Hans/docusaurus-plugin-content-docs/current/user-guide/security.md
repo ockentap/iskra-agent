@@ -6,7 +6,7 @@ description: "安全模型、危险命令审批、用户授权、容器隔离及
 
 # 安全
 
-Iskra 采用纵深防御安全模型。本页涵盖所有安全边界——从命令审批到容器隔离，再到消息平台上的用户授权。
+Hermes 采用纵深防御安全模型。本页涵盖所有安全边界——从命令审批到容器隔离，再到消息平台上的用户授权。
 
 ## 概述
 
@@ -22,7 +22,7 @@ Iskra 采用纵深防御安全模型。本页涵盖所有安全边界——从�
 
 ## 危险命令审批
 
-在执行任何命令之前，Iskra 会将其与一份精心维护的危险模式列表进行比对。若匹配，用户必须明确批准。
+在执行任何命令之前，Hermes 会将其与一份精心维护的危险模式列表进行比对。若匹配，用户必须明确批准。
 
 ### 审批模式
 
@@ -48,9 +48,9 @@ approvals:
 
 YOLO 模式会绕过当前会话中**所有**危险命令审批提示。可通过以下三种方式激活：
 
-1. **CLI 标志**：使用 `iskra --yolo` 或 `iskra chat --yolo` 启动会话
+1. **CLI 标志**：使用 `hermes --yolo` 或 `hermes chat --yolo` 启动会话
 2. **斜杠命令**：在会话中输入 `/yolo` 以切换开/关
-3. **环境变量**：设置 `ISKRA_YOLO_MODE=1`
+3. **环境变量**：设置 `HERMES_YOLO_MODE=1`
 
 `/yolo` 命令是一个**切换开关**——每次使用都会翻转模式的开/关状态：
 
@@ -62,9 +62,9 @@ YOLO 模式会绕过当前会话中**所有**危险命令审批提示。可通�
   ⚠ YOLO mode OFF — dangerous commands will require approval.
 ```
 
-YOLO 模式在 CLI 和 gateway 会话中均可使用。在内部，它会设置 `ISKRA_YOLO_MODE` 环境变量，该变量在每次命令执行前都会被检查。
+YOLO 模式在 CLI 和 gateway 会话中均可使用。在内部，它会设置 `HERMES_YOLO_MODE` 环境变量，该变量在每次命令执行前都会被检查。
 
-当 YOLO 激活时，Iskra 会显示两个持久的视觉提醒，以确保用户不会忘记审批提示已被绕过：
+当 YOLO 激活时，Hermes 会显示两个持久的视觉提醒，以确保用户不会忘记审批提示已被绕过：
 
 - 当 YOLO 已激活时，会话开始时显示一条红色横幅：`⚠ YOLO mode — all approval prompts bypassed`。YOLO 关闭时隐藏，以保持默认横幅整洁。
 - 状态栏中所有宽度层级均显示 `⚠ YOLO` 片段，随着 YOLO 的切换实时更新（富文本渲染器和纯文本回退均支持）。
@@ -77,7 +77,7 @@ YOLO 模式会禁用会话中**所有**危险命令安全检查——**但硬性
 
 ### 硬性黑名单（始终生效的底线）
 
-某些命令极具破坏性——不可逆的文件系统清除、fork 炸弹、直接写入块设备——无论以下任何情况，Iskra 都**拒绝**执行：
+某些命令极具破坏性——不可逆的文件系统清除、fork 炸弹、直接写入块设备——无论以下任何情况，Hermes 都**拒绝**执行：
 
 - `--yolo` / `/yolo` 已开启
 - `approvals.mode: off`
@@ -174,7 +174,7 @@ approvals:
 - 回复 **yes**、**y**、**approve**、**ok** 或 **go** 以批准
 - 回复 **no**、**n**、**deny** 或 **cancel** 以拒绝
 
-运行 gateway 时，`ISKRA_EXEC_ASK=1` 环境变量会自动设置。
+运行 gateway 时，`HERMES_EXEC_ASK=1` 环境变量会自动设置。
 
 ### 永久允许列表
 
@@ -190,12 +190,12 @@ command_allowlist:
 这些模式在启动时加载，并在所有后续会话中静默批准。
 
 :::tip
-使用 `iskra config edit` 查看或删除永久允许列表中的模式。
+使用 `hermes config edit` 查看或删除永久允许列表中的模式。
 :::
 
 ## 用户授权（Gateway）
 
-运行消息 gateway 时，Iskra 通过分层授权系统控制谁可以与机器人交互。
+运行消息 gateway 时，Hermes 通过分层授权系统控制谁可以与机器人交互。
 
 ### 授权检查顺序
 
@@ -241,13 +241,13 @@ or configure platform allowlists (e.g., TELEGRAM_ALLOWED_USERS=your_id).
 
 ### DM 配对系统
 
-为实现更灵活的授权，Iskra 提供了基于验证码的配对系统。无需预先提供用户 ID，未知用户会收到一次性配对码，由机器人所有者通过 CLI 批准。
+为实现更灵活的授权，Hermes 提供了基于验证码的配对系统。无需预先提供用户 ID，未知用户会收到一次性配对码，由机器人所有者通过 CLI 批准。
 
 **工作原理：**
 
 1. 未知用户向机器人发送 DM
 2. 机器人回复一个 8 位配对码
-3. 机器人所有者在 CLI 上运行 `iskra pairing approve <platform> <code>`
+3. 机器人所有者在 CLI 上运行 `hermes pairing approve <platform> <code>`
 4. 该用户在该平台上获得永久批准
 
 在 `~/.hermes/config.yaml` 中控制未授权私信的处理方式：
@@ -280,16 +280,16 @@ whatsapp:
 
 ```bash
 # 列出待处理和已批准的用户
-iskra pairing list
+hermes pairing list
 
 # 批准配对码
-iskra pairing approve telegram ABC12DEF
+hermes pairing approve telegram ABC12DEF
 
 # 撤销用户访问权限
-iskra pairing revoke telegram 123456789
+hermes pairing revoke telegram 123456789
 
 # 清除所有待处理验证码
-iskra pairing clear-pending
+hermes pairing clear-pending
 ```
 
 **存储：** 配对数据存储于 `~/.hermes/pairing/`，按平台分为独立的 JSON 文件：
@@ -299,7 +299,7 @@ iskra pairing clear-pending
 
 ## 容器隔离
 
-使用 `docker` 终端后端时，Iskra 对每个容器应用严格的安全加固。
+使用 `docker` 终端后端时，Hermes 对每个容器应用严格的安全加固。
 
 ### Docker 安全标志
 
@@ -398,7 +398,7 @@ terminal:
 
 ### 凭据文件透传（OAuth token 等） {#credential-file-passthrough}
 
-某些技能需要在沙箱中访问**文件**（而非仅环境变量）——例如，Google Workspace 将 OAuth token 存储为活跃 profile 的 `ISKRA_HOME` 下的 `google_token.json`。技能在 frontmatter 中声明这些文件：
+某些技能需要在沙箱中访问**文件**（而非仅环境变量）——例如，Google Workspace 将 OAuth token 存储为活跃 profile 的 `HERMES_HOME` 下的 `google_token.json`。技能在 frontmatter 中声明这些文件：
 
 ```yaml
 required_credential_files:
@@ -408,7 +408,7 @@ required_credential_files:
     description: Google OAuth2 client credentials
 ```
 
-加载后，Iskra 会检查这些文件是否存在于活跃 profile 的 `ISKRA_HOME` 中，并将其注册为挂载：
+加载后，Hermes 会检查这些文件是否存在于活跃 profile 的 `HERMES_HOME` 中，并将其注册为挂载：
 
 - **Docker**：只读绑定挂载（`-v host:container:ro`）
 - **Modal**：在沙箱创建时挂载，并在每次命令前同步（处理会话中途的 OAuth 配置）
@@ -430,7 +430,7 @@ terminal:
 | 沙箱 | 默认过滤 | 透传覆盖 |
 |---------|---------------|---------------------|
 | **execute_code** | 阻止名称中包含 `KEY`、`TOKEN`、`SECRET`、`PASSWORD`、`CREDENTIAL`、`PASSWD`、`AUTH` 的变量；仅允许安全前缀变量通过 | ✅ 透传变量绕过两项检查 |
-| **terminal**（本地） | 阻止明确的 Iskra 基础设施变量（提供商密钥、gateway token、工具 API 密钥） | ✅ 透传变量绕过黑名单 |
+| **terminal**（本地） | 阻止明确的 Hermes 基础设施变量（提供商密钥、gateway token、工具 API 密钥） | ✅ 透传变量绕过黑名单 |
 | **terminal**（Docker） | 默认不传入宿主机环境变量 | ✅ 透传变量 + `docker_forward_env` 通过 `-e` 转发 |
 | **terminal**（Modal） | 默认不传入宿主机环境/文件 | ✅ 凭据文件挂载；环境变量通过同步透传 |
 | **MCP** | 阻止所有变量，仅允许安全系统变量 + 显式配置的 `env` | ❌ 不受透传影响（改用 MCP `env` 配置） |
@@ -441,7 +441,7 @@ terminal:
 - 凭据文件以**只读**方式挂载到 Docker 容器中
 - Skills Guard 在安装前会扫描技能内容中的可疑环境变量访问模式
 - 缺失/未设置的变量永远不会被注册（不存在的内容无法泄露）
-- Iskra 基础设施密钥（提供商 API 密钥、gateway token）不应添加到 `env_passthrough`——它们有专用机制。声明此类名称时会被拒绝；已声明的名称若之后被某个平台适配器占用（例如在技能加载后才注册的插件适配器），从那时起便不再转发
+- Hermes 基础设施密钥（提供商 API 密钥、gateway token）不应添加到 `env_passthrough`——它们有专用机制。声明此类名称时会被拒绝；已声明的名称若之后被某个平台适配器占用（例如在技能加载后才注册的插件适配器），从那时起便不再转发
 
 ## MCP 凭据处理
 
@@ -457,7 +457,7 @@ PATH, HOME, USER, LANG, LC_ALL, TERM, SHELL, TMPDIR
 
 以及所有 `XDG_*` 变量。所有其他环境变量（API 密钥、token、密钥）均被**剥离**。
 
-由[外部密钥源](secrets/index.md)（Bitwarden、1Password、命令辅助程序）提供的变量也会传递，但 Iskra 管理的凭据除外：模型提供商密钥、Iskra 自身使用的工具密钥，以及机器人、网关和中继 token。这包括 Iskra 读取此类凭据时使用的所有名称：带编号的轮换密钥（`DEEPSEEK_API_KEY_2`）、[凭据池](features/credential-pools.md)条目所指向的任何变量（`source: env:MY_KEY`）、profile 的 `config.yaml` 作为提供商密钥指定的任何变量（`model`、`custom_providers`、`providers`、`auxiliary` 或 fallback 条目上的 `key_env` / `api_key_env`，或以 `${VAR}` / `${env:VAR}` 形式写入的 `api_key` 等凭据字段），以及当前 profile 使用的带 profile 后缀的形式（`TELEGRAM_BOT_TOKEN_<PROFILE>`）。无论这些凭据存放在哪里，都会被剥离。如果某个服务器需要其中之一，请在该服务器的 `env` 中显式声明（例如 `OPENAI_API_KEY: "${OPENAI_API_KEY}"`）。
+由[外部密钥源](secrets/index.md)（Bitwarden、1Password、命令辅助程序）提供的变量也会传递，但 Hermes 管理的凭据除外：模型提供商密钥、Hermes 自身使用的工具密钥，以及机器人、网关和中继 token。这包括 Hermes 读取此类凭据时使用的所有名称：带编号的轮换密钥（`DEEPSEEK_API_KEY_2`）、[凭据池](features/credential-pools.md)条目所指向的任何变量（`source: env:MY_KEY`）、profile 的 `config.yaml` 作为提供商密钥指定的任何变量（`model`、`custom_providers`、`providers`、`auxiliary` 或 fallback 条目上的 `key_env` / `api_key_env`，或以 `${VAR}` / `${env:VAR}` 形式写入的 `api_key` 等凭据字段），以及当前 profile 使用的带 profile 后缀的形式（`TELEGRAM_BOT_TOKEN_<PROFILE>`）。无论这些凭据存放在哪里，都会被剥离。如果某个服务器需要其中之一，请在该服务器的 `env` 中显式声明（例如 `OPENAI_API_KEY: "${OPENAI_API_KEY}"`）。
 
 在 MCP 服务器的 `env` 配置中显式定义的变量会被透传：
 
@@ -583,7 +583,7 @@ security:
 7. **设置 `MESSAGING_CWD`** — 不要让 Agent 在敏感目录中操作
 8. **以非 root 用户运行** — 切勿以 root 身份运行 gateway
 9. **监控日志** — 检查 `~/.hermes/logs/` 中的未授权访问尝试
-10. **保持更新** — 定期运行 `iskra update` 以获取安全补丁
+10. **保持更新** — 定期运行 `hermes update` 以获取安全补丁
 
 ### 保护 API 密钥
 
@@ -608,7 +608,7 @@ terminal:
 ```bash
 # ~/.hermes/.env
 TERMINAL_SSH_HOST=agent-worker.local
-TERMINAL_SSH_USER=iskra
+TERMINAL_SSH_USER=hermes
 TERMINAL_SSH_KEY=~/.ssh/hermes_agent_key
 ```
 
@@ -616,18 +616,18 @@ SSH 连接详情保存在 `.env`（而非 `config.yaml`）中，以避免随 pro
 
 ## 供应链安全公告检查
 
-Iskra 内置了一个公告扫描器，用于标记活跃 venv 中与已知受损版本目录匹配的 Python 包（例如 2026 年 5 月的 `mistralai 2.4.6` 供应链投毒事件）。实现位于 `iskra_cli/security_advisories.py`。
+Hermes 内置了一个公告扫描器，用于标记活跃 venv 中与已知受损版本目录匹配的 Python 包（例如 2026 年 5 月的 `mistralai 2.4.6` 供应链投毒事件）。实现位于 `hermes_cli/security_advisories.py`。
 
 运行方式：
 
-- **CLI 启动横幅。** 若有任何公告匹配，会打印一行警告，并指向 `iskra doctor` 获取完整修复方案。
-- **`iskra doctor`。** 显示所有活跃公告的版本详情和 2-4 步修复说明。
+- **CLI 启动横幅。** 若有任何公告匹配，会打印一行警告，并指向 `hermes doctor` 获取完整修复方案。
+- **`hermes doctor`。** 显示所有活跃公告的版本详情和 2-4 步修复说明。
 - **Gateway 启动。** 记录到 `gateway.log`；第一条交互消息会附带简短的操作者横幅。
 
 每条公告都有一个稳定 ID。阅读并处理后，可以永久忽略它：
 
 ```bash
-iskra doctor --ack <advisory-id>
+hermes doctor --ack <advisory-id>
 ```
 
 确认信息持久化到 `config.security.acked_advisories`，重启后仍有效。旧公告**不会**从目录中删除——保留它们可以确保新安装的用户收到关于历史受损版本的警告，这些版本可能仍缓存在私有镜像中。
@@ -656,7 +656,7 @@ PM 通过 `pyproject.toml` 中的 extras 管理可选 Python 功能。
 关闭按需安装：
 
 ```bash
-iskra config set security.allow_lazy_installs false
+hermes config set security.allow_lazy_installs false
 ```
 
 已安装的依赖仍可使用。显式安装命令与按需安装不同。
@@ -664,5 +664,5 @@ iskra config set security.allow_lazy_installs false
 该设置不是禁止显式插件准入或手动包管理命令的沙箱。
 官方 Docker 镜像还通过内部策略关闭按需安装，仅更改配置不能覆盖它。
 
-用 `iskra tools` 和 `iskra doctor` 检查缺失需求。
+用 `hermes tools` 和 `hermes doctor` 检查缺失需求。
 不要向签名载荷或系统 Python 执行 pip 安装。详见[包管理](../reference/package-management.md)。

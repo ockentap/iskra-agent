@@ -87,7 +87,7 @@ def test_hung_vnode_scan_fails_open_within_budget(monkeypatch, tmp_path, caplog)
     monkeypatch.setattr(dbfile, "_darwin_all_pids", lambda _lib: [4242])
     if hasattr(dbfile, "_DARWIN_FD_SCAN_TIMEOUT_SECONDS"):
         monkeypatch.setattr(dbfile, "_DARWIN_FD_SCAN_TIMEOUT_SECONDS", BUDGET)
-    with caplog.at_level(logging.WARNING, logger="iskra_state"):
+    with caplog.at_level(logging.WARNING, logger="hermes_state"):
         worker, elapsed, outcome = _run_guarded(
             _iter_darwin_sidecar_holders, tmp_path / "state.db"
         )
@@ -109,7 +109,7 @@ def test_healthy_scan_still_reports_holder(monkeypatch, tmp_path, caplog):
     monkeypatch.setattr(dbfile, "_darwin_all_pids", lambda _lib: [4242])
     if hasattr(dbfile, "_DARWIN_FD_SCAN_TIMEOUT_SECONDS"):
         monkeypatch.setattr(dbfile, "_DARWIN_FD_SCAN_TIMEOUT_SECONDS", BUDGET)
-    with caplog.at_level(logging.WARNING, logger="iskra_state"):
+    with caplog.at_level(logging.WARNING, logger="hermes_state"):
         worker, elapsed, outcome = _run_guarded(
             _iter_darwin_sidecar_holders, tmp_path / "state.db"
         )

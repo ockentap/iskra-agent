@@ -8,7 +8,7 @@ import types
 import pytest
 
 from gateway.run import _profile_runtime_scope
-from iskra_constants import hermes_home_key
+from hermes_constants import hermes_home_key
 from browser import session as bs, session_cdp as bs_cdp, session_lifecycle as lifecycle
 from browser.supervisor import SUPERVISOR_REGISTRY
 

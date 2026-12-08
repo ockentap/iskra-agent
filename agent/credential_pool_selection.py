@@ -22,7 +22,7 @@ def _serving(entries: list, endpoint_url: Optional[str], as_called: AsCalled = N
         return entries
     if as_called is None:
         return [e for e in entries if serves(e, endpoint_url)]
-    from iskra_cli.route_identity import normalize_route_base_url as norm
+    from hermes_cli.route_identity import normalize_route_base_url as norm
     target = norm(as_called(endpoint_url))
     return [e for e in entries
             if not (url := getattr(e, "runtime_base_url", None) or getattr(e, "base_url", None)) or norm(as_called(url)) == target]
@@ -38,14 +38,14 @@ class CredentialPoolSelectionMixin:
         """Hold the auth-store lock with this pool's rows brought in line with the store (no-op for a pool it doesn't own).
 
         A chat holds its pool for hours while other processes change the store. A row this pool saw there and that is
-        gone was removed (`iskra auth remove`): it leaves memory, so the next write cannot bring it back. A row whose
-        health another process changed since this pool's last look (a session benched it, `iskra auth reset` cleared
+        gone was removed (`hermes auth remove`): it leaves memory, so the next write cannot bring it back. A row whose
+        health another process changed since this pool's last look (a session benched it, `hermes auth reset` cleared
         it) takes the newer observation, so a retry never picks a login benched elsewhere; this pool's own decisions
         (a lifted cooldown, a reset) stand. Use counts take the larger value, so a write never puts back older ones;
         ``counters`` also takes the store's order, which other runtimes advance between this pool's loads, and the
         caller's pick and write then happen under the same lock.
         """
-        from iskra_cli.auth import _auth_store_lock, _entry_ids, read_credential_pool
+        from hermes_cli.auth import _auth_store_lock, _entry_ids, read_credential_pool
         if self._store_seen is None:
             yield
             return
@@ -65,7 +65,7 @@ class CredentialPoolSelectionMixin:
     def _adopt_written_rows(self, written: list[dict[str, Any]]) -> None:
         """After a write: take the rows the store overrode with a peer's newer token pair."""
         from agent.credential_pool import PooledCredential
-        from iskra_cli import auth as auth_mod
+        from hermes_cli import auth as auth_mod
         rows = auth_mod._entry_ids(written)
         self._persisted_token_pairs = auth_mod._token_pairs_by_id(written)
         if self._store_seen is not None:
@@ -200,7 +200,7 @@ def _reconciled(entry: PooledCredential, row: dict[str, Any], counters: bool, *,
     newer one, the larger use count, and with ``counters`` its place in the order (a plain write keeps its own
     round-robin move)."""
     from agent.credential_pool_timestamps import _parse_absolute_timestamp
-    from iskra_cli.auth import _POOL_STATUS_FIELDS, _merge_disk_cooldown_state
+    from hermes_cli.auth import _POOL_STATUS_FIELDS, _merge_disk_cooldown_state
     updates: dict[str, Any] = {}
     if health:
         merged = _merge_disk_cooldown_state(entry.to_dict(), row, entry.provider)

@@ -42,7 +42,7 @@ let unmount = () => {}
 
 beforeEach(() => {
   home = mkdtempSync(join(tmpdir(), 'backtrack-async-'))
-  vi.stubEnv('ISKRA_HOME', home)
+  vi.stubEnv('HERMES_HOME', home)
   resetUiState()
   resetOverlayState()
   $pendingRewind.set(null)

@@ -28,7 +28,7 @@ _SESSIONS_JSON_README = (
     "LEGACY MIRROR of the gateway routing index (the primary copy lives in the gateway_routing "
     "table in ~/.hermes/state.db). Maps messaging session keys (agent:main:<platform>:...) to "
     "active session IDs. This is NOT the session list. ALL sessions (CLI, TUI, and gateway) live "
-    "in ~/.hermes/state.db and are shown by `iskra sessions list` and `/sessions`. Disable this "
+    "in ~/.hermes/state.db and are shown by `hermes sessions list` and `/sessions`. Disable this "
     "file with `gateway.write_sessions_json: false` in config.yaml."
 )
 
@@ -43,7 +43,7 @@ def owner_rule():
     sign-in providers whose stamps name that owner (a plugin-registered provider counts too), and every shipped
     messaging platform's label."""
     from gateway.owner_identity import _BUNDLED_LOGINS, host_owner_subject
-    from iskra_cli.dashboard_auth.registry import list_session_providers
+    from hermes_cli.dashboard_auth.registry import list_session_providers
     from persistence.authority.vocabulary import OwnerRule
     return OwnerRule(host_subject=host_owner_subject(),
                      login_providers=_BUNDLED_LOGINS | {provider.name for provider in list_session_providers()},
@@ -167,14 +167,14 @@ class SessionPersistenceMixin:
 
     def _open_persistence_for_active_scope(self, home: Optional[Path] = None):
         """Storage interface handle for the active profile scope's store. ``home`` pins the profile;
-        otherwise the scope follows the context-local ISKRA_HOME (resolved per call so multiplexed
+        otherwise the scope follows the context-local HERMES_HOME (resolved per call so multiplexed
         profiles reach their own store). Handles are cached per profile folder; failed opens enter
         a bounded backoff during which callers get None and keep using the JSONL fallback.
 
         Resolving here rather than once in ``__init__`` is the whole fix for #88532: it lets the scoping
         that the multiplexed inbound path already performs actually reach session storage.
         """
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
         from persistence_assembly import open_persistence, profile_scope
 
         scope = profile_scope(home=Path(home) if home is not None else Path(get_hermes_home()))
@@ -248,7 +248,7 @@ class SessionPersistenceMixin:
         return None if not profile or profile == "default" else profile
 
     def _profile_home_for_key(self, session_key: Optional[str]) -> Optional[Path]:
-        """ISKRA_HOME of the profile owning *session_key*, or None (no named owner or
+        """HERMES_HOME of the profile owning *session_key*, or None (no named owner or
         unresolvable)."""
         profile = self._named_profile_for_key(session_key)
         if profile is None:
@@ -258,7 +258,7 @@ class SessionPersistenceMixin:
             return cache[profile]
         home: Optional[Path] = None
         try:
-            from iskra_cli.profiles import get_profile_dir, profile_exists
+            from hermes_cli.profiles import get_profile_dir, profile_exists
             if profile_exists(profile):
                 home = Path(get_profile_dir(profile))
         except Exception as exc:
@@ -273,7 +273,7 @@ class SessionPersistenceMixin:
     def _persistence_for_key(self, session_key: Optional[str]):
         """The storage interface handle on the store holding *session_key*'s rows, whatever scope is
         active (the owning profile is encoded in the key). The active scope follows the ambient
-        ISKRA_HOME that only the inbound message path installs; unscoped background work (expiry
+        HERMES_HOME that only the inbound message path installs; unscoped background work (expiry
         watcher) would otherwise write profile rows into the ROOT store until the stale-route self-heal
         drops a live conversation.
 

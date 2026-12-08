@@ -105,11 +105,11 @@ class GatewayProc:
             fake_platform.PORT_ENV: str(listener.getsockname()[1]),
             fake_platform.ALLOW_ALL_ENV: "true",
             # Host rendezvous (one-gateway-per-user lock + record) must never see the live gateway.
-            "ISKRA_GATEWAY_LOCK_DIR": str(self.root / "locks"),
-            "ISKRA_GATEWAY_MAX_STARTS": "0",
+            "HERMES_GATEWAY_LOCK_DIR": str(self.root / "locks"),
+            "HERMES_GATEWAY_MAX_STARTS": "0",
             # The child's HOME is the tmp root, so the live-DB guard (pytest ancestry) would take
             # its tmp state.db for "production"; the documented child opt-out is safe here.
-            "ISKRA_STATE_DB_GUARD_BYPASS": "1",
+            "HERMES_STATE_DB_GUARD_BYPASS": "1",
         })
         log = open(self.log_path, "wb")
         # Same process group as pytest (no start_new_session): when the runner kills a timed-out

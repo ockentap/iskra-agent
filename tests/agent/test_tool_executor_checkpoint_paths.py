@@ -11,7 +11,7 @@ from agent.tool_executor import _ToolCallRef, _begin_tool_execution, _ensure_fil
 from agent.turn_explainers import TurnExplainersMixin
 from agent.checkpoints.manager import CheckpointManager
 from tools.terminal_tool import _active_environments, _env_lock
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 
 
 @pytest.fixture
@@ -98,7 +98,7 @@ async def test_container_session_refuses_host_rollback_on_every_surface(tmp_path
     from gateway.config import Platform
     from gateway.platforms.event import MessageEvent
     from gateway.session import SessionSource
-    from iskra_cli.cli_commands_mixin import CLICommandsMixin
+    from hermes_cli.cli_commands_mixin import CLICommandsMixin
     from tui_gateway import server
 
     host_dir = tmp_path / "workspace" / "project"

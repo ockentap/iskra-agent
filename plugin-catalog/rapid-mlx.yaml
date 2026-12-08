@@ -5,11 +5,11 @@ sha: 0287a4482bc18ae81d6308330ceb40f26b6e5d23
 description: >-
   Managed Rapid-MLX runtime and model library for Hermes Desktop/CLI on Apple Silicon.
   Derived from omlx. Disclosure — explicit setup installs Rapid-MLX 1.0.2 and
-  SHA-256-locked PyPI wheels in ISKRA_HOME/plugin-data/rapid-mlx using an existing
+  SHA-256-locked PyPI wheels in HERMES_HOME/plugin-data/rapid-mlx using an existing
   Python 3.12; runs a long-running authenticated 127.0.0.1 server; invokes
   rapid-mlx pull for public aliases/repositories using models.rapidmlx.com and
   Hugging Face/CDNs with the standard shared HF cache; generates a local API key
-  stored as ISKRA_RAPID_MLX_LOCAL_API_KEY in the profile's .env; Use validates
+  stored as HERMES_RAPID_MLX_LOCAL_API_KEY in the profile's .env; Use validates
   generation then rewrites the profile default in config.yaml. Remove forgets
   library records and never deletes shared model weights. Telemetry is disabled.
 maintainer: raullenchai

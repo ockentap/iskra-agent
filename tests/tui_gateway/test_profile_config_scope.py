@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from agent.secret_scope import current_secret_scope, current_secret_scope_home, get_secret, set_multiplex_active
-from iskra_constants import get_hermes_home, get_hermes_home_override
+from hermes_constants import get_hermes_home, get_hermes_home_override
 from tools.terminal_scope import get_terminal_scope
 from tui_gateway import launch_profile_policy as policy
 
@@ -20,7 +20,7 @@ def homes(request, tmp_path, monkeypatch):
     (work / "config.yaml").write_text("terminal:\n  backend: docker\n", encoding="utf-8")
     (work / ".env").write_text("WORK_KEY=work\nSHARED_KEY=work\n", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("ISKRA_HOME", str(launch))
+    monkeypatch.setenv("HERMES_HOME", str(launch))
     monkeypatch.setenv("LAUNCH_ENV_ONLY", "env-only")
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setattr(policy, "_snapshot", None)

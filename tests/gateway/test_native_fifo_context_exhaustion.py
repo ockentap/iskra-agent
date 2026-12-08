@@ -15,7 +15,7 @@ from gateway.run import GatewayRunner
 from gateway.session_authority import SessionAuthority, admission_row, initialize_session_authority
 from gateway.session_contract import SessionRef
 from gateway.session_ingress_context import native_callback
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from plugins.platforms.discord.adapter import DiscordAdapter
 from persistence_assembly import close_stores_under
 

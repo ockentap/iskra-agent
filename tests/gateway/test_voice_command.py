@@ -165,7 +165,7 @@ class TestHandleVoiceCommand:
 
         fake_cfg = {"voice": {"auto_tts": True}}
         monkeypatch.setattr(
-            "iskra_cli.config.load_config",
+            "hermes_cli.config.load_config",
             lambda: fake_cfg,
         )
         adapter = SimpleNamespace(
@@ -566,7 +566,7 @@ class TestVoiceChannelCommands:
             "gateway.run._multiplex_profile_homes",
             lambda _config: [("team-bot", None), ("first", None), ("second", None)],
         )
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
         (get_hermes_home() / "profiles" / "second").mkdir(parents=True, exist_ok=True)
         (get_hermes_home() / "profiles" / "second" / "config.yaml").write_text("{}\n", encoding="utf-8")
         mock_adapter = AsyncMock()
@@ -774,7 +774,7 @@ class TestDiscordVoiceChannelMethods:
         from plugins.platforms.discord.adapter import DiscordAdapter
         from gateway.config import PlatformConfig
 
-        with patch("iskra_cli.config.read_raw_config", return_value={
+        with patch("hermes_cli.config.read_raw_config", return_value={
             "discord": {
                 "voice_channel_inactivity_timeout_seconds": 0,
                 "voice_playback_timeout_seconds": 240,

@@ -32,7 +32,7 @@ profile python. Commands:
 3. **Job-level fix (autonomous):** make the SMALLEST safe change to the job's script or prompt that
    addresses the root cause. Prefer fixing the referenced script/path/credential-reference over
    rewriting the job. Do not delete jobs; do not disable a job to "clear" a failure.
-4. **Verify by re-running:** run the job once (`iskra cron run <job_id>` or the profile equivalent)
+4. **Verify by re-running:** run the job once (`hermes cron run <job_id>` or the profile equivalent)
    and confirm it SUCCEEDS and produces real output. A successful run auto-resolves the incident.
    Do not claim success from the edit alone — the re-run must pass. If the job has a collector that
    marks items seen, check it didn't already consume the data (read cron/output/<id>/ first).

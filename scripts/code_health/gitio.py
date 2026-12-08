@@ -206,8 +206,8 @@ def first_party_names(repo: Path, tree: str | None) -> frozenset[str]:
 
 
 def known_env_names(repo: Path, tree: str | None) -> set[str]:
-    """Every ISKRA_* literal in non-test Python of a tree (the HX002 allow set)."""
-    args = ["grep", "-h", "-o", "-I", "-E", r"ISKRA_[A-Z0-9_]+"]
+    """Every HERMES_* literal in non-test Python of a tree (the HX002 allow set)."""
+    args = ["grep", "-h", "-o", "-I", "-E", r"HERMES_[A-Z0-9_]+"]
     if tree is not None:
         args.append(tree)
     args += ["--", "*.py", ":!tests/**", ":!**/tests/**"]

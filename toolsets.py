@@ -10,7 +10,7 @@ from tools.registry import registry as tool_registry
 # in `desktop_ui`/`project`, enabled per desktop-sourced session by the GUI gateway
 # (tui_gateway/server.py::_load_enabled_toolsets). HA, kanban and computer_use
 # entries are further gated by their tools' check_fns.
-_ISKRA_CORE_TOOLS = [
+_HERMES_CORE_TOOLS = [
     "web_search", "web_extract",
     "terminal", "process_manage",
     "read_file", "write_file", "patch", "search_files",
@@ -38,10 +38,10 @@ _ISKRA_CORE_TOOLS = [
 ]
 # An assignment and not a method call: a process that started on a release up to v0.23.5 keeps its
 # loaded registry after an update and imports this file against it.
-tool_registry.core_tool_names = frozenset(_ISKRA_CORE_TOOLS)
+tool_registry.core_tool_names = frozenset(_HERMES_CORE_TOOLS)
 
 # Webhook payloads are untrusted third-party content: no file/system execution.
-_ISKRA_WEBHOOK_SAFE_TOOLS = ["web_search", "web_extract", "vision_analyze", "clarify"]
+_HERMES_WEBHOOK_SAFE_TOOLS = ["web_search", "web_extract", "vision_analyze", "clarify"]
 
 
 def _ts(description, tools=(), includes=(), **extra):
@@ -50,13 +50,13 @@ def _ts(description, tools=(), includes=(), **extra):
 
 
 def _bundle(description, extras=()):
-    """A `iskra-*` platform bundle: the shared core tools plus optional platform extras."""
-    return _ts(description, _ISKRA_CORE_TOOLS + list(extras))
+    """A `hermes-*` platform bundle: the shared core tools plus optional platform extras."""
+    return _ts(description, _HERMES_CORE_TOOLS + list(extras))
 
 
 def _core_without(*excluded, kanban=True):
-    """_ISKRA_CORE_TOOLS minus *excluded* (and, unless kanban=True, every kanban_* tool); order preserved."""
-    return [t for t in _ISKRA_CORE_TOOLS if t not in excluded and (kanban or not t.startswith("kanban_"))]
+    """_HERMES_CORE_TOOLS minus *excluded* (and, unless kanban=True, every kanban_* tool); order preserved."""
+    return [t for t in _HERMES_CORE_TOOLS if t not in excluded and (kanban or not t.startswith("kanban_"))]
 
 
 # Coding posture: everything you reach for while pairing on code; drops messaging,
@@ -76,7 +76,7 @@ TOOLSETS = {
         "Search X (Twitter) posts and threads via xAI's built-in x_search Responses "
         "tool. Read-only public X discovery; use the xurl skill for authenticated X "
         "API reads and account actions. Available when xAI credentials are configured "
-        "(SuperGrok OAuth or XAI_API_KEY). Off by default; enable in `iskra tools` → "
+        "(SuperGrok OAuth or XAI_API_KEY). Off by default; enable in `hermes tools` → "
         "X (Twitter) Search.",
         ["x_search"],
     ),
@@ -87,7 +87,7 @@ TOOLSETS = {
         "Video generation tools. Single ``video_generate`` tool covers text-to-video "
         "(prompt only) and image-to-video (prompt + image_url), plus "
         "reference-to-video. Provider-specific edit/extend workflows may appear as "
-        "separate tools. Configure via ``iskra tools`` → Video Generation.",
+        "separate tools. Configure via ``hermes tools`` → Video Generation.",
         ["video_generate", "xai_video_edit", "xai_video_extend"],
     ),
     "computer_use": _ts(
@@ -109,7 +109,7 @@ TOOLSETS = {
     "browser": _ts(
         "Browser automation: drive a real browser with Python over CDP (navigate, "
         "click, type, extract, screenshots), raw CDP, dialogs and vault logins",
-        [t for t in _ISKRA_CORE_TOOLS if t.startswith("browser_")],
+        [t for t in _HERMES_CORE_TOOLS if t.startswith("browser_")],
     ),
     "cronjob": _ts(
         "Cronjob management tool - create, list, update, pause, resume, remove, and "
@@ -153,13 +153,13 @@ TOOLSETS = {
     "delegation": _ts("Spawn subagents with isolated context for complex subtasks", ["delegate_task"]),
     "kanban": _ts(
         "Kanban multi-agent coordination — only active when the agent is spawned by "
-        "the kanban dispatcher (ISKRA_KANBAN_TASK env set). The dispatcher runs "
+        "the kanban dispatcher (HERMES_KANBAN_TASK env set). The dispatcher runs "
         "inside the gateway by default; see `kanban.dispatch_in_gateway` in "
         "config.yaml. Lets workers mark tasks done with structured handoffs, enter "
         "first-class review (request_review — not a block), return review changes, "
         "block for human input, heartbeat during long ops, comment on threads, attach "
         "files, and (for orchestrators) list, unblock, and fan out tasks.",
-        [t for t in _ISKRA_CORE_TOOLS if t.startswith("kanban_")],
+        [t for t in _HERMES_CORE_TOOLS if t.startswith("kanban_")],
     ),
     "discord": _ts("Discord read and participate tools (fetch messages, search members, create threads)", ["discord"]),
     "discord_admin": _ts("Discord server management (list channels/roles, pin messages, assign roles)", ["discord_admin"]),
@@ -171,7 +171,7 @@ TOOLSETS = {
     # Coding posture, auto-selected in a code workspace (agent/coding_context.py).
     # `desktop_ui` is folded in separately by the GUI gateway for desktop sessions.
     # posture=True: per-session posture, never auto-recovered into platform tool
-    # config (see the non-configurable-toolset recovery loop in iskra_cli/tools_config.py).
+    # config (see the non-configurable-toolset recovery loop in hermes_cli/tools_config.py).
     "coding": _ts(
         "Coding-focused toolset: files, terminal, search, web docs, skills, todo, "
         "delegate, vision, browser",
@@ -194,9 +194,9 @@ TOOLSETS = {
     ),
     "hermes-cli": _bundle("Full interactive CLI toolset - all default tools plus cronjob management"),
 
-    # Mirrors hermes-cli; `iskra tools` platform config filters it down and
+    # Mirrors hermes-cli; `hermes tools` platform config filters it down and
     # _get_platform_tools() drops _DEFAULT_OFF_TOOLSETS unless user-enabled.
-    "hermes-cron": _bundle("Default cron toolset - same core tools as hermes-cli; gated by `iskra tools`"),
+    "hermes-cron": _bundle("Default cron toolset - same core tools as hermes-cli; gated by `hermes tools`"),
     "hermes-telegram": _bundle("Telegram bot toolset - full access for personal use (terminal has safety checks)"),
     "hermes-discord": _bundle(
         "Discord bot toolset - full access (terminal has safety checks via dangerous "
@@ -211,7 +211,7 @@ TOOLSETS = {
     "hermes-mattermost": _bundle("Mattermost bot toolset - self-hosted team messaging (full access)"),
     "hermes-matrix": _bundle("Matrix bot toolset - decentralized encrypted messaging (full access)"),
     "hermes-sms": _bundle("SMS bot toolset - interact with Hermes via SMS (Twilio)"),
-    "hermes-webhook": _ts("Webhook toolset - receive and process external webhook events", _ISKRA_WEBHOOK_SAFE_TOOLS),
+    "hermes-webhook": _ts("Webhook toolset - receive and process external webhook events", _HERMES_WEBHOOK_SAFE_TOOLS),
     "hermes-gateway": _ts(
         "Gateway toolset - union of all messaging platform tools",
         [],
@@ -224,7 +224,7 @@ TOOLSETS = {
     ),
 }
 
-# Core-tools-only ``iskra-<platform>`` bundles of platforms that left core (their plugin registers no toolset).
+# Core-tools-only ``hermes-<platform>`` bundles of platforms that left core (their plugin registers no toolset).
 # A saved selection naming one (a cron job's ``enabled_toolsets``, a ``platform_toolsets`` row, delegation) still
 # resolves to the core tools it carried; they stay out of TOOLSETS, ``iskra-gateway`` and every listing so no
 # surface advertises an adapter core no longer ships.
@@ -263,15 +263,15 @@ def _registry_generation() -> tuple[int, int]:
 
 
 def _left_core_bundle(name: str, registry: Any) -> Optional[dict[str, Any]]:
-    """Core's ``iskra-<platform>`` bundle for a platform that left core with tools (``iskra-feishu``: the core
+    """Core's ``hermes-<platform>`` bundle for a platform that left core with tools (``hermes-feishu``: the core
     tools plus feishu_doc + feishu_drive), so a saved explicit selection keeps resolving. Only in a profile where
     the plugin registered every one of those toolsets; elsewhere the name stays unknown, as no bundled code is
     left to back it."""
-    from iskra_cli.left_core_migration import legacy_bundle_toolsets
+    from hermes_cli.left_core_migration import legacy_bundle_toolsets
     includes = legacy_bundle_toolsets(name)
     if not includes or not all(registry.get_tool_names_for_toolset(part) for part in includes):
         return None
-    return _ts(f"Platform bundle from before {name[len('hermes-'):]} left core", _ISKRA_CORE_TOOLS, includes)
+    return _ts(f"Platform bundle from before {name[len('hermes-'):]} left core", _HERMES_CORE_TOOLS, includes)
 
 
 def get_toolset(name: str, *, include_registry: bool = True) -> Optional[dict[str, Any]]:
@@ -319,13 +319,13 @@ def get_toolset(name: str, *, include_registry: bool = True) -> Optional[dict[st
 
 
 def bundle_non_core_tools(toolset_name: str) -> set[str]:
-    """A bundle's tools minus _ISKRA_CORE_TOOLS (one level of includes).
+    """A bundle's tools minus _HERMES_CORE_TOOLS (one level of includes).
 
     Disabling a `core + extras` bundle must not strip the core tools every other
     toolset shares. One `includes` pass suffices (only hermes-gateway nests
     bundles). Unknown names: full resolution minus core.
     """
-    core = set(_ISKRA_CORE_TOOLS)
+    core = set(_HERMES_CORE_TOOLS)
     ts_def = get_toolset(toolset_name)
     if not (ts_def and "tools" in ts_def):
         return set(resolve_toolset(toolset_name)) - core
@@ -344,7 +344,7 @@ _resolve_toolset_memo: dict[tuple[str, bool, int, int, str], list[str]] = {}
 
 
 def _plugin_platform_bundle(name: str) -> list[str]:
-    """Implicit `iskra-<platform>` bundle for a registered plugin platform: core
+    """Implicit `hermes-<platform>` bundle for a registered plugin platform: core
     tools plus whatever the plugin registered under the platform name. [] otherwise."""
     if not name.startswith("hermes-"):
         return []
@@ -352,14 +352,14 @@ def _plugin_platform_bundle(name: str) -> list[str]:
     try:
         from gateway.platform_registry import platform_registry
         if not platform_registry.is_registered(platform_name):
-            # ``iskra-wecom-callback`` names platform ``wecom_callback``: toolset names use dashes
+            # ``hermes-wecom-callback`` names platform ``wecom_callback``: toolset names use dashes
             # where platform names use underscores (the name core's built-in bundle had).
             platform_name = platform_name.replace("-", "_")
             if not platform_registry.is_registered(platform_name):
                 return []
     except Exception:
         return []
-    tools = set(_ISKRA_CORE_TOOLS)
+    tools = set(_HERMES_CORE_TOOLS)
     try:
         tools.update(e.name for e in _registry_call("get_all_entries", ()) if e.toolset == platform_name)
     except Exception:

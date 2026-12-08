@@ -70,7 +70,7 @@ class _RecordingEnv(BaseEnvironment):
 @pytest.fixture
 def configured_password(monkeypatch):
     monkeypatch.setenv("SUDO_PASSWORD", PW)
-    monkeypatch.delenv("ISKRA_INTERACTIVE", raising=False)
+    monkeypatch.delenv("HERMES_INTERACTIVE", raising=False)
     terminal_tool.set_sudo_password_callback(None)
 
 
@@ -223,7 +223,7 @@ def test_capability_probe_runs_once_per_environment(configured_password):
 
 def test_no_password_leaves_command_and_skips_probe(monkeypatch):
     monkeypatch.delenv("SUDO_PASSWORD", raising=False)
-    monkeypatch.delenv("ISKRA_INTERACTIVE", raising=False)
+    monkeypatch.delenv("HERMES_INTERACTIVE", raising=False)
     terminal_tool.set_sudo_password_callback(None)
     env = _RecordingEnv()
     assert env._prepare_command("sudo id -u") == ("sudo id -u", None)
@@ -237,7 +237,7 @@ def test_no_password_leaves_command_and_skips_probe(monkeypatch):
 
 def test_nopasswd_leaves_command_and_skips_askpass_probe(monkeypatch):
     monkeypatch.delenv("SUDO_PASSWORD", raising=False)
-    monkeypatch.setenv("ISKRA_INTERACTIVE", "1")
+    monkeypatch.setenv("HERMES_INTERACTIVE", "1")
 
     def _fail_prompt(*_args, **_kwargs):
         raise AssertionError("no prompt under NOPASSWD")
@@ -253,7 +253,7 @@ def test_nopasswd_leaves_command_and_skips_askpass_probe(monkeypatch):
 
 def test_empty_configured_password_gets_one_empty_line_in_askpass_form(monkeypatch):
     monkeypatch.setenv("SUDO_PASSWORD", "")
-    monkeypatch.delenv("ISKRA_INTERACTIVE", raising=False)
+    monkeypatch.delenv("HERMES_INTERACTIVE", raising=False)
     env = _RecordingEnv()
     exec_command, sudo_stdin = env._prepare_command("sudo a && sudo b")
     assert exec_command == askpass.build_prologue(2, TOKEN, False) + f"{PRE}sudo {OPT} a && {PRE}sudo {OPT} b"
@@ -412,7 +412,7 @@ def live_env(tmp_path, monkeypatch):
     from tools.environments.local import LocalEnvironment
 
     monkeypatch.delenv("SUDO_PASSWORD", raising=False)
-    monkeypatch.delenv("ISKRA_INTERACTIVE", raising=False)
+    monkeypatch.delenv("HERMES_INTERACTIVE", raising=False)
     terminal_tool.set_sudo_password_callback(None)
     temp_dir = tmp_path / "tmp"
     temp_dir.mkdir()

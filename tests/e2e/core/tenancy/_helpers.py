@@ -7,7 +7,7 @@ text, SOUL text, terminal cwd and a cron prompt. Each tenant also owns its own l
 WHO sent it. The invariant shared by every scenario is ``leaks(...) == []``: no tenant's canary may
 appear in another tenant's provider request, tool-subprocess env snapshot, or on-disk file.
 
-Hermes runs for real in child processes with HOME=<tmp>/home and ISKRA_HOME=<tmp>/home/.hermes
+Hermes runs for real in child processes with HOME=<tmp>/home and HERMES_HOME=<tmp>/home/.hermes
 (profiles resolve under $HOME, never the real install), every credential env var stripped.
 """
 
@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 from tests.fakes.fake_llm_provider import FakeLLMServer, Response, Text, ToolCall
 
@@ -43,7 +43,7 @@ class LaunchProfileBleed(AssertionError):
 
 
 _STRIP_SUFFIXES = ("_API_KEY", "_TOKEN", "_BASE_URL", "_SECRET", "_ACCESS_KEY", "_KEY_ID", "_KEY")
-_STRIP_PREFIXES = ("ISKRA_", "OPENAI", "ANTHROPIC", "OPENROUTER", "AWS_", "AZURE_", "GOOGLE_", "GEMINI",
+_STRIP_PREFIXES = ("HERMES_", "OPENAI", "ANTHROPIC", "OPENROUTER", "AWS_", "AZURE_", "GOOGLE_", "GEMINI",
                    "PYTEST_", "NOUS_", "XAI_", "LLM_", "CUSTOM_", "TERMINAL_", "TENANT_", "API_SERVER_")
 
 
@@ -53,7 +53,7 @@ def real_user_home() -> Path:
 
 
 def hermetic_env(home: Path, extra: dict[str, str] | None = None) -> dict[str, str]:
-    """Child env: fake HOME (profile root anchor) + ISKRA_HOME under it, nothing credential-shaped."""
+    """Child env: fake HOME (profile root anchor) + HERMES_HOME under it, nothing credential-shaped."""
     home = home.resolve()
     assert home != real_user_home() and home / ".hermes" != real_user_home() / ".hermes", home
     env = {k: v for k, v in os.environ.items()
@@ -66,7 +66,7 @@ def hermetic_env(home: Path, extra: dict[str, str] | None = None) -> dict[str, s
         env.pop(var, None)
     env.update(
         HOME=str(home),
-        ISKRA_HOME=str(home / ".hermes"),
+        HERMES_HOME=str(home / ".hermes"),
         XDG_STATE_HOME=str(home / ".local" / "state"),
         PYTHONPATH=str(REPO_ROOT),
         NO_COLOR="1",
@@ -75,8 +75,8 @@ def hermetic_env(home: Path, extra: dict[str, str] | None = None) -> dict[str, s
         no_proxy="127.0.0.1,localhost",
         # The live-DB guard treats $HOME/.hermes/state.db of a pytest descendant as production;
         # this HOME is the test's own tmp dir (asserted above).
-        ISKRA_STATE_DB_GUARD_BYPASS="1",
-        ISKRA_ACCEPT_HOOKS="1",
+        HERMES_STATE_DB_GUARD_BYPASS="1",
+        HERMES_ACCEPT_HOOKS="1",
     )
     env.update(extra or {})
     return env
@@ -105,7 +105,7 @@ def poll(pred: Callable[[], Any], timeout: float, what: str, interval: float = 0
 @dataclass
 class Tenant:
     name: str
-    home: Path  # the profile's ISKRA_HOME
+    home: Path  # the profile's HERMES_HOME
     workdir: Path
     tag: str = field(default_factory=lambda: secrets.token_hex(5))
     srv: FakeLLMServer | None = None
@@ -211,7 +211,7 @@ def write_tenant_home(t: Tenant, extra_config: dict[str, Any] | None = None,
 def assert_profiles_root_under(root: Path, home: Path) -> None:
     """The profile root is HOME-anchored: prove it resolves inside ``root`` before any write."""
     probe = subprocess.run(
-        [sys.executable, "-c", "from iskra_cli.profiles import _get_profiles_root as r; print(r())"],
+        [sys.executable, "-c", "from hermes_cli.profiles import _get_profiles_root as r; print(r())"],
         env=hermetic_env(home), cwd=str(home), capture_output=True, text=True, timeout=120,
         stdin=subprocess.DEVNULL,
         check=False,
@@ -391,7 +391,7 @@ def seed_due_cron_job(t: Tenant, home: Path) -> str:
     """Create (once) an hourly job in the tenant's own cron store and mark it due now (the state the
     "run on next tick" action produces), so the multiplexed ticker's first tick fires it."""
     r = subprocess.run([sys.executable, "-c", _SEED_CRON, t.cron_prompt], cwd=str(home),
-                       env=hermetic_env(home, {"ISKRA_HOME": str(t.home)}), capture_output=True, text=True,
+                       env=hermetic_env(home, {"HERMES_HOME": str(t.home)}), capture_output=True, text=True,
                        timeout=120, stdin=subprocess.DEVNULL, check=False)
     assert r.returncode == 0, r.stderr[-2000:]
     return r.stdout.strip().splitlines()[-1]
@@ -416,7 +416,7 @@ def kill_group(proc: subprocess.Popen, sig: int = signal.SIGKILL) -> None:
 def run_hermes(argv: list[str], home: Path, timeout: float = 120.0,
                extra_env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
     proc = subprocess.Popen(
-        [sys.executable, "-m", "iskra_cli.main", *argv], cwd=str(home), env=hermetic_env(home, extra_env),
+        [sys.executable, "-m", "hermes_cli.main", *argv], cwd=str(home), env=hermetic_env(home, extra_env),
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
         start_new_session=True,
     )
@@ -514,9 +514,9 @@ class TuiBackend:
 
 
 class ServeBackend(TuiBackend):
-    """The real Desktop backend: ``iskra serve --port 0`` with the JSON-RPC surface on ``/api/ws``.
+    """The real Desktop backend: ``hermes serve --port 0`` with the JSON-RPC surface on ``/api/ws``.
 
-    ``ISKRA_DESKTOP=1`` marks it app-spawned, which is also what runs the cron ticker in-process.
+    ``HERMES_DESKTOP=1`` marks it app-spawned, which is also what runs the cron ticker in-process.
     """
 
     def __init__(self, home: Path, log_path: Path, extra_env: dict[str, str] | None = None) -> None:
@@ -528,9 +528,9 @@ class ServeBackend(TuiBackend):
 
         self.token = secrets.token_urlsafe(24)
         self._log = open(log_path, "a", encoding="utf-8")
-        env = {"ISKRA_DASHBOARD_SESSION_TOKEN": self.token, "ISKRA_DESKTOP": "1", **(extra_env or {})}
+        env = {"HERMES_DASHBOARD_SESSION_TOKEN": self.token, "HERMES_DESKTOP": "1", **(extra_env or {})}
         self.proc = subprocess.Popen(
-            [sys.executable, "-m", "iskra_cli.main", "serve", "--host", "127.0.0.1", "--port", "0"],
+            [sys.executable, "-m", "hermes_cli.main", "serve", "--host", "127.0.0.1", "--port", "0"],
             cwd=str(home), env=hermetic_env(home, env), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT, text=True, bufsize=1, start_new_session=True,
         )
@@ -546,8 +546,8 @@ class ServeBackend(TuiBackend):
                     port_box.append(int(m.group(1)))
         threading.Thread(target=pump, daemon=True, name="tenancy-serve-stdout").start()
         self.port = poll(lambda: port_box[0] if port_box else (self.proc.poll() is not None and -1), 120,
-                         "iskra serve to report its port")
-        assert self.port > 0, f"iskra serve exited rc={self.proc.returncode}"
+                         "hermes serve to report its port")
+        assert self.port > 0, f"hermes serve exited rc={self.proc.returncode}"
         self.ws = connect(f"ws://127.0.0.1:{self.port}/api/ws?token={self.token}", open_timeout=90, max_size=None)
         self._q: queue.Queue[dict[str, Any]] = queue.Queue()
         self._rid = 0

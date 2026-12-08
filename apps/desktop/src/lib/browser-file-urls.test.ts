@@ -11,7 +11,7 @@ import { resolveMediaDisplaySrc, resolveMediaPlaybackSrc } from './media'
 
 // The Webapp asks its gateway for a Windows drive-letter or UNC file in the forms the gateway
 // resolves: reads by the native path, streams by the file: URL itself. The gateway half,
-// tests/iskra_cli/test_webapp_file_urls.py, answers these exact requests.
+// tests/hermes_cli/test_webapp_file_urls.py, answers these exact requests.
 const FILES = [
   { dir: 'file:///C:/Users/me/renders', native: 'C:\\Users\\me\\renders' },
   { dir: 'file://nas/share/renders', native: '\\\\nas\\share\\renders' }

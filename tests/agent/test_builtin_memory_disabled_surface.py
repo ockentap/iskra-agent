@@ -9,13 +9,13 @@ Mem0, …) paid for both on every API call with no way to drop them — listing
 ``memory`` under ``disabled_toolsets`` takes the provider's tools down too.
 
 These tests exercise the real resolution chain (config on disk → check_fn →
-``get_tool_definitions``) against a temp ``ISKRA_HOME``, not mocks.
+``get_tool_definitions``) against a temp ``HERMES_HOME``, not mocks.
 """
 
 import json
 
 import pytest
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 from model_tools import get_tool_definitions
 
@@ -44,7 +44,7 @@ def _write_memory_config(home, **memory_section):
 @pytest.fixture
 def hermes_home(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     return home
 
 
@@ -154,7 +154,7 @@ class TestBuiltinMemoryToolAvailability:
             raise RuntimeError("config unreadable")
 
         monkeypatch.setattr(
-            "iskra_cli.config.load_config_readonly", _boom, raising=False
+            "hermes_cli.config.load_config_readonly", _boom, raising=False
         )
         assert memory_tool_module.check_memory_requirements() is True
 

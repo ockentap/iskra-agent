@@ -1,5 +1,5 @@
 """Served-profile isolation of local browsers: one process serving profile A, then B, then A again must hand
-each profile its OWN Chromium (profile dir under that profile's ISKRA_HOME), and A's browser again on the
+each profile its OWN Chromium (profile dir under that profile's HERMES_HOME), and A's browser again on the
 return trip, never B's (#110032). Runs the real session layer + launcher against a fake Chromium binary."""
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ def two_profiles(tmp_path, monkeypatch):
 
 
 def _session_in(home: Path) -> dict:
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     from browser.session import get_session_info
     from tools.browser_use_cli import _backend_cache_key
     token = set_hermes_home_override(str(home))
@@ -78,7 +78,7 @@ def test_profile_a_then_b_then_a_each_get_their_own_browser(two_profiles):
 
 
 def test_cleaning_up_one_profile_leaves_the_other_profiles_browser_running(two_profiles):
-    from iskra_constants import hermes_home_key
+    from hermes_constants import hermes_home_key
     from browser.launcher import get_browser
     from browser.session_lifecycle import cleanup_profile_browsers
     a = _session_in(two_profiles["a"])

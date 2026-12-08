@@ -43,10 +43,10 @@ if _SCRIPTS_DIR not in sys.path:
 from _hermes_home import display_hermes_home, get_hermes_home
 from _secure_storage import write_private_json
 
-ISKRA_HOME = get_hermes_home()
-TOKEN_PATH = ISKRA_HOME / "google_token.json"
-CLIENT_SECRET_PATH = ISKRA_HOME / "google_client_secret.json"
-PENDING_AUTH_PATH = ISKRA_HOME / "google_oauth_pending.json"
+HERMES_HOME = get_hermes_home()
+TOKEN_PATH = HERMES_HOME / "google_token.json"
+CLIENT_SECRET_PATH = HERMES_HOME / "google_client_secret.json"
+PENDING_AUTH_PATH = HERMES_HOME / "google_oauth_pending.json"
 
 SCOPES = [
     "https://www.googleapis.com/auth/gmail.readonly",
@@ -99,7 +99,7 @@ def _format_missing_scopes(missing_scopes: list[str]) -> str:
 def install_deps():
     """Sync Hermes' declared Google extra, ready for the next process."""
     if pm is None:
-        print("ERROR: Run this script in the Iskra environment; use iskra setup first.")
+        print("ERROR: Run this script in the Hermes environment; use hermes setup first.")
         return False
     try:
         pm.sync_venv(["google"], explicit=True)
@@ -113,7 +113,7 @@ def install_deps():
 def _ensure_deps():
     """Let PM check imports and stop if activation needs a new process."""
     if pm is None:
-        print("ERROR: Run this script in the Iskra environment; use iskra setup first.")
+        print("ERROR: Run this script in the Hermes environment; use hermes setup first.")
         sys.exit(1)
     try:
         pm.ensure_import("google")

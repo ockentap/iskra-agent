@@ -1,9 +1,9 @@
-"""Tests for the ``iskra verify`` CLI command implementation."""
+"""Tests for the ``hermes verify`` CLI command implementation."""
 
 import argparse
 import json
 
-from iskra_cli.verify_cmd import run_verify_command
+from hermes_cli.verify_cmd import run_verify_command
 
 
 def make_args(path, **overrides):

@@ -11,7 +11,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="$(dirname "$here")"
 # shellcheck source=scripts/_activation.sh
 . "$here/_activation.sh"
-python="$(iskra_bootstrap_python "$repo")" || {
+python="$(hermes_bootstrap_python "$repo")" || {
     echo "no bootstrap Python found; run setup-hermes.sh" >&2
     exit 1
 }

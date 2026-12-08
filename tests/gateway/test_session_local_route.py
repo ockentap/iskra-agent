@@ -16,7 +16,7 @@ def home(tmp_path, monkeypatch):
     hermes_home = tmp_path / ".hermes"
     hermes_home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     monkeypatch.setenv("ALIAS_HOST_KEY", "sk-alias-env-secret")
     (hermes_home / "config.yaml").write_text(
         "model:\n  provider: custom\n  base_url: http://127.0.0.1:1/v1\n  default: model-main\n"
@@ -25,7 +25,7 @@ def home(tmp_path, monkeypatch):
         "  alias-host: {model: model-alias, provider: custom, base_url: http://127.0.0.1:3/v1, api_key: sk-alias-literal}\n"
         "  alias-env: {model: model-alias-env, provider: custom, base_url: http://127.0.0.1:3/v1, key_env: ALIAS_HOST_KEY}\n",
         encoding="utf-8")
-    from iskra_cli import model_switch
+    from hermes_cli import model_switch
     model_switch.DIRECT_ALIASES.clear()
     return hermes_home
 

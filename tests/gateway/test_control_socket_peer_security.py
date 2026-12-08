@@ -24,7 +24,7 @@ def test_symlinked_home_still_authenticates_same_uid_peers(tmp_path):
 def test_restart_heals_a_world_readable_pointer_left_by_an_older_gateway(tmp_path):
     import asyncio
     from gateway.control_socket import GatewayControlServer
-    from iskra_cli.gateway_runtime_discovery import resolve_private_socket_path
+    from hermes_cli.gateway_runtime_discovery import resolve_private_socket_path
     home = tmp_path / ("p" * 90) / ".hermes"
     home.mkdir(parents=True, mode=0o700)
     pointer = home / "gateway.sock.path"
@@ -48,7 +48,7 @@ def test_a_client_polling_during_pointer_publication_never_sees_an_invalid_point
     import asyncio
     import sys
     from gateway.control_socket import GatewayControlServer
-    from iskra_cli.gateway_runtime_discovery import DiscoveryError, resolve_private_socket_path
+    from hermes_cli.gateway_runtime_discovery import DiscoveryError, resolve_private_socket_path
     home = tmp_path / ("p" * 90) / ".hermes"
     home.mkdir(parents=True, mode=0o700)
     seen, state = [], {"armed": False}
@@ -85,7 +85,7 @@ def test_group_bits_that_are_an_acl_mask_never_count_as_a_private_group(tmp_path
     import grp
     import pwd
     from gateway.control_socket import GatewayControlServer
-    from iskra_cli.gateway_runtime_discovery import DiscoveryError, resolve_private_socket_path
+    from hermes_cli.gateway_runtime_discovery import DiscoveryError, resolve_private_socket_path
     home = tmp_path / "home"
     home.mkdir()
     home.chmod(0o770)
@@ -110,8 +110,8 @@ def test_clients_refuse_a_control_listener_run_by_another_uid(tmp_path, monkeypa
     import inspect
     from types import SimpleNamespace
     from gateway import control_socket, session_hosted_transport
-    from iskra_cli import gateway_client, webapp_launcher
-    from iskra_cli import gateway_runtime_discovery as discovery
+    from hermes_cli import gateway_client, webapp_launcher
+    from hermes_cli import gateway_runtime_discovery as discovery
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
     real_uid = os.getuid()
@@ -137,7 +137,7 @@ def test_clients_refuse_a_control_listener_run_by_another_uid(tmp_path, monkeypa
             monkeypatch.undo()
             await server.stop()
     asyncio.run(run())
-    # Ink's bootstrap and `iskra gateway attach` mint through gateway_client._session_ticket.
+    # Ink's bootstrap and `hermes gateway attach` mint through gateway_client._session_ticket.
     for client in (gateway_client.private_control_query, session_hosted_transport.owner_request):
         source = inspect.getsource(client)
         assert "connect_private(" in source and "AF_UNIX" not in source, client.__qualname__
@@ -148,7 +148,7 @@ def test_long_home_survives_a_squatted_shared_fallback_directory(tmp_path, monke
     # gateway from publishing its control socket (the bootstrap treats that as fatal).
     import asyncio
     from gateway.control_socket import GatewayControlServer, resolve_server_socket_path
-    from iskra_cli.gateway_runtime_discovery import resolve_private_socket_path
+    from hermes_cli.gateway_runtime_discovery import resolve_private_socket_path
     monkeypatch.delenv("XDG_RUNTIME_DIR", raising=False)
     home = tmp_path / ("p" * 90) / ".hermes"
     home.mkdir(parents=True, mode=0o700)

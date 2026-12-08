@@ -26,9 +26,9 @@ from tests.gateway.test_run_progress_topics import _make_runner
 
 async def _local_turn(*, hold, monkeypatch):
     import gateway.run as gateway_run
-    from iskra_cli import plugins
+    from hermes_cli import plugins
 
-    home = Path(os.environ["ISKRA_HOME"])
+    home = Path(os.environ["HERMES_HOME"])
     authority = MagicMock()
     authority.sessions = {"sid": MagicMock()}
     authority.db.get_session.return_value = {"runtime_generation": 1}

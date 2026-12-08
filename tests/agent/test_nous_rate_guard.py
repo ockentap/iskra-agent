@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from tests.iskra_cli.anon_portal import make_jwt
+from tests.hermes_cli.anon_portal import make_jwt
 
 
 @pytest.fixture
@@ -14,7 +14,7 @@ def rate_guard_env(tmp_path, monkeypatch):
     """Isolate rate guard state to a temp directory."""
     hermes_home = str(tmp_path / ".hermes")
     os.makedirs(hermes_home, exist_ok=True)
-    monkeypatch.setenv("ISKRA_HOME", hermes_home)
+    monkeypatch.setenv("HERMES_HOME", hermes_home)
     # Clear any cached module-level imports
     return hermes_home
 
@@ -296,7 +296,7 @@ class TestWelcomeRouteCopy:
         return verdict, buffered, statuses
 
     def test_the_welcome_host_rate_limit_message_names_the_slash_command(self, monkeypatch):
-        from iskra_cli import anon_auth
+        from hermes_cli import anon_auth
 
         verdict, buffered, statuses = self._drive_guard(
             "https://welcome-api.nousresearch.com/v1", monkeypatch

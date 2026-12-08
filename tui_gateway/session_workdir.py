@@ -99,7 +99,7 @@ def _policy_backend(policy: dict) -> str:
 
 def _bound_terminal_backend(profile_home) -> str:
     """Terminal backend of the profile a session/RPC is bound to. A named profile reads ITS policy: at
-    ``session.create`` the multiplex gateway has not rebound ISKRA_HOME yet, so ``_effective_terminal_backend()``
+    ``session.create`` the multiplex gateway has not rebound HERMES_HOME yet, so ``_effective_terminal_backend()``
     would report the LAUNCH profile's backend, which must never leak into a named one."""
     return _policy_backend(_profile_terminal_policy(profile_home)) if profile_home else _effective_terminal_backend()
 
@@ -124,7 +124,7 @@ def _declared_remote_profile_cwd(profile_home) -> str | None:
 def _is_remote_cwd_shape(raw: str) -> bool:
     """An ssh working directory the remote shell can resolve: ``~``, ``~/…`` or absolute (a relative one would be
     stored and git-probed relative to the gateway's own cwd)."""
-    from iskra_cli.config import _is_ssh_remote_tilde_cwd
+    from hermes_cli.config import _is_ssh_remote_tilde_cwd
 
     return _is_ssh_remote_tilde_cwd("ssh", raw) or os.path.isabs(raw)
 
@@ -310,7 +310,7 @@ def _is_hermes_owned_cwd(cwd: str, profile_home) -> bool:
     subprocess home in the Docker image, which also holds every named profile) or the install tree
     (``/opt/hermes``). A ``~`` path is the remote's home, never this host's."""
     from agent.runtime_cwd import _is_install_tree
-    from iskra_constants import get_default_hermes_root
+    from hermes_constants import get_default_hermes_root
 
     if not os.path.isabs(cwd):
         return False
@@ -329,7 +329,7 @@ def _is_launch_dir(cwd: str, profile_home) -> bool:
     home, the install tree, the OS user's home or ``/`` (the desktop's launch dirs). Folders below them are not: a
     user may keep a workspace there."""
     from agent.runtime_cwd import _is_install_tree
-    from iskra_constants import get_default_hermes_root, get_real_home
+    from hermes_constants import get_default_hermes_root, get_real_home
 
     if not os.path.isabs(cwd):
         return False
@@ -352,7 +352,7 @@ def _is_other_profiles_cwd(cwd: str, profile_home) -> bool:
     if profile_home is None or _cwd_is_remote(profile_home) or not os.path.isabs(cwd):
         return False
     from agent.runtime_cwd import _is_install_tree
-    from iskra_constants import get_default_hermes_root
+    from hermes_constants import get_default_hermes_root
 
     try:
         path, own = Path(cwd).resolve(), Path(profile_home).expanduser().resolve()
@@ -407,7 +407,7 @@ def _heal_dead_cwd(cwd: str) -> str:
 def _session_is_local_backend(session: dict | None) -> bool:
     """Whether THIS session's cwd can be stat'ed / git-probed here. A session bound to a named ssh profile never can,
     whatever the launch process runs (one multiplexed gateway serves many profiles), and a per-profile gateway
-    (``iskra -p x``) may set ``terminal.backend: ssh`` in config without ``TERMINAL_ENV``: an env-only check would
+    (``hermes -p x``) may set ``terminal.backend: ssh`` in config without ``TERMINAL_ENV``: an env-only check would
     heal a live remote cwd to its nearest host ancestor (``/home``) and persist that."""
     if session and session.get("profile_home") and _bound_terminal_backend(session["profile_home"]) != "local":
         return False
@@ -517,7 +517,7 @@ def _register_session_cwd(session: dict | None) -> None:
         # @method, so bind the session's own profile home here or the record lands under the raw key
         # and the scoped turn (`profile:<p>:<key>`) misses it until the first `cd`. Callers already
         # inside the session's scope (the turn) bind nothing: the routed home is theirs already.
-        import iskra_constants as hc
+        import hermes_constants as hc
         from tools.terminal_scope import TerminalPolicyUnavailable, install_and_reset_profile_terminal_scope
 
         with contextlib.ExitStack() as stack:
@@ -558,7 +558,7 @@ def _workdir_row_model_config(session: dict) -> tuple[str, dict]:
     # ``custom:<name>`` identity (matches _runtime_model_config).
     if str(model_config.get("provider") or "").strip().lower() == "custom":
         try:
-            from iskra_cli.runtime_provider import canonical_custom_identity
+            from hermes_cli.runtime_provider import canonical_custom_identity
             healed = canonical_custom_identity(
                 base_url=model_config.get("base_url") or None, model=model_config.get("model") or row_model or None)
             if healed:
@@ -1004,7 +1004,7 @@ def _persist_session_cwd_and_schedule_git_meta(session: dict, cwd: str, *, db=No
 
 
 def _set_session_cwd(session: dict, cwd: str) -> str:
-    from iskra_constants import translate_cwd_for_wsl_backend
+    from hermes_constants import translate_cwd_for_wsl_backend
     cwd = translate_cwd_for_wsl_backend(str(cwd))
     resolved = _workspace_cwd(session.get("profile_home"), cwd)
     # An explicit user choice: persisted as the workspace (not the launch-dir fallback), superseding a settle-adopted

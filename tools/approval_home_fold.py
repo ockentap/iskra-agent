@@ -1,7 +1,7 @@
-"""Fold the resolved user home and ISKRA_HOME in a command to ``~/`` / ``~/.hermes/``.
+"""Fold the resolved user home and HERMES_HOME in a command to ``~/`` / ``~/.hermes/``.
 
 Detection-time normalization for :mod:`tools.approval_detection`: the dangerous-command patterns
-name Hermes's own files through ``~/.hermes`` / ``$ISKRA_HOME`` spellings, so every spelling a shell
+name Hermes's own files through ``~/.hermes`` / ``$HERMES_HOME`` spellings, so every spelling a shell
 uses for the resolved homes (native, Git Bash ``/c/…``, ``~``, ``$HOME``, ``$LOCALAPPDATA``, …) is
 rewritten into those forms first.
 """
@@ -34,7 +34,7 @@ def _fold_matches(pattern, command: str, replace) -> str:
     That backslash belongs to the last name, which goes on past the match:
 
     - right after the home (the tail is only that backslash run): the home's own last name continues,
-      so ``hermes\\ data\\ backup`` is a sibling of the home ``iskra data``. It stays unfolded.
+      so ``hermes\\ data\\ backup`` is a sibling of the home ``hermes data``. It stays unfolded.
       Quoted, the backslash is a literal name character and the name is no closer to the home, so
       this rule needs no quote state.
     - in a child name (``My\\ Documents``, ``.hermes/\\ x``, ``config.yaml${u:+\\ }``, ``config.yaml{,\\ }``):
@@ -127,7 +127,7 @@ def _path_below(root: str, path: str) -> str | None:
 def _home_spellings(paths, command: str) -> list[str]:
     """Every spelling a shell uses for one of *paths*: as written (native and Git Bash drive form)
     and the same location written through a home variable — ``~``, ``$HOME``, ``$LOCALAPPDATA`` /
-    ``%LOCALAPPDATA%``, ``$USERPROFILE``. Windows's default ISKRA_HOME nests under the profile,
+    ``%LOCALAPPDATA%``, ``$USERPROFILE``. Windows's default HERMES_HOME nests under the profile,
     which Git Bash reaches as ``/c/Users/<me>/AppData/Local/hermes``; folding only the absolute
     native form left that spelling — and its ``~/…`` and ``$LOCALAPPDATA/…`` siblings — unmatched.
     The variable spellings are only derived when *command* writes one of ``~``, ``$``, ``%``, so a
@@ -163,11 +163,11 @@ def _rewrite_resolved_user_home(command: str) -> str:
 
 
 def _rewrite_resolved_hermes_home(command: str) -> str:
-    """Resolved ISKRA_HOME -> ``~/.hermes/`` so the _ISKRA_CONFIG_PATH / _ISKRA_ENV_PATH rules
+    """Resolved HERMES_HOME -> ``~/.hermes/`` so the _HERMES_CONFIG_PATH / _HERMES_ENV_PATH rules
     match Docker/gateway deployments and the platform default in every spelling a shell uses for it
     (native, Git Bash ``/c/…``, ``~/AppData/Local/hermes``, ``$LOCALAPPDATA/hermes``)."""
     try:
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
         home = get_hermes_home().expanduser()
         paths = _home_spellings([str(home), str(home.resolve(strict=False))], command)
     except Exception:

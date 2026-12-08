@@ -36,13 +36,13 @@ pytestmark = [
 
 @pytest.fixture()
 def payload_tree(tmp_path: Path):
-    """A miniature payload: bin/, repo snapshot with a stub iskra_cli,
+    """A miniature payload: bin/, repo snapshot with a stub hermes_cli,
     venv site-packages, and a REAL interpreter at the fake store path."""
     bin_dir = tmp_path / "stage" / "bin"
     py_dir = tmp_path / "stage" / "tools" / "py-1"
     repo = tmp_path / "stage" / "repo"
     site = tmp_path / "stage" / "venv" / "Lib" / "site-packages"
-    for d in (bin_dir, py_dir, repo / "iskra_cli", repo / "hermes_agent" / "compat", repo / "pm", site):
+    for d in (bin_dir, py_dir, repo / "hermes_cli", repo / "hermes_agent" / "compat", repo / "pm", site):
         d.mkdir(parents=True, exist_ok=True)
 
     # A real interpreter at the shebang's target: the launcher will create
@@ -66,19 +66,19 @@ def payload_tree(tmp_path: Path):
     )
 
     # Exercise the real bootstrap before the fixture entry point.
-    for relative in ("iskra_bootstrap.py", "iskra_constants.py", "iskra_cli/__init__.py",
+    for relative in ("hermes_bootstrap.py", "hermes_constants.py", "hermes_cli/__init__.py",
                      "hermes_agent/__init__.py", "hermes_agent/compat/__init__.py",
                      "hermes_agent/compat/finder.py", "hermes_agent/compat/moves.py",
-                     "pm/environments.py", "pm/filesystem.py", "iskra_cli/runtime_state.py",
-                     "iskra_cli/_early_recovery.py", "iskra_cli/_parser.py",
+                     "pm/environments.py", "pm/filesystem.py", "hermes_cli/runtime_state.py",
+                     "hermes_cli/_early_recovery.py", "hermes_cli/_parser.py",
                      # prepare_launch returns early for a fixture repo (no .git), but the bootstrap
                      # imports these two before it can tell.
-                     "iskra_cli/venv_sync.py", "iskra_cli/steward.py"):
+                     "hermes_cli/venv_sync.py", "hermes_cli/steward.py"):
         shutil.copy2(_REPO / relative, repo / relative)
-    (repo / "iskra_cli" / "main.py").write_text(
+    (repo / "hermes_cli" / "main.py").write_text(
         "import os, sys\n"
         "def main():\n"
-        "    import iskra_cli, stubdep\n"
+        "    import hermes_cli, stubdep\n"
         "    assert sys.argv[0].lower().endswith('hermes.exe'), sys.argv[0]\n"
         "    assert sys.argv[1:] == ['--version'], sys.argv\n"
         "    print('OK', os.environ.get('PYTHONHOME'))\n"
@@ -96,10 +96,10 @@ def payload_tree(tmp_path: Path):
 def _mint(bin_dir: Path, wrapper: Path, specs) -> list[str]:
     env = dict(
         os.environ,
-        ISKRA_MINT_BIN_DIR=str(bin_dir),
-        ISKRA_MINT_SPECS=json.dumps(specs),
-        ISKRA_MINT_WRAPPER=str(wrapper),
-        ISKRA_MINT_PYTHON=r"<launcher_dir>\..\tools\py-1\python.exe",
+        HERMES_MINT_BIN_DIR=str(bin_dir),
+        HERMES_MINT_SPECS=json.dumps(specs),
+        HERMES_MINT_WRAPPER=str(wrapper),
+        HERMES_MINT_PYTHON=r"<launcher_dir>\..\tools\py-1\python.exe",
     )
     proc = subprocess.run([sys.executable, str(_MINT)], capture_output=True, text=True, env=env, check=False)
     assert proc.returncode == 0, proc.stderr
@@ -108,7 +108,7 @@ def _mint(bin_dir: Path, wrapper: Path, specs) -> list[str]:
 
 def _render_wrapper(tmp_path: Path) -> Path:
     from scripts.build.launchers import render_wrapper
-    text = render_wrapper("iskra_cli.main:main", "../repo", "../venv/Lib/site-packages")
+    text = render_wrapper("hermes_cli.main:main", "../repo", "../venv/Lib/site-packages")
     out = tmp_path / "wrapper.py"
     out.write_text(text, encoding="utf-8")
     return out
@@ -116,14 +116,14 @@ def _render_wrapper(tmp_path: Path) -> Path:
 
 def test_mint_writes_exactly_one_named_exe_per_spec(payload_tree, tmp_path):
     wrapper = _render_wrapper(tmp_path)
-    out = _mint(payload_tree["bin"], wrapper, [{"name": "hermes", "module": "iskra_cli.main", "func": "main"}])
+    out = _mint(payload_tree["bin"], wrapper, [{"name": "hermes", "module": "hermes_cli.main", "func": "main"}])
     assert out == ["hermes.exe"] or out == [str(payload_tree["bin"] / "hermes.exe")]
     assert sorted(p.name for p in payload_tree["bin"].iterdir()) == ["hermes.exe"], "no versioned twin may remain"
 
 
 def test_minted_launcher_shebang_carries_the_launcher_dir_placeholder(payload_tree, tmp_path):
     wrapper = _render_wrapper(tmp_path)
-    _mint(payload_tree["bin"], wrapper, [{"name": "hermes", "module": "iskra_cli.main", "func": "main"}])
+    _mint(payload_tree["bin"], wrapper, [{"name": "hermes", "module": "hermes_cli.main", "func": "main"}])
     exe = payload_tree["bin"] / "hermes.exe"
     blob = exe.read_bytes()
     shebang = blob[blob.rfind(b"#!"):]
@@ -132,7 +132,7 @@ def test_minted_launcher_shebang_carries_the_launcher_dir_placeholder(payload_tr
 
 def test_minted_launcher_runs_relocated_and_forwards_exit_code(payload_tree, tmp_path):
     wrapper = _render_wrapper(tmp_path)
-    _mint(payload_tree["bin"], wrapper, [{"name": "hermes", "module": "iskra_cli.main", "func": "main"}])
+    _mint(payload_tree["bin"], wrapper, [{"name": "hermes", "module": "hermes_cli.main", "func": "main"}])
 
     # RELOCATE the whole tree before running: the launcher must resolve the
     # interpreter and the payload paths relative to its own dir, wherever
@@ -149,19 +149,19 @@ def test_minted_launcher_runs_relocated_and_forwards_exit_code(payload_tree, tmp
 
     # The default pycache prefix kept bytecode out of the (sealed) repo.
     assert (payload_tree["tmp"] / "lad" / "hermes" / "pycache").exists()
-    assert not (moved / "repo" / "iskra_cli" / "__pycache__").exists()
+    assert not (moved / "repo" / "hermes_cli" / "__pycache__").exists()
 
 
 def test_mint_rejects_a_non_launcher_dir_shebang(tmp_path):
     env = dict(
         os.environ,
-        ISKRA_MINT_BIN_DIR=str(tmp_path),
-        ISKRA_MINT_SPECS=json.dumps([{"name": "hermes", "module": "m", "func": "main"}]),
-        ISKRA_MINT_PYTHON=r"C:\abs\python.exe",
+        HERMES_MINT_BIN_DIR=str(tmp_path),
+        HERMES_MINT_SPECS=json.dumps([{"name": "hermes", "module": "m", "func": "main"}]),
+        HERMES_MINT_PYTHON=r"C:\abs\python.exe",
     )
     wrapper = tmp_path / "w.py"
     wrapper.write_text("x = 1\n", encoding="utf-8")
-    env["ISKRA_MINT_WRAPPER"] = str(wrapper)
+    env["HERMES_MINT_WRAPPER"] = str(wrapper)
     proc = subprocess.run([sys.executable, str(_MINT)], capture_output=True, text=True, env=env, check=False)
     assert proc.returncode != 0
     assert "launcher_dir" in proc.stderr

@@ -2,7 +2,7 @@
 from types import SimpleNamespace
 
 from agent.session_persistence import _PERSIST_AFTER_ADMISSION_INTERRUPT
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from persistence.conversation.lineage import CompressionChild
 from persistence.conversation.messages import ConversationRequest, NewMessage
 from persistence_assembly import open_persistence, profile_scope

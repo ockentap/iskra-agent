@@ -6,11 +6,11 @@ sidebar_label: Delegation provider plugins
 # Delegation Provider Plugins
 
 A delegation provider decides **how each `delegate_task` task becomes a child run**: which model,
-provider, endpoint and reasoning effort the subagent uses, or which Iskra profile it runs as. It can
+provider, endpoint and reasoning effort the subagent uses, or which Hermes profile it runs as. It can
 also add per-task parameters to the `delegate_task` schema, such as an enum of profile names or of
 titled model options, so the model picks a route per task.
 
-Iskra core keeps the whole subagent lifecycle: spawning, isolation, leaf/orchestrator roles, depth
+Hermes core keeps the whole subagent lifecycle: spawning, isolation, leaf/orchestrator roles, depth
 limits, concurrency, background completion units, stop fan-out, result assembly, `output_schema`
 validation and progress. A provider only answers "which route does this task take".
 
@@ -78,7 +78,7 @@ delegation:
 ```
 
 ```bash
-iskra plugins enable delegation-tiers
+hermes plugins enable delegation-tiers
 ```
 
 ## The interface
@@ -95,7 +95,7 @@ is the default route, and `self.settings(config)` is your backend's own block,
 | `route_task(task, config)` | yes | Return the route dict for one task. `task` carries `goal`, `context`, `index` and the values the model supplied for your parameters. Raise `DelegationRouteError` to refuse; its message is the tool error the model reads. |
 | `task_parameters(config)` | no | `{name: json_schema}` merged into `tasks.items.properties`. Core enforces `enum` before `route_task` runs and refuses core-owned names (`goal`, `context`, `index`, `output_schema`, `images`, `group`, `role`, `toolsets`, `provider`, `model`, `base_url`, `api_key`, `api_mode`, `acp_command`, `acp_args`). |
 | `description(config)` | no | Guidance appended to the `delegate_task` description. |
-| `is_available()` | no | No network calls. `False` fails delegation closed while your backend is selected: `delegate_task` returns a tool error naming it and the fix (`/delegation default`, or `iskra config set delegation.backend default`); it never switches to `default` on its own. |
+| `is_available()` | no | No network calls. `False` fails delegation closed while your backend is selected: `delegate_task` returns a tool error naming it and the fix (`/delegation default`, or `hermes config set delegation.backend default`); it never switches to `default` on its own. |
 | `settings(config)` | inherited | `delegation.backends.<name>` as a mapping (empty when unset). Do not override. |
 
 ### Routes
@@ -112,11 +112,11 @@ A route is a dict with any of:
   same gates as `/fast` (and, for `ultrafast`, the signed-in Codex account's catalog). A tier the
   route does not offer refuses the task; otherwise it applies to that child only and is re-applied
   after the child is built, so a custom provider's `extra_body` cannot restore another tier.
-- `profile`: the name of a Iskra profile. The child runs **as that profile**: its `config.yaml`,
+- `profile`: the name of a Hermes profile. The child runs **as that profile**: its `config.yaml`,
   primary model and credentials (a `model.default` alias or named provider resolves exactly as at
   CLI startup), credential pool, fallback chain, reasoning (`agent.reasoning_effort` and
   `agent.reasoning_overrides`), skills, `SOUL.md` and terminal policy. Core binds that profile's
-  scope (ISKRA_HOME override, secret scope, multiplex semantics, terminal policy) around the child's
+  scope (HERMES_HOME override, secret scope, multiplex semantics, terminal policy) around the child's
   construction, its credential lease and every conversation turn, the same binding a multiplexed
   gateway applies to a routed turn, so a secret missing from the target profile is never read from
   the launching profile's environment. The child's transcript stays in the launching profile's
@@ -156,7 +156,7 @@ when a fallback provider took over. The `default` backend's children leave the r
 
 `display_name` and `summary` (one user-facing line; never shown to the model) label your backend in
 pickers such as `/delegation`. A plugin uses `ctx.delegation_backends` (same methods; `list_backends()` returns
-plain dicts). It is a host remote facade, so under `plugins.isolation: host` it acts on the Iskra process, not
+plain dicts). It is a host remote facade, so under `plugins.isolation: host` it acts on the Hermes process, not
 the plugin host. Core code calls `agent.delegation_backends` directly:
 
 | Call | Does |
@@ -165,7 +165,7 @@ the plugin host. Core code calls `agent.delegation_backends` directly:
 | `set_global_backend(name, *, session_key="", apply_now=False)` | Write `delegation.backend` to the active profile's `config.yaml`. `apply_now=True` also rebuilds the tool list of the session `session_key` names at its next turn. Raises `PermissionError` on a package-manager-managed install, and `ValueError` with the reason for a backend that cannot run (or `apply_now` without a `session_key`); nothing is written then. |
 
 A plugin command that edits model routes can reuse the interactive model picker under its own heading:
-`iskra_cli.auth_model_picker.prompt_model_selection(model_ids, current_model="", title="Select the model for this route:")`
+`hermes_cli.auth_model_picker.prompt_model_selection(model_ids, current_model="", title="Select the model for this route:")`
 returns the chosen model id, or `None` when cancelled.
 
 `session_key` is the `session_key` a plugin command handler receives. A session routes on the backend its
@@ -197,13 +197,13 @@ that changes during a conversation.
 ## Process isolation
 
 Every argument and return value is plain JSON, so a provider runs unchanged under
-`plugins.isolation: host`: Iskra holds a proxy that subclasses `DelegationProvider` and every call
+`plugins.isolation: host`: Hermes holds a proxy that subclasses `DelegationProvider` and every call
 runs in the plugin host process.
 
 ## Testing
 
-Load the plugin through the real discovery path against a temporary `ISKRA_HOME` whose
+Load the plugin through the real discovery path against a temporary `HERMES_HOME` whose
 `config.yaml` sets `plugins.enabled`, `delegation.backend` and `delegation.backends.<name>`, then assert on behaviour: the
 `delegate_task` definition from `tools.registry.registry.get_definitions({"delegate_task"})` carries
 your parameter, and `agent.subagents.spawn.delegate_task(...)` hands each child the route you chose.
-`tests/tools/test_delegation_backends.py` in the Iskra repo is a complete example.
+`tests/tools/test_delegation_backends.py` in the Hermes repo is a complete example.

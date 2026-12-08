@@ -28,7 +28,7 @@ describe('readPreUpdateBackupEnabled', () => {
 
     const runtime = {
       command: '/runtime/python',
-      args: ['-m', 'iskra_cli.main', 'config', 'get', 'updates.pre_update_backup', '--json'],
+      args: ['-m', 'hermes_cli.main', 'config', 'get', 'updates.pre_update_backup', '--json'],
       env: { PYTHONPATH: '/runtime/hermes' }
     }
 
@@ -38,7 +38,7 @@ describe('readPreUpdateBackupEnabled', () => {
       runtime.args,
       expect.objectContaining({
         env: expect.objectContaining({
-          ISKRA_HOME: '/profiles/active',
+          HERMES_HOME: '/profiles/active',
           PYTHONPATH: '/runtime/hermes'
         })
       })

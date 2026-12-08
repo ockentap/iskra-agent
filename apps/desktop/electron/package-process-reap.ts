@@ -137,7 +137,7 @@ export function listWindowsProcesses(
  * Windows paths are case-insensitive, so the compare is too. The separator
  * check is what keeps the prefix honest: a bare startsWith would match a
  * sibling directory whose name merely begins with a root
- * (`...\IskraBundled_0.21` vs `...\IskraBundled_0.21.20`), and killing
+ * (`...\HermesBundled_0.21` vs `...\HermesBundled_0.21.20`), and killing
  * another package's processes is a far worse bug than the one being fixed.
  */
 export function isUnderInstallRoot(

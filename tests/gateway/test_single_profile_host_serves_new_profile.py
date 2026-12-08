@@ -12,13 +12,13 @@ from types import SimpleNamespace
 
 import pytest
 
-import iskra_constants
+import hermes_constants
 from agent.secret_scope import is_multiplex_active
 from gateway.config import GatewayConfig
 from gateway.run import GatewayRunner
 from gateway.status import flush_runtime_status, write_runtime_status
-from iskra_cli import gateway_migrate as gm
-from iskra_cli.gateway_multiplex_mode import SINGLE_PROFILE_REASON
+from hermes_cli import gateway_migrate as gm
+from hermes_cli.gateway_multiplex_mode import SINGLE_PROFILE_REASON
 
 
 @pytest.fixture
@@ -26,9 +26,9 @@ def standalone_host(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     (home / "profiles").mkdir(parents=True)
     (home / "config.yaml").write_text("model: {default: m}\n", encoding="utf-8")
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.delenv("GATEWAY_MULTIPLEX_PROFILES", raising=False)
-    monkeypatch.setattr(iskra_constants, "_default_hermes_root_memo", None)
+    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
     # The migration preflight's service-manager probes: nothing else on this host runs a gateway.
     monkeypatch.setattr(gm, "_installed_services", lambda _home: [])
     monkeypatch.setattr(gm, "_live_gateway_pid", lambda _home: None)
@@ -113,7 +113,7 @@ async def test_a_blocked_new_profile_is_served_once_the_blocker_clears(standalon
     _mkprofile(home, "coder")
     own = {"coder": True}
     monkeypatch.setattr(gm, "_live_gateway_pid", lambda h: os.getpid() if own.get(
-        iskra_constants.profile_name_for_home(h)) else None)
+        hermes_constants.profile_name_for_home(h)) else None)
     result = await runner.reconcile_served_profiles(reason="watcher")
     assert result["multiplex"] is False and not is_multiplex_active()
 

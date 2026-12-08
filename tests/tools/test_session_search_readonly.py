@@ -7,7 +7,7 @@ import sqlite3
 
 
 def test_search_does_not_create_current_storage_for_empty_or_foreign_reads(tmp_path, monkeypatch):
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_messages, seed_session
     import tools.session_search_tool
@@ -16,7 +16,7 @@ def test_search_does_not_create_current_storage_for_empty_or_foreign_reads(tmp_p
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     home = tmp_path / ".hermes"
     home.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     token = set_hermes_home_override(home)
     handler = registry.get_entry("session_search").handler
     try:
@@ -44,7 +44,7 @@ def test_search_does_not_create_current_storage_for_empty_or_foreign_reads(tmp_p
 
 
 def test_search_reads_live_storage_without_a_write_commit(tmp_path, monkeypatch):
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_messages, seed_session
     import tools.session_search_tool
@@ -52,7 +52,7 @@ def test_search_reads_live_storage_without_a_write_commit(tmp_path, monkeypatch)
 
     home = tmp_path / "profile"
     home.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     token = set_hermes_home_override(home)
     owner = open_persistence(profile_scope(home=home), eager=True)
     observer = sqlite3.connect(home / "state.db")

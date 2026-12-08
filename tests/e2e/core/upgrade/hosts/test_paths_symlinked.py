@@ -1,7 +1,7 @@
 """Launches through a symlinked ``~/.hermes`` and a per-task home that links back to it.
 
 Failure class: path handling. Users keep ``~/.hermes`` on another disk behind a symlink, and
-orchestrators give each task its own ISKRA_HOME whose ``tools``/``installs`` link back to the
+orchestrators give each task its own HERMES_HOME whose ``tools``/``installs`` link back to the
 main home. The PM runtime identity must not depend on which spelling of the path a launch used,
 or every launch re-runs the source-update completion.
 
@@ -56,7 +56,7 @@ def _pending_markers(sb: I.Sandbox) -> list[str]:
 
 
 def test_per_task_home_sharing_the_tools_store_by_symlink_is_current(linked_home, provider):
-    """An orchestrator's per-task ISKRA_HOME whose ``tools``/``installs`` link back to the main home.
+    """An orchestrator's per-task HERMES_HOME whose ``tools``/``installs`` link back to the main home.
 
     Precondition: the main home is itself a symlink, and plain launches through it are current; the
     per-task home's launch must then be current too (#123798).
@@ -77,7 +77,7 @@ def test_per_task_home_sharing_the_tools_store_by_symlink_is_current(linked_home
     assert not reruns, (f"plain launches {reruns} through a symlinked ~/.hermes re-ran the source-update completion:\n"
                         + I.describe(launches[reruns[0]]))
     assert not _pending_markers(sb), f"a plain launch left source-completion-pending markers: {_pending_markers(sb)}"
-    task = X.turn(sb, provider, "turn in a per-task home", env=dict(sb.env, ISKRA_HOME=str(alt)))
+    task = X.turn(sb, provider, "turn in a per-task home", env=dict(sb.env, HERMES_HOME=str(alt)))
     assert not X.reran_completion(task), (
-        "a per-task ISKRA_HOME whose tools/installs symlink to the main home re-ran the source-update "
+        "a per-task HERMES_HOME whose tools/installs symlink to the main home re-ran the source-update "
         "completion on a current install:\n" + I.describe(task))

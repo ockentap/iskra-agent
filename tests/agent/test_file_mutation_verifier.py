@@ -301,16 +301,16 @@ class TestVerifierEnabled:
 
     @pytest.mark.parametrize("value", ["0", "FALSE", "off"])
     def test_env_disables(self, monkeypatch, value):
-        monkeypatch.setenv("ISKRA_FILE_MUTATION_VERIFIER", value)
+        monkeypatch.setenv("HERMES_FILE_MUTATION_VERIFIER", value)
         agent = _bare_agent()
         assert agent._file_mutation_verifier_enabled() is False
 
     def test_config_value_disables(self, monkeypatch):
         """``display.file_mutation_verifier: false`` turns the verifier off."""
-        monkeypatch.delenv("ISKRA_FILE_MUTATION_VERIFIER", raising=False)
+        monkeypatch.delenv("HERMES_FILE_MUTATION_VERIFIER", raising=False)
         agent = _bare_agent()
 
-        import iskra_cli.config as _cfg_mod
+        import hermes_cli.config as _cfg_mod
         monkeypatch.setattr(
             _cfg_mod, "load_config", lambda: {"display": {"file_mutation_verifier": False}}
         )

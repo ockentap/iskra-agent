@@ -33,9 +33,9 @@ def read_only_db_uri(db_path) -> str:
 logger = logging.getLogger("hermes_state_holders")
 
 _IS_WINDOWS = sys.platform == "win32"
-_ISKRA_EXECUTABLES = frozenset({"iskra", "iskra-agent", "iskra-acp", "hermes", "hermes-agent", "hermes-acp"})
-_ISKRA_PYTHON_MODULES = frozenset({"acp_adapter", "iskra_cli.main"})
-_ISKRA_PYTHON_SCRIPTS = frozenset({"iskra_cli/main.py", "run_agent.py"})
+_HERMES_EXECUTABLES = frozenset({"hermes", "hermes-agent", "hermes-acp", "hermes", "hermes-agent", "hermes-acp"})
+_HERMES_PYTHON_MODULES = frozenset({"acp_adapter", "hermes_cli.main"})
+_HERMES_PYTHON_SCRIPTS = frozenset({"hermes_cli/main.py", "run_agent.py"})
 _PYTHON_SHORT_OPTIONS_WITH_OPERANDS = frozenset({"Q", "W", "X"})
 _PYTHON_LONG_OPTIONS_WITH_OPERANDS = frozenset(
     {"--check-hash-based-pycs", "--jit"}
@@ -58,7 +58,7 @@ def _read_proc_argv(pid: int) -> Optional[list[str]]:
 
 
 def describe_holder_pid(pid: int) -> str:
-    """``PID 123 (iskra gateway run)`` for operator-facing holder lists; /proc argv first, psutil elsewhere."""
+    """``PID 123 (hermes gateway run)`` for operator-facing holder lists; /proc argv first, psutil elsewhere."""
     argv = _read_proc_argv(pid)
     if argv is None and psutil is not None:
         try:
@@ -124,7 +124,7 @@ def _looks_like_hermes(argv: Sequence[str]) -> bool:
     if not argv:
         return False
     program = os.path.basename(argv[0]).lower().removesuffix(".exe")
-    if program in _ISKRA_EXECUTABLES:
+    if program in _HERMES_EXECUTABLES:
         return True
     if not _looks_like_python_executable(program):
         return False
@@ -134,10 +134,10 @@ def _looks_like_hermes(argv: Sequence[str]) -> bool:
     kind, value = target
     normalized = value.lower().replace("\\", "/")
     if kind == "module":
-        return normalized in _ISKRA_PYTHON_MODULES
+        return normalized in _HERMES_PYTHON_MODULES
     return any(
         normalized == script or normalized.endswith(f"/{script}")
-        for script in _ISKRA_PYTHON_SCRIPTS
+        for script in _HERMES_PYTHON_SCRIPTS
     )
 
 
@@ -175,10 +175,10 @@ def _argv_flag_value(argv: Sequence[str], flags: Sequence[str]) -> Optional[str]
 
 
 def _argv_env_home(argv: Sequence[str]) -> Optional[str]:
-    """``ISKRA_HOME=<path>`` env-style assignment on the argv (``env ISKRA_HOME=… hermes …``)."""
+    """``HERMES_HOME=<path>`` env-style assignment on the argv (``env HERMES_HOME=… hermes …``)."""
     for token in reversed(list(argv)):
-        if isinstance(token, str) and token.startswith("ISKRA_HOME="):
-            return token[len("ISKRA_HOME="):]
+        if isinstance(token, str) and token.startswith("HERMES_HOME="):
+            return token[len("HERMES_HOME="):]
     return None
 
 
@@ -192,7 +192,7 @@ def _store_install_layout(this_home: str) -> tuple[Optional[str], Optional[str]]
     so ANY named-profile selection contradicts it.
     """
     try:
-        from iskra_constants import named_profile_home
+        from hermes_constants import named_profile_home
 
         profile_home = named_profile_home(this_home)
         if profile_home is not None:
@@ -221,7 +221,7 @@ def _argv_home_selection(
     """``"ours"``/``"other"``/``None`` from the process's OWN profile/home selection.
 
     Under one process per host the shared binary path proves nothing about which home a process
-    serves; its ``--hermes-home``/``ISKRA_HOME=``/``--profile``/``-p`` selection does. Same
+    serves; its ``--hermes-home``/``HERMES_HOME=``/``--profile``/``-p`` selection does. Same
     token-exact parsers ``gateway/run.py::_argv_contradicts_home`` uses.
     """
     home_value = _argv_flag_value(argv, _HOME_FLAGS) or _argv_env_home(argv)
@@ -259,7 +259,7 @@ def _argv_path_tokens(argv: Sequence[str]) -> list[tuple[int, str]]:
 def _argv_scoped_to_other_home(argv: Sequence[str], db_path: Path) -> bool:
     """Return whether argv proves the process belongs to a DIFFERENT instance.
 
-    ``state.db`` lives at the ISKRA_HOME root, so an absolute-path token
+    ``state.db`` lives at the HERMES_HOME root, so an absolute-path token
     containing a ``/.hermes`` segment (or naming a ``state.db``/WAL/SHM under
     some other parent) identifies that token's own Hermes home.  When at least
     one such token exists AND no token references this instance's state.db,
@@ -273,14 +273,14 @@ def _argv_scoped_to_other_home(argv: Sequence[str], db_path: Path) -> bool:
     Evidence is ranked, because one host now runs ONE process for every profile:
 
     1. A token naming our state.db or a sidecar exactly — definitive, ours.
-    2. The process's own ``--hermes-home``/``ISKRA_HOME=``/``--profile``/``-p``
+    2. The process's own ``--hermes-home``/``HERMES_HOME=``/``--profile``/``-p``
        selection — that is what decides which home a multiplexer serves.
     3. Path tokens. A token under ``<install root>/profiles/<other>`` is another
        profile's store even though it sits under our root; a token that names only
        the SHARED install root is NEUTRAL (it is the same binary for every profile,
        so it can neither prove nor disprove a hold); ``argv[0]`` locates the INSTALL,
        not the home, so it is not other-home evidence for a store whose home is not
-       part of an install layout (a custom ``ISKRA_HOME`` is served BY the binary
+       part of an install layout (a custom ``HERMES_HOME`` is served BY the binary
        under ``~/.hermes`` — dismissing on it admits maintenance under a live writer).
     """
     db_path_str = os.path.abspath(os.fspath(db_path))
@@ -440,7 +440,7 @@ def foreign_state_db_holders(db_path: Path) -> list[tuple[int, str]]:
             return [(-1, f"Windows Restart Manager scan failed: {exc}")]
 
     # realpath, not abspath: psutil/libproc report the kernel-resolved pathname, so a symlinked
-    # ISKRA_HOME would otherwise make every holder invisible and let maintenance proceed.
+    # HERMES_HOME would otherwise make every holder invisible and let maintenance proceed.
     db_path_str = os.path.realpath(os.fspath(db_path))
     watched = {canonical_sqlite_path(candidate) for candidate in _sqlite_family(db_path_str)}
     holders: list[tuple[int, str]] = []
@@ -586,14 +586,14 @@ def held_store_refusal(db_path: Path, *, command: str, force_hint: Optional[str]
     """Operator-facing refusal for structural maintenance (VACUUM, index rebuild, bulk delete) while another
     process holds ``db_path`` or a WAL sidecar; ``None`` when the store is provably quiet.
 
-    Running ``iskra sessions optimize-storage`` underneath a fleet of live gateways put every agent into
+    Running ``hermes sessions optimize-storage`` underneath a fleet of live gateways put every agent into
     the retired-WAL refusal until all writers were stopped (#110054). Same fail-closed scan doctor and
     repair use: an incomplete scan refuses too, it never reads as an all-clear.
     """
     holders = foreign_state_db_holders(db_path)
     if not holders:
         return None
-    from iskra_constants import profile_cli_selector
+    from hermes_constants import profile_cli_selector
     from persistence.sqlite._state.errors import STORAGE_RECOVERY_DOCS_URL
 
     by_pid: dict[int, set[str]] = {}
@@ -603,7 +603,7 @@ def held_store_refusal(db_path: Path, *, command: str, force_hint: Optional[str]
             unknown.append(target)
         else:
             by_pid.setdefault(pid, set()).add(Path(target.removesuffix(" (deleted)")).name)
-    lines = [f"Refusing `iskra sessions {command}`: another process is using {db_path}."]
+    lines = [f"Refusing `hermes sessions {command}`: another process is using {db_path}."]
     lines += [f"  {describe_holder_pid(pid)}: {', '.join(sorted(by_pid[pid]))}" for pid in sorted(by_pid)]
     if unknown:
         lines.append(f"  cannot prove the database is quiet (holder scan incomplete: {unknown[0][:120]})")
@@ -611,7 +611,7 @@ def held_store_refusal(db_path: Path, *, command: str, force_hint: Optional[str]
     lines += [
         "Rewriting the database under a live writer is how every agent ends up refusing turns with the "
         "retired state.db-wal error. Nothing is lost.",
-        f"Stop them first (`iskra {profile_arg}gateway stop`, quit the Desktop app, pause cron), then re-run.",
+        f"Stop them first (`hermes {profile_arg}gateway stop`, quit the Desktop app, pause cron), then re-run.",
     ]
     if force_hint:
         lines.append(f"Override with {force_hint} if you accept the risk.")

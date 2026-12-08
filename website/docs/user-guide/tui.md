@@ -1,43 +1,43 @@
 ---
 sidebar_position: 2
 title: "TUI"
-description: "Launch the modern terminal UI for Iskra — mouse-friendly, rich overlays, and non-blocking input."
+description: "Launch the modern terminal UI for Hermes — mouse-friendly, rich overlays, and non-blocking input."
 ---
 
 # TUI
 
-The TUI is the modern front-end for Iskra — a terminal UI backed by the same Python runtime as the [Classic CLI](cli.md). Same agent, same sessions, same slash commands; a cleaner, more responsive surface for interacting with them.
+The TUI is the modern front-end for Hermes — a terminal UI backed by the same Python runtime as the [Classic CLI](cli.md). Same agent, same sessions, same slash commands; a cleaner, more responsive surface for interacting with them.
 
-It's the recommended way to run Iskra interactively.
+It's the recommended way to run Hermes interactively.
 
 ## Launch
 
 ```bash
 # Launch the TUI
-iskra --tui
+hermes --tui
 
 # Resume the latest TUI session (falls back to the latest classic session)
-iskra --tui -c
-iskra --tui --continue
-iskra --tui --resume latest
+hermes --tui -c
+hermes --tui --continue
+hermes --tui --resume latest
 
 # Resume a specific session by ID or title
-iskra --tui -r 20260409_000000_aa11bb
-iskra --tui --resume "my t0p session"
+hermes --tui -r 20260409_000000_aa11bb
+hermes --tui --resume "my t0p session"
 
 # Resume the latest session for a specific project directory
-iskra --tui --resume latest --in ./my-project
+hermes --tui --resume latest --in ./my-project
 
 # Run source directly — skips the prebuild step (for TUI contributors)
-iskra --tui --dev
+hermes --tui --dev
 ```
 
 You can also enable it via env var:
 
 ```bash
-export ISKRA_TUI=1
-iskra          # now uses the TUI
-iskra chat     # same
+export HERMES_TUI=1
+hermes          # now uses the TUI
+hermes chat     # same
 ```
 
 Or make it the persistent default in `~/.hermes/config.yaml`:
@@ -47,13 +47,13 @@ display:
   interface: tui   # "cli" (default) or "tui"
 ```
 
-With `display.interface: tui`, a bare `iskra` (and `iskra chat`) launches the TUI. Explicit flags always win — run `iskra --cli` to drop back to the classic REPL for a single invocation, or `iskra --tui` / `ISKRA_TUI=1` to force the TUI when the config default is `cli`.
+With `display.interface: tui`, a bare `hermes` (and `hermes chat`) launches the TUI. Explicit flags always win — run `hermes --cli` to drop back to the classic REPL for a single invocation, or `hermes --tui` / `HERMES_TUI=1` to force the TUI when the config default is `cli`.
 
 The classic CLI remains the shipped default. Anything documented in [CLI Interface](cli.md) — slash commands, quick commands, skill preloading, personalities, multi-line input, interrupts — works in the TUI identically.
 
 ## Why the TUI
 
-- **Instant first frame** — the banner paints before the app finishes loading, so the terminal never feels frozen while Iskra is starting.
+- **Instant first frame** — the banner paints before the app finishes loading, so the terminal never feels frozen while Hermes is starting.
 - **Non-blocking input** — type and queue messages before the session is ready. Your first prompt sends the moment the agent comes online.
 - **Rich overlays** — model picker, session picker, approval and clarification prompts all render as modal panels rather than inline flows.
 - **Live session panel** — tools and skills fill in progressively as they initialize.
@@ -78,22 +78,22 @@ Click anywhere on a section header (or its chevron) to toggle it. The Tools list
 
 ## Requirements
 
-- **Node.js** ≥ 20 — the TUI runs as a subprocess launched from the Python CLI. `iskra doctor` verifies this.
+- **Node.js** ≥ 20 — the TUI runs as a subprocess launched from the Python CLI. `hermes doctor` verifies this.
 - **TTY** — like the classic CLI, piping stdin or running in non-interactive environments falls back to single-query mode.
 
-On first launch Iskra installs the TUI's Node dependencies into `ui-tui/node_modules` (one-time, a few seconds). Subsequent launches are fast. If you pull a new Iskra version, the TUI bundle is rebuilt automatically when sources are newer than the dist.
+On first launch Hermes installs the TUI's Node dependencies into `ui-tui/node_modules` (one-time, a few seconds). Subsequent launches are fast. If you pull a new Hermes version, the TUI bundle is rebuilt automatically when sources are newer than the dist.
 
 :::tip Working across git worktrees?
-Contributors who run `iskra --tui --dev` from many worktrees can share one `node_modules` instead of installing per checkout — see [TUI & Desktop from Worktrees](../developer-guide/worktree-ui-dev.md).
+Contributors who run `hermes --tui --dev` from many worktrees can share one `node_modules` instead of installing per checkout — see [TUI & Desktop from Worktrees](../developer-guide/worktree-ui-dev.md).
 :::
 
 ### External prebuild
 
-Distributions that ship a prebuilt bundle (Nix, system packages) can point Iskra at it:
+Distributions that ship a prebuilt bundle (Nix, system packages) can point Hermes at it:
 
 ```bash
-export ISKRA_TUI_DIR=/path/to/prebuilt/ui-tui
-iskra --tui
+export HERMES_TUI_DIR=/path/to/prebuilt/ui-tui
+hermes --tui
 ```
 
 The directory must contain `dist/entry.js`.
@@ -115,7 +115,7 @@ On macOS, `F7` means the physical F7 function key. MacBook keyboards may use tha
 - **Typing while the agent is busy** (`display.busy_input_mode: queue`, the TUI default) submits the message to the gateway immediately. The gateway's durable session queue orders it behind the running turn, so it survives a gateway crash or restart and shows up as `[queued] …` in the `queued (N)` panel of every client attached to the session — the Desktop app sees the same list. Your message's transcript bubble appears when its turn actually starts. `steer` and `interrupt` still act on the live turn as before.
 - **`Ctrl+X`** opens the live session switcher. When a queued message is highlighted (sent while the agent was still running), it still deletes that queued message instead — for a gateway-queued row this cancels it on the gateway (`prompt.cancel`), so it disappears for every viewer; picking and re-sending an edited row cancels the original and submits the edit as a new input (if the original has already started by then, it is stopped and the edit runs after it). **`Esc`** cancels editing and unhighlights without deleting.
 - **`Esc`, `Esc`** on an idle, empty composer goes back to an earlier prompt (Codex-style backtrack, same as `/rewind`). The first `Esc` primes it and the hint row shows `esc again to edit previous message` (only when there is an earlier prompt; with none, the second `Esc` says `No previous message to edit.`). There is no time limit, but any other key, a click, a paste or a new turn cancels the prime and then acts as usual. The second `Esc` opens **transcript browsing** with your latest prompt selected and drawn in reverse video, and a hint row `Browsing transcript · ↑↓/jk scroll · ←→/hl prompts · ↵ edit · f fork · esc back`. **←/h** picks the next older prompt and **→/l** the next newer one (it stops at the ends); **↑/↓/j/k** scroll the transcript a line and **PgUp/PgDn** a page, without changing the selection. **Enter** closes browsing and puts the selected prompt in the composer, not sent, with the hint `↺ Editing prompt N — Enter rewinds here and sends · Esc Esc cancels`: edit it and press **Enter**, and that prompt plus everything after it is removed from the session and your edit goes out as a new turn. Nothing is removed until you send. Sending an empty composer, a slash command, `Esc Esc`, `Ctrl+C` or switching session cancels the edit and removes nothing. **f** forks instead: a new session with everything *before* the selected prompt, with that prompt waiting in the composer (not sent); the original session is left untouched, and forking the very first prompt starts a fresh session with it prefilled. **Esc** goes back to where the transcript was scrolled before, **q** or `Ctrl+C` closes, and any other key closes browsing and is typed into the composer. In `--tui-native` mode, where the transcript lives in the terminal's own scrollback, browsing opens a transcript pager of the session's prompts and replies above the composer instead, with the same keys. With a draft in the composer `Esc Esc` still discards the draft, and mid-turn it still interrupts. Prompts that carried images keep their number but can't be selected.
-- **Approval prompts** offer **No, and tell Iskra what to do instead** after **Deny**. Pick it (or press its number), type the instruction, and press **Enter**: the instruction is steered into the running turn (as `/steer` would) and the command is denied, so Iskra sees both together and tries again your way. If the turn already ended, the instruction is queued as your next prompt. **Esc** on the typing row goes back to the choices; **Esc** on the choices still denies outright.
+- **Approval prompts** offer **No, and tell Hermes what to do instead** after **Deny**. Pick it (or press its number), type the instruction, and press **Enter**: the instruction is steered into the running turn (as `/steer` would) and the command is denied, so Hermes sees both together and tries again your way. If the turn already ended, the instruction is queued as your next prompt. **Esc** on the typing row goes back to the choices; **Esc** on the choices still denies outright.
 - **`Ctrl+G` / `Ctrl+X Ctrl+E`** — open the current input buffer in `$EDITOR` for multi-line / long-prompt composition; save-and-exit sends the contents back as the prompt.
 
 ## Slash commands
@@ -140,7 +140,7 @@ Every other slash command (including installed skills, quick commands, and perso
 
 ## Live session switcher
 
-Use the live session switcher when you want one terminal to act as a dispatcher for several TUI sessions. It lists only sessions that are currently live in this TUI process; closed sessions remain saved transcripts and can still be reopened with `/resume` or `iskra --tui --resume <id-or-title>`.
+Use the live session switcher when you want one terminal to act as a dispatcher for several TUI sessions. It lists only sessions that are currently live in this TUI process; closed sessions remain saved transcripts and can still be reopened with `/resume` or `hermes --tui --resume <id-or-title>`.
 
 Open it with any of these:
 
@@ -149,9 +149,9 @@ Open it with any of these:
 - `/resume new` to create a fresh live session immediately.
 - Click the `N live sessions` count in the status line.
 
-<img alt="Iskra TUI Session Orchestrator with one live session and a +new row" src="/docs/img/docs/tui-session-orchestrator/session-orchestrator.png" />
+<img alt="Hermes TUI Session Orchestrator with one live session and a +new row" src="/docs/img/docs/tui-session-orchestrator/session-orchestrator.png" />
 
-<video controls muted loop playsInline src="/docs/img/docs/tui-session-orchestrator/session-orchestrator-demo.mp4" title="Iskra TUI Session Orchestrator demo" style={{maxWidth: '100%'}}></video>
+<video controls muted loop playsInline src="/docs/img/docs/tui-session-orchestrator/session-orchestrator-demo.mp4" title="Hermes TUI Session Orchestrator demo" style={{maxWidth: '100%'}}></video>
 
 Inside the switcher:
 
@@ -173,19 +173,19 @@ This is always-on — nothing to configure. Classic CLI keeps the raw TeX.
 
 The TUI auto-detects light terminals and swaps to the light theme accordingly. Detection works in three layers:
 
-1. `ISKRA_TUI_THEME` env var — highest priority. Values: `light`, `dark`, or a raw 6-char background hex (e.g. `ffffff`, `1a1a2e`).
+1. `HERMES_TUI_THEME` env var — highest priority. Values: `light`, `dark`, or a raw 6-char background hex (e.g. `ffffff`, `1a1a2e`).
 2. `COLORFGBG` env var — the classic "what's my background color?" hint used by xterm-derived terminals.
 3. Terminal background probe via OSC 11 — works on modern terminals (Ghostty, Warp, iTerm2, WezTerm, Kitty) that don't set `COLORFGBG`.
 
 If you want the light theme permanently regardless of terminal:
 
 ```bash
-export ISKRA_TUI_THEME=light
+export HERMES_TUI_THEME=light
 ```
 
 ## Busy indicator styles
 
-The status-bar busy indicator is pluggable — the default rotates Iskra' kawaii face palette every 2.5 seconds during agent work. Pick a different style via config or the `/statusbar indicator` slash command:
+The status-bar busy indicator is pluggable — the default rotates Hermes' kawaii face palette every 2.5 seconds during agent work. Pick a different style via config or the `/statusbar indicator` slash command:
 
 ```yaml
 display:
@@ -196,12 +196,12 @@ Or in-session: `/statusbar indicator emoji` (etc.). Styles ship with matched gly
 
 ## Auto-resume
 
-By default, `iskra --tui` starts a fresh session each launch. To re-attach to the most recent TUI session automatically (useful when your terminal or SSH connection drops unexpectedly), opt in:
+By default, `hermes --tui` starts a fresh session each launch. To re-attach to the most recent TUI session automatically (useful when your terminal or SSH connection drops unexpectedly), opt in:
 
 ```bash
-export ISKRA_TUI_RESUME=1          # most-recent TUI session
+export HERMES_TUI_RESUME=1          # most-recent TUI session
 # or:
-export ISKRA_TUI_RESUME=<session-id>   # specific session
+export HERMES_TUI_RESUME=<session-id>   # specific session
 ```
 
 Unset the variable or pass `--resume <id>` explicitly to override on a per-launch basis.
@@ -228,11 +228,11 @@ The status line also shows:
 - **Per-prompt elapsed time** — `⏱ 12s/3m 45s` while the turn is running (live), frozen to `⏲ 32s / 3m 45s` after the turn completes. First number is time since last user message; second is total session duration. Resets on every new prompt.
 - **`🗜️ N`** — number of times the running session has been auto-compressed. Appears once the first compression fires.
 - **`▶ N`** — number of `/bg` tasks currently running in this session. Appears whenever at least one task is in flight.
-- **`⚠ YOLO`** — visible warning whenever YOLO mode is on (`iskra --yolo`, `/yolo`, or `ISKRA_YOLO_MODE=1`). The same badge also appears in the startup banner so you cannot launch an auto-approving session without noticing.
+- **`⚠ YOLO`** — visible warning whenever YOLO mode is on (`hermes --yolo`, `/yolo`, or `HERMES_YOLO_MODE=1`). The same badge also appears in the startup banner so you cannot launch an auto-approving session without noticing.
 
 ## Configuration
 
-The TUI respects all standard Iskra config: `~/.hermes/config.yaml`, profiles, personalities, skins, quick commands, credential pools, memory providers, tool/skill enablement. No TUI-specific config file exists.
+The TUI respects all standard Hermes config: `~/.hermes/config.yaml`, profiles, personalities, skins, quick commands, credential pools, memory providers, tool/skill enablement. No TUI-specific config file exists.
 
 A handful of keys tune the TUI surface specifically:
 
@@ -297,24 +297,24 @@ See [Sessions](sessions.md) for lifecycle, search, compression, and export.
 
 ## How the TUI talks to its gateway
 
-By default the TUI attaches to the profile's shared gateway, the same process that serves `iskra chat`, the Desktop app and your messaging platforms. When no gateway is running, the TUI starts one; a gateway started this way stops itself after it has been idle for a while. The TUI connects to it over a local WebSocket (`/api/ws`) that speaks the `hermes-gateway-v1` protocol, with a single-use ticket from the attach step. There is nothing to configure. Other local programs attach the same way with [`iskra gateway attach --json`](../reference/cli-commands.md#local-runtime-discovery-and-startup).
+By default the TUI attaches to the profile's shared gateway, the same process that serves `hermes chat`, the Desktop app and your messaging platforms. When no gateway is running, the TUI starts one; a gateway started this way stops itself after it has been idle for a while. The TUI connects to it over a local WebSocket (`/api/ws`) that speaks the `hermes-gateway-v1` protocol, with a single-use ticket from the attach step. There is nothing to configure. Other local programs attach the same way with [`hermes gateway attach --json`](../reference/cli-commands.md#local-runtime-discovery-and-startup).
 
-You may see a `ISKRA_TUI_GATEWAY_URL` env var referenced in the codebase or logs. This is an **internal wiring detail of the web dashboard**, not a user-facing remote-attach knob. When you open the dashboard's "Chat" tab (`iskra dashboard` → `/chat`), the dashboard's web server spawns an embedded TUI child process and injects `ISKRA_TUI_GATEWAY_URL` so that child attaches to the dashboard's own in-process `tui_gateway` over a loopback WebSocket (`/api/ws`). That endpoint lives in the dashboard server (`iskra_cli/web_server.py`) and is bound to that process's lifetime and auth.
+You may see a `HERMES_TUI_GATEWAY_URL` env var referenced in the codebase or logs. This is an **internal wiring detail of the web dashboard**, not a user-facing remote-attach knob. When you open the dashboard's "Chat" tab (`hermes dashboard` → `/chat`), the dashboard's web server spawns an embedded TUI child process and injects `HERMES_TUI_GATEWAY_URL` so that child attaches to the dashboard's own in-process `tui_gateway` over a loopback WebSocket (`/api/ws`). That endpoint lives in the dashboard server (`hermes_cli/web_server.py`) and is bound to that process's lifetime and auth.
 
-There is no general "point any TUI at any gateway port" mode: the gateway's own `/api/ws` admits only a loopback client holding a single-use ticket from the attach step. In particular, the OpenAI-compatible API server (`iskra gateway` / the `api_server` platform) does **not** serve `/api/ws` — it's the model-backend surface (`/v1/chat/completions`, `/v1/models`, …) and deliberately does not expose the TUI's JSON-RPC control channel. Setting `ISKRA_TUI_GATEWAY_URL` to that port will 404.
+There is no general "point any TUI at any gateway port" mode: the gateway's own `/api/ws` admits only a loopback client holding a single-use ticket from the attach step. In particular, the OpenAI-compatible API server (`hermes gateway` / the `api_server` platform) does **not** serve `/api/ws` — it's the model-backend surface (`/v1/chat/completions`, `/v1/models`, …) and deliberately does not expose the TUI's JSON-RPC control channel. Setting `HERMES_TUI_GATEWAY_URL` to that port will 404.
 
 ### If the connection drops
 
-- **The WebSocket drops:** the TUI says *Connection to Iskra lost — reconnecting and reopening your chat…*, reconnects with growing backoff and reattaches to the same session — including a reply that is still streaming on the gateway. Nothing is resubmitted.
-- **The gateway is gone** (a crash, its idle exit, `iskra gateway stop`): the TUI starts it again, at most a few times per minute, and reopens the same saved session. A reply that was in flight when the gateway crashed is lost with it.
+- **The WebSocket drops:** the TUI says *Connection to Hermes lost — reconnecting and reopening your chat…*, reconnects with growing backoff and reattaches to the same session — including a reply that is still streaming on the gateway. Nothing is resubmitted.
+- **The gateway is gone** (a crash, its idle exit, `hermes gateway stop`): the TUI starts it again, at most a few times per minute, and reopens the same saved session. A reply that was in flight when the gateway crashed is lost with it.
 
-The TUI, `iskra chat`, the Desktop app and your messaging platforms already share the profile's gateway and its sessions (see [Sessions](sessions.md)); a hand-set gateway URL adds nothing.
+The TUI, `hermes chat`, the Desktop app and your messaging platforms already share the profile's gateway and its sessions (see [Sessions](sessions.md)); a hand-set gateway URL adds nothing.
 
 ## Reverting to the classic CLI
 
-Launching `iskra` (without `--tui`) stays on the classic CLI by default. To make a machine prefer the TUI, set `display.interface: tui` in `~/.hermes/config.yaml` (persistent) or `ISKRA_TUI=1` in your shell profile (per-shell). To go back, set `interface: cli` / unset the env var, or pass `iskra --cli` for a one-off.
+Launching `hermes` (without `--tui`) stays on the classic CLI by default. To make a machine prefer the TUI, set `display.interface: tui` in `~/.hermes/config.yaml` (persistent) or `HERMES_TUI=1` in your shell profile (per-shell). To go back, set `interface: cli` / unset the env var, or pass `hermes --cli` for a one-off.
 
-If the TUI fails to launch (no Node, missing bundle, TTY issue), Iskra prints a diagnostic and falls back — rather than leaving you stuck.
+If the TUI fails to launch (no Node, missing bundle, TTY issue), Hermes prints a diagnostic and falls back — rather than leaving you stuck.
 
 ## See also
 

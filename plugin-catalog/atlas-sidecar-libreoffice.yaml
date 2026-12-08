@@ -39,7 +39,7 @@ description: >-
   bootstrap HTML files in the user cache, not process arguments. Codes expire after 30 seconds; files are deleted
   within 30 seconds best effort, with startup/quit sweeps. The browser keeps its session
   token only in script memory. On eligible macOS launches, window position/state is sent
-  locally to the plugin even with Follow off; ISKRA_LO_SIDECAR_NO_FOLLOW=1 disables that
+  locally to the plugin even with Follow off; HERMES_LO_SIDECAR_NO_FOLLOW=1 disables that
   transport. Only on a click on Open Sidecar the extension starts a browser: on macOS
   Chrome, Edge, Brave or Chromium in app mode with its own profile under
   ~/Library/Caches/Sidecar for LibreOffice (about 60 MB once used), asked to quit when

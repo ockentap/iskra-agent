@@ -19,9 +19,9 @@ def _ok(payload):
 def _assert_hermes_identity_headers(headers):
     """Both Perplexity endpoints carry the Hermes identity headers (same set as Kimi/OpenCode)
     plus Perplexity's integration header."""
-    from iskra_cli.version_info import get_version_info
+    from hermes_cli.version_info import get_version_info
 
-    assert headers["HTTP-Referer"] == "https://ockentap.github.io/iskra-agent"
+    assert headers["HTTP-Referer"] == "https://ockentap.github.io/hermes-agent"
     assert headers["X-Title"] == "Hermes Agent"
     assert headers["User-Agent"] == f"HermesAgent/{get_version_info().base_version}"
     assert headers["X-Pplx-Integration"] == "hermes-agent"

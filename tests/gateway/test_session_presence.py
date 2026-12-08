@@ -317,7 +317,7 @@ async def _profiles(tmp_path, monkeypatch):
     authorities = []
     for home in (tmp_path / '.hermes' / 'profiles' / 'beta', tmp_path / '.hermes'):
         home.mkdir(parents=True, exist_ok=True)
-        monkeypatch.setenv('ISKRA_HOME', str(home))
+        monkeypatch.setenv('HERMES_HOME', str(home))
         store = SessionStore(home / 'sessions', GatewayConfig())
         runner = SimpleNamespace(_session_db=store.persistence, session_store=store, _draining=False,
                                  _adapter_for_source=lambda source: None)

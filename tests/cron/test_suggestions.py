@@ -2,7 +2,7 @@
 
 Covers the store (add/dedup/cap/accept/dismiss/latch), catalog seeding, the
 blueprint->suggestion bridge, and the shared command handler. Uses an isolated
-ISKRA_HOME so the real suggestions.json is never touched.
+HERMES_HOME so the real suggestions.json is never touched.
 """
 
 import importlib
@@ -12,12 +12,12 @@ import pytest
 
 @pytest.fixture
 def store(tmp_path, monkeypatch):
-    """A cron.suggestions module bound to an isolated ISKRA_HOME."""
+    """A cron.suggestions module bound to an isolated HERMES_HOME."""
     home = tmp_path / ".hermes"
     home.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(home))
-    import iskra_constants
-    importlib.reload(iskra_constants)
+    monkeypatch.setenv("HERMES_HOME", str(home))
+    import hermes_constants
+    importlib.reload(hermes_constants)
     import cron.suggestions as s
     importlib.reload(s)
     return s
@@ -33,7 +33,7 @@ def _add(store, key="k1", title="Test", source="catalog", schedule="0 9 * * *"):
 
 class TestStore:
     def test_explicit_file_override_wins_over_profile_home(self, tmp_path, monkeypatch):
-        from iskra_constants import (
+        from hermes_constants import (
             reset_hermes_home_override,
             set_hermes_home_override,
         )
@@ -53,7 +53,7 @@ class TestStore:
         assert not (profile_home / "cron" / "suggestions.json").exists()
 
     def test_profile_override_routes_writes_to_current_home(self, tmp_path):
-        from iskra_constants import (
+        from hermes_constants import (
             reset_hermes_home_override,
             set_hermes_home_override,
         )
@@ -213,7 +213,7 @@ class TestCommandHandler:
     def test_bare_lists_pending(self, store):
         _add(store, key="c1", title="Daily thing")
         with patch("cron.suggestions.list_pending", store.list_pending):
-            from iskra_cli.suggestions_cmd import handle_suggestions_command
+            from hermes_cli.suggestions_cmd import handle_suggestions_command
             # Patch the module the handler imports.
             with patch.dict("sys.modules"):
                 out = handle_suggestions_command("")

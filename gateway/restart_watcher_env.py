@@ -1,6 +1,6 @@
 """Environment and shell line for the detached ``/restart`` helper (#152714).
 
-The helper runs ``<python> -m iskra_cli.main gateway restart`` after the gateway exits, so it
+The helper runs ``<python> -m hermes_cli.main gateway restart`` after the gateway exits, so it
 must import the same Hermes the gateway runs, and its failure must leave a trace somewhere.
 """
 
@@ -11,9 +11,9 @@ from typing import Optional
 
 
 def _running_checkout_root() -> Optional[str]:
-    """Root of the source checkout ``iskra_cli`` was imported from, or None for an install in
+    """Root of the source checkout ``hermes_cli`` was imported from, or None for an install in
     site-packages (the interpreter finds that one without PYTHONPATH)."""
-    from iskra_cli._startup_fast import project_root_str
+    from hermes_cli._startup_fast import project_root_str
 
     root = Path(project_root_str())
     if any(part in ("site-packages", "dist-packages") for part in root.parts):
@@ -27,7 +27,7 @@ def keep_running_checkout_importable(watcher_env: dict) -> dict:
     The child-env builders strip Hermes-owned PYTHONPATH entries so ordinary children never
     inherit the gateway's checkout. The restart helper is the one child that must re-run THIS
     install: a gateway started through PYTHONPATH (``scripts/hermes-python``) otherwise respawns
-    a helper that dies on ``No module named 'iskra_cli'``."""
+    a helper that dies on ``No module named 'hermes_cli'``."""
     root = _running_checkout_root()
     if root:
         existing = [p for p in watcher_env.get("PYTHONPATH", "").split(os.pathsep) if p]
@@ -37,8 +37,8 @@ def keep_running_checkout_importable(watcher_env: dict) -> dict:
 
 
 def _detached_restart_log_path() -> Optional[Path]:
-    """``<ISKRA_HOME>/logs/detached-restart.log``, or None when the logs dir cannot be made."""
-    from iskra_constants import get_hermes_home
+    """``<HERMES_HOME>/logs/detached-restart.log``, or None when the logs dir cannot be made."""
+    from hermes_constants import get_hermes_home
 
     log_path = get_hermes_home() / "logs" / "detached-restart.log"
     try:

@@ -26,9 +26,9 @@ until someone shows it acts only through the agent's sandbox:
 A local install (no scope, or a local one) is untouched: neither set is consulted, and every
 function here answers "allowed", with one exception. The features that start a command the profile's
 own files name (:data:`RUNS_PROFILE_COMMANDS`) are also off while a plugin runs this process's
-profile elsewhere (``iskra_cli.profiles_run_elsewhere``): that backend writes those files and starts
-the commands itself, so no host process does, whichever command asks (``iskra hooks test``,
-``iskra mcp test``, a process that was already running when the profile was marked).
+profile elsewhere (``hermes_cli.profiles_run_elsewhere``): that backend writes those files and starts
+the commands itself, so no host process does, whichever command asks (``hermes hooks test``,
+``hermes mcp test``, a process that was already running when the profile was marked).
 
 **Worker threads.** A bare ``threading.Thread`` / ``ThreadPoolExecutor`` worker starts with an empty
 ``contextvars.Context`` and no thread-local approval/sudo callbacks, so tool dispatch inside it
@@ -71,8 +71,8 @@ logger = logging.getLogger(__name__)
 
 # --- Interruption ---
 
-# Opt-in debug tracing — pairs with ISKRA_DEBUG_INTERRUPT in tools/environments/base.py.
-_DEBUG_INTERRUPT = env_var_enabled("ISKRA_DEBUG_INTERRUPT")
+# Opt-in debug tracing — pairs with HERMES_DEBUG_INTERRUPT in tools/environments/base.py.
+_DEBUG_INTERRUPT = env_var_enabled("HERMES_DEBUG_INTERRUPT")
 # The trace has its own logger, so forcing its level leaves the other sections of this file alone.
 _interrupt_trace = logger.getChild("interrupt")
 if _DEBUG_INTERRUPT:
@@ -254,8 +254,8 @@ def hosted_tool_refusal(tool_name: str) -> Optional[str]:
 def _home_elsewhere() -> bool:
     """Whether a plugin runs this process's profile elsewhere (the home a multi-profile host has
     bound for the caller). Kept per home, so asking at every hook event is cheap."""
-    from iskra_cli.profiles_run_elsewhere import home_runs_elsewhere
-    from iskra_constants import get_hermes_home
+    from hermes_cli.profiles_run_elsewhere import home_runs_elsewhere
+    from hermes_constants import get_hermes_home
     return home_runs_elsewhere(get_hermes_home())
 
 
@@ -274,8 +274,8 @@ def host_feature_refusal(feature: str, what: str) -> Optional[str]:
     if host_feature_enabled(feature):
         return None
     if not _hosted():
-        from iskra_cli.profiles_run_elsewhere import run_elsewhere_for_home
-        from iskra_constants import get_hermes_home
+        from hermes_cli.profiles_run_elsewhere import run_elsewhere_for_home
+        from hermes_constants import get_hermes_home
         if (elsewhere := run_elsewhere_for_home(get_hermes_home())) is not None:
             return elsewhere.message()
     return _message(what, f"it uses this host's {feature.replace('_', ' ')}")
@@ -310,14 +310,14 @@ def prompt_callback_accessors():
 
 def _get_tool_whitelist():
     """The thread's ``pre_tool_call`` tool whitelist as ``(allowed, deny_fmt)``, or None."""
-    from iskra_cli.plugins import _thread_tool_whitelist
+    from hermes_cli.plugins import _thread_tool_whitelist
 
     allowed = getattr(_thread_tool_whitelist, "allowed", None)
     return None if allowed is None else (allowed, getattr(_thread_tool_whitelist, "fmt", None))
 
 
 def _set_tool_whitelist(state) -> None:
-    from iskra_cli.plugins import clear_thread_tool_whitelist, set_thread_tool_whitelist
+    from hermes_cli.plugins import clear_thread_tool_whitelist, set_thread_tool_whitelist
 
     if state is None:
         clear_thread_tool_whitelist()

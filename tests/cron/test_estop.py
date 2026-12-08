@@ -1,8 +1,8 @@
-"""Global emergency stop (`iskra pause` / `iskra resume`) — agent/estop.py.
+"""Global emergency stop (`hermes pause` / `hermes resume`) — agent/estop.py.
 
 The ESTOP sentinel is a resumable pause for NEW work only: cron dispatch,
 kanban dispatch, and new gateway turns are halted while it is engaged; work
-already in flight is never touched. Removing the sentinel (`iskra resume`)
+already in flight is never touched. Removing the sentinel (`hermes resume`)
 restores normal operation with no restart.
 
 Ported from: gastownhall/gastown estop.go (MIT); related prior art: #26778
@@ -22,8 +22,8 @@ from agent import estop
 
 @pytest.fixture
 def hermes_home(tmp_path, monkeypatch):
-    """Point ISKRA_HOME at a temp dir and reset estop module log state."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    """Point HERMES_HOME at a temp dir and reset estop module log state."""
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     estop._logged_components.clear()
     return tmp_path
 
@@ -196,11 +196,11 @@ async def test_gateway_internal_events_bypass_estop(hermes_home):
     assert reply is None or "paused" not in (reply or "").lower()
 
 
-# ── CLI: iskra pause / iskra resume ───────────────────────────────────────
+# ── CLI: hermes pause / hermes resume ───────────────────────────────────────
 
 
 def test_cli_pause_engages_with_reason(hermes_home, capsys):
-    from iskra_cli.subcommands.pause import cmd_pause
+    from hermes_cli.subcommands.pause import cmd_pause
 
     rc = cmd_pause(argparse.Namespace(reason="ops incident"))
     assert rc == 0
@@ -210,7 +210,7 @@ def test_cli_pause_engages_with_reason(hermes_home, capsys):
 
 
 def test_cli_pause_idempotent(hermes_home, capsys):
-    from iskra_cli.subcommands.pause import cmd_pause
+    from hermes_cli.subcommands.pause import cmd_pause
 
     assert cmd_pause(argparse.Namespace(reason=None)) == 0
     assert cmd_pause(argparse.Namespace(reason=None)) == 0
@@ -218,7 +218,7 @@ def test_cli_pause_idempotent(hermes_home, capsys):
 
 
 def test_cli_resume_disengages(hermes_home, capsys):
-    from iskra_cli.subcommands.pause import cmd_pause, cmd_resume
+    from hermes_cli.subcommands.pause import cmd_pause, cmd_resume
 
     cmd_pause(argparse.Namespace(reason=None))
     rc = cmd_resume(argparse.Namespace())
@@ -231,11 +231,11 @@ def test_cli_resume_disengages(hermes_home, capsys):
 
 
 
-# ── iskra status surfacing ─────────────────────────────────────────────────
+# ── hermes status surfacing ─────────────────────────────────────────────────
 
 
 def test_status_line_when_paused(hermes_home):
-    from iskra_cli.status import _estop_status_line
+    from hermes_cli.status import _estop_status_line
 
     assert _estop_status_line() is None
     estop.engage(reason="ops")
@@ -252,7 +252,7 @@ def test_status_line_when_paused(hermes_home):
 
 def test_is_engaged_fails_safe_on_stat_error(hermes_home, monkeypatch):
     """A stat failure must report ENGAGED (fail safe) — the pause has to
-    hold even when ISKRA_HOME is misbehaving, matching the module's
+    hold even when HERMES_HOME is misbehaving, matching the module's
     corrupt-sentinel doctrine."""
     class _BoomPath:
         def exists(self):
@@ -289,7 +289,7 @@ async def test_gateway_slash_commands_bypass_estop(hermes_home):
         reply = await runner._handle_message(_FakeCmdEvent())
     except Exception:
         return
-    assert reply is None or "iskra is paused" not in (reply or "").lower()
+    assert reply is None or "hermes is paused" not in (reply or "").lower()
 
 
 class _FakePauseEvent(_FakeEvent):
@@ -329,7 +329,7 @@ async def test_gateway_pause_command_engages_and_resumes(hermes_home):
 
 
 def test_pause_command_registered_for_gateway():
-    from iskra_cli.commands import GATEWAY_KNOWN_COMMANDS, resolve_command
+    from hermes_cli.commands import GATEWAY_KNOWN_COMMANDS, resolve_command
 
     cmd = resolve_command("pause")
     assert cmd is not None and cmd.name == "pause"
@@ -339,16 +339,16 @@ def test_pause_command_registered_for_gateway():
 
 
 def test_profile_gateway_honors_canonical_root_estop(tmp_path, monkeypatch):
-    """fleet-analyst-class: ISKRA_HOME is a profile dir; pause lives at root.
+    """fleet-analyst-class: HERMES_HOME is a profile dir; pause lives at root.
 
-    A process launched with ISKRA_HOME=~/.hermes/profiles/fleet-analyst must
-    still treat ~/.hermes/ESTOP as engaged. Otherwise `iskra pause` is not
+    A process launched with HERMES_HOME=~/.hermes/profiles/fleet-analyst must
+    still treat ~/.hermes/ESTOP as engaged. Otherwise `hermes pause` is not
     a global emergency stop (t_7b65ff88).
     """
     root = tmp_path / "hermes-root"
     profile = root / "profiles" / "fleet-analyst"
     profile.mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(profile))
+    monkeypatch.setenv("HERMES_HOME", str(profile))
     estop._logged_components.clear()
 
     assert estop.is_engaged() is False

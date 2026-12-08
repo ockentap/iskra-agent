@@ -5,12 +5,12 @@ from types import SimpleNamespace
 
 def test_launch_ticket_overrides_foreign_ambient_scope(tmp_path, monkeypatch):
     from agent.secret_scope import get_secret
-    from iskra_cli.dashboard_auth.native_http import native_profile_scope
-    from iskra_cli.web_server_profiles import _config_profile_scope
-    from iskra_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
+    from hermes_cli.dashboard_auth.native_http import native_profile_scope
+    from hermes_cli.web_server_profiles import _config_profile_scope
+    from hermes_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
     home = tmp_path / '.hermes'
     home.mkdir()
-    monkeypatch.setenv('ISKRA_HOME', str(home))
+    monkeypatch.setenv('HERMES_HOME', str(home))
     monkeypatch.setattr(Path, 'home', lambda: tmp_path)
     monkeypatch.setenv('SCOPE_SENTINEL', 'launch')
     beta = home / 'profiles' / 'beta'

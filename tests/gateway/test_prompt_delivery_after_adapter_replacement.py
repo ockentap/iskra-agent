@@ -111,7 +111,7 @@ def test_update_prompt_after_reconnect_reaches_the_replacement(tmp_path):
 def test_long_running_heartbeat_after_reconnect_reaches_the_replacement(monkeypatch):
     """The "still working" heartbeat loop outlives a reconnect: each tick sends through the adapter
     registered NOW, not the bot-less instance the turn started with."""
-    monkeypatch.setenv("ISKRA_AGENT_NOTIFY_INTERVAL", "0.01")
+    monkeypatch.setenv("HERMES_AGENT_NOTIFY_INTERVAL", "0.01")
     retired, live = _Adapter("old"), _Adapter("new")
     runner = _bare_runner(retired)
     runner._draining = runner._restart_requested = False

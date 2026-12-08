@@ -21,7 +21,7 @@ description: >-
   agent's note in your vault and, once per agent and pattern, a mistakes-board note (Agent Black Box format); with
   obsidian_learn the agent's own repeated cap patterns come back as built-in rules at the start of its turns.
   Licence: Apache-2.0 (0.1.0 to 0.2.0 were MIT).
-  Disclosure — Stores, all in its Hermes plugin data folder ISKRA_HOME/plugin-data/agent-plugin-no-cap-<digest>/
+  Disclosure — Stores, all in its Hermes plugin data folder HERMES_HOME/plugin-data/agent-plugin-no-cap-<digest>/
   (folder 0700; `hermes nocap path` prints it), every text field through a secret masker first (the home directory is
   written as ~ in stored commands and working dirs): receipts.jsonl (0600; one line per checked reply: session/turn
   ids, model, platform, each claim's text, verdict, reason and quoted evidence line, and only for tool calls a receipt
@@ -60,7 +60,7 @@ description: >-
   existence. It lists the run's project read-only to tell a file-scoped test run from the full suite (bounded, no
   symlinks) and, during /cap, stats a file the agent says it created (existence, size, modification time). `hermes
   nocap demo --ladder` (and /nocap demo ladder, CLI/TUI only, in the background) runs the bundled demo/run_ladder.sh
-  with /bin/sh in a throwaway ISKRA_HOME in the system temp directory, under `env -i` with only PATH, HOME, LANG, TMPDIR, TERM and the
+  with /bin/sh in a throwaway HERMES_HOME in the system temp directory, under `env -i` with only PATH, HOME, LANG, TMPDIR, TERM and the
   demo's own settings (no provider keys), a scripted model on 127.0.0.1 and a uv install of the hash-pinned
   demo/requirements-ladder.txt (pytest, pyte, Pillow) into a throwaway venv; that fetch is the demo's one network use.
   Network: none by default; with self_verify_http: true, /cap may send one HTTP HEAD to a URL the agent claimed is

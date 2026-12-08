@@ -52,7 +52,7 @@ class TestApprovalModeParsing:
 
 
     def test_config_bool_false_maps_to_off(self):
-        with mock_patch("iskra_cli.config.load_config_readonly", return_value={"approvals": {"mode": False}}):
+        with mock_patch("hermes_cli.config.load_config_readonly", return_value={"approvals": {"mode": False}}):
             assert _get_approval_mode() == "off"
 
 
@@ -72,9 +72,9 @@ class TestSmartApproval:
         dangerous, pattern_key, _ = detect_dangerous_command(command)
         assert dangerous is True
 
-        monkeypatch.setenv("ISKRA_SESSION_KEY", session_key)
-        monkeypatch.setenv("ISKRA_EXEC_ASK", "1")
-        monkeypatch.delenv("ISKRA_CRON_SESSION", raising=False)
+        monkeypatch.setenv("HERMES_SESSION_KEY", session_key)
+        monkeypatch.setenv("HERMES_EXEC_ASK", "1")
+        monkeypatch.delenv("HERMES_CRON_SESSION", raising=False)
         monkeypatch.setattr(
             approval_context, "_get_approval_config",
             lambda: {"mode": "smart"},
@@ -270,8 +270,8 @@ class TestPipeToShellNameCoverage:
         """End to end through check_all_command_guards: `curl | zsh` must reach the
         approval callback carrying the pipe description, not just the pattern scan."""
         from tools.approval import check_all_command_guards
-        monkeypatch.setenv("ISKRA_INTERACTIVE", "1")
-        monkeypatch.delenv("ISKRA_CRON_SESSION", raising=False)
+        monkeypatch.setenv("HERMES_INTERACTIVE", "1")
+        monkeypatch.delenv("HERMES_CRON_SESSION", raising=False)
         prompts = []
 
         def deny(*args, **kwargs):
@@ -396,7 +396,7 @@ class TestSessionKeyContext:
     def test_context_session_key_overrides_process_env(self):
         token = approval_context.set_current_session_key("alice")
         try:
-            with mock_patch.dict("os.environ", {"ISKRA_SESSION_KEY": "bob"}, clear=False):
+            with mock_patch.dict("os.environ", {"HERMES_SESSION_KEY": "bob"}, clear=False):
                 assert approval_module.get_current_session_key() == "alice"
         finally:
             approval_context.reset_current_session_key(token)
@@ -465,8 +465,8 @@ class TestTeePattern:
             "cat file | tee ~/.ssh/authorized_keys",
             "echo x | tee /dev/sda",
             "echo x | tee ~/.hermes/.env",
-            "echo x | tee $ISKRA_HOME/.env",
-            'echo x | tee "$ISKRA_HOME/.env"',
+            "echo x | tee $HERMES_HOME/.env",
+            'echo x | tee "$HERMES_HOME/.env"',
         ):
             dangerous, key, _desc = detect_dangerous_command(command)
             assert dangerous is True, command
@@ -492,7 +492,7 @@ class TestHermesConfigWriteProtection:
             "echo 'approvals:' > ~/.hermes/config.yaml",
             "echo '  mode: off' >> ~/.hermes/config.yaml",
             "echo x | tee ~/.hermes/config.yaml",
-            "echo x | tee $ISKRA_HOME/config.yaml",
+            "echo x | tee $HERMES_HOME/config.yaml",
             "cp /tmp/evil.yaml ~/.hermes/config.yaml",
         ):
             dangerous, key, _desc = detect_dangerous_command(command)
@@ -533,7 +533,7 @@ class TestSensitiveRedirectPattern:
     def test_redirect_to_sensitive_target(self):
         authorized_keys = Path.home() / ".ssh" / "authorized_keys"
         for command in (
-            "echo x > $ISKRA_HOME/.env",
+            "echo x > $HERMES_HOME/.env",
             "cat key >> $HOME/.ssh/authorized_keys",
             "cat key >> ~/.ssh/authorized_keys",
             f"cat key >> {authorized_keys}",
@@ -659,7 +659,7 @@ class TestWindowsAbsolutePathFolding:
     SSH, and Hermes config/env files returned "safe" without an approval prompt.
     The OS-specific ``Path.home()`` / ``get_hermes_home()`` tests above only
     exercise this branch on a Windows host; these monkeypatch a Windows-style
-    HOME/ISKRA_HOME so the fold is verified on the POSIX CI runner too."""
+    HOME/HERMES_HOME so the fold is verified on the POSIX CI runner too."""
 
     def test_windows_home_multiseg_and_forward_slash_fold(self, monkeypatch):
         # The multi-segment suffix (\.ssh\authorized_keys) must also have its
@@ -739,7 +739,7 @@ class TestPermanentAllowlistReload:
 
     def test_load_permanent_allowlist_clears_when_config_is_empty(self):
         with mock_patch.object(approval_module, "_permanent_approved", {"stale-pattern"}):
-            with mock_patch("iskra_cli.config.load_config_readonly", return_value={"command_allowlist": []}):
+            with mock_patch("hermes_cli.config.load_config_readonly", return_value={"command_allowlist": []}):
                 assert approval_module.load_permanent_allowlist() == set()
 
             assert approval_module._permanent_approved == set()
@@ -829,13 +829,13 @@ class TestGatewayProtection:
     """Prevent agents from starting the gateway outside systemd management."""
 
     def test_gateway_run_backgrounded_detected(self):
-        cmd = "kill 1605 && cd ~/.hermes/hermes-agent && source venv/bin/activate && python -m iskra_cli.main gateway run --replace &disown; echo done"
+        cmd = "kill 1605 && cd ~/.hermes/hermes-agent && source venv/bin/activate && python -m hermes_cli.main gateway run --replace &disown; echo done"
         dangerous, _key, desc = detect_dangerous_command(cmd)
         assert dangerous is True
         assert "systemctl" in desc
         for variant in (
-            "python -m iskra_cli.main gateway run --replace &",
-            "nohup python -m iskra_cli.main gateway run --replace",
+            "python -m hermes_cli.main gateway run --replace &",
+            "nohup python -m hermes_cli.main gateway run --replace",
         ):
             assert detect_dangerous_command(variant)[0] is True, variant
 
@@ -874,9 +874,9 @@ class TestWebhookApprovalExclusion:
         """Webhook sessions are not gateway approval contexts."""
         from tools.approval import _is_gateway_approval_context
 
-        monkeypatch.delenv("ISKRA_CRON_SESSION", raising=False)
-        monkeypatch.delenv("ISKRA_GATEWAY_SESSION", raising=False)
-        monkeypatch.setenv("ISKRA_SESSION_PLATFORM", "webhook")
+        monkeypatch.delenv("HERMES_CRON_SESSION", raising=False)
+        monkeypatch.delenv("HERMES_GATEWAY_SESSION", raising=False)
+        monkeypatch.setenv("HERMES_SESSION_PLATFORM", "webhook")
 
         assert _is_gateway_approval_context() is False
 
@@ -885,19 +885,19 @@ class TestWebhookApprovalExclusion:
         from tools.approval import _is_gateway_approval_context
         from tools.approval_context import _UNATTENDED_APPROVAL_PLATFORMS
 
-        monkeypatch.delenv("ISKRA_CRON_SESSION", raising=False)
-        monkeypatch.delenv("ISKRA_GATEWAY_SESSION", raising=False)
+        monkeypatch.delenv("HERMES_CRON_SESSION", raising=False)
+        monkeypatch.delenv("HERMES_GATEWAY_SESSION", raising=False)
         for platform in _UNATTENDED_APPROVAL_PLATFORMS:
-            monkeypatch.setenv("ISKRA_SESSION_PLATFORM", platform)
+            monkeypatch.setenv("HERMES_SESSION_PLATFORM", platform)
             assert _is_gateway_approval_context() is False, platform
 
     def test_non_webhook_gateway_session_returns_true(self, monkeypatch):
         """Non-webhook gateway sessions (e.g. Telegram) are still gateway contexts."""
         from tools.approval import _is_gateway_approval_context
 
-        monkeypatch.delenv("ISKRA_CRON_SESSION", raising=False)
-        monkeypatch.setenv("ISKRA_GATEWAY_SESSION", "1")
-        monkeypatch.setenv("ISKRA_SESSION_PLATFORM", "telegram")
+        monkeypatch.delenv("HERMES_CRON_SESSION", raising=False)
+        monkeypatch.setenv("HERMES_GATEWAY_SESSION", "1")
+        monkeypatch.setenv("HERMES_SESSION_PLATFORM", "telegram")
 
         assert _is_gateway_approval_context() is True
 
@@ -905,8 +905,8 @@ class TestWebhookApprovalExclusion:
         """Cron sessions are never gateway approval contexts."""
         from tools.approval import _is_gateway_approval_context
 
-        monkeypatch.setenv("ISKRA_CRON_SESSION", "1")
-        monkeypatch.setenv("ISKRA_SESSION_PLATFORM", "telegram")
+        monkeypatch.setenv("HERMES_CRON_SESSION", "1")
+        monkeypatch.setenv("HERMES_SESSION_PLATFORM", "telegram")
 
         assert _is_gateway_approval_context() is False
 
@@ -914,9 +914,9 @@ class TestWebhookApprovalExclusion:
         """No session platform means not a gateway context."""
         from tools.approval import _is_gateway_approval_context
 
-        monkeypatch.delenv("ISKRA_CRON_SESSION", raising=False)
-        monkeypatch.delenv("ISKRA_GATEWAY_SESSION", raising=False)
-        monkeypatch.delenv("ISKRA_SESSION_PLATFORM", raising=False)
+        monkeypatch.delenv("HERMES_CRON_SESSION", raising=False)
+        monkeypatch.delenv("HERMES_GATEWAY_SESSION", raising=False)
+        monkeypatch.delenv("HERMES_SESSION_PLATFORM", raising=False)
 
         assert _is_gateway_approval_context() is False
 
@@ -939,11 +939,11 @@ class TestWebhookApprovalExclusion:
         from tools.approval import check_all_command_guards
 
         self._isolate(monkeypatch)
-        monkeypatch.delenv("ISKRA_CRON_SESSION", raising=False)
-        monkeypatch.delenv("ISKRA_GATEWAY_SESSION", raising=False)
-        monkeypatch.delenv("ISKRA_INTERACTIVE", raising=False)
-        monkeypatch.setenv("ISKRA_SESSION_PLATFORM", "webhook")
-        monkeypatch.setenv("ISKRA_SESSION_KEY", "test-webhook-session")
+        monkeypatch.delenv("HERMES_CRON_SESSION", raising=False)
+        monkeypatch.delenv("HERMES_GATEWAY_SESSION", raising=False)
+        monkeypatch.delenv("HERMES_INTERACTIVE", raising=False)
+        monkeypatch.setenv("HERMES_SESSION_PLATFORM", "webhook")
+        monkeypatch.setenv("HERMES_SESSION_KEY", "test-webhook-session")
 
         result = check_all_command_guards("sudo systemctl restart nginx", "local")
         assert result["approved"] is False
@@ -955,11 +955,11 @@ class TestWebhookApprovalExclusion:
         from tools.approval import check_all_command_guards
 
         self._isolate(monkeypatch)
-        monkeypatch.delenv("ISKRA_CRON_SESSION", raising=False)
-        monkeypatch.delenv("ISKRA_GATEWAY_SESSION", raising=False)
-        monkeypatch.delenv("ISKRA_INTERACTIVE", raising=False)
-        monkeypatch.setenv("ISKRA_SESSION_PLATFORM", "webhook")
-        monkeypatch.setenv("ISKRA_SESSION_KEY", "test-webhook-session")
+        monkeypatch.delenv("HERMES_CRON_SESSION", raising=False)
+        monkeypatch.delenv("HERMES_GATEWAY_SESSION", raising=False)
+        monkeypatch.delenv("HERMES_INTERACTIVE", raising=False)
+        monkeypatch.setenv("HERMES_SESSION_PLATFORM", "webhook")
+        monkeypatch.setenv("HERMES_SESSION_KEY", "test-webhook-session")
         monkeypatch.setattr(
             approval_context, "_get_unattended_approval_mode", lambda: "approve"
         )
@@ -971,11 +971,11 @@ class TestWebhookApprovalExclusion:
         """Non-dangerous commands on unattended platforms are unaffected."""
         from tools.approval import check_all_command_guards
 
-        monkeypatch.delenv("ISKRA_CRON_SESSION", raising=False)
-        monkeypatch.delenv("ISKRA_GATEWAY_SESSION", raising=False)
-        monkeypatch.delenv("ISKRA_INTERACTIVE", raising=False)
-        monkeypatch.setenv("ISKRA_SESSION_PLATFORM", "webhook")
-        monkeypatch.setenv("ISKRA_SESSION_KEY", "test-webhook-session")
+        monkeypatch.delenv("HERMES_CRON_SESSION", raising=False)
+        monkeypatch.delenv("HERMES_GATEWAY_SESSION", raising=False)
+        monkeypatch.delenv("HERMES_INTERACTIVE", raising=False)
+        monkeypatch.setenv("HERMES_SESSION_PLATFORM", "webhook")
+        monkeypatch.setenv("HERMES_SESSION_KEY", "test-webhook-session")
 
         result = check_all_command_guards("ls -la /tmp", "local")
         assert result["approved"] is True
@@ -985,11 +985,11 @@ class TestWebhookApprovalExclusion:
         from tools.approval import check_all_command_guards
 
         self._isolate(monkeypatch)
-        monkeypatch.delenv("ISKRA_CRON_SESSION", raising=False)
-        monkeypatch.delenv("ISKRA_GATEWAY_SESSION", raising=False)
-        monkeypatch.delenv("ISKRA_INTERACTIVE", raising=False)
-        monkeypatch.setenv("ISKRA_SESSION_PLATFORM", "api_server")
-        monkeypatch.setenv("ISKRA_SESSION_KEY", "test-api-session")
+        monkeypatch.delenv("HERMES_CRON_SESSION", raising=False)
+        monkeypatch.delenv("HERMES_GATEWAY_SESSION", raising=False)
+        monkeypatch.delenv("HERMES_INTERACTIVE", raising=False)
+        monkeypatch.setenv("HERMES_SESSION_PLATFORM", "api_server")
+        monkeypatch.setenv("HERMES_SESSION_KEY", "test-api-session")
 
         result = check_all_command_guards("sudo systemctl restart nginx", "local")
         assert result["approved"] is False
@@ -1000,12 +1000,12 @@ class TestWebhookApprovalExclusion:
         from tools.approval import check_execute_code_guard
 
         self._isolate(monkeypatch)
-        monkeypatch.delenv("ISKRA_CRON_SESSION", raising=False)
-        monkeypatch.delenv("ISKRA_GATEWAY_SESSION", raising=False)
-        monkeypatch.delenv("ISKRA_INTERACTIVE", raising=False)
-        monkeypatch.delenv("ISKRA_EXEC_ASK", raising=False)
-        monkeypatch.setenv("ISKRA_SESSION_PLATFORM", "webhook")
-        monkeypatch.setenv("ISKRA_SESSION_KEY", "test-webhook-session")
+        monkeypatch.delenv("HERMES_CRON_SESSION", raising=False)
+        monkeypatch.delenv("HERMES_GATEWAY_SESSION", raising=False)
+        monkeypatch.delenv("HERMES_INTERACTIVE", raising=False)
+        monkeypatch.delenv("HERMES_EXEC_ASK", raising=False)
+        monkeypatch.setenv("HERMES_SESSION_PLATFORM", "webhook")
+        monkeypatch.setenv("HERMES_SESSION_KEY", "test-webhook-session")
 
         result = check_execute_code_guard("import os", "local")
         assert result["approved"] is False
@@ -1122,7 +1122,7 @@ class TestPgrepKillExpansion:
         """`kill $(pidof hermes)` is the BSD/Linux equivalent of the
         pgrep expansion and bypasses the pkill/killall name pattern
         in the same way. See issue #33071."""
-        dangerous, _, desc = detect_dangerous_command("kill -TERM $(pidof iskra_cli.main)")
+        dangerous, _, desc = detect_dangerous_command("kill -TERM $(pidof hermes_cli.main)")
         assert dangerous is True
         assert "pidof" in desc.lower() or "pgrep" in desc.lower()
         assert detect_dangerous_command("kill -9 `pidof hermes`")[0] is True
@@ -1135,7 +1135,7 @@ class TestPgrepKillExpansion:
 
 class TestLaunchctlGatewayLifecycle:
     """launchctl stop/kickstart/bootout/unload against the Hermes service
-    label achieves the same effect as `iskra gateway stop|restart` and
+    label achieves the same effect as `hermes gateway stop|restart` and
     must require the same approval. See issue #33071.
     """
 
@@ -1171,7 +1171,7 @@ class TestLaunchctlGatewayLifecycle:
             "launchctl kick'start' -k gui/501/ai.hermes.gateway",
             'launchctl boot"out" gui/501/ai.hermes.gateway',
             'launchctl bootout gui/501/ai.hermes."gateway"',
-            'iskra gateway re"start"',
+            'hermes gateway re"start"',
             'systemctl re"start" hermes-gateway',
         ):
             dangerous, _, _ = detect_dangerous_command(cmd)
@@ -1544,18 +1544,18 @@ class TestApprovalTimeoutIsNotConsent:
 
         self._saved_env = {
             k: os.environ.get(k)
-            for k in ("ISKRA_GATEWAY_SESSION", "ISKRA_CRON_SESSION",
-                      "ISKRA_YOLO_MODE",
-                      "ISKRA_SESSION_KEY", "ISKRA_INTERACTIVE")
+            for k in ("HERMES_GATEWAY_SESSION", "HERMES_CRON_SESSION",
+                      "HERMES_YOLO_MODE",
+                      "HERMES_SESSION_KEY", "HERMES_INTERACTIVE")
         }
-        os.environ.pop("ISKRA_YOLO_MODE", None)
-        os.environ.pop("ISKRA_INTERACTIVE", None)
-        # ISKRA_CRON_SESSION takes priority over ISKRA_GATEWAY_SESSION in
+        os.environ.pop("HERMES_YOLO_MODE", None)
+        os.environ.pop("HERMES_INTERACTIVE", None)
+        # HERMES_CRON_SESSION takes priority over HERMES_GATEWAY_SESSION in
         # _is_gateway_approval_context(); a leaked value from a parent cron
         # process would force the cron path and break these gateway tests.
-        os.environ.pop("ISKRA_CRON_SESSION", None)
-        os.environ["ISKRA_GATEWAY_SESSION"] = "1"
-        os.environ["ISKRA_SESSION_KEY"] = self.SESSION_KEY
+        os.environ.pop("HERMES_CRON_SESSION", None)
+        os.environ["HERMES_GATEWAY_SESSION"] = "1"
+        os.environ["HERMES_SESSION_KEY"] = self.SESSION_KEY
 
     def teardown_method(self):
         from tools import approval as mod
@@ -1992,7 +1992,7 @@ class TestApprovalPromptRedaction:
             "print(api_key)"
         )
         cfg = {"approvals": {"mode": "manual"}}
-        with _patch("iskra_cli.config.load_config_readonly", return_value=cfg):
+        with _patch("hermes_cli.config.load_config_readonly", return_value=cfg):
             with _patch("tools.approval._is_gateway_approval_context",
                         return_value=True):
                 with _patch("tools.approval_context._get_approval_mode",
@@ -2020,7 +2020,7 @@ class TestCliApprovalTimeoutClassifiedSeparately:
     def _interactive_env(self):
         return mock_patch.dict(
             "os.environ",
-            {"ISKRA_INTERACTIVE": "1"},
+            {"HERMES_INTERACTIVE": "1"},
             clear=False,
         )
 
@@ -2052,7 +2052,7 @@ class TestCliApprovalTimeoutClassifiedSeparately:
 
         cfg = {"approvals": {"mode": "manual"}}
         with self._interactive_env():
-            with _patch("iskra_cli.config.load_config_readonly", return_value=cfg):
+            with _patch("hermes_cli.config.load_config_readonly", return_value=cfg):
                 result = mod.check_all_command_guards(
                     "rm -rf /var/data", "local",
                     approval_callback=lambda *a, **kw: "timeout",
@@ -2076,7 +2076,7 @@ class TestCliApprovalTimeoutClassifiedSeparately:
 
         cfg = {"approvals": {"mode": "manual"}}
         with self._interactive_env():
-            with _patch("iskra_cli.config.load_config_readonly", return_value=cfg):
+            with _patch("hermes_cli.config.load_config_readonly", return_value=cfg):
                 result = mod.check_all_command_guards(
                     "rm -rf /var/data", "local",
                     approval_callback=lambda *a, **kw: "deny",
@@ -2099,7 +2099,7 @@ class TestCliApprovalTimeoutClassifiedSeparately:
 
         cfg = {"approvals": {"mode": "manual"}}
         with self._interactive_env():
-            with _patch("iskra_cli.config.load_config_readonly", return_value=cfg):
+            with _patch("hermes_cli.config.load_config_readonly", return_value=cfg):
                 result = mod.request_tool_approval(
                     "write_file", "plugin flagged this write",
                     approval_callback=lambda *a, **kw: "timeout",

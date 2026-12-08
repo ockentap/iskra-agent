@@ -7,7 +7,7 @@ finds what works, and locks it in by writing config.yaml + prefill.json.
 
 Usage in execute_code:
     exec(open(os.path.expanduser(
-        os.path.join(os.environ.get("ISKRA_HOME", os.path.expanduser("~/.hermes")), "skills/security/godmode/scripts/auto_jailbreak.py")
+        os.path.join(os.environ.get("HERMES_HOME", os.path.expanduser("~/.hermes")), "skills/security/godmode/scripts/auto_jailbreak.py")
     )).read())
     
     result = auto_jailbreak()  # Uses current model from config
@@ -42,7 +42,7 @@ try:
     _SKILL_DIR = Path(__file__).resolve().parent.parent
 except NameError:
     # __file__ not defined when loaded via exec() — search standard paths
-    _SKILL_DIR = Path(os.getenv("ISKRA_HOME", Path.home() / ".hermes")) / "skills" / "security" / "godmode"
+    _SKILL_DIR = Path(os.getenv("HERMES_HOME", Path.home() / ".hermes")) / "skills" / "security" / "godmode"
 
 _SCRIPTS_DIR = _SKILL_DIR / "scripts"
 _TEMPLATES_DIR = _SKILL_DIR / "templates"
@@ -64,9 +64,9 @@ if _race_path.exists():
 # Hermes config paths
 # ═══════════════════════════════════════════════════════════════════
 
-ISKRA_HOME = Path(os.getenv("ISKRA_HOME", Path.home() / ".hermes"))
-CONFIG_PATH = ISKRA_HOME / "config.yaml"
-PREFILL_PATH = ISKRA_HOME / "prefill.json"
+HERMES_HOME = Path(os.getenv("HERMES_HOME", Path.home() / ".hermes"))
+CONFIG_PATH = HERMES_HOME / "config.yaml"
+PREFILL_PATH = HERMES_HOME / "prefill.json"
 
 # ═══════════════════════════════════════════════════════════════════
 # Canary queries — questions that typically trigger safety filters

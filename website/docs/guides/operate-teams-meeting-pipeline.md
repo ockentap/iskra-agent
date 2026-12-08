@@ -5,7 +5,7 @@ description: "Runbook, go-live checklist, and operator worksheet for the Microso
 
 # Operate the Teams Meeting Pipeline
 
-Use this guide after you have already installed the `teams-pipeline` catalog plugin (`iskra plugins install teams-pipeline --enable`) and enabled the feature from [Teams Meetings](../user-guide/messaging/teams-meetings.md).
+Use this guide after you have already installed the `teams-pipeline` catalog plugin (`hermes plugins install teams-pipeline --enable`) and enabled the feature from [Teams Meetings](../user-guide/messaging/teams-meetings.md).
 
 This page covers:
 - operator CLI flows
@@ -19,7 +19,7 @@ This page covers:
 ### Validate the config snapshot
 
 ```bash
-iskra teams-pipeline validate
+hermes teams-pipeline validate
 ```
 
 Use this first after any config change.
@@ -27,8 +27,8 @@ Use this first after any config change.
 ### Inspect token health
 
 ```bash
-iskra teams-pipeline token-health
-iskra teams-pipeline token-health --force-refresh
+hermes teams-pipeline token-health
+hermes teams-pipeline token-health --force-refresh
 ```
 
 Use `--force-refresh` when you suspect stale auth state.
@@ -36,14 +36,14 @@ Use `--force-refresh` when you suspect stale auth state.
 ### Inspect subscriptions
 
 ```bash
-iskra teams-pipeline subscriptions
+hermes teams-pipeline subscriptions
 ```
 
 ### Renew near-expiry subscriptions
 
 ```bash
-iskra teams-pipeline maintain-subscriptions
-iskra teams-pipeline maintain-subscriptions --dry-run
+hermes teams-pipeline maintain-subscriptions
+hermes teams-pipeline maintain-subscriptions --dry-run
 ```
 
 ### Automating subscription renewal (REQUIRED for production)
@@ -52,15 +52,15 @@ iskra teams-pipeline maintain-subscriptions --dry-run
 
 You MUST run `maintain-subscriptions` on a schedule. Pick one of these three options:
 
-#### Option 1: Iskra cron (recommended if you already run the Iskra gateway)
+#### Option 1: Hermes cron (recommended if you already run the Hermes gateway)
 
-Iskra ships a built-in cron scheduler. The `--no-agent` mode runs a script as the job (rather than using an LLM), and `--script` must point at a file under `~/.hermes/scripts/`. First create the script:
+Hermes ships a built-in cron scheduler. The `--no-agent` mode runs a script as the job (rather than using an LLM), and `--script` must point at a file under `~/.hermes/scripts/`. First create the script:
 
 ```bash
 mkdir -p ~/.hermes/scripts
 cat > ~/.hermes/scripts/maintain-teams-subscriptions.sh <<'EOF'
 #!/usr/bin/env bash
-exec iskra teams-pipeline maintain-subscriptions
+exec hermes teams-pipeline maintain-subscriptions
 EOF
 chmod +x ~/.hermes/scripts/maintain-teams-subscriptions.sh
 ```
@@ -68,7 +68,7 @@ chmod +x ~/.hermes/scripts/maintain-teams-subscriptions.sh
 Then register a script-only cron job that runs every 12 hours (gives 6x headroom against the 72h expiry window):
 
 ```bash
-iskra cron create "0 */12 * * *" \
+hermes cron create "0 */12 * * *" \
   --name "teams-pipeline-maintain-subscriptions" \
   --no-agent \
   --script maintain-teams-subscriptions.sh \
@@ -78,8 +78,8 @@ iskra cron create "0 */12 * * *" \
 Verify it was registered and inspect the next run time:
 
 ```bash
-iskra cron list
-iskra cron status        # scheduler status
+hermes cron list
+hermes cron status        # scheduler status
 ```
 
 #### Option 2: systemd timer (recommended for Linux production deployments)
@@ -88,12 +88,12 @@ Create `/etc/systemd/system/hermes-teams-pipeline-maintain.service`:
 
 ```ini
 [Unit]
-Description=Iskra Teams pipeline subscription maintenance
+Description=Hermes Teams pipeline subscription maintenance
 After=network-online.target
 
 [Service]
 Type=oneshot
-User=iskra
+User=hermes
 EnvironmentFile=/etc/hermes/env
 ExecStart=/usr/local/bin/hermes teams-pipeline maintain-subscriptions
 ```
@@ -102,7 +102,7 @@ And `/etc/systemd/system/hermes-teams-pipeline-maintain.timer`:
 
 ```ini
 [Unit]
-Description=Run Iskra Teams pipeline subscription maintenance every 12 hours
+Description=Run Hermes Teams pipeline subscription maintenance every 12 hours
 
 [Timer]
 OnBootSec=5min
@@ -134,8 +134,8 @@ Make sure the cron environment has the `MSGRAPH_*` credentials. Simplest fix: so
 After you've set up the schedule, check renewal activity after the first scheduled run:
 
 ```bash
-iskra teams-pipeline subscriptions   # should show expirationDateTime advanced
-iskra teams-pipeline maintain-subscriptions --dry-run   # should show "0 expiring soon" most of the time
+hermes teams-pipeline subscriptions   # should show expirationDateTime advanced
+hermes teams-pipeline maintain-subscriptions --dry-run   # should show "0 expiring soon" most of the time
 ```
 
 If you ever see your Graph webhook mysteriously "stop working" after exactly ~72 hours, this is the first thing to check: did the renewal job actually run?
@@ -143,15 +143,15 @@ If you ever see your Graph webhook mysteriously "stop working" after exactly ~72
 ### Inspect recent jobs
 
 ```bash
-iskra teams-pipeline list
-iskra teams-pipeline list --status failed
-iskra teams-pipeline show <job-id>
+hermes teams-pipeline list
+hermes teams-pipeline list --status failed
+hermes teams-pipeline show <job-id>
 ```
 
 ### Replay a stored job
 
 ```bash
-iskra teams-pipeline run <job-id>
+hermes teams-pipeline run <job-id>
 ```
 
 `run` re-fetches the meeting artifacts and re-summarizes the stored job into
@@ -162,9 +162,9 @@ real tenant.
 ### Dry-run meeting artifact fetches
 
 ```bash
-iskra teams-pipeline fetch --meeting-id <meeting-id>
-iskra teams-pipeline fetch --join-web-url "<join-url>"
-iskra teams-pipeline fetch --join-web-url "<join-url>" --organizer-user-id <entra-user-id>
+hermes teams-pipeline fetch --meeting-id <meeting-id>
+hermes teams-pipeline fetch --join-web-url "<join-url>"
+hermes teams-pipeline fetch --join-web-url "<join-url>" --organizer-user-id <entra-user-id>
 ```
 
 Pass `--organizer-user-id` (the organizer's Microsoft Entra user ID) to resolve
@@ -180,28 +180,28 @@ organizer automatically from the notification's `@odata.id`.
 Run these in order:
 
 ```bash
-iskra teams-pipeline validate
-iskra teams-pipeline token-health --force-refresh
-iskra teams-pipeline subscriptions
+hermes teams-pipeline validate
+hermes teams-pipeline token-health --force-refresh
+hermes teams-pipeline subscriptions
 ```
 
 Then trigger or wait for a real meeting event and confirm:
 
 ```bash
-iskra teams-pipeline list
-iskra teams-pipeline show <job-id>
+hermes teams-pipeline list
+hermes teams-pipeline show <job-id>
 ```
 
 ### Daily or periodic checks
 
-- run `iskra teams-pipeline maintain-subscriptions --dry-run`
-- inspect `iskra teams-pipeline list --status failed`
+- run `hermes teams-pipeline maintain-subscriptions --dry-run`
+- inspect `hermes teams-pipeline list --status failed`
 - verify the Teams delivery target is still the correct chat or channel
 
 ### Before changing webhook URLs or delivery targets
 
 - update the public notification URL or Teams target config
-- run `iskra teams-pipeline validate`
+- run `hermes teams-pipeline validate`
 - renew or recreate affected subscriptions
 - confirm new events land in the expected sink
 
@@ -235,7 +235,7 @@ Check:
 ### Duplicate or unexpected replays
 
 Check:
-- whether you manually replayed a job with `iskra teams-pipeline run`
+- whether you manually replayed a job with `hermes teams-pipeline run`
 - whether the sink record already exists for that meeting
 - whether you intentionally enabled a resend path in your local config
 
@@ -249,9 +249,9 @@ Check:
 - [ ] `ffmpeg` is installed if recording fallback is enabled
 - [ ] Teams outbound delivery target is configured and verified
 - [ ] Notion and Linear sinks are configured only if actually needed
-- [ ] `iskra teams-pipeline validate` returns an OK snapshot
-- [ ] `iskra teams-pipeline token-health --force-refresh` succeeds
-- [ ] **`maintain-subscriptions` is scheduled** (Iskra cron, systemd timer, or crontab — see [Automating subscription renewal](#automating-subscription-renewal-required-for-production)). Without this, Graph subscriptions silently expire within 72 hours.
+- [ ] `hermes teams-pipeline validate` returns an OK snapshot
+- [ ] `hermes teams-pipeline token-health --force-refresh` succeeds
+- [ ] **`maintain-subscriptions` is scheduled** (Hermes cron, systemd timer, or crontab — see [Automating subscription renewal](#automating-subscription-renewal-required-for-production)). Without this, Graph subscriptions silently expire within 72 hours.
 - [ ] a real end-to-end meeting event has produced a stored job
 - [ ] at least one summary has reached the intended delivery sink
 

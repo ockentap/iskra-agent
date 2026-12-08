@@ -27,7 +27,7 @@ const overflowFrames = [
 
 function mount() {
   const home = mkdtempSync(join(tmpdir(), 'ink-replay-gap-'))
-  vi.stubEnv('ISKRA_HOME', home)
+  vi.stubEnv('HERMES_HOME', home)
   resetUiState()
   patchUiState({ sid: 'owner', busy: true, status: 'running…',
     info: { model: 'test', skills: {}, tools: {}, stored_session_id: 'stored-owner', execution_epoch: '1', execution_generation: 1 } })

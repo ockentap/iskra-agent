@@ -59,8 +59,8 @@ import subprocess
 import tempfile
 import time
 from pathlib import Path, PurePosixPath
-from iskra_constants import get_hermes_home
-from iskra_cli._subprocess_compat import selected_git_env, windows_hide_flags
+from hermes_constants import get_hermes_home
+from hermes_cli._subprocess_compat import selected_git_env, windows_hide_flags
 from hermes_platform.resolver.git import resolve_usable_git
 from typing import Optional
 
@@ -160,7 +160,7 @@ DEFAULT_EXCLUDES = [
 ]
 
 # Git subprocess timeout (seconds).
-_GIT_TIMEOUT: int = max(10, min(60, env_int("ISKRA_CHECKPOINT_TIMEOUT", 30)))
+_GIT_TIMEOUT: int = max(10, min(60, env_int("HERMES_CHECKPOINT_TIMEOUT", 30)))
 
 # Max files to snapshot — skip huge directories to avoid slowdowns.
 _MAX_FILES = 50_000
@@ -254,7 +254,7 @@ def _store_pathspecs(base: Path, working_dir) -> list[str]:
 def _stage_all_args(base: Path, working_dir) -> list[str]:
     """``git add -A`` that never stages the checkpoint base itself.
 
-    With ISKRA_HOME (or a profile home) as the working directory the store sits inside
+    With HERMES_HOME (or a profile home) as the working directory the store sits inside
     the snapshotted tree: every snapshot then staged the previous one's packfiles and
     index, the store grew by about its own size per checkpoint, and the eventual
     ``add -A`` timeout left ``indexes/<hash>.lock`` behind. Exclude the base and its
@@ -540,7 +540,7 @@ def _migrate_legacy_store(base: Path) -> Optional[Path]:
     Rather than delete the old data (users might want to recover), rename
     everything except our own v2 entries into ``legacy-<timestamp>/``.  The
     legacy dir is subject to the same retention sweep and can be manually
-    cleared with ``iskra checkpoints clear-legacy``.
+    cleared with ``hermes checkpoints clear-legacy``.
 
     Returns the legacy-archive path, or None if nothing to migrate.
     """
@@ -571,7 +571,7 @@ def _migrate_legacy_store(base: Path) -> Optional[Path]:
     if legacy_root is not None:
         logger.info(
             "Migrated pre-v2 checkpoint repos to %s. "
-            "Clear with `iskra checkpoints clear-legacy` when safe.",
+            "Clear with `hermes checkpoints clear-legacy` when safe.",
             legacy_root,
         )
     return legacy_root
@@ -794,7 +794,7 @@ def _pre_v2_shadow_repos(base: Path) -> list[dict]:
             continue
         workdir: Optional[str] = None
         marker_unreadable = False
-        wd_marker = child / "ISKRA_WORKDIR"
+        wd_marker = child / "HERMES_WORKDIR"
         if wd_marker.exists():
             try:
                 workdir = wd_marker.read_text(encoding="utf-8-sig").strip()

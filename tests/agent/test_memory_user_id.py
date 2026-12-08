@@ -108,7 +108,7 @@ class TestMemoryManagerUserIdThreading:
         ), patch(
             "agent.process_bootstrap.OpenAI",
         ), patch(
-            "iskra_cli.config.load_config_readonly",
+            "hermes_cli.config.load_config_readonly",
             return_value={"memory": {"provider": "recording"}},
         ), patch(
             "plugins.memory.load_memory_provider",

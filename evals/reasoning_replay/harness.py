@@ -26,7 +26,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-HOME = Path(os.environ.get("ISKRA_HOME") or Path.home() / ".hermes")
+HOME = Path(os.environ.get("HERMES_HOME") or Path.home() / ".hermes")
 AUTH_JSON = HOME / "auth.json"
 DOTENV = HOME / ".env"
 

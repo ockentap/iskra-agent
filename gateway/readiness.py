@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 
 
 _DISK_DEGRADED_PERCENT = 90.0
@@ -31,7 +31,7 @@ def _probe_state_db(home: Path) -> dict[str, Any]:
 
 
 def _probe_config(home: Path) -> dict[str, Any]:
-    from iskra_cli.config_backend import ConfigBackendUnavailable, config_exists, read_config_doc_readonly
+    from hermes_cli.config_backend import ConfigBackendUnavailable, config_exists, read_config_doc_readonly
     path = home / "config.yaml"
     try:
         if not config_exists(path):

@@ -46,7 +46,7 @@ Usage:
   dynmem-watchdog.py --dry-run      # report only, touch nothing
   dynmem-watchdog.py --report       # print a top/bottom status card and exit
   WATCHDOG_GRACE_DAYS=30 ...        # grace window override
-  WATCHDOG_ISKRA_HOME=/path ...    # test against a different iskra home
+  WATCHDOG_HERMES_HOME=/path ...    # test against a different hermes home
 
 Watchdog delivery contract (no_agent cron):
   empty stdout + exit 0  -> silent
@@ -603,8 +603,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--report", action="store_true")
-    ap.add_argument("--home", default=os.environ.get("WATCHDOG_ISKRA_HOME",
-                        os.environ.get("ISKRA_HOME", str(Path.home() / ".hermes"))))
+    ap.add_argument("--home", default=os.environ.get("WATCHDOG_HERMES_HOME",
+                        os.environ.get("HERMES_HOME", str(Path.home() / ".hermes"))))
     args = ap.parse_args()
 
     paths = Paths(Path(os.path.expanduser(args.home)).resolve())

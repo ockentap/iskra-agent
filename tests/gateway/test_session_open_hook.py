@@ -24,7 +24,7 @@ from pathlib import Path
 
 def register(ctx):
     def opened(**kw):
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
         log = Path(%r)
         gate = log.with_suffix(".gate")
         with open(log, "a") as out:
@@ -74,7 +74,7 @@ def test_each_open_fires_once_in_the_owning_profile(tmp_path, monkeypatch):
             _wait_done(beta_log, 1)
             wait_until(lambda: _message_count(home, root_sid), timeout=30, what='the first turn to be stored')
             root.close()
-            again = _Wire(home, desc)  # `iskra --resume`: a new client opens the stored session
+            again = _Wire(home, desc)  # `hermes --resume`: a new client opens the stored session
             try:
                 again.call('session.resume', session_id=root_sid)
             finally:
@@ -264,8 +264,8 @@ async def test_a_profile_with_no_consumer_starts_no_delivery_thread(monkeypatch,
     from types import SimpleNamespace
     from gateway import session_commands, session_open
     from gateway.session_contract import SessionRef
-    from iskra_cli import plugins
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_cli import plugins
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     threads = []
 
     async def own_thread(fn):

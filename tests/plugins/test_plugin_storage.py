@@ -1,6 +1,6 @@
 """Tests for the per-plugin durable storage convention (plugins/plugin_storage).
 
-The contract under test: data lives under ``<iskra home>/plugin-data/<name>/``
+The contract under test: data lives under ``<hermes home>/plugin-data/<name>/``
 (NOT the ``plugins/<name>/`` install tree), names that could escape the root
 are rejected, and the sqlite helper opens a WAL-mode connection inside the
 data dir.
@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 from plugins.plugin_storage import plugin_data_dir, plugin_db
 from tests.fixtures.dead_profile_home import MOVES, dead_named_home
 
@@ -30,7 +30,7 @@ def test_data_dir_lives_outside_the_install_tree(hermes_home):
     assert root == hermes_home / "plugin-data" / "my-plugin"
     assert root.is_dir()
     # The invariant that motivated the module: data must not live under the
-    # install tree that `iskra plugins remove` deletes.
+    # install tree that `hermes plugins remove` deletes.
     assert (hermes_home / "plugins") not in root.parents
 
 

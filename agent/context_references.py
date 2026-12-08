@@ -17,15 +17,15 @@ from typing import Awaitable, Callable
 
 from agent.file_safety import HOME_CREDENTIAL_DIRS, deny_key, deny_path_under
 from agent.model_metadata import CHARS_PER_TOKEN, estimate_tokens_rough
-from iskra_cli._subprocess_compat import (
+from hermes_cli._subprocess_compat import (
     FILTER_DISCOVERY_FAILED,
     IS_WINDOWS,
     harden_git_argv,
     noninteractive_repo_git_env,
     windows_hide_flags,
 )
-from iskra_cli.sqlite_safe_read import LiveConnectionError, offline_file_access
-from iskra_cli.sizefmt import format_bytes
+from hermes_cli.sqlite_safe_read import LiveConnectionError, offline_file_access
+from hermes_cli.sizefmt import format_bytes
 from hermes_platform.resolver.git import inspect_git
 
 # ── Plugin context-reference provider API ────────────────────────────────────
@@ -121,7 +121,7 @@ _FILE_VALUE_PATTERN = re.compile(
 TRAILING_PUNCTUATION = ",.;!?"
 _OPENERS = {")": "(", "]": "[", "}": "{"}
 _NEEDS_QUOTING = re.compile(r"""[\s()\[\]{}<>"'`]""")
-_SENSITIVE_ISKRA_DIRS = (Path("skills") / ".hub",)
+_SENSITIVE_HERMES_DIRS = (Path("skills") / ".hub",)
 _SENSITIVE_HOME_FILES = tuple(Path(p) for p in (
     ".ssh/authorized_keys", ".ssh/id_rsa", ".ssh/id_ed25519", ".ssh/config", ".bashrc", ".zshrc",
     ".profile", ".bash_profile", ".zprofile", ".netrc", ".pgpass", ".npmrc", ".pypirc",
@@ -222,7 +222,7 @@ def preprocess_context_references(
     import concurrent.futures
     import contextvars
     # The side thread starts with an empty Context: without the caller's copy the served profile's
-    # ISKRA_HOME override is lost and the credential-path guard checks the launch profile's .env.
+    # HERMES_HOME override is lost and the credential-path guard checks the launch profile's .env.
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
         return pool.submit(contextvars.copy_context().run, asyncio.run, coro).result()
 
@@ -575,10 +575,10 @@ def _resolve_path(cwd: Path, target: str, *, allowed_root: Path | None = None) -
 
 def _ensure_reference_path_allowed(path: Path) -> None:
     """Refuse credential/internal paths. Fails CLOSED: the gateway feeds untrusted remote text here."""
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     home, hermes_home = Path(os.path.expanduser("~")).resolve(), get_hermes_home().resolve()
     blocked_exact = {home / rel for rel in _SENSITIVE_HOME_FILES} | {hermes_home / ".env"}
-    blocked_dirs = [home / rel for rel in HOME_CREDENTIAL_DIRS] + [hermes_home / rel for rel in _SENSITIVE_ISKRA_DIRS]
+    blocked_dirs = [home / rel for rel in HOME_CREDENTIAL_DIRS] + [hermes_home / rel for rel in _SENSITIVE_HERMES_DIRS]
     # deny_key: macOS/Windows open ~/.ssh for ~/.SSH while resolve() keeps the typed case (#51474).
     if deny_key(path) in {deny_key(p) for p in blocked_exact}:
         raise ValueError("path is a sensitive credential file and cannot be attached")

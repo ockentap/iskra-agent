@@ -20,7 +20,7 @@ def _build_runtime(tmp_path, monkeypatch):
     from gateway import run
     root = tmp_path / '.hermes'
     root.mkdir(mode=0o700, exist_ok=True)
-    monkeypatch.setenv('ISKRA_HOME', str(root))
+    monkeypatch.setenv('HERMES_HOME', str(root))
     secondary = root / 'profiles' / 'secondary'
     secondary.mkdir(parents=True, mode=0o700, exist_ok=True)
     if not (secondary / 'config.yaml').exists():

@@ -37,7 +37,7 @@ import { tagRegistrySessionResponse } from '../../electron/profile-session-routi
  */
 /** The Webapp serves this machine's saved connections; the standalone dashboard does not. */
 function savedConnectionsServed(): boolean {
-  return (window as Window & { __ISKRA_UI_SURFACE__?: string }).__ISKRA_UI_SURFACE__ === 'webapp'
+  return (window as Window & { __HERMES_UI_SURFACE__?: string }).__HERMES_UI_SURFACE__ === 'webapp'
 }
 
 export function installBrowserDesktopBridge(): boolean {

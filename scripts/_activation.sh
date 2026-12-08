@@ -2,13 +2,13 @@
 # `activate` (interactive, reversible) and `scripts/run-in-hermes-env` (a child
 # process, one-way) both build on it; neither owns any of it.
 #
-#   iskra_sync REPO [FLAG]         bring the install up to date (setup-hermes.sh)
-#   iskra_compose_env REPO DIALECT print the composed environment, `sh` or `fish`
-#   iskra_apply_env SCRIPT         evaluate a composed `sh` script into this shell
-#   iskra_activation_current REPO  is the inherited environment still REPO's?
-#   iskra_ensure_env REPO          sync, compose and apply unless it is current
+#   hermes_sync REPO [FLAG]         bring the install up to date (setup-hermes.sh)
+#   hermes_compose_env REPO DIALECT print the composed environment, `sh` or `fish`
+#   hermes_apply_env SCRIPT         evaluate a composed `sh` script into this shell
+#   hermes_activation_current REPO  is the inherited environment still REPO's?
+#   hermes_ensure_env REPO          sync, compose and apply unless it is current
 #
-# pm records, beside the installed-state file named by __ISKRA_ACTIVATED, one
+# pm records, beside the installed-state file named by __HERMES_ACTIVATED, one
 # stamp per dependency input carrying the exact mtime that input had when the
 # install was last verified against it (pm.environments.record_activation_inputs).
 # Any input whose mtime DIFFERS from its stamp (newer or older, since a branch
@@ -19,10 +19,10 @@
 # stale, and so does an install that did not build the test environment:
 # every environment this library composes includes it.
 
-# iskra_sync REPO [--test-environment[=EXTRAS]]: run setup in a child, so a
+# hermes_sync REPO [--test-environment[=EXTRAS]]: run setup in a child, so a
 # failure cannot exit or half-change the caller's shell and setup never
 # republishes launchers or shell config. Progress goes to stderr.
-iskra_sync() {
+hermes_sync() {
     local repo="$1" test_environment="${2:---test-environment}"
     (
         unset PYTHONHOME PYTHONPATH VIRTUAL_ENV
@@ -30,15 +30,15 @@ iskra_sync() {
     ) >&2
 }
 
-# iskra_bootstrap_python REPO: print the interpreter that can run pm before
+# hermes_bootstrap_python REPO: print the interpreter that can run pm before
 # any dependency is importable. It only emits the environment; it installs nothing.
-iskra_bootstrap_python() {
+hermes_bootstrap_python() {
     local repo="$1" store candidate
     for candidate in "$repo/.venv/bin/python" "$repo/.venv/Scripts/python.exe" \
                      "$repo/venv/bin/python" "$repo/venv/Scripts/python.exe"; do
         [ -x "$candidate" ] && { printf '%s\n' "$candidate"; return 0; }
     done
-    for store in "${ISKRA_RUNTIME_DIR:-}" "$repo/../tools" "${ISKRA_HOME:-$HOME/.hermes}/tools"; do
+    for store in "${HERMES_RUNTIME_DIR:-}" "$repo/../tools" "${HERMES_HOME:-$HOME/.hermes}/tools"; do
         [ -n "$store" ] || continue
         for candidate in "$store"/python-*/bin/python3 "$store"/python-*/python.exe \
                          "$store"/python-*/bin/python "$store"/python-*/bin/python.exe; do
@@ -48,11 +48,11 @@ iskra_bootstrap_python() {
     return 1
 }
 
-# iskra_compose_env REPO DIALECT: print the environment of the installed state
+# hermes_compose_env REPO DIALECT: print the environment of the installed state
 # as a script for a shell of DIALECT (`sh` or `fish`).
-iskra_compose_env() {
+hermes_compose_env() {
     local repo="$1" dialect="$2" python script
-    python="$(iskra_bootstrap_python "$repo")" || {
+    python="$(hermes_bootstrap_python "$repo")" || {
         echo "no bootstrap Python found; run setup-hermes.sh" >&2
         return 1
     }
@@ -64,8 +64,8 @@ iskra_compose_env() {
     printf '%s\n' "$script"
 }
 
-# iskra_apply_env SCRIPT: evaluate a script from `iskra_compose_env REPO sh`.
-iskra_apply_env() {
+# hermes_apply_env SCRIPT: evaluate a script from `hermes_compose_env REPO sh`.
+hermes_apply_env() {
     # Resolved before the eval replaces PATH.
     local cygpath name
     cygpath="$(command -v cygpath 2>/dev/null || :)"
@@ -83,13 +83,13 @@ iskra_apply_env() {
     fi
 }
 
-# iskra_activation_current REPO: status 0 when the inherited environment
+# hermes_activation_current REPO: status 0 when the inherited environment
 # matches REPO's current inputs.
-iskra_activation_current() {
+hermes_activation_current() {
     local repo="$1" sentinel stamps stamp input stamped=0
-    [ -n "${__ISKRA_ACTIVATED:-}" ] && [ -e "${__ISKRA_ACTIVATED}" ] || return 1
+    [ -n "${__HERMES_ACTIVATED:-}" ] && [ -e "${__HERMES_ACTIVATED}" ] || return 1
     # activate.ps1 records a Windows path; Git Bash accepts it with slashes.
-    sentinel="${__ISKRA_ACTIVATED//\\//}"
+    sentinel="${__HERMES_ACTIVATED//\\//}"
     stamps="${sentinel%/*}/inputs"
     [ -f "$stamps/.project-root" ] && [ -f "$stamps/.test-environment" ] || return 1
     local owner="$repo" recorded
@@ -112,15 +112,15 @@ iskra_activation_current() {
     [ "$stamped" = 1 ]
 }
 
-# iskra_ensure_env REPO: leave this shell with REPO's environment, doing
+# hermes_ensure_env REPO: leave this shell with REPO's environment, doing
 # nothing when the inherited one is current.
-iskra_ensure_env() {
+hermes_ensure_env() {
     local repo="$1" script
-    iskra_activation_current "$repo" && return 0
-    iskra_sync "$repo" || {
+    hermes_activation_current "$repo" && return 0
+    hermes_sync "$repo" || {
         echo "setup failed" >&2
         return 1
     }
-    script="$(iskra_compose_env "$repo" sh)" || return 1
-    iskra_apply_env "$script"
+    script="$(hermes_compose_env "$repo" sh)" || return 1
+    hermes_apply_env "$script"
 }

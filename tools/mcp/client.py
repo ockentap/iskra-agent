@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MCP (Model Context Protocol) client: connects to the ``mcp_servers`` configured in
 ~/.hermes/config.yaml (stdio, Streamable HTTP or SSE), discovers their tools and registers them
-into the iskra tool registry. The ``mcp`` package is optional (no-op without it).
+into the hermes tool registry. The ``mcp`` package is optional (no-op without it).
 
 One background event loop (``_mcp_loop``) in a daemon thread runs each server as a long-lived
 Task (``MCPServerTask``) so the transport's anyio cancel scopes enter and exit in one Task; every
@@ -478,7 +478,7 @@ class MCPServerTask(MCPServerRunMixin, MCPServerTransportMixin, MCPServerHealthM
         self._rpc_lock = asyncio.Lock()
         self._pending_refresh_tasks: set[asyncio.Task] = set()
         # contextvars snapshot inside session.call_tool(): the SDK runs elicitation/create on a
-        # task that does not inherit ISKRA_SESSION_PLATFORM, so the callback replays this.
+        # task that does not inherit HERMES_SESSION_PLATFORM, so the callback replays this.
         self._pending_call_context: Optional[contextvars.Context] = None
         # Same-call threading.local prompt callbacks (approval/sudo/vault) for the elicitation
         # consent hop — asyncio.to_thread carries neither contextvars nor thread locals.
@@ -622,7 +622,7 @@ _lock = threading.Lock()
 def _mcp_registry_scope() -> Optional[str]:
     """Registry scope for MCP registrations: the session's own tool scope when one is bound, else a
     profile overlay when this process serves profiles, else None. Under ``gateway.multiplex_profiles``
-    every turn runs scoped; a process that serves a routed profile through the ISKRA_HOME override
+    every turn runs scoped; a process that serves a routed profile through the HERMES_HOME override
     (dashboard/desktop backend, per-profile cron ticker) is a multiplexer too, even with the flag
     off — keying its connections by the bare name would hand one profile's credentialed connection
     to every other served profile (#111151). Single-profile processes (no override, or an override

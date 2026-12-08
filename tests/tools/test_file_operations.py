@@ -52,7 +52,7 @@ class TestIsWriteDenied:
     )
     def test_oauth_traversal_denied(self, path):
         """Path traversal attempts to protected OAuth files must be blocked."""
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
         hermes_home = get_hermes_home()
         full_path = str(hermes_home / path)
         assert _is_write_denied(full_path) is True
@@ -63,7 +63,7 @@ class TestIsWriteDenied:
         root = tmp_path / "hermes"
         profile = root / "profiles" / "coder"
         profile.mkdir(parents=True)
-        monkeypatch.setenv("ISKRA_HOME", str(profile))
+        monkeypatch.setenv("HERMES_HOME", str(profile))
 
         assert _is_write_denied(str(profile / "mcp-tokens" / "tok.json")) is True
         assert _is_write_denied(str(root / "mcp-tokens" / "tok.json")) is True
@@ -82,7 +82,7 @@ class TestIsWriteDenied:
         root = tmp_path / "hermes"
         profile = root / "profiles" / "coder"
         profile.mkdir(parents=True)
-        monkeypatch.setenv("ISKRA_HOME", str(profile))
+        monkeypatch.setenv("HERMES_HOME", str(profile))
 
         # Active profile pairing entries
         assert _is_write_denied(str(profile / "pairing" / "telegram-approved.json")) is True
@@ -271,10 +271,10 @@ class TestShellFileOpsHelpers:
 
     def test_read_file_strips_leaked_terminal_fence_markers(self, mock_env):
         leaked = (
-            "'\x07__ISKRA_FENCE_a9f7b3__\x1b]0;cat "
+            "'\x07__HERMES_FENCE_a9f7b3__\x1b]0;cat "
             "'/tmp/test/a.py' 2> /dev/null\x07\n"
             "print('ok')\n"
-            "__ISKRA_FENCE_a9f7b3__\x07'\n"
+            "__HERMES_FENCE_a9f7b3__\x07'\n"
         )
 
         def side_effect(command, **kwargs):
@@ -294,7 +294,7 @@ class TestShellFileOpsHelpers:
         result = ops.read_file("/tmp/test/a.py")
 
         assert result.error is None
-        assert "ISKRA_FENCE" not in result.content
+        assert "HERMES_FENCE" not in result.content
         assert "\x1b]" not in result.content
         assert "\x07" not in result.content
         assert "1|print('ok')" in result.content
@@ -557,7 +557,7 @@ def _fenced_base64_reply(command: str, payload: bytes, rc: int = 0) -> str:
     relies on."""
     import base64 as _b64
     import re as _re
-    sentinel = _re.search(r"__ISKRA_RB_[0-9a-f]+__", command).group(0)
+    sentinel = _re.search(r"__HERMES_RB_[0-9a-f]+__", command).group(0)
     body = _b64.b64encode(payload).decode() if rc == 0 else ""
     size = f"{len(payload)}\n{sentinel}\n" if "wc -c <" in command else ""
     return f"{sentinel}\n{body}\n{sentinel}\n{size}{rc}\n"

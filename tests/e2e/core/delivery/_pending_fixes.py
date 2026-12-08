@@ -3,7 +3,7 @@
 A plain ``xfail(strict=True)`` turns main red the moment its fix merges (XPASS), and a
 non-strict one guards nothing. Instead, each gap here has a PROBE: a few lines that reproduce
 the defect's mechanism on the tree under test, in a throwaway interpreter with its own
-``HOME``/``ISKRA_HOME`` (no state leaks into the suite process). A cell asks ``gap_open`` and
+``HOME``/``HERMES_HOME`` (no state leaks into the suite process). A cell asks ``gap_open`` and
 tolerates the gap only while the probe still reproduces the defect; once the fix is in the tree
 the cell runs as a plain test, so it must pass. Whichever lands first, suite or fix, main stays
 green, and a probe that disagrees with the end-to-end cell still fails loudly instead of hiding.
@@ -61,8 +61,8 @@ def gap_open(pr: int) -> bool:
         home = Path(tmp) / "home"
         (home / ".hermes").mkdir(parents=True)
         env = {k: v for k, v in os.environ.items()
-               if not k.startswith(("PYTEST_", "ISKRA_")) and not k.endswith("_API_KEY")}
-        env.update({"HOME": str(home), "ISKRA_HOME": str(home / ".hermes"),
+               if not k.startswith(("PYTEST_", "HERMES_")) and not k.endswith("_API_KEY")}
+        env.update({"HOME": str(home), "HERMES_HOME": str(home / ".hermes"),
                     "PYTHONPATH": str(REPO_ROOT), **extra_env})
         proc = subprocess.run([sys.executable, "-c", _PRELUDE + script], cwd=str(REPO_ROOT), env=env,
                               stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120, check=False)

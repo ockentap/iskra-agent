@@ -53,10 +53,10 @@ def test_a_task_reminder_opens_with_its_skills_and_drops_a_bundled_skill_this_in
 
 def test_a_task_prompt_names_the_label_they_clicked_and_reads_in_sections():
     record = new_record(MAC)
-    record["picks"]["build_options"] = [{"id": "repo", "label": "Map the iskra repo"}]
+    record["picks"]["build_options"] = [{"id": "repo", "label": "Map the hermes repo"}]
     text = reminder("build_repo", record, MAC)
 
-    assert text.startswith('They picked "Map the iskra repo". Your job: ')
+    assert text.startswith('They picked "Map the hermes repo". Your job: ')
     for section in ("\nSteps:\n1. ", "\nOutput: ", "\nQuality bar: ", "\nDone when: ", "\n\nHow to work:\n- ",
                     "\n\nThis computer:\n- This Mac", "\n\nWhen it is shown:\n"):
         assert section in text, section
@@ -73,7 +73,7 @@ def test_how_hermes_works_reads_the_docs_and_builds_three_screens():
 
     assert text.split("\n")[1] == ("Load these skills with skill_view first: hermes-agent, claude-design, p5js, "
                                    "humanizer.")
-    assert "https://ockentap.github.io/iskra-agent/docs" in text and "web_extract" in text
+    assert "https://ockentap.github.io/hermes-agent/docs" in text and "web_extract" in text
     assert all(f"Screen {n}" in text for n in (1, 2, 3)) and "~/hermes-first-task/" in text
 
 

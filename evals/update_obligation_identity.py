@@ -11,8 +11,8 @@ repo = pathlib.Path(sys.argv[1])
 sys.path.insert(0, str(repo))
 root = pathlib.Path(tempfile.mkdtemp(prefix="obligations-live-"))
 os.environ["HOME"] = str(root)
-os.environ["ISKRA_HOME"] = str(root / ".hermes")
-from iskra_cli import update_cmd_fleet as fleet, update_receipt as receipts
+os.environ["HERMES_HOME"] = str(root / ".hermes")
+from hermes_cli import update_cmd_fleet as fleet, update_receipt as receipts
 
 print("MODULE", fleet.__file__)
 sha = fleet._current_checkout_sha()
@@ -26,7 +26,7 @@ try:
         p = subprocess.Popen(
             [sys.executable, "-c", code, str(repo)],
             cwd=repo,
-            env={**os.environ, "ISKRA_HOME": str(home)},
+            env={**os.environ, "HERMES_HOME": str(home)},
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

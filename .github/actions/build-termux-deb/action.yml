@@ -158,28 +158,28 @@ runs:
         TERMUX_BUILDER_IMAGE: ${{ steps.builder_image_push.outputs.image || steps.builder_image_local.outputs.image }}
       run: |
         if [ "$TERMUX_BUILD_MODE" = commit ]; then
-          if [ -n "${ISKRA_RELEASE_COMMIT:-}" ] && [ "${LEGACY_COMMIT_BUILD:-false}" != true ]; then
+          if [ -n "${HERMES_RELEASE_COMMIT:-}" ] && [ "${LEGACY_COMMIT_BUILD:-false}" != true ]; then
             bash scripts/termux/termux_build.sh \
               --repo . \
-              --tag "$ISKRA_PAYLOAD_TAG" \
-              --release-commit "$ISKRA_RELEASE_COMMIT" \
+              --tag "$HERMES_PAYLOAD_TAG" \
+              --release-commit "$HERMES_RELEASE_COMMIT" \
               --out termux-build/payload
           else
             bash scripts/termux/termux_build.sh \
               --repo . \
-              --commit "$ISKRA_BUILD_COMMIT" \
+              --commit "$HERMES_BUILD_COMMIT" \
               --out termux-build/payload
           fi
-        elif [ -n "${ISKRA_RELEASE_COMMIT:-}" ]; then
+        elif [ -n "${HERMES_RELEASE_COMMIT:-}" ]; then
           bash scripts/termux/termux_build.sh \
             --repo . \
-            --tag "$ISKRA_PAYLOAD_TAG" \
-            --release-commit "$ISKRA_RELEASE_COMMIT" \
+            --tag "$HERMES_PAYLOAD_TAG" \
+            --release-commit "$HERMES_RELEASE_COMMIT" \
             --out termux-build/payload
         else
           bash scripts/termux/termux_build.sh \
             --repo . \
-            --tag "$ISKRA_PAYLOAD_TAG" \
+            --tag "$HERMES_PAYLOAD_TAG" \
             --out termux-build/payload
         fi
 
@@ -203,31 +203,31 @@ runs:
         TERMUX_BUILDER_IMAGE: ${{ steps.builder_image_push.outputs.image || steps.builder_image_local.outputs.image }}
       run: |
         if [ "$TERMUX_BUILD_MODE" = commit ]; then
-          if [ -n "${ISKRA_RELEASE_COMMIT:-}" ] && [ "${LEGACY_COMMIT_BUILD:-false}" != true ]; then
+          if [ -n "${HERMES_RELEASE_COMMIT:-}" ] && [ "${LEGACY_COMMIT_BUILD:-false}" != true ]; then
             python3 scripts/termux/build.py \
               --repo . \
-              --tag "$ISKRA_PAYLOAD_TAG" \
-              --release-commit "$ISKRA_RELEASE_COMMIT" \
+              --tag "$HERMES_PAYLOAD_TAG" \
+              --release-commit "$HERMES_RELEASE_COMMIT" \
               --payload termux-build/payload \
               --out termux-build/deb
           else
             python3 scripts/termux/build.py \
               --repo . \
-              --commit "$ISKRA_BUILD_COMMIT" \
+              --commit "$HERMES_BUILD_COMMIT" \
               --payload termux-build/payload \
               --out termux-build/deb
           fi
-        elif [ -n "${ISKRA_RELEASE_COMMIT:-}" ]; then
+        elif [ -n "${HERMES_RELEASE_COMMIT:-}" ]; then
           python3 scripts/termux/build.py \
             --repo . \
-            --tag "$ISKRA_PAYLOAD_TAG" \
-            --release-commit "$ISKRA_RELEASE_COMMIT" \
+            --tag "$HERMES_PAYLOAD_TAG" \
+            --release-commit "$HERMES_RELEASE_COMMIT" \
             --payload termux-build/payload \
             --out termux-build/deb
         else
           python3 scripts/termux/build.py \
             --repo . \
-            --tag "$ISKRA_PAYLOAD_TAG" \
+            --tag "$HERMES_PAYLOAD_TAG" \
             --payload termux-build/payload \
             --out termux-build/deb
         fi

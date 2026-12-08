@@ -391,7 +391,7 @@ class ThreadParticipationTracker:
         self._threads: dict[str, None] = dict.fromkeys(str(t) for t in self._load())
 
     def _state_path(self) -> Path:
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
         return get_hermes_home() / f"{self._platform}_threads.json"
 
     def _load(self) -> list[str]:
@@ -509,7 +509,7 @@ def _read_or_create_log_hash_salt(home: Path) -> bytes:
 
 
 def _log_hash_salt() -> bytes:
-    from iskra_constants import get_hermes_home, hermes_home_key
+    from hermes_constants import get_hermes_home, hermes_home_key
     try:
         home = get_hermes_home()
         key = hermes_home_key(home)
@@ -644,7 +644,7 @@ def bypasses_chat_order(text: Any) -> bool:
     flight, so it skips :class:`ChatOrderedWork`'s per-chat wait and never waits on an earlier voice
     note's gate STT. Every other command (``/new``, ``/undo``, ``/status``) keeps its place behind it."""
     from gateway.session_commands import _ESCAPE_HATCHES
-    from iskra_cli.commands import resolve_command
+    from hermes_cli.commands import resolve_command
     head = str(text or "").lstrip().split(maxsplit=1)
     if not head or not head[0].startswith("/"):
         return False

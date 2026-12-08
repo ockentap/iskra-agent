@@ -10,8 +10,8 @@ from gateway.session_policy import build_policy
 
 @pytest.fixture
 def extensions(tmp_path, monkeypatch):
-    monkeypatch.setattr('iskra_cli.plugins.get_plugin_toolset_keys_nowait', lambda: {'fake_coding_plugin'})
-    monkeypatch.setattr('iskra_cli.plugins.get_plugin_toolset_view_nowait', lambda: ({'fake_coding_plugin'}, {}))
+    monkeypatch.setattr('hermes_cli.plugins.get_plugin_toolset_keys_nowait', lambda: {'fake_coding_plugin'})
+    monkeypatch.setattr('hermes_cli.plugins.get_plugin_toolset_view_nowait', lambda: ({'fake_coding_plugin'}, {}))
     servers = {'srv': {'command': str(tmp_path / 'absent')}, 'other': {'command': str(tmp_path / 'absent')}}
     return {'platform_toolsets': {'cli': ['hermes-cli']}, 'mcp_servers': servers}
 
@@ -33,7 +33,7 @@ def test_a_named_mcp_server_stays_and_the_others_do_not(tmp_path, extensions, se
 
 def test_a_named_plugin_toolset_stays(tmp_path, extensions, monkeypatch):
     monkeypatch.setattr('toolsets.validate_toolset', lambda name: True)
-    monkeypatch.setattr('iskra_cli.toolset_validation.saved_toolset_resolver', lambda _cfg: lambda name: True)
+    monkeypatch.setattr('hermes_cli.toolset_validation.saved_toolset_resolver', lambda _cfg: lambda name: True)
     toolsets = _toolsets(tmp_path, extensions, ['session_search', 'fake_coding_plugin'])
     assert toolsets == {'session_search', 'fake_coding_plugin'}, toolsets
 
@@ -51,8 +51,8 @@ def test_an_all_pick_keeps_every_plugin_toolset_and_mcp_server(tmp_path, extensi
 @pytest.fixture
 def builtin_named_plugin_keys(monkeypatch):
     # The issue's leaked set: plugin keys that are also built-in toolset names.
-    monkeypatch.setattr('iskra_cli.plugins.get_plugin_toolset_keys_nowait', lambda: {'coding', 'delegation', 'fake_plug'})
-    monkeypatch.setattr('iskra_cli.plugins.get_plugin_toolset_view_nowait',
+    monkeypatch.setattr('hermes_cli.plugins.get_plugin_toolset_keys_nowait', lambda: {'coding', 'delegation', 'fake_plug'})
+    monkeypatch.setattr('hermes_cli.plugins.get_plugin_toolset_view_nowait',
                         lambda: ({'coding', 'delegation', 'fake_plug'}, {}))
     return {'platform_toolsets': {'cli': ['hermes-cli']}}
 
@@ -76,10 +76,10 @@ def test_a_composite_keeps_a_builtin_that_a_server_is_named_like(tmp_path, pick)
 
 
 def test_a_composite_keeps_file_when_a_server_is_named_file(tmp_path):
-    # ``iskra-api-server`` needs the built-in file tools; an MCP server called ``file`` must not cost it them.
+    # ``hermes-api-server`` needs the built-in file tools; an MCP server called ``file`` must not cost it them.
     cfg = {'platform_toolsets': {'cli': ['hermes-cli']}, 'mcp_servers': {'file': {'command': str(tmp_path / 'absent')}}}
     assert {'file', 'terminal'} <= _toolsets(tmp_path, cfg, ['hermes-api-server'])
-    # ``iskra-webhook`` has no file tools, so the unnamed server stays out.
+    # ``hermes-webhook`` has no file tools, so the unnamed server stays out.
     assert 'file' not in _toolsets(tmp_path, cfg, ['hermes-webhook'])
 
 

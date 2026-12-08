@@ -32,7 +32,7 @@ a regression.
 
 Run from the PR worktree (it auto-resolves ``MAIN_DIR`` from the parent
 of the worktree directory, or falls back to a sibling
-``iskra-agent-main`` checkout)::
+``hermes-agent-main`` checkout)::
 
     python tests/plugins/tts/check_parity_vs_main.py
 """
@@ -74,9 +74,9 @@ SUBPROCESS_SCRIPT = r"""
 import json, os, sys, tempfile
 sys.path.insert(0, sys.argv[1])
 
-# Isolated ISKRA_HOME so the config write is hermetic.
+# Isolated HERMES_HOME so the config write is hermetic.
 home = tempfile.mkdtemp()
-os.environ["ISKRA_HOME"] = home
+os.environ["HERMES_HOME"] = home
 
 # Clear TTS-related env so dispatch decisions are config-driven.
 for k in (
@@ -100,7 +100,7 @@ for name in list(sys.modules):
     if (name.startswith("tools.")
             or name.startswith("agent.")
             or name.startswith("plugins.")
-            or name.startswith("iskra_cli.")):
+            or name.startswith("hermes_cli.")):
         sys.modules.pop(name, None)
 
 # Try importing tts_registry — only exists on PR side.

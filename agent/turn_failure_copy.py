@@ -14,7 +14,7 @@ from typing import Any, Dict, NamedTuple, Optional, Tuple
 
 from agent.error_classifier import FailoverReason
 from agent.stream_max_lifetime import StreamLifetimeExceeded
-from iskra_constants import display_hermes_home
+from hermes_constants import display_hermes_home
 from persistence.conversation.messages import (
     CONTENT_REFUSED_DISPLAY_KIND, CONTENT_REFUSED_METADATA_KEY, CONTENT_REFUSED_NOTICE,
 )
@@ -111,7 +111,7 @@ def failed_turn_notice(turn_messages: Any) -> str:
 
 def provider_label_for(provider: Any) -> str:
     """Human-friendly provider name for chat copy (``"OpenRouter"``, ``"Nous Portal"``…)."""
-    from iskra_cli.models import provider_label
+    from hermes_cli.models import provider_label
 
     return provider_label(str(provider or ""))
 
@@ -206,7 +206,7 @@ def is_max_iteration_handoff(result: Any) -> bool:
 _NEXT_STEPS_RETRY = "Wait a minute and send /retry, or switch models with /model."
 _NEXT_STEPS_LOOP = (
     "Your message is saved. Send `continue` to try again, or start a new session with /new. "
-    "If it happens again, run `iskra doctor` and share the error details."
+    "If it happens again, run `hermes doctor` and share the error details."
 )
 
 # Lead sentence per classifier reason once retries and fallback are exhausted.
@@ -228,11 +228,11 @@ _EXHAUSTED_FIRST_ATTEMPT_LEADS: dict[str, str] = {
 _NONRETRYABLE_COPY: dict[str, str] = {
     FailoverReason.model_not_found.value: (
         "Model '{model}' isn't available on {label}. Pick a different model with /model "
-        "(or `iskra model` in a terminal).{prefix_hint}"
+        "(or `hermes model` in a terminal).{prefix_hint}"
     ),
     FailoverReason.format_error.value: (
         "{label} rejected this request as malformed, so the model didn't answer. Start a clean "
-        "session with /new or switch models with /model; if it keeps happening, run `iskra doctor`."
+        "session with /new or switch models with /model; if it keeps happening, run `hermes doctor`."
     ),
     FailoverReason.role_alternation.value: (
         "{label} requires user and assistant turns to strictly alternate and rejected this "
@@ -277,7 +277,7 @@ _AUTH_COPY: dict[str, str] = {
     "oauth": "{label} rejected your sign-in, so the model can't be reached. Sign in again: `{relogin}`.",
     "api_key": (
         "{label} rejected your API key, so the model can't be reached. Update it in "
-        "Settings → Providers, or run `iskra setup` in a terminal."
+        "Settings → Providers, or run `hermes setup` in a terminal."
     ),
 }
 
@@ -408,7 +408,7 @@ _ONE_OFF_COPY: dict[str, str] = {
     ),
     "nous_rate_limit": (
         "Wait for the reset and send /retry, or switch models with /model. To avoid waits, add "
-        "a backup provider with `iskra fallback add`."
+        "a backup provider with `hermes fallback add`."
     ),
 }
 _SITE_COPY: dict[str, str] = {**_FAILURE_CODE_COPY, **_ONE_OFF_COPY}
@@ -442,7 +442,7 @@ def exhausted_copy(reason: str, *, label: str, attempts: int, summary: str, rese
         situation = f"it looks temporarily unavailable. {_NEXT_STEPS_RETRY}"
     return (
         f"{lead} — {situation} To avoid this in future, "
-        f"add a backup provider with `iskra fallback add`.\n\nProvider said: {summary}"
+        f"add a backup provider with `hermes fallback add`.\n\nProvider said: {summary}"
     )
 
 
@@ -461,21 +461,21 @@ def limit_reset_copy(resets_at: float, now: Optional[float] = None) -> str:
 
 def oauth_relogin_command(provider: Any) -> str:
     """The exact re-login command for a rejected OAuth grant, naming the provider slug and the active
-    named profile: a profile's credentials are its own (93889b770da), so a bare ``iskra auth`` from
+    named profile: a profile's credentials are its own (93889b770da), so a bare ``hermes auth`` from
     the root profile re-signs the wrong store and the goal judge, reading a bare 401, guesses which
     service revoked the token (#114012)."""
-    from iskra_constants import profile_cli_selector
+    from hermes_constants import profile_cli_selector
 
     slug = str(provider or "").strip().lower()
     if slug == "nous":
-        return f"iskra {profile_cli_selector()}portal"
+        return f"hermes {profile_cli_selector()}portal"
     if _login_owned_by_external_cli(slug):
         # `auth add` refuses a plugin with no auth_handler. The plugin's own CLI login comes first:
-        # `iskra model` runs it too, but then saves the provider as the default.
-        from iskra_cli.auth_plugin_providers import plugin_profile
+        # `hermes model` runs it too, but then saves the provider as the default.
+        from hermes_cli.auth_plugin_providers import plugin_profile
 
-        return declared_login_command(plugin_profile(slug)) or f"iskra {profile_cli_selector()}model"
-    return f"iskra {profile_cli_selector()}auth add {slug} --type oauth"
+        return declared_login_command(plugin_profile(slug)) or f"hermes {profile_cli_selector()}model"
+    return f"hermes {profile_cli_selector()}auth add {slug} --type oauth"
 
 
 def declared_login_command(profile: Any) -> str:
@@ -486,7 +486,7 @@ def declared_login_command(profile: Any) -> str:
     login_args = tuple(getattr(profile, "login_args", ()) or ())
     if profile is None or not login_args:
         return ""
-    from iskra_cli.auth_external_process import external_process_command, resolve_external_process_command
+    from hermes_cli.auth_external_process import external_process_command, resolve_external_process_command
 
     command = external_process_command(profile)
     binary = resolve_external_process_command(command) or command
@@ -509,26 +509,26 @@ def render_login_command(argv: list[str]) -> str:
 
 
 def _login_owned_by_external_cli(slug: str) -> bool:
-    from iskra_cli.auth_plugin_providers import plugin_auth_handler, plugin_profile
+    from hermes_cli.auth_plugin_providers import plugin_auth_handler, plugin_profile
 
     return getattr(plugin_profile(slug), "auth_type", "") == "external_process" and plugin_auth_handler(slug) is None
 
 
 def relogin_command_hint(provider: Any) -> str:
     """Re-sign-in command for a rejected credential on surfaces that may not know the provider:
-    the exact OAuth command for a known OAuth slug, ``iskra auth add <slug>`` for a known API-key
+    the exact OAuth command for a known OAuth slug, ``hermes auth add <slug>`` for a known API-key
     slug, and the ``<provider>`` placeholder when the slug is unknown — always carrying the
     ``-p <profile>`` selector so a profile user never re-signs the ROOT store (#114012)."""
-    from iskra_constants import profile_cli_selector
+    from hermes_constants import profile_cli_selector
 
     slug = str(provider or "").strip().lower()
     if not slug:
-        return f"iskra {profile_cli_selector()}auth add <provider>"
+        return f"hermes {profile_cli_selector()}auth add <provider>"
     from agent.error_surface import auth_kind
 
     if _login_owned_by_external_cli(slug) or auth_kind(slug) == "oauth":
         return oauth_relogin_command(slug)
-    return f"iskra {profile_cli_selector()}auth add {slug}"
+    return f"hermes {profile_cli_selector()}auth add {slug}"
 
 
 def nonretryable_copy(

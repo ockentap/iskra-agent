@@ -29,7 +29,7 @@ Three tools, picked by situation:
 
 - A test fails and the traceback doesn't reveal why a value is wrong
 - You need to step through a function and watch a collection mutate
-- A long-running process (iskra gateway, tui_gateway) misbehaves and you can't restart it
+- A long-running process (hermes gateway, tui_gateway) misbehaves and you can't restart it
 - Post-mortem: an exception fired in prod-ish code and you want to inspect locals at the crash site
 - A subprocess / child (Python `_SlashWorker`, PTY bridge worker) is the actual bug site
 
@@ -143,7 +143,7 @@ For long-lived processes: Hermes gateway, tui_gateway, a daemon, a process that'
 
 For Hermes, use a separate development checkout and data home, not a live
 production generation. Follow the
-[PM developer workflow](https://ockentap.github.io/iskra-agent/docs/reference/package-management#developer-workflow)
+[PM developer workflow](https://ockentap.github.io/hermes-agent/docs/reference/package-management#developer-workflow)
 and activate that checkout — PowerShell: `. .\activate.ps1`. The declared `dev`
 extra includes debugpy, which PM activation does not sync (`all` excludes it).
 Through `terminal`, build a fresh, caller-owned debug/test environment with the
@@ -157,7 +157,7 @@ python -m pm.build_env --source . --out .venv --group dev --group test
 
 The output must not already exist. Stop its processes and intentionally remove
 only that disposable environment before rebuilding. Keep the same isolated
-`ISKRA_HOME` for the debug target. `.venv/bin/python` is this explicitly built
+`HERMES_HOME` for the debug target. `.venv/bin/python` is this explicitly built
 debug environment, not a guessed application venv, and the patterns below run
 through it. Do not add debugpy to a running production environment; reproduce
 there only with an already-prepared debug target or arrange a restart in the

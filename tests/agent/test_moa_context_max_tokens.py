@@ -30,7 +30,7 @@ def _response(content: str = "ok"):
 def hermes_home(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     home.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     return home
 
 def test_aggregator_call_never_receives_reference_max_tokens(hermes_home, monkeypatch):

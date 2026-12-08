@@ -8,9 +8,9 @@ never invokes. The notice fires only when checkpoints are enabled AND the store 
 
 import os
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from agent.checkpoints.manager import CheckpointManager
 from agent.checkpoints.maintenance import checkpoint_footprint_notice
 

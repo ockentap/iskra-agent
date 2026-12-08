@@ -13,7 +13,7 @@ def _probe(tmp_path, *, advanced=False, runs=False):
     home.mkdir()
     state.mkdir()
     env = hermes_child_env(('PATH', 'LANG', 'TZ', 'SYSTEMROOT'))
-    env.update(HOME=str(home), USERPROFILE=str(home), ISKRA_HOME=str(state), PYTHONPATH=str(repo))
+    env.update(HOME=str(home), USERPROFILE=str(home), HERMES_HOME=str(state), PYTHONPATH=str(repo))
     if advanced:
         env['API_ADVANCED'] = '1'
     if runs:

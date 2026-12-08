@@ -51,8 +51,8 @@ def test_provider_reason_is_appended(caplog):
 def test_parked_provider_is_reported_and_never_reinstalled(monkeypatch):
     """A provider that plugins.disabled parks (by the user, or by an update that could not install it)
     is reported once with how to turn it back on and the update's reason; it is never re-installed."""
-    from iskra_cli import memory_provider_migration
-    from iskra_constants import get_hermes_home
+    from hermes_cli import memory_provider_migration
+    from hermes_constants import get_hermes_home
 
     home = get_hermes_home()
     plugin = home / "plugins" / "parkedmem"
@@ -69,15 +69,15 @@ def test_parked_provider_is_reported_and_never_reinstalled(monkeypatch):
     assert agent_init.resolve_memory_provider("parkedmem", say=said.append) is None
     assert agent_init.resolve_memory_provider("parkedmem", say=said.append) is None
     assert len(said) == 1
-    assert "iskra -p default plugins enable parkedmem` with ISKRA_HOME set to" in said[0], said[0]
+    assert "hermes -p default plugins enable parkedmem` with HERMES_HOME set to" in said[0], said[0]
     assert "requires Python <3.14" in said[0]
 
 
 def test_provider_that_still_fails_after_recovery_is_reported(monkeypatch):
     """An install notice from startup recovery does not explain a provider that still cannot load:
     the user is told external memory is off."""
-    from iskra_cli import memory_provider_migration
-    from iskra_constants import get_hermes_home
+    from hermes_cli import memory_provider_migration
+    from hermes_constants import get_hermes_home
 
     plugin = get_hermes_home() / "plugins" / "brokenmem"
 
@@ -99,7 +99,7 @@ def test_provider_that_still_fails_after_recovery_is_reported(monkeypatch):
 def test_an_installed_provider_that_fails_to_import_logs_the_import_error(caplog):
     """The startup log names why an installed provider did not load (a plugin importing a module core
     removed), in one WARNING line per provider, not a bare 'no provider instance found'."""
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
 
     plugin = get_hermes_home() / "plugins" / "importfailmem"
     plugin.mkdir(parents=True)

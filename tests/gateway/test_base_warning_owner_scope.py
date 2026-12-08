@@ -11,7 +11,7 @@ from gateway.config import GatewayConfig, Platform, PlatformConfig
 from gateway.platforms.base import BasePlatformAdapter, ProcessingOutcome, SendResult
 from gateway.platforms.event import MessageEvent
 from gateway.run import GatewayRunner
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 
 
 class RecordingAdapter(BasePlatformAdapter):
@@ -58,7 +58,7 @@ def profiles(tmp_path, monkeypatch):
     root.mkdir()
     # Opposite to the routed opt-in profile; ambient reads must not decide delivery.
     (root / "config.yaml").write_text("display: {suppress_warning_notifications: false}\n")
-    monkeypatch.setenv("ISKRA_HOME", str(root))
+    monkeypatch.setenv("HERMES_HOME", str(root))
     for home in homes.values():
         home.mkdir(parents=True)
     return root, homes

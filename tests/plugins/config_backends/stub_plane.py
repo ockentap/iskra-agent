@@ -70,7 +70,7 @@ class StubPlane:
         self.requests: list[dict[str, Any]] = []
         self.token_requests = 0
         self.nous_refreshes = 0
-        self.home: Optional[Path] = None  # the test's ISKRA_HOME, set by the fixture
+        self.home: Optional[Path] = None  # the test's HERMES_HOME, set by the fixture
         self.lock = threading.Lock()
         self._server = ThreadingHTTPServer(("127.0.0.1", 0), self._handler())
         self.url = f"http://127.0.0.1:{self._server.server_address[1]}"
@@ -232,9 +232,9 @@ class StubPlane:
 
 def remote_env(plane: StubPlane) -> dict[str, str]:
     return {
-        "ISKRA_CONFIG_BACKEND": "remote",
-        "ISKRA_CONFIG_REMOTE_URL": plane.url,
-        "ISKRA_CONFIG_INSTANCE_ID": INSTANCE,
+        "HERMES_CONFIG_BACKEND": "remote",
+        "HERMES_CONFIG_REMOTE_URL": plane.url,
+        "HERMES_CONFIG_INSTANCE_ID": INSTANCE,
         "GATEWAY_RELAY_IDP_TOKEN_URL": f"{plane.url}/token",
         "GATEWAY_RELAY_IDP_CLIENT_ID": CLIENT_ID,
         "GATEWAY_RELAY_IDP_CLIENT_SECRET": CLIENT_SECRET,

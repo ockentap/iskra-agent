@@ -8,7 +8,7 @@ platforms: [macos, linux]
 metadata:
   hermes:
     tags: [Search, Knowledge-Base, RAG, Notes, MCP, Local-AI]
-    related_skills: [obsidian, iskra-agent, arxiv]
+    related_skills: [obsidian, hermes-agent, arxiv]
 ---
 
 # QMD — Query Markup Documents

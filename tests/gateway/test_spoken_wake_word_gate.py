@@ -60,7 +60,7 @@ def _voice_note():
     (None, "hermes, what is on today", False),  # off by default: no STT for unaddressed notes
 ], ids=["wake-word", "no-wake-word", "not-opted-in"])
 async def test_telegram_group_voice_note_wakes_on_the_spoken_wake_word(tmp_path, monkeypatch, opt_in, spoken, admitted):
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     transcribe, calls = _stt(spoken)
     adapter = _telegram(opt_in)
     msg = _voice_note()
@@ -102,7 +102,7 @@ async def test_the_turn_reuses_the_gate_transcript(tmp_path):
 @pytest.mark.parametrize("spoken,admitted", [("hermes, what is on today", True), ("lunch?", False)])
 async def test_whatsapp_group_voice_note_wakes_on_the_spoken_wake_word(tmp_path, monkeypatch, spoken, admitted):
     from plugins.platforms.whatsapp.adapter import WhatsAppAdapter
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     clip = tmp_path / "cache" / "audio" / "aud_1.ogg"
     clip.parent.mkdir(parents=True)
     clip.write_bytes(OGG)
@@ -132,7 +132,7 @@ async def test_whatsapp_group_voice_note_wakes_on_the_spoken_wake_word(tmp_path,
 async def test_photon_group_voice_note_wakes_on_the_spoken_wake_word(tmp_path, monkeypatch, spoken, admitted):
     import base64
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -157,7 +157,7 @@ async def test_photon_grouped_voice_payload_matches_spoken_wake_word(tmp_path, m
     transcribed, and a rejected envelope leaves none of its cached files behind."""
     import base64
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -184,7 +184,7 @@ async def test_bluebubbles_group_voice_memo_wakes_on_the_spoken_wake_word(tmp_pa
     import asyncio
     import json
     from plugins.platforms.bluebubbles.adapter import BlueBubblesAdapter
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     adapter = BlueBubblesAdapter(PlatformConfig(enabled=True, extra={
         "server_url": "http://localhost:1234", "password": "secret", "require_mention": True,
         "mention_patterns": PATTERNS, "voice_mention_patterns": True, "send_read_receipts": False}))
@@ -215,7 +215,7 @@ async def test_a_bluebubbles_memo_from_an_unauthorized_sender_is_never_fetched_o
     import asyncio
     import json
     from plugins.platforms.bluebubbles.adapter import BlueBubblesAdapter
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     adapter = BlueBubblesAdapter(PlatformConfig(enabled=True, extra={
         "server_url": "http://localhost:1234", "password": "secret", "require_mention": True,
         "mention_patterns": PATTERNS, "voice_mention_patterns": True, "send_read_receipts": False}))
@@ -241,7 +241,7 @@ async def test_disabled_stt_never_transcribes_at_the_gate_even_with_local_fallba
     """``stt.enabled: false`` is not a provider failure: the local fallback must not run either."""
     import re
     from gateway.platforms.helpers import spoken_mention_clips
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text("stt:\n  enabled: false\n")
     clip = tmp_path / "gate.ogg"
     clip.write_bytes(OGG)
@@ -260,12 +260,12 @@ async def test_telegram_gate_transcribes_in_the_routed_profile(tmp_path, monkeyp
     """A shared bot's chat routed to another profile: the gate's STT runs in that profile's scope
     (its ``stt`` config and secrets), the scope the turn enters, never the receiving bot's."""
     import contextlib
-    from iskra_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
     launch, routed = tmp_path / "launch", tmp_path / "routed"
     for home, enabled in ((launch, "false"), (routed, "true")):
         home.mkdir()
         (home / "config.yaml").write_text(f"stt:\n  enabled: {enabled}\n")
-    monkeypatch.setenv("ISKRA_HOME", str(launch))
+    monkeypatch.setenv("HERMES_HOME", str(launch))
     entered = []
 
     @contextlib.asynccontextmanager
@@ -300,7 +300,7 @@ async def test_photon_gate_stt_never_holds_the_inbound_reader(tmp_path, monkeypa
     import json
     import threading
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -321,7 +321,7 @@ async def test_photon_gate_stt_never_holds_the_inbound_reader(tmp_path, monkeypa
     voice = {"type": "voice", "name": "v.ogg", "mimeType": "audio/ogg", "data": base64.b64encode(OGG).decode()}
     with patch("speech.transcription.transcriber.transcribe_audio", side_effect=slow):
         await asyncio.wait_for(adapter._on_inbound_line(line("v1", group, voice)), 2)
-        await asyncio.wait_for(adapter._on_inbound_line(line("t1", group, {"type": "text", "text": "iskra later"})), 2)
+        await asyncio.wait_for(adapter._on_inbound_line(line("t1", group, {"type": "text", "text": "hermes later"})), 2)
         await asyncio.wait_for(adapter._on_inbound_line(line("s1", dm, {"type": "text", "text": "/stop"})), 2)
         assert seen == ["s1"]
         release.set()
@@ -338,7 +338,7 @@ async def test_the_gate_honours_the_runners_stt_setting(tmp_path, monkeypatch):
     (``GatewayConfig.stt_enabled``); the gate reads that same value, so the note is never sent to STT."""
     import re
     from gateway.platforms.helpers import spoken_mention_clips
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     clip = tmp_path / "gate.ogg"
     clip.write_bytes(OGG)
     adapter = SimpleNamespace(gateway_runner=SimpleNamespace(config=SimpleNamespace(stt_enabled=False)))
@@ -355,7 +355,7 @@ async def test_a_gate_transcript_never_crosses_profiles(tmp_path):
     import re
     from gateway.platforms.helpers import spoken_mention_clips
     from gateway.run_inbound_transcription import GatewayInboundTranscriptionMixin
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     clip = tmp_path / "gate.ogg"
     clip.write_bytes(OGG)
     (tmp_path / "a").mkdir()
@@ -436,7 +436,7 @@ async def test_photon_caf_attachment_voice_note_wakes_on_the_spoken_wake_word(tm
     them as voice exactly as normalisation does."""
     import base64
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -461,7 +461,7 @@ async def test_photon_document_first_envelope_still_sends_its_spoken_audio_to_st
     import base64
     from gateway.run_inbound import GatewayInboundMixin
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -490,7 +490,7 @@ async def test_a_group_control_command_never_waits_on_an_earlier_voice_check(tmp
     import json
     import threading
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -509,7 +509,7 @@ async def test_a_group_control_command_never_waits_on_an_earlier_voice_check(tmp
     voice = {"type": "voice", "name": "v.ogg", "mimeType": "audio/ogg", "data": base64.b64encode(OGG).decode()}
     with patch("speech.transcription.transcriber.transcribe_audio", side_effect=slow):
         await asyncio.wait_for(adapter._on_inbound_line(line("v1", voice)), 2)
-        await asyncio.wait_for(adapter._on_inbound_line(line("t1", {"type": "text", "text": "iskra later"})), 2)
+        await asyncio.wait_for(adapter._on_inbound_line(line("t1", {"type": "text", "text": "hermes later"})), 2)
         # Photon's group mention gate needs the wake word on a command too.
         await asyncio.wait_for(adapter._on_inbound_line(line("s1", {"type": "text", "text": "/stop hermes"})), 2)
         assert seen == ["s1"]
@@ -532,7 +532,7 @@ async def test_a_busy_session_sends_only_the_admitted_envelopes_audio_to_stt(tmp
     import base64
     from gateway.run_inbound_transcription import GatewayInboundTranscriptionMixin
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -562,7 +562,7 @@ async def test_a_session_command_keeps_its_place_behind_an_earlier_voice_note(tm
     import json
     import threading
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -582,7 +582,7 @@ async def test_a_session_command_keeps_its_place_behind_an_earlier_voice_note(tm
     with patch("speech.transcription.transcriber.transcribe_audio", side_effect=slow):
         await asyncio.wait_for(adapter._on_inbound_line(line("v1", voice)), 2)
         await asyncio.wait_for(adapter._on_inbound_line(line("c1", {"type": "text", "text": command})), 2)
-        await asyncio.wait_for(adapter._on_inbound_line(line("t1", {"type": "text", "text": "iskra later"})), 2)
+        await asyncio.wait_for(adapter._on_inbound_line(line("t1", {"type": "text", "text": "hermes later"})), 2)
         assert seen == []  # an inline dispatch would have landed during _on_inbound_line
         release.set()
         for _ in range(200):
@@ -599,7 +599,7 @@ async def test_a_photon_caf_sent_as_octet_stream_is_transcribed_as_the_voice_it_
     import base64
     from gateway.run_inbound import GatewayInboundMixin
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -628,7 +628,7 @@ async def test_a_threaded_reply_stop_never_waits_on_an_earlier_voice_check(tmp_p
     import json
     import threading
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -667,7 +667,7 @@ async def test_a_bluebubbles_memo_beside_a_file_sends_only_its_audio_to_stt_and_
     import json
     from gateway.run_inbound import GatewayInboundMixin
     from plugins.platforms.bluebubbles.adapter import BlueBubblesAdapter
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     adapter = BlueBubblesAdapter(PlatformConfig(enabled=True, extra={
         "server_url": "http://localhost:1234", "password": "secret", "require_mention": True,
         "mention_patterns": PATTERNS, "voice_mention_patterns": True, "send_read_receipts": False}))

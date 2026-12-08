@@ -22,7 +22,7 @@ import time
 import uuid
 from pathlib import Path
 from typing import Any, Dict, Optional
-from iskra_dir_acl import make_user_dir
+from hermes_dir_acl import make_user_dir
 from persistence.core.errors import PersistenceError
 
 logger = logging.getLogger(__name__)
@@ -43,10 +43,10 @@ _REPLAYED_UNREMOVABLE: set[Path] = set()
 
 
 def _get_flush_dir():
-    """Return the pending-messages flush directory under the active ISKRA_HOME."""
-    from iskra_constants import get_hermes_home
+    """Return the pending-messages flush directory under the active HERMES_HOME."""
+    from hermes_constants import get_hermes_home
     flush_dir = get_hermes_home() / "pending_messages"
-    from iskra_constants import assert_named_profile_home_live
+    from hermes_constants import assert_named_profile_home_live
     assert_named_profile_home_live(flush_dir)
     make_user_dir(flush_dir, parents=True, exist_ok=True, mode=0o700)
     if os.name == "posix":
@@ -450,14 +450,14 @@ def _recover_one_payload(persistence, path: Path, payload: dict[str, Any], *,
 def recover_gateway_pending(runner) -> int:
     """Replay every ``pending_messages`` spool this gateway owns into state.db; return the count.
 
-    ``_get_flush_dir`` follows the active ISKRA_HOME, so a routed turn on a multiplexed gateway spools
+    ``_get_flush_dir`` follows the active HERMES_HOME, so a routed turn on a multiplexed gateway spools
     its stalled transcript backlog under ``profiles/<name>/`` and the runtime drain forgets it on
     restart. After the launch home, replay each served profile inside its own home so the default
     store ``recover_pending_spool`` opens is that profile's state.db (#123584). The sessions a pass
     holds back are marked on the session store, so their next live row drains the spool first.
     """
     from gateway.run import _multiplex_profile_homes
-    from iskra_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
 
     store = runner.session_store
 

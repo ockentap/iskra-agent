@@ -17,7 +17,7 @@ Usage::
 Output: ``website/static/api/model-catalog.json``
 
 Live URL (after ``deploy-site.yml`` runs on merge to main):
-``https://ockentap.github.io/iskra-agent/api/model-catalog.json``
+``https://ockentap.github.io/hermes-agent/api/model-catalog.json``
 """
 
 from __future__ import annotations
@@ -30,10 +30,10 @@ from datetime import datetime, timezone, UTC
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_ROOT)
 
-# Ensure ISKRA_HOME is set for imports that touch it at module level.
-os.environ.setdefault("ISKRA_HOME", os.path.join(os.path.expanduser("~"), ".hermes"))
+# Ensure HERMES_HOME is set for imports that touch it at module level.
+os.environ.setdefault("HERMES_HOME", os.path.join(os.path.expanduser("~"), ".hermes"))
 
-from iskra_cli.models import (
+from hermes_cli.models import (
     OPENROUTER_MODELS,
     PREFERRED_SILENT_DEFAULT_MODEL,
     _PROVIDER_MODELS,
@@ -64,7 +64,7 @@ def build_catalog() -> dict:
         "updated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "metadata": {
             "source": "hermes-agent repo",
-            "docs": "https://ockentap.github.io/iskra-agent/docs/reference/model-catalog",
+            "docs": "https://ockentap.github.io/hermes-agent/docs/reference/model-catalog",
         },
         "providers": {
             "openrouter": {

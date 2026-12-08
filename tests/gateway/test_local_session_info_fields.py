@@ -257,7 +257,7 @@ async def test_messaging_chat_pick_publishes_stamped_session_info_with_provider(
 
     msg_home = tmp_path / 'msg'
     msg_home.mkdir()
-    monkeypatch.setenv('ISKRA_HOME', str(msg_home))
+    monkeypatch.setenv('HERMES_HOME', str(msg_home))
     monkeypatch.setattr(run, '_hermes_home', msg_home)
     (msg_home / 'config.yaml').write_text(
         'model:\n'

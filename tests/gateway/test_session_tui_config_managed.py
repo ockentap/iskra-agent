@@ -1,11 +1,11 @@
 """The shared owner's ``config.set`` refuses a key the administrator's managed scope pins, like
-``iskra config set``; before, it wrote the pinned key and answered success while the managed value
+``hermes config set``; before, it wrote the pinned key and answered success while the managed value
 kept winning on every read. A managed scope that pins something else must not block other keys.
 """
 from types import SimpleNamespace
 
 import pytest
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 from persistence.core.errors import AuthorityRefusal
 
 from gateway.session_tui_config import _set_display, _write_profile_config
@@ -13,13 +13,13 @@ from gateway.session_tui_config import _set_display, _write_profile_config
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    from iskra_cli import managed_scope
+    from hermes_cli import managed_scope
     home, managed = tmp_path / "home", tmp_path / "managed"
     home.mkdir()
     managed.mkdir()
     (managed / "config.yaml").write_text("display:\n  skin: corp\n")
     (home / "config.yaml").write_text("display:\n  tui_theme: dark\n")
-    monkeypatch.setenv("ISKRA_MANAGED_DIR", str(managed))
+    monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
     managed_scope.invalidate_managed_cache()
     yield home
     managed_scope.invalidate_managed_cache()
@@ -56,11 +56,11 @@ def test_owner_config_set_still_writes_a_key_the_scope_does_not_pin(home):
     ("focus", "status", {"value": "off", "tool_progress": "all"}),  # read-only: sets no leaf, even a pinned one
 ])
 def test_owner_config_set_runs_its_edit_once(home, monkeypatch, managed, key, value, expected):
-    from iskra_cli import managed_scope
+    from hermes_cli import managed_scope
     if managed:
         (home.parent / "managed" / "config.yaml").write_text("display:\n  focus_view: true\n")
     else:
-        monkeypatch.delenv("ISKRA_MANAGED_DIR")
+        monkeypatch.delenv("HERMES_MANAGED_DIR")
     managed_scope.invalidate_managed_cache()
     calls = []
     assert _owner_write(home, key, value, calls) == expected
@@ -73,7 +73,7 @@ def test_owner_global_reasoning_level_is_refused_before_anything_changes(home, m
     before the session's level is committed or config.yaml is written. A session level writes no config key."""
     import asyncio
     from gateway import session_setting_commands, session_tui_config
-    from iskra_cli import managed_scope
+    from hermes_cli import managed_scope
     if pins_effort:
         (home.parent / "managed" / "config.yaml").write_text("agent:\n  reasoning_effort: low\n")
         managed_scope.invalidate_managed_cache()
@@ -107,7 +107,7 @@ def test_owner_approval_mode_refusal_names_a_pinned_key(home, monkeypatch, pins_
     """A refused ``approvals.mode`` write reports ``permission_denied`` naming the key when the managed
     scope pins it; any other refusal keeps ``storage_unavailable``. Nothing is written either way."""
     from gateway import session_tui_config
-    from iskra_cli import approval_mode, managed_scope
+    from hermes_cli import approval_mode, managed_scope
     if pins_mode:
         (home.parent / "managed" / "config.yaml").write_text("approvals:\n  mode: manual\n")
         managed_scope.invalidate_managed_cache()

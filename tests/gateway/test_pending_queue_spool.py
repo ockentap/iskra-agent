@@ -55,11 +55,11 @@ class BrokenThenHealedDb:
 
 @pytest.fixture()
 def spool_home(tmp_path, monkeypatch):
-    """Point the pending spool at an isolated ISKRA_HOME."""
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-    import iskra_constants
+    """Point the pending spool at an isolated HERMES_HOME."""
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    import hermes_constants
     monkeypatch.setattr(
-        iskra_constants, "get_hermes_home", lambda: tmp_path, raising=True
+        hermes_constants, "get_hermes_home", lambda: tmp_path, raising=True
     )
     return tmp_path
 

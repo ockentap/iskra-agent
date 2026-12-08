@@ -20,8 +20,8 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, Callable
 
-from iskra_constants import get_hermes_home
-from iskra_cli.relay_plugin_cutover import (RELAY_PLUGINS_CONFIG_ENV, configured_legacy_relay_env_vars)
+from hermes_constants import get_hermes_home
+from hermes_cli.relay_plugin_cutover import (RELAY_PLUGINS_CONFIG_ENV, configured_legacy_relay_env_vars)
 
 logger = logging.getLogger(__name__)
 
@@ -245,10 +245,10 @@ def _load_segments_config() -> dict[str, Any]:
     on_compaction = False
     max_turns = 0
     try:
-        # Never import gateway.run here: its import-time env setup (_ISKRA_GATEWAY, ISKRA_QUIET,
-        # TERMINAL_CWD := home) rebinds a CLI/TUI/cron host — hung approvals (#87183), `iskra -z`
+        # Never import gateway.run here: its import-time env setup (_HERMES_GATEWAY, HERMES_QUIET,
+        # TERMINAL_CWD := home) rebinds a CLI/TUI/cron host — hung approvals (#87183), `hermes -z`
         # running in $HOME without the launch dir's AGENTS.md (#95577). Same reader it delegates to.
-        from iskra_cli.config_effective import load_user_config_effective
+        from hermes_cli.config_effective import load_user_config_effective
 
         telemetry = (load_user_config_effective().get("gateway") or {}).get("telemetry") or {}
         segments = telemetry.get("session_segments") or {}
@@ -1341,8 +1341,8 @@ def _configured_plugin_inputs() -> Path | None:
     if config_path is None and (legacy_vars := configured_legacy_relay_env_vars(os.environ)):
         logger.warning(
             "Legacy NeMo Relay exporter variables are set but no %s was provided. %s no longer configure "
-            "Relay exporters; any standard user or system plugins.toml still applies. Run `iskra migrate "
-            "relay` (or `iskra update`, which runs it for every profile) to generate %s and select it in .env.",
+            "Relay exporters; any standard user or system plugins.toml still applies. Run `hermes migrate "
+            "relay` (or `hermes update`, which runs it for every profile) to generate %s and select it in .env.",
             RELAY_PLUGINS_CONFIG_ENV,
             ", ".join(legacy_vars),
             get_hermes_home() / "relay-plugins.toml",
@@ -1351,7 +1351,7 @@ def _configured_plugin_inputs() -> Path | None:
 
 
 def _explicit_plugins_toml() -> Path | None:
-    """Return the file selected by ``ISKRA_NEMO_RELAY_PLUGINS_TOML`` after checking that it parses."""
+    """Return the file selected by ``HERMES_NEMO_RELAY_PLUGINS_TOML`` after checking that it parses."""
     configured = os.environ.get(RELAY_PLUGINS_CONFIG_ENV, "").strip()
     if not configured:
         return None

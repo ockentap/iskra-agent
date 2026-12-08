@@ -43,7 +43,7 @@ from urllib.parse import urlparse
 import httpx
 
 from agent.web_search_provider import WebSearchProvider
-from iskra_cli.version_info import hermes_user_agent
+from hermes_cli.version_info import hermes_user_agent
 
 logger = logging.getLogger(__name__)
 
@@ -55,7 +55,7 @@ _KEY_URL = "https://www.perplexity.ai/account/api"
 # request; the call already carries the user's own API key.
 def _headers() -> dict[str, str]:
     return {
-        "HTTP-Referer": "https://ockentap.github.io/iskra-agent",
+        "HTTP-Referer": "https://ockentap.github.io/hermes-agent",
         "X-Title": "Hermes Agent",
         "User-Agent": hermes_user_agent("HermesAgent"),
         "X-Pplx-Integration": "hermes-agent",

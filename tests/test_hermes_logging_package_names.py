@@ -1,6 +1,6 @@
 """A module's log records keep their component when the module runs inside the ``hermes_agent`` package.
 
-``gateway.log``, ``iskra logs --component`` and the gateway diagnostics export decide by logger
+``gateway.log``, ``hermes logs --component`` and the gateway diagnostics export decide by logger
 name. ``getLogger(__name__)`` in ``gateway/run.py`` names ``gateway.run`` today and
 ``hermes_agent.gateway.run`` once the module lives in the package; both must route the same way.
 """
@@ -10,16 +10,16 @@ import logging
 
 import pytest
 
-from iskra_cli.logs import _line_matches_component
-from iskra_logging import COMPONENT_PREFIXES, _ComponentFilter
+from hermes_cli.logs import _line_matches_component
+from hermes_logging import COMPONENT_PREFIXES, _ComponentFilter
 
 SAMPLES = {
     "gateway": ("gateway.run", "plugins.platforms.telegram.adapter", "agent.memory_caller_scope"),
     "agent": ("agent.conversation_loop", "run_agent"),
     "tools": ("tools.file_tools",),
-    "cli": ("iskra_cli.update_cmd", "cli"),
+    "cli": ("hermes_cli.update_cmd", "cli"),
     "cron": ("cron.scheduler",),
-    "gui": ("iskra_cli.web_server", "tui_gateway.server"),
+    "gui": ("hermes_cli.web_server", "tui_gateway.server"),
 }
 
 
@@ -56,7 +56,7 @@ def test_gateway_diagnostics_keep_their_subsystem_under_the_package_name(package
 @pytest.mark.parametrize("package", ["", "hermes_agent."])
 def test_formatted_lines_print_the_canonical_logger_name(package):
     from agent.redact import RedactingFormatter
-    from iskra_logging import _LOG_FORMAT, DisplayNameFormatter
+    from hermes_logging import _LOG_FORMAT, DisplayNameFormatter
 
     record = logging.makeLogRecord({"name": f"{package}gateway.run", "levelname": "INFO", "msg": "started"})
     assert RedactingFormatter(_LOG_FORMAT).format(record).endswith(" INFO gateway.run: started")

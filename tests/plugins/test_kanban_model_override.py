@@ -19,9 +19,9 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from iskra_cli import kanban_db as kb
-from iskra_cli import kanban_db_connect as kbc
-from iskra_cli import kanban_db_dispatch as kbd
+from hermes_cli import kanban_db as kb
+from hermes_cli import kanban_db_connect as kbc
+from hermes_cli import kanban_db_dispatch as kbd
 
 
 # ---------------------------------------------------------------------------
@@ -33,7 +33,7 @@ from iskra_cli import kanban_db_dispatch as kbd
 def kanban_home(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     home.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     kb.init_db()
     return home
@@ -134,7 +134,7 @@ def test_spawn_resolves_claimed_task_policy(
     """The worker passes identity, while the owner reads overrides from SQLite."""
     from gateway.session_contract import SessionActor
     from gateway.session_kanban import build_kanban_policy
-    from iskra_cli import kanban_worker_client
+    from hermes_cli import kanban_worker_client
     from persistence.core.errors import AuthorityRefusal
 
     profile = kanban_home / "profiles" / "elias"
@@ -155,8 +155,8 @@ def test_spawn_resolves_claimed_task_policy(
 
     monkeypatch.setattr(subprocess, "Popen", fake_popen)
     kbd._default_spawn(task, str(workspace))
-    assert captured["cmd"] == [sys.executable, "-m", "iskra_cli.kanban_worker_client"]
-    assert captured["env"]["ISKRA_HOME"] == str(profile)
+    assert captured["cmd"] == [sys.executable, "-m", "hermes_cli.kanban_worker_client"]
+    assert captured["env"]["HERMES_HOME"] == str(profile)
     actor = SessionActor("owner", str(profile), frozenset({"session:create"}), "transport")
     connection = SimpleNamespace(
         authority=SimpleNamespace(profile_id=str(profile)), actor=actor, native_owner=True)

@@ -49,7 +49,7 @@ def _make_real_session(tmp_path, monkeypatch, *, source, session_id):
 
     hermes_home = tmp_path / "hermes_home"
     hermes_home.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     db_path = hermes_home / "state.db"
     db = open_persistence(profile_scope(home=hermes_home))
     seed_session(db, session_id, source)

@@ -24,7 +24,7 @@ from agent.checkpoints.manager import (
 from agent.checkpoints.maintenance import (
     clear_all, clear_legacy, maybe_auto_prune_checkpoints, prune_checkpoints, store_status,
 )
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 
 
 # =========================================================================
@@ -42,7 +42,7 @@ def work_dir(tmp_path):
 
 @pytest.fixture()
 def checkpoint_base():
-    """The active profile's checkpoint base (conftest isolates ISKRA_HOME per test)."""
+    """The active profile's checkpoint base (conftest isolates HERMES_HOME per test)."""
     return get_hermes_home() / "checkpoints"
 
 
@@ -51,7 +51,7 @@ def fake_home(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setenv("ISKRA_HOME", str(home / ".hermes"))
+    monkeypatch.setenv("HERMES_HOME", str(home / ".hermes"))
     monkeypatch.setenv("USERPROFILE", str(home))
     monkeypatch.delenv("HOMEDRIVE", raising=False)
     monkeypatch.delenv("HOMEPATH", raising=False)
@@ -112,7 +112,7 @@ class TestStoreInit:
         fake_repo = base / "deadbeefcafebabe"
         fake_repo.mkdir()
         (fake_repo / "HEAD").write_text("ref: refs/heads/main\n")
-        (fake_repo / "ISKRA_WORKDIR").write_text(str(work_dir) + "\n")
+        (fake_repo / "HERMES_WORKDIR").write_text(str(work_dir) + "\n")
         (fake_repo / "objects").mkdir()
 
         # Init store — should migrate the fake pre-v2 repo
@@ -985,7 +985,7 @@ def _seed_legacy_repo(base: Path, name: str, workdir: Path, mtime: float | None 
     shadow = base / name
     shadow.mkdir(parents=True)
     (shadow / "HEAD").write_text("ref: refs/heads/main\n")
-    (shadow / "ISKRA_WORKDIR").write_text(str(workdir) + "\n")
+    (shadow / "HERMES_WORKDIR").write_text(str(workdir) + "\n")
     (shadow / "info").mkdir()
     (shadow / "info" / "exclude").write_text("node_modules/\n")
     if mtime is not None:
@@ -1165,12 +1165,12 @@ class TestPruneCheckpointsOrphanAllowlist:
 
     def test_end_to_end_timing_change_during_confirmation_prompt(self, tmp_path, monkeypatch):
         """Reproduces the exact PR #69141 review scenario end-to-end through
-        `iskra checkpoints prune`: the preview shows one pre-v2 orphan; a
+        `hermes checkpoints prune`: the preview shows one pre-v2 orphan; a
         second project's workdir is removed by the input() callback while
         the human is "answering" the prompt. Only the previewed orphan may
         be deleted.
         """
-        import iskra_cli.checkpoints as checkpoints_cli
+        import hermes_cli.checkpoints as checkpoints_cli
 
         base = get_hermes_home() / "checkpoints"
 
@@ -1207,7 +1207,7 @@ class TestPruneSweepsTmpPackDebris:
 
     def test_sweeps_debris_even_when_no_ref_moved(self, checkpoint_base, tmp_path, monkeypatch):
         import agent.checkpoints.manager as cm
-        monkeypatch.setattr("iskra_cli.gitlock._git_proc_running", lambda: False)
+        monkeypatch.setattr("hermes_cli.gitlock._git_proc_running", lambda: False)
         work = tmp_path / "proj"
         work.mkdir()
         (work / "f").write_text("f")

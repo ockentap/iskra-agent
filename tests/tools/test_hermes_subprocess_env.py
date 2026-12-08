@@ -7,7 +7,7 @@ full credential environment. Two tiers:
 
   * Tier 1 (_ALWAYS_STRIP_KEYS): gateway bot tokens, GitHub auth, infra
     secrets — stripped even when inherit_credentials=True.
-  * Tier 2 (_ISKRA_PROVIDER_ENV_BLOCKLIST): LLM provider/tool keys — stripped
+  * Tier 2 (_HERMES_PROVIDER_ENV_BLOCKLIST): LLM provider/tool keys — stripped
     unless the caller opts into inherit_credentials=True.
 """
 
@@ -15,7 +15,7 @@ import os
 from unittest.mock import patch
 
 from tools.environments.local import build_subprocess_env, hermes_subprocess_env
-from tools.environments.local_env_policy import _ALWAYS_STRIP_KEYS, _ISKRA_PROVIDER_ENV_FORCE_PREFIX
+from tools.environments.local_env_policy import _ALWAYS_STRIP_KEYS, _HERMES_PROVIDER_ENV_FORCE_PREFIX
 
 
 _TIER1_SAMPLE = {
@@ -23,7 +23,7 @@ _TIER1_SAMPLE = {
     "TELEGRAM_BOT_TOKEN": "bot-token",
     "SLACK_APP_TOKEN": "xapp-secret",
     "MODAL_TOKEN_SECRET": "modal-secret",
-    "ISKRA_DASHBOARD_SESSION_TOKEN": "dash-secret",
+    "HERMES_DASHBOARD_SESSION_TOKEN": "dash-secret",
     "OSC7577_TOKEN": "dummy-token-replace-me",
 }
 
@@ -118,7 +118,7 @@ class TestTierInvariants:
     def test_left_core_secrets_stripped_without_their_plugin(self):
         """A feature that left core for a catalog plugin keeps its credentials out of children even
         when the plugin is not installed (no manifest declares them then)."""
-        from iskra_cli.left_core_migration import LEFT_CORE
+        from hermes_cli.left_core_migration import LEFT_CORE
         names = {"HASS_TOKEN"} | {n for feature in LEFT_CORE for n in feature.secret_env}
         for inherit in (False, True):
             assert not names & set(_build({n: "secret" for n in names}, inherit_credentials=inherit))
@@ -134,8 +134,8 @@ class TestTierInvariants:
 
     def test_tier1_covers_dashboard_auth(self):
         # Credentialed CLIs (claude/codex) must not be able to mint dashboard sessions.
-        assert {"ISKRA_DASHBOARD_BASIC_AUTH_PASSWORD", "ISKRA_DASHBOARD_BASIC_AUTH_SECRET",
-                "ISKRA_DASHBOARD_OIDC_CLIENT_SECRET", "ISKRA_DASHBOARD_DRAIN_SECRET"} <= _ALWAYS_STRIP_KEYS
+        assert {"HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", "HERMES_DASHBOARD_BASIC_AUTH_SECRET",
+                "HERMES_DASHBOARD_OIDC_CLIENT_SECRET", "HERMES_DASHBOARD_DRAIN_SECRET"} <= _ALWAYS_STRIP_KEYS
 
 
 class TestBrowserPassthroughPattern:
@@ -172,23 +172,23 @@ class TestDelegatedChildMarker:
             os.environ,
             {
                 **_SAFE_SAMPLE,
-                "ISKRA_KANBAN_TASK": "t_parent",
-                "ISKRA_KANBAN_RUN_ID": "123",
-                "ISKRA_KANBAN_DB": "/tmp/parent-kanban.db",
-                "ISKRA_KANBAN_WORKSPACE": "/tmp/parent-workspace",
+                "HERMES_KANBAN_TASK": "t_parent",
+                "HERMES_KANBAN_RUN_ID": "123",
+                "HERMES_KANBAN_DB": "/tmp/parent-kanban.db",
+                "HERMES_KANBAN_WORKSPACE": "/tmp/parent-workspace",
             },
             clear=True,
         ):
             with delegated_child_context():
                 env = hermes_subprocess_env(inherit_credentials=True)
 
-        assert env["ISKRA_DELEGATED_CHILD_CONTEXT"]  # fenced board root (path), not a bare flag
+        assert env["HERMES_DELEGATED_CHILD_CONTEXT"]  # fenced board root (path), not a bare flag
         # Worker identity is scrubbed; board location and workspace routing survive so the
         # fenced descendant can still read the board it belongs to.
-        assert "ISKRA_KANBAN_TASK" not in env
-        assert "ISKRA_KANBAN_RUN_ID" not in env
-        assert env["ISKRA_KANBAN_DB"] == "/tmp/parent-kanban.db"
-        assert env["ISKRA_KANBAN_WORKSPACE"] == "/tmp/parent-workspace"
+        assert "HERMES_KANBAN_TASK" not in env
+        assert "HERMES_KANBAN_RUN_ID" not in env
+        assert env["HERMES_KANBAN_DB"] == "/tmp/parent-kanban.db"
+        assert env["HERMES_KANBAN_WORKSPACE"] == "/tmp/parent-workspace"
         assert env["MY_APP_VAR"] == "keep-me"
 
 

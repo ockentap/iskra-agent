@@ -15,17 +15,17 @@ import pytest
 
 @pytest.fixture
 def curator_env(tmp_path, monkeypatch):
-    """Isolated ISKRA_HOME with a skills/ dir + reset curator module state."""
+    """Isolated HERMES_HOME with a skills/ dir + reset curator module state."""
     home = tmp_path / ".hermes"
     home.mkdir()
     (home / "skills").mkdir()
     (home / "logs").mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
     import importlib
-    import iskra_constants
-    importlib.reload(iskra_constants)
+    import hermes_constants
+    importlib.reload(hermes_constants)
     from agent import curator
     importlib.reload(curator)
     from tools import skill_usage
@@ -127,7 +127,7 @@ def curator_env_with_cron(curator_env, monkeypatch):
     import importlib
     import cron.jobs as jobs_mod
     importlib.reload(jobs_mod)
-    monkeypatch.setattr(jobs_mod, "ISKRA_DIR", home)
+    monkeypatch.setattr(jobs_mod, "HERMES_DIR", home)
     monkeypatch.setattr(jobs_mod, "CRON_DIR", home / "cron")
     monkeypatch.setattr(jobs_mod, "JOBS_FILE", home / "cron" / "jobs.json")
     monkeypatch.setattr(jobs_mod, "OUTPUT_DIR", home / "cron" / "output")

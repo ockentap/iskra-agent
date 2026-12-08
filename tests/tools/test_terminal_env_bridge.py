@@ -11,7 +11,7 @@ import os
 import pytest
 
 from tools import terminal_tool
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 
 
 @pytest.fixture(autouse=True)
@@ -120,7 +120,7 @@ def test_defaults_backfill_when_neither_config_nor_env_selects_backend():
 
 
 def test_bridge_config_failure_does_not_crash(monkeypatch):
-    import iskra_cli.config as config_mod
+    import hermes_cli.config as config_mod
 
     monkeypatch.setattr(
         config_mod,
@@ -144,7 +144,7 @@ def test_secondary_home_override_does_not_latch_ambient_env(tmp_path, monkeypatc
     one-shot latch used to write B's docker policy into process-global env and
     every later unscoped launch-profile tool call inherited it.
     """
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
     launch_home = tmp_path / "launch"
     secondary_home = tmp_path / "profiles" / "docker-bee"
@@ -161,7 +161,7 @@ def test_secondary_home_override_does_not_latch_ambient_env(tmp_path, monkeypatc
         '    - /bee/vol:/data\n',
         encoding="utf-8",
     )
-    monkeypatch.setenv("ISKRA_HOME", str(launch_home))
+    monkeypatch.setenv("HERMES_HOME", str(launch_home))
     # Clean ambient — the dashboard process starts without TERMINAL_ENV.
     for name in (
         "TERMINAL_ENV",

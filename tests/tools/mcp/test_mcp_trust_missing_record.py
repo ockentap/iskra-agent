@@ -14,7 +14,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from tools.mcp import client as mcp_tool
 from tools.mcp import handlers as _mcp_handlers
 from tools.mcp import registration as _mcp_registration
@@ -143,10 +143,10 @@ def test_explicit_null_trust_keeps_the_registration_default(session):
 
 @pytest.fixture
 def managed_dir(tmp_path, monkeypatch):
-    from iskra_cli.managed_scope import invalidate_managed_cache
+    from hermes_cli.managed_scope import invalidate_managed_cache
     path = tmp_path / "managed"
     path.mkdir()
-    monkeypatch.setenv("ISKRA_MANAGED_DIR", str(path))
+    monkeypatch.setenv("HERMES_MANAGED_DIR", str(path))
     invalidate_managed_cache()
     yield path
     invalidate_managed_cache()
@@ -183,12 +183,12 @@ def test_unstattable_managed_overlay_fails_closed(session, managed_dir, caplog):
 
 def test_config_backend_outage_fails_closed(session, caplog):
     """``ConfigBackendUnavailable`` is a ``SystemExit``: the gate must still answer untrusted, not abort the turn."""
-    from iskra_cli.config_backend import ConfigBackendUnavailable
+    from hermes_cli.config_backend import ConfigBackendUnavailable
 
     def outage(*_args, **_kwargs):
         raise ConfigBackendUnavailable("config plane unreachable")
     with caplog.at_level(logging.WARNING, logger=_mcp_handlers.logger.name), \
-         patch("iskra_cli.config_backend.read_config_doc_readonly", outage):
+         patch("hermes_cli.config_backend.read_config_doc_readonly", outage):
         assert _write_call_asks()
     session.call_tool.assert_not_awaited()
     assert any("config read failed (ConfigBackendUnavailable)" in r.getMessage() for r in caplog.records)

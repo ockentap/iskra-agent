@@ -21,8 +21,8 @@ Text it reads: ``*.md``, ``*.mdx``, ``*.txt`` whole; ``*.yaml``/``*.yml``/``*.ya
    an import statement that parses as Python and starts its line. ``from providers like Daloopa`` is English:
    it does not parse, so it stays. A bare word alone (backticked or not) is never rewritten.
 
-Left alone, and counted as ``skip-*``: a path behind any ``/`` (``~/.hermes/cron/``, ``$ISKRA_HOME/...``,
-``./x``); bare directories that also name ISKRA_HOME dirs or other projects' dirs (``tools/``, ``cron/``), and a
+Left alone, and counted as ``skip-*``: a path behind any ``/`` (``~/.hermes/cron/``, ``$HERMES_HOME/...``,
+``./x``); bare directories that also name HERMES_HOME dirs or other projects' dirs (``tools/``, ``cron/``), and a
 glob that takes every file of one (``cron/*``, ``plugins/**``); a glob that also matches a file that stayed,
 or whose files were renamed or went to different folders (``tools/*.py`` when three files left ``tools/``);
 a name whose root is a moved *file* that other projects share (``utils.x``, ``cli.x``); config keys
@@ -60,14 +60,14 @@ from renames import config_keys, current_name, emptied_folders, git, module_rena
 #: (by hand), and ``hermes_agent/compat`` and the move scripts hold the old names as data.
 EXCLUDED = (
     "tests/compat/**", "hermes_agent/compat/**", "plugin-catalog/**", "evals/**/results/**", "**/SCORECARD*",
-    "tests/install/KNOWN_FAILURES.md", "scripts/update-test/HANDOFF.md", "iskra_cli/observability/schemas/**",
+    "tests/install/KNOWN_FAILURES.md", "scripts/update-test/HANDOFF.md", "hermes_cli/observability/schemas/**",
     "**/vendor/conformance/**", "website/docs/user-guide/skills/bundled/**",
     "website/docs/user-guide/skills/optional/**", "website/docs/reference/*skills-catalog.md",
     "website/docs/developer-guide/plugins/public-api.md", "website/docs/developer-guide/gateway-command-parity.md",
     "optional-skills/mlops/**", "skills/mlops/**", "locales/**", "contributors/**",
     "scripts/move/**", "tests/scripts/test_move_*", "node_modules/**", "**/node_modules/**",
 )
-#: Root names that also mean something else (ISKRA_HOME dirs, MCP methods, other projects' packages).
+#: Root names that also mean something else (HERMES_HOME dirs, MCP methods, other projects' packages).
 #: A bare ``name/`` or ``name.attr`` on one of them is by hand; it needs a second segment that is a module.
 AMBIGUOUS_ROOTS = frozenset({
     "agent", "tools", "plugins", "cron", "gateway", "providers", "skills", "cli", "utils", "config",

@@ -4,7 +4,7 @@ ambient home."""
 import hashlib
 import json
 
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from persistence.conversation.sessions import NewSession
 from persistence.sqlite._schema_ddl import SCHEMA_SQL
 from persistence.sqlite.conversation._store import portability

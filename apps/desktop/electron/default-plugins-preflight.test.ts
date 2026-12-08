@@ -532,7 +532,7 @@ test('bundled payload uses storePython + ticketEnv and keeps backend env parity'
     command: payload.shim,
     env: desktopBackendSpawnEnv({
       ...buildDesktopBackendEnv({ currentEnv: { PATH: '/custom/bin' }, platform: 'linux', homedir: userHome }),
-      ISKRA_RUNTIME_DIR: payload.toolsDir
+      HERMES_RUNTIME_DIR: payload.toolsDir
     }),
     ...payloadTicketRuntime(payload, { HOME: userHome }, 'linux'),
     shell: false
@@ -542,7 +542,7 @@ test('bundled payload uses storePython + ticketEnv and keeps backend env parity'
     home: path.join(tmpDir, 'hermes-home'),
     parentEnv: {
       HOME: userHome,
-      ISKRA_DESKTOP_DEV_SERVER: 'http://127.0.0.1:5174'
+      HERMES_DESKTOP_DEV_SERVER: 'http://127.0.0.1:5174'
     },
     timeoutSeconds: 180,
     isWindows: false
@@ -550,14 +550,14 @@ test('bundled payload uses storePython + ticketEnv and keeps backend env parity'
 
   expect(inv.command).toBe(payload.storePython)
   expect(inv.shell).toBe(false)
-  expect(inv.args).toEqual(['-P', '-m', 'iskra_cli.default_plugins', 'ensure', '--json', '--timeout', '180'])
-  expect(inv.env.ISKRA_HOME).toBe(path.join(tmpDir, 'hermes-home'))
-  expect(inv.env.ISKRA_RUNTIME_DIR).toBe(payload.toolsDir)
+  expect(inv.args).toEqual(['-P', '-m', 'hermes_cli.default_plugins', 'ensure', '--json', '--timeout', '180'])
+  expect(inv.env.HERMES_HOME).toBe(path.join(tmpDir, 'hermes-home'))
+  expect(inv.env.HERMES_RUNTIME_DIR).toBe(payload.toolsDir)
   expect(inv.env.PYTHONPATH).toBe(payloadPythonPath(payload))
   expect(inv.env.PYTHONPYCACHEPREFIX).toBe(path.posix.join(userHome, '.cache', 'hermes-pycache'))
   expect(inv.env.GATEWAY_ON_ALL_ADAPTERS_DOWN).toBe('stay_alive')
   expect(inv.env.PATH).toContain('/custom/bin')
-  expect(inv.env.ISKRA_DESKTOP_DEV_SERVER).toBeUndefined()
+  expect(inv.env.HERMES_DESKTOP_DEV_SERVER).toBeUndefined()
 })
 
 test('source checkout backend uses its python interpreter and exact PYTHONPATH/env', () => {
@@ -572,26 +572,26 @@ test('source checkout backend uses its python interpreter and exact PYTHONPATH/e
 
   const inv = buildDefaultPluginsPreflightInvocation(spawnBackend, {
     home: path.join(tmpDir, 'home'),
-    parentEnv: { CUSTOM_FLAG: 'yes', ISKRA_DESKTOP_DEV_SERVER: 'http://127.0.0.1:5174' },
+    parentEnv: { CUSTOM_FLAG: 'yes', HERMES_DESKTOP_DEV_SERVER: 'http://127.0.0.1:5174' },
     isWindows: false
   })!
 
   expect(inv.command).toBe('/opt/python/bin/python3')
   expect(inv.shell).toBe(false)
-  expect(inv.args).toEqual(['-P', '-m', 'iskra_cli.default_plugins', 'ensure', '--json', '--timeout', '120'])
-  expect(inv.env.ISKRA_HOME).toBe(path.join(tmpDir, 'home'))
+  expect(inv.args).toEqual(['-P', '-m', 'hermes_cli.default_plugins', 'ensure', '--json', '--timeout', '120'])
+  expect(inv.env.HERMES_HOME).toBe(path.join(tmpDir, 'home'))
   expect(inv.env.PYTHONPATH).toBe(root)
   expect(inv.env.PATH).toContain('/dev/bin')
   expect(inv.env.CUSTOM_FLAG).toBe('yes')
   expect(inv.env.GATEWAY_ON_ALL_ADAPTERS_DOWN).toBe('stay_alive')
-  expect(inv.env.ISKRA_DESKTOP_DEV_SERVER).toBeUndefined()
+  expect(inv.env.HERMES_DESKTOP_DEV_SERVER).toBeUndefined()
 })
 
 test('installed launcher backend uses --run-module and quotes Windows .cmd commands', () => {
   const cmdPath = 'C:\\Users\\John Doe\\AppData\\Local\\hermes\\bin\\hermes.cmd'
 
   const inv = buildDefaultPluginsPreflightInvocation(
-    { kind: 'command', command: cmdPath, shell: true, env: { ISKRA_RUNTIME_DIR: 'C:\\tools' } },
+    { kind: 'command', command: cmdPath, shell: true, env: { HERMES_RUNTIME_DIR: 'C:\\tools' } },
     { home: 'C:\\Users\\John Doe\\.hermes', parentEnv: {}, isWindows: true }
   )!
 
@@ -599,14 +599,14 @@ test('installed launcher backend uses --run-module and quotes Windows .cmd comma
   expect(inv.shell).toBe(true)
   expect(inv.args).toEqual([
     '--run-module',
-    'iskra_cli.default_plugins',
+    'hermes_cli.default_plugins',
     'ensure',
     '--json',
     '--timeout',
     '120'
   ])
-  expect(inv.env.ISKRA_HOME).toBe('C:\\Users\\John Doe\\.hermes')
-  expect(inv.env.ISKRA_RUNTIME_DIR).toBe('C:\\tools')
+  expect(inv.env.HERMES_HOME).toBe('C:\\Users\\John Doe\\.hermes')
+  expect(inv.env.HERMES_RUNTIME_DIR).toBe('C:\\tools')
 })
 
 test('preflight child observes the exact same env as runGatewayEnsure', async () => {
@@ -615,12 +615,12 @@ test('preflight child observes the exact same env as runGatewayEnsure', async ()
     `#!${process.execPath}
 const out = {
   argv: process.argv.slice(2),
-  ISKRA_HOME: process.env.ISKRA_HOME,
-  ISKRA_RUNTIME_DIR: process.env.ISKRA_RUNTIME_DIR,
+  HERMES_HOME: process.env.HERMES_HOME,
+  HERMES_RUNTIME_DIR: process.env.HERMES_RUNTIME_DIR,
   PATH: process.env.PATH,
   PYTHONUTF8: process.env.PYTHONUTF8,
   GATEWAY_ON_ALL_ADAPTERS_DOWN: process.env.GATEWAY_ON_ALL_ADAPTERS_DOWN,
-  ISKRA_DESKTOP_DEV_SERVER: process.env.ISKRA_DESKTOP_DEV_SERVER ?? null,
+  HERMES_DESKTOP_DEV_SERVER: process.env.HERMES_DESKTOP_DEV_SERVER ?? null,
   CUSTOM_VAR: process.env.CUSTOM_VAR
 }
 console.log(JSON.stringify(out))
@@ -631,14 +631,14 @@ console.log(JSON.stringify(out))
 
   const backendEnv = desktopBackendSpawnEnv({
     ...buildDesktopBackendEnv({ currentEnv: { PATH: process.env.PATH } }),
-    ISKRA_RUNTIME_DIR: path.join(tmpDir, 'tools')
+    HERMES_RUNTIME_DIR: path.join(tmpDir, 'tools')
   })
 
   const parentEnv = {
     PATH: process.env.PATH,
     CUSTOM_VAR: 'preserved',
-    ISKRA_DESKTOP_DEV_SERVER: 'http://127.0.0.1:5174',
-    ISKRA_HOME: '/wrong-inherited-home'
+    HERMES_DESKTOP_DEV_SERVER: 'http://127.0.0.1:5174',
+    HERMES_HOME: '/wrong-inherited-home'
   }
 
   const backend = { kind: 'command', command: dumpBin, args: ['gateway', 'ensure', '--json'], env: backendEnv, shell: false }
@@ -653,7 +653,7 @@ console.log(JSON.stringify(out))
   const { argv: preflightArgv, ...preflightEnv } = preflight.payload as Record<string, unknown>
   const { argv: gatewayArgv, ...gatewayEnv } = gatewayDump as Record<string, unknown>
 
-  expect(preflightArgv).toEqual(['--run-module', 'iskra_cli.default_plugins', 'ensure', '--json', '--timeout', '120'])
+  expect(preflightArgv).toEqual(['--run-module', 'hermes_cli.default_plugins', 'ensure', '--json', '--timeout', '120'])
   expect(gatewayArgv).toEqual(['gateway', 'ensure', '--json'])
   expect(preflightEnv).toEqual(gatewayEnv)
 })

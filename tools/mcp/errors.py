@@ -265,7 +265,7 @@ def _resolve_identity_header(server_name: str, config: dict):
         return _ignore("requires a non-empty 'name'")
     value_from = (raw.get("value_from") or "static").strip().lower()
     if value_from == "profile":
-        from iskra_cli.profiles import get_active_profile_name
+        from hermes_cli.profiles import get_active_profile_name
         return (name.strip(), get_active_profile_name())
     if value_from != "static":
         return _ignore("value_from must be 'static' or 'profile' (got %r)", value_from)
@@ -345,7 +345,7 @@ _SSE_BOUNDARY_CARRY = 3  # longest boundary ("\r\n\r\n") minus one byte
 
 
 def _shown_url(url: str) -> str:
-    """*url* for error text that reaches the model and ``iskra mcp test``: credential params masked."""
+    """*url* for error text that reaches the model and ``hermes mcp test``: credential params masked."""
     from agent.redact import redact_sensitive_text
     return redact_sensitive_text(url, redact_url_credentials=True)
 

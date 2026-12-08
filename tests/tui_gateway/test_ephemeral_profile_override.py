@@ -1,10 +1,10 @@
-"""Regression tests: profile ISKRA_HOME override in ephemeral agent threads (#50233).
+"""Regression tests: profile HERMES_HOME override in ephemeral agent threads (#50233).
 
 Why: normal prompt turns bind ``session['profile_home']`` via
 ``set_hermes_home_override`` before ``run_conversation`` so the turn runs against
 the correct profile home. The two ephemeral RPC paths — ``prompt.background`` and
 ``preview.restart`` — spawn a fresh ``AIAgent`` on a NEW thread, and the
-``ISKRA_HOME`` ContextVar set on the session-create thread does NOT propagate to
+``HERMES_HOME`` ContextVar set on the session-create thread does NOT propagate to
 those threads. Without an explicit re-bind, a background/preview-restart turn under
 a non-default profile would run against the wrong home. This module locks in:
 
@@ -25,7 +25,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from tui_gateway import server as srv
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 
 PROFILE_HOME = "/home/user/.hermes/profiles/work"
 
@@ -62,7 +62,7 @@ def override_calls():
     homes: list[str] = []  # get_hermes_home() as the ephemeral turn saw it
 
     def _run_conversation(*_a, **_kw):
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
         homes.append(str(get_hermes_home()))
         return {"final_response": "done"}
 

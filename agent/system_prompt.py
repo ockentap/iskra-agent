@@ -21,14 +21,14 @@ from agent.delegation_context import owned_kanban_task
 from agent.prompt_cache_scope import conversation_id
 from agent.prompt_builder import (
     DEFAULT_AGENT_IDENTITY, EXECUTION_GUIDANCE_MODELS, GOOGLE_MODEL_OPERATIONAL_GUIDANCE,
-    ISKRA_AGENT_HELP_GUIDANCE, ISKRA_AGENT_HELP_GUIDANCE_NO_SKILLS, KANBAN_GUIDANCE,
+    HERMES_AGENT_HELP_GUIDANCE, HERMES_AGENT_HELP_GUIDANCE_NO_SKILLS, KANBAN_GUIDANCE,
     PARALLEL_TOOL_CALL_GUIDANCE, PLATFORM_HINTS, SESSION_SEARCH_GUIDANCE,
     SKILLS_GUIDANCE, STEER_CHANNEL_NOTE, TASK_COMPLETION_GUIDANCE, TELEGRAM_RICH_MESSAGES_HINT,
     TOOL_USE_ENFORCEMENT_GUIDANCE, TOOL_USE_ENFORCEMENT_MODELS, drain_truncation_warnings,
 )
 from agent import prompt_builder as _pb
 from agent.runtime_cwd import resolve_agent_cwd, resolve_context_cwd
-from iskra_constants import get_default_hermes_root, get_hermes_home
+from hermes_constants import get_default_hermes_root, get_hermes_home
 from utils import is_truthy_value
 
 logger = logging.getLogger(__name__)
@@ -77,9 +77,9 @@ _TUI_EMBEDDED_PANE_CLARIFIER = (
 
 
 def _tui_embedded_pane_clarifier(hint: str) -> str:
-    """Append the desktop embedded-terminal clarifier when ``ISKRA_DESKTOP_TERMINAL``
+    """Append the desktop embedded-terminal clarifier when ``HERMES_DESKTOP_TERMINAL``
     is set (only the desktop's TUI PTY, never the chat backend). Idempotent."""
-    if not hint or _TUI_EMBEDDED_PANE_CLARIFIER in hint or not is_truthy_value(os.getenv("ISKRA_DESKTOP_TERMINAL")):
+    if not hint or _TUI_EMBEDDED_PANE_CLARIFIER in hint or not is_truthy_value(os.getenv("HERMES_DESKTOP_TERMINAL")):
         return hint
     return hint + _TUI_EMBEDDED_PANE_CLARIFIER
 
@@ -94,20 +94,20 @@ def _plugin_session_info(agent: Any) -> dict[str, str]:
     info.update(profile_name=_active_profile_name(agent, _ambient_plugin_profile_name), cwd=cwd,
                 conversation_id=conversation_id(agent))
     # The creating client's self-declared label ("" when none): plugin data only, never prompt text.
-    from iskra_cli.plugin_session import session_client
+    from hermes_cli.plugin_session import session_client
     client = session_client() or {}
     info.update(client=client.get("name", ""), client_version=client.get("version", ""))
     return info
 
 
 def _ambient_plugin_profile_name() -> str:
-    from iskra_cli.profiles import get_active_profile_name
+    from hermes_cli.profiles import get_active_profile_name
     return str(get_active_profile_name() or "default")
 
 
 def _active_profile_name(agent: Any, ambient) -> str:
     """Profile name from the agent's OWN home, else *ambient()*; "default" on any
-    failure. Ambient resolution misreports on threads that lost the ISKRA_HOME
+    failure. Ambient resolution misreports on threads that lost the HERMES_HOME
     ContextVar, which is why the agent's home is preferred."""
     try:
         home = _agent_home(agent)
@@ -128,7 +128,7 @@ def _frozen_plugin_prompt_sections(agent: Any) -> tuple:
         rendered = _restore_plugin_prompt_sections(stored_prompt)
     else:
         try:
-            from iskra_cli.plugins import render_system_prompt_sections
+            from hermes_cli.plugins import render_system_prompt_sections
             rendered = tuple(render_system_prompt_sections(_plugin_session_info(agent)))
         except Exception as exc:
             rendered = getattr(agent, "_plugin_system_prompt_sections_previous", None)
@@ -145,7 +145,7 @@ def _restore_plugin_prompt_sections(prompt: str) -> tuple:
     """Recover frozen section bytes from the persisted full prompt.  Only the
     exact canonical container emitted by core is accepted — user/project text
     may resemble a frame."""
-    from iskra_cli.plugins import (
+    from hermes_cli.plugins import (
         MAX_SYSTEM_PROMPT_SECTION_CHARS, PLUGIN_SECTIONS_END, PLUGIN_SECTIONS_START,
         RenderedPluginSystemPromptSection, format_system_prompt_sections,
     )
@@ -174,7 +174,7 @@ def restore_plugin_prompt_sections(agent: Any, prompt: str) -> None:
 
 
 def _plugin_section_blocks(sections: tuple, position: str) -> list[str]:
-    from iskra_cli.plugins import format_system_prompt_sections
+    from hermes_cli.plugins import format_system_prompt_sections
     block = format_system_prompt_sections([s for s in sections if s.position == position])
     return [block] if block else []
 
@@ -235,7 +235,7 @@ def _session_start_like(agent: Any, now: Any) -> Any:
 
 def _agent_home(agent: Any) -> Optional[Path]:
     """The agent's OWN profile home, or None to use ambient resolution.
-    A bound ISKRA_HOME ContextVar override wins (the gateway multiplexes
+    A bound HERMES_HOME ContextVar override wins (the gateway multiplexes
     profiles over one shared session DB and binds the home per turn); else the
     profile home of the agent's store — ground truth on threads that lost the
     ContextVar, where ambient resolution would leak the launch profile.
@@ -250,7 +250,7 @@ def _agent_home(agent: Any) -> Optional[Path]:
     back to the launch home and leaked the default profile's skills/identity into a bot prompt.
     """
     try:
-        from iskra_constants import get_hermes_home_override
+        from hermes_constants import get_hermes_home_override
         override = get_hermes_home_override()
         if override:
             return Path(override)
@@ -279,7 +279,7 @@ def _profile_name_for_home(home: Path) -> str:
     profile session the ambient home IS the profile dir, so every profile
     would misreport as "default"."""
     try:
-        from iskra_constants import get_default_hermes_root
+        from hermes_constants import get_default_hermes_root
         rel = home.resolve().relative_to((get_default_hermes_root() / "profiles").resolve())
         return rel.parts[0] if rel.parts else "default"
     except (ValueError, OSError):
@@ -331,7 +331,7 @@ def _skills_prompt(agent: Any) -> str:
 
 def _auto_load_parts(agent: Any) -> list[str]:
     """``skills.auto_load`` blocks, resolved once per agent lifecycle (config, skill files and
-    ISKRA_IGNORE_RULES are read on the first build only) so the prompt stays byte-stable
+    HERMES_IGNORE_RULES are read on the first build only) so the prompt stays byte-stable
     across model switches, compression and static-prefix restoration.
 
     Same gate as ``_skills_prompt``: nothing without the skills toolset, and nothing for agents that skip
@@ -343,7 +343,7 @@ def _auto_load_parts(agent: Any) -> list[str]:
     if not getattr(agent, "_auto_load_skills_resolved", False):
         result: tuple[str, list[str], list[str]] = ("", [], [])
         try:
-            if not is_truthy_value(os.environ.get("ISKRA_IGNORE_RULES")):
+            if not is_truthy_value(os.environ.get("HERMES_IGNORE_RULES")):
                 from agent.skill_commands import build_auto_load_prompt
                 result = build_auto_load_prompt(task_id=getattr(agent, "session_id", None), home_override=_agent_home(agent))
             if result[2]:
@@ -440,7 +440,7 @@ def _default_platform_hint(platform_key: str, tool_names: Any = ()) -> str:
             if _entry is None:
                 # A prompt can be built before anything ran plugin discovery (direct builders,
                 # one-shot callers); the hint lives on the plugin's entry, so discover (idempotent).
-                from iskra_cli.plugins import discover_plugins
+                from hermes_cli.plugins import discover_plugins
                 discover_plugins()
                 _entry = platform_registry.get(platform_key)
             hint = (_entry and _entry.platform_hint) or ""
@@ -465,7 +465,7 @@ def _cron_delivery_hint(agent: Any) -> str:
     into the session ContextVar before the agent runs (same seam ``send_message`` routes by).
     """
     from gateway.session_context import get_session_env
-    deliver_key = get_session_env("ISKRA_CRON_AUTO_DELIVER_PLATFORM", "").lower().strip()
+    deliver_key = get_session_env("HERMES_CRON_AUTO_DELIVER_PLATFORM", "").lower().strip()
     if not deliver_key or deliver_key == "cron":
         return ""
     hint = _resolve_platform_hint(
@@ -493,7 +493,7 @@ def _telegram_rich_messages_enabled() -> bool:
     adapter uses (top-level ``platforms.telegram.extra`` overrides
     ``gateway.platforms.telegram.extra`` at the leaf). False on any read failure."""
     try:
-        from iskra_cli.config import load_config_readonly
+        from hermes_cli.config import load_config_readonly
         _cfg = load_config_readonly()
         _gw = (((_cfg.get("gateway") or {}).get("platforms") or {}).get("telegram") or {}).get("extra")
         _top = ((_cfg.get("platforms") or {}).get("telegram") or {}).get("extra")
@@ -507,7 +507,7 @@ def _zone_bits(now: Any, tz: Any) -> list[str]:
     """IANA key, abbreviation (if different) and UTC offset — all constant for
     the day, so the byte-stable date line stays cacheable."""
     _iana = getattr(tz, "key", None)
-    from iskra_time import safe_strftime
+    from hermes_time import safe_strftime
     _abbrev = safe_strftime(now, "%Z")
     _offset = safe_strftime(now, "%z")  # '-0400' -> 'UTC-04:00'
     bits = [_iana] if _iana else []
@@ -522,7 +522,7 @@ def _timestamp_line(agent: Any) -> str:
     """Date-only so the prompt is byte-stable for the day; zone + offset so
     tools needn't guess EST vs EDT. Long-lived sessions get an "as of" line on
     rebuild days (the cache prefix is already invalidated at that boundary)."""
-    from iskra_time import get_timezone as _hermes_tz, now as _hermes_now, safe_strftime
+    from hermes_time import get_timezone as _hermes_tz, now as _hermes_now, safe_strftime
     now = _hermes_now()
     _bits = _zone_bits(now, _hermes_tz())
     _zone_suffix = f" ({', '.join(_bits)})" if _bits else ""
@@ -784,13 +784,13 @@ def build_system_prompt_parts(agent: Any, system_message: Optional[str] = None) 
     # hermes-agent skill installed, so the variant is chosen after the skills
     # index is built; this slot holds its position.
     _help_guidance_slot = len(stable_parts)
-    stable_parts.append(ISKRA_AGENT_HELP_GUIDANCE_NO_SKILLS)
+    stable_parts.append(HERMES_AGENT_HELP_GUIDANCE_NO_SKILLS)
     stable_parts.extend(_guidance_parts(agent))
     skills_prompt = _skills_prompt(agent)
     # Skill-pointer variant requires BOTH skill_view AND the bundled agent skill
     # in the rendered index (pure string check — inherits the index's stability).
-    if "skill_view" in (agent.valid_tool_names or set()) and re.search(r"(?m)^\s*-\s*(?:iskra|hermes)-agent\b", skills_prompt):
-        stable_parts[_help_guidance_slot] = ISKRA_AGENT_HELP_GUIDANCE
+    if "skill_view" in (agent.valid_tool_names or set()) and re.search(r"(?m)^\s*-\s*(?:hermes|hermes)-agent\b", skills_prompt):
+        stable_parts[_help_guidance_slot] = HERMES_AGENT_HELP_GUIDANCE
     stable_parts.extend(_alibaba_identity_part(agent))
     # Pinned skills are per-agent constants (resolved once), so they live in the stable prefix.
     stable_parts.extend(_auto_load_parts(agent))

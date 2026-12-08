@@ -16,12 +16,12 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
-from iskra_cli.home_data_layout import (
-    CREDENTIAL_STORE_DIRS, ISKRA_PROTECTED_SUBPATHS, HOME_ENV_FILES, SECRET_CACHE_STORES)
+from hermes_cli.home_data_layout import (
+    CREDENTIAL_STORE_DIRS, HERMES_PROTECTED_SUBPATHS, HOME_ENV_FILES, SECRET_CACHE_STORES)
 from hermes_platform.host.facts import os_family
 
 
-# The bundled google-workspace skill's OAuth stores at the ISKRA_HOME root: the live refresh token,
+# The bundled google-workspace skill's OAuth stores at the HERMES_HOME root: the live refresh token,
 # the OAuth client secret and the in-flight PKCE exchange state. Only the skill's own scripts touch
 # them (direct file I/O, never through these guards); tools.credential_files still mounts the two
 # the skill declares in required_credential_files.
@@ -29,17 +29,17 @@ GOOGLE_WORKSPACE_CREDENTIAL_FILES = ("google_token.json", "google_client_secret.
 
 
 def _constants_path(getter_name: str) -> Path:
-    """Call ``iskra_constants.<getter_name>()`` (local import avoids cycles); ``~/.hermes`` on any failure."""
+    """Call ``hermes_constants.<getter_name>()`` (local import avoids cycles); ``~/.hermes`` on any failure."""
     try:
-        import iskra_constants
+        import hermes_constants
 
-        return getattr(iskra_constants, getter_name)()
+        return getattr(hermes_constants, getter_name)()
     except Exception:
         return Path(os.path.expanduser("~/.hermes"))
 
 
 def _hermes_home_path() -> Path:
-    """Active ISKRA_HOME (profile-aware). Tests monkeypatch this name."""
+    """Active HERMES_HOME (profile-aware). Tests monkeypatch this name."""
     return _constants_path("get_hermes_home")
 
 
@@ -49,10 +49,10 @@ def _hermes_root_path() -> Path:
 
 
 def _hermes_dirs() -> list[Path]:
-    """Resolved active ISKRA_HOME and global root, deduplicated.
+    """Resolved active HERMES_HOME and global root, deduplicated.
 
     Both are checked so credential stores at <root>/... stay guarded when
-    running under a profile (ISKRA_HOME = <root>/profiles/<name>).
+    running under a profile (HERMES_HOME = <root>/profiles/<name>).
     """
     return list(dict.fromkeys(_resolve_each((_hermes_home_path(), _hermes_root_path()))))
 
@@ -121,7 +121,7 @@ def _resolve_target(path: str) -> Optional[Path]:
 def _guard_homes(path: str = "") -> set[str]:
     """Every home the write guards must cover. Process ``~`` alone is wrong whenever the
     process HOME is not the OS user's real home — ``TERMINAL_HOME_MODE=profile``,
-    containers, and spawned workers pin ``HOME`` to ``{ISKRA_HOME}/home``, which leaves
+    containers, and spawned workers pin ``HOME`` to ``{HERMES_HOME}/home``, which leaves
     the real home's credential paths unguarded against absolute-path writes while file
     tools happily write there (and ``_expand_tilde`` may route ``~`` to yet another
     home). Deny/approval lists are built over the union: process home, real home,
@@ -129,7 +129,7 @@ def _guard_homes(path: str = "") -> set[str]:
     account's home, which joins the set so ``~root/.ssh/authorized_keys`` stays denied."""
     homes = {os.path.expanduser("~")}
     with suppress(Exception):
-        from iskra_constants import get_real_home, get_subprocess_home, _profile_home_path
+        from hermes_constants import get_real_home, get_subprocess_home, _profile_home_path
 
         for candidate in (get_real_home(), get_subprocess_home(), _profile_home_path()):
             if candidate:
@@ -183,7 +183,7 @@ def _homes_and_resolved(path: str) -> tuple[set[str], str]:
 #   * ``\\\\?\\GLOBALROOT...`` — re-entry into the NT namespace.
 #
 # Plain drive-letter extended-length paths (``\\\\?\\C:\\...``) stay ALLOWED:
-# they are a routine local form (see iskra_cli/windows_ssh_runtime.py) and
+# they are a routine local form (see hermes_cli/windows_ssh_runtime.py) and
 # carry no remote-auth trigger. Plain UNC shares (``\\\\server\\share``) are
 # also unchanged here — blocking ordinary UNC reads is a policy question,
 # not part of this namespace-bypass guard.
@@ -274,7 +274,7 @@ def build_write_denied_paths(home: str) -> set[str]:
         (".ssh", "authorized_keys"), (".ssh", "id_rsa"), (".ssh", "id_ed25519"),
         *((name,) for name in HOME_CREDENTIAL_FILES),
     )
-    # Secret material under ISKRA_HOME, on the active profile, every sibling profile
+    # Secret material under HERMES_HOME, on the active profile, every sibling profile
     # and the global root: overwriting the root .env leaks credentials across every profile that
     # inherits it, and the root Anthropic PKCE store is still read by default /
     # non-profile sessions when a profile is active. google_oauth.json is an OAuth
@@ -297,11 +297,11 @@ def build_write_denied_paths(home: str) -> set[str]:
     return {os.path.realpath(p) for p in paths}
 
 
-# Home-root single-file credential stores. Also hidden by the dashboard Files API (iskra_cli.web_routers.files);
+# Home-root single-file credential stores. Also hidden by the dashboard Files API (hermes_cli.web_routers.files);
 # agent/redact.py treats a read of one as secret-bearing output. ``_netrc`` is the name curl and git use on Windows.
 HOME_CREDENTIAL_FILES = (".netrc", "_netrc", ".pgpass", ".npmrc", ".pypirc", ".git-credentials")
 
-# Home-relative credential directories (POSIX paths). Also dropped from profile exports (iskra_cli.profiles)
+# Home-relative credential directories (POSIX paths). Also dropped from profile exports (hermes_cli.profiles)
 # and hidden by the dashboard Files API.
 HOME_CREDENTIAL_DIRS = (".ssh", ".aws", ".gnupg", ".kube", ".docker", ".azure", ".config/gh", ".config/gcloud")
 
@@ -334,9 +334,9 @@ def build_write_denied_prefixes(home: str) -> list[str]:
 
 
 def get_safe_write_roots() -> set[str]:
-    """Resolved ISKRA_WRITE_SAFE_ROOT paths (``os.pathsep``-separated list)."""
+    """Resolved HERMES_WRITE_SAFE_ROOT paths (``os.pathsep``-separated list)."""
     roots: set[str] = set()
-    for path in filter(None, os.getenv("ISKRA_WRITE_SAFE_ROOT", "").split(os.pathsep)):
+    for path in filter(None, os.getenv("HERMES_WRITE_SAFE_ROOT", "").split(os.pathsep)):
         with suppress(OSError, ValueError):
             roots.add(os.path.realpath(os.path.expanduser(path)))
     return roots
@@ -396,7 +396,7 @@ def _classify_resolved_write_denial(homes: set[str], resolved: str) -> Optional[
     # Only ``~/.ssh/config`` skips the credential deny (so the ``.ssh/`` prefix doesn't swallow it)
     # and reaches the approval prompt. Shell rc files need no exemption, and granting one would let
     # ``~/.bashrc`` -> ``~/.ssh/authorized_keys`` turn the credential deny into a shell_rc_write
-    # prompt. The protected-subpath and ISKRA_WRITE_SAFE_ROOT checks below still apply.
+    # prompt. The protected-subpath and HERMES_WRITE_SAFE_ROOT checks below still apply.
     key = deny_key(resolved)
     ssh_configs = {deny_key(os.path.realpath(os.path.join(home, ".ssh", "config"))) for home in homes}
     if key not in ssh_configs and any(
@@ -407,7 +407,7 @@ def _classify_resolved_write_denial(homes: set[str], resolved: str) -> Optional[
         return "credential"
 
     for base in _credential_store_dirs():
-        for sub in ISKRA_PROTECTED_SUBPATHS:
+        for sub in HERMES_PROTECTED_SUBPATHS:
             with suppress(Exception):
                 if deny_path_under(resolved, os.path.realpath(os.path.join(str(base), *sub.split("/")))):
                     return "credential"
@@ -431,7 +431,7 @@ def get_write_denied_error(path: str, *, verb: str = "Write", entry: bool = Fals
     if denial == "safe_root":
         roots_display = os.pathsep.join(sorted(get_safe_write_roots()))
         return (
-            f"{verb} denied: '{path}' is outside ISKRA_WRITE_SAFE_ROOT "
+            f"{verb} denied: '{path}' is outside HERMES_WRITE_SAFE_ROOT "
             f"({roots_display}). Unset the variable or add this path's directory prefix."
         )
     if denial == "nt_namespace":
@@ -468,7 +468,7 @@ _DID_SUFFIX = (
     " (Defense-in-depth — not a security boundary; the terminal tool can still bypass.)"
 )
 
-# Exact-file credential stores under ISKRA_HOME / <root>. The agent never
+# Exact-file credential stores under HERMES_HOME / <root>. The agent never
 # needs these directly — provider tools consume them through internal channels.
 _CREDENTIAL_FILE_NAMES = (
     "auth.json", "auth.json.corrupt", "auth.lock", ".anthropic_oauth.json", *HOME_ENV_FILES,
@@ -477,7 +477,7 @@ _CREDENTIAL_FILE_NAMES = (
     *GOOGLE_WORKSPACE_CREDENTIAL_FILES,
 )
 
-# Directory-prefix read denies under ISKRA_HOME / <root>: (subdir, message for
+# Directory-prefix read denies under HERMES_HOME / <root>: (subdir, message for
 # the directory itself, message for a file inside). browser-profile/ is a copy
 # of the user's Cookies / Login Data — the same credential class as auth.json.
 _READ_DENIED_DIRS = (
@@ -547,7 +547,7 @@ def get_read_block_error(path: str) -> Optional[str]:
 
     Blocked: device/fd/proc files that hang reads or leak process state (``/dev/zero``,
     ``/proc/<pid>/environ``; the literal path and the one it resolves to), internal skill-hub
-    caches (prompt-injection carriers), credential stores under ISKRA_HOME, every profile home and
+    caches (prompt-injection carriers), credential stores under HERMES_HOME, every profile home and
     the global root (exact files, plus anything under ``mcp-tokens/``, ``browser-profile/``,
     ``vault/`` and ``webapp/``), and project-local ``.env`` files anywhere on disk (``.env.example`` is the documented-shape substitute).
 
@@ -617,7 +617,7 @@ def raise_if_read_blocked(path: str) -> None:
 
 
 def _resolve_active_profile_name() -> str:
-    """Active profile name from ISKRA_HOME: ``~/.hermes`` -> ``"default"``,
+    """Active profile name from HERMES_HOME: ``~/.hermes`` -> ``"default"``,
     ``~/.hermes/profiles/X`` -> ``"X"``; ``"default"`` on any resolution failure."""
     try:
         parts = _hermes_home_path().resolve().relative_to(_hermes_root_path().resolve() / "profiles").parts
@@ -628,7 +628,7 @@ def _resolve_active_profile_name() -> str:
 
 # --- Sandbox-mirror write guard ---
 # Non-local terminal backends bind a sandbox-local dir to the container's $HOME:
-#   <ISKRA_HOME>/profiles/<name>/sandboxes/<backend>/<task>/home/.hermes/...
+#   <HERMES_HOME>/profiles/<name>/sandboxes/<backend>/<task>/home/.hermes/...
 # A host-side write there lands on a mirror the host never reads: silent success,
 # divergent copies. Path-shape-only detection, independent of the active profile;
 # the inner-container case (bind mount strips the prefix) is classify_container_mirror_target.
@@ -679,7 +679,7 @@ def get_sandbox_mirror_warning(path: str) -> Optional[str]:
         classify_sandbox_mirror_target(path),
         "a per-task mirror created by a non-local terminal backend (docker/daytona/etc.). "
         "Writes here land on a copy that the host Hermes process never reads — the "
-        "authoritative file is likely {inner_path!r} under the real ISKRA_HOME.",
+        "authoritative file is likely {inner_path!r} under the real HERMES_HOME.",
         "this guard after explicit user direction, retry the call",
     )
 
@@ -701,6 +701,6 @@ def get_container_mirror_warning(path: str, mirror_prefix: str | None = None) ->
         classify_container_mirror_target(path, mirror_prefix),
         "the container's bind-mounted home — a per-task mirror that the host Hermes "
         "process never reads. The authoritative file is {inner_path!r} under "
-        "the real ISKRA_HOME.",
+        "the real HERMES_HOME.",
         "after explicit user direction, retry",
     )

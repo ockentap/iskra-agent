@@ -1,4 +1,4 @@
-"""Once ``iskra update`` has committed the new code, the update never fails (contract C3).
+"""Once ``hermes update`` has committed the new code, the update never fails (contract C3).
 
 One real HEAD install (``_git_world``: the real ``scripts/install.sh`` over real smart HTTP, every
 command in a ``bwrap`` sandbox) is shared by the cells. Each cell publishes a hostile upstream
@@ -11,7 +11,7 @@ release and breaks something that runs AFTER the checkout moved, for real:
     (``_config_version`` lowered by one): one failed step must not skip later independent ones.
 (b) a gateway that refuses to restart: a credential-free, platform-less (cron-only) ``hermes
     gateway run`` lives in the same PID namespace as the updater (``handoff._nshost``). The release
-    makes ``iskra_cli.gateway.run_gateway`` exit 1 before booting while
+    makes ``hermes_cli.gateway.run_gateway`` exit 1 before booting while
     ``$HOME/.e2e-break-gateway-boot`` exists. The updater drains the OLD gateway (pre-update code,
     no fault) and its relaunch boots the NEW code, which refuses to start: the restart fails for real,
     no gateway serves the new commit. Removing the toggle and updating again must retry the owed
@@ -21,15 +21,15 @@ release and breaks something that runs AFTER the checkout moved, for real:
     update runs in the shared namespace; once the slow build started, every process born after the
     update was spawned is SIGSTOPped then SIGKILLed (that is the whole update tree, including a
     completion child in its own session or reparented to the namespace init).
-(d) a sticky profile (``iskra profile use e2epost``) must not move update.log / update receipts off
-    the root iskra home, and ``iskra logs update`` under that profile reads the root's update.log;
-    pm's own sync receipts stay where pm writes them and ``iskra pm status`` there still shows them.
+(d) a sticky profile (``hermes profile use e2epost``) must not move update.log / update receipts off
+    the root hermes home, and ``hermes logs update`` under that profile reads the root's update.log;
+    pm's own sync receipts stay where pm writes them and ``hermes pm status`` there still shows them.
 (e) the dependency sync fails after the tree moved (contract amendment A6): the release's
     ``pm.client.ensure_tools_for_sync`` raises while ``$HOME/.e2e-break-deps-sync`` exists; it runs in
     the completion bootstrap from the NEW tree, after the checkout moved. Exit 0, a ``dependencies``
     follow-up, the tail obligation armed; the next update completes it.
 (f) Ctrl-C after the commit point: SIGINT (what a terminal's Ctrl-C delivers to the foreground
-    ``iskra update``; the completion child runs in its own session) while the slow web build runs.
+    ``hermes update``; the completion child runs in its own session) while the slow web build runs.
     The user must read that the new code is in place and the rest is owed, never a failure.
 
 What is asserted is what the user sees: the exit code, ``⚠`` lines, the receipt at
@@ -54,7 +54,7 @@ from typing import Iterator
 
 import pytest
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 from tests.e2e.core.upgrade import _helpers as H
 from tests.e2e.core.upgrade import _install_helpers as I
 from tests.e2e.core.upgrade.git import _git_world as G
@@ -114,8 +114,8 @@ _HOSTILE_DEPS = f"""    {_DEPS_MARK}
 
 @pytest.fixture(scope="module")
 def w() -> Iterator[G.World]:
-    """A SHORT root (the gateway's AF_UNIX control socket lives under ``$ISKRA_HOME``; pytest's deep
-    ``tmp_path`` overflows ``sun_path``). Set ``ISKRA_E2E_KEEP_ROOT=1`` to keep it for a post-mortem."""
+    """A SHORT root (the gateway's AF_UNIX control socket lives under ``$HERMES_HOME``; pytest's deep
+    ``tmp_path`` overflows ``sun_path``). Set ``HERMES_E2E_KEEP_ROOT=1`` to keep it for a post-mortem."""
     base = os.environ.get("TMPDIR") or tempfile.gettempdir()
     root = Path(tempfile.mkdtemp(prefix="hp", dir=base))
     try:
@@ -123,7 +123,7 @@ def w() -> Iterator[G.World]:
             _edit_config(world, lambda cfg: cfg.update(updates={**(cfg.get("updates") or {}), "check": False}))
             yield world
     finally:
-        if not os.environ.get("ISKRA_E2E_KEEP_ROOT"):
+        if not os.environ.get("HERMES_E2E_KEEP_ROOT"):
             shutil.rmtree(root, ignore_errors=True)
 
 
@@ -253,14 +253,14 @@ def _publish_web_release(w: G.World, tag: str) -> str:
 
 
 def _publish_gateway_fault_release(w: G.World, tag: str) -> str:
-    """A release whose ``iskra gateway run`` refuses to boot while the toggle exists."""
-    text = _head_file(w, "iskra_cli/gateway.py")
+    """A release whose ``hermes gateway run`` refuses to boot while the toggle exists."""
+    text = _head_file(w, "hermes_cli/gateway.py")
     if _GATEWAY_MARK not in text:
         m = re.search(r"^def run_gateway\(.*?\):\n    \"\"\".*?\"\"\"\n", text, re.DOTALL | re.MULTILINE)
-        assert m, "premise: iskra_cli/gateway.py has no run_gateway() with a docstring to inject after"
+        assert m, "premise: hermes_cli/gateway.py has no run_gateway() with a docstring to inject after"
         text = text[:m.end()] + _HOSTILE_GATEWAY + text[m.end():]
     return w.publish(f"release: e2e hostile post gateway {tag}", {
-        "iskra_cli/gateway.py": text,
+        "hermes_cli/gateway.py": text,
         f"docs/e2e-hostile-post-{tag}.txt": f"release {tag}\n",
     })
 
@@ -351,7 +351,7 @@ def test_failed_web_build_after_commit_is_a_followup_not_a_failed_update(w):
     _clear_toggles(w)
     latest = _config_version(w)
     if latest is None:
-        from iskra_cli.config_defaults import DEFAULT_CONFIG
+        from hermes_cli.config_defaults import DEFAULT_CONFIG
 
         latest = int(DEFAULT_CONFIG["_config_version"])
     owed = latest - 1
@@ -372,7 +372,7 @@ def test_failed_web_build_after_commit_is_a_followup_not_a_failed_update(w):
 
     assert w.head() == target, f"premise: the release never committed, so this is no post-commit cell:\n{diag}"
     assert WEB_FAULT_TEXT in out + log, f"premise: the hostile web build never ran (web UI not seen stale?):\n{diag}"
-    assert cp.returncode == 0, f"the code committed, yet a failed web build failed `iskra update`:\n{diag}"
+    assert cp.returncode == 0, f"the code committed, yet a failed web build failed `hermes update`:\n{diag}"
     assert _warn_lines(out), f"the failed web build was not surfaced with a ⚠ line:\n{diag}"
     assert rec.get("outcome") == "success", f"receipt outcome is not success after the commit:\n{diag}"
     assert "build" in _followup_steps(rec), f"receipt followups do not name the failed `build` step:\n{diag}"
@@ -388,7 +388,7 @@ def test_failed_web_build_after_commit_is_a_followup_not_a_failed_update(w):
     assert cp.returncode == 0 and w.head() == target, f"the healing update failed:\n{diag}"
     assert not _followups(rec), f"the healing update still reports followups:\n{diag}"
     assert not _pending_markers(w), f"the healing update left the completion obligation armed:\n{diag}"
-    assert (w.checkout / "iskra_cli" / "web_dist" / "index.html").is_file(), \
+    assert (w.checkout / "hermes_cli" / "web_dist" / "index.html").is_file(), \
         f"the healing update did not build the web UI:\n{diag}"
 
 
@@ -419,11 +419,11 @@ def test_gateway_that_cannot_reboot_is_an_owed_restart_not_a_failed_update(w):
             facts = _facts(w, cp, gateway_before=f"pid {ident.get('pid')} sha {before_sha[:12]} (spawned {gw})",
                            identify_after=_identify(w), obligation_after_update=obligation_after_update)
             diag = (facts + w.diag(cp) + "\n--- gateway logs ---\n" + _gateway_logs(w)[-6000:]
-                    + "\n--- sandbox ---\n" + host.ps_text() + "\n--- iskra status ---\n" + G.output(status)[-3000:])
+                    + "\n--- sandbox ---\n" + host.ps_text() + "\n--- hermes status ---\n" + G.output(status)[-3000:])
 
             assert w.head() == target, f"premise: the release never committed:\n{diag}"
             assert not _serving(w, target), f"premise: a gateway serves the new commit; the restart fault never fired:\n{diag}"
-            assert cp.returncode == 0, f"the code committed, yet a failed gateway restart failed `iskra update`:\n{diag}"
+            assert cp.returncode == 0, f"the code committed, yet a failed gateway restart failed `hermes update`:\n{diag}"
             assert _warn_lines(out), f"the failed gateway restart was not surfaced with a ⚠ line:\n{diag}"
             assert rec.get("outcome") == "success", f"receipt outcome is not success after the commit:\n{diag}"
             assert "gateway_restart" in _followup_steps(rec), \
@@ -443,7 +443,7 @@ def test_gateway_that_cannot_reboot_is_an_owed_restart_not_a_failed_update(w):
             status = _ns_cli(host, w, "status", timeout=300)
             diag = (_facts(w, cp, identify_after=_identify(w)) + w.diag(cp) + "\n--- gateway logs ---\n"
                     + _gateway_logs(w)[-6000:] + "\n--- sandbox ---\n" + host.ps_text()
-                    + "\n--- iskra status ---\n" + G.output(status)[-3000:])
+                    + "\n--- hermes status ---\n" + G.output(status)[-3000:])
             assert cp.returncode == 0, f"the retrying update failed:\n{diag}"
             assert served, f"the retry did not relaunch the paused gateway on {target[:12]}:\n{diag}"
             assert OWED_RESTART not in G.output(status), \
@@ -550,14 +550,14 @@ def test_sticky_profile_update_logs_and_receipts_land_in_the_root_home(w):
             f"pm's sync receipt for this update is missing from the profile home {prof_receipts}:\n{diag}"
         pm_cp = w.sb.cli("pm", "status", timeout=300)
         assert pm_cp.returncode == 0 and json.loads(pm_cp.stdout).get("update_id") == rec.get("update_id"), \
-            f"`iskra pm status` under the profile does not show this run's newest receipt:\n{H.describe(pm_cp)}\n{diag}"
+            f"`hermes pm status` under the profile does not show this run's newest receipt:\n{H.describe(pm_cp)}\n{diag}"
         assert log1 > log0, f"the root update.log did not grow:\n{diag}"
         assert rec.get("update_id") != prev.get("update_id") and rec.get("outcome") == "success", \
             f"root latest.json is not this run's success:\n{diag}"
-        # The readers follow the writers: `iskra logs update` under the profile shows the root log.
+        # The readers follow the writers: `hermes logs update` under the profile shows the root log.
         logs_cp = w.sb.cli("logs", "update", "-n", "400", timeout=300)
-        assert logs_cp.returncode == 0 and "iskra update started" in G.output(logs_cp), \
-            f"`iskra logs update` under the sticky profile does not show the root update.log:\n{H.describe(logs_cp)}\n{diag}"
+        assert logs_cp.returncode == 0 and "hermes update started" in G.output(logs_cp), \
+            f"`hermes logs update` under the sticky profile does not show the root update.log:\n{H.describe(logs_cp)}\n{diag}"
     finally:
         w.sb.cli("profile", "use", "default", timeout=300)
 
@@ -577,7 +577,7 @@ def test_dependency_sync_failure_after_commit_is_a_followup_not_a_failed_update(
 
     assert w.head() == target, f"premise: the release never committed, so this is no post-commit cell:\n{diag}"
     assert DEPS_FAULT_TEXT in out, f"premise: the hostile dependency sync never ran:\n{diag}"
-    assert cp.returncode == 0, f"the code committed, yet a failed dependency sync failed `iskra update`:\n{diag}"
+    assert cp.returncode == 0, f"the code committed, yet a failed dependency sync failed `hermes update`:\n{diag}"
     assert any(DEPS_OWED in line for line in _warn_lines(out)), \
         f"no ⚠ line says the dependencies are not installed yet:\n{diag}"
     assert rec.get("outcome") == "success", f"receipt outcome is not success after the commit:\n{diag}"

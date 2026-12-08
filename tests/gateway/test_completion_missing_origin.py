@@ -20,7 +20,7 @@ async def test_completion_uses_logical_owner_after_route_restore(tmp_path, monke
     from gateway.session_authority import SessionAuthority, initialize_session_authority
     from gateway.session_automation import completion_admission
     from gateway.session_ingress_context import native_callback
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     from plugins.platforms.discord.adapter import DiscordAdapter
     from plugins.platforms.telegram.adapter import TelegramAdapter
     from tests.gateway.test_completion_admission import pending

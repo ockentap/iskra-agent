@@ -11,14 +11,14 @@ import { CDP, sleep } from './perf/lib/cdp.mjs'
 import { shownStartupTitlesExpression, startupScreenFailures } from './smoke-browser-host-screens.mjs'
 import { ViewportTab } from './smoke-browser-host-tab.mjs'
 
-const url = process.env.ISKRA_BROWSER_HOST_URL || process.argv[2] || 'http://127.0.0.1:9120/'
-const allowGatewayFailure = process.env.ISKRA_BROWSER_ALLOW_GATEWAY_FAILURE === '1'
-const requireTerminal = process.env.ISKRA_BROWSER_REQUIRE_TERMINAL === '1'
+const url = process.env.HERMES_BROWSER_HOST_URL || process.argv[2] || 'http://127.0.0.1:9120/'
+const allowGatewayFailure = process.env.HERMES_BROWSER_ALLOW_GATEWAY_FAILURE === '1'
+const requireTerminal = process.env.HERMES_BROWSER_REQUIRE_TERMINAL === '1'
 // The gateway serving the page is already up, so its socket opens shortly after the shell paints.
 const GATEWAY_SOCKET_TIMEOUT_MS = 30_000
 
 function findExecutable() {
-  const explicit = process.env.ISKRA_BROWSER_EXECUTABLE?.trim()
+  const explicit = process.env.HERMES_BROWSER_EXECUTABLE?.trim()
   if (explicit) return explicit
 
   const candidates =
@@ -39,7 +39,7 @@ function findExecutable() {
     }
   }
 
-  throw new Error('No Chromium-compatible browser found; set ISKRA_BROWSER_EXECUTABLE')
+  throw new Error('No Chromium-compatible browser found; set HERMES_BROWSER_EXECUTABLE')
 }
 
 const ignoredConsoleError = text =>
@@ -112,7 +112,7 @@ const stateExpression = `(() => {
   ]
   const text = document.body.innerText || ''
   return {
-    authRequired: window.__ISKRA_AUTH_REQUIRED__ === true,
+    authRequired: window.__HERMES_AUTH_REQUIRED__ === true,
     bodyScrollWidth: document.body.scrollWidth,
     bridge: Boolean(window.hermesDesktop),
     clientWidth: document.documentElement.clientWidth,
@@ -122,7 +122,7 @@ const stateExpression = `(() => {
     rootError: text.includes('Something broke in the interface'),
     scrollWidth: document.documentElement.scrollWidth,
     startupTitles: ${shownStartupTitlesExpression},
-    privateSession: window.__ISKRA_UI_SURFACE__ === 'webapp',
+    privateSession: window.__HERMES_UI_SURFACE__ === 'webapp',
     title: document.title
   }
 })()`

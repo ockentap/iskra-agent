@@ -78,7 +78,7 @@ def ident(epoch: Any, sequence: Any = 1, *, generation: Any = 0, execution_id: A
 def worker_birth() -> float:
     import psutil
 
-    from iskra_cli.process_identity import worker_birth as birth
+    from hermes_cli.process_identity import worker_birth as birth
 
     return birth(psutil.Process(os.getpid()))
 

@@ -2,7 +2,7 @@
 
 One durable session is driven for 10+ turns through fresh processes of the real entrypoints that
 can continue it — the ``tui_gateway`` stdio JSON-RPC server (what the TUI/Desktop spawn) and the
-``iskra chat -q --resume`` oneshot CLI — switching process and working directory between turns,
+``hermes chat -q --resume`` oneshot CLI — switching process and working directory between turns,
 with a parallel tool batch and (gateway journeys) one manual ``session.compress`` on the way.
 
 Invariants over the fake provider's recorded request stream:
@@ -88,7 +88,7 @@ class ToolsArrayDrift(Exception):
 def world(tmp_path):
     home = tmp_path / "home"
     home.mkdir()
-    hermes_home = Path(os.environ["ISKRA_HOME"])  # hermetic per-test tmp dir from the conftest
+    hermes_home = Path(os.environ["HERMES_HOME"])  # hermetic per-test tmp dir from the conftest
     cwds = {"a": tmp_path / "work-a", "b": tmp_path / "work-b"}
     for d in cwds.values():
         d.mkdir()

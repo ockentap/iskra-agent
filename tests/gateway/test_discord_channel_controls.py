@@ -218,14 +218,14 @@ async def test_auto_thread_failure_skips_agent_and_notifies_user(adapter, monkey
 
 def test_config_bridges_ignored_channels(monkeypatch, tmp_path):
     """gateway/config.py bridges discord.ignored_channels to env var."""
-    import iskra_yaml as yaml
+    import hermes_yaml as yaml
     config_file = tmp_path / "config.yaml"
     config_file.write_text(yaml.safe_dump({
         "discord": {
             "ignored_channels": ["111", "222"],
         },
     }))
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     # Use setenv (not delenv) so monkeypatch registers cleanup even when
     # the var doesn't exist yet — load_gateway_config will overwrite it.
     monkeypatch.setenv("DISCORD_IGNORED_CHANNELS", "")

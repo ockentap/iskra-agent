@@ -1,9 +1,9 @@
 """Human-friendly generic gateway status phrases: short chat-safe lines for the long-running
 status surface without relaying raw model scratch text — only configured phrase strings are used;
 tool args, commands, previews, and reasoning are never interpolated. Built-in defaults live in
-``gateway/assets/status_phrases.yaml``; users add profile-relative catalogs under ``ISKRA_HOME``
+``gateway/assets/status_phrases.yaml``; users add profile-relative catalogs under ``HERMES_HOME``
 via ``status_phrases.yaml`` / ``status_phrases/*.yaml`` or ``display.status_phrases: {path:
-<ISKRA_HOME-relative>, mode: append|replace}``. Absolute paths and ``..`` escapes are ignored on
+<HERMES_HOME-relative>, mode: append|replace}``. Absolute paths and ``..`` escapes are ignored on
 purpose so config stays profile-portable and cannot read arbitrary files."""
 
 from __future__ import annotations
@@ -13,9 +13,9 @@ from collections.abc import Mapping, MutableSequence
 from pathlib import Path
 from typing import Any
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 
 # Hermes UI surfaces, not app/vendor buckets.  Long-running-only: regular tool/thinking/interim
 # chatter is deliberately not rewritten (too noisy in chat).

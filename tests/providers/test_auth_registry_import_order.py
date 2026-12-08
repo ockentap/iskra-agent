@@ -29,7 +29,7 @@ def test_tui_import_exposes_auth_registry_to_provider_plugins(tmp_path):
         ")\n"
         "register_provider(profile)\n"
         "\n"
-        "from iskra_cli.auth import PROVIDER_REGISTRY, ProviderConfig\n"
+        "from hermes_cli.auth import PROVIDER_REGISTRY, ProviderConfig\n"
         "PROVIDER_REGISTRY['import-order-probe'] = ProviderConfig(\n"
         "    id='import-order-probe',\n"
         "    name='Plugin injection',\n"
@@ -41,8 +41,8 @@ def test_tui_import_exposes_auth_registry_to_provider_plugins(tmp_path):
     )
 
     env = os.environ.copy()
-    env["ISKRA_HOME"] = str(hermes_home)
-    env.pop("ISKRA_PROFILE", None)
+    env["HERMES_HOME"] = str(hermes_home)
+    env.pop("HERMES_PROFILE", None)
     env["PYTHONPATH"] = os.pathsep.join([
         str(REPO_ROOT),
         env.get("PYTHONPATH", ""),
@@ -51,12 +51,12 @@ def test_tui_import_exposes_auth_registry_to_provider_plugins(tmp_path):
         [
             sys.executable,
             "-c",
-            "from tools.environments.local import _ISKRA_PROVIDER_ENV_BLOCKLIST; "
-            "from iskra_cli.auth import PROVIDER_REGISTRY; "
+            "from tools.environments.local import _HERMES_PROVIDER_ENV_BLOCKLIST; "
+            "from hermes_cli.auth import PROVIDER_REGISTRY; "
             "cfg = PROVIDER_REGISTRY['import-order-probe']; "
             "assert cfg.name == 'Plugin injection', cfg; "
             "assert cfg.inference_base_url == 'https://plugin.example/v1', cfg; "
-            "assert 'IMPORT_ORDER_PROBE_KEY' in _ISKRA_PROVIDER_ENV_BLOCKLIST",
+            "assert 'IMPORT_ORDER_PROBE_KEY' in _HERMES_PROVIDER_ENV_BLOCKLIST",
         ],
         cwd=REPO_ROOT,
         env=env,
@@ -68,4 +68,4 @@ def test_tui_import_exposes_auth_registry_to_provider_plugins(tmp_path):
     )
 
     assert probe.returncode == 0, probe.stdout + probe.stderr
-    assert "partially initialized module 'iskra_cli.auth'" not in probe.stderr
+    assert "partially initialized module 'hermes_cli.auth'" not in probe.stderr

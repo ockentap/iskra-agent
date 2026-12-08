@@ -415,7 +415,7 @@ function SkillCard({
             href={installUrl}
             onClick={(e) => e.stopPropagation()}
           >
-            Install in Iskra
+            Install in Hermes
           </a>
         )}
 
@@ -546,7 +546,7 @@ const PAGE_SIZE = 60;
 
 // Static API JSON lives under `static/api/`, served at `<baseUrl>/api/`.
 // Resolve through useBaseUrl inside the component so it follows the site's
-// baseUrl (Iskra serves the site at /iskra-agent/).
+// baseUrl (Hermes serves the site at /hermes-agent/).
 const SKILLS_PATH = "/api/skills.json";
 const META_PATH = "/api/skills-meta.json";
 // Idle timeout for the catalog fetch — abort only when the transfer has
@@ -574,7 +574,7 @@ function buildSearchHaystack(s: Skill): string {
 
 export default function SkillsDashboard() {
   // Picker embed mode (?embed=picker): the page is being iframed by a host
-  // app (Iskra desktop's Bot Mode agent editor) as a skill PICKER. Site
+  // app (Hermes desktop's Bot Mode agent editor) as a skill PICKER. Site
   // chrome is hidden via a CSS class and every card gains an
   // "+ Add to this Agent" button that posts
   //   { type: 'hermes-skill-pick', name, identifier, installCmd, source }
@@ -887,13 +887,13 @@ export default function SkillsDashboard() {
   return (
     <Layout
       title="Skills Hub"
-      description="Browse all skills and plugins available for Iskra"
+      description="Browse all skills and plugins available for Hermes"
     >
       <div className={`${styles.page} ${pickerMode ? styles.pickerMode : ""}`}>
         <header className={styles.hero}>
           <div className={styles.heroGlow} />
           <div className={styles.heroContent}>
-            <p className={styles.heroEyebrow}>Iskra</p>
+            <p className={styles.heroEyebrow}>Hermes</p>
             <h1 className={styles.heroTitle}>Skills Hub</h1>
             <nav className={styles.crossNav} aria-label="Catalog pages">
               <span className={`${styles.crossNavLink} ${styles.crossNavActive}`}>

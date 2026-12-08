@@ -16,10 +16,10 @@ async def test_config_saved_during_connect_is_rescanned(tmp_path, monkeypatch, s
     home = tmp_path / ".hermes"
     profile = home / "profiles" / "worker"
     profile.mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setattr(
-        "iskra_cli.profiles.get_active_profile_name", lambda: "default"
+        "hermes_cli.profiles.get_active_profile_name", lambda: "default"
     )
     (profile / "config.yaml").write_text("model: {default: test}\n", encoding="utf-8")
     secrets = profile / ".env"

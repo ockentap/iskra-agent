@@ -14,7 +14,7 @@ import pytest
 
 from gateway.run import _profile_runtime_scope
 from gateway.session_authority import LiveSession, SessionAuthority
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from tests.fixtures.storage_seed import seed_session
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
 from tests.gateway.test_session_prompt_hooks import OPENED, SETTLED, Recorder, _Peer, register
@@ -34,7 +34,7 @@ class _HomeRecorder(Recorder):
 
 @pytest.fixture()
 def profiles(tmp_path):
-    from iskra_cli.plugins import get_plugin_manager
+    from hermes_cli.plugins import get_plugin_manager
     runner = SimpleNamespace(config=SimpleNamespace(multiplex_profiles=True), _draining=False)
     served = {}
     for name in ("alpha", "beta"):

@@ -17,7 +17,7 @@
  * the sign-in gate: `hermes webapp --sign-out` signs out a browser that signed in with a password.
  *
  * Linux (the /proc ancestry walk); needs the Webapp renderer (`pnpm run build:webapp`) and a
- * Chromium Playwright can launch (`pnpm exec playwright install chromium`, or ISKRA_E2E_CHROMIUM).
+ * Chromium Playwright can launch (`pnpm exec playwright install chromium`, or HERMES_E2E_CHROMIUM).
  */
 
 import { spawnSync } from 'node:child_process'
@@ -57,7 +57,7 @@ const U = (n: number) => `U${n}-webapp${nonce}`
 const A = (n: number) => `A${n}-webapp${nonce}`
 const AI = (n: number) => `A${n}i-webapp${nonce}`
 
-const PYTHON = process.env.ISKRA_E2E_PYTHON || 'python3'
+const PYTHON = process.env.HERMES_E2E_PYTHON || 'python3'
 /** A signed-in Webapp tab acts as the machine owner, the OS subject native Desktop's ticket carries
  * (`gateway/owner_identity.py`): sign-in decides who may open the Webapp, it names no second user. */
 const OWNER_SUBJECT = `uid:${process.getuid?.()}`
@@ -114,7 +114,7 @@ test('the gateway serves the Webapp and runs every turn its browser sends', asyn
   try {
     const link = webappLaunchLink(sandbox)
     expect(new URL(link).port).toBe(String(port))
-    browser = await chromium.launch({ executablePath: process.env.ISKRA_E2E_CHROMIUM || undefined })
+    browser = await chromium.launch({ executablePath: process.env.HERMES_E2E_CHROMIUM || undefined })
     const page: Page = await (await browser.newContext({ viewport: { width: 1280, height: 860 } })).newPage()
     const ws = recordWebSockets(page)
     await page.goto(link)
@@ -232,7 +232,7 @@ test('a Webapp tab opened on a named profile runs and reads that profile', async
   try {
     webappLaunchLink(sandbox)
     const link = webappLaunchLink(sandbox, 'p2')
-    browser = await chromium.launch({ executablePath: process.env.ISKRA_E2E_CHROMIUM || undefined })
+    browser = await chromium.launch({ executablePath: process.env.HERMES_E2E_CHROMIUM || undefined })
     const page: Page = await (await browser.newContext({ viewport: { width: 1280, height: 860 } })).newPage()
     const ws = recordWebSockets(page)
     await page.goto(link)
@@ -311,7 +311,7 @@ test("the Webapp and Electron Desktop answer and stop each other's turns on one 
   let desktop: Awaited<ReturnType<typeof launchCoreApp>> | null = null
 
   try {
-    browser = await chromium.launch({ executablePath: process.env.ISKRA_E2E_CHROMIUM || undefined })
+    browser = await chromium.launch({ executablePath: process.env.HERMES_E2E_CHROMIUM || undefined })
     const page: Page = await (await browser.newContext({ viewport: { width: 1280, height: 860 } })).newPage()
     const ws = recordWebSockets(page)
     await page.goto(webappLaunchLink(sandbox))
@@ -475,7 +475,7 @@ test('signing out of a Webapp behind sign-in signs the browser out', async () =>
     const started = hermesWebapp(sandbox, '--no-open', '--skip-build')
     expect(started.code, started.output).toBe(0)
     expect(started.output).toContain('sign in with your dashboard account')
-    browser = await chromium.launch({ executablePath: process.env.ISKRA_E2E_CHROMIUM || undefined })
+    browser = await chromium.launch({ executablePath: process.env.HERMES_E2E_CHROMIUM || undefined })
     const page: Page = await (await browser.newContext({ viewport: { width: 1280, height: 860 } })).newPage()
     const ws = recordWebSockets(page)
 

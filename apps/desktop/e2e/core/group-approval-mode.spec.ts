@@ -27,8 +27,8 @@ test('group approvals stay per profile and never offer the ambient profile mode 
 
   const { app, page } = await launchCoreApp(
     coreAppEnv(sandbox, {
-      ISKRA_INSTALL_STATE_DIR: path.join(sandbox.root, 'install-state'),
-      ISKRA_DISABLE_LAZY_INSTALLS: '1'
+      HERMES_INSTALL_STATE_DIR: path.join(sandbox.root, 'install-state'),
+      HERMES_DISABLE_LAZY_INSTALLS: '1'
     })
   )
 

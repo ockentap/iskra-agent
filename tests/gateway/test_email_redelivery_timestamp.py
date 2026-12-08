@@ -38,7 +38,7 @@ async def test_refetched_email_after_restart_is_its_committed_admission(tmp_path
     from gateway.run import GatewayRunner
     from gateway.session_authority import SessionAuthority, initialize_session_authority
     from gateway.session_ingress_context import native_callback
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     from persistence.core.errors import AuthorityRefusal
     from plugins.platforms.email.adapter import EmailAdapter
     monkeypatch.setattr(SessionAuthority, '_schedule', lambda self, ref: None)

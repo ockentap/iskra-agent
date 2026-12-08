@@ -30,7 +30,7 @@ def _clean_state():
 
 @pytest.fixture
 def db_path():
-    return Path(os.environ["ISKRA_HOME"]) / "state.db"
+    return Path(os.environ["HERMES_HOME"]) / "state.db"
 
 
 @pytest.fixture
@@ -111,7 +111,7 @@ class TestAccountingQueueAcrossClose:
         holder.close()
         assert holder._conn is None
 
-        with caplog.at_level(logging.WARNING, logger="iskra_state"):
+        with caplog.at_level(logging.WARNING, logger="hermes_state"):
             _queue(holder, 1)
 
         assert not holder._token_queue, "a delta queued after close() must not park on a stopped queue"
@@ -274,7 +274,7 @@ class TestOpenFailureLatch:
 
 class TestReadWithOwnTimeout:
     """A read that keeps a legacy call site's own lock wait (``timeout=2`` in main's
-    iskra_cli/worktree_ops.py reads) on the holder's pooled reader, and gives the reader its budget back."""
+    hermes_cli/worktree_ops.py reads) on the holder's pooled reader, and gives the reader its budget back."""
 
     def test_the_block_waits_the_given_time_and_the_reader_gets_its_budget_back(self, holder):
         with holder._read_ctx_with_timeout(2) as conn:

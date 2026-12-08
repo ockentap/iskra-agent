@@ -8,7 +8,7 @@ fine while that chat got nothing.
 
 import pytest
 
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 
 
 @pytest.fixture()
@@ -30,4 +30,4 @@ def test_unloaded_plugin_home_is_reported_with_remedy(unloaded_home, deliver):
     error = _deliver_result(job, "hello")
 
     assert error is not None and "yuanbao home channel skipped" in error
-    assert "iskra plugins install yuanbao" in error
+    assert "hermes plugins install yuanbao" in error

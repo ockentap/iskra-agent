@@ -101,7 +101,7 @@ def test_peer_fallback_never_adopts_a_sibling_profiles_row(tmp_path, monkeypatch
     """
     root = tmp_path / "hermes"
     root.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(root))
+    monkeypatch.setenv("HERMES_HOME", str(root))
     scope = ProfileScope(profile_dir=root, name="default")
     backend = SQLiteBackend({scope.hermes_home_key: root / "state.db"})  # owner: default
     try:
@@ -138,7 +138,7 @@ def test_peer_fallback_reset_boundary_is_profile_fenced(tmp_path, monkeypatch):
     """
     root = tmp_path / "hermes"
     root.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(root))
+    monkeypatch.setenv("HERMES_HOME", str(root))
     scope = ProfileScope(profile_dir=root, name="default")
     backend = SQLiteBackend({scope.hermes_home_key: root / "state.db"})  # owner: default
     try:

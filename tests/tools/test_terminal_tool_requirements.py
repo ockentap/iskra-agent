@@ -116,7 +116,7 @@ class TestCheckFnTransientFailureSuppression:
 
 
     def test_core_tool_drop_after_success_warns_once_never_configured_stays_info(self, monkeypatch, caplog):
-        """A check_fn that drops a ``_ISKRA_CORE_TOOLS`` member it had previously admitted logs at
+        """A check_fn that drops a ``_HERMES_CORE_TOOLS`` member it had previously admitted logs at
         WARNING naming the tool (#112649 atom 4): core tools are non-deferrable, so a dropped one
         leaves neither the schema nor the tool_search catalog and the model's "no such tool" is
         accurate. A core tool whose probe never succeeded (unconfigured browser/image_gen/HA on a
@@ -194,7 +194,7 @@ class TestCheckFnTransientFailureSuppression:
             set_multiplex_active,
             set_secret_scope,
         )
-        from iskra_constants import (
+        from hermes_constants import (
             reset_hermes_home_override,
             set_hermes_home_override,
         )

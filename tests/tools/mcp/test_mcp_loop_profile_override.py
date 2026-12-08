@@ -21,7 +21,7 @@ def mcp_loop():
 
 
 def test_override_propagates_to_mcp_loop(tmp_path, monkeypatch, mcp_loop):
-    from iskra_constants import (
+    from hermes_constants import (
         get_hermes_home,
         reset_hermes_home_override,
         set_hermes_home_override,
@@ -31,7 +31,7 @@ def test_override_propagates_to_mcp_loop(tmp_path, monkeypatch, mcp_loop):
     profile_home = tmp_path / "profile-home"
     process_home.mkdir()
     profile_home.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(process_home))
+    monkeypatch.setenv("HERMES_HOME", str(process_home))
 
     async def read_home():
         return str(get_hermes_home())
@@ -58,7 +58,7 @@ def test_concurrent_scopes_do_not_interfere(tmp_path, monkeypatch, mcp_loop):
     loop must each see their own home."""
     import threading
 
-    from iskra_constants import (
+    from hermes_constants import (
         get_hermes_home,
         reset_hermes_home_override,
         set_hermes_home_override,
@@ -69,7 +69,7 @@ def test_concurrent_scopes_do_not_interfere(tmp_path, monkeypatch, mcp_loop):
     home_b = tmp_path / "profile-b"
     for h in (process_home, home_a, home_b):
         h.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(process_home))
+    monkeypatch.setenv("HERMES_HOME", str(process_home))
 
     async def read_home():
         return str(get_hermes_home())

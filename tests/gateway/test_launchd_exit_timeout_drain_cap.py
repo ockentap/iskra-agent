@@ -48,7 +48,7 @@ def _direct(label):
 def _grandchild(label):
     """Under the generated plist the gateway is a grandchild of the stderr-timestamp wrapper: launchd
     stamps XPC_SERVICE_NAME only on the wrapper, the grandchild reads "0" and finds the job label only
-    in the wrapper's ISKRA_LAUNCHD_LABEL re-export."""
+    in the wrapper's HERMES_LAUNCHD_LABEL re-export."""
     return {"XPC_SERVICE_NAME": "0", LAUNCHD_LABEL_ENV: label}
 
 

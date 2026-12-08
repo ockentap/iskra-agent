@@ -1,12 +1,12 @@
 """A long Ink TUI session renders every transcript word at most once after ``/compress`` and
-when it is resumed later (``iskra --tui --resume <id>`` and ``/resume <id>`` from a fresh TUI):
+when it is resumed later (``hermes --tui --resume <id>`` and ``/resume <id>`` from a fresh TUI):
 a compressed-transcript block is never painted twice (#88906), the protected tail is on screen
 exactly once, the compaction summary is persisted exactly once (the TUI folds it away instead of
 painting it) and never painted twice, and ``/compress`` reports once. A ``/resume`` typed while a
 fresh TUI is still starting keeps the resumed transcript instead of losing it to the startup
 session (#121456).
 
-Real ``iskra --tui`` in tmux against the scripted fake provider (the compression summary is an
+Real ``hermes --tui`` in tmux against the scripted fake provider (the compression summary is an
 auxiliary call answered by the fake). The session is compressed in place, then the TUI exits and
 fresh TUI processes reopen it from the same state.db.
 """
@@ -181,7 +181,7 @@ def _scenario(root) -> object:
             sid = _first_tui(root, llm, cells, summaries)
             if not sid:
                 return
-            home_env = {"HOME": str(root / "a" / "home"), "ISKRA_HOME": str(root / "a" / "home" / ".hermes")}
+            home_env = {"HOME": str(root / "a" / "home"), "HERMES_HOME": str(root / "a" / "home" / ".hermes")}
             for how in ("resume_flag", "slash_resume"):
                 cells.phase = how
                 sub = root / how

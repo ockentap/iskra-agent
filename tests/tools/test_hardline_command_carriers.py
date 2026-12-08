@@ -93,9 +93,9 @@ def test_wrapped_verb_is_blocked_end_to_end_under_yolo(command, monkeypatch):
     from tools.approval import check_all_command_guards, disable_session_yolo
     from tools.approval_context import reset_current_session_key, set_current_session_key
 
-    for name in ("ISKRA_INTERACTIVE", "ISKRA_GATEWAY_SESSION", "ISKRA_CRON_SESSION", "ISKRA_EXEC_ASK"):
+    for name in ("HERMES_INTERACTIVE", "HERMES_GATEWAY_SESSION", "HERMES_CRON_SESSION", "HERMES_EXEC_ASK"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("ISKRA_YOLO_MODE", "1")
+    monkeypatch.setenv("HERMES_YOLO_MODE", "1")
     token = set_current_session_key("hardline_carrier_test")
     try:
         result = check_all_command_guards(command, "local")

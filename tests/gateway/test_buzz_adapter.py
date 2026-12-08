@@ -255,8 +255,8 @@ class TestMultiplexProfileScope:
     ):
         """The gate must consult the profile's own config.yaml + secret scope,
         not the default profile's env values."""
-        import iskra_yaml as yaml
-        from iskra_constants import (
+        import hermes_yaml as yaml
+        from hermes_constants import (
             reset_hermes_home_override,
             set_hermes_home_override,
         )
@@ -307,8 +307,8 @@ class TestMultiplexProfileScope:
     ):
         """Loader parity (#125985): the documented top-level platforms.buzz shape passes the
         scoped gate, and an unconfigured sibling profile still fails closed (A→B→A)."""
-        import iskra_yaml as yaml
-        from iskra_constants import (
+        import hermes_yaml as yaml
+        from hermes_constants import (
             reset_hermes_home_override,
             set_hermes_home_override,
         )
@@ -2441,7 +2441,7 @@ class TestInboundMediaLocalisation:
     async def test_markdown_relay_image_preserves_alt_text_before_dispatch(
         self, monkeypatch, tmp_path
     ):
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "hermes"))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
         adapter = _make_adapter()
         captured, cli_calls = self._capture_dispatch(adapter)
         media_url = f"https://test.relay/media/{'a' * 64}.png"
@@ -2468,7 +2468,7 @@ class TestInboundMediaLocalisation:
 
     @pytest.mark.asyncio
     async def test_multiple_images_are_localised_in_content_order(self, monkeypatch, tmp_path):
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "hermes"))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
         adapter = _make_adapter()
         captured, calls = self._capture_dispatch(adapter)
         first = f"https://test.relay/media/{'c' * 64}.png"
@@ -2493,7 +2493,7 @@ class TestInboundMediaLocalisation:
 
     @pytest.mark.asyncio
     async def test_non_image_attachment_is_cached_as_document(self, monkeypatch, tmp_path):
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "hermes"))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
         adapter = _make_adapter()
         captured, _calls = self._capture_dispatch(adapter)
         media_url = f"https://test.relay/media/{'e' * 64}.pdf"
@@ -2519,7 +2519,7 @@ class TestInboundMediaLocalisation:
     async def test_download_failure_preserves_caption_and_alt_text(
         self, monkeypatch, tmp_path
     ):
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "hermes"))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
         adapter = _make_adapter()
         media_url = f"https://test.relay/media/{'f' * 64}.png"
         captured, _calls = self._capture_dispatch(adapter, failed_urls=[media_url])
@@ -2542,7 +2542,7 @@ class TestInboundMediaLocalisation:
 
     @pytest.mark.asyncio
     async def test_one_failed_download_does_not_drop_other_media(self, monkeypatch, tmp_path):
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "hermes"))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
         adapter = _make_adapter()
         failed = f"https://test.relay/media/{'2' * 64}.png"
         succeeded = f"https://test.relay/media/{'3' * 64}.jpg"
@@ -2569,7 +2569,7 @@ class TestInboundMediaLocalisation:
     async def test_real_event_handler_localises_media_before_gateway_dispatch(
         self, monkeypatch, tmp_path
     ):
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "hermes"))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
         adapter = _make_adapter()
         adapter._channel_state[DM_CHANNEL] = {
             "chat_type": "dm",
@@ -2621,7 +2621,7 @@ class TestInboundMediaLocalisation:
 
     @pytest.mark.asyncio
     async def test_external_media_url_is_left_untouched(self, monkeypatch, tmp_path):
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "hermes"))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
         adapter = _make_adapter()
         captured, calls = self._capture_dispatch(adapter)
         media_url = f"https://cdn.example/media/{'1' * 64}.png"
@@ -2658,7 +2658,7 @@ class TestInboundMediaAuthorizationGate:
         return f"look at this ![shot](https://test.relay/media/{'a' * 64}.png)"
 
     async def _dispatch_with_check(self, adapter, monkeypatch, tmp_path, check):
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "hermes"))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
         captured, cli_calls = TestInboundMediaLocalisation._capture_dispatch(adapter)
         adapter.set_authorization_check(check)
         text = self._media_text()
@@ -3412,7 +3412,7 @@ class TestChannelCursorPersistence:
 
     @pytest.fixture
     def adapter(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         a = _make_adapter()
         a._dispatched = []
 

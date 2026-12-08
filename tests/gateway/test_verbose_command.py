@@ -3,7 +3,7 @@
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 import gateway.run as gateway_run
 from gateway.config import Platform
@@ -108,7 +108,7 @@ class TestVerboseCommand:
         """With the gate on, every mode `/help` lists for /verbose sets that mode (no usage reply)."""
         import re
 
-        from iskra_cli import commands
+        from hermes_cli import commands
         hermes_home = tmp_path / "hermes"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text("display:\n  tool_progress_command: true\n", encoding="utf-8")

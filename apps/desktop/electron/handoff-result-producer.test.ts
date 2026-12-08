@@ -60,10 +60,10 @@ test.skipIf(process.platform === 'win32').each(['legacy', 'protocol-2'])(
         env: {
           ...process.env,
           HOME: fixture,
-          ISKRA_HOME: home,
+          HERMES_HOME: home,
           TMPDIR: temp,
-          ISKRA_UPDATE_STARTED_AT: String(startedAt),
-          ISKRA_UPDATE_SHIM_GRACE_SECONDS: '0'
+          HERMES_UPDATE_STARTED_AT: String(startedAt),
+          HERMES_UPDATE_SHIM_GRACE_SECONDS: '0'
         },
         stdio: ['ignore', 'pipe', 'pipe']
       }

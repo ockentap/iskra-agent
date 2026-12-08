@@ -11,7 +11,7 @@ history and each turn submits only the new user message), so:
 * the fix routes hygiene and manual /compress to the LIVE cached agent's
   ``thread/compact/start`` (asserted here at the compact_thread RPC-stub
   boundary) and keeps that agent cached;
-* ``compression.codex_app_server_auto`` semantics hold: only ``iskra``
+* ``compression.codex_app_server_auto`` semantics hold: only ``hermes``
   lets Hermes' threshold start a compaction; ``native``/``off`` skip
   cleanly, and no mode ever runs the local transcript compressor.
 """
@@ -122,7 +122,7 @@ def _gateway(tmp_path, session_key="tg:123", agent=None):
 
 
 # ---------------------------------------------------------------------------
-# Core no-op regression: iskra mode + live thread => thread/compact runs
+# Core no-op regression: hermes mode + live thread => thread/compact runs
 # ---------------------------------------------------------------------------
 
 def test_hermes_mode_compacts_live_thread_at_rpc_boundary(tmp_path):
@@ -379,7 +379,7 @@ def test_codex_compaction_releases_the_live_sessions_read_dedup(tmp_path, entry,
 
 # ---------------------------------------------------------------------------
 # Multiplexed gateway: the hygiene worker must see the caller's ContextVars
-# (profile secret scope / ISKRA_HOME override). A bare run_in_executor worker
+# (profile secret scope / HERMES_HOME override). A bare run_in_executor worker
 # starts with an EMPTY Context, so get_secret(<PROVIDER>_API_KEY) inside the
 # summary path fails closed and every hygiene compaction degrades to a lossy
 # truncation (#100849 bundle).

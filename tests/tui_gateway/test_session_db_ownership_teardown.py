@@ -34,7 +34,7 @@ from tui_gateway import server
 
 
 class _RecordingDB:
-    """Stand-in for ``iskra_state.SessionDB`` that counts ``close()`` calls."""
+    """Stand-in for ``hermes_state.SessionDB`` that counts ``close()`` calls."""
 
     def __init__(self, db_path=None, **_kwargs):
         self.db_path = db_path

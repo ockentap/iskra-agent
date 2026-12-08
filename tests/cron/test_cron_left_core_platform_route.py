@@ -8,7 +8,7 @@ import pytest
 from cron.scheduler import _deliver_result
 from gateway.config import Platform, PlatformConfig
 from gateway.platform_registry import PlatformEntry, platform_registry
-from iskra_cli.left_core_migration import LEFT_CORE
+from hermes_cli.left_core_migration import LEFT_CORE
 
 # Platforms that left core with no static ``Platform`` member: only the plugin can register them.
 _MOVED = [f for f in LEFT_CORE if f.platform and f.platform not in Platform._value2member_map_]
@@ -17,7 +17,7 @@ _MOVED = [f for f in LEFT_CORE if f.platform and f.platform not in Platform._val
 @pytest.fixture(autouse=True)
 def _no_discovery(monkeypatch):
     # The test home has no plugins; discovery must not register (or drop) the stand-in entry below.
-    monkeypatch.setattr("iskra_cli.plugins.discover_plugins", lambda *a, **k: None)
+    monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda *a, **k: None)
 
 
 def _config(name=None):
@@ -55,7 +55,7 @@ def test_route_without_the_plugin_names_the_install(feature):
     assert platform_registry.get(feature.platform) is None
     error = _deliver_result({"id": "j1", "name": "Report", "deliver": f"{feature.platform}:chat-1"},
                             "the report", adapters=None, loop=None)
-    assert error and f"iskra plugins install {feature.plugin}" in error
+    assert error and f"hermes plugins install {feature.plugin}" in error
 
 
 @pytest.mark.parametrize("feature", _MOVED, ids=[f.platform for f in _MOVED])
@@ -71,7 +71,7 @@ def test_an_origin_saved_on_a_moved_platform_without_the_plugin_names_the_instal
     job = {"id": "j1", "name": "Report", "deliver": "origin",
            "origin": {"platform": feature.platform, "chat_id": "chat-1"}}
     error = _deliver_result(job, "the report", adapters=None, loop=None)
-    assert error and f"iskra plugins install {feature.plugin}" in error, error
+    assert error and f"hermes plugins install {feature.plugin}" in error, error
 
 
 @pytest.mark.parametrize("feature", _MOVED, ids=[f.platform for f in _MOVED])
@@ -104,7 +104,7 @@ def test_route_beside_a_delivered_one_still_names_the_install(feature, route):
     finally:
         platform_registry.unregister("standin")
     assert sent == ["chat-0"]
-    assert error and f"iskra plugins install {feature.plugin}" in error
+    assert error and f"hermes plugins install {feature.plugin}" in error
 
 
 @pytest.mark.parametrize("malformed", [
@@ -120,7 +120,7 @@ def test_a_config_the_gateway_cannot_merge_still_delivers_the_other_destinations
     from concurrent.futures import Future
     from unittest.mock import MagicMock
 
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     (get_hermes_home() / "config.yaml").write_text("platforms:\n" + malformed.format(p=feature.platform),
                                                    encoding="utf-8")
     sent = []
@@ -142,7 +142,7 @@ def test_a_config_the_gateway_cannot_merge_still_delivers_the_other_destinations
         error = _deliver_result({"id": "j1", "name": "Report", "deliver": f"telegram:chat-0,{feature.platform}"},
                                 "the report", adapters={Platform.TELEGRAM: telegram}, loop=loop)
     assert sent == ["chat-0"]
-    assert error and f"iskra plugins install {feature.plugin}" in error
+    assert error and f"hermes plugins install {feature.plugin}" in error
 
 
 @pytest.mark.parametrize("feature", _MOVED, ids=[f.platform for f in _MOVED])
@@ -151,7 +151,7 @@ def test_origin_on_a_moved_platform_names_the_install(feature):
         {"id": "j1", "name": "Report", "deliver": "origin",
          "origin": {"platform": feature.platform, "chat_id": "chat-1"}},
         "the report", adapters=None, loop=None)
-    assert error and f"iskra plugins install {feature.plugin}" in error
+    assert error and f"hermes plugins install {feature.plugin}" in error
 
 
 @pytest.mark.parametrize("deliver", ["all,{p}", "{p},all", "{p}", "origin", "origin,{p}"])
@@ -159,13 +159,13 @@ def test_origin_on_a_moved_platform_names_the_install(feature):
 def test_a_saved_moved_platform_home_is_reported_once(feature, deliver):
     """A home saved for a platform that left core, its plugin not loaded: ``all``/``origin`` report the skipped
     home and a bare token addresses that same home, so a job naming it both ways still names the install once."""
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     (get_hermes_home() / "config.yaml").write_text(
         f"platforms:\n  {feature.platform}:\n    home_channel: {{chat_id: home-1}}\n", encoding="utf-8")
     assert platform_registry.get(feature.platform) is None
     error = _deliver_result({"id": "j1", "name": "Report", "deliver": deliver.format(p=feature.platform)},
                             "the report", adapters=None, loop=None)
-    assert error and error.count(f"iskra plugins install {feature.plugin}") == 1, error
+    assert error and error.count(f"hermes plugins install {feature.plugin}") == 1, error
 
 
 def _feishu_style_parser(ref):
@@ -209,10 +209,10 @@ def _run_case(root, feature, shape, origin, routes, loaded, primary_parser, own_
     from concurrent.futures import Future
     from unittest.mock import MagicMock
 
-    import iskra_yaml as yaml
+    import hermes_yaml as yaml
     from cron.scheduler_delivery import _origin_unresolved
     from cron.scheduler_preflight import _preflight_check_delivery, shared_route_adapters_for_current_home
-    from iskra_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
 
     home = root / "profiles" / "fitness"
     home.mkdir(parents=True)
@@ -278,7 +278,7 @@ def test_preflight_is_a_dry_run_of_delivery_for_a_moved_platform(tmp_path, monke
     satellite lacks the plugin both read the ref with the primary's parser (else core's ``chat[:thread]``
     split) and send only where an exact route serves the parsed chat."""
     root_dir = {}
-    monkeypatch.setattr("iskra_constants.get_default_hermes_root", lambda **_: root_dir["root"])
+    monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda **_: root_dir["root"])
     install = f"plugins install {feature.plugin}"
     counterexamples, outcomes = [], set()
     for index, case in enumerate(_CORPUS):
@@ -316,7 +316,7 @@ def test_preflight_is_a_dry_run_of_delivery_for_a_moved_platform(tmp_path, monke
 def test_satellite_topic_rides_the_primarys_bot_without_the_plugin(tmp_path, monkeypatch, feature, primary_parser):
     """``<platform>:oc_chat:omt_topic`` on a satellite without the plugin reaches the routed topic through the
     primary's bot: the ref is parsed into chat + thread before the exact route lookup, not matched whole."""
-    monkeypatch.setattr("iskra_constants.get_default_hermes_root", lambda **_: tmp_path)
+    monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda **_: tmp_path)
     preflight, delivered, sent, _unresolved = _run_case(
         tmp_path, feature, "{p}:oc_chat:omt_topic", None, "routed", False, primary_parser)
     assert (preflight, delivered, sent) == (None, None, [("oc_chat", "omt_topic")])
@@ -334,7 +334,7 @@ def test_a_ref_the_primarys_plugin_refuses_is_never_sent_through_its_route(tmp_p
     """Without the plugin here, the primary's registration reads the ref as the gateway's resolver would with
     the plugin loaded: a parser that raises, or a validator that refuses the chat, stops the send even where an
     exact route serves the raw chat (no fallback to core's ``chat[:thread]`` split)."""
-    monkeypatch.setattr("iskra_constants.get_default_hermes_root", lambda **_: tmp_path)
+    monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda **_: tmp_path)
     preflight, delivered, sent, _unresolved = _run_case(
         tmp_path, feature, "{p}:chat-1", None, "routed", False, parser, primary_validator=validator)
     assert sent == [] and delivered and preflight, (preflight, delivered, sent)
@@ -344,7 +344,7 @@ def test_a_ref_the_primarys_plugin_refuses_is_never_sent_through_its_route(tmp_p
 def test_satellite_home_channel_rides_the_primarys_bot_without_the_plugin(tmp_path, monkeypatch, feature):
     """Bare ``deliver: <platform>`` on a satellite without the plugin reads its own home address and sends it
     through the primary's bot where an exact route serves that chat, as an explicit ``<platform>:<chat>`` does."""
-    monkeypatch.setattr("iskra_constants.get_default_hermes_root", lambda **_: tmp_path)
+    monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda **_: tmp_path)
     preflight, delivered, sent, _unresolved = _run_case(
         tmp_path, feature, "{p}", None, "routed", False, False, home_chat="chat-1")
     assert (preflight, delivered, sent) == (None, None, [("chat-1", None)])
@@ -360,12 +360,12 @@ def test_worker_without_any_registration_reads_the_satellite_home(tmp_path, monk
     """A managed cron worker holds no registration for the platform (not this profile's, not the primary's): a bare
     ``deliver: <platform>`` still reads the profile's ``<PLATFORM>_HOME_CHANNEL`` and passes preflight exactly when
     a primary route serves that chat, as an explicit ``<platform>:<chat>`` does; the gateway's bot sends it."""
-    import iskra_yaml as yaml
+    import hermes_yaml as yaml
     from cron.scheduler_delivery import resolve_cron_destination
     from cron.scheduler_preflight import _preflight_check_delivery
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
-    monkeypatch.setattr("iskra_constants.get_default_hermes_root", lambda **_: tmp_path)
+    monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda **_: tmp_path)
     home = tmp_path / "profiles" / "fitness"
     home.mkdir(parents=True)
     (tmp_path / "config.yaml").write_text(yaml.safe_dump({"gateway": {"multiplex_profiles": True, "profile_routes": [

@@ -4,7 +4,7 @@ Behavioral contracts for the plugin catalog feed extractor:
 
 1. Reads ``plugin-catalog/*.yaml`` entries (skipping ``removed.yaml``) and
    emits ``plugins.json`` rows carrying name/repo/sha/tier/capabilities plus
-   a synthesized ``iskra plugins install <name>`` command.
+   a synthesized ``hermes plugins install <name>`` command.
 2. Entries missing any of name/repo/sha are skipped (logged, not fatal).
 3. A missing ``plugin-catalog/`` directory degrades gracefully: empty
    catalog list, zero counts in the meta sidecar, exit 0 — the docs build
@@ -35,7 +35,7 @@ def mod():
 
 
 def _write_entry(catalog_dir: Path, name: str, **overrides) -> Path:
-    import iskra_yaml as yaml
+    import hermes_yaml as yaml
 
     entry = {
         "name": name,
@@ -91,7 +91,7 @@ def test_valid_entry_is_extracted_with_install_command(mod, tmp_path):
     assert e["capabilities"]["providesTools"] == ["do_thing"]
     assert e["capabilities"]["providesHooks"] == ["on_start"]
     assert e["capabilities"]["requiresEnv"] == ["EXAMPLE_TOKEN"]
-    assert e["installCommand"] == "iskra plugins install example-plugin"
+    assert e["installCommand"] == "hermes plugins install example-plugin"
 
 
 def test_entries_missing_required_fields_are_skipped(mod, tmp_path, capsys):
@@ -220,7 +220,7 @@ def test_main_writes_catalog_and_meta(mod, tmp_path):
     assert meta["removedCount"] == 1
     assert meta["generatedAt"]
     # The live-refresh document consumed by installed clients: loader-schema entries + the kill list.
-    from iskra_cli.plugin_catalog import entry_from_mapping
+    from hermes_cli.plugin_catalog import entry_from_mapping
     live = json.loads((out_dir / "plugin-catalog.json").read_text(encoding="utf-8"))
     assert [entry_from_mapping(raw, "live").name for raw in live["entries"]] == ["alpha", "beta", "gamma"]
     assert live["removed"] == [{"name": "gone"}]

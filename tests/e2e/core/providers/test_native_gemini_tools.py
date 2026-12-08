@@ -1,6 +1,6 @@
 """Gemini native wire conformance: the tool loop and thought-signature replay across ``--resume``.
 
-Real ``iskra chat -q`` subprocesses talk to Google AI Studio's native ``streamGenerateContent``
+Real ``hermes chat -q`` subprocesses talk to Google AI Studio's native ``streamGenerateContent``
 dialect; only the vendor is faked (``tests/fakes/providers/gemini_native.py``, a TLS-terminating
 loopback proxy that validates every request like Google and rejects it with a 400 when it would).
 
@@ -20,8 +20,8 @@ import pytest
 from tests.e2e.core.providers import _native_helpers as nh
 from tests.fakes.providers.gemini_native import (
     API_KEY,
-    ISKRA_CONFIG,
-    ISKRA_ENV,
+    HERMES_CONFIG,
+    HERMES_ENV,
     MODEL_ID,
     Call,
     Calls,
@@ -51,7 +51,7 @@ class Run:
 @pytest.fixture(scope="module")
 def run(tmp_path_factory: pytest.TempPathFactory) -> Run:
     root = tmp_path_factory.mktemp("gemini_tools")
-    home = nh.make_home(root, hermes_model(), env_file=ISKRA_ENV, extra_config=ISKRA_CONFIG)
+    home = nh.make_home(root, hermes_model(), env_file=HERMES_ENV, extra_config=HERMES_CONFIG)
     seed = home.project / "seed.txt"
     seed.write_text(f"{SEED}\n", encoding="utf-8")
     script = [

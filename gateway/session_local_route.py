@@ -8,14 +8,14 @@ def resolve_launch_route(params: dict, config: dict) -> dict:
     The client sends the raw ``-m`` string; the authority owns the profile whose ``model_aliases:``
     / ``providers:`` define it. Unresolved, the alias name becomes the model sent to the profile
     DEFAULT provider, and the alias's own endpoint/key are never used (#103933/#107191/#109440).
-    Same owner as IskraCLI / oneshot / the TUI factory: ``resolve_startup_model_route``. A plain
+    Same owner as HermesCLI / oneshot / the TUI factory: ``resolve_startup_model_route``. A plain
     model id (no alias, no qualifier) is returned untouched; explicit ``--base-url``/``--api-key``
     launches already carry their route.
     """
     model = params.get('model')
     if not isinstance(model, str) or not model.strip() or 'base_url' in params or 'api_key' in params:
         return params
-    from iskra_cli.model_switch import resolve_startup_model_route
+    from hermes_cli.model_switch import resolve_startup_model_route
     model_cfg = config.get('model')
     if not isinstance(model_cfg, dict):
         model_cfg = {}

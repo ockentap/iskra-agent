@@ -1,4 +1,4 @@
-"""``session.prune``: the owner runs `iskra sessions prune` for its own store.
+"""``session.prune``: the owner runs `hermes sessions prune` for its own store.
 
 The CLI computes the filters and shows the preview from a read-only view; the delete itself is
 this owner's write, through the same ``prune_sessions`` / ``retire_prunable`` path housekeeping
@@ -42,7 +42,7 @@ async def prune(connection, ref, params):
 
 
 async def _apply(authority, filters, never_active):
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     from gateway.session_ingress_media import native_inputs_root
     from gateway.session_mutations import retire_live_sessions
     from gateway.session_persistence import authority_persistence

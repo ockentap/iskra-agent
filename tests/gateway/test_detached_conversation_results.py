@@ -128,12 +128,12 @@ async def test_a_secondary_profiles_old_conversation_gets_its_result_after_the_s
     from gateway.session_authorities import SessionAuthorities
     from gateway.session_authority import LiveSession, initialize_session_authority
     from gateway.session_detached import detach
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     root = tmp_path / 'hermes'
     profile = root / 'profiles' / 'fitness'
     profile.mkdir(parents=True)
     (profile / 'config.yaml').write_text('{}\n', encoding='utf-8')
-    monkeypatch.setenv('ISKRA_HOME', str(root))
+    monkeypatch.setenv('HERMES_HOME', str(root))
     runner = GatewayRunner(GatewayConfig(multiplex_profiles=True))
     launch = await initialize_session_authority(runner, profile_id=str(root), instance_id='owner',
                                                 persistence=storage_handle(root))

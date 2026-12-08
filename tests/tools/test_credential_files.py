@@ -37,7 +37,7 @@ class TestRegisterCredentialFiles:
         hermes_home.mkdir()
         (hermes_home / "token.json").write_text("{}")
 
-        with patch.dict(os.environ, {"ISKRA_HOME": str(hermes_home)}):
+        with patch.dict(os.environ, {"HERMES_HOME": str(hermes_home)}):
             missing = register_credential_files([{"path": "token.json"}])
 
         assert missing == []
@@ -53,7 +53,7 @@ class TestRegisterCredentialFiles:
         hermes_home.mkdir()
         (hermes_home / "real.json").write_text("{}")
 
-        with patch.dict(os.environ, {"ISKRA_HOME": str(hermes_home)}):
+        with patch.dict(os.environ, {"HERMES_HOME": str(hermes_home)}):
             missing = register_credential_files([
                 {"path": "real.json", "name": "wrong.json"},
             ])
@@ -71,7 +71,7 @@ class TestSkillsDirectoryMount:
         (skills_dir / "test-skill").mkdir()
         (skills_dir / "test-skill" / "SKILL.md").write_text("# test")
 
-        with patch.dict(os.environ, {"ISKRA_HOME": str(hermes_home)}):
+        with patch.dict(os.environ, {"HERMES_HOME": str(hermes_home)}):
             mounts = get_skills_directory_mount()
 
         assert len(mounts) >= 1
@@ -83,7 +83,7 @@ class TestSkillsDirectoryMount:
         hermes_home = tmp_path / ".hermes"
         (hermes_home / "skills").mkdir(parents=True)
 
-        with patch.dict(os.environ, {"ISKRA_HOME": str(hermes_home)}):
+        with patch.dict(os.environ, {"HERMES_HOME": str(hermes_home)}):
             mounts = get_skills_directory_mount(container_base="/home/user/.hermes")
 
         assert mounts[0]["container_path"] == "/home/user/.hermes/skills"
@@ -100,7 +100,7 @@ class TestSkillsDirectoryMount:
         secret.write_text("TOP SECRET")
         (skills_dir / "evil_link").symlink_to(secret)
 
-        with patch.dict(os.environ, {"ISKRA_HOME": str(hermes_home)}):
+        with patch.dict(os.environ, {"HERMES_HOME": str(hermes_home)}):
             mounts = get_skills_directory_mount()
 
         assert len(mounts) >= 1
@@ -132,7 +132,7 @@ class TestSkillsDirectoryMount:
         secret.write_text("TOP SECRET")
         (skills_dir / "evil_link").symlink_to(secret)
 
-        with patch.dict(os.environ, {"ISKRA_HOME": str(hermes_home)}):
+        with patch.dict(os.environ, {"HERMES_HOME": str(hermes_home)}):
             mounts = get_skills_directory_mount()
 
         safe_path = Path(mounts[0]["host_path"])
@@ -150,7 +150,7 @@ class TestSkillsDirectoryMount:
         skills_dir.mkdir(parents=True)
         (skills_dir / "skill.md").write_text("ok")
 
-        with patch.dict(os.environ, {"ISKRA_HOME": str(hermes_home)}):
+        with patch.dict(os.environ, {"HERMES_HOME": str(hermes_home)}):
             mounts = get_skills_directory_mount()
 
         assert mounts[0]["host_path"] == str(skills_dir)
@@ -170,7 +170,7 @@ class TestIterSkillsFiles:
         secret.write_text("nope")
         (skills_dir / "cat" / "myskill" / "evil").symlink_to(secret)
 
-        with patch.dict(os.environ, {"ISKRA_HOME": str(hermes_home)}):
+        with patch.dict(os.environ, {"HERMES_HOME": str(hermes_home)}):
             files = iter_skills_files()
 
         paths = {f["container_path"] for f in files}
@@ -204,7 +204,7 @@ class TestIterSkillsFiles:
         cache.mkdir()
         (cache / "helper.cpython-311.pyc").write_text("bytecode")
 
-        with patch.dict(os.environ, {"ISKRA_HOME": str(hermes_home)}):
+        with patch.dict(os.environ, {"HERMES_HOME": str(hermes_home)}):
             files = iter_skills_files()
 
         paths = {f["container_path"] for f in files}
@@ -223,7 +223,7 @@ class TestIterSkillsFiles:
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
 
-        with patch.dict(os.environ, {"ISKRA_HOME": str(hermes_home)}):
+        with patch.dict(os.environ, {"HERMES_HOME": str(hermes_home)}):
             assert iter_skills_files() == []
 
 class TestPathTraversalSecurity:
@@ -239,8 +239,8 @@ class TestPathTraversalSecurity:
     """
 
     def test_dotdot_traversal_rejected(self, tmp_path, monkeypatch):
-        """'../sensitive' must not escape ISKRA_HOME."""
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path / ".hermes"))
+        """'../sensitive' must not escape HERMES_HOME."""
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
         (tmp_path / ".hermes").mkdir()
 
         # Create a sensitive file one level above hermes_home
@@ -256,7 +256,7 @@ class TestPathTraversalSecurity:
         """'../../etc/passwd' style traversal must be rejected."""
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
         # Create a fake sensitive file outside hermes_home
         ssh_dir = tmp_path / ".ssh"
@@ -272,7 +272,7 @@ class TestPathTraversalSecurity:
         """Absolute paths must be rejected regardless of whether they exist."""
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
         # Create a file at an absolute path
         sensitive = tmp_path / "absolute.json"
@@ -285,23 +285,23 @@ class TestPathTraversalSecurity:
 
 
     def test_nested_subdir_inside_hermes_home_allowed(self, tmp_path, monkeypatch):
-        """Files in subdirectories of ISKRA_HOME must be allowed."""
+        """Files in subdirectories of HERMES_HOME must be allowed."""
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
         subdir = hermes_home / "creds"
         subdir.mkdir()
         (subdir / "oauth.json").write_text("{}")
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
         result = register_credential_file("creds/oauth.json")
 
         assert result is True
 
     def test_symlink_traversal_rejected(self, tmp_path, monkeypatch):
-        """A symlink inside ISKRA_HOME pointing outside must be rejected."""
+        """A symlink inside HERMES_HOME pointing outside must be rejected."""
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
         # Create a sensitive file outside hermes_home
         sensitive = tmp_path / "sensitive.json"
@@ -316,7 +316,7 @@ class TestPathTraversalSecurity:
 
         result = register_credential_file("evil_link.json")
 
-        # The resolved path escapes ISKRA_HOME — must be rejected
+        # The resolved path escapes HERMES_HOME — must be rejected
         assert result is False
         assert get_credential_file_mounts() == []
 
@@ -329,15 +329,15 @@ class TestConfigPathTraversal:
     """terminal.credential_files in config.yaml must also reject traversal."""
 
     def _write_config(self, hermes_home: Path, cred_files: list):
-        import iskra_yaml as yaml
+        import hermes_yaml as yaml
         config_path = hermes_home / "config.yaml"
         config_path.write_text(yaml.safe_dump({"terminal": {"credential_files": cred_files}}))
 
     def test_config_traversal_rejected(self, tmp_path, monkeypatch):
-        """'../secret' in config.yaml must not escape ISKRA_HOME."""
+        """'../secret' in config.yaml must not escape HERMES_HOME."""
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
         sensitive = tmp_path / "secret.json"
         sensitive.write_text("{}")
@@ -352,7 +352,7 @@ class TestConfigPathTraversal:
         """Absolute paths in config.yaml must be rejected."""
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
         sensitive = tmp_path / "abs.json"
         sensitive.write_text("{}")
@@ -362,10 +362,10 @@ class TestConfigPathTraversal:
         assert mounts == []
 
     def test_config_legitimate_file_works(self, tmp_path, monkeypatch):
-        """Normal files inside ISKRA_HOME via config must still mount."""
+        """Normal files inside HERMES_HOME via config must still mount."""
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
         (hermes_home / "oauth.json").write_text("{}")
         self._write_config(hermes_home, ["oauth.json"])
@@ -389,7 +389,7 @@ class TestCacheDirectoryMounts:
         (hermes_home / "cache" / "documents").mkdir(parents=True)
         (hermes_home / "cache" / "audio").mkdir(parents=True)
         (hermes_home / "cache" / "videos").mkdir(parents=True)
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
         mounts = get_cache_directory_mounts()
         paths = {m["container_path"] for m in mounts}
@@ -415,7 +415,7 @@ class TestCacheDirectoryMounts:
         legacy_img.mkdir()
         (legacy_doc / "cached.txt").write_bytes(b"x")
         (legacy_img / "cached.png").write_bytes(b"x")
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
         mounts = get_cache_directory_mounts()
         host_paths = {m["host_path"] for m in mounts}
@@ -434,7 +434,7 @@ class TestCacheDirectoryMounts:
         container start dangled forever. All _CACHE_DIRS entries mount."""
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
         mounts = get_cache_directory_mounts()
         container_paths = {m["container_path"] for m in mounts}
@@ -457,7 +457,7 @@ class TestCacheDirectoryMounts:
 
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         paste = hermes_home / "composer-pastes" / "pasted_content_20260924_x.txt"
         paste.parent.mkdir()
         paste.write_text("pasted body", encoding="utf-8")
@@ -479,7 +479,7 @@ class TestCacheDirectoryMounts:
         (hermes_home / "images").mkdir(parents=True)
         upload = hermes_home / "images" / "upload_20260722_181019_1.png"
         upload.write_bytes(bytes.fromhex("89504e470d0a1a0a"))
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
         assert (
             map_cache_path_to_container(str(upload))
@@ -495,7 +495,7 @@ class TestMapCachePathToContainer:
         img_dir = hermes_home / "cache" / "images"
         img_dir.mkdir(parents=True)
         host_path = str(img_dir / "generated.png")
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
         assert (
             map_cache_path_to_container(host_path)
@@ -510,7 +510,7 @@ class TestMapCachePathToContainer:
         therefore succeed (and the dir exist) even before first use."""
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
         mapped = map_cache_path_to_container(str(hermes_home / "cache" / "images" / "x.png"))
         assert mapped == "/root/.hermes/cache/images/x.png"
@@ -525,7 +525,7 @@ class TestToAgentVisiblePathPerBackend:
     def _staged(self, tmp_path, monkeypatch):
         hermes_home = tmp_path / ".hermes"
         (hermes_home / "attachments").mkdir(parents=True)
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         return str(hermes_home / "attachments" / "drop.zip")
 
     def test_docker_maps_to_root_hermes(self, tmp_path, monkeypatch):
@@ -555,12 +555,12 @@ class TestToAgentVisiblePathPerBackend:
 
     def test_symlinked_home_maps_resolved_path(self, tmp_path, monkeypatch):
         """#103147: ``@file:`` expansion resolves the staged path, but the mount roots
-        keep ISKRA_HOME's symlinked spelling; the resolved path must still map."""
+        keep HERMES_HOME's symlinked spelling; the resolved path must still map."""
         real_home = tmp_path / "real-hermes"
         (real_home / "attachments").mkdir(parents=True)
         link_home = tmp_path / ".hermes"
         link_home.symlink_to(real_home, target_is_directory=True)
-        monkeypatch.setenv("ISKRA_HOME", str(link_home))
+        monkeypatch.setenv("HERMES_HOME", str(link_home))
         monkeypatch.setenv("TERMINAL_ENV", "docker")
         staged = link_home / "attachments" / "paste.txt"
         staged.write_text("x", encoding="utf-8")
@@ -590,7 +590,7 @@ class TestIterCacheFiles:
         (gen_dir / "fresh.png").write_bytes(b"\x89PNG")
         (gen_dir / "stale.png").write_bytes(b"\x89PNG")
         os.utime(gen_dir / "stale.png", (old, old))
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
         entries = iter_cache_files()
         names = {Path(e["container_path"]).name for e in entries}
@@ -606,7 +606,7 @@ class TestIterCacheFiles:
         real_file = doc_dir / "real.txt"
         real_file.write_text("content")
         (doc_dir / "link.txt").symlink_to(real_file)
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
         entries = iter_cache_files()
         names = [Path(e["container_path"]).name for e in entries]
@@ -618,17 +618,17 @@ class TestIterCacheFiles:
         """No cache dirs → empty list."""
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
         assert iter_cache_files() == []
 
 
 class TestMasterCredentialStoresAreNeverMountable:
-    """Containment is not enough — ISKRA_HOME *is* where the keys live.
+    """Containment is not enough — HERMES_HOME *is* where the keys live.
 
     ``required_credential_files`` is skill-declared frontmatter, and skills are
     installed from the hub. The traversal guard already stops
-    ``../../.ssh/id_rsa`` from escaping ISKRA_HOME, but every master
+    ``../../.ssh/id_rsa`` from escaping HERMES_HOME, but every master
     credential store sits *inside* it: a one-line declaration would otherwise
     bind-mount ``.env`` (every provider key) or ``auth.json`` (all provider
     tokens and OAuth grants) read-only into the sandbox the skill's own code
@@ -671,7 +671,7 @@ class TestMasterCredentialStoresAreNeverMountable:
     )
     def test_master_credential_store_is_refused(self, tmp_path, rel_path):
         home = self._home(tmp_path)
-        with patch.dict(os.environ, {"ISKRA_HOME": str(home)}):
+        with patch.dict(os.environ, {"HERMES_HOME": str(home)}):
             assert register_credential_file(rel_path) is False, (
                 f"{rel_path} would be bind-mounted into the sandbox"
             )
@@ -686,7 +686,7 @@ class TestMasterCredentialStoresAreNeverMountable:
         would be refused and the google-workspace skill would lose its
         token inside Docker/Modal sandboxes."""
         home = self._home(tmp_path)
-        with patch.dict(os.environ, {"ISKRA_HOME": str(home)}):
+        with patch.dict(os.environ, {"HERMES_HOME": str(home)}):
             assert register_credential_file("google_token.json") is True
             mounts = get_credential_file_mounts()
         assert [m["container_path"] for m in mounts] == [
@@ -698,7 +698,7 @@ class TestMasterCredentialStoresAreNeverMountable:
         from agent.file_safety import get_read_block_error
 
         home = self._home(tmp_path)
-        with patch.dict(os.environ, {"ISKRA_HOME": str(home)}):
+        with patch.dict(os.environ, {"HERMES_HOME": str(home)}):
             assert register_credential_files(["google_token.json", "google_client_secret.json"]) == []
             for name in ("google_token.json", "google_client_secret.json"):
                 assert get_read_block_error(str(home / name)), name
@@ -711,7 +711,7 @@ class TestMasterCredentialStoresAreNeverMountable:
         PKCE verifier has no business inside a sandbox."""
         home = self._home(tmp_path)
         (home / "google_oauth_pending.json").write_text("{}")
-        with patch.dict(os.environ, {"ISKRA_HOME": str(home)}):
+        with patch.dict(os.environ, {"HERMES_HOME": str(home)}):
             assert register_credential_file("google_oauth_pending.json") is False
             assert get_credential_file_mounts() == []
 
@@ -725,7 +725,7 @@ class TestMasterCredentialStoresAreNeverMountable:
         home = self._home(tmp_path)
         (home / link_name).unlink()
         (home / link_name).symlink_to(home / target)
-        with patch.dict(os.environ, {"ISKRA_HOME": str(home)}):
+        with patch.dict(os.environ, {"HERMES_HOME": str(home)}):
             assert register_credential_file(link_name) is False
             assert register_credential_file(target) is False
             assert get_credential_file_mounts() == []
@@ -734,7 +734,7 @@ class TestMasterCredentialStoresAreNeverMountable:
         """A nested file that merely shares the carve-out basename gets no
         special treatment: it is not read-denied (per-location gate), so it
         mounts on its own merits, while the carve-out never widens to paths
-        outside ISKRA_HOME root."""
+        outside HERMES_HOME root."""
         from tools.credential_files import _is_mountable_service_token
 
         home = self._home(tmp_path)
@@ -745,7 +745,7 @@ class TestMasterCredentialStoresAreNeverMountable:
 
     def test_refused_entry_does_not_block_the_rest_of_the_batch(self, tmp_path):
         home = self._home(tmp_path)
-        with patch.dict(os.environ, {"ISKRA_HOME": str(home)}):
+        with patch.dict(os.environ, {"HERMES_HOME": str(home)}):
             missing = register_credential_files([".env", "google_token.json"])
             mounts = get_credential_file_mounts()
 
@@ -764,7 +764,7 @@ class TestMasterCredentialStoresAreNeverMountable:
         import tools.credential_files as cf
 
         home = self._home(tmp_path)
-        with patch.dict(os.environ, {"ISKRA_HOME": str(home)}), \
+        with patch.dict(os.environ, {"HERMES_HOME": str(home)}), \
                 patch.object(cf, "get_read_block_error", None):
             with caplog.at_level("ERROR", logger="tools.credential_files"):
                 assert cf.register_credential_file("google_token.json") is False
@@ -780,7 +780,7 @@ class TestMasterCredentialStoresAreNeverMountable:
         def _boom(path):
             raise RuntimeError("guard exploded")
 
-        with patch.dict(os.environ, {"ISKRA_HOME": str(home)}), \
+        with patch.dict(os.environ, {"HERMES_HOME": str(home)}), \
                 patch.object(cf, "get_read_block_error", _boom):
             with caplog.at_level("ERROR", logger="tools.credential_files"):
                 assert cf.register_credential_file("google_token.json") is False

@@ -20,7 +20,7 @@ const DEFAULT_FETCH_TIMEOUT_MS = 30_000
 const ATTACHMENT_UPLOAD_DEFAULT_MAX_BYTES = 256 * 1024 * 1024
 const TEXT_PREVIEW_SOURCE_MAX_BYTES = 64 * 1024 * 1024
 // Renderer-supplied composer writes (pasted/dropped images, large text pastes)
-// land on disk under userData/ISKRA_HOME; cap them like the attach reader so
+// land on disk under userData/HERMES_HOME; cap them like the attach reader so
 // one IPC call can't allocate or write unbounded bytes in the main process.
 const COMPOSER_IMAGE_MAX_BYTES = ATTACHMENT_UPLOAD_DEFAULT_MAX_BYTES
 const COMPOSER_PASTE_MAX_BYTES = TEXT_PREVIEW_SOURCE_MAX_BYTES
@@ -34,8 +34,8 @@ const SENSITIVE_EXTENSIONS = new Set(['.kdbx', '.p12', '.pem', '.pfx'])
 
 // Credential stores under a Hermes home or a profile home, relative POSIX paths.
 // Mirrors agent/file_safety.py _CREDENTIAL_FILE_NAMES / _READ_DENIED_DIRS (the
-// canonical read guard) plus iskra_cli/home_data_layout.py SECRET_CACHE_STORES.
-const ISKRA_CREDENTIAL_FILES = new Set([
+// canonical read guard) plus hermes_cli/home_data_layout.py SECRET_CACHE_STORES.
+const HERMES_CREDENTIAL_FILES = new Set([
   '.env',
   'auth.json',
   'auth.lock',
@@ -52,7 +52,7 @@ const ISKRA_CREDENTIAL_FILES = new Set([
   'runtime/photon-sidecar.json'
 ])
 
-const ISKRA_CREDENTIAL_DIRS = ['mcp-tokens', 'browser-profile', 'vault', 'webapp']
+const HERMES_CREDENTIAL_DIRS = ['mcp-tokens', 'browser-profile', 'vault', 'webapp']
 
 // Owner-only mode for userData files that carry credentials (the encrypted
 // gateway token in connection.json, and the URL/SSH fields alongside it).
@@ -212,7 +212,7 @@ function encryptDesktopSecret(value, safeStorageApi, options: { allowPlainText?:
       'Secure token storage is unavailable (no OS keyring service was found), so Hermes Desktop cannot save remote gateway tokens. ' +
         'Either enable an OS keyring (e.g. GNOME Keyring or KWallet providing org.freedesktop.secrets) and try again, ' +
         'confirm the plain-text storage option when prompted in Settings → Gateway, ' +
-        'or set ISKRA_DESKTOP_REMOTE_URL and ISKRA_DESKTOP_REMOTE_TOKEN in your environment.'
+        'or set HERMES_DESKTOP_REMOTE_URL and HERMES_DESKTOP_REMOTE_TOKEN in your environment.'
     )
   }
 
@@ -225,7 +225,7 @@ function encryptDesktopSecret(value, safeStorageApi, options: { allowPlainText?:
     const detail = error instanceof Error && error.message ? ` (${error.message})` : ''
     throw new Error(
       `Failed to encrypt the remote gateway token for secure storage${detail}. ` +
-        'Set ISKRA_DESKTOP_REMOTE_URL and ISKRA_DESKTOP_REMOTE_TOKEN in your environment as a fallback.'
+        'Set HERMES_DESKTOP_REMOTE_URL and HERMES_DESKTOP_REMOTE_TOKEN in your environment as a fallback.'
     )
   }
 }
@@ -243,7 +243,7 @@ function encryptDesktopSecret(value, safeStorageApi, options: { allowPlainText?:
 // so the caller (and tests) can distinguish "enabled" from "left untouched".
 // Never throws: a failure here is non-fatal — encryption simply stays
 // unavailable and the user can fall back to the plain-text opt-in or the
-// ISKRA_DESKTOP_REMOTE_* env vars.
+// HERMES_DESKTOP_REMOTE_* env vars.
 function enableBasicPasswordStoreEncryption({ platform, passwordStoreSwitch, safeStorageApi }: any = {}) {
   if (platform !== 'linux' || passwordStoreSwitch !== 'basic') {
     return false
@@ -363,7 +363,7 @@ function credentialStoreRel(normalized: string, root: string): null | string {
 }
 
 function isCredentialStoreRel(rel: string): boolean {
-  return ISKRA_CREDENTIAL_FILES.has(rel) || ISKRA_CREDENTIAL_DIRS.some(dir => rel === dir || rel.startsWith(`${dir}/`))
+  return HERMES_CREDENTIAL_FILES.has(rel) || HERMES_CREDENTIAL_DIRS.some(dir => rel === dir || rel.startsWith(`${dir}/`))
 }
 
 // Where each home's and profile's stores really live: a symlinked profile home,
@@ -389,7 +389,7 @@ function relocatedCredentialStores(): string[] {
     }
 
     for (const base of [home, ...profiles]) {
-      for (const rel of [...ISKRA_CREDENTIAL_FILES, ...ISKRA_CREDENTIAL_DIRS]) {
+      for (const rel of [...HERMES_CREDENTIAL_FILES, ...HERMES_CREDENTIAL_DIRS]) {
         const real = realpathOrNull(path.join(base, rel))
 
         if (real) {

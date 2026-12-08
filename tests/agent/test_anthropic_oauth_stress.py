@@ -43,11 +43,11 @@ def _process_claude_code_refresh_worker(
     result_queue,
 ) -> None:
     """Refresh one shared Claude Code credential from an independent process."""
-    os.environ["ISKRA_HOME"] = profile_home
+    os.environ["HERMES_HOME"] = profile_home
 
     from agent import anthropic_credentials as anthropic_mod
     from agent import credential_pool as credential_pool_mod
-    from iskra_cli import auth as auth_mod
+    from hermes_cli import auth as auth_mod
 
     shared_path = Path(shared_credentials_path)
     server_path = Path(server_state_path)
@@ -169,11 +169,11 @@ class _SingleUseTokenServer:
 
 @pytest.fixture
 def hermes_home(tmp_path, monkeypatch):
-    """Real, throwaway ISKRA_HOME so _auth_store_lock and
+    """Real, throwaway HERMES_HOME so _auth_store_lock and
     write_credential_pool/read_credential_pool exercise the genuine
     file-lock + on-disk persistence path, not a mock.
     """
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     return tmp_path
 
 

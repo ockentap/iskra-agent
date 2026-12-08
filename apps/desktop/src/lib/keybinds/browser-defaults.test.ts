@@ -129,7 +129,7 @@ describe('browser-hosted shortcut defaults', () => {
         } else {
           vi.stubGlobal('hermesDesktop', undefined)
           vi.stubGlobal(
-            host === 'webapp' ? '__ISKRA_UI_SURFACE__' : '__ISKRA_AUTH_REQUIRED__',
+            host === 'webapp' ? '__HERMES_UI_SURFACE__' : '__HERMES_AUTH_REQUIRED__',
             host === 'webapp' ? 'webapp' : true
           )
         }

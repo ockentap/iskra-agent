@@ -20,7 +20,7 @@ def _reserve_homes(tmp_path, monkeypatch, names=('beta',)):
     root = tmp_path / '.hermes'
     root.mkdir(mode=0o700)
     monkeypatch.setattr(Path, 'home', lambda: tmp_path)
-    monkeypatch.setenv('ISKRA_HOME', str(root))
+    monkeypatch.setenv('HERMES_HOME', str(root))
     homes = [('default', root)]
     for name in names:
         home = root / 'profiles' / name
@@ -44,7 +44,7 @@ async def test_secondary_profile_child_transcript_reads_its_own_store_in_its_sco
     from gateway.session_controls import AuthorityConnection
     from gateway.session_local import create_local_session
     from gateway.session_persistence import authority_persistence
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
 
     monkeypatch.setattr(run, '_load_gateway_config', lambda *a: {
         'platform_toolsets': {'cli': [], 'tui': []},

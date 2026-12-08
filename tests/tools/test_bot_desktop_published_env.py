@@ -53,7 +53,7 @@ def _env_file(values: dict[str, str]) -> bytes:
 def home(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     (home / "bot-desktop").mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr(runtime, "state_dir", lambda: home / "bot-desktop")
     monkeypatch.setattr(runtime, "_profile_name", lambda: "default")
     monkeypatch.setattr(sandbox_host, "_REPORTED_DROPS", set(), raising=False)
@@ -142,10 +142,10 @@ def test_every_line_the_launcher_writes_is_read_back(tmp_path, home, caplog):
     env_file = tmp_path / "env"
     subprocess.run(["bash", str(Path(sandbox_host.__file__).with_name("launcher.sh"))], check=True, timeout=30,
                    stdin=subprocess.DEVNULL, capture_output=True,
-                   env={"PATH": str(bindir), "HOME": str(tmp_path), "ISKRA_BD_PROFILE": "t",
-                        "ISKRA_BD_DISPLAY_NUM": "99", "ISKRA_BD_SOCKET": str(tmp_path / "rfb.sock"),
-                        "ISKRA_BD_XAUTH": str(tmp_path / "Xauthority"), "ISKRA_BD_ENV_FILE": str(env_file),
-                        "ISKRA_BD_CONFIG_HOME": str(tmp_path / "xdg")})
+                   env={"PATH": str(bindir), "HOME": str(tmp_path), "HERMES_BD_PROFILE": "t",
+                        "HERMES_BD_DISPLAY_NUM": "99", "HERMES_BD_SOCKET": str(tmp_path / "rfb.sock"),
+                        "HERMES_BD_XAUTH": str(tmp_path / "Xauthority"), "HERMES_BD_ENV_FILE": str(env_file),
+                        "HERMES_BD_CONFIG_HOME": str(tmp_path / "xdg")})
     written = dict(line.split("=", 1) for line in env_file.read_text(encoding="utf-8").splitlines())
     with caplog.at_level(logging.WARNING, logger=sandbox_host.logger.name):
         assert sandbox_host.parse_published(env_file.read_text(encoding="utf-8")) == written

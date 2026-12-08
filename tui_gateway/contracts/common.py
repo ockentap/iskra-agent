@@ -11,7 +11,7 @@ from .base import JsonValue, Params, Payload, Result, WireEnum
 
 class OpenModel(Result):
     """A result/payload row whose known fields are typed but which the producer may extend
-    (the closed set is owned elsewhere: iskra_state rows, provider inventories)."""
+    (the closed set is owned elsewhere: hermes_state rows, provider inventories)."""
 
     model_config = Result.model_config | {"extra": "allow"}
 
@@ -111,7 +111,7 @@ class SessionLiveInfo(OpenModel):
 
 
 class StoredSessionRow(OpenModel):
-    """One ``sessions`` row as ``iskra_state`` lists it (``session.list`` / ``session.info`` rows /
+    """One ``sessions`` row as ``hermes_state`` lists it (``session.list`` / ``session.info`` rows /
     ``sessions.changed``)."""
 
     id: str
@@ -300,7 +300,7 @@ class PlanUsageGauge(Result):
 
 
 class PlanUsage(Result):
-    """``iskra_cli/model_picker_usage.py::PickerUsage.to_payload`` — usage-window plan chrome."""
+    """``hermes_cli/model_picker_usage.py::PickerUsage.to_payload`` — usage-window plan chrome."""
 
     kind: str
     plan: str | None = None

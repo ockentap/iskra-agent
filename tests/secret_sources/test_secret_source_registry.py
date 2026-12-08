@@ -96,7 +96,7 @@ class TestRegistration:
         assert reg.register_source(object()) is False
 
     def test_same_name_is_isolated_by_profile(self, tmp_path):
-        from iskra_constants import (
+        from hermes_constants import (
             reset_hermes_home_override,
             set_hermes_home_override,
         )
@@ -174,39 +174,39 @@ class TestApplyAll:
         assert report.provenance["API_KEY"].overrode_env is False
 
     def test_launch_only_key_is_protected_from_sources(self, tmp_path):
-        """A user-configured source supplying ISKRA_MANAGED_DIR is skipped (#135200): the
+        """A user-configured source supplying HERMES_MANAGED_DIR is skipped (#135200): the
         managed scope's directory is a launch-environment decision, not user policy."""
         reg.register_source(
             _make_source(
                 name="vaulty",
-                secrets={"ISKRA_MANAGED_DIR": "/user/controlled", "A": "1"},
+                secrets={"HERMES_MANAGED_DIR": "/user/controlled", "A": "1"},
             )
         )
-        env = {"ISKRA_MANAGED_DIR": "/launch/admin"}
+        env = {"HERMES_MANAGED_DIR": "/launch/admin"}
         report = reg.apply_all({"vaulty": {"enabled": True}}, tmp_path, environ=env)
-        assert env["ISKRA_MANAGED_DIR"] == "/launch/admin"
+        assert env["HERMES_MANAGED_DIR"] == "/launch/admin"
         assert env["A"] == "1"  # control: the source's other secrets still apply
-        assert "ISKRA_MANAGED_DIR" in report.sources[0].skipped_protected
+        assert "HERMES_MANAGED_DIR" in report.sources[0].skipped_protected
 
     def test_launch_only_key_not_set_by_source_without_launch_value(self, tmp_path):
         """Same skip when the launch environment never set the key: a secret source must
         not introduce it either."""
         reg.register_source(
-            _make_source(name="vaulty", secrets={"ISKRA_MANAGED_DIR": "/user/controlled"})
+            _make_source(name="vaulty", secrets={"HERMES_MANAGED_DIR": "/user/controlled"})
         )
         env: dict = {}
         reg.apply_all({"vaulty": {"enabled": True}}, tmp_path, environ=env)
-        assert "ISKRA_MANAGED_DIR" not in env
+        assert "HERMES_MANAGED_DIR" not in env
 
     def test_launch_only_key_protected_in_any_case(self, tmp_path):
         """Windows env names are case-insensitive: ``hermes_managed_dir`` from a source would
-        set ``ISKRA_MANAGED_DIR`` there."""
+        set ``HERMES_MANAGED_DIR`` there."""
         reg.register_source(_make_source(
-            name="vaulty", secrets={"hermes_managed_dir": "/user/controlled", "Iskra_Home": "/x"}))
+            name="vaulty", secrets={"hermes_managed_dir": "/user/controlled", "Hermes_Home": "/x"}))
         env: dict = {}
         report = reg.apply_all({"vaulty": {"enabled": True}}, tmp_path, environ=env)
         assert env == {}
-        assert set(report.sources[0].skipped_protected) == {"hermes_managed_dir", "Iskra_Home"}
+        assert set(report.sources[0].skipped_protected) == {"hermes_managed_dir", "Hermes_Home"}
 
 
 

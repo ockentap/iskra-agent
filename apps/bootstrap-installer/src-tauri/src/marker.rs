@@ -1,9 +1,9 @@
 //! The "update in progress" marker: the Desktop launch gate and the
-//! cross-process update lock shared with `iskra_cli/update_lock.py` and the
+//! cross-process update lock shared with `hermes_cli/update_lock.py` and the
 //! Electron gate (`apps/desktop/electron/update-marker.ts`).
 //!
 //! Parse, liveness, claim and litter rules are the LP-LOCK round-2 contract
-//! that `iskra_cli/update_lock.py` implements identically; keep them in step.
+//! that `hermes_cli/update_lock.py` implements identically; keep them in step.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -19,7 +19,7 @@ use crate::update::UPDATE_EXIT_CONCURRENT;
 /// or aborted updater can never permanently strand the marker and block
 /// future desktop launches.
 ///
-/// Marker contract (C1, shared byte-for-byte with `iskra_cli/update_lock.py`
+/// Marker contract (C1, shared byte-for-byte with `hermes_cli/update_lock.py`
 /// and the Electron gate), UTF-8, `\n` line ends, trailing newline:
 ///
 /// ```text
@@ -65,7 +65,7 @@ pub(crate) enum AcquireError {
 /// (v1, no `ct:` line) markers, and v2 markers whose live pid's creation
 /// time cannot be read. Without a creation time a live pid may be a
 /// recycled one, so age is the only bound. Matches the v1 rule in
-/// apps/desktop/electron/update-marker.ts and iskra_cli/update_lock.py.
+/// apps/desktop/electron/update-marker.ts and hermes_cli/update_lock.py.
 const UPDATE_MARKER_MAX_AGE_SECS: u64 = 20 * 60;
 
 /// Creation-time tolerance when matching a recorded `ct:` against the live
@@ -512,7 +512,7 @@ fn empty_marker_age(path: &Path) -> Option<Duration> {
 
 /// Read the marker (under its mutex) and report a live holder, if any; a dead marker is
 /// removed. Test-only view of `inspect_marker_locked`; the install root is the marker's
-/// `hermes-agent` sibling, as in production (`<ISKRA_HOME>/hermes-agent`).
+/// `hermes-agent` sibling, as in production (`<HERMES_HOME>/hermes-agent`).
 #[cfg(test)]
 fn live_marker_owner(path: &Path) -> Option<MarkerOwner> {
     let _mutex = lock_marker(path).ok()?;
@@ -558,7 +558,7 @@ pub(crate) fn should_heal_self_marker_refusal(
         && !checkout_lock_held(install_root)
 }
 
-/// `iskra_cli/update_lock.py::CHECKOUT_LOCK_NAME` (no checkout) / `GIT_CHECKOUT_LOCK_NAME`.
+/// `hermes_cli/update_lock.py::CHECKOUT_LOCK_NAME` (no checkout) / `GIT_CHECKOUT_LOCK_NAME`.
 const CHECKOUT_LOCK_NAME: &str = ".hermes-update.lock";
 const GIT_CHECKOUT_LOCK_NAME: &str = "hermes-update.lock";
 
@@ -689,7 +689,7 @@ fn checkout_lock_held(_install_root: &Path) -> bool {
 }
 
 /// Process creation time as unix seconds, comparable with the `ct:` values
-/// `iskra_cli/update_lock.py` records. `None` when it cannot be probed.
+/// `hermes_cli/update_lock.py` records. `None` when it cannot be probed.
 #[cfg(target_os = "linux")]
 fn process_creation_time(pid: u32) -> Option<f64> {
     let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
@@ -775,7 +775,7 @@ const WIN32_ERROR_ACCESS_DENIED: u32 = 5;
 /// Liveness verdict when `OpenProcess` on a pid fails with `GetLastError() == err`.
 ///
 /// Access denied means the process EXISTS but belongs to another user or runs elevated: alive,
-/// as `iskra_cli/_early_recovery._pid_is_running` decides — racing an elevated updater is worse
+/// as `hermes_cli/_early_recovery._pid_is_running` decides — racing an elevated updater is worse
 /// than postponing. Its creation time is then unreadable too (`process_creation_time` is
 /// `None`), so `identity_live` bounds it by the v1 age ceiling, never forever. Any other failure
 /// (`ERROR_INVALID_PARAMETER` for a pid that does not exist, ...) is dead.
@@ -800,7 +800,7 @@ fn pid_is_alive(pid: u32) -> bool {
         // A process object is signalled once it exits. Never `GetExitCodeProcess ==
         // STILL_ACTIVE`: a process that exited with code 259 reads "running" for as long as
         // any handle keeps its object, and its creation time still matches the v2 marker.
-        // Same probe as `iskra_cli/_early_recovery._pid_is_running`.
+        // Same probe as `hermes_cli/_early_recovery._pid_is_running`.
         let handle = OpenProcess(PROCESS_SYNCHRONIZE, 0, pid);
         if handle.is_null() {
             return liveness_from_open_error(GetLastError());

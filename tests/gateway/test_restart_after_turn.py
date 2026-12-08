@@ -30,10 +30,10 @@ def test_restart_exit_wait_budget_outlasts_deferral_plus_stop_envelope():
 
 
 def test_cli_restart_wait_covers_configured_cron_drain(tmp_path, monkeypatch):
-    import iskra_cli.gateway as gateway_cli
+    import hermes_cli.gateway as gateway_cli
 
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-    for key in ("ISKRA_RESTART_DRAIN_TIMEOUT", "ISKRA_RESTART_AFTER_TURN_TIMEOUT", "ISKRA_CRON_DRAIN_TIMEOUT"):
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    for key in ("HERMES_RESTART_DRAIN_TIMEOUT", "HERMES_RESTART_AFTER_TURN_TIMEOUT", "HERMES_CRON_DRAIN_TIMEOUT"):
         monkeypatch.delenv(key, raising=False)
     config = tmp_path / "config.yaml"
     config.write_text("agent:\n  restart_drain_timeout: 2\n  restart_after_turn_timeout: 3\n  cron_drain_timeout: 80\n")
@@ -48,7 +48,7 @@ def test_load_restart_after_turn_timeout_preserves_zero(tmp_path, monkeypatch):
     """Config/env ``0`` must disable after-turn wait, not fall back to default."""
     import gateway.run as gateway_run
 
-    monkeypatch.delenv("ISKRA_RESTART_AFTER_TURN_TIMEOUT", raising=False)
+    monkeypatch.delenv("HERMES_RESTART_AFTER_TURN_TIMEOUT", raising=False)
     monkeypatch.setattr(gateway_run, "_hermes_home", tmp_path)
     (tmp_path / "config.yaml").write_text(
         "agent:\n  restart_after_turn_timeout: 0\n",
@@ -56,5 +56,5 @@ def test_load_restart_after_turn_timeout_preserves_zero(tmp_path, monkeypatch):
     )
     assert GatewayRunner._load_restart_after_turn_timeout() == 0.0
 
-    monkeypatch.setenv("ISKRA_RESTART_AFTER_TURN_TIMEOUT", "0")
+    monkeypatch.setenv("HERMES_RESTART_AFTER_TURN_TIMEOUT", "0")
     assert GatewayRunner._load_restart_after_turn_timeout() == 0.0

@@ -84,7 +84,7 @@ def test_resolve_managed_tool_gateway_is_disabled_without_subscription():
 
 def test_read_nous_access_token_refreshes_expiring_cached_token(tmp_path, monkeypatch):
     monkeypatch.delenv("TOOL_GATEWAY_USER_TOKEN", raising=False)
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     expires_at = (datetime.now(UTC) + timedelta(seconds=30)).isoformat()
     (tmp_path / "auth.json").write_text(json.dumps({
         "providers": {
@@ -96,7 +96,7 @@ def test_read_nous_access_token_refreshes_expiring_cached_token(tmp_path, monkey
         }
     }))
     monkeypatch.setattr(
-        "iskra_cli.auth.resolve_nous_access_token",
+        "hermes_cli.auth.resolve_nous_access_token",
         lambda refresh_skew_seconds=120: "fresh-token",
     )
 
@@ -105,7 +105,7 @@ def test_read_nous_access_token_refreshes_expiring_cached_token(tmp_path, monkey
 
 def test_is_managed_tool_gateway_ready_skips_refresh_for_expired_cached_token(tmp_path, monkeypatch):
     monkeypatch.delenv("TOOL_GATEWAY_USER_TOKEN", raising=False)
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     expired_at = (datetime.now(UTC) - timedelta(seconds=30)).isoformat()
     (tmp_path / "auth.json").write_text(json.dumps({
         "providers": {
@@ -123,7 +123,7 @@ def test_is_managed_tool_gateway_ready_skips_refresh_for_expired_cached_token(tm
         return "fresh-token"
 
     monkeypatch.setattr(
-        "iskra_cli.auth.resolve_nous_access_token",
+        "hermes_cli.auth.resolve_nous_access_token",
         _record_refresh,
     )
 
@@ -221,13 +221,13 @@ def test_read_nous_provider_state_falls_back_to_global_root_for_share_auth_profi
         "version": 1,
         "providers": {"nous": {"auth_method": "anonymous", "access_token": "tok"}},
     }))
-    monkeypatch.setenv("ISKRA_HOME", str(profile))
+    monkeypatch.setenv("HERMES_HOME", str(profile))
     monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
 
-    import iskra_constants
-    from iskra_cli import auth as auth_mod
+    import hermes_constants
+    from hermes_cli import auth as auth_mod
 
-    monkeypatch.setattr(iskra_constants, "get_default_hermes_root", lambda: root)
+    monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: root)
     monkeypatch.setattr(auth_mod, "get_hermes_home", lambda: profile)
     monkeypatch.setattr(auth_mod, "_global_auth_store_cache", None)
     monkeypatch.setattr(auth_mod, "_auth_file_path", lambda: profile / "auth.json")

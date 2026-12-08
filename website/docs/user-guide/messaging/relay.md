@@ -1,17 +1,17 @@
 ---
 sidebar_position: 30
-title: "Iskra Relay"
-description: "Connect Iskra to messaging platforms through a relay connector that owns the platform credentials — enrollment, capabilities, config, and troubleshooting"
+title: "Hermes Relay"
+description: "Connect Hermes to messaging platforms through a relay connector that owns the platform credentials — enrollment, capabilities, config, and troubleshooting"
 ---
 
-# Iskra Relay (Connector)
+# Hermes Relay (Connector)
 
 :::warning Experimental
 Relay is **experimental**. The wire contract, auth scheme, and configuration
 may change without a deprecation cycle while the system is being validated.
 :::
 
-Iskra Relay is not a chat platform itself — it is a **connector system** that
+Hermes Relay is not a chat platform itself — it is a **connector system** that
 lets your gateway front one or more real messaging platforms (Discord,
 Telegram, Slack, WhatsApp, …) **without holding any platform credentials**. A
 separate service, the *connector*, owns the platform bot tokens and sockets.
@@ -47,12 +47,12 @@ adapters ([Telegram](./telegram.md),
 ## Enrollment
 
 A self-hosted gateway authenticates to the connector with a per-gateway
-secret. `iskra gateway enroll` redeems a **single-use enrollment token**
+secret. `hermes gateway enroll` redeems a **single-use enrollment token**
 (minted by the connector when your tenant's route is provisioned and delivered
 with your gateway config) for that secret:
 
 ```bash
-iskra gateway enroll \
+hermes gateway enroll \
   --token <enrollment-token> \
   --connector-url wss://connector.example.com/relay
 ```
@@ -89,7 +89,7 @@ Flags:
 | `--wake-url` | Optional reachable URL the connector pokes (payload-free GET) to wake this gateway when buffered work arrives while it is idle. Persisted as `GATEWAY_RELAY_WAKE_URL`. Without it the gateway still drains buffered messages whenever it next reconnects. |
 
 :::note Managed installs
-`iskra gateway enroll` refuses to run in managed/hosted installs — there the
+`hermes gateway enroll` refuses to run in managed/hosted installs — there the
 hosting platform provisions the relay secret directly into the container
 environment.
 :::
@@ -118,7 +118,7 @@ platforms:
 The verdict comes from the same files and merge the gateway loader uses (top-level
 or `gateway.platforms` block, managed overlay) and is applied at activation time.
 Restart the gateway after changing it; an open relay socket is not torn down.
-`iskra gateway enroll` remains available while runtime relay is disabled.
+`hermes gateway enroll` remains available while runtime relay is disabled.
 
 | Setting | Where | Meaning |
 |---------|-------|---------|
@@ -182,7 +182,7 @@ outbound message tagged for the platform it targets.
 ## Troubleshooting
 
 **Enrollment fails with 401** — the connector could not verify your identity
-token. Re-login with `iskra auth add nous` (or `iskra setup`) and retry.
+token. Re-login with `hermes auth add nous` (or `hermes setup`) and retry.
 
 **Enrollment fails with 403** — the enrollment token is invalid, expired,
 already used, or belongs to a different tenant. Enrollment tokens are
@@ -204,7 +204,7 @@ stops reconnecting and reports relay as disabled rather than retrying. A 4401
 not-yet-provisioned race and retried normally.
 
 **Nothing changed after enrolling** — the gateway reads `GATEWAY_RELAY_*` at
-startup. Restart it (`iskra gateway restart`).
+startup. Restart it (`hermes gateway restart`).
 
 **Inbound attachments are missing and the log says a `/relay/media/` URL "is not on
 the relay origin"** — the gateway sends its bearer only to the origin of `GATEWAY_RELAY_URL`, but

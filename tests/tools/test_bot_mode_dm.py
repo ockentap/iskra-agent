@@ -325,7 +325,7 @@ def test_local_delivery_admits_canonically_and_acks(tmp_path, monkeypatch):
     calls = _capture_spawn(monkeypatch)
     # These assertions target the -p/turn-args shape; pin the entrypoint resolution
     # so the test stays hermetic across venvs that do/don't expose a sibling script.
-    monkeypatch.setattr(bot_relay, "_iskra_cli", lambda: "hermes")
+    monkeypatch.setattr(bot_relay, "_hermes_cli", lambda: "hermes")
     home = _managed_home(tmp_path, teammates=("researcher",))
     target = home / "profiles" / "researcher"
     authority = _canonical_target(monkeypatch, target)
@@ -444,7 +444,7 @@ def test_friendly_names_and_desktop_slugs_resolve_to_folder_ids(tmp_path, monkey
     """A display name, Bot Mode title or the Desktop's @-slug of either lands on the
     folder id message_agent keys on — the same aliases the composer autocompletes (#100671)."""
     calls = _capture_spawn(monkeypatch)
-    monkeypatch.setattr(bot_relay, "_iskra_cli", lambda: "hermes")
+    monkeypatch.setattr(bot_relay, "_hermes_cli", lambda: "hermes")
     home = _managed_home(tmp_path, teammates=("writer", "foo", "builder"))
     _rename(home, "writer", display_name="Scribe")
     _rename(home, "foo", title="Dr. Foo")
@@ -474,7 +474,7 @@ def test_connection_qualified_target_reaches_the_relay_not_a_look_alike_local_bo
     collide. Resolved locally first, a local bot whose friendly name slugs to 'hermes-mini' captured it: the DM
     and its reply thread landed in the wrong bot's transcript and memory."""
     calls = _capture_spawn(monkeypatch)
-    monkeypatch.setattr(bot_relay, "_iskra_cli", lambda: "hermes")
+    monkeypatch.setattr(bot_relay, "_hermes_cli", lambda: "hermes")
     home = _managed_home(tmp_path, teammates=("ops",))
     _canonical_target(monkeypatch, home / "profiles" / "ops")  # the local bot's authority is up
     _rename(home, "ops", display_name=local_name)
@@ -496,7 +496,7 @@ def test_connection_qualified_target_reaches_the_relay_not_a_look_alike_local_bo
 
 def test_ambiguous_friendly_name_fails_closed(tmp_path, monkeypatch):
     """Two bots titled the same must not let a DM land on whichever sorts first; the
-    reserved @iskra alias can never be hijacked by a rename."""
+    reserved @hermes alias can never be hijacked by a rename."""
     calls = _capture_spawn(monkeypatch)
     home = _managed_home(tmp_path, teammates=("aaa", "bbb", "ops"))
     _canonical_target(monkeypatch, home, *(home / "profiles" / name for name in ("aaa", "bbb", "ops")))
@@ -518,7 +518,7 @@ def test_bare_peer_name_shadowing_a_local_teammate_is_ambiguous(tmp_path, monkey
     not silently take the peer HTTP route — it crosses an identity/privacy boundary the
     caller never chose. Same fail-closed contract as the friendly-name collision above."""
     _capture_spawn(monkeypatch)
-    monkeypatch.setattr(bot_relay, "_iskra_cli", lambda: "hermes")
+    monkeypatch.setattr(bot_relay, "_hermes_cli", lambda: "hermes")
     home = _managed_home(tmp_path, teammates=("ops",), peers=("ops",))
     agent = _FakeAgent(home, title="Bot Chat")
 
@@ -535,7 +535,7 @@ def test_bare_peer_name_shadowing_two_local_friendly_names_is_refused(tmp_path, 
     """A peer name matching the friendly name of TWO local bots is still a local collision:
     the local ambiguity must not hand the bare name to the peer route (#145241)."""
     calls = _capture_spawn(monkeypatch)
-    monkeypatch.setattr(bot_relay, "_iskra_cli", lambda: "hermes")
+    monkeypatch.setattr(bot_relay, "_hermes_cli", lambda: "hermes")
     home = _managed_home(tmp_path, teammates=("aaa", "bbb"), peers=("ops",))
     _rename(home, "aaa", display_name="Ops")
     _rename(home, "bbb", title="Ops")
@@ -552,7 +552,7 @@ def test_peer_agent_form_still_reaches_the_peer_when_names_collide(tmp_path, mon
     """The explicit '<peer>/<agent>' form is unambiguous even under a name collision —
     the refusal above must not take it away."""
     calls = _capture_spawn(monkeypatch)
-    monkeypatch.setattr(bot_relay, "_iskra_cli", lambda: "hermes")
+    monkeypatch.setattr(bot_relay, "_hermes_cli", lambda: "hermes")
     monkeypatch.setattr("socket.gethostname", lambda: "eri-mac.local")
     home = _managed_home(tmp_path, teammates=("ops",), peers=("ops",))
     _rename(home, "ops", title="Ops Researcher")  # slugs to 'ops-researcher': still not a bare name
@@ -570,7 +570,7 @@ def test_peer_agent_form_still_reaches_the_peer_when_names_collide(tmp_path, mon
 def test_bare_peer_name_without_a_local_collision_still_reaches_the_peer(tmp_path, monkeypatch):
     """No local profile named like the peer: today's routing is correct and stays."""
     calls = _capture_spawn(monkeypatch)
-    monkeypatch.setattr(bot_relay, "_iskra_cli", lambda: "hermes")
+    monkeypatch.setattr(bot_relay, "_hermes_cli", lambda: "hermes")
     monkeypatch.setattr("socket.gethostname", lambda: "eri-mac.local")
     home = _managed_home(tmp_path, teammates=("researcher",), peers=("ops",))
     agent = _FakeAgent(home, title="Bot Chat")
@@ -587,7 +587,7 @@ def test_bare_peer_name_matching_only_the_caller_stays_peer_bound(tmp_path, monk
     yourself is refused anyway, so the peer is the only sensible reading and keeps
     today's route."""
     calls = _capture_spawn(monkeypatch)
-    monkeypatch.setattr(bot_relay, "_iskra_cli", lambda: "hermes")
+    monkeypatch.setattr(bot_relay, "_hermes_cli", lambda: "hermes")
     monkeypatch.setattr("socket.gethostname", lambda: "eri-mac.local")
     home = _managed_home(tmp_path, teammates=("ops",), peers=("ops",))
     agent = _FakeAgent(home / "profiles" / "ops", title="Bot Chat")
@@ -603,13 +603,13 @@ def test_peer_delivery_command_pins_registry_profile_for_secondary_bots(
     tmp_path, monkeypatch
 ):
     """A secondary-profile bot's peer DM must run in the registry-owning
-    profile (#93935). `iskra peer` resolves bot_peers through
+    profile (#93935). `hermes peer` resolves bot_peers through
     profile-scoped load_config(); unpinned, the subprocess inherits the
     calling bot's profile and dies with "No peer named" even though the
     tool-side roster (read from the machine-root config) validated the
     target."""
     calls = _capture_spawn(monkeypatch)
-    monkeypatch.setattr(bot_relay, "_iskra_cli", lambda: "hermes")
+    monkeypatch.setattr(bot_relay, "_hermes_cli", lambda: "hermes")
     home = _managed_home(tmp_path, peers=("spark",))
     # A reviewer-profile gateway context: the agent's session db lives under
     # that profile's home, so _agent_home() resolves there while the
@@ -631,7 +631,7 @@ def test_peer_delivery_command_pins_registry_profile_for_secondary_bots(
 
 def test_peer_delivery_command(tmp_path, monkeypatch):
     calls = _capture_spawn(monkeypatch)
-    monkeypatch.setattr(bot_relay, "_iskra_cli", lambda: "hermes")
+    monkeypatch.setattr(bot_relay, "_hermes_cli", lambda: "hermes")
     monkeypatch.setattr("socket.gethostname", lambda: "eri-mac.local")
     home = _managed_home(tmp_path, peers=("spark",))
     agent = _FakeAgent(home, title="Bot Chat")
@@ -659,7 +659,7 @@ def test_peer_delivery_command(tmp_path, monkeypatch):
 
 def test_delivery_pins_the_hermes_entrypoint_beside_this_interpreter(tmp_path, monkeypatch):
     """A background delivery must not rely on PATH: the runner's service context
-    lacks the gateway's venv bin dir, so a bare ``iskra`` resolves to a system
+    lacks the gateway's venv bin dir, so a bare ``hermes`` resolves to a system
     install whose shebang picks the wrong interpreter and dies on import (#108628).
     With no published install launcher, both transports invoke the entrypoint beside
     this interpreter instead; a published launcher outranks that sibling (#124868)."""
@@ -670,7 +670,7 @@ def test_delivery_pins_the_hermes_entrypoint_beside_this_interpreter(tmp_path, m
     monkeypatch.setattr(sys, "executable", str(venv_bin / "python3"))
     # An install without a published launcher keeps the sibling fallback; keep this
     # checkout's own published launcher out of the resolution (#124868).
-    monkeypatch.setattr("iskra_cli._startup_fast.project_root_str", lambda: str(tmp_path))
+    monkeypatch.setattr("hermes_cli._startup_fast.project_root_str", lambda: str(tmp_path))
 
     calls = _capture_spawn(monkeypatch)
     home = _managed_home(tmp_path, teammates=("researcher",), peers=("spark",))
@@ -716,12 +716,12 @@ def test_peer_delivery_author_carries_the_sender_hostname_and_local_stays_bare(t
 
 
 def test_renamed_primary_signs_with_its_friendly_name_and_is_reachable_by_it(tmp_path, monkeypatch):
-    """#89720: `iskra profile rename default Maia` writes profile.yaml ``display_name`` (no Bot Mode
-    title). The primary must then sign `Maia (@hermes)`, not `iskra (@hermes)`, and a teammate must
+    """#89720: `hermes profile rename default Maia` writes profile.yaml ``display_name`` (no Bot Mode
+    title). The primary must then sign `Maia (@hermes)`, not `hermes (@hermes)`, and a teammate must
     reach it as `maia` / `@maia` — the tag the Desktop roster inserts — while `@hermes` keeps resolving.
     A Bot Mode title outranks the display_name in the signature, as in the Desktop's botFriendlyNames."""
     calls = _capture_spawn(monkeypatch)
-    monkeypatch.setattr(bot_relay, "_iskra_cli", lambda: "hermes")
+    monkeypatch.setattr(bot_relay, "_hermes_cli", lambda: "hermes")
     home = _managed_home(tmp_path, teammates=("coder",))
     _canonical_target(monkeypatch, home, home / "profiles" / "coder")
     (home / "profile.yaml").write_text("display_name: Maia\n", encoding="utf-8")
@@ -818,7 +818,7 @@ def test_live_dm_admitted_before_waiter_failure(tmp_path, monkeypatch):
     target = home / "profiles" / "researcher"
     authority = _canonical_target(monkeypatch, target)
     monkeypatch.setattr(bot_mode_dm, "_dm_dir", lambda: tmp_path)
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "wrong-home"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "wrong-home"))
     import tools.terminal_tool as terminal
     monkeypatch.setattr(terminal, "terminal_tool", lambda *a, **k: json.dumps({"error": "spawn failed"}))
 
@@ -836,7 +836,7 @@ def test_live_dm_admitted_before_waiter_failure(tmp_path, monkeypatch):
 def test_live_dm_runner_retry_never_reexecutes_failed_admission(tmp_path, monkeypatch, capsys):
     home = _managed_home(tmp_path)
     target = home / "profiles" / "researcher"
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     authority = _canonical_target(monkeypatch, target)
     # The authority still holds the admission, so the runner waits to its absolute deadline.
     monkeypatch.setattr(bot_mode_dm, "_LIVE_WAIT_SECONDS", 0.01)
@@ -985,7 +985,7 @@ def test_local_delivery_runner_surfaces_refusal_and_retains_payload(tmp_path, mo
     ("stdin", None),
 ], ids=["author", "no author"])
 def test_delivery_main_child_env_carries_only_the_argv_author(tmp_path, monkeypatch, mode, author):
-    """The ``--author`` payload becomes ISKRA_TURN_AUTHOR on the child. Without it the runner drops the
+    """The ``--author`` payload becomes HERMES_TURN_AUTHOR on the child. Without it the runner drops the
     variable it inherited from the sending bot's own turn instead of passing it on as the recipient's author."""
     from agent.turn_author import TURN_AUTHOR_ENV
 
@@ -998,7 +998,7 @@ def test_delivery_main_child_env_carries_only_the_argv_author(tmp_path, monkeypa
         return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
 
     monkeypatch.setattr(subprocess, "run", fake_run)
-    monkeypatch.setenv("ISKRA_DM_TEST_MARKER", "kept")
+    monkeypatch.setenv("HERMES_DM_TEST_MARKER", "kept")
     monkeypatch.setenv(TURN_AUTHOR_ENV, json.dumps({"id": "bot:previous", "name": "previous", "is_bot": True}))
     author_args = ["--author", json.dumps(author)] if author else []
 
@@ -1008,7 +1008,7 @@ def test_delivery_main_child_env_carries_only_the_argv_author(tmp_path, monkeypa
     assert returncode == 0
     [(argv, kwargs)] = calls
     assert argv[:3] == ["hermes", "-p", "researcher"]
-    assert kwargs["env"]["ISKRA_DM_TEST_MARKER"] == "kept"
+    assert kwargs["env"]["HERMES_DM_TEST_MARKER"] == "kept"
     assert (json.loads(kwargs["env"][TURN_AUTHOR_ENV]) if TURN_AUTHOR_ENV in kwargs["env"] else None) == author
     assert not dm_file.exists()
 
@@ -1040,14 +1040,14 @@ def test_local_runner_sends_only_argv_author_to_authority(tmp_path, monkeypatch,
 
 
 def test_real_delivery_command_round_trip_carries_author(tmp_path):
-    """Through a real subprocess, the runner argv built by ``_delivery_command`` sets ISKRA_TURN_AUTHOR on the child."""
+    """Through a real subprocess, the runner argv built by ``_delivery_command`` sets HERMES_TURN_AUTHOR on the child."""
     dm_file = tmp_path / "message.txt"
     dm_file.write_text("secret", encoding="utf-8")
     observed = tmp_path / "observed.txt"
     child = tmp_path / "child.py"
     child.write_text(
         "import os, pathlib, sys\n"
-        "pathlib.Path(sys.argv[1]).write_text(os.environ.get('ISKRA_TURN_AUTHOR', 'unset'), encoding='utf-8')\n",
+        "pathlib.Path(sys.argv[1]).write_text(os.environ.get('HERMES_TURN_AUTHOR', 'unset'), encoding='utf-8')\n",
         encoding="utf-8",
     )
     author = {"id": "bot:default", "name": "hermes", "is_bot": True}

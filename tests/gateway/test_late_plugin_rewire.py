@@ -23,7 +23,7 @@ import pytest
 
 from gateway.config import PlatformConfig, Platform
 from gateway.run_plugin_rewire import GatewayPluginRewireMixin
-from iskra_cli.plugins import PluginContext, PluginManager, PluginManifest, discover_plugins, get_plugin_manager
+from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest, discover_plugins, get_plugin_manager
 from plugins.platforms.telegram.adapter import TelegramAdapter
 
 
@@ -40,7 +40,7 @@ def _write_plugin(home: Path, name: str = "late_cmd") -> None:
 
 
 def test_on_plugin_loaded_fires_with_activation_summary_after_a_late_load():
-    home = Path(os.environ["ISKRA_HOME"])
+    home = Path(os.environ["HERMES_HOME"])
     manager = get_plugin_manager()
     discover_plugins()  # boot: plugin not on disk yet
     events: list = []
@@ -70,7 +70,7 @@ def _factory_manager(calls: list, plugin: str = "p") -> PluginManager:
 def test_rewire_is_idempotent_per_native_client():
     calls: list = []
     adapter = TelegramAdapter(PlatformConfig(enabled=True, token="t", extra={}))
-    with patch("iskra_cli.plugins.get_plugin_manager", return_value=_factory_manager(calls)):
+    with patch("hermes_cli.plugins.get_plugin_manager", return_value=_factory_manager(calls)):
         adapter.rewire_plugin_handlers()  # before connect wired anything: nothing to do
         assert calls == []
         adapter._wire_plugin_handlers("app-1")
@@ -78,7 +78,7 @@ def test_rewire_is_idempotent_per_native_client():
         adapter.rewire_plugin_handlers()
         assert calls == ["app-1"]
         # A force re-discovery re-registers a NEW factory object for the same plugin: still once.
-        with patch("iskra_cli.plugins.get_plugin_manager", return_value=_factory_manager(calls)):
+        with patch("hermes_cli.plugins.get_plugin_manager", return_value=_factory_manager(calls)):
             adapter.rewire_plugin_handlers()
         assert calls == ["app-1"]
         adapter._wire_plugin_handlers("app-2")  # rebuilt native client: wired again, once
@@ -106,7 +106,7 @@ def test_telegram_late_plugin_handler_precedes_core_catch_all():
     plugin_handler = object()
     mgr = PluginManager()
     ctx = PluginContext(manifest=PluginManifest(name="p", version="0", description=""), manager=mgr)
-    with patch("iskra_cli.plugins.get_plugin_manager", return_value=mgr):
+    with patch("hermes_cli.plugins.get_plugin_manager", return_value=mgr):
         adapter._wire_plugin_handlers(app)  # connect(): plugins first (none yet), then core
         adapter._register_handlers(app)
         core = list(app.handlers[0])  # text catch-all, COMMAND catch-all, ..., CallbackQueryHandler
@@ -127,7 +127,7 @@ def test_telegram_plugin_group_99_handler_precedes_the_observer(loaded):
     plugin_handler = object()
     mgr = PluginManager()
     ctx = PluginContext(manifest=PluginManifest(name="p", version="0", description=""), manager=mgr)
-    with patch("iskra_cli.plugins.get_plugin_manager", return_value=mgr):
+    with patch("hermes_cli.plugins.get_plugin_manager", return_value=mgr):
         if loaded == "before_connect":
             ctx.register_platform_handler("telegram", lambda a, _adapter: a.add_handler(plugin_handler, group=99))
         adapter._wire_plugin_handlers(app)
@@ -148,7 +148,7 @@ def test_telegram_late_plugin_handler_follows_plugin_handlers_wired_at_connect()
     def load(name, handler):
         ctx = PluginContext(manifest=PluginManifest(name=name, version="0", description=""), manager=mgr)
         ctx.register_platform_handler("telegram", lambda a, _adapter: a.add_handler(handler, group=99))
-    with patch("iskra_cli.plugins.get_plugin_manager", return_value=mgr):
+    with patch("hermes_cli.plugins.get_plugin_manager", return_value=mgr):
         load("early", early)
         adapter._wire_plugin_handlers(app)
         adapter._register_handlers(app)
@@ -164,7 +164,7 @@ def test_slack_late_action_handler_registers_one_listener():
     adapter._app = MagicMock()
     mgr = PluginManager()
     ctx = PluginContext(manifest=PluginManifest(name="p", version="0", description=""), manager=mgr)
-    with patch("iskra_cli.plugins.get_plugin_manager", return_value=mgr):
+    with patch("hermes_cli.plugins.get_plugin_manager", return_value=mgr):
         adapter._register_plugin_action_handlers()  # connect
         async def cb(ack, body, action):
             pass
@@ -178,7 +178,7 @@ def test_runner_rewires_live_adapters_on_the_loop_when_plugins_load():
     class Runner(GatewayPluginRewireMixin):
         adapters = {Platform.TELEGRAM: MagicMock()}
 
-    _write_plugin(Path(os.environ["ISKRA_HOME"]))  # something must actually load for the event to fire
+    _write_plugin(Path(os.environ["HERMES_HOME"]))  # something must actually load for the event to fire
     mgr = PluginManager()
 
     async def scenario():

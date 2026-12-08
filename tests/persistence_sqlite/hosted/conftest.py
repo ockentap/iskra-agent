@@ -1,4 +1,4 @@
-"""Fixtures for the hosted-room backend tests: one install under the test's ISKRA_HOME with a root store and two profile stores, scopes whose folders are those real homes (so ``'shared'`` resolves to the install's root ``shared-state.db``), a fixed wall clock (``clock``, which the modules using it request), and dumps of a file's hosted-room tables."""
+"""Fixtures for the hosted-room backend tests: one install under the test's HERMES_HOME with a root store and two profile stores, scopes whose folders are those real homes (so ``'shared'`` resolves to the install's root ``shared-state.db``), a fixed wall clock (``clock``, which the modules using it request), and dumps of a file's hosted-room tables."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from typing import Any, Iterable
 
 import pytest
 
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from persistence import ProfileScope
 from persistence.sqlite import SQLiteBackend
 
@@ -39,7 +39,7 @@ def clock(monkeypatch) -> Clock:
 
 @pytest.fixture
 def root() -> Path:
-    """The install root: the test's ISKRA_HOME."""
+    """The install root: the test's HERMES_HOME."""
     home = get_hermes_home()
     home.mkdir(parents=True, exist_ok=True)
     return home

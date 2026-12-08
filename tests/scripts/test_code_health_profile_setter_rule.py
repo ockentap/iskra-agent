@@ -17,9 +17,9 @@ def _hits(src: str) -> list[int]:
 
 
 @pytest.mark.parametrize("src, flagged", [
-    ("from iskra_constants import set_hermes_home_override\nset_hermes_home_override('/h')\n", True),
-    ("from iskra_constants import set_hermes_home_override as s\ns('/h')\n", True),
-    ("import iskra_constants\nhermes_constants.set_hermes_home_override('/h')\n", True),
+    ("from hermes_constants import set_hermes_home_override\nset_hermes_home_override('/h')\n", True),
+    ("from hermes_constants import set_hermes_home_override as s\ns('/h')\n", True),
+    ("import hermes_constants\nhermes_constants.set_hermes_home_override('/h')\n", True),
     ("import agent.secret_scope as ss\nss.set_secret_scope({})\n", True),
     ("def f():\n    from tools.terminal_scope import install_profile_terminal_scope\n"
      "    install_profile_terminal_scope('/h')\n", True),
@@ -27,16 +27,16 @@ def _hits(src: str) -> list[int]:
     # the replacement, and unrelated names that merely share a spelling
     ("from agent.runtime_scope import bind_profile_scope\nwith bind_profile_scope('/h'):\n    pass\n", False),
     ("def f(set_hermes_home_override):\n    set_hermes_home_override('/h')\n", False),
-    ("from iskra_constants import reset_hermes_home_override\nreset_hermes_home_override(t)\n", False),
+    ("from hermes_constants import reset_hermes_home_override\nreset_hermes_home_override(t)\n", False),
     # relative imports inside the package: the AST cannot know the package, so a whole-component tail
     ("from .secret_scope import set_secret_scope\nset_secret_scope({})\n", True),
     ("from . import terminal_scope\nterminal_scope.install_profile_terminal_scope('/h')\n", True),
-    ("from .. import iskra_constants\nhermes_constants.set_hermes_home_override('/h')\n", True),
+    ("from .. import hermes_constants\nhermes_constants.set_hermes_home_override('/h')\n", True),
     ("from .other_secret_scope import set_secret_scope\nset_secret_scope({})\n", False),
     ("from . import set_secret_scope\nset_secret_scope({})\n", False),  # names no module
     # a local object that merely shares the module's name is not the module
-    ("iskra_constants = Fake()\nhermes_constants.set_hermes_home_override('/h')\n", False),
-    ("def f(iskra_constants):\n    iskra_constants.set_hermes_home_override('/h')\n", False),
+    ("hermes_constants = Fake()\nhermes_constants.set_hermes_home_override('/h')\n", False),
+    ("def f(hermes_constants):\n    hermes_constants.set_hermes_home_override('/h')\n", False),
 ])
 def test_detects_direct_setter_calls(src, flagged):
     assert bool(_hits(src)) is flagged
@@ -46,7 +46,7 @@ def test_detects_direct_setter_calls(src, flagged):
     ("gateway/run.py", True),
     ("tui_gateway/model_switch.py", True),
     ("agent/runtime_scope.py", False),  # the one module that turns a scope into profile state
-    ("iskra_constants.py", False),     # the setters' own definitions
+    ("hermes_constants.py", False),     # the setters' own definitions
     ("agent/secret_scope.py", False),
     ("tools/terminal_scope.py", False),
 ])
@@ -54,7 +54,7 @@ def test_scope(path, applies):
     assert rule_applies(RULES_BY_ID["HX016"], path) is applies
 
 
-_OLD = ("from iskra_constants import set_hermes_home_override\n\n\n"
+_OLD = ("from hermes_constants import set_hermes_home_override\n\n\n"
         "def old(home):\n    return set_hermes_home_override(home)\n")
 _NEW_CALL = "\n\ndef new(home):\n    return set_hermes_home_override(home)\n"
 

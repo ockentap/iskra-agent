@@ -11,7 +11,7 @@ import weakref
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import MagicMock, patch
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 import pytest
 
 from persistence_assembly import open_persistence, profile_scope
@@ -39,7 +39,7 @@ class _ScriptedModel:
         self.builds, self.turns = [], []
 
     def __call__(self, **kw):
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
 
         child = MagicMock()
         child.session_id = kw.get("session_id") or f"child-sess-{len(self.builds)}"
@@ -207,7 +207,7 @@ def test_one_shot_sessions_refuse_continue_without_consuming_it(monkeypatch):
     from agent.subagents.spawn import delegate_task
     from agent.subagents.registry import _recent_subagents
 
-    monkeypatch.setenv("ISKRA_SINGLE_QUERY_SESSION", "1")  # the finite ``chat -q`` marker
+    monkeypatch.setenv("HERMES_SINGLE_QUERY_SESSION", "1")  # the finite ``chat -q`` marker
     parent = _parent()
     _finished("sa-cont-oneshot", owner=parent.session_id)
     out = json.loads(delegate_task(action="continue", subagent_id="sa-cont-oneshot", message="more",
@@ -234,7 +234,7 @@ def test_profile_routed_child_continues_inside_its_profile_scope(tmp_path, monke
     _write_profile(launch, host="launch.invalid", model="launch-model", key="launch-key")
     _write_profile(coder, host="coder.invalid", model="coder-model", key="coder-key")
     monkeypatch.setenv("HOME", str(tmp_path / "os-home"))
-    monkeypatch.setenv("ISKRA_HOME", str(launch))
+    monkeypatch.setenv("HERMES_HOME", str(launch))
     monkeypatch.setenv("PROFILE_KEY", "launch-key")
 
     model = _ScriptedModel()

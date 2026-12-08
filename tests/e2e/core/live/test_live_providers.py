@@ -8,7 +8,7 @@ credential routing + ``/models`` parse). See ``_helpers.py`` for the matrix.
 Spend: cheap models only, three scripted turns (plus at most one cache warm-up
 retry on cache-capable routes), bounded max_tokens/iterations and a hard
 per-test token + dollar guard. Usage and estimated cost are printed per test
-(``LIVE-USAGE {...}``) and appended to ``$ISKRA_LIVE_USAGE_FILE`` when set.
+(``LIVE-USAGE {...}``) and appended to ``$HERMES_LIVE_USAGE_FILE`` when set.
 """
 
 from __future__ import annotations
@@ -67,12 +67,12 @@ def live_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     home.mkdir()
     hermes_home.mkdir()
     monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     return hermes_home
 
 
 def _resolve(provider: str, model: str | None) -> dict:
-    from iskra_cli.runtime_provider import resolve_runtime_provider
+    from hermes_cli.runtime_provider import resolve_runtime_provider
 
     return resolve_runtime_provider(requested=provider, target_model=model)
 
@@ -82,11 +82,11 @@ def _live_listing(provider: str, runtime: dict) -> list[str]:
     (a silent fallback is exactly what hides a broken listing)."""
     api_key, base_url = runtime.get("api_key") or "", runtime.get("base_url") or ""
     if provider == "openai":
-        from iskra_cli.models import fetch_api_models
+        from hermes_cli.models import fetch_api_models
 
         return list(fetch_api_models(api_key, base_url, timeout=20.0) or [])
     if provider == "nous":
-        from iskra_cli.auth import fetch_nous_models
+        from hermes_cli.auth import fetch_nous_models
 
         return list(fetch_nous_models(inference_base_url=base_url, api_key=api_key) or [])
     from providers import get_provider_profile
@@ -199,7 +199,7 @@ def test_three_turn_tool_conversation(case: LiveCase, live_home: Path, monkeypat
     runtime = _resolve(case.provider, model)
     assert runtime.get("api_key") == secret, f"{case.id}: resolver did not pick the {case.key_env} credential"
 
-    from iskra_constants import parse_reasoning_effort
+    from hermes_constants import parse_reasoning_effort
     from persistence_assembly import open_persistence, profile_scope
     from run_agent import AIAgent
     from tests.fixtures.storage_read import transcript_rows

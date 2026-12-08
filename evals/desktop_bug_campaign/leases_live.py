@@ -21,7 +21,7 @@ from tests.fixtures.child_env import hermes_child_env
 
 
 def backend(port):
-    from iskra_cli.web_server import app, start_server
+    from hermes_cli.web_server import app, start_server
     from tui_gateway import server as gw
 
     work = {}
@@ -139,7 +139,7 @@ memory:
 ''')
     env = hermes_child_env(('PATH',), HOME=str(home / 'user'), LANG='C.UTF-8')
     (home / 'user').mkdir()
-    env.update(ISKRA_HOME=str(home), ISKRA_DASHBOARD_SESSION_TOKEN='lease-probe',
+    env.update(HERMES_HOME=str(home), HERMES_DASHBOARD_SESSION_TOKEN='lease-probe',
                PYTHONPATH=str(repo), OPENAI_API_KEY='probe-key')
     processes = []
     logs = []

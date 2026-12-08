@@ -18,7 +18,7 @@ description: >-
   Disclosure — reads the Markdown files of the vault folder you choose, plus image files
   inside that vault so notes can show them (hidden folders and symlinks are skipped); writes
   to the vault only when you save or create a note, and has no delete. Stores its settings and
-  a SQLite search index in $ISKRA_HOME/hermes-lectern, outside the vault (safe to delete;
+  a SQLite search index in $HERMES_HOME/hermes-lectern, outside the vault (safe to delete;
   about 175 MB for a 5,500-note vault). The Desktop side listens to Hermes tool.complete
   events for write_file and patch to learn which notes Hermes changed, keeps the 50 most
   recent paths in Desktop local storage, and while you edit a note re-reads that one note

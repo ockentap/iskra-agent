@@ -68,7 +68,7 @@ async function freePort(): Promise<number> {
 }
 
 /** A real second gateway: its own HOME (the host singleton is per HOME) and
- *  ISKRA_HOME, this tree's code, the runtime venv's interpreter. */
+ *  HERMES_HOME, this tree's code, the runtime venv's interpreter. */
 async function startRemoteGateway(root: string, mockUrl: string, config = MULTIPLEX) {
   const fakeHome = path.join(root, 'homelab-root')
   const home = path.join(fakeHome, '.hermes')
@@ -78,10 +78,10 @@ async function startRemoteGateway(root: string, mockUrl: string, config = MULTIP
   const url = `http://127.0.0.1:${port}`
   const python = process.env.CROSS_GATEWAY_PYTHON || path.join(REPO_ROOT, '.venv', 'bin', 'python')
 
-  const child: ChildProcess = spawn(python, ['-m', 'iskra_cli.main', 'serve', '--host', '127.0.0.1', '--port', String(port), '--skip-build'], {
+  const child: ChildProcess = spawn(python, ['-m', 'hermes_cli.main', 'serve', '--host', '127.0.0.1', '--port', String(port), '--skip-build'], {
     cwd: REPO_ROOT,
     detached: true,
-    env: { ...process.env, HOME: fakeHome, ISKRA_HOME: home, PYTHONPATH: REPO_ROOT, ISKRA_DASHBOARD_SESSION_TOKEN: REMOTE_TOKEN },
+    env: { ...process.env, HOME: fakeHome, HERMES_HOME: home, PYTHONPATH: REPO_ROOT, HERMES_DASHBOARD_SESSION_TOKEN: REMOTE_TOKEN },
     stdio: ['ignore', 'pipe', 'pipe']
   })
 
@@ -630,9 +630,9 @@ async function startPeerGateway(root: string, mockUrl: string, lent = '') {
 
   const python = process.env.CROSS_GATEWAY_PYTHON || path.join(REPO_ROOT, '.venv', 'bin', 'python')
 
-  const child = spawn(python, ['-m', 'iskra_cli.main', 'gateway', 'run'], {
+  const child = spawn(python, ['-m', 'hermes_cli.main', 'gateway', 'run'], {
     cwd: REPO_ROOT,
-    env: { ...process.env, HOME: fakeHome, ISKRA_HOME: home, PYTHONPATH: REPO_ROOT,
+    env: { ...process.env, HOME: fakeHome, HERMES_HOME: home, PYTHONPATH: REPO_ROOT,
       API_SERVER_KEY: REMOTE_TOKEN, API_SERVER_ENABLED: 'true', API_SERVER_PORT: String(apiPort) },
     stdio: ['ignore', 'pipe', 'pipe']
   })

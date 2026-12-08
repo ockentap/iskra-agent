@@ -19,7 +19,7 @@ description: 'Google Meet for Hermes: the agent joins a meet.google.com call you
   meetings folder (on the remote node in remote mode, whose WebSocket returns requested transcript
   lines) and reach your model provider only as tool output. Realtime mode sends the session
   instructions, voice and each meet_say text to the OpenAI Realtime API (wss://api.openai.com) with
-  ISKRA_MEET_REALTIME_KEY or OPENAI_API_KEY and plays the returned speech into the call; meeting
+  HERMES_MEET_REALTIME_KEY or OPENAI_API_KEY and plays the returned speech into the call; meeting
   audio is never sent to OpenAI. A remote node is reached over a plain WebSocket (no TLS built in)
   with a shared token you approve.'
 maintainer: NousResearch

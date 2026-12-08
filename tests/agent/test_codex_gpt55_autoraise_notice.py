@@ -7,7 +7,7 @@ Covers two layers:
 2. The per-profile dedupe marker (#54432) — the notice must show at most once
    per profile/config state. Before the fix it re-fired on every agent init,
    and because the gateway rebuilds the agent per inbound message it spammed
-   Discord etc. The gate persists a marker under ``$ISKRA_HOME``
+   Discord etc. The gate persists a marker under ``$HERMES_HOME``
    (profile-scoped, isolated to a tempdir by the conftest autouse fixture)
    keyed on the model slug + displayed from→to percentages, so an unchanged
    threshold stays silent across restarts while a changed threshold (or a
@@ -20,7 +20,7 @@ import contextlib
 import io
 from pathlib import Path
 
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from run_agent import AIAgent
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
 
@@ -51,7 +51,7 @@ def _config(*, show_notice: bool) -> dict:
 
 def _make_codex_agent(monkeypatch, tmp_path: Path, *, show_notice: bool):
     """Construct a real Codex gpt-5.5 agent under an isolated config."""
-    from iskra_cli import config as config_mod
+    from hermes_cli import config as config_mod
 
     monkeypatch.setattr(config_mod, "load_config", lambda: _config(show_notice=show_notice))
 

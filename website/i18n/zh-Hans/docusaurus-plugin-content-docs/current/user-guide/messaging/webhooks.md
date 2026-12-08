@@ -1,12 +1,12 @@
 ---
 sidebar_position: 13
 title: "Webhooks"
-description: "接收来自 GitHub、GitLab 等服务的事件以触发 Iskra 运行"
+description: "接收来自 GitHub、GitLab 等服务的事件以触发 Hermes 运行"
 ---
 
 # Webhooks
 
-接收来自外部服务（GitHub、GitLab、JIRA、Stripe 等）的事件，并自动触发 Iskra 运行。Webhook 适配器运行一个 HTTP 服务器，接受 POST 请求、验证 HMAC 签名、将 payload（载荷）转换为 agent prompt（提示词），并将响应路由回来源或其他已配置的平台。
+接收来自外部服务（GitHub、GitLab、JIRA、Stripe 等）的事件，并自动触发 Hermes 运行。Webhook 适配器运行一个 HTTP 服务器，接受 POST 请求、验证 HMAC 签名、将 payload（载荷）转换为 agent prompt（提示词），并将响应路由回来源或其他已配置的平台。
 
 agent 处理事件后，可通过在 PR 上发布评论、向 Telegram/Discord 发送消息或记录结果来响应。
 
@@ -15,7 +15,7 @@ agent 处理事件后，可通过在 PR 上发布评论、向 Telegram/Discord �
 <div style={{position: 'relative', width: '100%', aspectRatio: '16 / 9', marginBottom: '1.5rem'}}>
   <iframe
     src="https://www.youtube.com/embed/WNYe5mD4fY8"
-    title="Iskra — Webhooks Tutorial"
+    title="Hermes — Webhooks Tutorial"
     style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 0}}
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
     allowFullScreen
@@ -26,8 +26,8 @@ agent 处理事件后，可通过在 PR 上发布评论、向 Telegram/Discord �
 
 ## 快速开始
 
-1. 通过 `iskra gateway setup` 或环境变量启用
-2. 在 `config.yaml` 中定义路由，**或**使用 `iskra webhook subscribe` 动态创建
+1. 通过 `hermes gateway setup` 或环境变量启用
+2. 在 `config.yaml` 中定义路由，**或**使用 `hermes webhook subscribe` 动态创建
 3. 将你的服务指向 `http://your-server:8644/webhooks/<route-name>`
 
 ---
@@ -39,7 +39,7 @@ agent 处理事件后，可通过在 PR 上发布评论、向 Telegram/Discord �
 ### 通过设置向导
 
 ```bash
-iskra gateway setup
+hermes gateway setup
 ```
 
 按照提示启用 webhooks、设置端口和全局 HMAC secret。
@@ -80,7 +80,7 @@ curl http://localhost:8644/health
 |----------|----------|-------------|
 | `events` | 否 | 要接受的事件类型列表（例如 `["pull_request"]`）。若为空，则接受所有事件。事件类型从 `X-GitHub-Event`、`X-GitLab-Event` 或 payload 中的 `event_type` 读取。 |
 | `secret` | **是** | 用于签名验证的 HMAC secret。若路由未设置，则回退到全局 `secret`。仅用于测试时可设为 `"INSECURE_NO_AUTH"`（跳过验证）。 |
-| `signature` | 否 | 将路由固定到一种签名方案：`generic`（`X-Webhook-Signature-V2` + `X-Webhook-Timestamp`，或 Standard Webhooks / Svix 请求头）、`github`（`X-Hub-Signature-256`）、`gitlab`（`X-Gitlab-Token`，或以 Standard Webhooks 请求头发送的 GitLab 签名令牌）或 `linear`（`Linear-Signature`）。其他请求头一律返回与未知路由相同的 `404`。省略时接受所有支持的方案（引入此键之前的行为）。`iskra webhook subscribe` 为新路由写入 `signature: generic`。建议设置，参见[固定签名方案](#pin-the-signature-scheme)。 |
+| `signature` | 否 | 将路由固定到一种签名方案：`generic`（`X-Webhook-Signature-V2` + `X-Webhook-Timestamp`，或 Standard Webhooks / Svix 请求头）、`github`（`X-Hub-Signature-256`）、`gitlab`（`X-Gitlab-Token`，或以 Standard Webhooks 请求头发送的 GitLab 签名令牌）或 `linear`（`Linear-Signature`）。其他请求头一律返回与未知路由相同的 `404`。省略时接受所有支持的方案（引入此键之前的行为）。`hermes webhook subscribe` 为新路由写入 `signature: generic`。建议设置，参见[固定签名方案](#pin-the-signature-scheme)。 |
 | `prompt` | 否 | 使用点号表示法访问 payload 字段的模板字符串（例如 `{pull_request.title}`）。若省略，则将完整 JSON payload 转储到 prompt 中。 |
 | `filters` | 否 | 声明式 payload 过滤器，在认证/请求体/事件过滤之后、agent 或直接投递之前求值。不匹配时返回 `{"status":"ignored","reason":"filter"}`（HTTP 200）。 |
 | `script` | 否 | 位于 `~/.hermes/scripts/` 下的过滤/转换脚本。webhook payload 以 JSON 形式通过 stdin 传入。stdout 为 JSON 对象时会在模板渲染前替换 payload；文本 stdout 以 `script_output` 形式暴露；空 stdout、`[SILENT]` 或非零退出码会忽略该 webhook。 |
@@ -141,7 +141,7 @@ platforms:
           secret: "todoist-secret"
           filters:
             - field: "payload.labels"
-              contains: "iskra"
+              contains: "hermes"
             - any:
                 - field: "payload.priority"
                   equals: 4
@@ -176,7 +176,7 @@ import sys
 
 payload = json.load(sys.stdin)
 labels = payload.get("payload", {}).get("labels", [])
-if "iskra" not in labels:
+if "hermes" not in labels:
     print("[SILENT]")
     raise SystemExit(0)
 
@@ -257,7 +257,7 @@ gh auth login
 
 ### 4. 测试
 
-在仓库中打开一个 pull request。webhook 触发后，Iskra 处理事件并在 PR 上发布审查评论。
+在仓库中打开一个 pull request。webhook 触发后，Hermes 处理事件并在 PR 上发布审查评论。
 
 ---
 
@@ -369,7 +369,7 @@ platforms:
 ### 示例：通过 CLI 动态订阅
 
 ```bash
-iskra webhook subscribe antenna-matches \
+hermes webhook subscribe antenna-matches \
   --deliver telegram \
   --deliver-chat-id "123456789" \
   --deliver-only \
@@ -430,7 +430,7 @@ platforms:
 ### 通过 CLI
 
 ```bash
-iskra webhook subscribe pr-feedback \
+hermes webhook subscribe pr-feedback \
   --events "pull_request_review" \
   --signature github \
   --cron-job "pr-review-sweeper" \
@@ -450,12 +450,12 @@ iskra webhook subscribe pr-feedback \
 
 ## 动态订阅（CLI） {#dynamic-subscriptions}
 
-除了 `config.yaml` 中的静态路由，还可以使用 `iskra webhook` CLI 命令动态创建 webhook 订阅。当 agent 本身需要设置事件驱动触发器时，这尤为有用。
+除了 `config.yaml` 中的静态路由，还可以使用 `hermes webhook` CLI 命令动态创建 webhook 订阅。当 agent 本身需要设置事件驱动触发器时，这尤为有用。
 
 ### 创建订阅
 
 ```bash
-iskra webhook subscribe github-issues \
+hermes webhook subscribe github-issues \
   --events "issues" \
   --signature github \
   --prompt "New issue #{issue.number}: {issue.title}\nBy: {issue.user.login}\n\n{issue.body}" \
@@ -473,20 +473,20 @@ iskra webhook subscribe github-issues \
 ### 列出订阅
 
 ```bash
-iskra webhook list
+hermes webhook list
 ```
 
 ### 删除订阅
 
 ```bash
-iskra webhook remove github-issues
+hermes webhook remove github-issues
 ```
 
 ### 测试订阅
 
 ```bash
-iskra webhook test github-issues
-iskra webhook test github-issues --payload '{"issue": {"number": 42, "title": "Test"}}'
+hermes webhook test github-issues
+hermes webhook test github-issues --payload '{"issue": {"number": 42, "title": "Test"}}'
 ```
 
 `test` 按路由 `signature` 固定的方案签名：`github` 用 `X-Hub-Signature-256`，`gitlab` 用 `X-Gitlab-Token`，`linear` 用 `Linear-Signature`，`generic` 或未固定的路由用 `X-Webhook-Signature-V2` + `X-Webhook-Timestamp`。
@@ -501,7 +501,7 @@ iskra webhook test github-issues --payload '{"issue": {"number": 42, "title": "T
 
 ### agent 驱动的订阅
 
-agent 可通过 terminal 工具在 `webhook-subscriptions` skill 的引导下创建订阅。向 agent 请求"为 GitHub issues 设置 webhook"，它将运行相应的 `iskra webhook subscribe` 命令。
+agent 可通过 terminal 工具在 `webhook-subscriptions` skill 的引导下创建订阅。向 agent 请求"为 GitHub issues 设置 webhook"，它将运行相应的 `hermes webhook subscribe` 命令。
 
 ---
 
@@ -605,7 +605,7 @@ Webhook payload 包含攻击者可控的数据——PR 标题、commit 消息、
 
 ### Agent 未响应
 
-- 在前台运行 gateway 以查看日志：`iskra gateway run`
+- 在前台运行 gateway 以查看日志：`hermes gateway run`
 - 检查 prompt 模板是否正确渲染
 - 验证投递目标已配置并连接
 

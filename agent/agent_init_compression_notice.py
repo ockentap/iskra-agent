@@ -5,7 +5,7 @@ from __future__ import annotations
 from contextlib import suppress
 from typing import Any, Optional
 
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 
 
 def _build_codex_gpt5_autoraise_notice(
@@ -29,12 +29,12 @@ def _build_codex_gpt5_autoraise_notice(
         f"ℹ Codex {model} caps context at {cap}, so auto-compaction was raised "
         f"to {to_pct}% (from {from_pct}%) to use more of the window before "
         f"summarizing.\n"
-        f"  Opt back out: iskra config set compression.codex_gpt55_autoraise false"
+        f"  Opt back out: hermes config set compression.codex_gpt55_autoraise false"
     )
 
 
 def _codex_gpt55_autoraise_notice_marker():
-    """Per-profile marker path (``$ISKRA_HOME`` is profile-scoped; not a config key)."""
+    """Per-profile marker path (``$HERMES_HOME`` is profile-scoped; not a config key)."""
     return get_hermes_home() / ".codex_gpt55_autoraise_notice"
 
 

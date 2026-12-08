@@ -8,7 +8,7 @@ any particular document.
 
 import io
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 from utils import fast_safe_load
 

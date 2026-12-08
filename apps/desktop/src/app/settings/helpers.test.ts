@@ -168,8 +168,8 @@ describe('settings helpers', () => {
       // KIMI_CN_ likewise must beat KIMI_.
       expect(providerGroup('KIMI_CN_API_KEY')).toBe('Kimi (China)')
       expect(providerGroup('KIMI_API_KEY')).toBe('Kimi / Moonshot')
-      // ISKRA_QWEN_ shares the ISKRA_ stem with other integrations.
-      expect(providerGroup('ISKRA_QWEN_BASE_URL')).toBe('DashScope (Qwen)')
+      // HERMES_QWEN_ shares the HERMES_ stem with other integrations.
+      expect(providerGroup('HERMES_QWEN_BASE_URL')).toBe('DashScope (Qwen)')
       expect(providerGroup('GEMINI_API_KEY')).toBe('Gemini')
     })
 
@@ -304,7 +304,7 @@ describe('settings helpers', () => {
 
   describe('enumOptionsFor — display.personality dropdown', () => {
     it('lists a root-level `personalities` block alongside the built-ins (#123297)', () => {
-      // The Python spec (`iskra_cli.personality.available_personalities`) overlays
+      // The Python spec (`hermes_cli.personality.available_personalities`) overlays
       // the built-ins with the root `personalities` block then `agent.personalities`;
       // the dropdown must surface a root-registered persona the CLI/gateway resolve.
       const config: HermesConfigRecord = { personalities: { root_persona: { prompt: 'hi' } } }

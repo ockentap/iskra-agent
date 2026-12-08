@@ -2,14 +2,14 @@
 name: skill-discovery
 description: "Search online skill registries (Hermes-Agent, OpenClaw ClawHub, GitHub) BEFORE creating a new skill locally. Trigger when the user asks for a new capability that might already exist as a published skill, when you lack a skill for a task, or when about to create a new SKILL.md. Returns existing skills to reuse, merge, or install — only writes a fresh skill if the search confirms none exists."
 version: 1.0.0
-author: Hermes Agent (for Iskra)
+author: Hermes Agent (for Hermes)
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
   hermes:
     tags: [meta, skills, discovery, search, clawhub, openclaw, hermes-agent, before-create]
     category: system-administration
-    related_skills: [iskra-agent, dynamic-memory]
+    related_skills: [hermes-agent, dynamic-memory]
 ---
 
 # Skill Discovery: Search Before Creating

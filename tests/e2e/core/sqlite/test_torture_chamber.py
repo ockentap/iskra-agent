@@ -6,7 +6,7 @@ version probe in every child, see ``_helpers``); every role is its own OS proces
 ``SessionDB``:
 a gateway-like writer, a TUI-like writer, a dashboard-like reader that opens at startup and lives across
 episodes, short-lived openers (production ``SessionDB`` and bare ``sqlite3``, plus the real
-``iskra sessions list`` / ``sessions stats`` CLI), FTS rebuild/optimize maintenance, and
+``hermes sessions list`` / ``sessions stats`` CLI), FTS rebuild/optimize maintenance, and
 ``repair_state_db_schema``. Each episode injects one fault class — ``kill -9`` mid-write, SIGTERM graceful
 close, POSIX lock cancellation by a stray in-process open/close, chmod flips, concurrent FTS rebuilds,
 repair against a live and an offline store, FTS corruption, a whole-fleet SIGKILL — and then asserts the
@@ -26,7 +26,7 @@ SAME invariants:
   open/close churner's fd counts stay bounded.
 
 Randomness (ack thresholds, kill points) is seeded per episode; the seed is in every failure message and
-``ISKRA_SQLITE_TORTURE_SEED`` replays a run.
+``HERMES_SQLITE_TORTURE_SEED`` replays a run.
 """
 
 from __future__ import annotations

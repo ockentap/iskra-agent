@@ -22,13 +22,13 @@ def hermes_env(tmp_path, monkeypatch):
     (home / "scripts").mkdir()
     (home / "cron").mkdir()
     (home / "scripts" / "watch.sh").write_text("#!/usr/bin/env bash\necho alert\n")
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
 
     import importlib
-    import iskra_constants
+    import hermes_constants
     import cron.jobs
 
-    importlib.reload(iskra_constants)
+    importlib.reload(hermes_constants)
     importlib.reload(cron.jobs)
     return home
 

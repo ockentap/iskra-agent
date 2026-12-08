@@ -7,11 +7,11 @@ import textwrap
 
 def test_container_sets_hosted_write_policy_env(product_image: str) -> None:
     script = (
-        'test "$ISKRA_HOME" = "/opt/data" && '
-        'test "$ISKRA_WRITE_SAFE_ROOT" = "/opt/data" && '
-        # Opt-in extras install into PM generations under $ISKRA_HOME, never
+        'test "$HERMES_HOME" = "/opt/data" && '
+        'test "$HERMES_WRITE_SAFE_ROOT" = "/opt/data" && '
+        # Opt-in extras install into PM generations under $HERMES_HOME, never
         # the sealed /opt/hermes tree, so the image must not refuse them.
-        'test -z "${ISKRA_DISABLE_LAZY_INSTALLS:-}" && '
+        'test -z "${HERMES_DISABLE_LAZY_INSTALLS:-}" && '
         'test "$PYTHONDONTWRITEBYTECODE" = "1"'
     )
     result = subprocess.run(

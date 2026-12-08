@@ -1,7 +1,7 @@
 """Hermetic subprocess harness for the OAuth E2E tests (fake HOME, tagged tree).
 
-Every ``iskra`` child runs with an allowlisted environment (no inherited
-credentials or ``ISKRA_*``), ``HOME``/``ISKRA_HOME`` under ``tmp_path``, and
+Every ``hermes`` child runs with an allowlisted environment (no inherited
+credentials or ``HERMES_*``), ``HOME``/``HERMES_HOME`` under ``tmp_path``, and
 a unique ``OAUTH_E2E_TAG`` so cleanup signals only this test's processes.
 """
 
@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 from tests.fakes.providers.anthropic_messages import ApiError, AnthropicMessagesServer, Reply, Response, Text, ToolUse
 
@@ -47,17 +47,17 @@ class FakeHome:
         real_root = Path(pwd.getpwuid(os.getuid()).pw_dir, ".hermes").resolve()
         fixture = self.hermes_home.resolve()
         assert fixture != real_root and fixture.parent != real_root / "profiles", (
-            f"fixture ISKRA_HOME {fixture} is the real install's live home")
+            f"fixture HERMES_HOME {fixture} is the real install's live home")
         env = {
             k: v for k, v in os.environ.items()
             if (k in _PASSTHROUGH_ENV or k.startswith("LC_")) and not k.endswith(_SECRET_ENV_SUFFIXES)
         }
         env.update({
-            "HOME": str(self.home), "ISKRA_HOME": str(self.hermes_home),
+            "HOME": str(self.home), "HERMES_HOME": str(self.hermes_home),
             "PYTHONPATH": str(REPO_ROOT), "PYTHONUNBUFFERED": "1", "NO_COLOR": "1", "TERM": "dumb",
             TAG_VAR: self.tag,
             # The child's ~/.hermes/state.db IS the tmp home's db; see parity/_helpers.py.
-            "ISKRA_STATE_DB_GUARD_BYPASS": "1",
+            "HERMES_STATE_DB_GUARD_BYPASS": "1",
         })
         env.update(extra or {})
         return env
@@ -84,7 +84,7 @@ def make_home(root: Path) -> FakeHome:
 
 
 def hermes_argv(*args: str) -> list[str]:
-    return [sys.executable, "-m", "iskra_cli.main", *args]
+    return [sys.executable, "-m", "hermes_cli.main", *args]
 
 
 def run_hermes(fh: FakeHome, args: list[str], *, extra_env: dict[str, str] | None = None,

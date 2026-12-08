@@ -75,13 +75,13 @@ function isCredentialEnvVar(name: string): boolean {
 }
 
 // Runtime state of whatever Hermes launched this run. A spec driven from inside
-// an agent's terminal inherits ISKRA_YOLO_MODE, ISKRA_INTERACTIVE,
-// ISKRA_SESSION_ID…, and the sandboxed backend then skips approvals or binds
+// an agent's terminal inherits HERMES_YOLO_MODE, HERMES_INTERACTIVE,
+// HERMES_SESSION_ID…, and the sandboxed backend then skips approvals or binds
 // the caller's session — the approval spec failed locally on the leaked yolo
 // flag while CI (which never has these) stayed green. The fixtures set every
-// ISKRA_* the app needs themselves; only the harness's own knobs pass.
+// HERMES_* the app needs themselves; only the harness's own knobs pass.
 function isInheritedHermesRuntimeVar(name: string): boolean {
-  return name.startsWith('ISKRA_') && !name.startsWith('ISKRA_DESKTOP_') && !name.startsWith('ISKRA_E2E_')
+  return name.startsWith('HERMES_') && !name.startsWith('HERMES_DESKTOP_') && !name.startsWith('HERMES_E2E_')
 }
 
 function stripCredentials(env: Record<string, string | undefined>): Record<string, string> {
@@ -112,8 +112,8 @@ export interface Sandbox {
 }
 
 export function createSandbox(prefix: string): Sandbox {
-  // Canonical path: the backend resolves ISKRA_HOME, so a symlinked tmpdir (macOS /var, a
-  // symlinked scratch dir) would otherwise make every ISKRA_HOME match against the sandbox miss.
+  // Canonical path: the backend resolves HERMES_HOME, so a symlinked tmpdir (macOS /var, a
+  // symlinked scratch dir) would otherwise make every HERMES_HOME match against the sandbox miss.
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `hermes-e2e-${prefix}-${Math.random()}`)))
   const hermesHome = path.join(root, 'hermes-home')
   const userDataDir = path.join(root, 'electron-user-data')
@@ -182,12 +182,12 @@ function writeEmptyConfig(hermesHome: string): void {
  * Build the environment for the Electron app process.
  *
  * Key env vars:
- *  - ISKRA_HOME → sandbox hermes-home (isolated config/sessions)
- *  - ISKRA_DESKTOP_USER_DATA_DIR → sandbox electron-user-data
- *  - ISKRA_DESKTOP_IGNORE_EXISTING=1 → skip the installed runtime
+ *  - HERMES_HOME → sandbox hermes-home (isolated config/sessions)
+ *  - HERMES_DESKTOP_USER_DATA_DIR → sandbox electron-user-data
+ *  - HERMES_DESKTOP_IGNORE_EXISTING=1 → skip the installed runtime
  *    (we want the dev checkout at REPO_ROOT)
- *  - ISKRA_DESKTOP_ISKRA_ROOT → REPO_ROOT (dev checkout resolution)
- *  - ISKRA_DESKTOP_APP_NAME → unique-ish per test (avoids single-instance lock)
+ *  - HERMES_DESKTOP_HERMES_ROOT → REPO_ROOT (dev checkout resolution)
+ *  - HERMES_DESKTOP_APP_NAME → unique-ish per test (avoids single-instance lock)
  *  - XDG_RUNTIME_DIR → ensure Electron has a writable runtime dir on Linux
  */
 export function buildAppEnv(sandbox: Sandbox, extra: Record<string, string> = {}): Record<string, string> {
@@ -206,25 +206,25 @@ export function buildAppEnv(sandbox: Sandbox, extra: Record<string, string> = {}
 
   return {
     ...clean,
-    ISKRA_HOME: sandbox.hermesHome,
-    ISKRA_DESKTOP_USER_DATA_DIR: sandbox.userDataDir,
-    ISKRA_DESKTOP_IGNORE_EXISTING: '1',
+    HERMES_HOME: sandbox.hermesHome,
+    HERMES_DESKTOP_USER_DATA_DIR: sandbox.userDataDir,
+    HERMES_DESKTOP_IGNORE_EXISTING: '1',
     // One `hermes serve` per host, and profile roots are HOME-anchored
     // (`~/.hermes/profiles`, the default profile's own home): without both of
     // these a local e2e run attaches to the developer's running backend or
     // lists and writes their real profiles, and chats through their real
     // model and state.db instead of the sandbox + mock provider. CI never has
     // either, so only local runs ever took that path.
-    ISKRA_DESKTOP_ISOLATED_BACKEND: '1',
+    HERMES_DESKTOP_ISOLATED_BACKEND: '1',
     HOME: sandbox.root,
-    ISKRA_DESKTOP_ISKRA_ROOT: REPO_ROOT,
-    ISKRA_DESKTOP_APP_NAME: `HermesE2E-${Date.now()}`,
+    HERMES_DESKTOP_HERMES_ROOT: REPO_ROOT,
+    HERMES_DESKTOP_APP_NAME: `HermesE2E-${Date.now()}`,
     // `app.close()` in teardown must exit even when a spec leaves a turn
     // mid-flight — otherwise the quit confirmation waits on a click that no
     // one is there to make, and the worker dies on a teardown timeout.
-    ISKRA_DESKTOP_SKIP_QUIT_CONFIRM: '1',
+    HERMES_DESKTOP_SKIP_QUIT_CONFIRM: '1',
     // Never repoint the user's OS hermes:// handler (HKCU on Windows) at a test checkout.
-    ISKRA_DESKTOP_SKIP_PROTOCOL_REGISTRATION: '1',
+    HERMES_DESKTOP_SKIP_PROTOCOL_REGISTRATION: '1',
     // Clear dev-server override — we want the built dist/, not a vite server.
     // The dev-server check in main.ts looks for this env var; if it's set,
     // it loads from the vite URL instead of the local file.
@@ -277,8 +277,8 @@ export function findElectron(): string {
 /**
  * Launch the desktop app in dev mode.
  *
- * @param sandbox  - isolated ISKRA_HOME + userData
- * @param env      - the process environment (already has ISKRA_HOME etc.)
+ * @param sandbox  - isolated HERMES_HOME + userData
+ * @param env      - the process environment (already has HERMES_HOME etc.)
  * @returns the ElectronApplication + first Page
  */
 export async function launchDesktop(
@@ -417,7 +417,7 @@ export interface DeadBackendFixture {
 
 export interface DeadBackendOptions {
   /**
-   * When true, inject a fake boot error via ISKRA_DESKTOP_BOOT_FAKE_ERROR
+   * When true, inject a fake boot error via HERMES_DESKTOP_BOOT_FAKE_ERROR
    * so the backend resolution itself "fails" with a controlled error message.
    * This is the only reliable way to trigger BootFailureOverlay in dev mode
    * (the real backend always resolves via SOURCE_REPO_ROOT).
@@ -440,7 +440,7 @@ export async function setupDeadBackend(options: DeadBackendOptions = {}): Promis
   writeMockProviderConfig(sandbox.hermesHome, deadUrl)
   writeEnvFile(sandbox.hermesHome, 'e2e-mock-key', deadUrl)
 
-  const env = buildAppEnv(sandbox, options.fakeError ? { ISKRA_DESKTOP_BOOT_FAKE_ERROR: 'Failed to connect to Hermes backend: connection refused' } : {})
+  const env = buildAppEnv(sandbox, options.fakeError ? { HERMES_DESKTOP_BOOT_FAKE_ERROR: 'Failed to connect to Hermes backend: connection refused' } : {})
   const { app, page } = await launchDesktop(env)
 
   return {
@@ -493,7 +493,7 @@ export interface PackagedAppFixture {
  * progress without spawning a real Hermes backend.
  *
  * Uses the same sandbox isolation (credential stripping, isolated
- * ISKRA_HOME + userData, unique app name) as the dev-mode fixtures.
+ * HERMES_HOME + userData, unique app name) as the dev-mode fixtures.
  *
  * Skips if the packaged binary doesn't exist — run `pnpm run pack` first.
  */
@@ -510,15 +510,15 @@ export async function setupPackagedApp(): Promise<PackagedAppFixture> {
   // packaged-binary-specific overrides.
   const env = buildAppEnv(sandbox, {
     // Fake boot: simulates progress steps without spawning the real backend.
-    ISKRA_DESKTOP_BOOT_FAKE: '1',
-    ISKRA_DESKTOP_BOOT_FAKE_STEP_MS: '120',
+    HERMES_DESKTOP_BOOT_FAKE: '1',
+    HERMES_DESKTOP_BOOT_FAKE_STEP_MS: '120',
   })
 
   // Clear dev-server + hermes-root overrides — the packaged binary
   // should use its own bundled renderer, not the dev checkout.
-  delete (env as Record<string, string | undefined>).ISKRA_DESKTOP_DEV_SERVER
-  delete (env as Record<string, string | undefined>).ISKRA_DESKTOP_HERMES
-  delete (env as Record<string, string | undefined>).ISKRA_DESKTOP_ISKRA_ROOT
+  delete (env as Record<string, string | undefined>).HERMES_DESKTOP_DEV_SERVER
+  delete (env as Record<string, string | undefined>).HERMES_DESKTOP_HERMES
+  delete (env as Record<string, string | undefined>).HERMES_DESKTOP_HERMES_ROOT
 
   const app = await _electron.launch({
     executablePath: PACKAGED_BINARY_PATH,

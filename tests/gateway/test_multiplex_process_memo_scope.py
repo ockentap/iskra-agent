@@ -1,5 +1,5 @@
 """Multiplexed-gateway invariants: per-turn config, credentials and hooks follow the ROUTED profile
-(ISKRA_HOME override), not the launch home the module constants were frozen from."""
+(HERMES_HOME override), not the launch home the module constants were frozen from."""
 
 from __future__ import annotations
 
@@ -9,19 +9,19 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
-from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
 
 @pytest.fixture
 def two_homes(tmp_path, monkeypatch):
-    """Launch home A (ISKRA_HOME) and a routed profile B with different config everywhere."""
+    """Launch home A (HERMES_HOME) and a routed profile B with different config everywhere."""
     a = tmp_path / ".hermes"
     b = a / "profiles" / "b"
     b.mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(a))
-    monkeypatch.delenv("ISKRA_MAX_ITERATIONS", raising=False)
+    monkeypatch.setenv("HERMES_HOME", str(a))
+    monkeypatch.delenv("HERMES_MAX_ITERATIONS", raising=False)
     for home, turns, model in ((a, 7, "A/fallback"), (b, 99, "B/fallback")):
         (home / "config.yaml").write_text(yaml.safe_dump({
             "agent": {"max_turns": turns},
@@ -113,9 +113,9 @@ def test_media_policy_reads_routed_profile_config_not_env(two_homes, monkeypatch
     (b / "config.yaml").write_text(yaml.safe_dump(
         {"gateway": {"strict": False, "media_delivery_allow_dirs": ["/srv/b"]}}), encoding="utf-8")
     # Gateway startup bridges the LAUNCH profile's policy into the process env.
-    for var in ("ISKRA_MEDIA_DELIVERY_STRICT", "ISKRA_MEDIA_ALLOW_DIRS"):
+    for var in ("HERMES_MEDIA_DELIVERY_STRICT", "HERMES_MEDIA_ALLOW_DIRS"):
         monkeypatch.delenv(var, raising=False)
-    from iskra_cli.config import load_config
+    from hermes_cli.config import load_config
     media_policy.apply_media_policy_env(load_config())
     assert media_policy.media_delivery_strict() is True
     assert media_policy.media_delivery_allow_dirs() == "/srv/a"
@@ -129,7 +129,7 @@ def test_routed_media_policy_bridge_never_writes_the_shared_env(two_homes, monke
     land in os.environ, where the launch profile's own deliveries and children read it."""
     a, b = two_homes
     from gateway import media_policy
-    from iskra_cli.config import load_config
+    from hermes_cli.config import load_config
 
     (b / "config.yaml").write_text(yaml.safe_dump(
         {"gateway": {"strict": False, "media_delivery_allow_dirs": ["/srv/b"]}}), encoding="utf-8")

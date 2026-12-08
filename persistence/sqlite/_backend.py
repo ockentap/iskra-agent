@@ -170,8 +170,8 @@ def _home_bound(home: Path) -> Iterator[None]:
     without a ``config.yaml`` has no settings of its own and is left unbound: reading the configuration under a
     bound home sets that folder up as a Hermes home (``sessions/``, ``logs/``, ``SOUL.md`` and the rest). Only the
     home moves: a bound scope, its secrets and its terminal policy stay the caller's."""
-    from iskra_constants import get_hermes_home, hermes_home_key
-    from iskra_scope import push_state
+    from hermes_constants import get_hermes_home, hermes_home_key
+    from hermes_scope import push_state
 
     bind = (home / "config.yaml").is_file() and hermes_home_key(home) != hermes_home_key(get_hermes_home())
     token = push_state(home=str(home)) if bind else None

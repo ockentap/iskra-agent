@@ -1,10 +1,10 @@
 """Tests for issue #89315 — ``--replace`` must never signal a gateway it
-cannot prove belongs to this ISKRA_HOME.
+cannot prove belongs to this HERMES_HOME.
 
 Design contract (v3, after andrexibiza's second review): ownership is decided
 by the persisted identity record ALONE — exact ``_same_hermes_home`` equality
 bound to the live target by exact PID + start-time. A readable live argv
-carries no ISKRA_HOME, so it can never prove home ownership; it only feeds a
+carries no HERMES_HOME, so it can never prove home ownership; it only feeds a
 token-exact CONSISTENCY check that refuses explicit contradictions.
 
 Pinned surfaces:
@@ -38,11 +38,11 @@ import pytest
 
 @pytest.fixture()
 def profile_env(tmp_path, monkeypatch):
-    """Isolated ISKRA_HOME mirroring tests/iskra_cli/test_profiles.py."""
+    """Isolated HERMES_HOME mirroring tests/hermes_cli/test_profiles.py."""
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     default_home = tmp_path / ".hermes"
     default_home.mkdir(exist_ok=True)
-    monkeypatch.setenv("ISKRA_HOME", str(default_home))
+    monkeypatch.setenv("HERMES_HOME", str(default_home))
     return tmp_home if (tmp_home := default_home) else default_home
 
 
@@ -50,7 +50,7 @@ def _record(pid=424242, start=111222333, home=None, argv=None):
     return {
         "pid": pid,
         "kind": "hermes-gateway",
-        "argv": argv or ["python", "-m", "iskra_cli.main", "gateway", "run"],
+        "argv": argv or ["python", "-m", "hermes_cli.main", "gateway", "run"],
         "start_time": start,
         "hermes_home": home,
     }
@@ -225,21 +225,21 @@ class TestArgvConsistencyCheck:
         tim_home = Path("/home/x/.hermes/profiles/tim")
         # Foreign target advertising timothy — NOT ours.
         assert (
-            conflict("python -m iskra_cli.main --profile timothy gateway run", tim_home)
+            conflict("python -m hermes_cli.main --profile timothy gateway run", tim_home)
             is True
         )
         # Our own exact name stays consistent.
         assert (
-            conflict("python -m iskra_cli.main --profile tim gateway run", tim_home)
+            conflict("python -m hermes_cli.main --profile tim gateway run", tim_home)
             is False
         )
         assert (
-            conflict("python -m iskra_cli.main -p tim gateway run", tim_home)
+            conflict("python -m hermes_cli.main -p tim gateway run", tim_home)
             is False
         )
 
     def test_explicit_home_flag_exact_compare(self, profile_env):
-        """ISKRA_HOME= on the argv compares path-exactly, not by prefix."""
+        """HERMES_HOME= on the argv compares path-exactly, not by prefix."""
         from gateway.run import (
             _looks_like_profile_conflict_from_cmdline as conflict,
         )
@@ -247,14 +247,14 @@ class TestArgvConsistencyCheck:
         tim_home = Path("/home/x/.hermes/profiles/tim")
         assert (
             conflict(
-                "python -m iskra_cli.main ISKRA_HOME=/home/x/.hermes/profiles/timothy gateway run",
+                "python -m hermes_cli.main HERMES_HOME=/home/x/.hermes/profiles/timothy gateway run",
                 tim_home,
             )
             is True
         )
         assert (
             conflict(
-                "python -m iskra_cli.main --hermes-home /home/x/.hermes/profiles/tim/ gateway run",
+                "python -m hermes_cli.main --hermes-home /home/x/.hermes/profiles/tim/ gateway run",
                 tim_home,
             )
             is False  # trailing slash normalizes away
@@ -292,7 +292,7 @@ class TestArgvConsistencyCheck:
             ),
             patch(
                 "gateway.status._read_process_cmdline",
-                return_value="python -m iskra_cli.main --profile other-profile gateway run",
+                return_value="python -m hermes_cli.main --profile other-profile gateway run",
             ),
             patch(
                 "gateway.status._get_process_hermes_home",
@@ -474,7 +474,7 @@ class TestStampDurability:
         repo_root = str(Path(__file__).resolve().parents[2])
         child = tmp_path / "refusal_child.py"
         child.write_text(_CHILD_SCRIPT.replace("@@REPO@@", repo_root), encoding="utf-8")
-        env = {**os.environ, "ISKRA_HOME": str(home)}
+        env = {**os.environ, "HERMES_HOME": str(home)}
 
         proc = subprocess.run(
             [sys.executable, str(child)],

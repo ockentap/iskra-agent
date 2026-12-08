@@ -10,7 +10,7 @@ from tools.environments.local import build_subprocess_env
 
 @pytest.mark.parametrize("scrub,inherit_home", [(True, True), (True, False), (False, True), (False, False)])
 def test_factory_child_policy_and_profile_home(child_env, monkeypatch, scrub, inherit_home):
-    from iskra_constants import set_hermes_home_override, reset_hermes_home_override
+    from hermes_constants import set_hermes_home_override, reset_hermes_home_override
     routed = child_env / "profiles/coder"
     routed.mkdir(parents=True)
     monkeypatch.setenv("ANTHROPIC_API_KEY", "fake-parent-secret")
@@ -21,12 +21,12 @@ def test_factory_child_policy_and_profile_home(child_env, monkeypatch, scrub, in
     try:
         env = build_subprocess_env(scrub_secrets=scrub, inherit_profile_home=inherit_home,
                                    extra={"MY_HARMLESS_VAR": "caller", "ANTHROPIC_API_KEY": "fake-extra"})
-        result = observe_child(env, ["ISKRA_HOME", "ANTHROPIC_API_KEY", "AUXILIARY_FAKE_API_KEY",
+        result = observe_child(env, ["HERMES_HOME", "ANTHROPIC_API_KEY", "AUXILIARY_FAKE_API_KEY",
                                      "GATEWAY_RELAY_FOO_TOKEN", "MY_HARMLESS_VAR"])
     finally:
         reset_hermes_home_override(token)
     assert result == {
-        "ISKRA_HOME": str(routed) if scrub or inherit_home else before["ISKRA_HOME"],
+        "HERMES_HOME": str(routed) if scrub or inherit_home else before["HERMES_HOME"],
         "ANTHROPIC_API_KEY": None if scrub else "fake-extra",
         "AUXILIARY_FAKE_API_KEY": None if scrub else "fake-auxiliary",
         "GATEWAY_RELAY_FOO_TOKEN": None if scrub else "fake-relay", "MY_HARMLESS_VAR": "caller",
@@ -36,15 +36,15 @@ def test_factory_child_policy_and_profile_home(child_env, monkeypatch, scrub, in
 
 def test_no_scrub_is_byte_preserving_except_explicit_extra():
     base = {"PATH": "/bin", "PYTHONHOME": "/poison", "VIRTUAL_ENV": "/venv",
-            "CONDA_PREFIX": "/conda", "SERVICE_TOKEN": "fake", "ISKRA_HOME": "/original"}
+            "CONDA_PREFIX": "/conda", "SERVICE_TOKEN": "fake", "HERMES_HOME": "/original"}
     assert build_subprocess_env(base, scrub_secrets=False, inherit_profile_home=False) == base
-    assert build_subprocess_env(base, scrub_secrets=False, extra={"ISKRA_HOME": "/caller"})["ISKRA_HOME"] == "/caller"
+    assert build_subprocess_env(base, scrub_secrets=False, extra={"HERMES_HOME": "/caller"})["HERMES_HOME"] == "/caller"
 
 
 def test_e2e_scrubbed_env_resolves_bare_hermes_under_minimal_parent_path(monkeypatch, tmp_path):
     """Regression for #92998/#93082: a gateway launched by systemd/cron with a
-    minimal PATH (no iskra console-script dir) must still hand cron job
-    children an env whose PATH resolves bare ``iskra``.
+    minimal PATH (no hermes console-script dir) must still hand cron job
+    children an env whose PATH resolves bare ``hermes``.
 
     Exercises the REAL factory and the REAL bin-dir resolver — no mocks of the
     helpers. cron/scheduler._run_job_script builds its child env via exactly
@@ -58,9 +58,9 @@ def test_e2e_scrubbed_env_resolves_bare_hermes_under_minimal_parent_path(monkeyp
     if not bin_dir or not os.path.isfile(
         os.path.join(bin_dir, "hermes.exe" if os.name == "nt" else "hermes")
     ):
-        pytest.skip("no real iskra console-script install available")
+        pytest.skip("no real hermes console-script install available")
 
-    # Simulate the service-manager minimal PATH: iskra dir absent. An empty directory, not
+    # Simulate the service-manager minimal PATH: hermes dir absent. An empty directory, not
     # /usr/bin:/bin — a distro-packaged hermes (/usr/bin/hermes) would already be on those.
     minimal_path = str(tmp_path / "service-manager-bin")
     os.mkdir(minimal_path)

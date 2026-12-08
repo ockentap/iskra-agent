@@ -30,12 +30,12 @@ function markerStartedAt(home: string): number {
 }
 
 function runPosix(installRoot: string, startedAt?: string) {
-  const env: NodeJS.ProcessEnv = { ...process.env, ISKRA_HOME: path.dirname(installRoot) }
+  const env: NodeJS.ProcessEnv = { ...process.env, HERMES_HOME: path.dirname(installRoot) }
 
   if (startedAt === undefined) {
-    delete env.ISKRA_UPDATE_STARTED_AT
+    delete env.HERMES_UPDATE_STARTED_AT
   } else {
-    env.ISKRA_UPDATE_STARTED_AT = startedAt
+    env.HERMES_UPDATE_STARTED_AT = startedAt
   }
 
   return spawnSync(

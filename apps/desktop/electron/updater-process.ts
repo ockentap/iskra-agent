@@ -36,7 +36,7 @@ import { hiddenWindowsChildOptions } from './windows-child-options'
 export function resolveInstallationLauncher(
   updateRoot: string,
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.ISKRA_HOME ?? ''
+  hermesHome: string = process.env.HERMES_HOME ?? ''
 ): string | null {
   const staged: string | null = stagedInstallationLauncher(updateRoot, isWindows)
 
@@ -62,7 +62,7 @@ export function resolveInstallationLauncher(
 export async function resolveInstallationLauncherAsync(
   updateRoot: string,
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.ISKRA_HOME ?? ''
+  hermesHome: string = process.env.HERMES_HOME ?? ''
 ): Promise<string | null> {
   const staged: string | null = stagedInstallationLauncher(updateRoot, isWindows)
 
@@ -90,7 +90,7 @@ function stagedInstallationLauncher(updateRoot: string, isWindows: boolean): str
 // Earlier PM installers published only to user-bin. Trust that historical
 // launcher only after its existing version surface proves exact source identity.
 function historicalLauncherCandidates(updateRoot: string, isWindows: boolean, hermesHome: string): string[] {
-  if (!stagedFileExists(path.join(updateRoot, 'iskra_cli', '_launchers.py'))) {
+  if (!stagedFileExists(path.join(updateRoot, 'hermes_cli', '_launchers.py'))) {
     return []
   }
 
@@ -142,12 +142,12 @@ function userBinLaunchers(isWindows: boolean, hermesHome: string, extraDirs: str
  */
 export function userLauncherInstallRoot(
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.ISKRA_HOME ?? ''
+  hermesHome: string = process.env.HERMES_HOME ?? ''
 ): { launcher: string; root: string } | null {
   for (const launcher of userBinLaunchers(isWindows, hermesHome)) {
     const root: string | null = launcherInstallDirectory(launcher)
 
-    if (root && existsSync(path.join(root, 'iskra_cli', 'main.py'))) {
+    if (root && existsSync(path.join(root, 'hermes_cli', 'main.py'))) {
       return { launcher, root }
     }
   }
@@ -167,7 +167,7 @@ export function launcherTargetsInstallation(launcher: string, root: string): boo
 
 // A launcher's install directory cannot move while this process lives, and the
 // backend resolver runs once per surface (startup, TUI resume, pool backends, and
-// every tick of reensureDuringRestart), so the ISKRA_DESKTOP_HERMES rung memoizes
+// every tick of reensureDuringRestart), so the HERMES_DESKTOP_HERMES rung memoizes
 // each launcher's root. The probe is async: `--version` may take seconds (it also
 // runs the passive update check) and must never stall Electron's main thread.
 // Concurrent resolves share one in-flight probe. A miss (no `Install directory:`
@@ -228,7 +228,7 @@ function launcherVersionProbe(launcher: string, root?: string): LauncherVersionP
       timeout: 15000,
       windowsHide: true,
       windowsVerbatimArguments: viaCmd,
-      env: root ? { ...process.env, ISKRA_INSTALL_ROOT: root } : process.env
+      env: root ? { ...process.env, HERMES_INSTALL_ROOT: root } : process.env
     }
   }
 }
@@ -365,7 +365,7 @@ export function resolveUpdateScriptHandoff(
  * Replaces the in-app posix updater: the Desktop spawns the script detached
  * and QUITS, the script waits it out, runs `hermes update`, swaps/relaunches
  * the app, and writes .hermes-update-result.json. With the app gone before
- * the update starts, the ISKRA_DESKTOP_CHILD_PID reaper-exclusion dance is
+ * the update starts, the HERMES_DESKTOP_CHILD_PID reaper-exclusion dance is
  * unnecessary — there are no live desktop backends to spare.
  *
  * Null when the checkout predates the script (caller surfaces the manual
@@ -540,7 +540,7 @@ function stagedFileMtimeMs(candidate: string): number | null {
 /**
  * Decide which staged installer binary — if any — may be handed an update.
  *
- * The Tauri installer self-copies into ISKRA_HOME on *every* platform
+ * The Tauri installer self-copies into HERMES_HOME on *every* platform
  * (`hermes-setup.exe` on Windows, `hermes-setup` elsewhere — see
  * apps/bootstrap-installer `paths::installer_dest` and
  * `bootstrap::copy_self_to_hermes_home`), so finding that binary on macOS or
@@ -591,7 +591,7 @@ export function resolveStagedUpdaterBinary(
  * pulls the permanent fixes. See shouldPrewriteUpdateMarker.
  *
  * We cannot ask the binary its version without executing it, so use its mtime:
- * the installer is written to ISKRA_HOME at install/repair time, making mtime
+ * the installer is written to HERMES_HOME at install/repair time, making mtime
  * a faithful stamp of which installer generation produced it.
  *
  * Unreadable mtime counts as UNSUPPORTED — the pre-write is a best-effort

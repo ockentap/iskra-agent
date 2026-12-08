@@ -17,7 +17,7 @@ def test_persist_branch_copies_the_parent_system_prompt(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
 
     with open_persistence(profile_scope(home=home)) as db:
         seed_session(db, "parent", "desktop", model="test-model")

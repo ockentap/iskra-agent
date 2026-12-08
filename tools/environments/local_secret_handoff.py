@@ -1,6 +1,6 @@
 """Secret exports a local shell carries between commands in memory, never in the snapshot file.
 
-The session snapshot (``iskra-snap-*.sh``) carries a terminal session's exported variables
+The session snapshot (``hermes-snap-*.sh``) carries a terminal session's exported variables
 from one command to the next on disk. Secret values never go there (#62336): the dump sends each
 secret export's ``declare -p`` text to an inherited pipe and writes only its generation id as the
 file's first line (``base_session_env._secret_handoff_snippet``). This store keeps declarations by
@@ -35,8 +35,8 @@ def profile_secret_names() -> tuple[str, ...]:
     needs no naming convention). The bound scope under multiplex, else the active home's file;
     ``load_env_file`` is memoised on the file's bytes, so a call per command costs one read."""
     from agent.secret_scope import current_secret_scope, load_env_file
-    from iskra_cli.env_loader import source_supplied_names
-    from iskra_constants import get_hermes_home
+    from hermes_cli.env_loader import source_supplied_names
+    from hermes_constants import get_hermes_home
 
     scope = current_secret_scope()
     names = set(scope) if scope is not None else set(load_env_file(get_hermes_home() / ".env"))

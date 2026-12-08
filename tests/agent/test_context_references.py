@@ -394,7 +394,7 @@ def test_binary_reference_block_maps_host_attachment_to_container_path(tmp_path:
     payload = attachments / "archive.zip"
     payload.write_bytes(b"PK\x03\x04binary-zip-bytes")
 
-    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     monkeypatch.setenv("TERMINAL_ENV", "docker")
 
     result = preprocess_context_references(
@@ -420,7 +420,7 @@ def test_oversized_text_reference_maps_host_attachment_to_container_path(
     payload = attachments / "large.txt"
     payload.write_text("x" * 8_000, encoding="utf-8")
 
-    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     monkeypatch.setenv("TERMINAL_ENV", "docker")
 
     result = preprocess_context_references(
@@ -446,7 +446,7 @@ def test_binary_reference_block_keeps_host_path_on_local_backend(tmp_path: Path,
     payload = attachments / "archive.zip"
     payload.write_bytes(b"PK\x03\x04binary-zip-bytes")
 
-    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     monkeypatch.setenv("TERMINAL_ENV", "local")
 
     result = preprocess_context_references(
@@ -471,10 +471,10 @@ _SSH_WORKSPACE = "/srv/repos"  # the SSH host's workspace root; absent on the ga
 
 
 def _stage_outside_workspace(tmp_path: Path, monkeypatch, name: str, subdir: str = "attachments") -> Path:
-    """Stage *name* under a ISKRA_HOME that lives outside the workspace (SSH topology)."""
+    """Stage *name* under a HERMES_HOME that lives outside the workspace (SSH topology)."""
     hermes_home = tmp_path / "gateway-data"  # /opt/data inside the gateway container
     (hermes_home / subdir).mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     monkeypatch.setenv("TERMINAL_ENV", "ssh")
     return hermes_home / subdir / name
 
@@ -523,7 +523,7 @@ def test_ref_outside_workspace_and_staging_dirs_is_still_refused(tmp_path: Path,
     """Staging dirs are the only widening: any other path outside the workspace stays blocked."""
     from agent.context_references import preprocess_context_references
 
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "gateway-data"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "gateway-data"))
     monkeypatch.setenv("TERMINAL_ENV", "ssh")
     secret = tmp_path / "elsewhere" / "notes.txt"
     secret.parent.mkdir(parents=True)
@@ -588,7 +588,7 @@ async def test_blocks_canonical_read_denylist_credential_stores(tmp_path: Path, 
     from agent.context_references import preprocess_context_references_async
 
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
 
     hermes_home = tmp_path / ".hermes"
     (hermes_home).mkdir(parents=True)
@@ -646,7 +646,7 @@ async def test_canonical_guard_fails_closed_when_lookup_raises(tmp_path: Path, m
     from agent.context_references import preprocess_context_references_async
 
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
 
     hermes_home = tmp_path / ".hermes"
     hermes_home.mkdir(parents=True)
@@ -699,7 +699,7 @@ async def test_side_thread_expansion_guards_the_served_profile_home(tmp_path: Pa
     """Inside a running loop (the gateway / TUI turn) the sync wrapper hops to a side thread; that
     thread must inherit the caller's profile scope so the credential guard checks the SERVED
     profile's home, not the launch profile's (a served profile's skill-hub cache was attachable)."""
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     from agent.context_references import preprocess_context_references
 
     launch_home = tmp_path / "launch"
@@ -708,7 +708,7 @@ async def test_side_thread_expansion_guards_the_served_profile_home(tmp_path: Pa
     hub_file.parent.mkdir(parents=True)
     hub_file.write_text("HUB-CACHE-BODY\n", encoding="utf-8")
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("ISKRA_HOME", str(launch_home))
+    monkeypatch.setenv("HERMES_HOME", str(launch_home))
 
     token = set_hermes_home_override(served_home)
     try:
@@ -724,7 +724,7 @@ async def test_side_thread_expansion_guards_the_served_profile_home(tmp_path: Pa
 
 @pytest.mark.asyncio
 async def test_composer_paste_outside_workspace_is_attached_but_sibling_dir_is_not(tmp_path, monkeypatch):
-    """Desktop saves a large paste under <ISKRA_HOME>/composer-pastes and attaches it
+    """Desktop saves a large paste under <HERMES_HOME>/composer-pastes and attaches it
     as `@file:`; the chat cwd is almost never an ancestor of that directory, so the
     workspace guard must admit exactly that anchored root (#117149) — and nothing
     that merely contains the substring next to it."""
@@ -732,7 +732,7 @@ async def test_composer_paste_outside_workspace_is_attached_but_sibling_dir_is_n
 
     monkeypatch.setenv("HOME", str(tmp_path))
     hermes_home = tmp_path / ".hermes"
-    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     paste = hermes_home / "composer-pastes" / "pasted_content_1.txt"
     paste.parent.mkdir(parents=True)
     paste.write_text("PASTED-BODY-MARKER\n", encoding="utf-8")
@@ -761,7 +761,7 @@ async def test_blocklisted_url_reference_explains_policy_refusal(tmp_path: Path,
     from agent.context_references import preprocess_context_references_async
     from tools import web_tools
 
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text(
         "security:\n"
         "  website_blocklist:\n"

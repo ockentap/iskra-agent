@@ -27,7 +27,7 @@ ABSENT = "hermes-nix-absent-dist>=1"
 
 def _nix_package(tmp_path, monkeypatch, isolated_python, import_path=None) -> Path:
     """The Nix layout: the executing tree carries no stamp, lockfile or project file of its own
-    that PM may use; the wrapper's ISKRA_INSTALL_ROOT names the directory holding the stamp,
+    that PM may use; the wrapper's HERMES_INSTALL_ROOT names the directory holding the stamp,
     which names the package's PM runtime and the import path its build closed over (by default
     this interpreter's, where ``packaging`` lives)."""
     import sys
@@ -42,7 +42,7 @@ def _nix_package(tmp_path, monkeypatch, isolated_python, import_path=None) -> Pa
     path = [str(entry) for entry in import_path] if import_path is not None else [p for p in sys.path if p]
     (share / "install-stamp.json").write_text(json.dumps(
         {"distribution": "nix", "baseVersion": "1.2.3", "pmRuntime": str(runtime), "pythonPath": path}), encoding="utf-8")
-    monkeypatch.setenv("ISKRA_INSTALL_ROOT", str(share))
+    monkeypatch.setenv("HERMES_INSTALL_ROOT", str(share))
     executing = Path(paths.__file__).resolve().parent.parent
     assert paths.repo_root() == executing and not (executing / "install-stamp.json").exists()
     return executing
@@ -125,7 +125,7 @@ def test_an_unsatisfied_plugin_enabled_earlier_does_not_block_other_changes(clie
 
 def test_an_unsatisfied_plugin_enabled_earlier_does_not_block_calls_that_leave_it_enabled(client, tmp_path, monkeypatch,
                                                                                          isolated_python):
-    """Memory setup, an extra's setup and `iskra pm install` change no selection: only what they bring is judged."""
+    """Memory setup, an extra's setup and `hermes pm install` change no selection: only what they bring is judged."""
     import sys
 
     site = tmp_path / "app-site"
@@ -236,7 +236,7 @@ def test_a_plugin_is_admitted_by_what_the_package_build_added_whatever_path_the_
 
 
 def test_a_nix_package_owes_no_pm_tools_once_pm_has_installed_one(tmp_path, monkeypatch, isolated_python):
-    """`iskra pm install python` leaves a facts file, as a plugin sync before this fix did (#145208).
+    """`hermes pm install python` leaves a facts file, as a plugin sync before this fix did (#145208).
     The tools the package puts on PATH still are not PM's to report, so an extra's install is not
     stopped at "tools not on PATH" (#161632)."""
     from pm.install import drift
@@ -248,7 +248,7 @@ def test_a_nix_package_owes_no_pm_tools_once_pm_has_installed_one(tmp_path, monk
 
 
 def test_pm_repair_on_a_nix_package_says_what_repairs_it(tmp_path, monkeypatch, isolated_python, capsys):
-    """The plugin loader tells a user with a missing dependency to run `iskra pm repair`."""
+    """The plugin loader tells a user with a missing dependency to run `hermes pm repair`."""
     from pm import cli
 
     _nix_package(tmp_path, monkeypatch, isolated_python)
@@ -289,7 +289,7 @@ def test_a_nix_stamp_without_an_import_path_is_a_build_error(tmp_path, monkeypat
     share = tmp_path / "share"
     share.mkdir()
     (share / "install-stamp.json").write_text(json.dumps({"distribution": "nix"}), encoding="utf-8")
-    monkeypatch.setenv("ISKRA_INSTALL_ROOT", str(share))
+    monkeypatch.setenv("HERMES_INSTALL_ROOT", str(share))
     with pytest.raises(InstallError, match="names no Python import path"):
         nix_admission.nix_package()
 
@@ -409,7 +409,7 @@ def test_only_the_executing_nix_tree_is_a_nix_package(tmp_path, monkeypatch):
     share.mkdir()
     (share / "install-stamp.json").write_text(json.dumps({"distribution": "nix", "pythonPath": ["/site"]}),
                                               encoding="utf-8")
-    monkeypatch.setenv("ISKRA_INSTALL_ROOT", str(share))
+    monkeypatch.setenv("HERMES_INSTALL_ROOT", str(share))
     assert nix_admission.nix_package() == nix_admission.NixPackage(("/site",))
     checkout = tmp_path / "checkout"
     checkout.mkdir()

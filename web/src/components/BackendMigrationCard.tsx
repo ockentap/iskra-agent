@@ -32,7 +32,7 @@ import {
   type PollView,
   type Refusal,
 } from "@/lib/backend-migration";
-import { ISKRA_BASE_PATH, getManagementProfile } from "@/lib/api";
+import { HERMES_BASE_PATH, getManagementProfile } from "@/lib/api";
 
 const POLL_MS = 1500;
 
@@ -352,7 +352,7 @@ function Progress({ view, profile, commands, onCheckAgain, onTryAgain }: {
             ended: if it worked, you will see the new Hermes web app.
           </span>
           <div>
-            <Button size="sm" className="uppercase" onClick={() => window.location.assign(`${ISKRA_BASE_PATH}/`)}>
+            <Button size="sm" className="uppercase" onClick={() => window.location.assign(`${HERMES_BASE_PATH}/`)}>
               Sign in again
             </Button>
           </div>

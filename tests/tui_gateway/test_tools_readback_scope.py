@@ -10,7 +10,7 @@ session's own profile would build with; the launch profile's session still sees 
 
 from __future__ import annotations
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 import pytest
 
 from tui_gateway import server
@@ -35,8 +35,8 @@ def two_homes(tmp_path, monkeypatch):
     worker = root / "profiles" / "work"
     _pin(root, LAUNCH_PIN)
     _pin(worker, WORKER_PIN)
-    monkeypatch.setenv("ISKRA_HOME", str(root))
-    monkeypatch.delenv("ISKRA_TUI_TOOLSETS", raising=False)
+    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.delenv("HERMES_TUI_TOOLSETS", raising=False)
     monkeypatch.setattr(server, "_hermes_home", root)
     from agent import secret_scope
     monkeypatch.setattr(secret_scope, "_MULTIPLEX_ACTIVE", True)
@@ -62,7 +62,7 @@ def _sections(sid: str) -> set[str]:
 
 
 def test_tools_list_reads_back_the_sessions_own_pin_a_b_a(two_homes):
-    from iskra_constants import get_hermes_home_override
+    from hermes_constants import get_hermes_home_override
 
     work_first = _enabled("work")
     launch = _enabled("launch")

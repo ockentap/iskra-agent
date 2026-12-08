@@ -34,7 +34,7 @@ import pytest
 def hermes_home(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     home.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     return home
 
 @pytest.fixture()
@@ -42,8 +42,8 @@ def tui_server():
     with patch.dict(
         "sys.modules",
         {
-            "iskra_cli.env_loader": MagicMock(),
-            "iskra_cli.banner": MagicMock(),
+            "hermes_cli.env_loader": MagicMock(),
+            "hermes_cli.banner": MagicMock(),
         },
     ):
         yield importlib.import_module("tui_gateway.server")

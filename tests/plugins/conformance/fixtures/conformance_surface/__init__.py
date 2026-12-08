@@ -5,7 +5,7 @@ documented ABCs, importing only names on the published plugin API. Keep it froze
 a field, a parameter or a provider method, this file must keep loading and working unchanged; a
 change here is a change to what existing plugins are promised.
 
-Every callback appends one JSON line to ``<ISKRA_HOME>/conformance-events.jsonl`` so the tests read
+Every callback appends one JSON line to ``<HERMES_HOME>/conformance-events.jsonl`` so the tests read
 outcomes, not plugin internals.
 """
 
@@ -20,7 +20,7 @@ from agent.transcription_provider import TranscriptionProvider
 from agent.tts_provider import TTSProvider
 from agent.video_gen_provider import VideoGenProvider
 from agent.web_search_provider import WebSearchProvider
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 
 PROVIDER_NAME = "conformance"
 

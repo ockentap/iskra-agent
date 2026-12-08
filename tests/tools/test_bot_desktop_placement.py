@@ -85,7 +85,7 @@ def test_sandbox_status_offers_the_image_switch_instead_of_a_config_hint(monkeyp
     """A docker sandbox kept on the previous default image (no desktop stack) is the common
     upgraded-install case: the blocker becomes the switch offer and ``image_switch`` carries what
     the pane needs to approve it. Without a pending switch the plain image hint stands."""
-    from iskra_cli import sandbox_image_switch as sw
+    from hermes_cli import sandbox_image_switch as sw
     from tools.bot_desktop import sandbox_host
 
     monkeypatch.setattr(placement, "_setting", lambda: "auto")
@@ -143,7 +143,7 @@ def test_remote_command_survives_the_ssh_remote_shell_reparse():
 def isolated_home(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     home.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr(runtime, "state_dir", lambda: home / "bot-desktop" / "default")
     return home
 
@@ -235,7 +235,7 @@ def test_sandbox_screen_that_cannot_come_up_is_an_error_not_a_host_browser(monke
 
 
 def test_start_adopting_a_screen_the_sandbox_kept_records_the_marker(monkeypatch, isolated_home):
-    """Host state can vanish while the sandbox keeps its Xvnc (fresh ISKRA_HOME, a stop() whose kill missed
+    """Host state can vanish while the sandbox keeps its Xvnc (fresh HERMES_HOME, a stop() whose kill missed
     the launcher). start() finding the display already published must record it like a fresh launch, or
     status/thumbnail/stop never learn the screen is ours (found live against an ssh sandbox)."""
     from tools.bot_desktop import sandbox_host

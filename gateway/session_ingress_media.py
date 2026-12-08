@@ -18,7 +18,7 @@ import sqlite3
 import stat
 import tempfile
 import threading
-from iskra_dir_acl import make_user_dir
+from hermes_dir_acl import make_user_dir
 
 from persistence.authority.vocabulary import ADMITTED_REQUEST_CONFLICT
 from persistence.core.errors import AuthorityRefusal
@@ -521,7 +521,7 @@ def collect_unheld_api_images(store):
     Candidates are enumerated from the ACTIVE home's media root while ownership is decided by
     *store*, a storage interface handle: a sweep whose store belongs to another profile would see
     every image here as unowned, so it collects nothing."""
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     from persistence.core.errors import STORE_FAILURES
     from persistence_assembly import store_location
     if store.scope.profile_dir != get_hermes_home().resolve():

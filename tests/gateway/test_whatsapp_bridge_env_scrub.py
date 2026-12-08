@@ -34,5 +34,5 @@ def test_bridge_env_drops_operator_credentials_keeps_bridge_config(operator_env)
     assert env["WHATSAPP_ALLOWED_USERS"] == "15550001111"
     assert env["WHATSAPP_MODE"] == "bot"
     assert env["WHATSAPP_REPLY_PREFIX"] == "Bot: "
-    assert env["ISKRA_IMAGE_CACHE_DIR"] and env["ISKRA_DOCUMENT_CACHE_DIR"] and env["ISKRA_AUDIO_CACHE_DIR"]
+    assert env["HERMES_IMAGE_CACHE_DIR"] and env["HERMES_DOCUMENT_CACHE_DIR"] and env["HERMES_AUDIO_CACHE_DIR"]
     assert env.get("PATH")

@@ -5,24 +5,24 @@ JSON-RPC), and starts the ACP agent server.
 
 Usage::
 
-    python -m acp_adapter.entry   # or: iskra acp / hermes-acp
+    python -m acp_adapter.entry   # or: hermes acp / hermes-acp
 """
 
-# IMPORTANT: iskra_bootstrap must be the very first import — UTF-8 stdio
-# on Windows.  No-op on POSIX.  See iskra_bootstrap.py for full rationale.
+# IMPORTANT: hermes_bootstrap must be the very first import — UTF-8 stdio
+# on Windows.  No-op on POSIX.  See hermes_bootstrap.py for full rationale.
 try:
-    import iskra_bootstrap
+    import hermes_bootstrap
 except ModuleNotFoundError as exc:
-    # Partial ``iskra update`` (git-reset landed, ``uv pip install -e .`` did not).
-    if exc.name != "iskra_bootstrap" and not "iskra_bootstrap".startswith(f"{exc.name}."):
+    # Partial ``hermes update`` (git-reset landed, ``uv pip install -e .`` did not).
+    if exc.name != "hermes_bootstrap" and not "hermes_bootstrap".startswith(f"{exc.name}."):
         raise  # the bootstrap exists but cannot load: skipping it would skip PM activation
 else:
     # Stop a ``utils/``/``proxy/``/``ui/`` package in the launch cwd from shadowing Hermes modules.
-    iskra_bootstrap.harden_import_path()
+    hermes_bootstrap.harden_import_path()
 
-# `iskra-acp` runs without iskra_cli.main: repair a `iskra update` killed mid-pull here, before
-# importing anything else from the checkout (a no-op under `iskra acp`, which already did).
-from iskra_cli import _early_recovery
+# `hermes-acp` runs without hermes_cli.main: repair a `hermes update` killed mid-pull here, before
+# importing anything else from the checkout (a no-op under `hermes acp`, which already did).
+from hermes_cli import _early_recovery
 
 if _early_recovery.restore_interrupted_pull():
     _early_recovery.relaunch_after_restore()
@@ -32,8 +32,8 @@ import asyncio
 import logging
 import os
 import sys
-from iskra_constants import get_hermes_home
-from iskra_cli._startup_fast import project_root_str
+from hermes_constants import get_hermes_home
+from hermes_cli._startup_fast import project_root_str
 
 
 # Liveness-probe methods outside the ACP schema. The router correctly answers JSON-RPC -32601
@@ -79,8 +79,8 @@ def _setup_logging() -> None:
 
 
 def _load_env() -> None:
-    """Load .env from ISKRA_HOME (default ``~/.hermes``)."""
-    from iskra_cli.env_loader import load_hermes_dotenv
+    """Load .env from HERMES_HOME (default ``~/.hermes``)."""
+    from hermes_cli.env_loader import load_hermes_dotenv
 
     hermes_home = get_hermes_home()
     loaded = load_hermes_dotenv(hermes_home=hermes_home)
@@ -105,20 +105,20 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def _print_version() -> None:
-    from iskra_cli.version_info import get_version_info
+    from hermes_cli.version_info import get_version_info
 
     print(get_version_info().derived_version)
 
 
 def _run_check() -> None:
     import acp
-    from acp_adapter.server import IskraACPAgent
+    from acp_adapter.server import HermesACPAgent
 
     print("Hermes ACP check OK")
 
 
 def _run_setup() -> None:
-    from iskra_cli.main import main as hermes_main
+    from hermes_cli.main import main as hermes_main
 
     old_argv = sys.argv[:]
     try:
@@ -162,9 +162,9 @@ def _warm_memory_provider_import(logger: logging.Logger) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     """Entry point: load env, configure logging, run the ACP agent."""
-    if argv is None and "iskra_cli.main" not in sys.modules:
+    if argv is None and "hermes_cli.main" not in sys.modules:
         sys.argv = [sys.argv[0] if sys.argv else "hermes-acp", "acp", *sys.argv[1:]]
-        from iskra_cli.main import main as hermes_main
+        from hermes_cli.main import main as hermes_main
 
         return hermes_main()
     args = _parse_args(argv)
@@ -189,13 +189,13 @@ def main(argv: list[str] | None = None) -> None:
 
     # One TLS authority: trust the OS store before any outbound call (bare
     # requests/urllib included) resolves a CA bundle — see agent/ssl_verify.py.
-    # This console script bypasses iskra_cli.main, which does the same.
+    # This console script bypasses hermes_cli.main, which does the same.
     from agent.ssl_verify import install_truststore
 
     install_truststore()
 
     import acp
-    from .server import IskraACPAgent
+    from .server import HermesACPAgent
 
     # Windows: import the configured memory provider (and numpy) on the main thread before
     # the ACP stdin-reader thread starts. A first-time native-extension import racing another
@@ -204,7 +204,7 @@ def main(argv: list[str] | None = None) -> None:
         _warm_memory_provider_import(logger)
 
     # MCP discovery and execution belong to the gateway daemon; this process is a viewer.
-    agent = IskraACPAgent()
+    agent = HermesACPAgent()
 
     async def serve():
         # MCP and execution belong to the daemon. Close only this viewer, while

@@ -105,7 +105,7 @@ def _manual_compression_reply_lines(summary: dict, compressor, focus_topic) -> l
 def _compress_preview_reply(history, partial: bool, keep_last, focus_topic, agg_note: str) -> str:
     """``/compress --preview``: report what WOULD be compressed — no agent, no writes."""
     from agent.model_metadata import estimate_request_tokens_rough
-    from iskra_cli.partial_compress import summarize_compress_preview
+    from hermes_cli.partial_compress import summarize_compress_preview
 
     pv_msgs = [{"role": m.get("role"), "content": m.get("content")} for m in history
                if m.get("role") in {"user", "assistant"} and m.get("content")]
@@ -145,7 +145,7 @@ def _parse_resume_args(raw: str) -> tuple[bool, bool, bool, str, str | None]:
     listing words shared with the CLI); the rest is the target, with literal ``<...>``/``[...]``/
     quotes typed from the usage hint stripped (mirrors the CLI). Raises ``ValueError`` on bad quoting.
     """
-    from iskra_cli.session_listing import parse_session_listing_parts
+    from hermes_cli.session_listing import parse_session_listing_parts
     parts = shlex.split(raw)
     include_all, include_unnamed, name, search_query = parse_session_listing_parts(
         [p for p in parts if p not in {"--all", "--cross-room"}])
@@ -167,7 +167,7 @@ def _authority_store(authority):
 async def discard_lost_turns(authority, session_id) -> str:
     """Messaging ``/discard`` (#134889 GW-10): acknowledge every ``unknown`` (lost-in-restart) turn
     of this chat's FIFO through the owner's fenced ``resolve_unknown``, the path Desktop's Discard,
-    the TUI queue and ``iskra sessions discard`` use. Never replays the input; the saved
+    the TUI queue and ``hermes sessions discard`` use. Never replays the input; the saved
     followers run once it commits."""
     from gateway.session_contract import SessionRef
     from persistence.core.errors import AuthorityRefusal
@@ -357,7 +357,7 @@ class GatewaySessionCommandsMixin:
         # Plugin on_session_reset hook (new session guaranteed to exist); best-effort.
         await self._fire_plugin_session_reset(source, session_key, _old_sid, _new_sid)
         try:
-            from iskra_cli.tips import get_random_tip
+            from hermes_cli.tips import get_random_tip
             _tip_line = t("gateway.reset.tip", tip=get_random_tip())
         except Exception:
             _tip_line = ""
@@ -750,7 +750,7 @@ class GatewaySessionCommandsMixin:
     def _record_model_friction(self, signal: str, source, session_id: str, turns: int = 1) -> None:
         """Slash dispatch does not install the routed profile's scope, so a multiplexed runner
         names the owning home explicitly."""
-        from iskra_cli.observability.shared_metrics_model import record_model_friction
+        from hermes_cli.observability.shared_metrics_model import record_model_friction
         home = None
         if getattr(getattr(self, "config", None), "multiplex_profiles", False):
             with contextlib.suppress(Exception):
@@ -911,7 +911,7 @@ class GatewaySessionCommandsMixin:
         from run_agent import AIAgent
         from gateway.run import _GATEWAY_HYGIENE_PLATFORM, _seed_hygiene_system_prompt
         from agent.prompt_caching import refresh_auto_cache_ttl
-        from iskra_cli.config import load_config as _load_cfg
+        from hermes_cli.config import load_config as _load_cfg
         from utils import is_truthy_value as _is_truthy
 
         # _compress_context may persist its cached system prompt, and this agent runs outside the
@@ -1042,7 +1042,7 @@ class GatewaySessionCommandsMixin:
     async def _handle_save_command(self, event: MessageEvent) -> str:
         """Handle /save — export the current session and send it as a document."""
         import tempfile
-        from iskra_cli.session_export import (
+        from hermes_cli.session_export import (
             SAVE_USAGE, default_save_filename, load_save_snapshot, normalize_save_format, render_session_for_save)
 
         parts = event.get_command_args().split()
@@ -1074,7 +1074,7 @@ class GatewaySessionCommandsMixin:
         if not export_data:
             return t("gateway.save.no_messages", session_id=session_id)
         if redact:
-            from iskra_cli.session_export_md import redact_session_data
+            from hermes_cli.session_export_md import redact_session_data
             export_data = redact_session_data(export_data)
         temp_dir = tempfile.mkdtemp(prefix="hermes_save_")
         temp_path = os.path.join(temp_dir, filename)
@@ -1155,7 +1155,7 @@ class GatewaySessionCommandsMixin:
         only (else any caller could enumerate other origins' ids/titles/previews), and a non-admin
         gets an explicit note instead of a silent narrowing.
         """
-        from iskra_cli.session_listing import query_session_listing
+        from hermes_cli.session_listing import query_session_listing
         store = self.persistence
         cross_origin = allow_all and self._resume_caller_is_admin(source)
         scope_notice = t("gateway.sessions.all_requires_admin") if allow_all and not cross_origin else None
@@ -1314,7 +1314,7 @@ class GatewaySessionCommandsMixin:
     async def _resume_listing_reply(self, source, session_key: str, allow_all: bool, include_unnamed: bool,
                                     search_query: str | None) -> str:
         """The numbered ``/resume`` listing (Matrix rooms name each row's room when widened)."""
-        from iskra_cli.session_listing import format_gateway_session_listing
+        from hermes_cli.session_listing import format_gateway_session_listing
         rows, cross_origin, scope_notice = await self._resume_listing_rows(
             source, session_key, allow_all, include_unnamed, search_query)
         if source.platform == Platform.MATRIX:

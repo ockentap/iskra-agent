@@ -3,7 +3,7 @@
 # `hermesAgent` is the fully-built `.#default` package — it ships the
 # `hermes` binary with the venv, runtime PATH, bundled skills/plugins, etc.
 # already wired up.  We point the desktop at it via the existing
-# `ISKRA_DESKTOP_HERMES` override env var, so the desktop's resolver
+# `HERMES_DESKTOP_HERMES` override env var, so the desktop's resolver
 # uses our fully wrapped binary before the mutable managed install.
 # No reimplementation of the agent resolution in this wrapper.
 {
@@ -20,7 +20,7 @@
   # Environment to bake into the launcher. A GUI launcher reads none of the
   # shell profile, so a variable that an interactive shell exports does not
   # reach an app that the desktop menu starts. The Home Manager module passes
-  # ISKRA_HOME and ISKRA_MANAGED here, which gives the app the same state
+  # HERMES_HOME and HERMES_MANAGED here, which gives the app the same state
   # directory as the services.
   extraEnv ? { },
   # Shell lines to run before the app starts. A secret belongs here and never
@@ -32,9 +32,9 @@
 }:
 let
   wrapperEnv = {
-    # set ISKRA_DESKTOP_HERMES to the absolute path of the nix-built `hermes`
+    # set HERMES_DESKTOP_HERMES to the absolute path of the nix-built `hermes`
     # binary so the deployment override selects our fully wrapped hermes install.
-    ISKRA_DESKTOP_HERMES = lib.getExe hermesAgent;
+    HERMES_DESKTOP_HERMES = lib.getExe hermesAgent;
     ELECTRON_IS_DEV = "0";
   }
   # extraEnv overrides the defaults
@@ -201,7 +201,7 @@ stdenv.mkDerivation {
     install -m 0644 ${generatedIcons}/apps/desktop/assets/icon.png \
       $out/share/icons/hicolor/1024x1024/apps/hermes.png
     export PYTHONPATH=$(mktemp -d)
-    cp ${../iskra_cli/linux_desktop_entry.py} "$PYTHONPATH/linux_desktop_entry.py"
+    cp ${../hermes_cli/linux_desktop_entry.py} "$PYTHONPATH/linux_desktop_entry.py"
     export DESKTOP_EXEC="$out/bin/hermes-desktop"
     export DESKTOP_ICON="$out/share/icons/hicolor/1024x1024/apps/hermes.png"
     entry_name=$(python3 -c 'from linux_desktop_entry import DESKTOP_ENTRY_NAME; print(DESKTOP_ENTRY_NAME)')

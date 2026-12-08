@@ -46,10 +46,10 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 # a branch switch or lock edit never runs the suite against the previous
 # dependency set.
 #
-# Without an activation, an explicit ISKRA_PYTHON that has pytest is honored:
+# Without an activation, an explicit HERMES_PYTHON that has pytest is honored:
 # the Nix devShell's editable venv and CI's minimal installer lanes provide
 # one on purpose. The import check matters: a wrapped `hermes` binary exports
-# ISKRA_PYTHON pointing at a release venv without pytest.
+# HERMES_PYTHON pointing at a release venv without pytest.
 _has_pytest() { [ -n "$1" ] && [ -x "$1" ] && "$1" -c 'import pytest' 2>/dev/null; }
 # shellcheck source=scripts/_activation.sh
 . "$SCRIPT_DIR/_activation.sh"
@@ -62,12 +62,12 @@ _has_pytest() { [ -n "$1" ] && [ -x "$1" ] && "$1" -c 'import pytest' 2>/dev/nul
 # START on different pins apart; it does not cover the window in between, where
 # the account's own `hermes update` (or a run on other pins) can re-point
 # facts.json and this run's `pm install` then re-stages its pins over them.
-# Only this runner's own provisioning gets ISKRA_RUNTIME_DIR: the pytest
+# Only this runner's own provisioning gets HERMES_RUNTIME_DIR: the pytest
 # children below start from `env -i` without it, so tests that exercise setup,
 # install or update resolve their own stores. Their PATH still holds the
 # account store's tool dirs, so a test writing through a PATH tool
 # (`pip install`, `npm -g`) would write into the account store. An explicit
-# ISKRA_RUNTIME_DIR, a custom ISKRA_HOME, a home that already holds a store,
+# HERMES_RUNTIME_DIR, a custom HERMES_HOME, a home that already holds a store,
 # or an account without a usable store keep today's per-home layout, unless
 # what they name is the account's store (_avoid_account_stores).
 # Prints the OS account's home when HOME is faked (it is not that home).
@@ -81,8 +81,8 @@ _account_home() {
 # Prints the account home, then the pinned Python minor.
 _account_tool_store() {
   local account py_minor
-  [ -z "${ISKRA_RUNTIME_DIR:-}" ] || return 1
-  case "${ISKRA_HOME:-}" in "" | "$HOME/.hermes" | "$HOME/.hermes/"*) ;; *) return 1 ;; esac
+  [ -z "${HERMES_RUNTIME_DIR:-}" ] || return 1
+  case "${HERMES_HOME:-}" in "" | "$HOME/.hermes" | "$HOME/.hermes/"*) ;; *) return 1 ;; esac
   [ ! -f "$HOME/.hermes/tools/facts.json" ] || return 1
   account="$(_account_home)" || return 1
   [ -f "$account/.hermes/tools/facts.json" ] && [ -w "$account/.hermes/tools" ] || return 1
@@ -90,8 +90,8 @@ _account_tool_store() {
   printf '%s\n%s\n' "$account" "$py_minor"
 }
 # The pin rule covers a faked-HOME run that names the account's store itself.
-# An explicit ISKRA_RUNTIME_DIR (the recipe lanes used before this runner
-# shared by itself) or an inherited ISKRA_HOME (an agent's shell exports one)
+# An explicit HERMES_RUNTIME_DIR (the recipe lanes used before this runner
+# shared by itself) or an inherited HERMES_HOME (an agent's shell exports one)
 # makes pm resolve that store with no check, and `pm install` then re-stages
 # this checkout's pins over the ones the account's own Hermes runs on: its
 # tools read as not installed and a running browser loses its directory.
@@ -100,11 +100,11 @@ _account_tool_store() {
 # which store pm would pick: setup fetches its own Python and would provision
 # whatever that turns out to be.
 # Prints the account's stores: its default home's, and the one
-# ISKRA_DATA_DIR_SUFFIX selects (iskra_constants._platform_default_hermes_home).
+# HERMES_DATA_DIR_SUFFIX selects (hermes_constants._platform_default_hermes_home).
 _account_stores() {
   local account suffix
   account="$(_account_home)" || return 0
-  for suffix in "" ${ISKRA_DATA_DIR_SUFFIX:+"$ISKRA_DATA_DIR_SUFFIX"}; do
+  for suffix in "" ${HERMES_DATA_DIR_SUFFIX:+"$HERMES_DATA_DIR_SUFFIX"}; do
     if [ -f "$account/.hermes$suffix/tools/facts.json" ]; then
       printf '%s\n' "$account/.hermes$suffix/tools"
     fi
@@ -149,19 +149,19 @@ _resolved_path() {
   done
   printf '%s\n' "${resolved:-/}"
 }
-# Prints the store this run's `pm install` writes: ISKRA_RUNTIME_DIR as pm
-# takes it, else pm's own resolver (stamps, ISKRA_HOME, profiles), run by the
+# Prints the store this run's `pm install` writes: HERMES_RUNTIME_DIR as pm
+# takes it, else pm's own resolver (stamps, HERMES_HOME, profiles), run by the
 # bootstrap interpreter found beside STORE; says why on stderr when it cannot.
 _pm_store() (
-  if [ -n "${ISKRA_RUNTIME_DIR:-}" ]; then
-    _resolved_path "$ISKRA_RUNTIME_DIR" && exit
-    echo "error: faked HOME: ISKRA_RUNTIME_DIR cannot be resolved (more than 40 symlinks, or a link readlink cannot read)" >&2
+  if [ -n "${HERMES_RUNTIME_DIR:-}" ]; then
+    _resolved_path "$HERMES_RUNTIME_DIR" && exit
+    echo "error: faked HOME: HERMES_RUNTIME_DIR cannot be resolved (more than 40 symlinks, or a link readlink cannot read)" >&2
     exit 1
   fi
-  # Asked and resolved from the checkout, as setup asks: a relative ISKRA_HOME
+  # Asked and resolved from the checkout, as setup asks: a relative HERMES_HOME
   # names a store there, not in the caller's directory.
   cd "$REPO_ROOT" || exit 1
-  if ! python="$(ISKRA_RUNTIME_DIR="$1" iskra_bootstrap_python "$REPO_ROOT")"; then
+  if ! python="$(HERMES_RUNTIME_DIR="$1" hermes_bootstrap_python "$REPO_ROOT")"; then
     echo "error: faked HOME: no bootstrap Python to ask pm which tool store this run provisions" >&2
     exit 1
   fi
@@ -173,7 +173,7 @@ try:
 except Exception as error:
     sys.exit(f"error: faked HOME: pm cannot resolve the tool store this run provisions: {error}")' "$REPO_ROOT"
 )
-# Points ISKRA_RUNTIME_DIR away from an account store that this run's
+# Points HERMES_RUNTIME_DIR away from an account store that this run's
 # `pm install` would write other pins into; status 1 when it cannot.
 _avoid_account_stores() {
   local stores target named fallback
@@ -181,35 +181,35 @@ _avoid_account_stores() {
   [ -n "$stores" ] || return 0
   # Both print one newline after the path; the x keeps a path's own from $(...).
   if ! target="$(_pm_store "${stores%%$'\n'*}" && printf x)"; then
-    echo "error: faked HOME: cannot check whether that is the account's tool store (${stores//$'\n'/, }); set ISKRA_RUNTIME_DIR to a store of this home's own" >&2
+    echo "error: faked HOME: cannot check whether that is the account's tool store (${stores//$'\n'/, }); set HERMES_RUNTIME_DIR to a store of this home's own" >&2
     return 1
   fi
   target="${target%$'\nx'}"
   # setup-hermes.sh stages its bootstrap uv into $HOME/.hermes/tools before pm
   # runs; when that is the account's store, point it at the one pm provisions.
-  if [ -z "${ISKRA_RUNTIME_DIR:-}" ] && _which_store "$HOME/.hermes/tools" "$stores" >/dev/null; then
-    export ISKRA_RUNTIME_DIR="$target"
+  if [ -z "${HERMES_RUNTIME_DIR:-}" ] && _which_store "$HOME/.hermes/tools" "$stores" >/dev/null; then
+    export HERMES_RUNTIME_DIR="$target"
   fi
   named="$(_which_store "$target" "$stores")" || return 0
   ! _store_has_pins "$named" >/dev/null || return 0
-  # The suffix is appended literally (iskra_constants), `..` included.
-  if ! fallback="$(_resolved_path "$HOME/.hermes${ISKRA_DATA_DIR_SUFFIX:-}/tools" && printf x)"; then
-    echo "error: faked HOME: $HOME/.hermes${ISKRA_DATA_DIR_SUFFIX:-}/tools cannot be resolved (more than 40 symlinks, or a link readlink cannot read)" >&2
+  # The suffix is appended literally (hermes_constants), `..` included.
+  if ! fallback="$(_resolved_path "$HOME/.hermes${HERMES_DATA_DIR_SUFFIX:-}/tools" && printf x)"; then
+    echo "error: faked HOME: $HOME/.hermes${HERMES_DATA_DIR_SUFFIX:-}/tools cannot be resolved (more than 40 symlinks, or a link readlink cannot read)" >&2
     return 1
   fi
   fallback="${fallback%$'\nx'}"
   if _which_store "$fallback" "$stores" >/dev/null; then
-    echo "error: faked HOME: $fallback is the account's tool store $named, which records other pins; set ISKRA_RUNTIME_DIR to a store of this home's own" >&2
+    echo "error: faked HOME: $fallback is the account's tool store $named, which records other pins; set HERMES_RUNTIME_DIR to a store of this home's own" >&2
     return 1
   fi
-  export ISKRA_RUNTIME_DIR="$fallback"
-  echo "▶ faked HOME: the account's tool store records other pins; provisioning $ISKRA_RUNTIME_DIR instead"
+  export HERMES_RUNTIME_DIR="$fallback"
+  echo "▶ faked HOME: the account's tool store records other pins; provisioning $HERMES_RUNTIME_DIR instead"
 }
 # Read-only check that the store already records this checkout's pins
 # (scripts/tool_store_pins.py says why and what counts); prints the Python minor.
 _store_has_pins() {
   local python
-  python="$(ISKRA_RUNTIME_DIR="$1" iskra_bootstrap_python "$REPO_ROOT")" || return 1
+  python="$(HERMES_RUNTIME_DIR="$1" hermes_bootstrap_python "$REPO_ROOT")" || return 1
   PYTHONHOME= "$python" -I -B "$REPO_ROOT/scripts/tool_store_pins.py" "$REPO_ROOT" "$1" 2>/dev/null
 }
 # Picks the tool store the setup below provisions; status 1 refuses the run.
@@ -219,32 +219,32 @@ _choose_tool_store() {
   local shared account
   shared="$(_account_tool_store)" || { _avoid_account_stores; return; }
   account="${shared%%$'\n'*}"
-  export ISKRA_RUNTIME_DIR="$account/.hermes/tools"
+  export HERMES_RUNTIME_DIR="$account/.hermes/tools"
   # setup-hermes.sh's uv-managed bootstrap interpreter is the same kind of
   # cache, but only reused: a missing pinned minor would download into it.
   if [ -z "${UV_PYTHON_INSTALL_DIR:-}" ] && [ -w "$account/.local/share/uv/python" ] \
       && compgen -G "$account/.local/share/uv/python/cpython-${shared#*$'\n'}[.-]*" >/dev/null; then
     export UV_PYTHON_INSTALL_DIR="$account/.local/share/uv/python"
   fi
-  echo "▶ faked HOME: using the account's tool store $ISKRA_RUNTIME_DIR"
+  echo "▶ faked HOME: using the account's tool store $HERMES_RUNTIME_DIR"
 }
-if [ -z "${__ISKRA_ACTIVATED:-}" ] && _has_pytest "${ISKRA_PYTHON:-}"; then
-  PYTHON="$ISKRA_PYTHON"
-  echo "▶ not activated — using ISKRA_PYTHON: $PYTHON"
+if [ -z "${__HERMES_ACTIVATED:-}" ] && _has_pytest "${HERMES_PYTHON:-}"; then
+  PYTHON="$HERMES_PYTHON"
+  echo "▶ not activated — using HERMES_PYTHON: $PYTHON"
 else
-  if ! iskra_activation_current "$REPO_ROOT"; then
-    if [ -n "${__ISKRA_TESTS_REEXEC:-}" ]; then
+  if ! hermes_activation_current "$REPO_ROOT"; then
+    if [ -n "${__HERMES_TESTS_REEXEC:-}" ]; then
       echo "error: run-in-hermes-env did not produce a current environment for $REPO_ROOT" >&2
       exit 1
     fi
     _choose_tool_store || exit 1
     echo "▶ environment missing or stale for $REPO_ROOT — re-running under run-in-hermes-env" >&2
-    export __ISKRA_TESTS_REEXEC=1
+    export __HERMES_TESTS_REEXEC=1
     exec "$SCRIPT_DIR/run-in-hermes-env" "$BASH" "${BASH_SOURCE[0]}" "$@"
   fi
-  PYTHON="${__ISKRA_TEST_PYTHON:-}"
+  PYTHON="${__HERMES_TEST_PYTHON:-}"
   if ! _has_pytest "$PYTHON"; then
-    echo "error: activation provided no test interpreter with pytest (__ISKRA_TEST_PYTHON=${PYTHON:-unset})" >&2
+    echo "error: activation provided no test interpreter with pytest (__HERMES_TEST_PYTHON=${PYTHON:-unset})" >&2
     exit 1
   fi
 fi
@@ -311,54 +311,54 @@ _pf86="$(awk 'BEGIN { for (name in ENVIRON) if (tolower(name) == "programfiles(x
 # The runner's own documented environment knobs must survive the hermetic
 # `env -i` below, or they are silent no-ops for anyone invoking this script:
 #
-#   * ISKRA_TEST_WORKERS / PATHS / FILE_TIMEOUT / FILE_RETRIES / SLICE are
+#   * HERMES_TEST_WORKERS / PATHS / FILE_TIMEOUT / FILE_RETRIES / SLICE are
 #     read by run_tests_parallel.py at argparse-default time — inside the
 #     stripped environment.
-#   * ISKRA_TEST_IMAGE is read by tests/docker/conftest.py to skip its
+#   * HERMES_TEST_IMAGE is read by tests/docker/conftest.py to skip its
 #     session-scoped `docker build`. CI's docker.yml sets it to the image
 #     the build step just loaded; stripping it made every per-file pytest
 #     subprocess rebuild the 5GB image from a cold builder cache instead
 #     (~4 min per worker per run, and the rebuilt image lacked the
-#     ISKRA_GIT_SHA build-arg the workflow bakes in).
-#   * ISKRA_E2E_REQUIRE_TUI turns a missing Ink TUI build into a failure in
+#     HERMES_GIT_SHA build-arg the workflow bakes in).
+#   * HERMES_E2E_REQUIRE_TUI turns a missing Ink TUI build into a failure in
 #     tests/e2e/core/terminal instead of a skip (set by the e2e CI job).
 #   * CI / GITHUB_ACTIONS tell suites they run on a disposable runner (e.g.
 #     tests/e2e/core/upgrade runs the real updater unsandboxed only there).
-#   * ISKRA_E2E_WINDOWS_INSTALL opts tests/e2e/core/windows_update into running
-#     the real install.ps1 (it writes HKCU PATH); ISKRA_E2E_MACHINE_ROOT,
-#     ISKRA_E2E_PROFILES_ROOT and ISKRA_E2E_ARTIFACTS place its fake machines,
+#   * HERMES_E2E_WINDOWS_INSTALL opts tests/e2e/core/windows_update into running
+#     the real install.ps1 (it writes HKCU PATH); HERMES_E2E_MACHINE_ROOT,
+#     HERMES_E2E_PROFILES_ROOT and HERMES_E2E_ARTIFACTS place its fake machines,
 #     their user profiles and the transcripts CI uploads.
-#   * ISKRA_E2E_STRICT_ACCEPTANCE makes tests/e2e/core/_pending_fixes.py's
+#   * HERMES_E2E_STRICT_ACCEPTANCE makes tests/e2e/core/_pending_fixes.py's
 #     known gaps hard failures in an acceptance run (workflow dispatch input).
-#   * ISKRA_E2E_UPGRADE_BASE (older name ISKRA_E2E_N1_REF) picks the release
+#   * HERMES_E2E_UPGRADE_BASE (older name HERMES_E2E_N1_REF) picks the release
 #     tests/e2e/core/upgrade starts from: a tag, a commit, or an updater
 #     generation (by-path, handoff, pre-handoff); unset, the newest release.
-#     ISKRA_E2E_INSTALL_REF installs a patched commit in its place (proving a
-#     leg red), ISKRA_E2E_GIT_OBJECTS names an extra object store for its
-#     smart-HTTP origin, ISKRA_E2E_KEEP_ROOT keeps its sandbox roots.
-#   * ISKRA_TEST_SSH_HOST / _USER / _PORT / _KEY and ISKRA_TEST_DOCKER_IMAGE
+#     HERMES_E2E_INSTALL_REF installs a patched commit in its place (proving a
+#     leg red), HERMES_E2E_GIT_OBJECTS names an extra object store for its
+#     smart-HTTP origin, HERMES_E2E_KEEP_ROOT keeps its sandbox roots.
+#   * HERMES_TEST_SSH_HOST / _USER / _PORT / _KEY and HERMES_TEST_DOCKER_IMAGE
 #     arm the real-backend tests (tests/tools/test_ssh_environment.py,
 #     tests/tools/test_docker_backend_real.py); remote-backends.yml points them at
 #     a throwaway sshd container and a small public image. The key is a
 #     per-run throwaway, never a credential.
 #
 # These are test-infrastructure knobs, not credentials — same class as the
-# ISKRA_RUN_SLOW_PET_TESTS / ISKRA_E2E_BROWSER / ISKRA_RUN_E2E opt-ins
+# HERMES_RUN_SLOW_PET_TESTS / HERMES_E2E_BROWSER / HERMES_RUN_E2E opt-ins
 # forwarded below.
 # SSL_CERT_FILE/DIR are trust-store locations: the pinned interpreter's
 # OpenSSL has no compiled-in bundle path on NixOS, so network tests (PM
 # downloads, channel reads) need the host's pointer to verify TLS.
-# Keep this an explicit allowlist (no ISKRA_TEST_* glob) so the "no
+# Keep this an explicit allowlist (no HERMES_TEST_* glob) so the "no
 # credential can leak" property stays auditable at a glance.
 TEST_ENV=()
-for _test_var in ISKRA_TEST_IMAGE ISKRA_TEST_WORKERS ISKRA_TEST_PATHS \
-  ISKRA_TEST_FILE_TIMEOUT ISKRA_TEST_FILE_RETRIES ISKRA_TEST_SLICE ISKRA_TEST_FORKSERVER \
-  SSL_CERT_FILE SSL_CERT_DIR ISKRA_GATEWAY_LOCK_DIR ISKRA_E2E_REQUIRE_TUI CI GITHUB_ACTIONS \
-  ISKRA_E2E_WINDOWS_INSTALL ISKRA_E2E_MACHINE_ROOT ISKRA_E2E_PROFILES_ROOT ISKRA_E2E_ARTIFACTS \
-  ISKRA_E2E_STRICT_ACCEPTANCE ISKRA_E2E_UPGRADE_BASE ISKRA_E2E_N1_REF \
-  ISKRA_E2E_INSTALL_REF ISKRA_E2E_GIT_OBJECTS ISKRA_E2E_KEEP_ROOT \
-  ISKRA_TEST_SSH_HOST ISKRA_TEST_SSH_USER ISKRA_TEST_SSH_PORT \
-  ISKRA_TEST_SSH_KEY ISKRA_TEST_DOCKER_IMAGE; do
+for _test_var in HERMES_TEST_IMAGE HERMES_TEST_WORKERS HERMES_TEST_PATHS \
+  HERMES_TEST_FILE_TIMEOUT HERMES_TEST_FILE_RETRIES HERMES_TEST_SLICE HERMES_TEST_FORKSERVER \
+  SSL_CERT_FILE SSL_CERT_DIR HERMES_GATEWAY_LOCK_DIR HERMES_E2E_REQUIRE_TUI CI GITHUB_ACTIONS \
+  HERMES_E2E_WINDOWS_INSTALL HERMES_E2E_MACHINE_ROOT HERMES_E2E_PROFILES_ROOT HERMES_E2E_ARTIFACTS \
+  HERMES_E2E_STRICT_ACCEPTANCE HERMES_E2E_UPGRADE_BASE HERMES_E2E_N1_REF \
+  HERMES_E2E_INSTALL_REF HERMES_E2E_GIT_OBJECTS HERMES_E2E_KEEP_ROOT \
+  HERMES_TEST_SSH_HOST HERMES_TEST_SSH_USER HERMES_TEST_SSH_PORT \
+  HERMES_TEST_SSH_KEY HERMES_TEST_DOCKER_IMAGE; do
   if [ -n "${!_test_var:-}" ]; then
     TEST_ENV+=("$_test_var=${!_test_var}")
   fi
@@ -367,7 +367,7 @@ done
 # ── Run in hermetic env ──────────────────────────────────────────────────────
 # env -i: start with empty environment, opt-in only what we need.
 # No credential var can leak — you'd have to explicitly add it here.
-# Never forward ISKRA_RUNTIME_DIR or UV_PYTHON_INSTALL_DIR: under a faked HOME
+# Never forward HERMES_RUNTIME_DIR or UV_PYTHON_INSTALL_DIR: under a faked HOME
 # they point at the account's shared stores (see _account_tool_store).
 echo "▶ running per-file parallel test suite via run_tests_parallel.py"
 echo "  (TZ=UTC LANG=C.UTF-8 PYTHONHASHSEED=0; clean env)"
@@ -393,9 +393,9 @@ exec env -i \
   LC_ALL=C.UTF-8 \
   PYTHONHASHSEED=0 \
   PYTHONUTF8=1 \
-  ${ISKRA_RUN_SLOW_PET_TESTS:+ISKRA_RUN_SLOW_PET_TESTS="$ISKRA_RUN_SLOW_PET_TESTS"} \
-  ${ISKRA_E2E_BROWSER:+ISKRA_E2E_BROWSER="$ISKRA_E2E_BROWSER"} \
-  ${ISKRA_RUN_E2E:+ISKRA_RUN_E2E="$ISKRA_RUN_E2E"} \
+  ${HERMES_RUN_SLOW_PET_TESTS:+HERMES_RUN_SLOW_PET_TESTS="$HERMES_RUN_SLOW_PET_TESTS"} \
+  ${HERMES_E2E_BROWSER:+HERMES_E2E_BROWSER="$HERMES_E2E_BROWSER"} \
+  ${HERMES_RUN_E2E:+HERMES_RUN_E2E="$HERMES_RUN_E2E"} \
   ${EXTRA_PYTHONPATH:+PYTHONPATH="$EXTRA_PYTHONPATH"} \
   ${EXTRA_PYTEST_PLUGINS:+PYTEST_PLUGINS="$EXTRA_PYTEST_PLUGINS"} \
   "$PYTHON" "$SCRIPT_DIR/run_tests_parallel.py" "$@"

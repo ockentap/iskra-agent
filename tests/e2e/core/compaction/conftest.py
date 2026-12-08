@@ -25,16 +25,16 @@ def provider():
 
 @pytest.fixture
 def make_scenario(provider, tmp_path, monkeypatch):
-    """Build a Scenario with its own ISKRA_HOME/state.db; closes every agent + DB at teardown."""
+    """Build a Scenario with its own HERMES_HOME/state.db; closes every agent + DB at teardown."""
     server, dispatch = provider
     made: list[Scenario] = []
 
     def make(mode: str = "good", *, extra: str = "", platform: str = "cli", window: int | None = None,
              threshold_tokens: int = THRESHOLD_TOKENS, name: str = "hermes_home") -> Scenario:
-        # The hermetic root conftest already isolates ISKRA_HOME per test; HOME stays put because the
+        # The hermetic root conftest already isolates HERMES_HOME per test; HOME stays put because the
         # state.db live-system guard treats $HOME/.hermes as production.
         hermes_home = tmp_path / name
-        monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         slow = mode == "slow"
         if slow:
             # The compression request timeout has a 300 s production floor; pin it (and the host idle

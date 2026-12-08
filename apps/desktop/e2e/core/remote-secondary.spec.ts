@@ -3,7 +3,7 @@
  * runs its OWN local primary backend (Electron-spawned `hermes serve`, the
  * default profile only) and has a second, REMOTE connection registered in
  * connections.json — a real `hermes serve` the test spawns under a different
- * HOME/ISKRA_HOME (./remote-helpers.ts) that hosts the bot profile. The user
+ * HOME/HERMES_HOME (./remote-helpers.ts) that hosts the bot profile. The user
  * opens that bot from the Bots roster, so the chat is owned by the remote
  * secondary while the window's primary stays local. Only the LLM is faked.
  *

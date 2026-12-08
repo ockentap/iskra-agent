@@ -1,6 +1,6 @@
 """The pinned-source gate on an entry whose own ``requires_hermes`` excludes the core it validates against.
 
-Linux-only like its plugin-catalog-ci.yml job: the gate runs git and ``iskra plugins validate`` under GNU ``timeout``.
+Linux-only like its plugin-catalog-ci.yml job: the gate runs git and ``hermes plugins validate`` under GNU ``timeout``.
 """
 
 import json
@@ -27,7 +27,7 @@ def _git(cwd, *args):
 
 
 def _hermes_reports(tmp_path, *checks, warnings=()):
-    """A `iskra` that records its argv and answers `plugins validate` with these (name, ok) checks:
+    """A `hermes` that records its argv and answers `plugins validate` with these (name, ok) checks:
     progress lines first (the dependency sync), then the --json report, exit 1 when any check failed."""
     report = json.dumps({"ok": all(ok for _, ok in checks), "warnings": list(warnings), "isolation": None,
                          "checks": [{"name": n, "ok": ok, "detail": "d"} for n, ok in checks]}, indent=2)
@@ -41,7 +41,7 @@ def _hermes_reports(tmp_path, *checks, warnings=()):
 
 @pytest.fixture
 def pinned(tmp_path, monkeypatch):
-    """A pinned plugin repo served at REPO_URL, and a `iskra` that records each call and fails."""
+    """A pinned plugin repo served at REPO_URL, and a `hermes` that records each call and fails."""
     origin = tmp_path / "origin"
     (origin / "plugin").mkdir(parents=True)
     (origin / "plugin" / "plugin.yaml").write_text("name: fixture\n", encoding="utf-8")
@@ -95,7 +95,7 @@ def test_a_capped_entry_shows_the_validate_report_reviewers_read(tmp_path, pinne
 def test_a_capped_entry_still_fails_every_admission_check_that_does_not_load_it(tmp_path, pinned, static):
     origin, _ = pinned
     _hermes_reports(tmp_path, (static, False), ("capability probe", False))
-    with pytest.raises(gate.EntryRejected, match=f"iskra plugins validate failed: {static}$"):
+    with pytest.raises(gate.EntryRejected, match=f"hermes plugins validate failed: {static}$"):
         gate.validate_entry(_entry(tmp_path, origin, "<0.23.5"), str(tmp_path / "work"), core_version="0.23.5")
 
 
@@ -108,7 +108,7 @@ def test_a_capped_entry_without_a_readable_report_fails(tmp_path, pinned):
 
 def test_an_entry_that_admits_this_core_must_load_on_it(tmp_path, pinned):
     origin, calls = pinned
-    with pytest.raises(gate.EntryRejected, match="iskra plugins validate failed$"):
+    with pytest.raises(gate.EntryRejected, match="hermes plugins validate failed$"):
         gate.validate_entry(_entry(tmp_path, origin, ">=0.22.5,<0.23.6"), str(tmp_path / "work"),
                             core_version="0.23.5")
     assert calls.read_text(encoding="utf-8").startswith("plugins validate --install-deps ")

@@ -3,7 +3,7 @@
 A ``/p/<profile>/`` route's reply, deliver_only message, home-channel fallback and
 ``github_comment`` credential all belong to THAT profile; a default-bound route never
 borrows a secondary's adapter. Real ``GatewayAuthorizationMixin`` resolver, real
-``load_gateway_config`` against a temp ISKRA_HOME — no patched predicates.
+``load_gateway_config`` against a temp HERMES_HOME — no patched predicates.
 """
 import os
 from unittest.mock import AsyncMock, MagicMock
@@ -15,7 +15,7 @@ from gateway.config import GatewayConfig, HomeChannel, Platform, PlatformConfig
 from gateway.platforms.api_server import APIServerAdapter, _api_request_profile
 from gateway.platforms.base import SendResult
 from gateway.platforms.webhook import WebhookAdapter
-from iskra_cli.left_core_migration import LEFT_CORE
+from hermes_cli.left_core_migration import LEFT_CORE
 
 
 class _Runner(GatewayAuthorizationMixin):
@@ -44,9 +44,9 @@ def profile_homes(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     sec = home / "profiles" / "sec"
     sec.mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
-    monkeypatch.setattr("iskra_cli.profiles._get_default_hermes_home", lambda: home)
-    monkeypatch.setattr("iskra_cli.profiles._get_profiles_root", lambda: home / "profiles")
+    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setattr("hermes_cli.profiles._get_default_hermes_home", lambda: home)
+    monkeypatch.setattr("hermes_cli.profiles._get_profiles_root", lambda: home / "profiles")
     (sec / "config.yaml").write_text(
         "gateway:\n  multiplex_profiles: true\nplatforms:\n  slack:\n    enabled: true\n"
         "    home_channel:\n      platform: slack\n      chat_id: SEC-HOME\n")
@@ -92,8 +92,8 @@ async def test_delivery_fails_closed_instead_of_crossing_profiles(profile_homes)
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("plugins, says", [
-    ("disabled", "iskra -p sec plugins enable dingtalk"),
-    ("enabled", "iskra -p sec logs"),
+    ("disabled", "hermes -p sec plugins enable dingtalk"),
+    ("enabled", "hermes -p sec logs"),
 ])
 async def test_a_moved_platform_hint_names_the_routed_profiles_command(profile_homes, tmp_path, plugins, says):
     """A ``/p/sec/`` deliver_only route to DingTalk, which left core, where ``sec`` has the plugin installed but
@@ -124,7 +124,7 @@ async def test_a_moved_platform_hint_never_waits_on_the_routed_profiles_secrets(
     res = await adapter._deliver_cross_platform(
         "dingtalk", "hi", {"deliver": "dingtalk", "deliver_extra": {"chat_id": "cid"}, "profile": "sec"})
 
-    assert not res.success and "iskra -p sec plugins install dingtalk" in res.error, res.error
+    assert not res.success and "hermes -p sec plugins install dingtalk" in res.error, res.error
 
 
 @pytest.mark.asyncio
@@ -172,7 +172,7 @@ async def test_retained_destination_keeps_profile_and_freezes_its_home(profile_h
     delivery = snapshot_destination(adapter, {"deliver": "slack", "deliver_extra": {}, "profile": "sec"})
     assert delivery == {"deliver": "slack", "deliver_extra": {"chat_id": "SEC-HOME"}, "profile": "sec"}
     adapter._delivery_info["retained"] = delivery
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     (get_hermes_home() / "profiles" / "sec" / "config.yaml").write_text("platforms: {}\n")
     result = await adapter.send("retained", "answer")
     assert result.success
@@ -184,7 +184,7 @@ async def test_retained_destination_keeps_profile_and_freezes_its_home(profile_h
 
 
 def test_destination_missing_profile_home_does_not_borrow_default(profile_homes):
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     from persistence.core.errors import AuthorityRefusal
     from gateway.platforms.webhook_delivery import snapshot_destination, validate_destination
 
@@ -274,7 +274,7 @@ async def test_home_lookup_for_a_moved_platform_names_the_install_and_stays_retr
     adapter = _webhook(_Runner({}, {}, profile_homes))
     with pytest.raises(AuthorityRefusal) as refused:
         snapshot_destination(adapter, {"deliver": feature.platform, "deliver_extra": {}})
-    assert f"iskra plugins install {feature.plugin}" in (refused.value.detail or "")
+    assert f"hermes plugins install {feature.plugin}" in (refused.value.detail or "")
 
     async def admit(_adapter, event):
         snapshot_destination(adapter, adapter._delivery_info[event.source.chat_id])
@@ -282,7 +282,7 @@ async def test_home_lookup_for_a_moved_platform_names_the_install_and_stays_retr
     outcome = await adapter._admit_agent_run({}, "prompt", "d1", 0.0, route_config={"deliver": feature.platform},
                                              route_name="r1", profile=None, event_type="push")
     assert outcome is None  # -> "Admission unavailable; retry this delivery", 503
-    assert f"iskra plugins install {feature.plugin}" in caplog.text
+    assert f"hermes plugins install {feature.plugin}" in caplog.text
 
 
 @pytest.mark.parametrize("feature", _MOVED_PLATFORMS, ids=[f.platform for f in _MOVED_PLATFORMS])
@@ -295,8 +295,8 @@ def test_moved_platform_refusal_keeps_the_whole_install_command_for_a_longest_pr
     name = "p" * 64  # PROFILE_ID_RE's longest id
     long_home = tmp_path / ".hermes" / "profiles" / name
     long_home.mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(long_home))
+    monkeypatch.setenv("HERMES_HOME", str(long_home))
     adapter = _webhook(_Runner({}, {}, profile_homes))
     with pytest.raises(AuthorityRefusal) as refused:
         snapshot_destination(adapter, {"deliver": feature.platform, "deliver_extra": {}})
-    assert f"iskra -p {name} plugins install {feature.plugin}" in (refused.value.detail or "")
+    assert f"hermes -p {name} plugins install {feature.plugin}" in (refused.value.detail or "")

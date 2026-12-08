@@ -3,9 +3,9 @@
 
 
 [project]
-name = "iskra-agent"
+name = "hermes-agent"
 version = "0.0.0"
-description = "Iskra — a self-improving AI agent that creates skills from experience, improves them during use, and runs anywhere"
+description = "The self-improving AI agent — creates skills from experience, improves them during use, and runs anywhere"
 readme = "README.md"
 # 3.14 is the newest python we know we have wheels for.
 # we *only* support 3.14, BUT we need to allow old hermes installs on <3.14
@@ -56,7 +56,7 @@ dependencies = [
   "ruamel.yaml==0.18.16; python_version >= '3.14'",
   # 0.18.16 only pulls in its C parser below 3.14, so every 3.14 install parsed YAML
   # (plugin manifests, config) in pure Python: ~5 s of gateway startup on 1 vCPU.
-  # Declared where clib ships a cp314 wheel; elsewhere iskra_yaml falls back to pure.
+  # Declared where clib ships a cp314 wheel; elsewhere hermes_yaml falls back to pure.
   "ruamel.yaml.clib==0.2.15; python_version >= '3.14' and platform_python_implementation == 'CPython' and (sys_platform == 'darwin' or (sys_platform == 'linux' and platform_machine in 'x86_64 aarch64 i686') or (sys_platform == 'win32' and platform_machine in 'AMD64 x86'))",
   "requests==2.34.2; python_version >= '3.14'",  # CVE-2026-25645
   "jinja2==3.1.6; python_version >= '3.14'",
@@ -166,7 +166,7 @@ dependencies = [
   # the kernel freed memory for a pending ConPTY write or cancels I/O on a reused
   # handle after close; on 3.1.0 a new terminal could open with its output dead.
   "pywinpty>=3.1.2,<4; sys_platform == 'win32' and python_version >= '3.14'",
-  # Desktop SSH's Windows remote runtime (iskra_cli/windows_ssh_runtime.py)
+  # Desktop SSH's Windows remote runtime (hermes_cli/windows_ssh_runtime.py)
   # imports win32security/win32file/etc. directly — declare pywin32 rather than
   # relying on the concurrent-log-handler → portalocker transitive chain.
   "pywin32>=306,<312; sys_platform == 'win32' and python_version >= '3.14'",
@@ -207,7 +207,7 @@ dependencies = [
   # processes), pinning ``agent.log`` at the 5 MiB threshold and spamming
   # stderr on every emit (see #44873). ``concurrent-log-handler`` wraps the
   # rename in a cross-process file lock (via ``portalocker``: pywin32 on
-  # Windows) so only one process rotates at a time. ``iskra_logging.py``
+  # Windows) so only one process rotates at a time. ``hermes_logging.py``
   # aliases it ONLY on Windows — POSIX renames an open file fine, so stdlib
   # already works there and managed-mode perms depend on its exact lifecycle.
   # Hence the ``sys_platform == 'win32'`` marker: the dep (and its portalocker
@@ -473,20 +473,20 @@ azure-identity = ["azure-identity==1.26.0"]
 termux = [
   # Baseline Android / Termux path for reliable fresh installs.
   "python-telegram-bot[webhooks]==22.8",
-  "iskra-agent[cron]",
-  "iskra-agent[mcp]",
-  "iskra-agent[acp]",
+  "hermes-agent[cron]",
+  "hermes-agent[mcp]",
+  "hermes-agent[acp]",
 ]
 termux-all = [
   # Best-effort "install all" profile for Termux. Same policy as [all]:
   # only includes extras that are not prepared on demand by PM.
   # Backends like telegram/slack/feishu lazy-install at
   # first use, so they're no longer eager-installed here.
-  "iskra-agent[termux]",
-  "iskra-agent[google]",
-  "iskra-agent[sms]",
-  "iskra-agent[web]",
-  "iskra-agent[pty]",
+  "hermes-agent[termux]",
+  "hermes-agent[google]",
+  "hermes-agent[sms]",
+  "hermes-agent[web]",
+  "hermes-agent[pty]",
 ]
 feishu = ["lark-oapi==1.7.5", "qrcode==7.4.2"]
 google = [
@@ -545,15 +545,15 @@ all = [
   # [all], `uv sync --locked` on Windows tried to build it from sdist
   # and failed on `make`. Lazy-install routes that build to first use,
   # where the user is expected to have a toolchain available.
-  "iskra-agent[cron]",
-  "iskra-agent[pty]",
-  "iskra-agent[mcp]",
-  "iskra-agent[uvloop]",
-  "iskra-agent[sms]",
-  "iskra-agent[acp]",
-  "iskra-agent[google]",
-  "iskra-agent[web]",
-  "iskra-agent[youtube]",
+  "hermes-agent[cron]",
+  "hermes-agent[pty]",
+  "hermes-agent[mcp]",
+  "hermes-agent[uvloop]",
+  "hermes-agent[sms]",
+  "hermes-agent[acp]",
+  "hermes-agent[google]",
+  "hermes-agent[web]",
+  "hermes-agent[youtube]",
 ]
 
 [dependency-groups]
@@ -586,11 +586,11 @@ requires = ["setuptools==84.1.0", "wheel==0.48.0"]
 build-backend = "setuptools.build_meta"
 
 [project.scripts]
-iskra = "iskra_cli.main:main"
-iskra-agent = "agent.legacy_cli:main"
-iskra-acp = "acp_adapter.entry:main"
+hermes = "hermes_cli.main:main"
+hermes-agent = "agent.legacy_cli:main"
+hermes-acp = "acp_adapter.entry:main"
 
-[tool.iskra]
+[tool.hermes]
 # Extras that only an explicit selection installs (setup, sync_venv). Bundles
 # build with --all-extras and pass --no-extra for each of these, so their
 # closures never ship. KittenTTS pulls torch, transformers and spaCy through
@@ -598,16 +598,16 @@ iskra-acp = "acp_adapter.entry:main"
 opt-in-extras = ["kittentts"]
 
 # What `hermes update` compiles before it moves the checkout to this tree, and again after: the
-# launcher and `iskra_bootstrap` import closure plus the CLI entry modules. Every file listed here
+# launcher and `hermes_bootstrap` import closure plus the CLI entry modules. Every file listed here
 # must exist; an update to a tree that lacks one is refused. A change that moves one of these
 # files updates its path here.
 update-startup-files = [
-  "iskra_bootstrap.py", "iskra_cli/_parser.py", "iskra_cli/_launchers.py",
-  "iskra_cli/_early_recovery.py", "iskra_cli/update_lock.py", "iskra_cli/update_custody.py",
-  "iskra_cli/update_handoff.py", "iskra_cli/venv_sync.py", "pm/__init__.py", "pm/environments.py",
-  "iskra_cli/main.py", "iskra_cli/config.py", "iskra_cli/__init__.py",
-  "iskra_cli/web_server.py", "cli.py", "run_agent.py", "model_tools.py", "toolsets.py",
-  "iskra_constants.py", "hermes_agent/__init__.py", "hermes_agent/compat/__init__.py",
+  "hermes_bootstrap.py", "hermes_cli/_parser.py", "hermes_cli/_launchers.py",
+  "hermes_cli/_early_recovery.py", "hermes_cli/update_lock.py", "hermes_cli/update_custody.py",
+  "hermes_cli/update_handoff.py", "hermes_cli/venv_sync.py", "pm/__init__.py", "pm/environments.py",
+  "hermes_cli/main.py", "hermes_cli/config.py", "hermes_cli/__init__.py",
+  "hermes_cli/web_server.py", "cli.py", "run_agent.py", "model_tools.py", "toolsets.py",
+  "hermes_constants.py", "hermes_agent/__init__.py", "hermes_agent/compat/__init__.py",
   "hermes_agent/compat/finder.py", "hermes_agent/compat/moves.py",
 ]
 
@@ -619,7 +619,7 @@ update-startup-files = [
 # resolver needs them for --all-extras); this table is the readable
 # single-authority for WHICH extra is supported WHERE.
 
-[tool.iskra.extras-platforms]
+[tool.hermes.extras-platforms]
 # mautrix[encryption] → python-olm: linux-only wheels, no win/darwin build.
 matrix = "sys_platform == 'linux'"
 # grpcio (via google-cloud-pubsub) has no win_arm64 wheel.
@@ -705,8 +705,8 @@ include = [
   "agent.*",
   "tools",
   "tools.*",
-  "iskra_cli",
-  "iskra_cli.*",
+  "hermes_cli",
+  "hermes_cli.*",
   "gateway",
   "gateway.*",
   "tui_gateway",
@@ -739,7 +739,7 @@ include = [
 ]
 
 [tool.setuptools.package-data]
-iskra_cli = [
+hermes_cli = [
   "observability/schemas/*.json",
   "data/*.json",
   "local_runtime/*.json",

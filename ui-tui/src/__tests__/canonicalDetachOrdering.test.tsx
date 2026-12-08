@@ -15,7 +15,7 @@ type AttachmentAction = 'resumeById' | 'activateLiveSession'
 
 function fixture() {
   const home = mkdtempSync(join(tmpdir(), 'ink-detach-order-'))
-  vi.stubEnv('ISKRA_HOME', home)
+  vi.stubEnv('HERMES_HOME', home)
   resetUiState()
   const subscriptions = new Map<string, string>()
   const pending: Array<{ resolve: () => void; reject: () => void; invalid: () => void }> = []

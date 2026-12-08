@@ -10,10 +10,10 @@ from types import SimpleNamespace
 
 import httpx
 import pytest
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
-from iskra_cli.version_info import get_version_info
-from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+from hermes_cli.version_info import get_version_info
+from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
 
 CODEX_URL = "https://chatgpt.com/backend-api/codex"
@@ -33,7 +33,7 @@ def profile(tmp_path, monkeypatch):
     home = tmp_path / "profile"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     token = set_hermes_home_override(home)
     try:
         yield home

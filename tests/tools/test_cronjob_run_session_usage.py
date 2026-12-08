@@ -5,7 +5,7 @@ import sqlite3
 
 import pytest
 
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from persistence.conversation.sessions import NewSession
 from persistence.conversation.usage import UsageDelta
 from persistence_assembly import open_persistence, profile_scope

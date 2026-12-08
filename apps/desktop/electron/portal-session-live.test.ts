@@ -63,7 +63,7 @@ test.skipIf(displayPrefix === null)(
       try {
         stdout = (
           await promisify(execFile)(command, args, {
-            env: { ...env, ISKRA_HOME: join(root, '.hermes'), XDG_CONFIG_HOME: join(root, 'config') },
+            env: { ...env, HERMES_HOME: join(root, '.hermes'), XDG_CONFIG_HOME: join(root, 'config') },
             timeout: 45_000
           })
         ).stdout

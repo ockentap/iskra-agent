@@ -54,9 +54,9 @@ export interface GatewayClientOptions {
   connect: ConnectGateway
   /** For a `connect` failure no retry can fix, the line to report; the client then stops retrying. */
   terminalConnectFailure?: (error: Error) => string | undefined
-  /** An explicit listener to dial instead of `connect` (Ink: `ISKRA_TUI_GATEWAY_URL`); read per request. */
+  /** An explicit listener to dial instead of `connect` (Ink: `HERMES_TUI_GATEWAY_URL`); read per request. */
   attachUrl?: () => null | string
-  /** A socket every event frame is mirrored to (Ink: `ISKRA_TUI_SIDECAR_URL`). */
+  /** A socket every event frame is mirrored to (Ink: `HERMES_TUI_SIDECAR_URL`). */
   sidecarUrl?: () => null | string
   /** How long a dial may take to reach `gateway.ready` before `gateway.start_timeout` (default 15 s). */
   startupTimeoutMs?: number
@@ -212,7 +212,7 @@ export class GatewayClient extends EventEmitter {
   private publishWire(ev: AnyGatewayEvent) {
     if (!this.isCanonical && ev.type === 'gateway.ready' && this.attachUrl !== null &&
         (ev as { payload?: { session_authority?: boolean } }).payload?.session_authority === true) {
-      // An explicit ISKRA_TUI_GATEWAY_URL endpoint whose session verbs belong to an authority:
+      // An explicit HERMES_TUI_GATEWAY_URL endpoint whose session verbs belong to an authority:
       // negotiate the canonical wire exactly like a local grant, keeping the listener's skin.
       return this.adoptCanonicalAttach(ev as GatewayEvent<'gateway.ready'>)
     }

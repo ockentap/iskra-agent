@@ -1,6 +1,6 @@
 """Boot recovery must replay a routed profile's spooled transcript backlog (#123584).
 
-``_get_flush_dir`` follows the active ISKRA_HOME, and a routed turn on a multiplexed gateway runs
+``_get_flush_dir`` follows the active HERMES_HOME, and a routed turn on a multiplexed gateway runs
 inside its profile's scope, so a transcript backlog spooled while that profile's store is unwritable
 lands in ``profiles/<name>/pending_messages/``. Boot recovery only scanned the launch home, and the
 runtime drain keys on an in-memory set that a restart empties: after a restart nothing read those
@@ -18,7 +18,7 @@ from gateway.config import GatewayConfig
 from gateway.platforms.base import Platform, SessionSource
 from gateway.session import SessionEntry, SessionStore
 from gateway.shutdown_flush import recover_gateway_pending, spool_dropped_transcript_message
-from iskra_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
+from hermes_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
 from tests.fixtures.storage_read import transcript_rows
 from tests.fixtures.storage_seed import seed_session
 
@@ -30,7 +30,7 @@ def multiplex_homes(tmp_path, monkeypatch):
     profile = root / "profiles" / "work"
     profile.mkdir(parents=True)
     (profile / "config.yaml").write_text("{}\n", encoding="utf-8")  # identity marker
-    monkeypatch.setenv("ISKRA_HOME", str(root))
+    monkeypatch.setenv("HERMES_HOME", str(root))
     ss.set_multiplex_active(True)
     yield root, profile
     ss.set_multiplex_active(False)

@@ -31,7 +31,7 @@ class _Resp:
 
 @pytest.mark.asyncio
 async def test_delivery_status_is_logged_to_gateway_log_and_never_dispatched(caplog):
-    from iskra_logging import COMPONENT_PREFIXES
+    from hermes_logging import COMPONENT_PREFIXES
     from plugins.platforms.whatsapp.adapter import WhatsAppAdapter
 
     adapter = WhatsAppAdapter(PlatformConfig(enabled=True, extra={}))
@@ -67,7 +67,7 @@ async def test_delivery_status_is_logged_to_gateway_log_and_never_dispatched(cap
         f"{tag} message=3EB0A2 chat=120363001234567890@g.us status=delivered recipient=15550001111@s.whatsapp.net at=1760000050",
         f"{tag} message=3EB0A3 chat=15551234567@s.whatsapp.net status=error at=1760000060 error=463",
     ]
-    # gateway.log takes every plugins.platforms.* logger (iskra_logging component prefixes).
+    # gateway.log takes every plugins.platforms.* logger (hermes_logging component prefixes).
     assert any("plugins.platforms.whatsapp.adapter".startswith(p) for p in COMPONENT_PREFIXES["gateway"])
     adapter._build_message_event.assert_not_awaited()
     adapter.handle_message.assert_not_awaited()

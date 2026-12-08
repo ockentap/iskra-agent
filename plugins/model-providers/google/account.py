@@ -1,7 +1,7 @@
 """Solstice provider profile: a user's own per-user-quota Gemini subscription, signed in with OAuth.
 
 Pre-release (``hidden=True``): no picker, setup list or accounts tab offers it until the user signs in
-by name (``iskra auth add solstice``); after that it lists like any signed-in provider. Login and
+by name (``hermes auth add solstice``); after that it lists like any signed-in provider. Login and
 token refresh go through the generic PKCE plugin flow with a Nous-portal broker as the token endpoint
 (``auth.py``); inference goes straight to Google on the per-user-quota methods (``transport.py``).
 """
@@ -12,7 +12,7 @@ import logging
 from dataclasses import replace
 from typing import Any
 
-from iskra_cli.auth_oauth_pkce_plugin import OAuthPKCEConfig, pkce_auth_handler, pkce_refresh_credential
+from hermes_cli.auth_oauth_pkce_plugin import OAuthPKCEConfig, pkce_auth_handler, pkce_refresh_credential
 from providers.base import ProviderProfile
 
 from .account_auth import broker_token_request, discover_client
@@ -61,7 +61,7 @@ def current_model_id(model: str | None) -> str | None:
         return None
     if bare not in _RETIRED_LOGGED:
         _RETIRED_LOGGED.add(bare)
-        logger.info("Solstice no longer serves %s; sending %s instead (pick a model with `iskra model`)",
+        logger.info("Solstice no longer serves %s; sending %s instead (pick a model with `hermes model`)",
                     bare, FALLBACK_MODELS[0])
     return FALLBACK_MODELS[0]
 

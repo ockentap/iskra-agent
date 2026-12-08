@@ -78,9 +78,9 @@ def test_observe_attribution_keeps_live_actor_outside_shared_source():
     runner = object.__new__(GatewayRunner)
     tokens = runner._set_session_env(context)
     try:
-        assert get_session_env("ISKRA_SESSION_ACTOR_ID") == "current-author"
-        assert get_session_env("ISKRA_SESSION_ACTOR_NAME") == "Current Author"
-        assert get_session_env("ISKRA_SESSION_USER_ID") == ""
+        assert get_session_env("HERMES_SESSION_ACTOR_ID") == "current-author"
+        assert get_session_env("HERMES_SESSION_ACTOR_NAME") == "Current Author"
+        assert get_session_env("HERMES_SESSION_USER_ID") == ""
     finally:
         runner._clear_session_env(tokens)
 
@@ -159,10 +159,10 @@ async def connected(monkeypatch, *, extra=None, bot_id=111, is_reconnect=False):
 async def test_replay_is_admitted_once_before_dispatch(monkeypatch, tmp_path, kind, mode, concurrent):
     from gateway.config import GatewayConfig
     from gateway.session import SessionStore
-    from iskra_constants import set_hermes_home_override, reset_hermes_home_override
-    import iskra_cli.lifecycle
+    from hermes_constants import set_hermes_home_override, reset_hermes_home_override
+    import hermes_cli.lifecycle
 
-    monkeypatch.setattr(iskra_cli.lifecycle, "has_hook", lambda name: True)
+    monkeypatch.setattr(hermes_cli.lifecycle, "has_hook", lambda name: True)
     # Transport-only photo stand-in: no file or Telegram network operation.
     download = AsyncMock(return_value=SimpleNamespace(
         file_path="offline.png", download_as_bytearray=AsyncMock(return_value=bytearray(b"offline"))))
@@ -536,7 +536,7 @@ async def _check_native_error_callback(monkeypatch, adapter, app, stage, failure
             native.add_error_handler(native_error, block=block)
 
     manager = SimpleNamespace(get_platform_handler_factories=lambda platform: [(factory, "offline-error")])
-    monkeypatch.setattr("iskra_cli.plugins.get_plugin_manager", lambda: manager)
+    monkeypatch.setattr("hermes_cli.plugins.get_plugin_manager", lambda: manager)
     adapter._wire_plugin_handlers(app)
     assert native_error in app.error_handlers
     monkeypatch.setattr(adapter, "_cache_replied_media", AsyncMock(side_effect=OSError("before enqueue")))
@@ -579,9 +579,9 @@ async def _check_native_error_callback(monkeypatch, adapter, app, stage, failure
       for failure in ("error", "cancel")],
 ])
 async def test_only_pre_handoff_failure_reopens_admission(monkeypatch, tmp_path, caplog, stage, failure):
-    import iskra_cli.lifecycle
+    import hermes_cli.lifecycle
 
-    monkeypatch.setattr(iskra_cli.lifecycle, "has_hook", lambda name: True)
+    monkeypatch.setattr(hermes_cli.lifecycle, "has_hook", lambda name: True)
     async with connected(monkeypatch) as (adapter, app, delivered):
         if stage == "ingress":
             monkeypatch.setattr(adapter, "_cache_replied_media", AsyncMock(side_effect=OSError("before enqueue")))
@@ -697,7 +697,7 @@ async def test_only_pre_handoff_failure_reopens_admission(monkeypatch, tmp_path,
                 native.add_handler(conversation, group=-1)
 
             manager = SimpleNamespace(get_platform_handler_factories=lambda platform: [(factory, "offline-conversation")])
-            monkeypatch.setattr("iskra_cli.plugins.get_plugin_manager", lambda: manager)
+            monkeypatch.setattr("hermes_cli.plugins.get_plugin_manager", lambda: manager)
             adapter._wire_plugin_handlers(app)
             assert -1 in app.handlers  # Factory errors are logged/swallowed, not connection failures.
             assert app.handlers[-1][0] is conversation
@@ -832,7 +832,7 @@ async def test_redelivery_to_rebuilt_adapter_is_dropped(monkeypatch, tmp_path):
     """The reconnect watcher and a gateway restart both build a new adapter, and a new PTB
     Updater polls from offset 0: Telegram resends every update whose acknowledgement never
     landed. The receipt must outlive the adapter that completed the update."""
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     from plugins.platforms.telegram.update_admission import RECEIPT_TTL_SECONDS
 
     receipts = get_hermes_home() / "telegram_update_receipts_111.json"
@@ -1156,8 +1156,8 @@ async def test_plugin_group_99_handler_runs_whenever_its_plugin_loaded(monkeypat
     every new group: a late plugin's group-99 handler runs like one wired at connect, ahead of the
     catch-all observer. Group 0 still serves the update, and the observer still gets what the plugin
     handler does not match."""
-    import iskra_cli.lifecycle
-    from iskra_cli.plugins import PluginContext, PluginManager, PluginManifest
+    import hermes_cli.lifecycle
+    from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
 
     seen = []
 
@@ -1166,8 +1166,8 @@ async def test_plugin_group_99_handler_runs_whenever_its_plugin_loaded(monkeypat
 
     mgr = PluginManager()
     ctx = PluginContext(manifest=PluginManifest(name="late-observer", version="0", description=""), manager=mgr)
-    monkeypatch.setattr("iskra_cli.plugins.get_plugin_manager", lambda: mgr)
-    monkeypatch.setattr(iskra_cli.lifecycle, "has_hook", lambda name: True)
+    monkeypatch.setattr("hermes_cli.plugins.get_plugin_manager", lambda: mgr)
+    monkeypatch.setattr(hermes_cli.lifecycle, "has_hook", lambda name: True)
 
     def load_plugin():
         ctx.register_platform_handler(

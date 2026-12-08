@@ -14,7 +14,7 @@ method = _registry.method
 _profile_scoped = _registry.profile_scoped
 
 
-# ── Voice state: ISKRA_VOICE / ISKRA_VOICE_TTS are runtime-only env flags (never config.yaml)
+# ── Voice state: HERMES_VOICE / HERMES_VOICE_TTS are runtime-only env flags (never config.yaml)
 # so a prior session can't auto-start REC.
 
 _voice_sid_lock = threading.Lock()
@@ -54,7 +54,7 @@ def _resume_voice_wake() -> None:
 
 
 def _voice_mode_enabled() -> bool:
-    return os.environ.get("ISKRA_VOICE", "").strip() == "1"
+    return os.environ.get("HERMES_VOICE", "").strip() == "1"
 
 
 def _session_voice_enabled(session_id) -> bool:
@@ -86,14 +86,14 @@ def _stop_session_voice_capture(session_id) -> None:
             return
         _voice_capture_gen += 1
     with contextlib.suppress(Exception):
-        from iskra_cli.voice import stop_continuous
+        from hermes_cli.voice import stop_continuous
         stop_continuous()
     _resume_voice_wake()
 
 
 def _capture_live() -> bool:
     try:
-        from iskra_cli.voice import is_continuous_active
+        from hermes_cli.voice import is_continuous_active
     except ImportError:  # an older voice wrapper without the probe
         return False
     return bool(is_continuous_active())
@@ -113,15 +113,15 @@ def _voice_capture_callback(fn):
 
 
 def _voice_tts_enabled() -> bool:
-    return os.environ.get("ISKRA_VOICE_TTS", "").strip() == "1"
+    return os.environ.get("HERMES_VOICE_TTS", "").strip() == "1"
 
 
 def _end_voice_chat(*, stop_loop: bool, stop_tts: bool) -> None:
     """Flip voice + TTS off; optionally halt the continuous loop / cut live TTS (best-effort)."""
-    os.environ["ISKRA_VOICE"] = os.environ["ISKRA_VOICE_TTS"] = "0"
+    os.environ["HERMES_VOICE"] = os.environ["HERMES_VOICE_TTS"] = "0"
     if stop_loop:
         with contextlib.suppress(Exception):
-            from iskra_cli.voice import stop_continuous
+            from hermes_cli.voice import stop_continuous
             stop_continuous()
     if stop_tts:
         with contextlib.suppress(Exception):
@@ -343,7 +343,7 @@ def _deliver_fd_transcript(text: str) -> None:
 
 def _speak_text_with_barge(text: str) -> None:
     """speak_text registered in ``_fd_speak_pipelines`` so the listener can cut it / waits for it."""
-    from iskra_cli.voice import speak_text
+    from hermes_cli.voice import speak_text
     stop, done = threading.Event(), threading.Event()
     with _fd_listener_lock:
         _fd_speak_pipelines.add((stop, done))
@@ -519,7 +519,7 @@ def _wake_detect_handler(transport, sid: str, phrase: str, new_session: bool):
 def _(rid, params: dict) -> dict:
     """What THIS BUILD enforces (a client withholds unless advertised), sourced from the enforcing
     module, never config: a believed-but-absent capability is worse."""
-    from iskra_cli.active_sessions import PER_SESSION_EXCLUSIVE_SUBMIT
+    from hermes_cli.active_sessions import PER_SESSION_EXCLUSIVE_SUBMIT
     return _ok(rid, {"per_session_exclusive_submit": bool(PER_SESSION_EXCLUSIVE_SUBMIT)})
 
 
@@ -528,7 +528,7 @@ def _(rid, params: dict) -> dict:
     """What the calling client handles. ``server_requests: true`` marks this connection as one that answers
     server→client requests; a WebSocket client that never sends it gets every such request failed fast
     instead of stalling the agent for the deadline (#112548)."""
-    from iskra_cli.process_identity import local_desktop_client
+    from hermes_cli.process_identity import local_desktop_client
     from tui_gateway import server_requests
     from tui_gateway.contracts import registry as contracts
     transport = _caller_transport()
@@ -749,7 +749,7 @@ def _voice_toggle_status(rid, params: dict) -> dict:
 
 def _voice_toggle_mode(rid, params: dict) -> dict:
     enabled = params.get("action") == "on"
-    os.environ["ISKRA_VOICE"] = "1" if enabled else "0"
+    os.environ["HERMES_VOICE"] = "1" if enabled else "0"
     stop_hint = ""
     if enabled:
         # Spoken-stop hint for the client; sourced from voice.stop_phrases, empty when disabled.
@@ -762,7 +762,7 @@ def _voice_toggle_mode(rid, params: dict) -> dict:
     else:
         # The continuous loop holds the microphone; tear it down with the mode.
         try:
-            from iskra_cli.voice import stop_continuous
+            from hermes_cli.voice import stop_continuous
             stop_continuous()
         except ImportError:
             pass
@@ -774,7 +774,7 @@ def _voice_toggle_mode(rid, params: dict) -> dict:
 
 def _set_voice_tts(on: bool) -> None:
     """Flip TTS; off silences live speech. The lease pre-loads the engine (on) / releases it (off)."""
-    os.environ["ISKRA_VOICE_TTS"] = "1" if on else "0"
+    os.environ["HERMES_VOICE_TTS"] = "1" if on else "0"
     if not on:
         _tts_stream_stop(user_barge=False)
     _tts_lease_async("tui:voice-tts", on)
@@ -852,7 +852,7 @@ def _(rid, params: dict) -> dict:
             _voice_event_sid = sid or _voice_event_sid
             _voice_event_transport = transport
         if action == "stop":
-            from iskra_cli.voice import stop_continuous
+            from hermes_cli.voice import stop_continuous
             stop_continuous(force_transcribe=True)
             _resume_voice_wake()
             return _ok(rid, {"status": "stopped"})
@@ -861,11 +861,11 @@ def _(rid, params: dict) -> dict:
         # user_barge=True also marks the speech interrupted for the next turn's
         # model note, and stop_playback() releases the file player.
         _tts_stream_stop(user_barge=True)
-        from iskra_cli.voice import start_continuous
+        from hermes_cli.voice import start_continuous
         # Busy probe holds the no-speech counter during long agent turns; safe to re-register every
         # start (older wrappers lack the setter).
         with contextlib.suppress(Exception):
-            from iskra_cli.voice import set_voice_busy_probe
+            from hermes_cli.voice import set_voice_busy_probe
             set_voice_busy_probe(_any_session_running)
         # Shape-safe: malformed voice YAML falls back to documented defaults; an explicit numeric
         # max_recording_seconds <= 0 disables the cap (0.0).
@@ -912,7 +912,7 @@ def _(rid, params: dict) -> dict:
     if not text:
         return _err(rid, 4020, "text required")
     try:
-        import iskra_cli.voice
+        import hermes_cli.voice
     except Exception as e:
         return _err(rid, 5026, "voice module not available" if isinstance(e, ImportError) else str(e))
     from agent.memory_provider import spawn_context_thread

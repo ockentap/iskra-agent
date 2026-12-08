@@ -47,9 +47,9 @@ SUBPROCESS_SCRIPT = r"""
 import json, os, sys, tempfile
 sys.path.insert(0, sys.argv[1])
 
-# Isolated ISKRA_HOME for the config write.
+# Isolated HERMES_HOME for the config write.
 home = tempfile.mkdtemp()
-os.environ["ISKRA_HOME"] = home
+os.environ["HERMES_HOME"] = home
 
 # Clear every browser-related env var so is_available() is deterministic.
 for k in (

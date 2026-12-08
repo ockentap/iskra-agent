@@ -78,7 +78,7 @@ def test_dismissed_or_skipped_form_never_accepts(reply, action):
 
 def test_headless_session_declines_without_asking(monkeypatch):
     asked = []
-    monkeypatch.setenv("ISKRA_CRON_SESSION", "1")
+    monkeypatch.setenv("HERMES_CRON_SESSION", "1")
     ctx = _call_context(lambda questions: asked.append(questions) or {"outcome": "submitted", "answers": {}})
     handler = ElicitationHandler("formprobe", {"timeout": 5}, call_context=lambda: ctx)
     result = asyncio.run(handler(context=None, params=_params(SCHEMA)))

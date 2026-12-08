@@ -73,11 +73,11 @@ class TestSessionIsolationKeying:
         _disable_isolation(monkeypatch)
         # The default profile's home stays on the shared "default" key (a named-profile
         # home would take the profile path, so run from a real default root).
-        import iskra_constants
+        import hermes_constants
 
-        root = iskra_constants._get_platform_default_hermes_home()  # conftest's per-test native root
+        root = hermes_constants._get_platform_default_hermes_home()  # conftest's per-test native root
         root.mkdir(parents=True, exist_ok=True)
-        monkeypatch.setenv("ISKRA_HOME", str(root))
+        monkeypatch.setenv("HERMES_HOME", str(root))
         assert terminal_tool._resolve_container_task_id("tui:sess-1") == "default"
 
     def test_persistent_false_keys_by_session(self, monkeypatch):
@@ -144,7 +144,7 @@ class TestRoutedScopeQualification:
 
     def test_colliding_session_id_is_isolated_per_routed_profile(self, monkeypatch, tmp_path):
         from agent import secret_scope
-        from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
         _enable_isolation(monkeypatch)
         raw = "api-9a5f7809eec0aac1"

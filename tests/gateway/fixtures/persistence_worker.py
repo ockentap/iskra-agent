@@ -6,7 +6,7 @@ import sys
 
 import psutil
 
-from iskra_cli.process_identity import worker_birth
+from hermes_cli.process_identity import worker_birth
 
 
 def writable_fds(home):

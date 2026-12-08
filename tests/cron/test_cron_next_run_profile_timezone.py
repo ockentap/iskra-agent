@@ -1,7 +1,7 @@
 """Regression test for #97905 / carrier PR #92489.
 
 A multiplex ticker (desktop dashboard backend, multiplex gateway) resolves
-``iskra_time`` under the process's own startup profile, then ticks OTHER
+``hermes_time`` under the process's own startup profile, then ticks OTHER
 profiles' cron stores via ``set_hermes_home_override()`` + ``use_cron_store()``.
 Before the profile-keyed timezone cache, the first profile's resolved zone
 was process-global, so ``compute_next_run`` / ``create_job`` / ``mark_job_run``
@@ -19,15 +19,15 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-import iskra_time
+import hermes_time
 
 
 @pytest.fixture(autouse=True)
 def _fresh_tz_cache(monkeypatch):
-    monkeypatch.delenv("ISKRA_TIMEZONE", raising=False)
-    iskra_time.reset_cache()
+    monkeypatch.delenv("HERMES_TIMEZONE", raising=False)
+    hermes_time.reset_cache()
     yield
-    iskra_time.reset_cache()
+    hermes_time.reset_cache()
 
 
 def test_foreign_process_tick_persists_owning_profile_offset(
@@ -46,14 +46,14 @@ def test_foreign_process_tick_persists_owning_profile_offset(
         "timezone: America/New_York\n", encoding="utf-8"
     )
 
-    monkeypatch.setenv("ISKRA_HOME", str(backend_home))
+    monkeypatch.setenv("HERMES_HOME", str(backend_home))
 
     # Backend process resolves its own timezone first (process startup).
-    assert iskra_time.now().utcoffset() == datetime.now(
+    assert hermes_time.now().utcoffset() == datetime.now(
         ZoneInfo("UTC")
     ).utcoffset()
 
-    from iskra_constants import (
+    from hermes_constants import (
         reset_hermes_home_override,
         set_hermes_home_override,
     )

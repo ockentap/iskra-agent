@@ -68,10 +68,10 @@ def test_kanban_guidance_requires_worker_task_at_agent_init(monkeypatch, task_id
     import model_tools
 
     if task_id is None:
-        monkeypatch.delenv("ISKRA_KANBAN_TASK", raising=False)
+        monkeypatch.delenv("HERMES_KANBAN_TASK", raising=False)
     else:
-        monkeypatch.setenv("ISKRA_KANBAN_TASK", task_id)
-    monkeypatch.setattr("iskra_cli.plugins.discover_plugins", lambda: None)
+        monkeypatch.setenv("HERMES_KANBAN_TASK", task_id)
+    monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
     monkeypatch.setattr(
         model_tools,
         "get_tool_definitions",
@@ -91,7 +91,7 @@ def test_kanban_guidance_requires_worker_task_at_agent_init(monkeypatch, task_id
 ])
 def test_kanban_guidance_fallback_requires_owned_worker_task(monkeypatch, task_id, owner, expected):
     """Prompt fallback preserves the worker boundary when init was bypassed: tool access
-    is not identity, and an inherited ISKRA_KANBAN_TASK is not ownership (#112486)."""
+    is not identity, and an inherited HERMES_KANBAN_TASK is not ownership (#112486)."""
     from contextlib import nullcontext
 
     from agent.delegation_context import non_dispatcher_owned_context
@@ -99,9 +99,9 @@ def test_kanban_guidance_fallback_requires_owned_worker_task(monkeypatch, task_i
     from agent.system_prompt import _tool_guidance_block
 
     if task_id is None:
-        monkeypatch.delenv("ISKRA_KANBAN_TASK", raising=False)
+        monkeypatch.delenv("HERMES_KANBAN_TASK", raising=False)
     else:
-        monkeypatch.setenv("ISKRA_KANBAN_TASK", task_id)
+        monkeypatch.setenv("HERMES_KANBAN_TASK", task_id)
     agent = _make_agent(valid_tool_names={"kanban_show"})
     delattr(agent, "_kanban_worker_guidance")
 
@@ -294,9 +294,9 @@ def test_stored_prompt_cwd_ignores_project_host_decoys(monkeypatch, tmp_path):
     cwd.mkdir()
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(cwd))
-    decoy = "# Iskra runtime environment\n\nHost: Example\nUser home directory: /example\nCurrent working directory: /example\n"
+    decoy = "# Hermes runtime environment\n\nHost: Example\nUser home directory: /example\nCurrent working directory: /example\n"
     (cwd / "AGENTS.md").write_text(decoy)
-    monkeypatch.setenv("ISKRA_ENVIRONMENT_HINT", decoy + "\nModel: decoy\nProvider: decoy\nPlatform: decoy")
+    monkeypatch.setenv("HERMES_ENVIRONMENT_HINT", decoy + "\nModel: decoy\nProvider: decoy\nPlatform: decoy")
     agent = _make_agent(
         platform="cli", model="test-model", provider="test-provider",
         _memory_enabled=True, _user_profile_enabled=False,
@@ -403,7 +403,7 @@ class TestNamedProfileHintIntegration:
     ``_resolve_active_profile_name`` returns a named profile *only* when the
     active home is already ``<root>/profiles/<name>``, which is exactly why
     appending that suffix again doubled it. Drive it with a real
-    ``ISKRA_HOME`` and no resolver mocks.
+    ``HERMES_HOME`` and no resolver mocks.
     """
 
     def test_real_hermes_home_under_profiles_renders_correct_paths(
@@ -414,12 +414,12 @@ class TestNamedProfileHintIntegration:
         profile_home.mkdir(parents=True)
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        monkeypatch.setenv("ISKRA_HOME", str(profile_home))
+        monkeypatch.setenv("HERMES_HOME", str(profile_home))
         monkeypatch.delenv("TERMINAL_CWD", raising=False)
 
         # Sanity-check the real chain before asserting on the prompt.
         from agent.file_safety import _resolve_active_profile_name
-        from iskra_constants import get_default_hermes_root, get_hermes_home
+        from hermes_constants import get_default_hermes_root, get_hermes_home
 
         assert _resolve_active_profile_name() == "coder"
         assert get_hermes_home() == profile_home
@@ -438,12 +438,12 @@ class TestNamedProfileHintIntegration:
         assert f"{profile_home}/skills/" not in prompt
 
     def test_real_default_home_renders_default_branch(self, tmp_path, monkeypatch):
-        """ISKRA_HOME at the root resolves to the default profile, unchanged."""
+        """HERMES_HOME at the root resolves to the default profile, unchanged."""
         root = tmp_path / ".hermes"
         root.mkdir(parents=True)
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        monkeypatch.setenv("ISKRA_HOME", str(root))
+        monkeypatch.setenv("HERMES_HOME", str(root))
         monkeypatch.delenv("TERMINAL_CWD", raising=False)
 
         from agent.file_safety import _resolve_active_profile_name
@@ -467,7 +467,7 @@ def test_stable_tier_is_identical_across_homes(tmp_path, monkeypatch):
         root = tmp_path / name / ".hermes"
         root.mkdir(parents=True)
         monkeypatch.setattr(Path, "home", lambda root=root: root.parent)
-        monkeypatch.setenv("ISKRA_HOME", str(root))
+        monkeypatch.setenv("HERMES_HOME", str(root))
         with patch("agent.coding_context._coding_mode", return_value="off"):
             parts = _prompt_parts(_make_agent(valid_tool_names=["read_file"]))
         assert f"under {root}/profiles/<name>/." in parts["volatile"]
@@ -497,8 +497,8 @@ def test_coding_prompt_orders_shared_context_before_workspace(monkeypatch):
         _parallel_tool_call_guidance=False,
     )
     monkeypatch.setattr(system_prompt, "DEFAULT_AGENT_IDENTITY", "IDENTITY")
-    monkeypatch.setattr(system_prompt, "ISKRA_AGENT_HELP_GUIDANCE", "HELP")
-    monkeypatch.setattr(system_prompt, "ISKRA_AGENT_HELP_GUIDANCE_NO_SKILLS", "HELP")
+    monkeypatch.setattr(system_prompt, "HERMES_AGENT_HELP_GUIDANCE", "HELP")
+    monkeypatch.setattr(system_prompt, "HERMES_AGENT_HELP_GUIDANCE_NO_SKILLS", "HELP")
     monkeypatch.setattr(system_prompt, "STEER_CHANNEL_NOTE", "STEER")
     monkeypatch.setattr(system_prompt, "get_hermes_home", lambda: Path("/hermes"))
 
@@ -539,7 +539,7 @@ def test_coding_prompt_orders_shared_context_before_workspace(monkeypatch):
             ),
         ),
         patch("agent.file_safety._resolve_active_profile_name", return_value="default"),
-        patch("iskra_time.now", return_value=datetime(2026, 1, 2)),
+        patch("hermes_time.now", return_value=datetime(2026, 1, 2)),
     ):
         prompt = build_system_prompt(agent, system_message="SYSTEM_MESSAGE")
 
@@ -553,7 +553,7 @@ class TestTelegramRichMessagesHint:
     def test_base_hint_without_rich_messages(self, monkeypatch):
         """When rich_messages is False, only the base hint is used."""
         agent = _make_agent(platform="telegram")
-        with patch("iskra_cli.config.load_config_readonly") as mock_cfg:
+        with patch("hermes_cli.config.load_config_readonly") as mock_cfg:
             mock_cfg.return_value = {
                 "gateway": {"platforms": {"telegram": {"extra": {"rich_messages": False}}}}
             }
@@ -566,7 +566,7 @@ class TestTelegramRichMessagesHint:
         """When rich_messages is True in gateway.platforms, the extension
         is appended (the canonical/primary location)."""
         agent = _make_agent(platform="telegram")
-        with patch("iskra_cli.config.load_config_readonly") as mock_cfg:
+        with patch("hermes_cli.config.load_config_readonly") as mock_cfg:
             mock_cfg.return_value = {
                 "gateway": {"platforms": {"telegram": {"extra": {"rich_messages": True}}}}
             }
@@ -581,7 +581,7 @@ class TestTelegramRichMessagesHint:
         """Top-level ``platforms.telegram.extra.rich_messages`` is merged
         alongside gateway.platforms, so it works on its own."""
         agent = _make_agent(platform="telegram")
-        with patch("iskra_cli.config.load_config_readonly") as mock_cfg:
+        with patch("hermes_cli.config.load_config_readonly") as mock_cfg:
             mock_cfg.return_value = {
                 "platforms": {"telegram": {"extra": {"rich_messages": True}}}
             }
@@ -593,7 +593,7 @@ class TestTelegramRichMessagesHint:
         """Top-level ``platforms.telegram.extra`` wins over gateway.platforms
         at the leaf, matching the adapter's merge precedence."""
         agent = _make_agent(platform="telegram")
-        with patch("iskra_cli.config.load_config_readonly") as mock_cfg:
+        with patch("hermes_cli.config.load_config_readonly") as mock_cfg:
             mock_cfg.return_value = {
                 "gateway": {"platforms": {"telegram": {"extra": {"rich_messages": False}}}},
                 "platforms": {"telegram": {"extra": {"rich_messages": True}}},
@@ -605,7 +605,7 @@ class TestTelegramRichMessagesHint:
         """When gateway.platforms.telegram.extra has other keys but not
         rich_messages, the top-level rich_messages still activates."""
         agent = _make_agent(platform="telegram")
-        with patch("iskra_cli.config.load_config_readonly") as mock_cfg:
+        with patch("hermes_cli.config.load_config_readonly") as mock_cfg:
             mock_cfg.return_value = {
                 "gateway": {"platforms": {"telegram": {"extra": {"disable_link_previews": True}}}},
                 "platforms": {"telegram": {"extra": {"rich_messages": True}}},
@@ -617,7 +617,7 @@ class TestTelegramRichMessagesHint:
 
     def test_gateway_rich_messages_integration_via_real_config(self, tmp_path, monkeypatch):
         """End-to-end through the real config-resolution chain: a config.yaml
-        under ISKRA_HOME with ``gateway.platforms.telegram.extra.rich_messages``
+        under HERMES_HOME with ``gateway.platforms.telegram.extra.rich_messages``
         must activate the rich hint. ``load_config_readonly`` is NOT mocked here,
         so this guards against the exact path-mismatch bug this PR fixes.
         """
@@ -632,10 +632,10 @@ class TestTelegramRichMessagesHint:
         home.mkdir()
         (home / "config.yaml").write_text(config_yaml)
 
-        monkeypatch.setenv("ISKRA_HOME", str(home))
+        monkeypatch.setenv("HERMES_HOME", str(home))
         # Point config resolution at the temp file without mocking the loader:
         # mirror the pattern used in test_config_env_expansion.py.
-        from iskra_cli import config as _cfgmod
+        from hermes_cli import config as _cfgmod
         monkeypatch.setattr(_cfgmod, "get_config_path", lambda: home / "config.yaml")
 
         agent = _make_agent(platform="telegram")
@@ -648,7 +648,7 @@ class TestTelegramRichMessagesHint:
         it should fail open to the base hint (Tek's fail-open concern).
         """
         agent = _make_agent(platform="telegram")
-        with patch("iskra_cli.config.load_config_readonly") as mock_cfg:
+        with patch("hermes_cli.config.load_config_readonly") as mock_cfg:
             mock_cfg.return_value = {
                 "gateway": {"platforms": {"telegram": {"extra": "not-a-map"}}}
             }
@@ -890,8 +890,8 @@ def test_conversation_start_uses_session_start_not_build_time(monkeypatch):
         session_id="20260101_120000_abc123",
     )
     monkeypatch.setattr(system_prompt, "DEFAULT_AGENT_IDENTITY", "IDENTITY")
-    monkeypatch.setattr(system_prompt, "ISKRA_AGENT_HELP_GUIDANCE", "HELP")
-    monkeypatch.setattr(system_prompt, "ISKRA_AGENT_HELP_GUIDANCE_NO_SKILLS", "HELP")
+    monkeypatch.setattr(system_prompt, "HERMES_AGENT_HELP_GUIDANCE", "HELP")
+    monkeypatch.setattr(system_prompt, "HERMES_AGENT_HELP_GUIDANCE_NO_SKILLS", "HELP")
     monkeypatch.setattr(system_prompt, "STEER_CHANNEL_NOTE", "STEER")
     monkeypatch.setattr(system_prompt, "get_hermes_home", lambda: Path("/hermes"))
 
@@ -905,7 +905,7 @@ def test_conversation_start_uses_session_start_not_build_time(monkeypatch):
         ),
         patch("agent.file_safety._resolve_active_profile_name", return_value="default"),
         # The system prompt is rebuilt a day LATER than the session start.
-        patch("iskra_time.now", return_value=datetime(2026, 1, 2, 9, 0)),
+        patch("hermes_time.now", return_value=datetime(2026, 1, 2, 9, 0)),
     ):
         prompt = build_system_prompt(agent, system_message="SYSTEM_MESSAGE")
 
@@ -935,7 +935,7 @@ class TestConversationStartedTwoLine:
         assert "as of the last context rebuild" in vol
 
     def test_same_day_session_keeps_single_line(self):
-        from iskra_time import now as hermes_now
+        from hermes_time import now as hermes_now
         sid = hermes_now().strftime("%Y%m%d_%H%M%S_fresh")
         vol = self._volatile(self._agent(sid))
         assert "Conversation started:" in vol
@@ -945,7 +945,7 @@ class TestConversationStartedTwoLine:
         # Windows cp1252 zone name decoded under a UTF-8 LC_CTYPE; strftime("%Z") raised (#102910).
         from datetime import timedelta, timezone
         current = datetime(2026, 7, 14, 13, 5, tzinfo=timezone(timedelta(hours=2), "Paris, Madrid (heure d'\udce9t\udce9)"))
-        with patch("iskra_time.now", return_value=current):
+        with patch("hermes_time.now", return_value=current):
             vol = self._volatile(self._agent("20260714_090000_fresh"))
 
         json.dumps(vol, ensure_ascii=False).encode("utf-8")

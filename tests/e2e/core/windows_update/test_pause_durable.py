@@ -1,8 +1,8 @@
-"""A killed or failed ``iskra update`` never strands — or wrongly starts — a paused gateway.
+"""A killed or failed ``hermes update`` never strands — or wrongly starts — a paused gateway.
 
-Failure class: Windows pause durability. ``iskra update`` stops every running gateway before it
+Failure class: Windows pause durability. ``hermes update`` stops every running gateway before it
 touches the checkout. Cell (a): the updater is killed (``taskkill /F /T`` — console closed, Desktop
-kill) right after the pause; the next plain ``iskra`` command must bring the gateway back.
+kill) right after the pause; the next plain ``hermes`` command must bring the gateway back.
 Cell (c): a successful update brings the paused gateway back and it outlives the updater (the
 record is discharged). Cell (b): the pull fails half-way (a held file makes git's fast-forward die
 after writing part of the tree). Either the tree stays torn (no in-updater restore): the gateway
@@ -35,7 +35,7 @@ pytestmark = [pytest.mark.platforms("windows"), pytest.mark.integration,
 _PAUSED = "Paused gateway profile"
 _RECORD_STEM = ".hermes-update-paused-gateways"  # <stem>.<checkout key>.json, plus <record>.<pid>.<nonce>.claim
 _EARLY, _HELD = "AGENTS.md", "website/package.json"  # checkout order: the early file is written first
-_PULL_MARKER = "hermes-update-pull"  # iskra_cli._early_recovery.INTERRUPTED_PULL_MARKER, in the git dir
+_PULL_MARKER = "hermes-update-pull"  # hermes_cli._early_recovery.INTERRUPTED_PULL_MARKER, in the git dir
 _RESTORED = "Checkout restored"  # the updater's own in-place restore of git's half-written files
 
 
@@ -59,7 +59,7 @@ def _running_gateway(machine, not_pid: int, timeout: float) -> dict | None:
 
 
 def _update_killed_after_pause(machine) -> tuple[bool, str]:
-    """Start ``iskra update`` and ``taskkill /F /T`` it the moment it reports the pause."""
+    """Start ``hermes update`` and ``taskkill /F /T`` it the moment it reports the pause."""
     log = machine.logs / "update-killed.log"
     proc = subprocess.Popen([str(machine.hermes_exe), "update", "--yes"], cwd=machine.profile,
                             env=machine.env(), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -167,7 +167,7 @@ def test_killed_updater_gateway_resumed_by_next_launch(journey) -> None:
     assert journey["a_paused"] and journey["a_old_stopped"], fail_with(
         m, f"premise: the update never paused the gateway before the kill\n{journey['a_tail']}")
     assert journey["a_after"] is not None, fail_with(
-        m, "after `taskkill /F` of an updater that paused the gateway, the next `iskra` launch left it "
+        m, "after `taskkill /F` of an updater that paused the gateway, the next `hermes` launch left it "
            f"stopped (pause record present after kill: {journey['a_record']})", journey["a_launch"])
 
 
@@ -177,7 +177,7 @@ def test_successful_update_gateway_outlives_the_updater(journey) -> None:
         m, f"premise: the update did not complete (rc={run.returncode}, HEAD {journey['c_pre']} -> {journey['c_head']})", run)
     assert journey["c_after"] is not None, fail_with(m, "the paused gateway was not restarted by a successful update", run)
     assert journey["c_alive_30s"], fail_with(
-        m, f"the restarted gateway (pid {journey['c_after'].get('pid')}) died after `iskra update` exited", run)
+        m, f"the restarted gateway (pid {journey['c_after'].get('pid')}) died after `hermes update` exited", run)
     assert not journey["c_record"], fail_with(m, "a fully resumed pause left its record behind", run)
 
 
@@ -204,5 +204,5 @@ def test_failed_pull_does_not_start_gateway_on_torn_tree(journey) -> None:
     assert journey["b_after"] is not None, fail_with(
         m, f"the updater restored the pre-update tree but left the paused gateway stopped ({state})", run)
     assert journey["b_alive_15s"], fail_with(
-        m, f"the gateway restarted on the restored tree (pid {pid}) died after `iskra update` exited", run)
+        m, f"the gateway restarted on the restored tree (pid {pid}) died after `hermes update` exited", run)
     assert not journey["b_record"], fail_with(m, "a fully resumed pause left its record behind", run)

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: "Adding Tools"
-description: "How to add a new tool to Iskra — schemas, handlers, registration, and toolsets"
+description: "How to add a new tool to Hermes — schemas, handlers, registration, and toolsets"
 ---
 
 # Adding Tools
@@ -9,12 +9,12 @@ description: "How to add a new tool to Iskra — schemas, handlers, registration
 Before writing a tool, ask yourself: **should this be a [skill](creating-skills.md) instead?**
 
 :::warning Built-in Core Tools Only
-This page is for adding a **built-in Iskra tool** to the repository itself.
+This page is for adding a **built-in Hermes tool** to the repository itself.
 If you want a personal, project-local, or otherwise custom tool without
-modifying Iskra core, use the plugin route instead:
+modifying Hermes core, use the plugin route instead:
 
 - [Plugins](../user-guide/features/plugins.md)
-- [Build a Iskra Plugin](./plugins/index.md)
+- [Build a Hermes Plugin](./plugins/index.md)
 
 Default to plugins for most custom tool creation. Only follow this page when
 you explicitly want to ship a new built-in tool in `tools/` and `toolsets.py`.
@@ -30,7 +30,7 @@ Adding a tool touches **3 files**:
 
 1. **`tools/your_tool.py`** — handler, schema, check function, `registry.register()` call
 2. **`tools/registry.py`** — add the module name to `_TOOL_MODULES`, the list of tool modules imported at startup
-3. **`toolsets.py`** — add tool name to `_ISKRA_CORE_TOOLS` (or a specific toolset)
+3. **`toolsets.py`** — add tool name to `_HERMES_CORE_TOOLS` (or a specific toolset)
 
 `just check` fails when a file under `tools/` calls `registry.register()` at its top level and is not in `_TOOL_MODULES`.
 
@@ -125,7 +125,7 @@ In `toolsets.py`, add the tool name:
 
 ```python
 # If it should be available on all platforms (CLI + messaging):
-_ISKRA_CORE_TOOLS = [
+_HERMES_CORE_TOOLS = [
     ...
     "weather",  # <-- add here
 ]
@@ -195,7 +195,7 @@ Some tools (`todo_list`, `memory`, `session_search`, `delegate_task`) need acces
 
 ## Optional: Setup Wizard Integration
 
-If your tool requires an API key, add it to `iskra_cli/config.py`:
+If your tool requires an API key, add it to `hermes_cli/config.py`:
 
 ```python
 OPTIONAL_ENV_VARS = {
@@ -216,6 +216,6 @@ OPTIONAL_ENV_VARS = {
 - [ ] Added to appropriate toolset in `toolsets.py`
 - [ ] Confirmed this really should be a built-in/core tool and not a plugin
 - [ ] Handler returns JSON strings, errors returned as `{"error": "..."}`
-- [ ] Optional: API key added to `OPTIONAL_ENV_VARS` in `iskra_cli/config.py`
+- [ ] Optional: API key added to `OPTIONAL_ENV_VARS` in `hermes_cli/config.py`
 - [ ] Optional: Added to `toolset_distributions.py` for batch processing
-- [ ] Tested with `iskra chat -q "Use the weather tool for London"`
+- [ ] Tested with `hermes chat -q "Use the weather tool for London"`

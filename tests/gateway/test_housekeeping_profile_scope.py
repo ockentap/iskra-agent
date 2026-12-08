@@ -54,7 +54,7 @@ def two_homes(tmp_path, monkeypatch):
     _profile(a, "https://a.example/v1")
     _profile(b, "https://b.example/v1")
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: fake_home))
-    monkeypatch.setenv("ISKRA_HOME", str(a))
+    monkeypatch.setenv("HERMES_HOME", str(a))
     monkeypatch.delenv("NOUS_INFERENCE_BASE_URL", raising=False)
     # The store the current scope resolves must stay INSIDE the sandbox: a resolution that escaped
     # to the real home would have these tests writing the live store.
@@ -66,8 +66,8 @@ def two_homes(tmp_path, monkeypatch):
 def _record_credential_chores(monkeypatch):
     """Replace the credential-reading chores with recorders of (home, Nous override) they see."""
     from agent import curator
-    from iskra_cli.auth_nous import _nous_inference_env_override
-    from iskra_constants import get_hermes_home
+    from hermes_cli.auth_nous import _nous_inference_env_override
+    from hermes_constants import get_hermes_home
 
     seen: dict = {"curator": []}
 
@@ -87,7 +87,7 @@ def test_multiplexed_credential_chores_run_once_per_profile_in_its_own_scope(two
     A's tick reads A's override, B's reads B's (B never sees A's), and no fail-closed credential
     read fires the ``no profile secret scope`` warning. The ambient home is untouched afterwards."""
     from agent.secret_scope import set_multiplex_active
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
 
     a, b = two_homes
     seen = _record_credential_chores(monkeypatch)
@@ -108,7 +108,7 @@ def test_multiplexed_auto_archive_tick_sweeps_every_served_profile_store(two_hom
     """The auto-archive sweep reaches each served profile's OWN state.db.
 
     ``profile_scope()`` resolves through ``get_hermes_home()``, so an unscoped tick archived the
-    launch profile's store only — and `iskra serve`/the dashboard defer to the gateway for
+    launch profile's store only — and `hermes serve`/the dashboard defer to the gateway for
     every profile it owns, so a served secondary would have had no archiver at all.
     """
     import session_retention
@@ -120,7 +120,7 @@ def test_multiplexed_auto_archive_tick_sweeps_every_served_profile_store(two_hom
     monkeypatch.setattr(
         session_retention, "run_auto_archive", lambda store, **kw: swept.append(store_location(store.scope)))
     monkeypatch.setattr(
-        "iskra_cli.config.load_config",
+        "hermes_cli.config.load_config",
         lambda *args, **kwargs: {"sessions": {"auto_archive": True, "min_interval_hours": 0}})
 
     set_multiplex_active(True)
@@ -177,7 +177,7 @@ def test_a_failing_profile_does_not_strand_the_profiles_after_it(two_homes, monk
     import persistence_assembly
     import session_retention
     from agent.secret_scope import set_multiplex_active
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
 
     a, b = two_homes
     swept: list = []
@@ -193,7 +193,7 @@ def test_a_failing_profile_does_not_strand_the_profiles_after_it(two_homes, monk
         session_retention, "run_auto_archive",
         lambda store, **kw: swept.append(persistence_assembly.store_location(store.scope)))
     monkeypatch.setattr(
-        "iskra_cli.config.load_config",
+        "hermes_cli.config.load_config",
         lambda *args, **kwargs: {"sessions": {"auto_archive": True, "min_interval_hours": 0}})
 
     set_multiplex_active(True)
@@ -214,7 +214,7 @@ def test_profile_scope_setup_failure_restores_the_callers_home(two_homes, monkey
     resolving ``get_hermes_home()`` to the failed profile for every later unscoped read.
     """
     from agent.secret_scope import current_secret_scope
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
 
     a, b = two_homes
     scope_before = current_secret_scope()
@@ -222,8 +222,8 @@ def test_profile_scope_setup_failure_restores_the_callers_home(two_homes, monkey
     def _boom(home):
         raise OSError(f"cannot read {home}/.env")
 
-    import iskra_cli.env_loader
-    monkeypatch.setattr(iskra_cli.env_loader, "hydrate_profile_secret_sources", _boom)
+    import hermes_cli.env_loader
+    monkeypatch.setattr(hermes_cli.env_loader, "hydrate_profile_secret_sources", _boom)
 
     with pytest.raises(OSError):
         with gateway_run._profile_runtime_scope(b):
@@ -285,7 +285,7 @@ def test_multiplexed_plugin_update_check_visits_every_served_profiles_plugins(tw
     and marker, under that profile's ``plugins:`` config. Unscoped it checked the launch home's
     plugins only, so B's plugins were never checked and B's ``plugins.auto_apply`` was ignored."""
     from agent.secret_scope import set_multiplex_active
-    from iskra_cli import plugins_cadence
+    from hermes_cli import plugins_cadence
 
     a, b = two_homes
     (a / "config.yaml").write_text("plugins:\n  auto_update_check_hours: 1\n", encoding="utf-8")
@@ -297,7 +297,7 @@ def test_multiplexed_plugin_update_check_visits_every_served_profiles_plugins(tw
         checked.append((plugins_dir, plugins_cadence.auto_apply_enabled()))
         return []
 
-    import iskra_cli.plugins_updates as updates
+    import hermes_cli.plugins_updates as updates
     monkeypatch.setattr(updates, "run_checks", _run_checks)
 
     set_multiplex_active(True)

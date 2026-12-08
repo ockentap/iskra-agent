@@ -34,7 +34,7 @@ def _expand_tilde(path: str, task_id: str = "default") -> str:
     """Expand ``~`` using the effective profile home (``get_subprocess_home``) so
     gateway/cron runs, whose process HOME may differ, agree with interactive CLI sessions.
 
-    This mirrors ``iskra_constants.get_subprocess_home()`` so that ``~`` resolves consistently regardless
+    This mirrors ``hermes_constants.get_subprocess_home()`` so that ``~`` resolves consistently regardless
     of whether the tool runs interactively or inside a gateway-driven cron job (#48552).
     """
     if not path or "~" not in path:
@@ -43,7 +43,7 @@ def _expand_tilde(path: str, task_id: str = "default") -> str:
     if hosted_scope() is not None:
         return _expand_sandbox_tilde(path, task_id)
     try:
-        from iskra_constants import get_subprocess_home
+        from hermes_constants import get_subprocess_home
 
         home = get_subprocess_home()
     except Exception:
@@ -187,23 +187,23 @@ def _authoritative_workspace_root(task_id: str = "default") -> str | None:
 
 
 def _expand_agent_env(text: str) -> str:
-    """Expand ``$ISKRA_HOME``/``${ISKRA_HOME}`` and other env vars in a host path.
+    """Expand ``$HERMES_HOME``/``${HERMES_HOME}`` and other env vars in a host path.
 
-    In a multiplexed gateway ``ISKRA_HOME`` on the process env is the data ROOT while a
+    In a multiplexed gateway ``HERMES_HOME`` on the process env is the data ROOT while a
     turn runs under a per-profile override; the override is what a session's shell sees
-    as ``ISKRA_HOME``, so use it here too. Unset vars are left untouched, as the shell
+    as ``HERMES_HOME``, so use it here too. Unset vars are left untouched, as the shell
     would; container paths are expanded remotely and never reach this function.
     """
     if "$" not in text:
         return text
     try:
-        from iskra_constants import get_hermes_home_override
+        from hermes_constants import get_hermes_home_override
 
         override = get_hermes_home_override()
     except Exception:
         override = None
     if override:
-        text = re.sub(r"\$\{?ISKRA_HOME\}?", str(override), text)
+        text = re.sub(r"\$\{?HERMES_HOME\}?", str(override), text)
     return os.path.expandvars(text)
 
 

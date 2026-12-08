@@ -173,9 +173,9 @@ class TestMemoryManager:
 
     @staticmethod
     def _set_spill_config(monkeypatch, tmp_path, *, max_chars):
-        from iskra_cli.config import atomic_config_write
+        from hermes_cli.config import atomic_config_write
 
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         atomic_config_write(tmp_path / "config.yaml", {
             "memory": {"prefetch_spill_enabled": True},
             "hooks": {"output_spill": {
@@ -218,10 +218,10 @@ class TestMemoryManager:
     ):
         """Provider-ranked recall stays intact unless both spill switches permit it (#130974)."""
         from agent.turn_context import _collect_pre_llm_call_context
-        from iskra_cli.config import atomic_config_write
+        from hermes_cli.config import atomic_config_write
         from tools.hook_output_spill import DEFAULT_MAX_CHARS
 
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         atomic_config_write(tmp_path / "config.yaml", {
             "memory": memory,
             "hooks": {"output_spill": {} if hooks_enabled else {"enabled": False}},
@@ -236,7 +236,7 @@ class TestMemoryManager:
         assert not (tmp_path / "hook_outputs").exists()
 
         # Exercise the independent plugin-hook consumer, not just the spill helper.
-        monkeypatch.setattr("iskra_cli.lifecycle.invoke_hook", lambda *a, **kw: [{"context": text}])
+        monkeypatch.setattr("hermes_cli.lifecycle.invoke_hook", lambda *a, **kw: [{"context": text}])
         result = _collect_pre_llm_call_context(
             SimpleNamespace(session_id="hook", model="test"), effective_task_id="task",
             turn_id="turn", original_user_message="recall", messages=[], conversation_history=[],
@@ -258,9 +258,9 @@ class TestMemoryManager:
 
     def test_runaway_recall_still_spills_without_opt_in(self, tmp_path, monkeypatch):
         """Opt-out keeps normal recall whole but still caps a runaway provider at the ceiling."""
-        from iskra_cli.config import atomic_config_write
+        from hermes_cli.config import atomic_config_write
 
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         atomic_config_write(tmp_path / "config.yaml", {"memory": {}})
         provider = FakeMemoryProvider("external")
         provider._prefetch_result = "x" * 100_001
@@ -277,13 +277,13 @@ class TestMemoryManager:
         from agent.secret_scope import (
             is_multiplex_active, reset_secret_scope, set_multiplex_active, set_secret_scope,
         )
-        from iskra_constants import reset_hermes_home_override, set_hermes_home_override
-        from iskra_cli.config import atomic_config_write
+        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from hermes_cli.config import atomic_config_write
 
         a, b = tmp_path / "a", tmp_path / "b"
         a.mkdir()
         b.mkdir()
-        monkeypatch.setenv("ISKRA_HOME", str(a))  # Ambient launch home never follows B.
+        monkeypatch.setenv("HERMES_HOME", str(a))  # Ambient launch home never follows B.
         monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
         shared = {"max_chars": 40, "preview_head": 12, "preview_tail": 7,
                   "directory": str(a / "recall")}
@@ -502,7 +502,7 @@ class TestMemoryManager:
         is keyed per Hermes home: another profile's same-named provider still recalls.
         """
         import agent.memory_manager as mm
-        from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
         monkeypatch.setattr(mm, "_PROBE_INTERVAL_S", 1e9)
         stuck = mm._MAX_STUCK_CALLS
@@ -642,7 +642,7 @@ class TestPluginMemoryDiscovery:
 
 
 class TestUserInstalledProviderDiscovery:
-    """Memory providers installed to $ISKRA_HOME/plugins/ should be found.
+    """Memory providers installed to $HERMES_HOME/plugins/ should be found.
 
     Regression test for issues #4956 and #9099: load_memory_provider() and
     discover_memory_providers() only scanned the bundled plugins/memory/
@@ -671,7 +671,7 @@ class TestUserInstalledProviderDiscovery:
 
 
     def test_load_user_plugin(self, tmp_path, monkeypatch):
-        """load_memory_provider() can load from $ISKRA_HOME/plugins/."""
+        """load_memory_provider() can load from $HERMES_HOME/plugins/."""
         from plugins.memory import load_memory_provider
         self._make_user_memory_plugin(tmp_path, "myexternal")
         monkeypatch.setattr(
@@ -893,7 +893,7 @@ class TestEntryPointMemoryProviderDiscovery:
     def test_inactive_entry_point_load_does_not_register_skill(
         self, tmp_path, monkeypatch
     ):
-        from iskra_cli.plugins import get_plugin_manager
+        from hermes_cli.plugins import get_plugin_manager
         from plugins.memory import load_memory_provider
         import plugins.memory as memory_plugins
 
@@ -925,7 +925,7 @@ class TestEntryPointMemoryProviderDiscovery:
     def test_switching_provider_prunes_registered_entry_point_skill(
         self, tmp_path, monkeypatch
     ):
-        from iskra_cli.plugins import get_plugin_manager
+        from hermes_cli.plugins import get_plugin_manager
         from tools.skills_tool import skill_view
         import plugins.memory as memory_plugins
 

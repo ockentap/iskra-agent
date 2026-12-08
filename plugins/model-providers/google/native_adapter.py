@@ -46,7 +46,7 @@ from .schema import prepare_gemini_tool_parameters, sanitize_gemini_tool_paramet
 
 logger = logging.getLogger(__name__)
 
-from iskra_cli.version_info import hermes_user_agent
+from hermes_cli.version_info import hermes_user_agent
 
 
 def _api_client() -> str:
@@ -99,7 +99,7 @@ _FINISH_REASON_MAP = {
 _HTTP_ERROR_CODES = {401: "gemini_unauthorized", 429: "gemini_rate_limited", 404: "gemini_model_not_found"}
 _MISSING_KEY_ERROR = (
     "Gemini native client requires an API key, but none was provided. Set GOOGLE_API_KEY or GEMINI_API_KEY in your "
-    "environment / ~/.hermes/.env (get one at https://aistudio.google.com/app/apikey), or run `iskra setup` to "
+    "environment / ~/.hermes/.env (get one at https://aistudio.google.com/app/apikey), or run `hermes setup` to "
     "configure the Google provider."
 )
 
@@ -770,8 +770,8 @@ class GeminiNativeClient:
     """Minimal OpenAI-SDK-compatible facade (``client.chat.completions.create(**kwargs)``) over Gemini's native REST API."""
 
     # For agent/auxiliary_client.py: a complete client, never re-dispatched through a wire adapter.
-    # (No ISKRA_SKIP_ASYNC_WRAP — the async path has a real conversion, AsyncGeminiNativeClient.)
-    ISKRA_SKIP_TRANSPORT_WRAP = True
+    # (No HERMES_SKIP_ASYNC_WRAP — the async path has a real conversion, AsyncGeminiNativeClient.)
+    HERMES_SKIP_TRANSPORT_WRAP = True
     # Seams for a subclass that speaks the same wire under another credential (an OAuth bearer on the
     # per-user-quota methods): RPC method names, the missing-credential text, and ``_auth_headers``.
     GENERATE_METHOD, STREAM_METHOD = "generateContent", "streamGenerateContent"
@@ -924,4 +924,4 @@ class AsyncGeminiNativeClient:
         await asyncio.to_thread(self._sync.close)
 
 
-GeminiNativeClient.ISKRA_ASYNC_CLIENT = AsyncGeminiNativeClient
+GeminiNativeClient.HERMES_ASYNC_CLIENT = AsyncGeminiNativeClient

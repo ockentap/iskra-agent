@@ -24,13 +24,13 @@ def _build_rig(monkeypatch, tmp_path, request, surface_a, mode):
 
     from gateway.platforms.base import BasePlatformAdapter
     from gateway.run import _async_profile_runtime_scope
-    from iskra_cli.profiles import get_profile_dir
-    from iskra_constants import get_hermes_home
+    from hermes_cli.profiles import get_profile_dir
+    from hermes_constants import get_hermes_home
     from tools import process_registry as pr_module
     from tools.process_registry import ProcessRegistry
 
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
-    monkeypatch.setenv("ISKRA_BASE_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_BASE_HOME", str(tmp_path))
     import gateway.run as gw
     monkeypatch.setattr(gw, "_hermes_home", tmp_path)
     registry = ProcessRegistry()
@@ -85,7 +85,7 @@ async def _for_each_leg(rig, owner, surface_a, path, consume):
     """Run ``consume`` on legs A, B, A; afterwards no route, row or pin may have moved."""
     from gateway.run import _async_profile_runtime_scope, _profile_runtime_scope
     from gateway.session import SessionSource
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     from tools.process_registry import ProcessSession
 
     runner, registry, homes = rig.runner, rig.registry, rig.homes

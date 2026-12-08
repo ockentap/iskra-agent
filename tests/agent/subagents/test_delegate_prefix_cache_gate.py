@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from tests.waiting import wait_until
 from agent.subagents import batch as delegate_tool_dispatch
 from agent.subagents.child_run import _attach_child

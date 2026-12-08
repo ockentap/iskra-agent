@@ -15,9 +15,9 @@ description: >-
   token usage of each response; the provider call is Hermes's own next_call(), never repeated. Hook pre_llm_call
   returns a block for a large message after a pause. Hook transform_llm_output posts a result line with
   ctx.post_message and never changes the reply. Reads config.yaml (its own settings through ctx.get_config) and
-  the environment variables ISKRA_SINGLE_QUERY_SESSION, ISKRA_KANBAN_TASK, ISKRA_PLATFORM,
-  ISKRA_INTERACTIVE. Writes its settings with ctx.set_config (/cacheguard set and setup) and, under
-  <ISKRA_HOME>/cacheguard/, observations.jsonl (token counts, times and model name of calls after a pause; no
+  the environment variables HERMES_SINGLE_QUERY_SESSION, HERMES_KANBAN_TASK, HERMES_PLATFORM,
+  HERMES_INTERACTIVE. Writes its settings with ctx.set_config (/cacheguard set and setup) and, under
+  <HERMES_HOME>/cacheguard/, observations.jsonl (token counts, times and model name of calls after a pause; no
   message text, no session id) and one small json file per chat (times, token counts, hash). /cacheguard reset
   deletes them. Unattended runs (cron, kanban, subagents, curator, API server, webhooks) pass through untouched;
   one-shot runs (-Q, -z, --oneshot) are never blocked and show no line (a -Q run may be counted in the stats);

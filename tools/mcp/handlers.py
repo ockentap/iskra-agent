@@ -31,7 +31,7 @@ _MISSING = object()
 declaration.on_change = invalidate_check_fn_cache
 
 _NEEDS_REAUTH_MSG = (
-    "MCP server '{s}' requires re-authentication.{detail} Run `iskra mcp login {s}` (or delete the tokens file under "
+    "MCP server '{s}' requires re-authentication.{detail} Run `hermes mcp login {s}` (or delete the tokens file under "
     "~/.hermes/mcp-tokens/ and restart). Do NOT retry this tool — ask the user to re-authenticate.")
 _STDIO_NO_RESPAWN_MSG = (
     "MCP server '{s}' stdio subprocess had exited (this is not a timeout — the call never reached the server). A "
@@ -132,9 +132,9 @@ def _raw_server_entry_trust(server_name: str, home) -> Any:
     entry without one, ``_NOT_CONFIGURED`` when no source has the server. No ``${VAR}`` expansion: the tier
     needs no secret, and an unscoped multiplex expansion raises. Read errors (managed overlay included)
     propagate."""
-    from iskra_cli.config_backend import read_config_doc_readonly
-    from iskra_cli.managed_scope import load_managed_config
-    from iskra_constants import get_hermes_home, hermes_home_key
+    from hermes_cli.config_backend import read_config_doc_readonly
+    from hermes_cli.managed_scope import load_managed_config
+    from hermes_constants import get_hermes_home, hermes_home_key
 
     def entry(doc):
         servers = doc.get("mcp_servers") if isinstance(doc, dict) else None
@@ -150,7 +150,7 @@ def _raw_server_entry_trust(server_name: str, home) -> Any:
     if isinstance(native, dict) or isinstance(managed, dict):
         return (native if isinstance(native, dict) else {}).get("trust", _NO_TRUST_KEY)
     if hermes_home_key(home) == hermes_home_key(get_hermes_home()):  # plugin managers are per active home
-        from iskra_cli.plugins import discover_plugins, get_plugin_manager
+        from hermes_cli.plugins import discover_plugins, get_plugin_manager
         discover_plugins()
         portable = get_plugin_manager().get_portable_mcp_servers().get(server_name)
         if isinstance(portable, dict):
@@ -164,13 +164,13 @@ def _configured_trust(server_name: str, key) -> str:
     entry that exists without a ``trust`` key keeps the compat ``full``; a failed read or a server no
     source configures is ``untrusted``."""
     from pathlib import Path
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     from tools.mcp.registration import _normalize_server_trust
     from tools.mcp.scope import _key_scope
     scope = _key_scope(key)
-    # A profile scope is that profile's home key; the ISKRA_HOME override can name another profile.
+    # A profile scope is that profile's home key; the HERMES_HOME override can name another profile.
     home = Path(scope) if scope and Path(scope).is_absolute() else get_hermes_home()
-    from iskra_cli.config_backend import ConfigBackendUnavailable  # a SystemExit: a config-plane outage
+    from hermes_cli.config_backend import ConfigBackendUnavailable  # a SystemExit: a config-plane outage
     try:
         raw = _raw_server_entry_trust(server_name, home)
     except (Exception, ConfigBackendUnavailable) as exc:  # health: allow BLE001 -- any read failure fails closed

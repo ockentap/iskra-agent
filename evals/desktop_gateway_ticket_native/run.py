@@ -16,7 +16,7 @@ import psutil
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
-from iskra_cli.gateway_runtime_discovery import query_identify
+from hermes_cli.gateway_runtime_discovery import query_identify
 
 logger = logging.getLogger(__name__)
 
@@ -69,7 +69,7 @@ def main():
     args = parser.parse_args()
     # Keep the venv launcher path; resolving symlinks would discard the venv.
     python = os.path.abspath(args.python)
-    from iskra_constants import find_node_executable
+    from hermes_constants import find_node_executable
     node = find_node_executable('node')
     if not node:
         parser.error('node is required')
@@ -92,7 +92,7 @@ def main():
             'PATH', 'SYSTEMROOT', 'WINDIR', 'COMSPEC', 'PATHEXT', 'SYSTEMDRIVE',
             'DISPLAY', 'WAYLAND_DISPLAY', 'XDG_RUNTIME_DIR', 'XAUTHORITY',
             'LD_LIBRARY_PATH', 'LANG', 'TZ'}}
-        env.update(HOME=str(home), USERPROFILE=str(home), ISKRA_HOME=str(state),
+        env.update(HOME=str(home), USERPROFILE=str(home), HERMES_HOME=str(state),
                    APPDATA=str(home / 'AppData' / 'Roaming'),
                    LOCALAPPDATA=str(home / 'AppData' / 'Local'),
                    XDG_CONFIG_HOME=str(home / '.config'), XDG_CACHE_HOME=str(home / '.cache'),
@@ -107,7 +107,7 @@ def main():
             log = (output / f'daemon-{index}.log').open('w', encoding='utf-8')
             logs.append(log)
             process = subprocess.Popen([python, '-m', 'gateway.run'], cwd=REPO,
-                                       env={**env, 'ISKRA_HOME': str(profile)},
+                                       env={**env, 'HERMES_HOME': str(profile)},
                                        stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
             processes.append(process)
             endpoints.append(ready(process, profile))

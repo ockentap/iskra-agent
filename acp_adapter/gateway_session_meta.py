@@ -75,7 +75,7 @@ SERVICE_TIER_LABELS = {"normal": "Normal", "fast": "Fast", "auto": "Auto", "cold
 
 def reasoning_choices() -> tuple[str, ...]:
     """The owner's ``reasoning`` levels; ``default`` hands the level back to the profile."""
-    from iskra_constants import VALID_REASONING_EFFORTS
+    from hermes_constants import VALID_REASONING_EFFORTS
     return ("default", "none", *VALID_REASONING_EFFORTS)
 
 
@@ -101,8 +101,8 @@ def config_options(models: SessionModelState | None, info: dict, mode_id: str) -
 
 async def session_config_options(client, session_id, models, info, mode_id):
     """Project the owner's eligible speed choices alongside the existing ACP pickers."""
-    from iskra_cli.gateway_client import GatewayRPCError
-    from iskra_cli.models import model_supports_fast_mode
+    from hermes_cli.gateway_client import GatewayRPCError
+    from hermes_cli.models import model_supports_fast_mode
     options = config_options(models, info, mode_id)
     if not model_supports_fast_mode(info.get('model'), provider=info.get('provider'), base_url=info.get('base_url')):
         return options

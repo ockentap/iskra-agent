@@ -20,7 +20,7 @@ _OSV_ENDPOINT = os.getenv("OSV_ENDPOINT", "https://api.osv.dev/v1/query")
 _TIMEOUT = 10  # seconds
 
 # Result cache: (ecosystem, package, version) -> (expiry_wallclock, result). Reconnect
-# ladders, parked-server self-probes and repeated `iskra mcp test` runs re-run the preflight
+# ladders, parked-server self-probes and repeated `hermes mcp test` runs re-run the preflight
 # for the SAME package on every spawn; uncached, a flapping server becomes a sustained OSV/DNS
 # query stream. Clean AND blocked verdicts are reusable; network failures are NOT cached
 # (fail-open covers them and caching one could mask a real advisory later).
@@ -43,13 +43,13 @@ _DISK_CACHE_VERSION = 1
 def _disk_cache_path() -> Optional[Path]:
     """Return the path for the persistent OSV verdict cache.
 
-    Uses ``iskra_constants.get_hermes_home()`` so the cache follows the
+    Uses ``hermes_constants.get_hermes_home()`` so the cache follows the
     active profile and is isolated across Hermes homes. The cache directory
     is created on demand. Returns ``None`` when Hermes home cannot be
     resolved, in which case only the in-process cache is used.
     """
     try:
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
 
         home = get_hermes_home()
     except Exception:

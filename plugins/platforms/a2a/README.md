@@ -8,7 +8,7 @@ no `a2a-sdk` dependency.
 ## Enable
 
 ```bash
-iskra gateway setup      # pick A2A, or:
+hermes gateway setup      # pick A2A, or:
 ```
 
 ```yaml

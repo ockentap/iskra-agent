@@ -9,7 +9,7 @@ description: >-
   Disclosure — each failure automatically starts one diagnosis session on your configured
   model (output tail redacted, command, cwd, project excerpts); reads project files and
   their size/mtime, never dot-paths or files on Hermes' read denylist, and never diagnoses a
-  failure run from home, ISKRA_HOME or a dot-directory; shell hook functions plus an opt-in
+  failure run from home, HERMES_HOME or a dot-directory; shell hook functions plus an opt-in
   profile/rc line; one gateway thread polls its spool every second. No own network calls,
   credentials or telemetry. One internal import (session-policy guard) is version-coupled;
   no runtime overrides or self-updater.

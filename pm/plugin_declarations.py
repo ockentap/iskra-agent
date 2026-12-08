@@ -48,7 +48,7 @@ def _load_toml(path: Path) -> dict:
 
 
 def read_native_manifest(path: Path) -> dict:
-    import iskra_yaml as yaml
+    import hermes_yaml as yaml
 
     try:
         data = _parsed(_PARSED_MANIFESTS, path.read_text(encoding="utf-8-sig"), yaml.safe_load)
@@ -62,7 +62,7 @@ def read_native_manifest(path: Path) -> dict:
 
 
 def manifest_version_error(manifest: dict, name: str) -> str | None:
-    from iskra_cli.plugins_manifest import SUPPORTED_MANIFEST_VERSION, requires_hermes_error
+    from hermes_cli.plugins_manifest import SUPPORTED_MANIFEST_VERSION, requires_hermes_error
 
     reason = requires_hermes_error(manifest)
     if reason:
@@ -163,7 +163,7 @@ def read_python_declaration(plugin_dir: Path) -> PythonDeclaration:
         except FileNotFoundError:
             pass
         else:
-            from iskra_cli.agent_plugins import read_agent_plugin_manifest
+            from hermes_cli.agent_plugins import read_agent_plugin_manifest
 
             manifest, _diagnostics = read_agent_plugin_manifest(plugin_dir)
             files.append(portable)
@@ -705,7 +705,7 @@ def _optional_dependencies_install(document: dict, *, project_root: Path | None,
         closure = read_core_base_closure(root, target_env=env, root_extras=(extra,))
         # uv evaluates an extra's specs with ``extra`` bound to that extra's name, and unlike
         # base dependencies (stripped by ``applicable_requirements``) optional-dependencies keep
-        # ``iskra-agent[x]`` intact for ``uv sync --all-packages --extra <name>``.
+        # ``hermes-agent[x]`` intact for ``uv sync --all-packages --extra <name>``.
         if _unsatisfied_specs([str(spec) for spec in specs], closure, has_uv_sources=has_uv_sources,
                               env={**env, "extra": str(key)}, allow_marker_skip=allow_marker_skip,
                               include_core_extras=True):
@@ -818,10 +818,10 @@ def _unsatisfied_specs(
             continue
         name = canonicalize_name(req.name)
         if name == "hermes-agent":
-            # In optional-dependencies (``include_core_extras=True``), ``iskra-agent[x]``
+            # In optional-dependencies (``include_core_extras=True``), ``hermes-agent[x]``
             # survives into the generated member and activates core extra ``x`` through the
             # workspace root. In base dependencies, ``applicable_requirements`` strips every
-            # ``iskra-agent`` requirement so it is inert.
+            # ``hermes-agent`` requirement so it is inert.
             if include_core_extras and req.extras:
                 unsatisfied.append(spec)
             continue

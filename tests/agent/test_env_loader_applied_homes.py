@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from iskra_cli import env_loader
-from iskra_constants import hermes_home_key
+from hermes_cli import env_loader
+from hermes_constants import hermes_home_key
 
 
 @pytest.fixture(autouse=True)

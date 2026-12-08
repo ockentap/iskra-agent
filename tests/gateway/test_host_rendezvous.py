@@ -41,7 +41,7 @@ time.sleep(120)
 
 @pytest.fixture
 def host_dir(tmp_path, monkeypatch):
-    monkeypatch.setenv("ISKRA_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
+    monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
     yield tmp_path
     hr.release_host_lock(hr.ROLE_GATEWAY)
     hr.release_host_lock(hr.ROLE_SERVE)
@@ -52,7 +52,7 @@ def _tree() -> str:
 
 
 def test_two_homes_take_their_own_per_home_lock_but_only_one_host_lock(host_dir, monkeypatch):
-    """The per-home lock is per ISKRA_HOME (N profiles = N locks); the host lock is not.
+    """The per-home lock is per HERMES_HOME (N profiles = N locks); the host lock is not.
 
     This is the whole point of the host layer: before it, a second profile's gateway took its
     own ``gateway.lock`` and nothing on the machine noticed.
@@ -62,7 +62,7 @@ def test_two_homes_take_their_own_per_home_lock_but_only_one_host_lock(host_dir,
     for home in (home_a, home_b):
         home.mkdir()
 
-    env = {**os.environ, "ISKRA_HOME": str(home_a), "ISKRA_GATEWAY_LOCK_DIR": str(host_dir / "locks")}
+    env = {**os.environ, "HERMES_HOME": str(home_a), "HERMES_GATEWAY_LOCK_DIR": str(host_dir / "locks")}
     child = subprocess.Popen(
         [sys.executable, "-c", _CHILD.format(tree=tree)], env=env, cwd=tree,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -75,7 +75,7 @@ def test_two_homes_take_their_own_per_home_lock_but_only_one_host_lock(host_dir,
         first = json.loads(line)
         assert first == {"per_home": True, "host": True}
 
-        monkeypatch.setenv("ISKRA_HOME", str(home_b))
+        monkeypatch.setenv("HERMES_HOME", str(home_b))
         from gateway import status
 
         assert status.acquire_gateway_runtime_lock() is True, "second home must get its OWN lock"
@@ -187,7 +187,7 @@ def test_live_legacy_owner_survives_a_clock_step_past_its_create_time(host_dir):
 
     from gateway.status import get_process_start_time
 
-    env = {**os.environ, "ISKRA_HOME": str(host_dir / "home"), "ISKRA_GATEWAY_LOCK_DIR": str(host_dir / "locks")}
+    env = {**os.environ, "HERMES_HOME": str(host_dir / "home"), "HERMES_GATEWAY_LOCK_DIR": str(host_dir / "locks")}
     child = subprocess.Popen(
         [sys.executable, "-c", _CHILD.format(tree=_tree())], env=env, cwd=_tree(),
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -249,7 +249,7 @@ def test_sigterm_removes_the_record_and_its_live_session_token(host_dir):
     """SIGTERM is the NORMAL stop (systemd stop, docker stop, the update relaunch) and it does not
     run ``atexit``: the record outlived its process and the 0600 token kept a LIVE session token
     on disk indefinitely, so the next launch attached to something that was gone."""
-    env = {**os.environ, "ISKRA_GATEWAY_LOCK_DIR": str(host_dir / "locks")}
+    env = {**os.environ, "HERMES_GATEWAY_LOCK_DIR": str(host_dir / "locks")}
     child = subprocess.Popen(
         [sys.executable, "-c", _SIGTERM_CHILD.format(tree=_tree())], env=env, cwd=_tree(),
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -276,7 +276,7 @@ def test_unopenable_lock_dir_is_not_reported_as_another_owner(host_dir, monkeypa
     another gateway owned the host and sent them hunting a process that never existed."""
     blocked = host_dir / "blocked"
     blocked.write_text("not a directory", encoding="utf-8")
-    monkeypatch.setenv("ISKRA_GATEWAY_LOCK_DIR", str(blocked / "locks"))
+    monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(blocked / "locks"))
 
     outcome, error = hr.claim_host_lock(hr.ROLE_SERVE)
 
@@ -289,7 +289,7 @@ def test_lock_cache_follows_the_lock_directory(host_dir, monkeypatch, tmp_path):
     "already held" for a directory it had never created, so ``owns_host_lock()`` lied."""
     assert hr.claim_host_lock(hr.ROLE_SERVE)[0] is hr.HostLockOutcome.ACQUIRED
     moved = tmp_path / "other-locks"
-    monkeypatch.setenv("ISKRA_GATEWAY_LOCK_DIR", str(moved))
+    monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(moved))
 
     assert hr.owns_host_lock(hr.ROLE_SERVE) is False
     assert hr.claim_host_lock(hr.ROLE_SERVE)[0] is hr.HostLockOutcome.ACQUIRED
@@ -329,7 +329,7 @@ def test_relative_xdg_state_home_is_ignored(monkeypatch, tmp_path):
     take their own "host" lock."""
     from gateway import status
 
-    monkeypatch.delenv("ISKRA_GATEWAY_LOCK_DIR", raising=False)
+    monkeypatch.delenv("HERMES_GATEWAY_LOCK_DIR", raising=False)
     monkeypatch.setenv("XDG_STATE_HOME", "relative/state")
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
 
@@ -484,7 +484,7 @@ def test_another_process_holding_the_host_lock_is_observed_and_its_exit_frees_th
     sleeper = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
     holder = subprocess.Popen(
         [sys.executable, "-u", "-c", _HOLDER_CHILD.format(tree=tree)], cwd=tree,
-        env={**os.environ, "ISKRA_GATEWAY_LOCK_DIR": str(host_dir / "locks")},
+        env={**os.environ, "HERMES_GATEWAY_LOCK_DIR": str(host_dir / "locks")},
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     try:
         assert holder.stdout.readline().strip() == "held"
@@ -536,13 +536,13 @@ def test_restart_cleanup_never_deletes_a_gateway_that_claimed_the_lock_mid_clean
     the host lock. A gateway holding the lock must always have its record and token on disk.
     """
     from gateway.status import get_process_start_time
-    from iskra_cli.gateway_host_record import _discard_dead_host_record
+    from hermes_cli.gateway_host_record import _discard_dead_host_record
 
     tree = _tree()
     sleeper = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
     claimer = subprocess.Popen(
         [sys.executable, "-u", "-c", _CLAIMER_CHILD.format(tree=tree)], cwd=tree,
-        env={**os.environ, "ISKRA_GATEWAY_LOCK_DIR": str(host_dir / "locks")},
+        env={**os.environ, "HERMES_GATEWAY_LOCK_DIR": str(host_dir / "locks")},
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     try:
         assert claimer.stdout.readline().strip() == "ready"

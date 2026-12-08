@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
 _PLUGIN = textwrap.dedent(
     """
@@ -35,13 +35,13 @@ def _install(home: Path) -> None:
 @pytest.fixture
 def homes(tmp_path, monkeypatch):
     import providers
-    from iskra_cli import auth_plugin_providers as app
-    from iskra_cli.auth import PROVIDER_REGISTRY
+    from hermes_cli import auth_plugin_providers as app
+    from hermes_cli.auth import PROVIDER_REGISTRY
 
     plugin_home, bare_home = tmp_path / "with_plugin", tmp_path / "bare"
     plugin_home.mkdir()
     bare_home.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(bare_home))
+    monkeypatch.setenv("HERMES_HOME", str(bare_home))
     monkeypatch.setattr(providers, "_REGISTRY", dict(providers._REGISTRY))
     monkeypatch.setattr(providers, "_ALIASES", dict(providers._ALIASES))
     monkeypatch.setattr(providers, "_PROVIDER_LIST_CACHE", None)

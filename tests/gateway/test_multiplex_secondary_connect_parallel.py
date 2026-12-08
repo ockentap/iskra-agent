@@ -35,7 +35,7 @@ from gateway.config import GatewayConfig, Platform, PlatformConfig
 from gateway.platforms.base import BasePlatformAdapter
 from gateway.run import GatewayRunner, MultiplexConfigError
 from gateway.status import flush_runtime_status, read_runtime_status
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 
 _BARRIER_TIMEOUT_SECS = 2.5
 
@@ -98,10 +98,10 @@ class _FakeAsyncAdapter(BasePlatformAdapter):
 def _make_runner(tmp_path: Path, monkeypatch, *, multiplex: bool = True) -> tuple[GatewayRunner, Path]:
     home = tmp_path / ".hermes"
     (home / "profiles").mkdir(parents=True, exist_ok=True)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setattr("iskra_cli.profiles.get_active_profile_name", lambda: "default")
-    monkeypatch.setattr("iskra_cli.plugins.discover_plugins", lambda: None)
+    monkeypatch.setattr("hermes_cli.profiles.get_active_profile_name", lambda: "default")
+    monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
     monkeypatch.setattr("gateway.run_startup.recover_left_core_in", lambda *a, **kw: None)
     set_multiplex_active(multiplex)
 
@@ -145,7 +145,7 @@ async def _drain_background_tasks(runner: GatewayRunner) -> None:
 @pytest.mark.asyncio
 async def test_secondary_profiles_connect_concurrently_with_isolated_scopes(tmp_path, monkeypatch):
     """Three secondary profiles must reach connect() together (barrier proof) while each
-    task observes only its own ISKRA_HOME and secret scope across the await boundary."""
+    task observes only its own HERMES_HOME and secret scope across the await boundary."""
     runner, home = _make_runner(tmp_path, monkeypatch)
     profiles = {
         "alpha": _mkprofile(home, "alpha", "TELEGRAM_BOT_TOKEN=tok-alpha\n"),
@@ -418,7 +418,7 @@ async def test_multiplex_config_error_raises_and_releases_staged_claims(tmp_path
 async def test_transient_profile_failure_omitted_while_siblings_connect_concurrently(tmp_path, monkeypatch):
     """A transient failure loading one profile omits it from _served_profile_signatures and
     _profile_configs while healthy siblings still connect concurrently."""
-    from iskra_cli import env_loader
+    from hermes_cli import env_loader
 
     runner, home = _make_runner(tmp_path, monkeypatch)
     _mkprofile(home, "alpha", "TELEGRAM_BOT_TOKEN=tok-alpha\n")

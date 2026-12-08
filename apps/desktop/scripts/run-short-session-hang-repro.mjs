@@ -1294,11 +1294,11 @@ async function executeRunInSandboxAttempt(target, index, warmup, mock, output, s
     {
       cwd: target.targetDesktop,
       env: sanitizedEnv({
-        ISKRA_DESKTOP_APP_NAME: `HermesShortSession-${target.label}-${process.pid}-${index}-${warmup ? 'w' : 'm'}-${attempt}`,
-        ISKRA_DESKTOP_ISKRA_ROOT: target.targetRoot,
-        ISKRA_DESKTOP_IGNORE_EXISTING: '1',
-        ISKRA_DESKTOP_USER_DATA_DIR: userData,
-        ISKRA_HOME: hermesHome,
+        HERMES_DESKTOP_APP_NAME: `HermesShortSession-${target.label}-${process.pid}-${index}-${warmup ? 'w' : 'm'}-${attempt}`,
+        HERMES_DESKTOP_HERMES_ROOT: target.targetRoot,
+        HERMES_DESKTOP_IGNORE_EXISTING: '1',
+        HERMES_DESKTOP_USER_DATA_DIR: userData,
+        HERMES_HOME: hermesHome,
         SHORT_SESSION_API_KEY: 'local-diagnostic-only'
       }),
       stdio: ['ignore', 'pipe', 'pipe']

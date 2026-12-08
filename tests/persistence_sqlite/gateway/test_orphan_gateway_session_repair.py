@@ -344,7 +344,7 @@ def test_donor_must_share_the_orphans_profile(tmp_path, monkeypatch):
     from a stale report. A legacy NULL-stamped row still reads as this store's own."""
     root = tmp_path / "hermes"
     root.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(root))
+    monkeypatch.setenv("HERMES_HOME", str(root))
     scope = ProfileScope(profile_dir=root, name="default")
     backend = SQLiteBackend({scope.hermes_home_key: root / "state.db"})  # owner: default
     try:

@@ -6,12 +6,12 @@ title: Token Rate Monitor
 description: >-
   Live output/input tokens-per-second chip in the Hermes Desktop status bar for a
   local llama.cpp server. Hermes itself reads the server's log
-  ($ISKRA_HOME/logs/llama-server.log, last 200 lines: `tg = X t/s` for output and
+  ($HERMES_HOME/logs/llama-server.log, last 200 lines: `tg = X t/s` for output and
   `prompt eval time ... X tokens per second` for input) and serves it at
   /api/plugins/token-rate/; the chip polls that route once a second. The counter
   starts off — click the chip, or run the palette entry "Token Rate: start/stop
   the tok/s counter" (Ctrl/Cmd+K), to start it; the on/off flag is a file
-  ($ISKRA_HOME/cache/token-rate-state.json). It also registers the
+  ($HERMES_HOME/cache/token-rate-state.json). It also registers the
   get_token_rate agent tool, so the model can read its own speed. Disclosure —
   it reads one local file (the llama.cpp log) and nothing else: no network calls,
   no external process, no extra port, no API key, no credentials, no telemetry.

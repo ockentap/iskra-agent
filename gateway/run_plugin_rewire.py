@@ -1,7 +1,7 @@
 """Late plugin loads re-wire the running adapters (#87770).
 
 A plugin that finishes loading after an adapter connected — a tool-triggered force re-discovery, or
-``iskra plugins install/enable`` / the Desktop / ``plugins.manage`` nudging the gateway over the control
+``hermes plugins install/enable`` / the Desktop / ``plugins.manage`` nudging the gateway over the control
 socket — used to leave its platform handlers (slash commands, button callbacks, inbound transforms)
 silently unwired until a restart. The runner subscribes to ``PluginManager.on_plugin_loaded`` per served
 profile and calls every live adapter's idempotent ``rewire_plugin_handlers()`` on the event loop.
@@ -90,9 +90,9 @@ def reload_plugins_verb(runner: Any, loop: asyncio.AbstractEventLoop) -> Callabl
     truthful "active now" reaches the caller."""
 
     def _handler(params: Optional[dict] = None) -> dict:
-        from iskra_constants import get_hermes_home, hermes_home_key
-        from iskra_cli.plugins import discover_plugins, get_plugin_manager
-        from iskra_cli.plugins_activation import activation_summaries, dependency_blocked_summaries
+        from hermes_constants import get_hermes_home, hermes_home_key
+        from hermes_cli.plugins import discover_plugins, get_plugin_manager
+        from hermes_cli.plugins_activation import activation_summaries, dependency_blocked_summaries
         from gateway.run import _profile_runtime_scope
         params = params or {}
         gateway_home = Path(get_hermes_home())

@@ -37,7 +37,7 @@ export function createBillingVerificationPresenter(
 
 /**
  * `free_tier.challenge`: the account service wants a browser check before it
- * mints the free-tier token (iskra_cli/anon_challenge.py). The gateway polls
+ * mints the free-tier token (hermes_cli/anon_challenge.py). The gateway polls
  * for the result on its own; this only puts the link where the user is. An
  * optional check is the desktop's to run hidden, never the user's. One browser
  * tab per ticket, however many attempts resume it.

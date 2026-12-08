@@ -48,8 +48,8 @@ def is_connected(config) -> bool:
 
 
 def interactive_setup() -> None:
-    """`iskra gateway setup` flow for A2A."""
-    from iskra_cli.setup import prompt, prompt_yes_no, save_env_value, get_env_value, print_header, print_info, print_warning
+    """`hermes gateway setup` flow for A2A."""
+    from hermes_cli.setup import prompt, prompt_yes_no, save_env_value, get_env_value, print_header, print_info, print_warning
     from .security import _parse_peer_tokens
     print_header("A2A (Agent-to-Agent)")
     print_info("Expose Hermes as an A2A-discoverable agent and call other A2A agents.")

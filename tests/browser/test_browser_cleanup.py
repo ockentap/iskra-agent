@@ -96,11 +96,11 @@ class TestInactivityJanitorMultiplex:
 
     def test_janitor_tears_down_under_owner_profile_scope(self, tmp_path, monkeypatch):
         from agent import secret_scope
-        from iskra_constants import (
+        from hermes_constants import (
             get_hermes_home, reset_hermes_home_override, set_hermes_home_override,
         )
 
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         monkeypatch.delenv("BROWSER_USE_API_KEY", raising=False)
         monkeypatch.delenv("BROWSER_CDP_URL", raising=False)
         p1 = tmp_path / "profiles" / "p1"
@@ -178,7 +178,7 @@ class TestAtexitStopSwallowsInterrupt:
 
 class TestAtexitLifecycleUnimportable:
     def test_hook_stays_silent_when_lifecycle_import_fails(self, monkeypatch):
-        """Mid-`iskra update` the on-disk tree can be half-new, so the atexit hook's import of
+        """Mid-`hermes update` the on-disk tree can be half-new, so the atexit hook's import of
         the lifecycle module raises; the hook must stay silent (#112437)."""
         monkeypatch.setitem(sys.modules, "browser.session_lifecycle", None)  # import -> ImportError
         bs._atexit_cleanup()  # must not raise
@@ -473,7 +473,7 @@ def fake_containers(monkeypatch, isolated_sessions):
 
 
 def _in_home(home, fn):
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     token = set_hermes_home_override(str(home))
     try:
         return fn()

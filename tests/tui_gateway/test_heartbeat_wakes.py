@@ -13,7 +13,7 @@ import threading
 from types import SimpleNamespace
 
 import pytest
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 from tui_gateway import server
 

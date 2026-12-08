@@ -25,7 +25,7 @@ def test_standalone_fallback_pool_keeps_profile_scope(tmp_path, monkeypatch):
         set_multiplex_active,
         set_secret_scope,
     )
-    from iskra_constants import get_hermes_home, set_hermes_home_override
+    from hermes_constants import get_hermes_home, set_hermes_home_override
     import cron.scheduler as sched
     import gateway.outbound.send as smt
 
@@ -34,7 +34,7 @@ def test_standalone_fallback_pool_keeps_profile_scope(tmp_path, monkeypatch):
     for home in (default_home, sec_home):
         (home / "cron").mkdir(parents=True)
         (home / "config.yaml").write_text("platforms:\n  telegram:\n    enabled: true\n")
-    monkeypatch.setenv("ISKRA_HOME", str(default_home))
+    monkeypatch.setenv("HERMES_HOME", str(default_home))
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "DEFAULT-TOKEN")
     set_multiplex_active(True)
 
@@ -66,7 +66,7 @@ def test_standalone_fallback_pool_keeps_profile_scope(tmp_path, monkeypatch):
 
 def test_multiplex_ticker_profile_gate_skips_rejected_profile(tmp_path):
     from cron.scheduler_provider import InProcessCronScheduler
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
 
     own_gateway = tmp_path / "own-gateway"
     orphan = tmp_path / "orphan"
@@ -110,17 +110,17 @@ def test_multiplex_ticker_profile_gate_skips_rejected_profile(tmp_path):
 @pytest.mark.parametrize("profile_count", [1, 2])
 def test_desktop_ticker_gates_on_profile_gateway_running(tmp_path, monkeypatch, profile_count):
     """Desktop yields to each live gateway, including a single-profile install."""
-    from iskra_cli import web_server
+    from hermes_cli import web_server
 
     homes = [("default", tmp_path / "default"), ("ops", tmp_path / "ops")][:profile_count]
     running = {homes[-1][1]}
     monkeypatch.setattr(
-        "iskra_cli.profiles.profiles_to_serve", lambda multiplex=False: list(homes)
+        "hermes_cli.profiles.profiles_to_serve", lambda multiplex=False: list(homes)
     )
     monkeypatch.setattr(
-        "iskra_cli.profiles._check_gateway_running", lambda home: home in running
+        "hermes_cli.profiles._check_gateway_running", lambda home: home in running
     )
-    monkeypatch.setattr("iskra_cli.profiles._served_by_running_multiplexer", lambda name: False)
+    monkeypatch.setattr("hermes_cli.profiles._served_by_running_multiplexer", lambda name: False)
     captured = {}
 
     class _Provider:
@@ -134,7 +134,7 @@ def test_desktop_ticker_gates_on_profile_gateway_running(tmp_path, monkeypatch, 
     monkeypatch.setattr(web_server, "resolve_cron_scheduler", lambda: _Provider(), raising=False)
     monkeypatch.setattr(sp, "resolve_cron_scheduler", lambda: _Provider())
     monkeypatch.setattr(sp, "InProcessCronScheduler", _Provider)
-    monkeypatch.setattr("iskra_logging.enable_profile_log_routing", lambda homes: None)
+    monkeypatch.setattr("hermes_logging.enable_profile_log_routing", lambda homes: None)
 
     web_server._start_desktop_cron_ticker(threading.Event(), interval=0)
 
@@ -167,14 +167,14 @@ def test_a_routed_profile_fire_runs_under_multiplex_semantics_for_exactly_its_sc
     from cron import scheduler
     from agent import secret_scope
     from cron.scheduler_provider import _profile_cron_scope, routed_profile_fire
-    from iskra_cli.env_loader import load_hermes_dotenv
+    from hermes_cli.env_loader import load_hermes_dotenv
 
     launch, routed = tmp_path / "launch", tmp_path / "launch" / "profiles" / "ops"
     for home in (launch, routed):
         (home / "cron").mkdir(parents=True)
     (launch / ".env").write_text("XAI_API_KEY=launch-key\nDISCORD_BOT_TOKEN=launch-bot\n", encoding="utf-8")
     (routed / ".env").write_text("XAI_API_KEY=routed-key\nROUTED_ONLY=routed-only\n", encoding="utf-8")
-    monkeypatch.setenv("ISKRA_HOME", str(launch))
+    monkeypatch.setenv("HERMES_HOME", str(launch))
     monkeypatch.setenv("XAI_API_KEY", "launch-key")
     monkeypatch.setenv("DISCORD_BOT_TOKEN", "launch-bot")
     monkeypatch.delenv("ROUTED_ONLY", raising=False)
@@ -218,7 +218,7 @@ def test_routed_fire_scope_carries_managed_env_authority(tmp_path, monkeypatch, 
     from cron import scheduler
     from agent import secret_scope
     from cron.scheduler_provider import _profile_cron_scope
-    from iskra_cli import managed_scope
+    from hermes_cli import managed_scope
 
     launch, routed = tmp_path / "launch", tmp_path / "launch" / "profiles" / "ops"
     managed = tmp_path / "managed"
@@ -226,8 +226,8 @@ def test_routed_fire_scope_carries_managed_env_authority(tmp_path, monkeypatch, 
         (home / "cron").mkdir(parents=True)
     (routed / ".env").write_text(routed_env_line, encoding="utf-8")
     (managed / ".env").write_text("ORG_API_KEY=managed-key\n", encoding="utf-8")
-    monkeypatch.setenv("ISKRA_HOME", str(launch))
-    monkeypatch.setenv("ISKRA_MANAGED_DIR", str(managed))
+    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
     monkeypatch.setenv("ORG_API_KEY", "managed-key")  # what _apply_managed_env left in the launch env
     managed_scope.invalidate_managed_cache()
     secret_scope.set_multiplex_active(False)
@@ -250,12 +250,12 @@ def test_dashboard_run_now_isolates_a_sibling_profile_fire_like_the_ticker(tmp_p
     import os
 
     from cron import scheduler
-    from iskra_cli import web_server_cron
+    from hermes_cli import web_server_cron
     from agent import secret_scope
     from cron.jobs import create_job
     from cron.scheduler_provider import InProcessCronScheduler
-    from iskra_cli import profiles
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_cli import profiles
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
     launch = tmp_path / ".hermes"
     routed = launch / "profiles" / "ops"
@@ -267,7 +267,7 @@ def test_dashboard_run_now_isolates_a_sibling_profile_fire_like_the_ticker(tmp_p
         (home / "config.yaml").write_text("model: test-model\n", encoding="utf-8")
     (launch / ".env").write_text("LAUNCH_ONLY_SECRET=launch-secret\n", encoding="utf-8")
     (routed / ".env").write_text("ROUTED_ONLY_SECRET=routed-secret\n", encoding="utf-8")
-    monkeypatch.setenv("ISKRA_HOME", str(launch))
+    monkeypatch.setenv("HERMES_HOME", str(launch))
     monkeypatch.setenv("LAUNCH_ONLY_SECRET", "launch-secret")
     monkeypatch.delenv("ROUTED_ONLY_SECRET", raising=False)
     monkeypatch.setattr(profiles, "_get_default_hermes_home", lambda: launch)

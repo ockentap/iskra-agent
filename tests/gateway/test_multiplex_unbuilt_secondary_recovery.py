@@ -191,7 +191,7 @@ class TestSecondaryAdapterUnavailableRecovery:
 
     @pytest.mark.asyncio
     async def test_plugin_load_rearm_is_capped_and_off_loop(self, monkeypatch):
-        import iskra_cli.plugins as plugins_mod
+        import hermes_cli.plugins as plugins_mod
 
         runner = _secondary_recovery_runner()
         _install_plugin_platform_context(
@@ -222,7 +222,7 @@ class TestSecondaryAdapterUnavailableRecovery:
         secondary's scope."""
         import contextvars
 
-        import iskra_cli.plugins as plugins_mod
+        import hermes_cli.plugins as plugins_mod
         from gateway.platform_registry import platform_registry
 
         scope = contextvars.ContextVar("probe_scope", default="launch")
@@ -317,7 +317,7 @@ class TestSecondaryAdapterUnavailableRecovery:
     @pytest.mark.asyncio
     @pytest.mark.parametrize("heals", [True, False])
     async def test_unbuilt_platform_status_names_the_cause(self, monkeypatch, heals):
-        """``iskra status`` shows an unbuilt secondary platform as adapter_unavailable: retrying when its plugin
+        """``hermes status`` shows an unbuilt secondary platform as adapter_unavailable: retrying when its plugin
         can still load, fatal when only a config change helps."""
         runner = _secondary_recovery_runner()
         _install_plugin_platform_context(monkeypatch, runner, _PluginPlatformRecoveryAdapter())

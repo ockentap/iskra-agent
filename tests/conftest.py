@@ -5,12 +5,12 @@ Hermetic-test invariants enforced here (see AGENTS.md for rationale):
 1. **No credential env vars.** All provider/credential-shaped env vars
    (ending in _API_KEY, _TOKEN, _SECRET, _PASSWORD, _CREDENTIALS, etc.)
    are unset before every test. Local developer keys cannot leak in.
-2. **Isolated Hermes homes.** ISKRA_HOME and the platform-default root
+2. **Isolated Hermes homes.** HERMES_HOME and the platform-default root
    resolve inside a per-test tempdir. Profile/root resolution can inspect
    both without probing production state. HOME and Path.home() stay intact
    for subprocesses and non-Hermes paths. Explicit test overrides still win.
 3. **Deterministic runtime.** TZ=UTC, LANG=C.UTF-8, PYTHONHASHSEED=0.
-4. **No ISKRA_SESSION_* inheritance** — the agent's current gateway
+4. **No HERMES_SESSION_* inheritance** — the agent's current gateway
    session must not leak into tests.
 
 These invariants make the local test run match CI closely. Gaps that
@@ -48,20 +48,20 @@ sys.meta_path.insert(0, _CompatFinder(_COMPAT_MOVES, strict=True))
 # get_version_info() shells out to git 7 times (~0.55 s per process in a large local
 # clone; a whole local suite run spent ~48 CPU-minutes there). Seed the shape a shallow
 # CI checkout resolves to; tests of version resolution call _reset_version_info_cache().
-from iskra_cli import version_info as _version_info
+from hermes_cli import version_info as _version_info
 
 _version_info._cached_version_info = _version_info.VersionInfo(
     "unknown", "git.0000000", None, "0" * 40, "main", "git")
 
 
-# ── Sandbox ISKRA_HOME before ANY test module is imported ──────────────────
-# `iskra_cli/main.py` calls `setup_logging()` at MODULE level, which resolves
+# ── Sandbox HERMES_HOME before ANY test module is imported ──────────────────
+# `hermes_cli/main.py` calls `setup_logging()` at MODULE level, which resolves
 # `get_hermes_home()` and attaches rotating file handlers to the ROOT logger.
 # So merely importing it - which many test modules do, directly or
 # transitively - points the whole pytest session's logging at the operator's
 # real `~/.hermes/logs/agent.log` and `errors.log`.
 #
-# The `_isolate_env` fixture below also sandboxes ISKRA_HOME, but fixtures run
+# The `_isolate_env` fixture below also sandboxes HERMES_HOME, but fixtures run
 # AFTER collection imports test modules, by which point the handler already
 # holds an absolute path to the real log. Measured on a live install: 126
 # warnings in the operator's agent.log came from test runs, not the gateway -
@@ -71,30 +71,30 @@ _version_info._cached_version_info = _version_info.VersionInfo(
 # window. The per-test fixture still applies for everything after import.
 #
 # ORDER MATTERS: the kanban write guard's deny-list (further down) must know
-# the REAL Hermes root — capture it BEFORE the sandbox rewires ISKRA_HOME,
+# the REAL Hermes root — capture it BEFORE the sandbox rewires HERMES_HOME,
 # otherwise the deny-list would point at the throwaway tempdir and the guard
 # would silently stop protecting the operator's actual ~/.hermes (#69385).
-_PRE_SANDBOX_KANBAN_OVERRIDE = os.environ.get("ISKRA_KANBAN_HOME", "").strip()
-_PRE_SANDBOX_ISKRA_HOME = os.environ.get("ISKRA_HOME", "")
+_PRE_SANDBOX_KANBAN_OVERRIDE = os.environ.get("HERMES_KANBAN_HOME", "").strip()
+_PRE_SANDBOX_HERMES_HOME = os.environ.get("HERMES_HOME", "")
 
 # Capture before any test fixture can override Path.home()/LOCALAPPDATA.
-from iskra_constants import _get_platform_default_hermes_home
+from hermes_constants import _get_platform_default_hermes_home
 
-_NATIVE_ISKRA_PARENT = _get_platform_default_hermes_home().parent
+_NATIVE_HERMES_PARENT = _get_platform_default_hermes_home().parent
 
 
 def _hermes_home_points_at_production(value: str) -> bool:
-    """True when a pre-set ISKRA_HOME resolves to the real production root.
+    """True when a pre-set HERMES_HOME resolves to the real production root.
 
     Gateway-launched shells (and developer shells that ``export
-    ISKRA_HOME=~/.hermes``) hand pytest the PRODUCTION home. Historically
+    HERMES_HOME=~/.hermes``) hand pytest the PRODUCTION home. Historically
     the session sandbox below honored any pre-set value, so collection-time
     imports (logging handlers, module-level home paths) froze paths
     inside the real ``~/.hermes`` — the escape vector that landed pytest
     fixture rows (chat-1 / wx-chat sessions, /tmp/pytest-of-* routing
     scopes) in the live state.db and flipped its journal mode under the
     WAL-mode gateway writer. Only a genuinely custom (non-production)
-    ISKRA_HOME is honored now.
+    HERMES_HOME is honored now.
     """
     if not value:
         return True
@@ -115,11 +115,11 @@ def _hermes_home_points_at_production(value: str) -> bool:
     return resolved.parent.name == "profiles" and resolved.parent.parent == real_root
 
 
-# ``import iskra_bootstrap`` (transitively: any entry-point module) runs
+# ``import hermes_bootstrap`` (transitively: any entry-point module) runs
 # ``export_scratch_tmp_env()``, which points TMPDIR/TMP/TEMP at
-# ``<ISKRA_HOME>/cache/scratch`` unless a temp var is already set — and a
-# Hermes-launched shell (agent terminal, ``iskra`` child) arrives with that
-# redirect already applied, tagged by ISKRA_SCRATCH_DIR. Either way the tmp
+# ``<HERMES_HOME>/cache/scratch`` unless a temp var is already set — and a
+# Hermes-launched shell (agent terminal, ``hermes`` child) arrives with that
+# redirect already applied, tagged by HERMES_SCRATCH_DIR. Either way the tmp
 # root ends up INSIDE a guarded real home (the operator's, or a custom one
 # honored below), so the session sandbox, pytest's basetemp and every
 # ``tempfile`` default in the code under test trip the real-home guard. Strip
@@ -127,18 +127,18 @@ def _hermes_home_points_at_production(value: str) -> bool:
 # relocate even user-set temp directories inside a guarded home. Pin the
 # system default so the import-time hook stays a no-op. The parallel runner
 # exports its own disk-backed TMPDIR anyway.
-from iskra_constants import SCRATCH_DIR_MARKER_ENV, SCRATCH_TMP_ENV_VARS
-import iskra_constants
+from hermes_constants import SCRATCH_DIR_MARKER_ENV, SCRATCH_TMP_ENV_VARS
+import hermes_constants
 
 # The hourly scratch prune runs in a detached child process. An import-time boot hook during
 # collection must not start one: mark this process's once-per-process prune done. Tests that
-# reload iskra_constants reset that flag, so the per-test fixture below stubs the spawn itself.
-iskra_constants._scratch_pruned_once = True
+# reload hermes_constants reset that flag, so the per-test fixture below stubs the spawn itself.
+hermes_constants._scratch_pruned_once = True
 
-_ISKRA_EXPORTED_TMP = os.environ.get(SCRATCH_DIR_MARKER_ENV, "")
-if _ISKRA_EXPORTED_TMP:
+_HERMES_EXPORTED_TMP = os.environ.get(SCRATCH_DIR_MARKER_ENV, "")
+if _HERMES_EXPORTED_TMP:
     for _key in SCRATCH_TMP_ENV_VARS:
-        if os.environ.get(_key, "").strip() == _ISKRA_EXPORTED_TMP:
+        if os.environ.get(_key, "").strip() == _HERMES_EXPORTED_TMP:
             del os.environ[_key]
     del os.environ[SCRATCH_DIR_MARKER_ENV]
 
@@ -146,7 +146,7 @@ from persistence.sqlite._state.guard import _real_platform_state_root
 
 _real_test_root = _real_platform_state_root() or (Path.home() / ".hermes").resolve()
 _guarded_tmp_roots = [_real_test_root]
-_custom_test_home = os.environ.get("ISKRA_HOME")
+_custom_test_home = os.environ.get("HERMES_HOME")
 if _custom_test_home:
     _guarded_tmp_roots.append(Path(_custom_test_home).expanduser().resolve())
 for _key in SCRATCH_TMP_ENV_VARS:
@@ -158,20 +158,20 @@ for _key in SCRATCH_TMP_ENV_VARS:
 tempfile.tempdir = None  # re-resolve after stripping guarded temp directories
 os.environ.setdefault("TMPDIR", tempfile.gettempdir())
 
-if _hermes_home_points_at_production(os.environ.get("ISKRA_HOME", "")):
-    _SESSION_ISKRA_HOME = tempfile.mkdtemp(prefix="hermes-test-home-")
-    os.environ["ISKRA_HOME"] = _SESSION_ISKRA_HOME
+if _hermes_home_points_at_production(os.environ.get("HERMES_HOME", "")):
+    _SESSION_HERMES_HOME = tempfile.mkdtemp(prefix="hermes-test-home-")
+    os.environ["HERMES_HOME"] = _SESSION_HERMES_HOME
     # Marker for re-imported conftest module bodies (xdist workers exec this
     # file more than once): the second import sees the already-redirected
     # sandbox in the env and must not register it as a guarded "real" root.
-    os.environ["ISKRA_TEST_SANDBOX_HOME"] = _SESSION_ISKRA_HOME
-    atexit.register(shutil.rmtree, _SESSION_ISKRA_HOME, True)
+    os.environ["HERMES_TEST_SANDBOX_HOME"] = _SESSION_HERMES_HOME
+    atexit.register(shutil.rmtree, _SESSION_HERMES_HOME, True)
 
 # PYTHONPYCACHEPREFIX is a bytecode-mirror escape hatch: when set (the
 # bundled desktop app exports it as %LOCALAPPDATA%\hermes\pycache),
 # importlib/pytest write .pyc files to <prefix>/<absolute source path>
 # instead of next to the sources. Un-scrubbed, that mirror lands under
-# the REAL iskra home and trips the real-home tripwire on any module
+# the REAL hermes home and trips the real-home tripwire on any module
 # imported after sandboxing (test_find_shell was the first to bite).
 # Clear it so bytecode goes back beside the (already sandboxed) sources.
 os.environ.pop("PYTHONPYCACHEPREFIX", None)
@@ -184,39 +184,39 @@ except AttributeError:
 # PYTEST_VERSION are pytest's own vars, and tests that spawn children
 # routinely rebuild the child env and strip them ("the subprocess must look
 # like a real CLI") — which used to disarm the live-DB guard in
-# the child at the same moment the child lost the ISKRA_HOME redirect.
-# ISKRA_TEST_ISOLATION is OUR marker: exported here (before any test module
+# the child at the same moment the child lost the HERMES_HOME redirect.
+# HERMES_TEST_ISOLATION is OUR marker: exported here (before any test module
 # imports), inherited by every child by default, and honored by
 # persistence.sqlite._state.guard._running_under_pytest() as a test-context signal. A child
 # that carries it and still resolves the production state.db fails hard.
 # Tests that legitimately need a child to look like a non-test process AND
-# open a real DB must export ISKRA_STATE_DB_GUARD_BYPASS=1 in that child's
+# open a real DB must export HERMES_STATE_DB_GUARD_BYPASS=1 in that child's
 # env instead of stripping markers.
-os.environ["ISKRA_TEST_ISOLATION"] = os.environ.get("ISKRA_HOME", "") or "1"
+os.environ["HERMES_TEST_ISOLATION"] = os.environ.get("HERMES_HOME", "") or "1"
 
 # Lazy-install kill-switch, set before any test module is imported. The per-test
 # fixture below sets it too, but collection runs first: agent/bedrock_adapter.py
 # calls lazy_deps.ensure() at import time, so collecting a file that imports it
 # ran a real `uv pip install boto3` into the shared venv while other files raced
 # on whether botocore was importable yet.
-os.environ["ISKRA_DISABLE_LAZY_INSTALLS"] = "1"
+os.environ["HERMES_DISABLE_LAZY_INSTALLS"] = "1"
 # ...and it reaches children whose env is rebuilt without it (see the module docstring).
 from tests._fixtures.child_lazy_install_fence import install as _install_child_lazy_install_fence
 
 _install_child_lazy_install_fence()
 
-#: ISKRA_HOME as it stood when conftest was imported - i.e. before any test
+#: HERMES_HOME as it stood when conftest was imported - i.e. before any test
 #: module could import code that configures logging. Recorded so the guard in
 #: tests/test_log_isolation.py can assert the sandbox existed AT THAT MOMENT.
 #: Reading os.environ from inside a test is useless here: the per-test
 #: `_isolate_env` fixture has sandboxed it by then, so the check would pass
 #: even with this block removed.
-ISKRA_HOME_AT_CONFTEST_IMPORT = os.environ.get("ISKRA_HOME", "")
+HERMES_HOME_AT_CONFTEST_IMPORT = os.environ.get("HERMES_HOME", "")
 
 # ── Host-rendezvous isolation ───────────────────────────────────────────────
 # ``gateway/host_rendezvous.py`` publishes ONE record per role per OS USER, in
-# ``$ISKRA_GATEWAY_LOCK_DIR`` else ``$XDG_STATE_HOME/hermes/gateway-locks`` —
-# deliberately outside ISKRA_HOME, because the host singleton spans profiles.
+# ``$HERMES_GATEWAY_LOCK_DIR`` else ``$XDG_STATE_HOME/hermes/gateway-locks`` —
+# deliberately outside HERMES_HOME, because the host singleton spans profiles.
 # Under the per-file parallel runner that directory is shared by ~40 pytest
 # subprocesses: one test that boots a real gateway publishes a record, and every
 # other file's lifecycle code then correctly attaches to a gateway that has
@@ -224,7 +224,7 @@ ISKRA_HOME_AT_CONFTEST_IMPORT = os.environ.get("ISKRA_HOME", "")
 #
 # A caller-supplied value always wins (both here and in the per-test fixture
 # below) — otherwise the documented override is a silent no-op.
-HOST_LOCK_DIR_AT_CONFTEST_IMPORT = os.environ.get("ISKRA_GATEWAY_LOCK_DIR", "")
+HOST_LOCK_DIR_AT_CONFTEST_IMPORT = os.environ.get("HERMES_GATEWAY_LOCK_DIR", "")
 if not HOST_LOCK_DIR_AT_CONFTEST_IMPORT:
     # Deterministic per-PID name, not mkdtemp: the parallel runner SIGKILLs a worker on timeout,
     # which never runs atexit, so a random dir per run leaked one directory per killed worker.
@@ -242,7 +242,7 @@ if not HOST_LOCK_DIR_AT_CONFTEST_IMPORT:
             shutil.rmtree(_stale, ignore_errors=True)
     _SESSION_LOCK_DIR = str(_LOCK_DIR_ROOT / f"{_LOCK_DIR_PREFIX}{os.getpid()}")
     shutil.rmtree(_SESSION_LOCK_DIR, ignore_errors=True)
-    os.environ["ISKRA_GATEWAY_LOCK_DIR"] = _SESSION_LOCK_DIR
+    os.environ["HERMES_GATEWAY_LOCK_DIR"] = _SESSION_LOCK_DIR
     atexit.register(shutil.rmtree, _SESSION_LOCK_DIR, True)
 
 
@@ -263,7 +263,7 @@ if not HOST_LOCK_DIR_AT_CONFTEST_IMPORT:
 # conftest (that is the repo root), and pytest fails a run that loads a
 # non-root conftest carrying ``pytest_plugins`` after startup (e.g. ``pytest .``).
 # Fixtures imported here register exactly as if they were defined here.
-from tests._fixtures.env_filter import _ISKRA_BEHAVIORAL_VARS, _looks_like_credential
+from tests._fixtures.env_filter import _HERMES_BEHAVIORAL_VARS, _looks_like_credential
 from tests._fixtures.live_system_guard import (
     _GATEWAY_LOOKALIKE_MARK,
     _LIVE_SYSTEM_GUARD_BYPASS_MARK,
@@ -277,7 +277,7 @@ from tests._fixtures.platform_gating import _platforms_gate_reason, _reject_cont
 def _hermetic_environment(tmp_path, tmp_path_factory, monkeypatch):
     """Blank out all credential/behavioral env vars so local and CI match.
 
-    Also redirects HOME and ISKRA_HOME to per-test tempdirs so code that
+    Also redirects HOME and HERMES_HOME to per-test tempdirs so code that
     reads ``~/.hermes/*`` can't touch the real one, and pins TZ/LANG so
     datetime/locale-sensitive tests are deterministic.
     """
@@ -285,11 +285,11 @@ def _hermetic_environment(tmp_path, tmp_path_factory, monkeypatch):
     # Bridge ownership markers too: an earlier test's real config load leaves them in os.environ, and
     # a later test's setenv of the same value would then read as the bridge's own leftover.
     for name in list(os.environ.keys()):
-        if _looks_like_credential(name) or name.startswith("ISKRA_BRIDGED_"):
+        if _looks_like_credential(name) or name.startswith("HERMES_BRIDGED_"):
             monkeypatch.delenv(name, raising=False)
 
-    # 2. Blank behavioral ISKRA_* vars that could change test semantics.
-    for name in _ISKRA_BEHAVIORAL_VARS:
+    # 2. Blank behavioral HERMES_* vars that could change test semantics.
+    for name in _HERMES_BEHAVIORAL_VARS:
         monkeypatch.delenv(name, raising=False)
 
     # Honcho's fallback host/config resolution legitimately reads the user's
@@ -297,25 +297,25 @@ def _hermetic_environment(tmp_path, tmp_path_factory, monkeypatch):
     # on it), but pin the host so ordinary tests cannot inherit a developer's
     # defaultHost and silently select the wrong nested config block. Tests of
     # custom host resolution override/delete this explicitly.
-    monkeypatch.setenv("ISKRA_HONCHO_HOST", "hermes")
+    monkeypatch.setenv("HERMES_HONCHO_HOST", "hermes")
 
-    # 3. Isolate both inputs to profile/root resolution. ISKRA_HOME alone
+    # 3. Isolate both inputs to profile/root resolution. HERMES_HOME alone
     #    is insufficient: get_default_hermes_root() resolves the native root
     #    too, to distinguish standard profiles from custom deployments.
     #    Patch only the Hermes default, not HOME/Path.home(). Subprocesses need
     #    a stable HOME. Hardcoded real-home I/O must still trip the guard.
-    import iskra_constants
+    import hermes_constants
 
-    platform_default = iskra_constants._get_platform_default_hermes_home
+    platform_default = hermes_constants._get_platform_default_hermes_home
 
     def isolated_platform_default() -> Path:
         root = platform_default()
         # Explicit Path.home()/LOCALAPPDATA overrides in individual tests
         # still select their own layout. Suffix changes retain their name.
-        return tmp_path / root.name if root.parent == _NATIVE_ISKRA_PARENT else root
+        return tmp_path / root.name if root.parent == _NATIVE_HERMES_PARENT else root
 
     monkeypatch.setattr(
-        iskra_constants, "_get_platform_default_hermes_home", isolated_platform_default
+        hermes_constants, "_get_platform_default_hermes_home", isolated_platform_default
     )
     fake_hermes_home = tmp_path / "hermes_test"
     fake_hermes_home.mkdir()
@@ -323,23 +323,23 @@ def _hermetic_environment(tmp_path, tmp_path_factory, monkeypatch):
     (fake_hermes_home / "cron").mkdir()
     (fake_hermes_home / "memories").mkdir()
     (fake_hermes_home / "skills").mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(fake_hermes_home))
-    # A test that pins the process home (iskra_constants.pin_process_hermes_home) must not
+    monkeypatch.setenv("HERMES_HOME", str(fake_hermes_home))
+    # A test that pins the process home (hermes_constants.pin_process_hermes_home) must not
     # leak that module-global into the next test's routed-profile decisions.
     try:
-        import iskra_constants as _hc
-        monkeypatch.setattr(_hc, "_PINNED_PROCESS_ISKRA_HOME", None, raising=False)
+        import hermes_constants as _hc
+        monkeypatch.setattr(_hc, "_PINNED_PROCESS_HERMES_HOME", None, raising=False)
     except Exception:
         pass
-    # The install probe looks past ISKRA_HOME (other roots, gateway services, the launcher on
+    # The install probe looks past HERMES_HOME (other roots, gateway services, the launcher on
     # PATH) and writes a marker at a fixed per-user path: confine it to this test's directory.
-    from iskra_cli import install_state
+    from hermes_cli import install_state
 
     isolated_places = install_state.Places(markers=(tmp_path / "machine-marker",),
                                            sources=(install_state._active_root,))
     monkeypatch.setattr(install_state, "machine_places", lambda: isolated_places)
     install_state.probe.cache_clear()
-    from iskra_cli import onboarding_due
+    from hermes_cli import onboarding_due
 
     onboarding_due.reset_for_tests()
     # Per-TEST host-rendezvous dir (see the session-level block at the top): the
@@ -351,7 +351,7 @@ def _hermetic_environment(tmp_path, tmp_path_factory, monkeypatch):
     # works (tests of the resolution rule itself rely on that).
     if not HOST_LOCK_DIR_AT_CONFTEST_IMPORT:
         monkeypatch.delenv("XDG_STATE_HOME", raising=False)
-        monkeypatch.setenv("ISKRA_GATEWAY_LOCK_DIR", str(tmp_path / "gateway-locks"))
+        monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "gateway-locks"))
     # Relay normally discovers the user's XDG plugins.toml and merges the machine
     # policy above it. Select a per-test user file with a deny-by-default dynamic
     # plugin policy so ordinary tests do not activate ambient worker/native plugins,
@@ -363,15 +363,15 @@ def _hermetic_environment(tmp_path, tmp_path_factory, monkeypatch):
             "version = 1\n\n[plugins.policy.defaults]\nallowed = false\n",
             encoding="utf-8",
         )
-    monkeypatch.setenv("ISKRA_NEMO_RELAY_PLUGINS_TOML", str(relay_plugins))
+    monkeypatch.setenv("HERMES_NEMO_RELAY_PLUGINS_TOML", str(relay_plugins))
     # Keep the subprocess-surviving isolation marker pointed at THIS test's
     # home (#82770): children spawned by the test inherit it by default, so
     # the live-DB guard stays armed in them even when the test
     # strips pytest's own PYTEST_* vars from the child env.
-    monkeypatch.setenv("ISKRA_TEST_ISOLATION", str(fake_hermes_home))
+    monkeypatch.setenv("HERMES_TEST_ISOLATION", str(fake_hermes_home))
     # And never let a developer-shell (or leaked child) bypass disarm the
     # guard for in-process code under test.
-    monkeypatch.delenv("ISKRA_STATE_DB_GUARD_BYPASS", raising=False)
+    monkeypatch.delenv("HERMES_STATE_DB_GUARD_BYPASS", raising=False)
 
     # 3b. Multi-profile hosting is a process-global latch (``set_multiplex_active`` and the
     #     launch-env snapshot flip once and stay). A test that routes one RPC/request to a named
@@ -389,7 +389,7 @@ def _hermetic_environment(tmp_path, tmp_path_factory, monkeypatch):
     if tui_server_mod is not None and hasattr(tui_server_mod, "_served_profile_homes"):
         monkeypatch.setattr(tui_server_mod, "_served_profile_homes", set())
     # A classic CLI's gateway-session toolset reader is process-global too (``_ensure_gateway_session``).
-    tools_config_mod = sys.modules.get("iskra_cli.tools_config")
+    tools_config_mod = sys.modules.get("hermes_cli.tools_config")
     if tools_config_mod is not None and hasattr(tools_config_mod, "_gateway_plugin_toolsets"):
         monkeypatch.setattr(tools_config_mod, "_gateway_plugin_toolsets", None)
         monkeypatch.setattr(tools_config_mod, "_gateway_plugin_toolset_platforms", None, raising=False)
@@ -417,17 +417,17 @@ def _hermetic_environment(tmp_path, tmp_path_factory, monkeypatch):
     # suite timeout under tests that set fake proxy env vars. The kill-switch
     # makes ensure() raise FeatureUnavailable immediately instead.
     # extras tests override this var in both directions.
-    monkeypatch.setenv("ISKRA_DISABLE_LAZY_INSTALLS", "1")
+    monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "1")
 
     # 5. Reset plugin singleton so tests don't leak plugins from
     #    ~/.hermes/plugins/ (which, per step 3, is now empty — but the
     #    singleton might still be cached from a previous test).
     try:
-        import iskra_cli.plugins as _plugins_mod
+        import hermes_cli.plugins as _plugins_mod
         monkeypatch.setattr(_plugins_mod, "_plugin_manager", None)
         # Also clear the keyed per-home manager cache (and any plugin
         # submodules it left in sys.modules) so a manager built for a
-        # previous test's tmp_path ISKRA_HOME can't leak forward. Paths
+        # previous test's tmp_path HERMES_HOME can't leak forward. Paths
         # are unique per test, so collisions are unlikely, but a full
         # reset keeps this fixture the single source of plugin-state
         # hygiene rather than relying on path uniqueness.
@@ -472,7 +472,7 @@ def _neutralize_kanban_memory_guard(request, monkeypatch):
     if request.node.get_closest_marker("real_memory_guard"):
         return
     try:
-        from iskra_cli import kanban_db_dispatch as _kbd_mod
+        from hermes_cli import kanban_db_dispatch as _kbd_mod
     except Exception:
         return
     monkeypatch.setattr(_kbd_mod, "_system_memory_sample", dict, raising=False)
@@ -489,7 +489,7 @@ def _neutralize_git_safe_directory_read(request, monkeypatch):
     if request.node.get_closest_marker("real_safe_directory"):
         return
     try:
-        from iskra_cli import _subprocess_compat
+        from hermes_cli import _subprocess_compat
     except Exception:
         return
     monkeypatch.setattr(_subprocess_compat, "_user_safe_directories", lambda base_env: [], raising=False)
@@ -499,19 +499,19 @@ def _neutralize_git_safe_directory_read(request, monkeypatch):
 def _close_leaked_session_dbs():
     """Close every store holder a test constructed but forgot to close.
 
-    Root cause of OOM incident 20260816: ~40 files under tests/iskra_cli/
+    Root cause of OOM incident 20260816: ~40 files under tests/hermes_cli/
     built store handles directly and never called ``close()``. Each open
     instance holds the writer connection (state.db + -wal fds), up to
     ``_READ_POOL_MAX`` pooled read connections, per-connection SQLite page
     caches, and — once token accounting has run — an ``atexit`` registration
     that pins the instance alive until interpreter exit. Under the sanctioned
     per-file-process runner this is invisible, but a raw single-process
-    ``pytest tests/iskra_cli/`` accumulated 16-25 GB RSS and had to be
+    ``pytest tests/hermes_cli/`` accumulated 16-25 GB RSS and had to be
     OOM-killed three times in one day.
 
     Rather than editing every test file, ``StoreHolder.__init__`` registers each
     instance in ``persistence.sqlite._state.guard._test_instance_registry`` (a WeakSet,
-    populated only when the ``ISKRA_TEST_ISOLATION`` marker is set — i.e.
+    populated only when the ``HERMES_TEST_ISOLATION`` marker is set — i.e.
     only under this suite). This teardown closes whatever the test left open.
     ``close()`` is idempotent (``self._conn`` is None afterwards) and also
     unregisters the pinning atexit hook, so instances become collectable.
@@ -623,7 +623,7 @@ def _neutralize_macos_keychain_creds(request, monkeypatch):
 # fixture patches ``kanban_db_connect.connect`` to refuse writes whose resolved DB
 # path lands under the REAL kanban root (captured at import time, before any
 # fixture rewires the environment). A deny-list is used instead of an
-# allow-list because test-level fixtures legitimately move ISKRA_HOME to
+# allow-list because test-level fixtures legitimately move HERMES_HOME to
 # sibling directories — an allow-list captured at setup time would see the
 # stale autouse-set value and falsely reject hermetic tests (#69385 review).
 
@@ -632,25 +632,25 @@ def _capture_real_kanban_root() -> Path:
     """Resolve the REAL kanban root from the pre-test environment.
 
     Uses the pre-sandbox environment snapshot taken at the very top of this
-    file (before the session ISKRA_HOME sandbox rewired the env), so the
+    file (before the session HERMES_HOME sandbox rewired the env), so the
     deny-list keeps pointing at the operator's actual root. Mirrors
     ``kanban_db.kanban_home()`` resolution order:
-    1. ``ISKRA_KANBAN_HOME`` env var when set and non-empty
+    1. ``HERMES_KANBAN_HOME`` env var when set and non-empty
     2. the real (pre-sandbox) Hermes root otherwise
     """
     if _PRE_SANDBOX_KANBAN_OVERRIDE:
         return Path(_PRE_SANDBOX_KANBAN_OVERRIDE).expanduser().resolve()
-    if _PRE_SANDBOX_ISKRA_HOME and not _hermes_home_points_at_production(
-        _PRE_SANDBOX_ISKRA_HOME
+    if _PRE_SANDBOX_HERMES_HOME and not _hermes_home_points_at_production(
+        _PRE_SANDBOX_HERMES_HOME
     ):
-        # ISKRA_HOME was genuinely set to a CUSTOM root before the sandbox
+        # HERMES_HOME was genuinely set to a CUSTOM root before the sandbox
         # (production-pointing values are sandboxed away above, in which case
         # the env still holds the tempdir and the resolver would be wrong) —
         # honor it via the normal resolver (it may be a profile dir whose
         # root matters).
-        from iskra_constants import get_default_hermes_root
+        from hermes_constants import get_default_hermes_root
         return get_default_hermes_root().resolve()
-    # No pre-existing ISKRA_HOME: the real root is the platform default,
+    # No pre-existing HERMES_HOME: the real root is the platform default,
     # NOT the sandbox tempdir now sitting in the env.
     return (Path.home() / ".hermes").resolve()
 
@@ -665,22 +665,22 @@ def _kanban_write_guard(_hermetic_environment, monkeypatch):
     Uses a **deny-list**: only blocks writes where the resolved DB path
     (explicit ``db_path`` or ``kanban_db_path()``) lands under the real
     ``~/.hermes`` captured at import time. Hermetic tests that legitimately
-    move ISKRA_HOME to sibling tempdirs are unaffected.
+    move HERMES_HOME to sibling tempdirs are unaffected.
 
-    Only patches when ``iskra_cli.kanban_db_connect`` is *already imported*
+    Only patches when ``hermes_cli.kanban_db_connect`` is *already imported*
     — a ``sys.modules`` probe, not an import — so the guard never drags the
     kanban module into unrelated test processes.
 
     Uses ``monkeypatch.setattr`` so pytest restores ``connect`` automatically
     after each test (no stacked wrappers or state leakage across tests).
     """
-    _kdb = sys.modules.get("iskra_cli.kanban_db")
-    _kdbc = sys.modules.get("iskra_cli.kanban_db_connect")
+    _kdb = sys.modules.get("hermes_cli.kanban_db")
+    _kdbc = sys.modules.get("hermes_cli.kanban_db_connect")
     if _kdb is None or _kdbc is None:
         return
 
     # The sys.modules probe can observe the module MID-IMPORT: a fixture
-    # boundary firing while another test's lazy `import iskra_cli.kanban_db`
+    # boundary firing while another test's lazy `import hermes_cli.kanban_db`
     # is still executing sees a partially initialized module whose `connect`
     # doesn't exist yet (AttributeError flake, caught in a full-suite run).
     # A half-imported module has no callers yet either — nothing to guard
@@ -718,10 +718,10 @@ def scratch_prune_spawns(monkeypatch):
     """No test starts a real detached scratch prune (one would outlive the test, and get any
     Popen mock the test installed): ``spawn_prune`` only records the scratch dir it was given.
     A test that needs the real child runs a launcher in a subprocess."""
-    import iskra_constants_scratch_detach
+    import hermes_constants_scratch_detach
 
     spawned: list = []
-    monkeypatch.setattr(iskra_constants_scratch_detach, "spawn_prune", spawned.append)
+    monkeypatch.setattr(hermes_constants_scratch_detach, "spawn_prune", spawned.append)
     return spawned
 
 
@@ -734,7 +734,7 @@ def scratch_prune_spawns(monkeypatch):
 #   • honors ``@pytest.mark.live_system_guard_bypass`` (the established
 #     escape-hatch marker) by disabling the state-db guard for that test;
 #   • injects the pre-sandbox CUSTOM production root (Docker/portable
-#     installs where ISKRA_HOME is not ~/.hermes) into the guard's
+#     installs where HERMES_HOME is not ~/.hermes) into the guard's
 #     deny-list, mirroring the kanban deny-list capture above.
 # The guard itself is env-activated (PYTEST_CURRENT_TEST / PYTEST_VERSION),
 # so subprocess children that open a store directly are covered even
@@ -760,11 +760,11 @@ def _state_db_write_guard(request, monkeypatch):
         yield
         return
     extra_roots = []
-    if _PRE_SANDBOX_ISKRA_HOME and not _hermes_home_points_at_production(
-        _PRE_SANDBOX_ISKRA_HOME
+    if _PRE_SANDBOX_HERMES_HOME and not _hermes_home_points_at_production(
+        _PRE_SANDBOX_HERMES_HOME
     ):
         extra_roots.append(
-            Path(_PRE_SANDBOX_ISKRA_HOME).expanduser().resolve()
+            Path(_PRE_SANDBOX_HERMES_HOME).expanduser().resolve()
         )
     for module in guarded:
         monkeypatch.setattr(module, "_STATE_DB_GUARD_EXTRA_DENY_ROOTS", tuple(extra_roots))
@@ -883,7 +883,7 @@ def _reset_tui_gateway_server_state():
     # to a stale per-test tmpdir. Force the main-thread ContextVar back
     # to its default.
     try:
-        from iskra_constants import get_hermes_home_override, set_hermes_home_override
+        from hermes_constants import get_hermes_home_override, set_hermes_home_override
 
         if get_hermes_home_override() is not None:
             set_hermes_home_override(None)
@@ -914,7 +914,7 @@ def _checkout_home_guard(monkeypatch):
     ``<cwd>/<id>/SOUL.md`` into the checkout, and such files got committed. The seed is skipped
     (nothing lands in the tree) and the test fails at teardown, since the scoped reads that hit
     this swallow their own errors. Fix: ``usefixtures('authority_cwd_in_tmp')``."""
-    from iskra_cli import config_home
+    from hermes_cli import config_home
     original, root, hits = config_home.initialize_home, PROJECT_ROOT.resolve(), []
 
     def guarded(home, *args, **kwargs):
@@ -932,7 +932,7 @@ def _checkout_home_guard(monkeypatch):
 
 @pytest.fixture()
 def mock_config():
-    """Return a minimal iskra config dict suitable for unit tests."""
+    """Return a minimal hermes config dict suitable for unit tests."""
     return {
         "model": "test/mock-model",
         "toolsets": ["terminal", "file"],
@@ -1047,14 +1047,14 @@ def _wal_is_usable() -> bool:
 #   1. ``test_voice_toggle_tts_branch_also_carries_record_key`` drives the
 #      ``voice.toggle`` RPC with ``action="tts"``. The handler
 #      (``tui_gateway/server.py``) flips the flag by writing the *real*
-#      process environment: ``os.environ["ISKRA_VOICE_TTS"] = "1"``. The
+#      process environment: ``os.environ["HERMES_VOICE_TTS"] = "1"``. The
 #      test's ``monkeypatch.delenv(..., raising=False)`` records no undo entry
 #      (pytest only records an undo when the key was present), so the "1"
 #      survives teardown and persists for the rest of the pytest process.
 #   2. Any later test in that process that drives a turn to completion hits
 #      the TTS dispatch in ``prompt.submit``, which checks
 #      ``_voice_tts_enabled()`` — now true — and fires
-#      ``iskra_cli.voice.speak_text(final_response)`` on a daemon thread.
+#      ``hermes_cli.voice.speak_text(final_response)`` on a daemon thread.
 #   3. ``speak_text`` needs no API key to be audible: ``tools/tts_tool.py``
 #      defaults to the ``edge`` provider, which is keyless.
 #
@@ -1065,12 +1065,12 @@ def _wal_is_usable() -> bool:
 # live-system guard intercepts ``os.kill`` rather than trusting every caller
 # to mock it:
 #
-#  • ``iskra_cli.voice.speak_text`` — the synth+playback entry point both
+#  • ``hermes_cli.voice.speak_text`` — the synth+playback entry point both
 #    gateway call sites late-import, so patching the module attribute catches
 #    them wherever they import it from.
-#  • ``iskra_cli.voice.play_audio_file`` — the module-level binding
+#  • ``hermes_cli.voice.play_audio_file`` — the module-level binding
 #    ``speak_text`` actually plays through. Patching the binding inside
-#    ``iskra_cli.voice`` (not ``speech.voice.mode``) keeps the real function
+#    ``hermes_cli.voice`` (not ``speech.voice.mode``) keeps the real function
 #    available to the tests that legitimately exercise it with a mocked
 #    audio backend (``tests/speech/test_voice_mode.py``).
 #
@@ -1086,12 +1086,12 @@ def _relocate_basetemp_outside_operator_home(config) -> None:
     """Move pytest's basetemp out of the operator's platform-native Hermes home.
 
     Every per-test sandbox is ``<basetemp>/.../hermes_test``. ``get_default_hermes_root()``
-    prefers the platform-native home whenever ``ISKRA_HOME`` sits *under* it, so a basetemp
+    prefers the platform-native home whenever ``HERMES_HOME`` sits *under* it, so a basetemp
     inside ``~/.hermes`` (or ``%LOCALAPPDATA%\\hermes``, where ``TEMP`` commonly lives on
     Windows) turns the sandbox back into the live install and ``get_profile_dir("default")``
     writes fixtures over the operator's config.yaml / .env / MEMORY.md (#111101).
     """
-    from iskra_constants import _get_platform_default_hermes_home
+    from hermes_constants import _get_platform_default_hermes_home
 
     native = _get_platform_default_hermes_home().resolve()
     factory = config._tmp_path_factory
@@ -1105,7 +1105,7 @@ def _relocate_basetemp_outside_operator_home(config) -> None:
     # Hermes home). The repo is no escape either: the default install checks it
     # out *inside* the home (~/.hermes/hermes-agent). The relocated basetemp goes
     # into ONE prunable root outside the home, never loose into the operator's
-    # $HOME (123 ``iskra-pytest-basetemp-*`` dirs piled up there in a day, one per
+    # $HOME (123 ``hermes-pytest-basetemp-*`` dirs piled up there in a day, one per
     # test file the per-file runner spawned). It is removed when this pytest exits
     # and, for runs that were killed before that, swept once it is 24h idle.
     safe = Path(tempfile.mkdtemp(prefix="b-", dir=_pytest_disk_temp_root(native)))
@@ -1123,7 +1123,7 @@ def _pytest_disk_temp_root(native: Path) -> Path:
     one (``scripts/run_tests_parallel.py::_runner_scratch_root``), else a plain (not
     dot-prefixed — hidden-dir search tests would see every fixture as hidden) sibling of
     the native home. Entries idle for a day are swept on the way in."""
-    from iskra_constants_scratch import prune_idle_entries
+    from hermes_constants_scratch import prune_idle_entries
 
     if os.name != "nt" and os.path.isdir("/var/tmp"):  # no-tmp: ok — disk-backed FHS root
         root = Path("/var/tmp/hermes-pytest")  # no-tmp: ok — /var/tmp is disk-backed by FHS, never tmpfs
@@ -1141,7 +1141,7 @@ def _remove_relocated_basetemp(config) -> None:
 
 
 def _processes_with_hermes_home_under(roots) -> list[int]:
-    """PIDs (never this process) whose environment names a ``ISKRA_HOME`` inside one of *roots*.
+    """PIDs (never this process) whose environment names a ``HERMES_HOME`` inside one of *roots*.
 
     POSIX (psutil's exec-time environment; another user's processes are unreadable and skipped).
     Windows is out of scope: no leak observed there, and SIGTERM there is TerminateProcess.
@@ -1157,7 +1157,7 @@ def _processes_with_hermes_home_under(roots) -> list[int]:
         if proc.pid == me:
             continue
         try:
-            home = proc.environ().get("ISKRA_HOME")
+            home = proc.environ().get("HERMES_HOME")
         except (psutil.Error, OSError):
             continue
         if not home:
@@ -1174,7 +1174,7 @@ def _processes_with_hermes_home_under(roots) -> list[int]:
 def _reap_session_hermes_processes(config) -> list[int]:
     """SIGTERM every process still running against a Hermes home this session created.
 
-    Tests that run a real ``iskra chat -q`` child get a grandchild ``gateway run`` (detached, own
+    Tests that run a real ``hermes chat -q`` child get a grandchild ``gateway run`` (detached, own
     session) that no per-test subprocess patch can see, and pytest's tmp cleanup removes only
     directories: each one used to outlive the run at ~250 MB. The session basetemp and the session
     sandbox home bound exactly what this run created, so nothing else is ever signalled.
@@ -1183,7 +1183,7 @@ def _reap_session_hermes_processes(config) -> list[int]:
 
     factory = getattr(config, "_tmp_path_factory", None)
     # The basetemp pytest already created (never create one at teardown just to scan it).
-    roots = [getattr(config, "_hermes_relocated_basetemp", None), os.environ.get("ISKRA_TEST_SANDBOX_HOME"),
+    roots = [getattr(config, "_hermes_relocated_basetemp", None), os.environ.get("HERMES_TEST_SANDBOX_HOME"),
              getattr(factory, "_basetemp", None)]
     pids = _processes_with_hermes_home_under(roots)
     for pid in pids:
@@ -1410,7 +1410,7 @@ def _audio_playback_guard(request, monkeypatch):
     """Stub TTS synthesis + speaker playback for every test.
 
     See the block comment above for the incident this closes. Defence in
-    depth behind ``_ISKRA_BEHAVIORAL_VARS``: the env blanking stops the flag
+    depth behind ``_HERMES_BEHAVIORAL_VARS``: the env blanking stops the flag
     leaking *between* tests, this stops the speakers ever opening even when a
     test sets the flag *itself* (which the ``voice.toggle`` RPC handler does,
     by writing ``os.environ`` directly).
@@ -1426,7 +1426,7 @@ def _audio_playback_guard(request, monkeypatch):
         return
 
     try:
-        import iskra_cli.voice as _voice
+        import hermes_cli.voice as _voice
     except Exception:
         # Optional audio deps missing — nothing importable to speak with.
         yield
@@ -1459,7 +1459,7 @@ def _audio_playback_guard(request, monkeypatch):
 # verdicts followed whatever those services (or a filtering DNS resolver) answered that day.
 #
 # Serve what a test needs from a fixture instead: a server on 127.0.0.1, a stubbed
-# transport (tests/iskra_cli/anon_portal.py routes httpx at a fake Portal), a seeded
+# transport (tests/hermes_cli/anon_portal.py routes httpx at a fake Portal), a seeded
 # cache, or a patched resolver seam (``utils.url_safety._getaddrinfo`` for the SSRF
 # guards). Address literals resolve without a lookup and stay allowed. Live canaries opt
 # in with ``@pytest.mark.live``, the PM tests that download real toolchains and wheels on
@@ -1606,20 +1606,20 @@ def _moa_caches_isolated():
 # deployment review caught in pm/plugins_state.py), and (b) imports freezing
 # real-home paths before fixtures run. The kanban guard (#69283) covers one
 # subsystem; this covers EVERY file operation: any open()/mkdir/stat-family
-# call resolving under the REAL iskra root fails the test immediately
+# call resolving under the REAL hermes root fails the test immediately
 # with a message naming the path — reads AND writes (a read of production
 # state is as much a leak as a write: it drags fixture rows and real config
 # into test assertions).
 #
 # The real root is captured at conftest import (pre-sandbox), honoring a
-# genuinely-custom pre-set ISKRA_HOME exactly like the kanban deny-list
+# genuinely-custom pre-set HERMES_HOME exactly like the kanban deny-list
 # (_hermes_home_points_at_production governs which values count).
-_REAL_ISKRA_ROOT_CANDIDATES: list[Path] = []
+_REAL_HERMES_ROOT_CANDIDATES: list[Path] = []
 
 
 def _capture_real_hermes_root() -> list[Path]:
     """The real root(s) to refuse: the default ~/.hermes plus a pre-sandbox
-    custom ISKRA_HOME when one was set. Both are guarded — the default
+    custom HERMES_HOME when one was set. Both are guarded — the default
     because hardcoded restatements hit it; the custom one because
     deployment-shaped tests (Docker /opt/data) must not touch the operator's
     real custom root either."""
@@ -1641,14 +1641,14 @@ def _capture_real_hermes_root() -> list[Path]:
                 roots.append(win_root)
         except Exception:
             pass
-    if _PRE_SANDBOX_ISKRA_HOME and not _hermes_home_points_at_production(
-        _PRE_SANDBOX_ISKRA_HOME
+    if _PRE_SANDBOX_HERMES_HOME and not _hermes_home_points_at_production(
+        _PRE_SANDBOX_HERMES_HOME
     ):
         try:
-            custom = Path(_PRE_SANDBOX_ISKRA_HOME).expanduser().resolve()
+            custom = Path(_PRE_SANDBOX_HERMES_HOME).expanduser().resolve()
             # The live session sandbox is test-owned, never a guarded root
-            # (a re-imported conftest body sees it as _PRE_SANDBOX_ISKRA_HOME).
-            sandbox = os.environ.get("ISKRA_TEST_SANDBOX_HOME", "")
+            # (a re-imported conftest body sees it as _PRE_SANDBOX_HERMES_HOME).
+            sandbox = os.environ.get("HERMES_TEST_SANDBOX_HOME", "")
             if sandbox and custom == Path(sandbox).expanduser().resolve():
                 return roots
             if custom not in roots:
@@ -1658,11 +1658,11 @@ def _capture_real_hermes_root() -> list[Path]:
     return roots
 
 
-_REAL_ISKRA_ROOT_CANDIDATES = _capture_real_hermes_root()
+_REAL_HERMES_ROOT_CANDIDATES = _capture_real_hermes_root()
 # Captured before any test can patch sys.platform, HOME or XDG_*: a test that runs the real
 # GUI uninstall or update swap would otherwise delete the developer's own Hermes app. Only the
 # ones present (none on CI runners, so the guard costs nothing there), each literal and resolved.
-from iskra_cli.gui_uninstall import packaged_gui_app_paths
+from hermes_cli.gui_uninstall import packaged_gui_app_paths
 
 _REAL_INSTALLED_GUI_APPS = sorted({
     os.path.normcase(form) for app in packaged_gui_app_paths() if os.path.lexists(app)
@@ -1683,8 +1683,8 @@ def _forbid_real_user_path_writes(monkeypatch):
     def refuse(*_args, **_kwargs):
         raise AssertionError("TEST BUG: write to the real Windows User PATH (HKCU\\Environment)")
 
-    monkeypatch.setattr("iskra_cli._launchers._register_windows_user_path", refuse)
-    monkeypatch.setattr("iskra_cli._install_repair._write_user_path_raw", refuse)
+    monkeypatch.setattr("hermes_cli._launchers._register_windows_user_path", refuse)
+    monkeypatch.setattr("hermes_cli._install_repair._write_user_path_raw", refuse)
 
 
 @pytest.fixture(autouse=True)
@@ -1698,7 +1698,7 @@ def _forbid_real_hermes_home_io(monkeypatch, request):
         return
     from tests.home_io_guard import HomeIOGuard
 
-    HomeIOGuard(lambda: _REAL_ISKRA_ROOT_CANDIDATES, lambda: _REAL_INSTALLED_GUI_APPS).install(monkeypatch)
+    HomeIOGuard(lambda: _REAL_HERMES_ROOT_CANDIDATES, lambda: _REAL_INSTALLED_GUI_APPS).install(monkeypatch)
 
 
 @pytest.fixture

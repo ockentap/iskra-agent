@@ -51,7 +51,7 @@ def _response(tool_calls=None):
 def home(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     (home / "skills").mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     reset_skill_view_dedup()
     yield home
     reset_skill_view_dedup()

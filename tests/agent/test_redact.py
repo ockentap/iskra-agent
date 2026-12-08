@@ -11,8 +11,8 @@ from agent.redact import mask_secret, redact_cdp_url, redact_sensitive_text, Red
 
 @pytest.fixture(autouse=True)
 def _ensure_redaction_enabled(monkeypatch):
-    """Ensure ISKRA_REDACT_SECRETS is not disabled by prior test imports."""
-    monkeypatch.delenv("ISKRA_REDACT_SECRETS", raising=False)
+    """Ensure HERMES_REDACT_SECRETS is not disabled by prior test imports."""
+    monkeypatch.delenv("HERMES_REDACT_SECRETS", raising=False)
     # Also patch the module-level snapshot so it reflects the cleared env var
     monkeypatch.setattr("agent.redact._REDACT_ENABLED", True)
 
@@ -1326,12 +1326,12 @@ class TestTerminalOutputRedaction:
             ),
             ("sed -n '1,20p' ~/.zprofile", "api_key: zprofileSecret789", "zprofileSecret789"),
             (
-                'cat "$ISKRA_HOME/config.yaml"',
+                'cat "$HERMES_HOME/config.yaml"',
                 "SERVICE_TOKEN=variablePathSecret123456789",
                 "variablePathSecret123456789",
             ),
             (
-                'cat "${ISKRA_HOME}/config.yaml"',
+                'cat "${HERMES_HOME}/config.yaml"',
                 "SERVICE_TOKEN=variablePathSecret123456789",
                 "variablePathSecret123456789",
             ),
@@ -1532,7 +1532,7 @@ class TestSecretFileAssignmentRedaction:
 class TestHermesHomePathClassification:
     """``_is_secret_file_arg`` must see the RESOLVED Hermes home: a managed Windows home
     (``%LOCALAPPDATA%\\hermes``) has no ``.hermes`` segment and a resolved path never spells
-    ``$ISKRA_HOME``, so the literal test alone classified its ``config.yaml`` as ordinary YAML."""
+    ``$HERMES_HOME``, so the literal test alone classified its ``config.yaml`` as ordinary YAML."""
 
     def test_resolved_home_config_is_secret_bearing_but_project_config_is_not(self, tmp_path, monkeypatch):
         from agent import file_safety
@@ -1747,7 +1747,7 @@ class TestRedactForEgress:
 
 
 class TestWebappLaunchLinks:
-    """``iskra webapp`` prints a link that signs a browser in as the user: one with the gateway's
+    """``hermes webapp`` prints a link that signs a browser in as the user: one with the gateway's
     browser credential after ``#hermes-session=`` (what older gateways printed on macOS), or a one-use
     launch ticket after ``/webapp/launch#ticket=``. Either opens the user's Hermes until it is spent or
     replaced, so when Hermes runs the command through its terminal tool neither reaches the transcript.
@@ -1759,7 +1759,7 @@ class TestWebappLaunchLinks:
         from agent.redact import redact_terminal_output
 
         link = "http://127.0.0.1:9120/?profile=work#hermes-session=" + self.CREDENTIAL
-        out = redact_terminal_output(f"Open this link in your browser:\n  {link}\n", "iskra webapp")
+        out = redact_terminal_output(f"Open this link in your browser:\n  {link}\n", "hermes webapp")
         assert self.CREDENTIAL not in out
         assert "http://127.0.0.1:9120/?profile=work#hermes-session=" in out
 
@@ -1767,13 +1767,13 @@ class TestWebappLaunchLinks:
         from agent.redact import redact_terminal_output
 
         link = "http://127.0.0.1:9120/webapp/launch#ticket=" + self.CREDENTIAL + "&query=%3Fprofile%3Dwork"
-        out = redact_terminal_output(f"Open this one-use link:\n  {link}\n", "iskra webapp --no-open")
+        out = redact_terminal_output(f"Open this one-use link:\n  {link}\n", "hermes webapp --no-open")
         assert self.CREDENTIAL not in out
         assert "http://127.0.0.1:9120/webapp/launch#ticket=" in out and "&query=%3Fprofile%3Dwork" in out
         assert self.CREDENTIAL not in redact_sensitive_text(link)
 
     def test_code_that_builds_such_a_link_is_left_alone(self):
-        source = "target.hash = `iskra-session=${token}`\nconst FRAGMENT_KEY = 'hermes-session'\n"
+        source = "target.hash = `hermes-session=${token}`\nconst FRAGMENT_KEY = 'hermes-session'\n"
         assert redact_sensitive_text(source, code_file=True) == source
 
 
@@ -1854,7 +1854,7 @@ class TestFlagAndKeyShapedCredentials:
         "      --secret stringArray      Secret file to expose to the build",
         "mysql [options] --password db_name",
         "--password[=password], -p[password]: use --password= or -p",
-        "iskra auth add openrouter --api-key sk-or-v1-xxx   # Add API key",
+        "hermes auth add openrouter --api-key sk-or-v1-xxx   # Add API key",
         "For auth use `redis://:<password>@host:6379` or `redis://:${REDIS_PASSWORD}@host`.",
         "this.primaryKey = model.idField;\ndt.PrimaryKey = new DataColumn[] { dt.Columns[0] };",
         "var creds = new Creds { AccountKey = settings.StorageAccountKey };",

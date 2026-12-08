@@ -27,7 +27,7 @@ _CHILD = textwrap.dedent("""
 
     sys.path.insert(0, sys.argv[1])
     import providers
-    from iskra_constants import get_process_hermes_home
+    from hermes_constants import get_process_hermes_home
     from providers import get_provider_profile
     from providers import plugin_reload
 
@@ -59,7 +59,7 @@ _CHILD = textwrap.dedent("""
     for line in sys.stdin:
         command = json.loads(line)
         if command["op"] == "update":
-            from iskra_cli.plugins import PluginManager
+            from hermes_cli.plugins import PluginManager
             PluginManager().discover_and_load(force=True)
             after = get_provider_profile("snapshot-demo")
             result = location(after)
@@ -114,7 +114,7 @@ def installation(tmp_path):
 @contextmanager
 def _provider_process(home: Path, os_temp: Path, stderr_path: Path):
     env = hermes_child_env(
-        ("PATH",), HOME=str(home), ISKRA_HOME=str(home), ISKRA_RUNTIME_DIR=str(home / "tools"),
+        ("PATH",), HOME=str(home), HERMES_HOME=str(home), HERMES_RUNTIME_DIR=str(home / "tools"),
         TMPDIR=str(os_temp), TMP=str(os_temp), TEMP=str(os_temp), LANG="C.UTF-8", TZ="UTC",
     )
     for key in ("SYSTEMROOT", "USERPROFILE", "LOCALAPPDATA"):

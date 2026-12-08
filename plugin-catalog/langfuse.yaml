@@ -32,5 +32,5 @@ capabilities:
     - subagent_stop
   provides_middleware: []
   requires_env:
-    - ISKRA_LANGFUSE_PUBLIC_KEY
-    - ISKRA_LANGFUSE_SECRET_KEY
+    - HERMES_LANGFUSE_PUBLIC_KEY
+    - HERMES_LANGFUSE_SECRET_KEY

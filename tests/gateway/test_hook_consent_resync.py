@@ -13,8 +13,8 @@ from tests.waiting import async_wait_until
 
 
 def _hooks_in(home: Path) -> list:
-    from iskra_cli.plugins import get_plugin_manager
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_cli.plugins import get_plugin_manager
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     token = set_hermes_home_override(str(home))
     try:
         return [cb for cb in get_plugin_manager()._hooks.get("pre_tool_call", [])
@@ -24,7 +24,7 @@ def _hooks_in(home: Path) -> list:
 
 
 def _approve(home: Path, command: str, approve: bool) -> None:
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     token = set_hermes_home_override(str(home))
     try:
         shell_hooks._record_approval("pre_tool_call", command) if approve else shell_hooks.revoke(command)
@@ -38,8 +38,8 @@ async def test_consent_change_registers_and_revokes_hook_without_restart(tmp_pat
     launch = tmp_path / ".hermes"
     profile = launch / "profiles" / "guarded"
     profile.mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(launch))
-    monkeypatch.delenv("ISKRA_ACCEPT_HOOKS", raising=False)
+    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.delenv("HERMES_ACCEPT_HOOKS", raising=False)
     shell_hooks.reset_for_tests()
     command = str(tmp_path / "guard.sh")
     hook_cfg = f"hooks:\n  pre_tool_call:\n    - command: {command}\n      fail_closed: true\n"

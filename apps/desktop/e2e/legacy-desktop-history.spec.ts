@@ -23,9 +23,9 @@ test('pre-cutover Desktop conversations remain visible and open across profiles'
   test.setTimeout(300_000)
   const sandbox = createSandbox('legacy-desktop-history')
   const mock = await startMockServer()
-  const python = process.env.ISKRA_DESKTOP_PYTHON!
+  const python = process.env.HERMES_DESKTOP_PYTHON!
   const root = path.resolve(import.meta.dirname, '../../..')
-  const env = buildAppEnv(sandbox, { ISKRA_DESKTOP_PYTHON: python, TIRITH_ENABLED: 'false' })
+  const env = buildAppEnv(sandbox, { HERMES_DESKTOP_PYTHON: python, TIRITH_ENABLED: 'false' })
   const multiplex = process.env.E2E_MULTIPLEX === '1'
   writeMockProviderConfig(sandbox.hermesHome, mock.url, undefined, multiplex ? 'gateway:\n  multiplex_profiles: true\n' : undefined)
   writeEnvFile(sandbox.hermesHome)
@@ -49,7 +49,7 @@ def seed(home, rows, profile):
             store.messages.append(r['id'], NewMessage(role='user', content='Historical question ' + r['id']))
             store.messages.append(r['id'], NewMessage(role='assistant', content='Historical answer ' + r['id']))
 
-home = Path(os.environ['ISKRA_HOME'])
+home = Path(os.environ['HERMES_HOME'])
 seed(home, json.loads(sys.argv[1]), 'default')
 seed(home / 'profiles' / 'developer', [{'id': sys.argv[2], 'source': 'desktop', 'userId': None}], 'developer')
 `, JSON.stringify(ROWS), NAMED_ROW], { cwd: root, env: { ...env, PYTHONPATH: root }, encoding: 'utf8' })
@@ -59,7 +59,7 @@ seed(home / 'profiles' / 'developer', [{'id': sys.argv[2], 'source': 'desktop', 
   // One cron job in each profile's own store, for the all-profiles cron list.
   for (const [home, name] of [[sandbox.hermesHome, 'default-job'], [named, 'developer-job']]) {
     const job = spawnSync(python, ['-c', 'import sys\nfrom cron.jobs import create_job\ncreate_job("e2e", "every 1h", name=sys.argv[1])', name], {
-      cwd: root, env: { ...env, ISKRA_HOME: home, PYTHONPATH: root }, encoding: 'utf8'
+      cwd: root, env: { ...env, HERMES_HOME: home, PYTHONPATH: root }, encoding: 'utf8'
     })
 
     expect(job.status, job.stderr).toBe(0)
@@ -69,7 +69,7 @@ seed(home / 'profiles' / 'developer', [{'id': sys.argv[2], 'source': 'desktop', 
   // from the newest state.db, which here is the named profile's.
   fs.writeFileSync(path.join(sandbox.userDataDir, 'active-profile.json'), JSON.stringify({ profile: 'default' }))
   let app: Awaited<ReturnType<typeof launchDesktop>>['app'] | undefined
-  const evidence = process.env.ISKRA_E2E_EVIDENCE || path.join(sandbox.root, 'evidence')
+  const evidence = process.env.HERMES_E2E_EVIDENCE || path.join(sandbox.root, 'evidence')
   fs.mkdirSync(evidence, { recursive: true })
   const results: Record<string, { listed: boolean; opened: boolean; error?: string }> = {}
   let probes: Record<string, unknown> = {}
@@ -257,7 +257,7 @@ owned=[]
 for p in psutil.process_iter():
     if p.pid==os.getpid(): continue
     try:
-        if os.path.realpath(p.environ().get('ISKRA_HOME') or os.sep)==home:
+        if os.path.realpath(p.environ().get('HERMES_HOME') or os.sep)==home:
             owned.append(p);p.terminate()
     except (psutil.NoSuchProcess,psutil.AccessDenied): pass
 _,alive=psutil.wait_procs(owned,timeout=5)

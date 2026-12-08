@@ -133,9 +133,9 @@ def _delegation_model_not_found_notice(results) -> list[str] | None:
         f'"{model}" was rejected by provider "{provider}" '
         "(HTTP 400: not a valid model ID).",
         "Every task in this batch failed for this reason before doing any work.",
-        "Check Settings → Advanced → Subagent Model (or: iskra config get delegation.model)."]
+        "Check Settings → Advanced → Subagent Model (or: hermes config get delegation.model)."]
     with suppress(Exception):
-        from iskra_cli.fallback_config import get_fallback_chain
+        from hermes_cli.fallback_config import get_fallback_chain
         if not get_fallback_chain(config):
             lines.append("No fallback chain is configured, so no failover was attempted.")
     return lines

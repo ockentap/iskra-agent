@@ -1,6 +1,6 @@
 /**
  * The plugin authoring contract. A plugin is a file that default-exports a
- * `IskraPlugin`; it never touches the registry directly — it receives a
+ * `HermesPlugin`; it never touches the registry directly — it receives a
  * scoped `PluginContext` whose `register` auto-tags provenance
  * (`source: 'plugin:<id>'`) and namespaces the contribution id
  * (`<id>:<localId>`), so authors write plain contributions and collisions
@@ -192,7 +192,7 @@ export interface PluginContext {
   i18n: PluginI18n
 }
 
-export interface IskraPlugin {
+export interface HermesPlugin {
   /** Stable slug — becomes the `plugin:<id>` source and the id namespace. */
   id: string
   /** Human name for settings / about UI. */
@@ -362,7 +362,7 @@ function createPluginLifetime(track: (dispose: () => void) => () => void) {
 }
 
 /** The declared capabilities of a plugin export, strings only. */
-export function declaredCapabilities(plugin: Pick<IskraPlugin, 'capabilities'>): string[] {
+export function declaredCapabilities(plugin: Pick<HermesPlugin, 'capabilities'>): string[] {
   return Array.isArray(plugin.capabilities)
     ? plugin.capabilities.filter((entry): entry is string => typeof entry === 'string')
     : []
@@ -407,4 +407,4 @@ export function createPluginContext(
 }
 
 // Backwards-compatible alias for plugins compiled against the old interface name.
-export type HermesPlugin = IskraPlugin;
+export type HermesPlugin = HermesPlugin;

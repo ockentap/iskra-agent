@@ -7,7 +7,7 @@ import logging
 
 from agent.chat_completion_helpers import _log_fallback_activated
 from agent.error_classifier import FailoverReason, classify_api_error
-from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
 
 class _StatusError(Exception):
@@ -48,7 +48,7 @@ def test_billing_fallback_warning_names_failing_profile_and_remedy(tmp_path, cap
         warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
         assert len(warnings) == 1
         seen[name] = warnings[0].getMessage()
-    assert "Profile alpha:" in seen["alpha"] and "iskra -p alpha model" in seen["alpha"]
+    assert "Profile alpha:" in seen["alpha"] and "hermes -p alpha model" in seen["alpha"]
     assert "Profile beta:" in seen["beta"] and "alpha" not in seen["beta"]
     for text in seen.values():
         assert "z-ai/glm-5.2" in text and "free/model" in text

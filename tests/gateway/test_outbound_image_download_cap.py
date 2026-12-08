@@ -57,7 +57,7 @@ class _ChunkedImage(BaseHTTPRequestHandler):
 
 @pytest.fixture
 def image_host():
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     from utils import url_safety
 
     (get_hermes_home() / "config.yaml").write_text(

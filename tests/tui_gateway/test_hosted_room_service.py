@@ -621,7 +621,7 @@ def test_same_thread_followup_migrates_and_delivers_committed_peer_reply(
     service.send(
         room_id="room-1",
         event_id="user-2",
-        payload={"text": "@iskra continue", "thread_id": "thread-1"},
+        payload={"text": "@hermes continue", "thread_id": "thread-1"},
     )
     _wait_for(lambda: len(service.rpc.prompts) == 2)
     assert service.stop(timeout=5.0)
@@ -629,7 +629,7 @@ def test_same_thread_followup_migrates_and_delivers_committed_peer_reply(
     profile, prompt = service.rpc.prompts[1]
     assert profile == "default"
     assert "@ops: reply from ops" in prompt
-    assert "User (user): @iskra continue" in prompt
+    assert "User (user): @hermes continue" in prompt
 
 
 def test_active_same_thread_followup_waits_for_current_task(tmp_path: Path, store):
@@ -656,7 +656,7 @@ def test_active_same_thread_followup_waits_for_current_task(tmp_path: Path, stor
     service.send(
         room_id="room-1",
         event_id="user-2",
-        payload={"text": "@iskra follow up", "thread_id": "thread-1"},
+        payload={"text": "@hermes follow up", "thread_id": "thread-1"},
     )
     assert len(service.rpc.prompts) == 1
     service.rpc.release_first.set()
@@ -669,7 +669,7 @@ def test_active_same_thread_followup_waits_for_current_task(tmp_path: Path, stor
         )
     )
     assert service.stop(timeout=5.0)
-    assert "User (user): @iskra follow up" in service.rpc.prompts[1][1]
+    assert "User (user): @hermes follow up" in service.rpc.prompts[1][1]
 
 
 def test_thread_transcript_prunes_committed_message_and_settlement_together(
@@ -723,7 +723,7 @@ def test_thread_transcript_prunes_committed_message_and_settlement_together(
 
 
 def test_service_derives_room_deadline_from_agent_timeout(tmp_path: Path, monkeypatch, store):
-    monkeypatch.setenv("ISKRA_AGENT_TIMEOUT", "90")
+    monkeypatch.setenv("HERMES_AGENT_TIMEOUT", "90")
 
     service = HostedRoomService(_server(), store=store, placement="profile")
 
@@ -1922,10 +1922,10 @@ def test_peer_recovery_replays_the_same_execution_generation(tmp_path: Path, sto
 
 
 def test_local_profiles_skips_delete_tombstones_and_dot_dirs(tmp_path: Path, store):
-    """`iskra profile delete` leaves ``profiles/.deleted/<name>``; neither the tombstone dir, a
+    """`hermes profile delete` leaves ``profiles/.deleted/<name>``; neither the tombstone dir, a
     tombstoned profile, nor a marker-less cron shell is a roster member (#106847: ``.deleted``
     failed validate_roster every cycle; #99392: side-effect dirs listed as bots)."""
-    from iskra_constants import mark_named_profile_deleted
+    from hermes_constants import mark_named_profile_deleted
 
     profiles = tmp_path / "profiles"
     (profiles / "ops").mkdir(parents=True)

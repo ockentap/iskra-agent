@@ -9,7 +9,7 @@ import pytest
 from gateway.config import GatewayConfig, PlatformConfig
 from gateway.profile_routing import ProfileRoute
 from gateway.run import GatewayRunner
-from iskra_constants import get_hermes_home
+from hermes_constants import get_hermes_home
 from plugins.platforms.telegram.adapter import TelegramAdapter
 from tests.gateway.test_telegram_documents import _make_document, _make_message, _make_update
 
@@ -23,8 +23,8 @@ async def test_inbound_cache_failure_keeps_owner_policy_and_context(
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     root = tmp_path / ".hermes"
     root.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(root))
-    monkeypatch.setenv("ISKRA_MANAGED_DIR", str(tmp_path / "managed"))
+    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("HERMES_MANAGED_DIR", str(tmp_path / "managed"))
     (root / "config.yaml").write_text(json.dumps({"display": {"suppress_warning_notifications": ambient}}))
     for name, value in (("a", setting), ("b", not bool(setting))):
         home = root / "profiles" / name

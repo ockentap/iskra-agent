@@ -119,7 +119,7 @@ class _StreamingAiohttpSession:
 def _discord_entry():
     """Return the live Discord PlatformEntry, importing lazily so plugin
     discovery is forced exactly once and patches survive across tests."""
-    from iskra_cli.plugins import discover_plugins
+    from hermes_cli.plugins import discover_plugins
     from gateway.platform_registry import platform_registry
     discover_plugins()
     return platform_registry.get("discord")
@@ -169,7 +169,7 @@ class _patch_discord_sender:
 def _slack_entry():
     """Return the live Slack PlatformEntry, importing lazily so plugin
     discovery is forced exactly once and patches survive across tests."""
-    from iskra_cli.plugins import discover_plugins
+    from hermes_cli.plugins import discover_plugins
     from gateway.platform_registry import platform_registry
     discover_plugins()
     return platform_registry.get("slack")
@@ -324,8 +324,8 @@ class TestSendMessageTool:
         # not auto-accepted by the trust window. (Recency trust is covered
         # in test_platform_base.py. The public default flipped to non-strict
         # in 2026-05; this test pins strict on explicitly.)
-        monkeypatch.setenv("ISKRA_MEDIA_DELIVERY_STRICT", "1")
-        monkeypatch.setenv("ISKRA_MEDIA_TRUST_RECENT_FILES", "0")
+        monkeypatch.setenv("HERMES_MEDIA_DELIVERY_STRICT", "1")
+        monkeypatch.setenv("HERMES_MEDIA_TRUST_RECENT_FILES", "0")
         config, telegram_cfg = _make_config()
         secret = tmp_path / "secret.pdf"
         secret.write_bytes(b"%PDF secret")
@@ -361,11 +361,11 @@ class TestSendMessageTool:
 
     def test_missing_media_is_reported_to_the_caller_and_hermes_send_exits_nonzero(self, tmp_path, monkeypatch):
         """#115908: a MEDIA path that does not exist on the host was dropped with only a host-side
-        warning while ``iskra send`` printed success:true and exited 0. The surviving attachment is
+        warning while ``hermes send`` printed success:true and exited 0. The surviving attachment is
         still sent; the payload names the drop and the CLI exit code follows it."""
-        from iskra_cli.send_cmd import _emit_result
+        from hermes_cli.send_cmd import _emit_result
 
-        monkeypatch.setenv("ISKRA_MEDIA_DELIVERY_STRICT", "0")
+        monkeypatch.setenv("HERMES_MEDIA_DELIVERY_STRICT", "0")
         config, telegram_cfg = _make_config()
         report = tmp_path / "report.pdf"
         report.write_bytes(b"%PDF report")
@@ -529,13 +529,13 @@ class TestSendToPlatformChunking:
     def test_signal_long_message_is_chunked(self, monkeypatch):
         """Standalone Signal sends split at the adapter's 8000-char limit.
 
-        The standalone path (iskra send / cron / MCP) speaks raw JSON-RPC via
+        The standalone path (hermes send / cron / MCP) speaks raw JSON-RPC via
         _send_signal and bypasses SignalAdapter.send(), so the shared
         truncate_message() pass in _send_to_platform must know Signal's limit
         (regression for #67279 / #57929 — long sends were rejected whole).
         """
         from plugins.platforms.signal.adapter import MAX_MESSAGE_LENGTH as SIGNAL_MAX
-        from iskra_cli.plugins import discover_plugins
+        from hermes_cli.plugins import discover_plugins
         from gateway.platform_registry import platform_registry
 
         sent = []
@@ -1497,8 +1497,8 @@ class _FakePlatform:
 class TestSendViaAdapterStandaloneFallback:
     """Coverage for the out-of-process plugin-platform send path.
 
-    When the gateway runner is not in this process (e.g. ``iskra cron``
-    runs separately from ``iskra gateway``), ``_send_via_adapter`` should
+    When the gateway runner is not in this process (e.g. ``hermes cron``
+    runs separately from ``hermes gateway``), ``_send_via_adapter`` should
     fall through to the plugin's ``standalone_sender_fn`` registered on
     its ``PlatformEntry``.  Without the hook, the existing error string
     is returned (with a more helpful tail).
@@ -1587,7 +1587,7 @@ class TestSendViaAdapterStandaloneFallback:
             return {"success": True, "platform": "fakeplatform", "chat_id": chat_id}
 
         monkeypatch.setattr("gateway.run._gateway_runner_ref", lambda: None)
-        monkeypatch.setattr("iskra_cli.plugins.discover_plugins",
+        monkeypatch.setattr("hermes_cli.plugins.discover_plugins",
                             lambda *a, **k: platform_registry.register(self._make_entry(send)))
         try:
             result = await _send_via_adapter(_FakePlatform("fakeplatform"), SimpleNamespace(extra={}), "chat-1", "hi")
@@ -1655,7 +1655,7 @@ def test_not_configured_error_names_resolved_home_and_consulted_sources(tmp_path
     home.mkdir(parents=True)
     (home / ".env").write_text("FIRECRAWL_API_KEY=x\n", encoding="utf-8")
     (home / "config.yaml").write_text("platforms:\n  discord:\n    enabled: false\n", encoding="utf-8")
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.delenv("DISCORD_BOT_TOKEN", raising=False)
 
     _, _, _, err = _resolve_platform_config("discord", GatewayConfig())
@@ -1666,7 +1666,7 @@ def test_not_configured_error_names_resolved_home_and_consulted_sources(tmp_path
 
 
 def test_not_configured_error_names_default_root_gateway_and_secret_sources(tmp_path, monkeypatch):
-    """Under ``ISKRA_HOME=<root>/profiles/<p>`` the error says a live gateway from the default root has the
+    """Under ``HERMES_HOME=<root>/profiles/<p>`` the error says a live gateway from the default root has the
     platform connected (its credentials never came from this profile's ``.env``) and lists external secret
     sources by name only (#114272 step 5)."""
     import json
@@ -1683,7 +1683,7 @@ def test_not_configured_error_names_default_root_gateway_and_secret_sources(tmp_
     (profile / ".env").write_text("FIRECRAWL_API_KEY=x\n", encoding="utf-8")
     (profile / "config.yaml").write_text(
         "secrets:\n  bitwarden:\n    enabled: false\n    session_token: SECRET-VALUE\n", encoding="utf-8")
-    monkeypatch.setenv("ISKRA_HOME", str(profile))
+    monkeypatch.setenv("HERMES_HOME", str(profile))
     monkeypatch.delenv("DISCORD_BOT_TOKEN", raising=False)
 
     _, _, _, err = _resolve_platform_config("discord", GatewayConfig())

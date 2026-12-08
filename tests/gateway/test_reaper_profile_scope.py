@@ -4,7 +4,7 @@ import threading
 from types import SimpleNamespace
 
 from gateway.run_agent_cache import GatewayAgentCacheMixin
-from iskra_constants import (
+from hermes_constants import (
     get_hermes_home,
     reset_hermes_home_override,
     set_hermes_home_override,
@@ -41,7 +41,7 @@ def test_interrupt_reaper_keeps_served_profile_home(tmp_path, monkeypatch):
     served_home = tmp_path / "served"
     launch_home.mkdir()
     served_home.mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(launch_home))
+    monkeypatch.setenv("HERMES_HOME", str(launch_home))
 
     seen_homes = []
     reaped = threading.Event()

@@ -36,7 +36,7 @@ async def _authority(home, monkeypatch, answer):
     from gateway.session_authority import LiveSession, initialize_session_authority
 
     home.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setenv('ISKRA_HOME', str(home))
+    monkeypatch.setenv('HERMES_HOME', str(home))
     store = SessionStore(home / 'sessions', GatewayConfig())
     runner = SimpleNamespace(_session_db=store.persistence, session_store=store, _draining=False,
                              _handle_message=answer, _adapter_for_source=lambda source: None)

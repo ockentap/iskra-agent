@@ -72,7 +72,7 @@ async def dispatch_group_control(connection, method, params):
     home = Path(authority.profile_id)
     if _store(authority).scope != await asyncio.to_thread(profile_scope, home=home):
         raise AuthorityRefusal('profile_mismatch')
-    from iskra_cli.profiles import profile_matches_home
+    from hermes_cli.profiles import profile_matches_home
     profile = params.get('profile')
     if profile is not None and not isinstance(profile, str):
         raise AuthorityRefusal('invalid_params')
@@ -427,8 +427,8 @@ def _sibling_sessions(authority, reader):
 def _profiles(authority, actor, home, params, siblings=()):
     """The Bots roster: this profile's row, then every profile it can name. ``siblings`` is
     ``_roster_siblings``' snapshot; a sibling with a reader carries the same session fields."""
-    from iskra_cli.profiles import _profile_info
-    import iskra_yaml as yaml
+    from hermes_cli.profiles import _profile_info
+    import hermes_yaml as yaml
     include_sessions = params.get('include_sessions', True)
     if type(include_sessions) is not bool:
         raise AuthorityRefusal('invalid_params')
@@ -489,7 +489,7 @@ def _profiles(authority, actor, home, params, siblings=()):
     # (RT-38): a host running one gateway per profile serves no siblings, and Desktop drops every
     # union agent the active source leaves out, so a default-only answer hid the other bots.
     # Metadata only, like any discovery above.
-    from iskra_cli.profiles import _get_default_hermes_home
+    from hermes_cli.profiles import _get_default_hermes_home
     root = _get_default_hermes_home()
     if root.is_dir():
         discovered('default', root)
@@ -498,7 +498,7 @@ def _profiles(authority, actor, home, params, siblings=()):
     # ``install_id`` (same value as /api/status) lets a multi-connection client prove which
     # machine answered; the roster trace logged ``answered=-`` without it. It already returns
     # None for an unreadable root.
-    from iskra_cli.install_identity import get_install_id
+    from hermes_cli.install_identity import get_install_id
     return {'profiles': profiles, 'bot_mode_protocol': True, 'install_id': get_install_id() or ''}
 
 
@@ -528,8 +528,8 @@ def _lstat_key(path):
 
 
 def _named_profile_dirs():
-    from iskra_cli.profiles import _get_profiles_root, _iter_named_profile_dirs
-    from iskra_constants import _PROFILE_IDENTITY_MARKERS, profile_tombstone_path
+    from hermes_cli.profiles import _get_profiles_root, _iter_named_profile_dirs
+    from hermes_constants import _PROFILE_IDENTITY_MARKERS, profile_tombstone_path
     profiles_root = _get_profiles_root()
     try:
         with os.scandir(profiles_root) as entries:
@@ -580,7 +580,7 @@ def _ui_meta_revisions(meta):
 def _discovered_profile_meta(name, meta_path):
     """A sibling's parsed ``profile.yaml``, or ``{}``. One unreadable file (a legacy code page,
     bad YAML, a permission error) degrades that row to basic metadata; it never fails the roster."""
-    import iskra_yaml as yaml
+    import hermes_yaml as yaml
     try:
         raw = meta_path.read_bytes()
     except (FileNotFoundError, NotADirectoryError, IsADirectoryError):

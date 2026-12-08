@@ -24,7 +24,7 @@ import psutil
 import pytest
 
 from tests.waiting import wait_until
-from iskra_cli import process_identity
+from hermes_cli import process_identity
 from tui_gateway import server, slash_worker
 
 _REPO = Path(__file__).resolve().parents[2]
@@ -70,7 +70,7 @@ def _home(tmp_path: Path, name: str) -> dict:
     (home / ".hermes" / "config.yaml").write_text(
         "quick_commands:\n  linger:\n    type: exec\n    command: sleep 120\n", encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if not k.endswith("_API_KEY")}
-    env.update(HOME=str(home), ISKRA_HOME=str(home / ".hermes"), PYTHONPATH=str(_REPO))
+    env.update(HOME=str(home), HERMES_HOME=str(home / ".hermes"), PYTHONPATH=str(_REPO))
     return env
 
 
@@ -171,7 +171,7 @@ def test_main_arms_the_legacy_watchdog_then_imports_cli_before_runtime_prep(monk
     before an update still passes ``--parent-pid``; its death guard starts before the slow import."""
     events = []
 
-    class FakeIskraCLI:
+    class FakeHermesCLI:
         def __init__(self, **kwargs):
             events.append(("cli", kwargs["resume"]))
 
@@ -184,7 +184,7 @@ def test_main_arms_the_legacy_watchdog_then_imports_cli_before_runtime_prep(monk
 
         def exec_module(self, module):
             events.append(("cli-import",))
-            module.IskraCLI = FakeIskraCLI
+            module.HermesCLI = FakeHermesCLI
 
     # setitem first so teardown also removes the stub module the import below inserts.
     monkeypatch.setitem(sys.modules, "cli", None)

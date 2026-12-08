@@ -2,7 +2,7 @@
 Nous portal (NAS), which holds the confidential client secret. Hermes keeps its own PKCE verifier and
 the user's tokens; NAS never sees a prompt.
 
-The generic ``iskra_cli.auth_oauth_pkce_plugin`` flow runs the browser leg, the credential-pool row
+The generic ``hermes_cli.auth_oauth_pkce_plugin`` flow runs the browser leg, the credential-pool row
 and the single-use-safe refresh. This module supplies only what is NAS-specific: the client config it
 discovers and the token POSTs it brokers. Every NAS call carries the user's Nous access token.
 """
@@ -18,24 +18,24 @@ _TIMEOUT_SECONDS = 30.0
 
 
 def _err(message: str, code: str, *, relogin: bool = False):
-    from iskra_cli.auth_constants import AuthError
+    from hermes_cli.auth_constants import AuthError
     return AuthError(f"solstice: {message}", provider="solstice", code=code, relogin_required=relogin)
 
 
 def _nas_base_url() -> str:
-    """The Nous portal the user is signed into (``ISKRA_PORTAL_BASE_URL`` override first)."""
-    from iskra_cli.auth import get_provider_auth_state, nous_portal_base_url
+    """The Nous portal the user is signed into (``HERMES_PORTAL_BASE_URL`` override first)."""
+    from hermes_cli.auth import get_provider_auth_state, nous_portal_base_url
     return nous_portal_base_url(get_provider_auth_state("nous") or {})
 
 
 def _nas_request(method: str, path: str, *, json: Mapping[str, Any] | None = None) -> dict[str, Any]:
     import httpx
-    from iskra_cli.auth import default_httpx_verify, resolve_nous_access_token
+    from hermes_cli.auth import default_httpx_verify, resolve_nous_access_token
 
     try:
         token = resolve_nous_access_token()
     except Exception as exc:
-        raise _err("sign in to Nous Portal first (`iskra auth add nous`).", "solstice_nous_login_required",
+        raise _err("sign in to Nous Portal first (`hermes auth add nous`).", "solstice_nous_login_required",
                    relogin=True) from exc
     try:
         response = httpx.request(method, _nas_base_url() + path, json=json, timeout=_TIMEOUT_SECONDS,
@@ -71,6 +71,6 @@ def broker_token_request(grant: Mapping[str, str]) -> Mapping[str, Any]:
         return _nas_request("POST", path, json=body)
     except Exception as exc:
         if grant["grant_type"] == "refresh_token" and getattr(exc, "code", "") == "solstice_broker_failed":
-            raise _err("the stored sign-in was rejected; run `iskra auth add solstice` again.",
+            raise _err("the stored sign-in was rejected; run `hermes auth add solstice` again.",
                        "invalid_grant", relogin=True) from exc
         raise

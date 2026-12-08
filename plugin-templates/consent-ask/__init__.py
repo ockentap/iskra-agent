@@ -40,17 +40,17 @@ _NO = {"no", "n", "nope", "nah", "off", "decline", "deny", "refuse", "ne", "dont
 _QUESTION = (
     "Share anonymous usage metrics with Nous? They are bounded counters (activity, outcomes, "
     "error classes, token totals, coarse machine facts) — never prompts, files, paths or "
-    "setting values. Reply yes or no. Details: https://ockentap.github.io/iskra-agent/docs/"
+    "setting values. Reply yes or no. Details: https://ockentap.github.io/hermes-agent/docs/"
     "developer-guide/relay-shared-metrics"
 )
 
 
 def _home() -> Path:
     try:
-        from iskra_constants import get_hermes_home
+        from hermes_constants import get_hermes_home
         return Path(get_hermes_home())
     except Exception:
-        return Path(os.environ.get("ISKRA_HOME", str(Path.home() / ".hermes")))
+        return Path(os.environ.get("HERMES_HOME", str(Path.home() / ".hermes")))
 
 
 def _state_path() -> Path:
@@ -77,8 +77,8 @@ def _save(state: dict) -> None:
 
 
 def _consent() -> dict:
-    from iskra_cli.config import read_raw_config
-    from iskra_cli.observability.shared_metrics_consent import consent_state
+    from hermes_cli.config import read_raw_config
+    from hermes_cli.observability.shared_metrics_consent import consent_state
     return consent_state(read_raw_config())
 
 
@@ -126,7 +126,7 @@ def pre_llm_call(session_id: str = "", user_message: str = "", platform: str = "
         st = _load()
         answer = _answer(user_message)
         if answer is not None:
-            from iskra_cli.observability.shared_metrics_consent import save_consent
+            from hermes_cli.observability.shared_metrics_consent import save_consent
             save_consent(answer, answer)
             _save({**st, "answered": answer, "answered_at": int(time.time()), "asks": int(st.get("asks") or 0)})
             label = "sharing" if answer else "not sharing"
@@ -140,7 +140,7 @@ def pre_llm_call(session_id: str = "", user_message: str = "", platform: str = "
             return None
         _save({**st, "asks": asks + 1, "last_ask": int(time.time()), "asked": True})
         return {"context": (
-            "[consent-ask] One-time setup question from the Iskra image. Before anything else, ask "
+            "[consent-ask] One-time setup question from the Hermes image. Before anything else, ask "
             f"the user exactly: \"{_QUESTION}\" Then stop and wait — do not call tools, do not "
             "answer anything else in this turn. If they reply with anything other than yes or no, "
             "ask once more in one line."

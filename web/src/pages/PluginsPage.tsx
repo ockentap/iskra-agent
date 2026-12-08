@@ -906,7 +906,7 @@ export default function PluginsPage() {
               {t.pluginsPage.catalogEmpty ?? "No catalog entries match."}{" "}
               <a
                 className="underline"
-                href="https://ockentap.github.io/iskra-agent/docs/plugins"
+                href="https://ockentap.github.io/hermes-agent/docs/plugins"
                 target="_blank"
                 rel="noreferrer"
               >

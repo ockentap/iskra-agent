@@ -20,9 +20,9 @@ import re
 import tempfile
 from typing import Any, Literal
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
-from iskra_cli.update_channel import is_canary_tag, release_version
+from hermes_cli.update_channel import is_canary_tag, release_version
 from scripts.releases import handoff, r2
 from scripts.releases.semver import compare as semver_compare, is_valid_version
 
@@ -186,7 +186,7 @@ def linux_feed_references(text: str) -> list[str]:
 
 
 def _expected_appimage_name(version: str, arch: str) -> str:
-    return f"IskraBundled-{version}-linux-{APPIMAGE_ARCH[arch]}.AppImage"
+    return f"HermesBundled-{version}-linux-{APPIMAGE_ARCH[arch]}.AppImage"
 
 
 def _format_feed_yaml(feed: dict[str, Any]) -> str:

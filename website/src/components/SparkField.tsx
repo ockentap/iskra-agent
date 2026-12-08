@@ -15,7 +15,7 @@ type Ember = {
 const COLORS = ['#FFD166', '#FF9E2C', '#FF6B1A', '#FFE7A3', '#E8452A'];
 
 /**
- * A living field of rising embers — the "spark" in Iskra. Embers drift upward,
+ * A living field of rising embers — the "spark" in Hermes. Embers drift upward,
  * twinkle, and are born from the pointer so the hero answers the hand. Honors
  * prefers-reduced-motion (renders a single static scatter) and caps device
  * pixel ratio at 2. Cleans up every listener/observer/frame on unmount.

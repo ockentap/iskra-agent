@@ -56,12 +56,12 @@ a human in a browser.
    ```
 3. Select provider + model:
    ```bash
-   iskra config set model.provider actual
-   iskra config set model.default "MODEL_ID_FROM_DISCOVERY"
+   hermes config set model.provider actual
+   hermes config set model.default "MODEL_ID_FROM_DISCOVERY"
    ```
 4. Verify end-to-end:
    ```bash
-   iskra chat -Q -q "Reply with exactly: ACTUAL_OK" --provider actual -m MODEL_ID
+   hermes chat -Q -q "Reply with exactly: ACTUAL_OK" --provider actual -m MODEL_ID
    ```
 
 ### Local mode
@@ -79,12 +79,12 @@ a human in a browser.
    built-in provider into local no-auth mode automatically — no key needed:
    append `ACTUAL_BASE_URL=http://127.0.0.1:8080` to `~/.hermes/.env`, then:
    ```bash
-   iskra config set model.provider actual
-   iskra config set model.default "INSTALLED_MODEL_NAME"
+   hermes config set model.provider actual
+   hermes config set model.default "INSTALLED_MODEL_NAME"
    ```
 4. Verify (reduced toolset — see context-window pitfall below):
    ```bash
-   iskra chat -Q -q "Reply with exactly: LOCAL_OK" --provider actual -m INSTALLED_NAME -t file,web
+   hermes chat -Q -q "Reply with exactly: LOCAL_OK" --provider actual -m INSTALLED_NAME -t file,web
    ```
 
 ## Quick Reference
@@ -136,11 +136,11 @@ a human in a browser.
 
 ```bash
 # Relay:
-iskra chat -Q -q "Reply with exactly: ACTUAL_OK" --provider actual -m MODEL
+hermes chat -Q -q "Reply with exactly: ACTUAL_OK" --provider actual -m MODEL
 # Local (small model — reduced toolset):
-iskra chat -Q -q "Reply with exactly: LOCAL_OK" --provider actual -m MODEL -t file,web
+hermes chat -Q -q "Reply with exactly: LOCAL_OK" --provider actual -m MODEL -t file,web
 # Provider status (local no-auth shows key_source=local-offline):
-iskra status
+hermes status
 ```
 
 For other OpenAI-compatible clients (e.g. OpenCode), see

@@ -11,14 +11,14 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 from agent.secret_scope import current_secret_scope, get_secret, reset_secret_scope, set_secret_scope
 from cron import jobs
 from cron.execution_identity import enter_cron_execution, exit_cron_execution
 from cron.plugin_api import AmbiguousJobReference, delivery_platforms, ensure_named_job
 from cron.scheduler import CronSchedulerRegistrationError
-from iskra_cli.plugin_validate import validate_plugin_dir
-from iskra_constants import get_hermes_home
+from hermes_cli.plugin_validate import validate_plugin_dir
+from hermes_constants import get_hermes_home
 
 TELEGRAM_CHAT = "-100111222"
 DISCORD_CHAT = "987654321"
@@ -220,7 +220,7 @@ def test_provider_registers_under_that_profiles_secrets(target, caller_scope, mo
 
 
 def test_home_schedules_in_that_profiles_time_zone_not_the_processes(target, monkeypatch, registered):
-    monkeypatch.setenv("ISKRA_TIMEZONE", "America/New_York")
+    monkeypatch.setenv("HERMES_TIMEZONE", "America/New_York")
     (target / "config.yaml").write_text("timezone: Asia/Tokyo\n", encoding="utf-8")
 
     def local_hour(job, zone):
@@ -300,7 +300,7 @@ def test_unknown_job_and_no_cron_run_answer_none():
 
 def test_a_hosted_activity_cannot_target_another_profile(target, registered):
     from agent.runtime_scope import bind_state
-    from iskra_scope import Principal, Scope, ScopeSwitchRefused
+    from hermes_scope import Principal, Scope, ScopeSwitchRefused
 
     with bind_state(Scope("acme", "agent-7", Principal("u1"), owner=Principal("u1"), can_administer=True)):
         with pytest.raises(ScopeSwitchRefused):
@@ -403,8 +403,8 @@ def register(ctx):
 
 @pytest.mark.platforms("any")  # the host is a child process
 def test_a_hook_in_a_plugin_host_reads_firing_delivery_platforms_through_ctx(tmp_path, monkeypatch):
-    from iskra_cli.plugins import PluginManager
-    from tests.iskra_cli.plugin_host_support import _home_with_plugins
+    from hermes_cli.plugins import PluginManager
+    from tests.hermes_cli.plugin_host_support import _home_with_plugins
 
     _home_with_plugins(tmp_path / "plugins", monkeypatch, {"hostedcron": HOSTED_HOOK_PLUGIN}, isolation="host")
     job = jobs.create_job(
@@ -489,7 +489,7 @@ def test_plugin_importing_the_module_gets_no_private_import_warning(tmp_path):
 
 
 def test_ctx_cron_delivery_platforms_in_process(home_channels):
-    from iskra_cli.plugins import PluginContext, PluginManager, PluginManifest
+    from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
 
     ctx = PluginContext(PluginManifest(name="demo"), PluginManager())
     job = jobs.create_job(prompt="p", schedule="every 1h", name="run", deliver="telegram")

@@ -54,7 +54,7 @@ class TestCodexItemToToolName:
             {"type": "dynamicToolCall", "tool": "web_search"}
         ) == "web_search"
 
-    def test_iskra_tools_mcp_server_emits_bare_tool_name(self):
+    def test_hermes_tools_mcp_server_emits_bare_tool_name(self):
         """The hermes-tools MCP server wraps Hermes' own tools for codex;
         the inner dispatch subprocess can't fire native progress events,
         so the codex-level event IS the display event — shown without the
@@ -202,18 +202,18 @@ class TestToolProgressDispatch:
         bridge(_item_started({
             "type": "webSearch",
             "id": "ws-1",
-            "query": "iskra agent docs",
+            "query": "hermes agent docs",
         }))
         bridge(_item_completed({
             "type": "webSearch",
             "id": "ws-1",
-            "query": "iskra agent docs",
+            "query": "hermes agent docs",
         }))
         calls = agent.tool_progress_callback.call_args_list
         assert [c.args[0] for c in calls] == ["tool.started", "tool.completed"]
         assert calls[0].args[1] == "web_search"
-        assert calls[0].args[2] == "iskra agent docs"
-        assert calls[0].args[3] == {"query": "iskra agent docs"}
+        assert calls[0].args[2] == "hermes agent docs"
+        assert calls[0].args[3] == {"query": "hermes agent docs"}
 
 class TestAgentMessageInterimDispatch:
     def test_completed_agent_message_emits_interim(self):

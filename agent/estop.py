@@ -1,6 +1,6 @@
 """Global emergency stop (ESTOP) — a resumable pause for NEW work only.
 
-``iskra pause`` writes a sentinel at ``$ISKRA_HOME/ESTOP``; ``iskra resume``
+``hermes pause`` writes a sentinel at ``$HERMES_HOME/ESTOP``; ``hermes resume``
 removes it. While it exists the cron scheduler, kanban dispatcher and new gateway
 turns skip work; in-flight work is never killed. The check is one or two uncached
 ``os.stat`` calls (process home + fleet root when they differ). The body is optional
@@ -30,13 +30,13 @@ _logged_components: set[str] = set()
 
 
 def sentinel_path() -> Path:
-    """Path of the ESTOP sentinel this process would write on `iskra pause`."""
+    """Path of the ESTOP sentinel this process would write on `hermes pause`."""
     return _hermes_home() / SENTINEL_NAME
 
 
 def _candidate_sentinel_paths() -> list:
     """Profile home first, then the fleet root if it is a different directory: a profile
-    gateway (ISKRA_HOME=~/.hermes/profiles/<n>) must still honor an operator's ~/.hermes/ESTOP."""
+    gateway (HERMES_HOME=~/.hermes/profiles/<n>) must still honor an operator's ~/.hermes/ESTOP."""
     primary = sentinel_path()
     try:
         root = _canonical_root() / SENTINEL_NAME
@@ -117,7 +117,7 @@ def paused_reply() -> Optional[str]:
     if state is None:
         return None
     tag = f" ({state['reason']})" if state.get("reason") else ""
-    return f"⏸️ Hermes is paused{tag}. New work is on hold; run `iskra resume` to pick things back up."
+    return f"⏸️ Hermes is paused{tag}. New work is on hold; run `hermes resume` to pick things back up."
 
 
 def pause_command(args: str) -> str:
@@ -148,7 +148,7 @@ def check_paused(component: str, logger: logging.Logger) -> bool:
         reason = (get_state() or {}).get("reason")
         suffix = f" (reason: {reason})" if reason else ""
         logger.info(
-            "%s dispatch paused by global emergency stop%s — remove with `iskra resume` (%s)",
+            "%s dispatch paused by global emergency stop%s — remove with `hermes resume` (%s)",
             component, suffix, sentinel_path(),
         )
     return True

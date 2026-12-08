@@ -68,7 +68,7 @@ class TestResolveIdentityHeader:
         from tools.mcp.errors import _resolve_identity_header
 
         with patch(
-            "iskra_cli.profiles.get_active_profile_name",
+            "hermes_cli.profiles.get_active_profile_name",
             return_value="workbot",
         ):
             result = _resolve_identity_header("srv", {

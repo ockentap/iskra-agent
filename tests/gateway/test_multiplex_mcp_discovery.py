@@ -12,7 +12,7 @@ import pytest
 from gateway.config import GatewayConfig, Platform
 from gateway.platforms.event import MessageEvent
 from gateway.session import SessionSource
-from iskra_constants import get_hermes_home, hermes_home_key
+from hermes_constants import get_hermes_home, hermes_home_key
 
 
 @pytest.mark.asyncio
@@ -32,7 +32,7 @@ async def test_gateway_boot_discovers_mcp_under_every_profile_home(
         return []
 
     monkeypatch.setattr(
-        "iskra_cli.profiles.profiles_to_serve",
+        "hermes_cli.profiles.profiles_to_serve",
         lambda multiplex: homes,
     )
     monkeypatch.setattr(_mcp_discovery, "discover_mcp_tools", fake_discover)
@@ -241,7 +241,7 @@ def test_shared_server_tools_are_callable_and_removed_on_non_owner_reload(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from agent.secret_scope import set_multiplex_active
-    from iskra_constants import (
+    from hermes_constants import (
         hermes_home_key,
         reset_hermes_home_override,
         set_hermes_home_override,
@@ -358,7 +358,7 @@ def test_deregister_scope_kwarg_targets_overlay_and_keeps_plugin_confinement() -
     assert reg.snapshot_registration("mcp__s__t", scope="/home/p1") is None
 
     # A plugin module may not name another profile's overlay.
-    from iskra_constants import hermes_home_key
+    from hermes_constants import hermes_home_key
     reg._plugin_module_scopes["hermes_plugins.p"] = {hermes_home_key("/home/p1")}
     reg._caller_module = staticmethod(lambda: "hermes_plugins.p")
     with pytest.raises(PermissionError):

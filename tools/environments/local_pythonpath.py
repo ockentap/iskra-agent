@@ -36,8 +36,8 @@ def _build_hermes_repo_root_aliases(
 ) -> tuple[Path, ...]:
     """Exact repo-root spellings emitted by Hermes launchers. Mirrors
     ``gateway_windows._preserve_hermes_home_path`` (physical path under the resolved
-    ISKRA_HOME -> configured spelling) so a junction-backed install matches without
-    treating arbitrary ISKRA_HOME descendants as Hermes-owned. A repo-level junction
+    HERMES_HOME -> configured spelling) so a junction-backed install matches without
+    treating arbitrary HERMES_HOME descendants as Hermes-owned. A repo-level junction
     (possibly cross-drive) is accepted only when a strict resolve proves
     <root>/<repo dirname> is the physical root (fail-closed)."""
     candidates = [resolved_root, lexical_root]
@@ -78,7 +78,7 @@ def _validated_runtime_venv(env: dict) -> Path | None:
     layout AND a real ``pyvenv.cfg``."""
     from pm.environments import payload_venv, runtime_facts_path, selected_venv
 
-    from iskra_cli._startup_fast import project_root_str
+    from hermes_cli._startup_fast import project_root_str
     root = Path(project_root_str())
     if runtime_facts_path(root).is_file():
         return selected_venv(root)

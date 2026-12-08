@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 
 import pytest
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 _MODEL = {"default": "x", "provider": "custom", "base_url": "http://127.0.0.1:9/v1"}
 
@@ -92,7 +92,7 @@ def two_profile_homes(tmp_path, monkeypatch):
     default_home = tmp_path / ".hermes"
     worker_home = default_home / "profiles" / "worker"
     worker_home.mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(default_home))
+    monkeypatch.setenv("HERMES_HOME", str(default_home))
     monkeypatch.setenv("NO_PROXY", "*")
     yield {"default": default_home, "worker": worker_home}
     from tools.mcp.lifecycle import shutdown_mcp_servers

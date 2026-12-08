@@ -2,18 +2,18 @@
 
 Under ``gateway.multiplex_profiles`` one process imports
 ``plugins.platforms.matrix.adapter`` once; the old module-level
-``_STORE_DIR``/``_CRYPTO_DB_PATH`` resolved against the root ISKRA_HOME at
+``_STORE_DIR``/``_CRYPTO_DB_PATH`` resolved against the root HERMES_HOME at
 import time, so every profile's adapter opened the SAME crypto.db and inbound
 E2EE failed with "no session found" (#89168). ``connect()`` calls
 ``_resolve_store_dir()`` inside ``_profile_runtime_scope`` (context-local
-ISKRA_HOME), so resolving there -- and caching on the instance -- gives each
+HERMES_HOME), so resolving there -- and caching on the instance -- gives each
 profile its own store. Exercised via ``_resolve_store_dir`` directly so the
 test needs no mautrix install.
 """
 import asyncio
 
 from gateway.config import PlatformConfig
-from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 from plugins.platforms.matrix import adapter as matrix_adapter
 
 
@@ -102,13 +102,13 @@ def test_e2ee_setup_refuses_a_store_under_a_deleted_or_renamed_profile_home(tmp_
 @pytest.mark.parametrize("where", ("outside", "profiles-root"))
 def test_recovery_key_dir_outside_every_named_home_gets_no_elevated_grant(tmp_path, monkeypatch, where):
     """An operator-chosen key path outside every named home stays a plain mkdir: no elevated ACL repair."""
-    import iskra_dir_acl
+    import hermes_dir_acl
     from pathlib import Path
 
     granted = []
-    monkeypatch.setattr(iskra_dir_acl, "process_is_elevated", lambda: True)
-    monkeypatch.setattr(iskra_dir_acl, "_granted", set())
-    monkeypatch.setattr(iskra_dir_acl, "grant_user_access", lambda p, **_k: granted.append(Path(p)) or True)
+    monkeypatch.setattr(hermes_dir_acl, "process_is_elevated", lambda: True)
+    monkeypatch.setattr(hermes_dir_acl, "_granted", set())
+    monkeypatch.setattr(hermes_dir_acl, "grant_user_access", lambda p, **_k: granted.append(Path(p)) or True)
     target = tmp_path / {"outside": "secure", "profiles-root": ".hermes/profiles"}[where] / "matrix-recovery-key.txt"
     target.parent.mkdir(parents=True)
     monkeypatch.setattr(matrix_adapter, "_recovery_key_output_path", lambda: target)

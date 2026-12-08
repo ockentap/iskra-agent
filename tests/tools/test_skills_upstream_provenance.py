@@ -31,7 +31,7 @@ def _upstream_bundle(monkeypatch, skill_md=SAFE_SKILL_MD):
 
 @pytest.mark.parametrize("upstream", [True, False])
 def test_install_panel_names_upstream_repo_and_drops_nous_wording(monkeypatch, upstream):
-    from iskra_cli import skills_hub as hub_cli
+    from hermes_cli import skills_hub as hub_cli
     from tools.skills_hub_models import SkillBundle
 
     bundle = (_upstream_bundle(monkeypatch) if upstream else SkillBundle(
@@ -47,9 +47,9 @@ def test_install_panel_names_upstream_repo_and_drops_nous_wording(monkeypatch, u
 
 @pytest.mark.parametrize(("force", "skip_confirm"), [(True, False), (False, True)])
 def test_unprompted_install_still_discloses_upstream_repo(monkeypatch, tmp_path, force, skip_confirm):
-    from iskra_cli import skills_hub as hub_cli
+    from hermes_cli import skills_hub as hub_cli
 
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
     bundle = _upstream_bundle(monkeypatch, SAFE_SKILL_MD)
     monkeypatch.setattr("tools.skills_sync_bundled_ops.bundled_skill_for_install", lambda _ident: None)
     monkeypatch.setattr(hub_cli, "_pinned_sources", lambda *_a: [])
@@ -112,7 +112,7 @@ def test_headless_catalog_install_reports_upstream_repo(monkeypatch, tmp_path):
     from tools.connectors.catalog import HostInstaller, _installed_row
     from tools.skills_hub import HubLockFile
 
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
 
     def do_install(identifier, **_):
         HubLockFile().record_install(
@@ -121,7 +121,7 @@ def test_headless_catalog_install_reports_upstream_repo(monkeypatch, tmp_path):
             metadata={"upstream_repo": "example-owner/brag", "upstream_path": "skills/brag"})
         return True
 
-    monkeypatch.setattr("iskra_cli.skills_hub.do_install", do_install)
+    monkeypatch.setattr("hermes_cli.skills_hub.do_install", do_install)
     outcome = HostInstaller().install_skill("official/creative/brag", force=False, source="official")
     assert outcome == {"name": "brag", "already_installed": False, "upstream_repo": "example-owner/brag"}
 

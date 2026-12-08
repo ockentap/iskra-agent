@@ -8,7 +8,7 @@ Contract:
     onto the job as an ordinary per-job pin; ``pinned=False`` releases both.
 
 These tests exercise the full run_job path (real imports, mocked AIAgent +
-resolve_runtime_provider against a temp ISKRA_HOME) and the job-store pin helpers.
+resolve_runtime_provider against a temp HERMES_HOME) and the job-store pin helpers.
 """
 
 import asyncio
@@ -113,9 +113,9 @@ def _run(job, tmp_path, *, current_provider="openrouter", current_model=None, cr
     with patch("cron.scheduler._hermes_home", tmp_path), \
          patch("cron.scheduler._get_hermes_home", return_value=tmp_path), \
          patch("cron.scheduler_delivery._resolve_origin", return_value=None), \
-         patch("iskra_cli.env_loader.load_hermes_dotenv"), \
-         patch("iskra_cli.env_loader.reset_secret_source_cache"), \
-         patch("iskra_cli.runtime_provider.resolve_runtime_provider", side_effect=_resolve), \
+         patch("hermes_cli.env_loader.load_hermes_dotenv"), \
+         patch("hermes_cli.env_loader.reset_secret_source_cache"), \
+         patch("hermes_cli.runtime_provider.resolve_runtime_provider", side_effect=_resolve), \
          patch("run_agent.AIAgent") as mock_agent_cls:
         mock_agent = MagicMock()
         mock_agent.run_conversation.return_value = {"final_response": "ok"}
@@ -154,7 +154,7 @@ class TestUnpinnedJobsFollowTheMainModel:
 
     def test_missing_model_guides_to_user_owned_cli(self, tmp_path, monkeypatch):
         """A missing-model failure cannot advertise agent-owned pinning."""
-        monkeypatch.delenv("ISKRA_MODEL", raising=False)
+        monkeypatch.delenv("HERMES_MODEL", raising=False)
         success, error, agent_kwargs, _ = _run(
             _base_job(), tmp_path, current_provider="openrouter", current_model=None)
 
@@ -179,7 +179,7 @@ class TestPinnedLocksTheMainModel:
         monkeypatch.setattr(jobs, "resolve_job_ref", lambda ref: next(
             (j for j in state["jobs"] if j["id"] == ref), None), raising=True)
         resolver = MagicMock(return_value={"provider": main_provider})
-        monkeypatch.setattr("iskra_cli.runtime_provider.resolve_runtime_provider", resolver)
+        monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", resolver)
         return jobs, resolver
 
     def test_pinned_true_locks_then_pinned_false_releases(self, monkeypatch, tmp_path):

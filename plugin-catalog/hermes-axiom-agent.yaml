@@ -19,7 +19,7 @@ description: >-
   user-plugin manifests, without following symlinked files; makes no writes, network,
   subprocess or model calls. No Python dependencies.
 known_issues:
-  - "Installed state covers user-plugin manifests under ISKRA_HOME/plugins; an inactive pip or bundled enforcer shows as not found (a loaded one is detected through ctx.has_plugin)."
+  - "Installed state covers user-plugin manifests under HERMES_HOME/plugins; an inactive pip or bundled enforcer shows as not found (a loaded one is detected through ctx.has_plugin)."
   - "Doctrine text is advice to the model, not a control. Install and enable the enforcer plugins for enforcement."
 capabilities:
   provides_tools: []

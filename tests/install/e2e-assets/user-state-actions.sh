@@ -15,7 +15,7 @@
 # if an action silently produces nothing, the leg would "pass" the preservation
 # check while testing nothing, so each action proves it landed.
 #
-# Requires: hermes command, ISKRA_HOME, ok/fail helpers. Sourced by the driver.
+# Requires: hermes command, HERMES_HOME, ok/fail helpers. Sourced by the driver.
 
 # Probe, do not assume (the harness's rule for old refs): use a flag only if the
 # installed CLI advertises it.
@@ -27,7 +27,7 @@ _user_state_help_has() {
 _user_state_db_sessions() {
   local py out
   py="$(_user_state_python)"
-  out="$("$py" - "$ISKRA_HOME/state.db" <<'PY' 2>/dev/null || true
+  out="$("$py" - "$HERMES_HOME/state.db" <<'PY' 2>/dev/null || true
 import sqlite3, sys
 try:
     con = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
@@ -48,7 +48,7 @@ user_state_produce() {
   before="$(_user_state_db_sessions)"
   if _user_state_help_has "$hermes" "--quiet" || _user_state_help_has "$hermes" "-q"; then
     local rc=0
-    ISKRA_DISABLE_LAZY_INSTALLS=1 "$hermes" chat -q "Reply with the single word: ok" \
+    HERMES_DISABLE_LAZY_INSTALLS=1 "$hermes" chat -q "Reply with the single word: ok" \
       > "$LOG_DIR/user-state-chat.log" 2>&1 || rc=$?
     log_group "first real chat turn" "$LOG_DIR/user-state-chat.log"
     [ "$rc" -eq 0 ] || fail "the first chat turn failed (exit $rc); see $LOG_DIR/user-state-chat.log"
@@ -78,7 +78,7 @@ user_state_produce() {
   # state that actually matters.
   if ! "$hermes" auth add --help >/dev/null 2>&1; then
     printf '  SKIP hermes auth add does not exist on this ref; auth.json is not covered by this leg\n' >&2
-  elif [ ! -f "$ISKRA_HOME/auth.json" ]; then
+  elif [ ! -f "$HERMES_HOME/auth.json" ]; then
     # The provider id and the flags are vintage surfaces, so probe them like the
     # rest of this harness does. 'openai' is not a pooled-credential provider on
     # either vintage under test (v2026.8.31 answers "Unknown provider: openai",
@@ -92,11 +92,11 @@ user_state_produce() {
     fi
     for provider in openrouter anthropic; do
       printf '=== hermes auth add %s ===\n' "$provider" >> "$LOG_DIR/user-state-auth.log"
-      ISKRA_DISABLE_LAZY_INSTALLS=1 \
+      HERMES_DISABLE_LAZY_INSTALLS=1 \
         "$hermes" auth add "$provider" --type api-key \
         --api-key "e2e-preservation-not-a-real-key" "${auth_label[@]}" \
         >> "$LOG_DIR/user-state-auth.log" 2>&1 || true
-      if [ -s "$ISKRA_HOME/auth.json" ]; then
+      if [ -s "$HERMES_HOME/auth.json" ]; then
         added=true
         break
       fi
@@ -110,15 +110,15 @@ user_state_produce() {
   # --- a second profile ----------------------------------------------------
   if ! "$hermes" profile create --help >/dev/null 2>&1; then
     printf '  SKIP hermes profile create does not exist on this ref; profiles/ is not covered by this leg\n' >&2
-  elif [ ! -d "$ISKRA_HOME/profiles/e2e-second" ]; then
-    ISKRA_DISABLE_LAZY_INSTALLS=1 \
+  elif [ ! -d "$HERMES_HOME/profiles/e2e-second" ]; then
+    HERMES_DISABLE_LAZY_INSTALLS=1 \
       "$hermes" profile create e2e-second > "$LOG_DIR/user-state-profile.log" 2>&1 \
       || fail "hermes profile create failed; see $LOG_DIR/user-state-profile.log"
-    [ -d "$ISKRA_HOME/profiles/e2e-second" ] || fail "hermes profile create produced no profile dir"
+    [ -d "$HERMES_HOME/profiles/e2e-second" ] || fail "hermes profile create produced no profile dir"
     # Untouched factory templates migrate intentionally. Customize the real
     # profile before snapshotting so byte preservation protects user authorship.
     printf '\nUser preference: preserve my e2e-second profile identity across upgrades.\n' \
-      >> "$ISKRA_HOME/profiles/e2e-second/SOUL.md"
+      >> "$HERMES_HOME/profiles/e2e-second/SOUL.md"
     ok "a second profile exists (profiles/e2e-second)"
   else
     ok "the second profile already exists"

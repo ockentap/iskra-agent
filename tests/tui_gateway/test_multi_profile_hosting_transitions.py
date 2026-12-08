@@ -8,7 +8,7 @@ Three edges of the fail-closed multi-profile host (review of #111620):
   its own credential after a concurrent first secondary flips ``get_secret`` to fail closed
   (``_MULTIPLEX_ACTIVE`` is consulted on every read; the scope decision is made once at entry);
 * releasing a runtime scope is per-reset best-effort: a failing terminal reset must not leave the
-  previous profile's secrets / ISKRA_HOME installed for the next body in that context.
+  previous profile's secrets / HERMES_HOME installed for the next body in that context.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from iskra_constants import hermes_home_key
+from hermes_constants import hermes_home_key
 from tui_gateway import server
 from tui_gateway import launch_profile_policy as lpp
 
@@ -34,7 +34,7 @@ def two_homes(tmp_path, monkeypatch):
     b.mkdir(parents=True)
     (root / ".env").write_text(f"A_ONLY_TOKEN={A_VAL}\n", encoding="utf-8")
     (b / ".env").write_text(f"B_ONLY_TOKEN={B_VAL}\nSHARED_TOKEN=b-dotenv-stale\n", encoding="utf-8")
-    monkeypatch.setenv("ISKRA_HOME", str(root))
+    monkeypatch.setenv("HERMES_HOME", str(root))
     monkeypatch.setenv("A_ONLY_TOKEN", A_VAL)
     monkeypatch.setenv("INJECTED_TOKEN", ENV_VAL)  # systemd / op run credential injection, no file
     monkeypatch.setattr(server, "_hermes_home", root)
@@ -47,8 +47,8 @@ def two_homes(tmp_path, monkeypatch):
 def test_send_keeps_external_source_value_over_raw_dotenv(two_homes, monkeypatch):
     """B's ``.env`` and B's secret manager both define SHARED_TOKEN; the installed scope (manager
     wins) survives ``_load_hermes_env`` for the routed ``send``."""
-    from iskra_cli import env_loader
-    from iskra_cli.send_cmd import _load_hermes_env
+    from hermes_cli import env_loader
+    from hermes_cli.send_cmd import _load_hermes_env
 
     _root, b = two_homes
     # B's secret manager already hydrated for this process (a hydrated home is not re-pulled).
@@ -93,7 +93,7 @@ def test_launch_body_survives_first_secondary_activation(two_homes):
 def test_launch_body_survives_first_secondary_activation_on_the_dashboard(two_homes, monkeypatch):
     pytest.importorskip("fastapi")
     from agent.secret_scope import get_secret
-    from iskra_cli import web_server_profiles as wsp
+    from hermes_cli import web_server_profiles as wsp
 
     _root, b = two_homes
     monkeypatch.setattr(wsp, "_resolve_profile_dir", lambda name: b)
@@ -121,7 +121,7 @@ def test_release_unbinds_home_secrets_and_terminal_together(two_homes, monkeypat
     """Release is one reset of one value: no piece of B (its terminal policy above all) can outlive
     the others on this thread, whichever reset helper a caller has patched."""
     from agent.secret_scope import current_secret_scope
-    from iskra_constants import get_hermes_home_override
+    from hermes_constants import get_hermes_home_override
     from tools import terminal_scope
 
     root, b = two_homes

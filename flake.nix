@@ -1,5 +1,5 @@
 {
-  description = "Iskra - a self-improving AI agent framework";
+  description = "Hermes Agent - AI agent framework by Nous Research";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

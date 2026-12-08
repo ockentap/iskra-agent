@@ -13,7 +13,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from iskra_cli.profile_provision import ProfileCreateReceipt
+from hermes_cli.profile_provision import ProfileCreateReceipt
 
 from .base import JsonValue, Params, Result, WireEnum
 from .common import OpenModel, ProfileParams, SessionParams, SubagentStatus
@@ -204,7 +204,7 @@ class ProfilesCreateParams(ProfileParams):
     provider: str | None = None
     share_auth: bool | str | None = None
     mirror_credentials: bool | str | None = None
-    # ``iskra profile create`` through the gateway: ``--clone`` (copy the caller's profile),
+    # ``hermes profile create`` through the gateway: ``--clone`` (copy the caller's profile),
     # ``--sync-imports``, and ``report`` (return the receipt the CLI prints).
     clone_config: bool | str | None = None
     sync_imports: bool | str | None = None
@@ -229,7 +229,7 @@ class ProfilesCreateResult(Result):
     model_set: bool = False
     mirrored: ProfileMirrored
     warnings: list[str] = []  # best-effort steps that did not fully apply (create still succeeded)
-    # With ``report``: what ``iskra profile create`` prints. One definition, shared with the CLI that reads it.
+    # With ``report``: what ``hermes profile create`` prints. One definition, shared with the CLI that reads it.
     receipt: ProfileCreateReceipt | None = None
 
 
@@ -602,7 +602,7 @@ class ForeignSource(WireEnum):
 
 
 class ForeignSessionRow(Result):
-    """``iskra_cli/foreign_sessions_browser.py::list_foreign_sessions`` — ``id`` is an opaque
+    """``hermes_cli/foreign_sessions_browser.py::list_foreign_sessions`` — ``id`` is an opaque
     handle, never a path."""
 
     id: str

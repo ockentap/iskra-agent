@@ -9,7 +9,7 @@ or ``_reset_session_agent``, ``_stored_session_runtime_overrides`` fed
 provider="custom" back into ``_make_agent`` →
 ``resolve_runtime_provider(requested="custom")``, which cannot match an entry
 named "mimo-v2.5-pro". Depending on config the rebuild either raised
-"No LLM provider configured. Run `iskra model`..." (resume failed) or
+"No LLM provider configured. Run `hermes model`..." (resume failed) or
 silently resolved placeholder credentials ("no-key-required") against the
 patched-back base_url.
 
@@ -28,7 +28,7 @@ import json
 import types
 from unittest.mock import MagicMock, patch
 
-import iskra_cli.runtime_provider as rp
+import hermes_cli.runtime_provider as rp
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_read import session_row
 from tests.fixtures.storage_seed import seed_messages, seed_session
@@ -179,7 +179,7 @@ class TestResumeRoundTrip:
 class TestMakeAgentForwardsProviderRequestBody:
     """#103738 hole 1: the resolver lifts a custom entry's ``extra_body`` onto ``request_overrides``; the
     TUI/Desktop build must hand it to AIAgent like the CLI and cron do, or a proxy that requires a body field
-    (``user``) 400s in the app while ``iskra chat`` works."""
+    (``user``) 400s in the app while ``hermes chat`` works."""
 
     def test_entry_extra_body_reaches_agent(self, monkeypatch):
         entry = {**LEGACY_LIST_CONFIG["custom_providers"][0], "extra_body": {"user": "proxy-user"}}
@@ -621,7 +621,7 @@ class TestFollowProfileConfigRuntimeOverrides:
             def switch_model(self, **kw):
                 self.model, self.provider = kw["new_model"], kw["new_provider"]
 
-        monkeypatch.setenv("ISKRA_HOME", str(launch))
+        monkeypatch.setenv("HERMES_HOME", str(launch))
         monkeypatch.setattr(server, "_hermes_home", str(launch))
         monkeypatch.setattr(server, "_profile_home", lambda p: secondary if p == "b" else None)
         monkeypatch.setattr(server, "_get_db", lambda: storage_handle(launch))
@@ -639,8 +639,8 @@ class TestFollowProfileConfigRuntimeOverrides:
         known = set(server._sessions)
         try:
             with (
-                patch("iskra_cli.model_switch.resolve_persist_behavior", return_value=False),
-                patch("iskra_cli.model_switch.switch_model", return_value=result),
+                patch("hermes_cli.model_switch.resolve_persist_behavior", return_value=False),
+                patch("hermes_cli.model_switch.switch_model", return_value=result),
                 server._profile_build_scope(secondary),
             ):
                 server._apply_model_switch("sid-live", live, "glm-5.1")
@@ -682,7 +682,7 @@ class TestFollowProfileConfigRuntimeOverrides:
             home.mkdir()
             (home / "config.yaml").write_text(f"model:\n  default: {model}\n  provider: nous\n")
             (home / ".env").write_text("")
-        monkeypatch.setenv("ISKRA_HOME", str(launch))
+        monkeypatch.setenv("HERMES_HOME", str(launch))
         monkeypatch.setattr(server, "_hermes_home", str(launch))
         monkeypatch.setattr(server, "_profile_home", lambda p: secondary if p == "b" else None)
         monkeypatch.setattr(server, "_enable_gateway_prompts", lambda: None)

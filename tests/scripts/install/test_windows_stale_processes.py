@@ -18,8 +18,8 @@ import pytest
 pytestmark = pytest.mark.platforms("windows")
 
 CHECKER = Path(__file__).resolve().parents[3] / "tests" / "install" / "e2e-assets" / "windows-stale-processes.ps1"
-OLD_LOC = r"C:\Program Files\WindowsApps\NousResearch.IskraBundled_2026.6864.2132.0_x64__e60prshbsznhj"
-NEW_LOC = r"C:\Program Files\WindowsApps\NousResearch.IskraBundled_2026.7952.1914.0_x64__e60prshbsznhj"
+OLD_LOC = r"C:\Program Files\WindowsApps\NousResearch.HermesBundled_2026.6864.2132.0_x64__e60prshbsznhj"
+NEW_LOC = r"C:\Program Files\WindowsApps\NousResearch.HermesBundled_2026.7952.1914.0_x64__e60prshbsznhj"
 
 
 def _run_checker(tmp_path: Path, fake_cim: str, *, settle_seconds: int = 2, poll_ms: int = 25):
@@ -87,7 +87,7 @@ def test_persistent_stale_process_throws_with_identity_and_writes_proof(tmp_path
     fake_cim = rf"""
 function Get-CimInstance {{ [CmdletBinding()] param([string]$ClassName)
     @(
-        [pscustomobject]@{{ ProcessId = 9001; ParentProcessId = 1; Name = 'python.exe'; CreationDate = $at; ExecutablePath = '{OLD_LOC}\app\resources\agent-payload\tools\python\python.exe'; CommandLine = 'python.exe -m iskra_cli.main gateway run' }}
+        [pscustomobject]@{{ ProcessId = 9001; ParentProcessId = 1; Name = 'python.exe'; CreationDate = $at; ExecutablePath = '{OLD_LOC}\app\resources\agent-payload\tools\python\python.exe'; CommandLine = 'python.exe -m hermes_cli.main gateway run' }}
     )
 }}
 """
@@ -111,7 +111,7 @@ $global:stale_calls = 0
 function Get-CimInstance {{ [CmdletBinding()] param([string]$ClassName)
     $global:stale_calls++
     if ($global:stale_calls -gt 1) {{ throw 'WMI query failed' }}
-    @([pscustomobject]@{{ ProcessId = 5150; ParentProcessId = 1044; Name = 'python.exe'; CreationDate = $at; ExecutablePath = '{OLD_LOC}\app\resources\agent-payload\tools\python\python.exe'; CommandLine = 'python.exe -m iskra_cli.main gateway run' }})
+    @([pscustomobject]@{{ ProcessId = 5150; ParentProcessId = 1044; Name = 'python.exe'; CreationDate = $at; ExecutablePath = '{OLD_LOC}\app\resources\agent-payload\tools\python\python.exe'; CommandLine = 'python.exe -m hermes_cli.main gateway run' }})
 }}
 """
     result, proof = _run_checker(tmp_path, fake_cim, settle_seconds=3, poll_ms=25)
@@ -124,5 +124,5 @@ function Get-CimInstance {{ [CmdletBinding()] param([string]$ClassName)
     assert report["settled"] is False
     assert report["queryError"] == "WMI query failed"
     assert [p["ProcessId"] for p in report["initial"]] == [5150]
-    assert report["initial"][0]["CommandLine"] == "python.exe -m iskra_cli.main gateway run"
+    assert report["initial"][0]["CommandLine"] == "python.exe -m hermes_cli.main gateway run"
     assert [p["ProcessId"] for p in report["remaining"]] == [5150]

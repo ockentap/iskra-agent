@@ -25,8 +25,8 @@ import re
 import os
 from pathlib import Path
 
-ISKRA_HOME = Path(os.environ.get("ISKRA_HOME") or (Path.home() / ".hermes"))
-MEMORY_DIR = ISKRA_HOME / "memories"
+HERMES_HOME = Path(os.environ.get("HERMES_HOME") or (Path.home() / ".hermes"))
+MEMORY_DIR = HERMES_HOME / "memories"
 MEMORY_FILE = MEMORY_DIR / "MEMORY.md"
 
 EXIT_OK = 0
@@ -269,7 +269,7 @@ def check_file_integrity() -> dict:
             )
 
     # --- legacy artifact ---
-    legacy = ISKRA_HOME / "memory-index.md"
+    legacy = HERMES_HOME / "memory-index.md"
     if legacy.exists():
         issues["warning"].append(
             f"legacy {legacy} exists — it was removed from the architecture. "
@@ -333,7 +333,7 @@ def memory_char_limit() -> int:
     report claimed "near cap" at ~19k chars — a false alarm that reached the user
     in the 2026-10-13 backup report.
     """
-    cfg = ISKRA_HOME / "config.yaml"
+    cfg = HERMES_HOME / "config.yaml"
     try:
         m = re.search(r"^\s*memory_char_limit:\s*(\d+)", cfg.read_text(), re.M)
         if m:

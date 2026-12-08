@@ -11,7 +11,7 @@
 # the first run populated the folder ("exists and is not a Hermes git
 # checkout"), and `git stash --include-untracked` would sweep the toolchain
 # into the stash. The installer now refuses the combination up front, before
-# any download, unless ISKRA_RUNTIME_DIR parks the store elsewhere.
+# any download, unless HERMES_RUNTIME_DIR parks the store elsewhere.
 #
 # HOW THIS RUNS THE CODE: by executing install.ps1 as a real subprocess with
 # crafted -HermesHome / -InstallDir arguments. -ShowResolvedPaths is a
@@ -52,18 +52,18 @@ function Invoke-ResolvedPaths {
 
     $psExe = (Get-Process -Id $PID).Path
     $outFile = [System.IO.Path]::GetTempFileName()
-    $savedRuntimeDir = [Environment]::GetEnvironmentVariable('ISKRA_RUNTIME_DIR')
-    $savedHermesHome = [Environment]::GetEnvironmentVariable('ISKRA_HOME')
+    $savedRuntimeDir = [Environment]::GetEnvironmentVariable('HERMES_RUNTIME_DIR')
+    $savedHermesHome = [Environment]::GetEnvironmentVariable('HERMES_HOME')
     try {
         if ($null -eq $savedRuntimeDir) {
-            Remove-Item Env:ISKRA_RUNTIME_DIR -ErrorAction SilentlyContinue
+            Remove-Item Env:HERMES_RUNTIME_DIR -ErrorAction SilentlyContinue
         } else {
-            $env:ISKRA_RUNTIME_DIR = $savedRuntimeDir
+            $env:HERMES_RUNTIME_DIR = $savedRuntimeDir
         }
         if ($null -eq $savedHermesHome) {
-            Remove-Item Env:ISKRA_HOME -ErrorAction SilentlyContinue
+            Remove-Item Env:HERMES_HOME -ErrorAction SilentlyContinue
         } else {
-            $env:ISKRA_HOME = $savedHermesHome
+            $env:HERMES_HOME = $savedHermesHome
         }
         $callArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $installScript) + $ExtraArgs + @('-ShowResolvedPaths')
         $prevEAP = $ErrorActionPreference
@@ -86,14 +86,14 @@ function Invoke-ResolvedPaths {
         return @{ ExitCode = $exitCode; Stdout = $stdout; All = ($raw -join "`n"); Unwrapped = $unwrapped }
     } finally {
         if ($null -eq $savedRuntimeDir) {
-            Remove-Item Env:ISKRA_RUNTIME_DIR -ErrorAction SilentlyContinue
+            Remove-Item Env:HERMES_RUNTIME_DIR -ErrorAction SilentlyContinue
         } else {
-            $env:ISKRA_RUNTIME_DIR = $savedRuntimeDir
+            $env:HERMES_RUNTIME_DIR = $savedRuntimeDir
         }
         if ($null -eq $savedHermesHome) {
-            Remove-Item Env:ISKRA_HOME -ErrorAction SilentlyContinue
+            Remove-Item Env:HERMES_HOME -ErrorAction SilentlyContinue
         } else {
-            $env:ISKRA_HOME = $savedHermesHome
+            $env:HERMES_HOME = $savedHermesHome
         }
         Remove-Item -LiteralPath $outFile -Force -ErrorAction SilentlyContinue
     }
@@ -122,23 +122,23 @@ try {
     try { $paths = $r.Stdout | ConvertFrom-Json } catch { $paths = $null }
     Assert-True ($null -ne $paths) 'accepted run prints the resolved-path JSON'
     if ($paths) {
-        Assert-True ("$($paths.iskra_home)" -eq $home1) 'iskra_home echoes the requested -HermesHome'
+        Assert-True ("$($paths.hermes_home)" -eq $home1) 'hermes_home echoes the requested -HermesHome'
         Assert-True ("$($paths.install_dir)" -eq $dir1) 'install_dir echoes the requested -InstallDir'
     }
 
-    # 4. ISKRA_RUNTIME_DIR outside the checkout lifts the refusal: the store
+    # 4. HERMES_RUNTIME_DIR outside the checkout lifts the refusal: the store
     #    no longer lands inside InstallDir, so the configuration is legitimate.
     $storeElsewhere = Join-Path $base 'store'
-    $saved = $env:ISKRA_RUNTIME_DIR
+    $saved = $env:HERMES_RUNTIME_DIR
     try {
-        $env:ISKRA_RUNTIME_DIR = $storeElsewhere
+        $env:HERMES_RUNTIME_DIR = $storeElsewhere
         $r = Invoke-ResolvedPaths @('-HermesHome', $home1, '-InstallDir', $home1)
-        Assert-True ($r.ExitCode -eq 0) "ISKRA_RUNTIME_DIR outside lifts the refusal (exit $($r.ExitCode))"
+        Assert-True ($r.ExitCode -eq 0) "HERMES_RUNTIME_DIR outside lifts the refusal (exit $($r.ExitCode))"
     } finally {
         if ($null -eq $saved) {
-            Remove-Item Env:ISKRA_RUNTIME_DIR -ErrorAction SilentlyContinue
+            Remove-Item Env:HERMES_RUNTIME_DIR -ErrorAction SilentlyContinue
         } else {
-            $env:ISKRA_RUNTIME_DIR = $saved
+            $env:HERMES_RUNTIME_DIR = $saved
         }
     }
 
@@ -149,7 +149,7 @@ try {
     $paths = $null
     try { $paths = $r.Stdout | ConvertFrom-Json } catch { $paths = $null }
     if ($paths) {
-        Assert-True ("$($paths.install_dir)" -eq (Join-Path $home1 'hermes-agent')) 'default install_dir derives under iskra_home'
+        Assert-True ("$($paths.install_dir)" -eq (Join-Path $home1 'hermes-agent')) 'default install_dir derives under hermes_home'
     }
 } finally {
     Remove-Item -LiteralPath $base -Recurse -Force -ErrorAction SilentlyContinue

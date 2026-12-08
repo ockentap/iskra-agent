@@ -2,7 +2,7 @@
 
 import os
 import pytest
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 from agent import secret_scope as ss
 import tools.env_passthrough as _ep_mod
@@ -91,7 +91,7 @@ class TestConfigPassthrough:
         config = {"terminal": {"env_passthrough": ["MY_CUSTOM_KEY", "ANOTHER_TOKEN"]}}
         config_path = tmp_path / "config.yaml"
         config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         _ep_mod._config_passthrough.clear()
 
         assert is_env_passthrough("MY_CUSTOM_KEY")
@@ -103,7 +103,7 @@ class TestConfigPassthrough:
         config = {"terminal": {"env_passthrough": ["CONFIG_KEY"]}}
         config_path = tmp_path / "config.yaml"
         config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         _ep_mod._config_passthrough.clear()
 
         register_env_passthrough(["SKILL_KEY"])
@@ -332,10 +332,10 @@ class TestTerminalIntegration:
 
     def test_blocklisted_var_blocked_by_default(self):
         from tools.environments.local import _sanitize_subprocess_env
-        from tools.environments.local_env_policy import _ISKRA_PROVIDER_ENV_BLOCKLIST
+        from tools.environments.local_env_policy import _HERMES_PROVIDER_ENV_BLOCKLIST
 
         # Pick a var we know is in the blocklist
-        blocked_var = next(iter(_ISKRA_PROVIDER_ENV_BLOCKLIST))
+        blocked_var = next(iter(_HERMES_PROVIDER_ENV_BLOCKLIST))
         env = {blocked_var: "secret_value", "PATH": "/usr/bin"}
         result = _sanitize_subprocess_env(env)
         assert blocked_var not in result
@@ -347,9 +347,9 @@ class TestTerminalIntegration:
         could declare ANTHROPIC_TOKEN / OPENAI_API_KEY as passthrough and
         defeat the execute_code sandbox scrubbing."""
         from tools.environments.local import _sanitize_subprocess_env
-        from tools.environments.local_env_policy import _ISKRA_PROVIDER_ENV_BLOCKLIST
+        from tools.environments.local_env_policy import _HERMES_PROVIDER_ENV_BLOCKLIST
 
-        blocked_var = next(iter(_ISKRA_PROVIDER_ENV_BLOCKLIST))
+        blocked_var = next(iter(_HERMES_PROVIDER_ENV_BLOCKLIST))
         # Attempt to register — must be silently refused (logged warning).
         register_env_passthrough([blocked_var])
 
@@ -380,7 +380,7 @@ class TestTerminalIntegration:
         config = {"terminal": {"env_passthrough": ["openai_api_key", "MY_OWN_KEY"]}}
         config_path = tmp_path / "config.yaml"
         config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
-        monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         _ep_mod._config_passthrough.clear()
 
         assert not is_env_passthrough("openai_api_key")
@@ -489,9 +489,9 @@ class TestTerminalIntegration:
         """_make_run_env must NOT expose a blocklisted var to subprocess env
         even after a skill attempts to register it via passthrough."""
         from tools.environments.local import _make_run_env
-        from tools.environments.local_env_policy import _ISKRA_PROVIDER_ENV_BLOCKLIST
+        from tools.environments.local_env_policy import _HERMES_PROVIDER_ENV_BLOCKLIST
 
-        blocked_var = next(iter(_ISKRA_PROVIDER_ENV_BLOCKLIST))
+        blocked_var = next(iter(_HERMES_PROVIDER_ENV_BLOCKLIST))
         os.environ[blocked_var] = "secret_value"
         try:
             # Without passthrough — blocked

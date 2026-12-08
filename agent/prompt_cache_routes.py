@@ -26,7 +26,7 @@ prefix is never a sample, see ``prompt_cache_clock.response_upstream``):
   markers for the model.
 
 Facts expire 7 days after their last update and are learned again. One small JSON file per profile
-(``<ISKRA_HOME>/cache/prompt_cache_routes.json``), resolved at call time, written atomically, at most
+(``<HERMES_HOME>/cache/prompt_cache_routes.json``), resolved at call time, written atomically, at most
 :data:`MAX_ENTRIES` keys (least recently updated dropped first).
 """
 
@@ -56,7 +56,7 @@ _lock = threading.Lock()
 
 
 def _path() -> Path:
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
 
     return get_hermes_home() / "cache" / "prompt_cache_routes.json"
 
@@ -64,7 +64,7 @@ def _path() -> Path:
 def route_key(provider: str, base_url: str, model: str, explicit: bool) -> str:
     """The endpoint is the normalized base URL (scheme, host, port, path): two local servers on one host
     (llama.cpp on :8080, Ollama on :11434) serving the same model name are different caches."""
-    from iskra_cli.route_identity import normalize_route_base_url
+    from hermes_cli.route_identity import normalize_route_base_url
 
     endpoint = normalize_route_base_url(base_url or "")
     return "|".join((str(provider or ""), endpoint, str(model or ""), "explicit" if explicit else "implicit"))

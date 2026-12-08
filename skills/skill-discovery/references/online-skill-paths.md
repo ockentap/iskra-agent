@@ -97,4 +97,4 @@ Pattern: `<a class="result__a" href="...">title</a>` — extract with regex.
 
 ## Last verified
 
-2026-09-10 by Hermes Agent for Iskra. All endpoints above confirmed live and returning expected responses for the autobiography search (which returned 0 hits across all 6 layers).
+2026-09-10 by Hermes Agent for Hermes. All endpoints above confirmed live and returning expected responses for the autobiography search (which returned 0 hits across all 6 layers).

@@ -357,7 +357,7 @@ function Read-MarkerLocked($Ctx) {
 . (Join-Path $PSScriptRoot 'marker-claim.ps1')
 
 function Get-CheckoutLockPath {
-    # iskra_cli/update_lock.py::checkout_lock_path: <git common dir>/hermes-update.lock,
+    # hermes_cli/update_lock.py::checkout_lock_path: <git common dir>/hermes-update.lock,
     # else <root>/.hermes-update.lock.
     $root = Get-Variable -Name InstallRoot -ValueOnly -ErrorAction SilentlyContinue
     if (-not $root) { return $null }

@@ -42,7 +42,7 @@ from gateway.config import Platform, PlatformConfig
 from gateway.platforms.base import BasePlatformAdapter, SendResult, merge_pending_message_event
 from gateway.platforms.event import MessageEvent, MessageType
 from gateway.platforms._shared import coerce_port, profile_scoped as _profile_scoped, secrets_match
-from iskra_cli.process_identity import release_process_group_once_empty, spawn_owned
+from hermes_cli.process_identity import release_process_group_once_empty, spawn_owned
 
 logger = logging.getLogger(__name__)
 
@@ -382,7 +382,7 @@ class RaftAdapter(BasePlatformAdapter):
         from tools.environments.local import hermes_subprocess_env
         # The raft CLI needs its own profile and channel token, never Hermes' credentials.
         env = {**hermes_subprocess_env(), "RAFT_PROFILE": profile, "RAFT_CHANNEL_TOKEN": self._bridge_token}
-        env["HOME"] = env["ISKRA_REAL_HOME"]  # the raft CLI's own login lives under the user's HOME
+        env["HOME"] = env["HERMES_REAL_HOME"]  # the raft CLI's own login lives under the user's HOME
         try:
             # Owned: the bridge dies with this gateway however it dies (a SIGKILLed or OOM-killed
             # gateway used to leave `raft agent bridge` polling Raft for a channel nobody serves).
@@ -534,11 +534,11 @@ def _env_enablement() -> Optional[dict]:
 
 
 def interactive_setup() -> None:
-    """``iskra gateway setup`` flow: persists ``RAFT_PROFILE`` to the Hermes env file.
+    """``hermes gateway setup`` flow: persists ``RAFT_PROFILE`` to the Hermes env file.
     CLI helpers are lazy-imported so the plugin stays importable in gateway runtime and tests."""
-    from iskra_cli.cli_output import print_header, print_info, print_success, print_warning, prompt
-    from iskra_cli.config import get_env_value, save_env_value
-    from iskra_cli.setup_platforms import declines_reconfigure
+    from hermes_cli.cli_output import print_header, print_info, print_success, print_warning, prompt
+    from hermes_cli.config import get_env_value, save_env_value
+    from hermes_cli.setup_platforms import declines_reconfigure
     print_header("Raft")
     existing_profile = get_env_value("RAFT_PROFILE")
     if declines_reconfigure("Raft", "Reconfigure Raft?", "RAFT_PROFILE"):
@@ -555,7 +555,7 @@ def interactive_setup() -> None:
     save_env_value("RAFT_PROFILE", profile.strip())
     print()
     print_success("Raft configuration saved")
-    print_info("Restart the gateway for changes to take effect: iskra gateway restart")
+    print_info("Restart the gateway for changes to take effect: hermes gateway restart")
 
 
 def register(ctx) -> None:
@@ -563,7 +563,7 @@ def register(ctx) -> None:
     ctx.register_platform(
         name="raft",
         dashboard_description="Join a Raft workspace as an external agent.",
-        docs_url="https://ockentap.github.io/iskra-agent/docs/user-guide/messaging/raft",
+        docs_url="https://ockentap.github.io/hermes-agent/docs/user-guide/messaging/raft",
         label="Raft",
         adapter_factory=RaftAdapter,
         check_fn=check_raft_requirements,

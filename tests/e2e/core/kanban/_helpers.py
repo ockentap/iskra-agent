@@ -1,5 +1,5 @@
-"""Real-process Kanban board harness: a scratch HOME/ISKRA_HOME, the recording fake provider, and
-the real ``iskra kanban`` CLI (dispatcher ticks spawn real ``iskra chat -q`` workers).
+"""Real-process Kanban board harness: a scratch HOME/HERMES_HOME, the recording fake provider, and
+the real ``hermes kanban`` CLI (dispatcher ticks spawn real ``hermes chat -q`` workers).
 
 Nothing below imports the dispatcher: every board mutation goes through a child process and every
 verdict is read back from ``kanban.db`` (tasks / task_runs / task_events rows) or the files on disk.
@@ -24,8 +24,8 @@ PY = sys.executable
 
 # Clocks shrunk through the documented env knobs, never by patching code.
 FAST_ENV = {
-    "ISKRA_KANBAN_CRASH_GRACE_SECONDS": "0",
-    "ISKRA_KANBAN_RATE_LIMIT_COOLDOWN_SECONDS": "0",
+    "HERMES_KANBAN_CRASH_GRACE_SECONDS": "0",
+    "HERMES_KANBAN_RATE_LIMIT_COOLDOWN_SECONDS": "0",
 }
 
 
@@ -89,29 +89,29 @@ class Board:
         self.hermes_bin = self.root / "hermes-bin"
         self.hermes_bin.write_text(
             "#!/bin/sh\n"
-            f"PYTHONPATH={REPO} exec {PY} -m iskra_cli.main \"$@\"\n", encoding="utf-8")
+            f"PYTHONPATH={REPO} exec {PY} -m hermes_cli.main \"$@\"\n", encoding="utf-8")
         self.hermes_bin.chmod(0o755)
 
     # env / processes -------------------------------------------------------
     def env(self) -> dict[str, str]:
-        env = hermes_child_env(lambda k: not k.startswith("ISKRA_") and not k.endswith(("_API_KEY", "_TOKEN")))
+        env = hermes_child_env(lambda k: not k.startswith("HERMES_") and not k.endswith(("_API_KEY", "_TOKEN")))
         env.pop("PYTEST_CURRENT_TEST", None)
         env.update({
-            "HOME": str(self.home), "ISKRA_HOME": str(self.hermes_home),
-            "ISKRA_BIN": str(self.hermes_bin), "PYTHONPATH": str(REPO),
+            "HOME": str(self.home), "HERMES_HOME": str(self.hermes_home),
+            "HERMES_BIN": str(self.hermes_bin), "PYTHONPATH": str(REPO),
             "NO_COLOR": "1", "TERM": "dumb",
             # Children keep pytest's PYTEST_VERSION, which arms the live-DB guard against the scratch
             # HOME's own state.db; the whole tree is under ``root`` (asserted below), so let workers
             # open their real session store.
-            "ISKRA_STATE_DB_GUARD_BYPASS": "1",
+            "HERMES_STATE_DB_GUARD_BYPASS": "1",
             **FAST_ENV, **self.env_extra,
         })
-        assert env["ISKRA_HOME"].startswith(str(self.root))
+        assert env["HERMES_HOME"].startswith(str(self.root))
         return env
 
     def cli(self, *args: str, timeout: float = 90.0, check: bool = True) -> subprocess.CompletedProcess:
         proc = subprocess.run(
-            [PY, "-m", "iskra_cli.main", "kanban", *args], cwd=str(self.root), env=self.env(),
+            [PY, "-m", "hermes_cli.main", "kanban", *args], cwd=str(self.root), env=self.env(),
             capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL,
             check=False,
         )

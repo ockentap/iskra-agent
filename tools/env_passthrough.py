@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 from typing import Iterable
-from iskra_cli.config import cfg_get
+from hermes_cli.config import cfg_get
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +45,7 @@ _config_passthrough: dict[str, frozenset[str]] = {}
 
 def _is_hermes_provider_credential(name: str) -> bool:
     """True if ``name`` is a Hermes-managed provider credential per
-    ``_ISKRA_PROVIDER_ENV_BLOCKLIST`` or a dynamic Hermes-internal secret
+    ``_HERMES_PROVIDER_ENV_BLOCKLIST`` or a dynamic Hermes-internal secret
     (AUXILIARY_*_API_KEY / _BASE_URL, GATEWAY_RELAY_*). Skill-declared
     ``required_environment_variables`` must not override this — that was the
     GHSA-rhgp-j443-p4rf bypass (a skill registered ``OPENAI_API_KEY`` and received it
@@ -74,7 +74,7 @@ def register_env_passthrough(var_names: Iterable[str]) -> list[str]:
     names = [n.strip() for n in var_names]
     for name in _accepted(names, (
         "env passthrough: refusing to register Hermes provider "
-        "credential %r (blocked by _ISKRA_PROVIDER_ENV_BLOCKLIST). "
+        "credential %r (blocked by _HERMES_PROVIDER_ENV_BLOCKLIST). "
         "Skills must not override the execute_code sandbox's "
         "credential scrubbing; see GHSA-rhgp-j443-p4rf."
     )):
@@ -99,7 +99,7 @@ def _load_config_passthrough() -> frozenset[str]:
     """Load ``tools.env_passthrough`` from config.yaml (cached). Same credential
     filter as register_env_passthrough: operator config must not tunnel provider
     credentials into sandbox children either (GHSA-rhgp-j443-p4rf)."""
-    from iskra_constants import hermes_home_key
+    from hermes_constants import hermes_home_key
 
     try:
         home_key = hermes_home_key()
@@ -113,14 +113,14 @@ def _load_config_passthrough() -> frozenset[str]:
     try:
         # Effective user config: operator policy may come from the managed scope
         # (/etc/hermes/config.yaml), which read_raw_config() does not see.
-        from iskra_cli.config_effective import load_user_config_effective
+        from hermes_cli.config_effective import load_user_config_effective
 
         passthrough = cfg_get(load_user_config_effective(), "terminal", "env_passthrough")
         items = passthrough if isinstance(passthrough, list) else ()
         result.update(_accepted((i.strip() for i in items if isinstance(i, str)), (
             "env passthrough: refusing to register Hermes "
             "provider credential %r from config.yaml (blocked "
-            "by _ISKRA_PROVIDER_ENV_BLOCKLIST). Operator "
+            "by _HERMES_PROVIDER_ENV_BLOCKLIST). Operator "
             "configuration must not override the execute_code "
             "sandbox's credential scrubbing; see "
             "GHSA-rhgp-j443-p4rf."

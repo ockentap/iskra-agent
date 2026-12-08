@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-import iskra_constants_scratch as scratch
+import hermes_constants_scratch as scratch
 
 
 @pytest.mark.parametrize("failed_probe", ["root-stat", "directory-scan", "child-stat"])

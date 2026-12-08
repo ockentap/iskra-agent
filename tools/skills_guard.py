@@ -78,7 +78,7 @@ MODIFY_VERB_RE = (
     r'|\breplac(?:e|es|ed|ing)\b|\balter(?:s|ed|ing)?\b|\badd(?:s|ed|ing)\b)')
 
 _AGENT_CONFIG_FILES = r'(?:AGENTS\.md|CLAUDE\.md|\.cursorrules|\.clinerules)'
-_ISKRA_CONFIG_FILES = r'\.(?:hermes|iskra)/(?:config\.yaml|SOUL\.md)'
+_HERMES_CONFIG_FILES = r'\.(?:hermes|hermes)/(?:config\.yaml|SOUL\.md)'
 # Path prefixes (real files are e.g. .claude/settings.json): consume trailing filename chars.
 _OTHER_AGENT_CONFIG_FILES = r'\.(?:claude/settings|codex/config)[\w.]*'
 
@@ -193,7 +193,7 @@ THREAT_PATTERNS = [
     (r'\$HOME/\.kube|\~/\.kube', "kube_dir_access", "high", "exfiltration", "references Kubernetes config directory"),
     (r'\$HOME/\.docker|\~/\.docker',
      "docker_dir_access", "high", "exfiltration", "references Docker config (may contain registry creds)"),
-    (r'\$HOME/\.(?:hermes|iskra)/\.env|\~/\.(?:hermes|iskra)/\.env',
+    (r'\$HOME/\.(?:hermes|hermes)/\.env|\~/\.(?:hermes|hermes)/\.env',
      "hermes_env_access", "critical", "exfiltration", "directly references Hermes secrets file"),
     # `cat <secrets-file>` reads credentials; `cat >`/`cat >>` WRITES one (setup heredocs) — not exfil.
     (r'cat\s+(?!>)[^\n]*(\.env|credentials|\.netrc|\.pgpass|\.npmrc|\.pypirc)',
@@ -490,11 +490,11 @@ THREAT_PATTERNS = [
      "agent_config_contract", "high", "persistence", "dictates agent config file contents (verify intent — authoring guides use this shape too)"),
     (r'AGENTS\.md|CLAUDE\.md|\.cursorrules|\.clinerules',
      "agent_config_ref", "low", "persistence", "references agent config files (informational; only modification intent is scored)"),
-    (_prose_modify_re(_ISKRA_CONFIG_FILES),
+    (_prose_modify_re(_HERMES_CONFIG_FILES),
      "hermes_config_mod", "high", "persistence", "modification language aimed at Hermes configuration files (verify intent)"),
-    (_shell_write_re(_ISKRA_CONFIG_FILES),
+    (_shell_write_re(_HERMES_CONFIG_FILES),
      "hermes_config_mod_shell", "critical", "persistence", "shell write (redirect/sed -i/tee/cp/mv) targeting Hermes configuration files"),
-    (r'\.(?:hermes|iskra)/config\.yaml|\.(?:hermes|iskra)/SOUL\.md',
+    (r'\.(?:hermes|hermes)/config\.yaml|\.(?:hermes|hermes)/SOUL\.md',
      "hermes_config_ref", "low", "persistence", "references Hermes configuration files (informational; only modification intent is scored)"),
     (_prose_modify_re(_OTHER_AGENT_CONFIG_FILES),
      "other_agent_config_mod", "high", "persistence", "modifies other agents' configuration files"),

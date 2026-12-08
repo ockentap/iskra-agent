@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]

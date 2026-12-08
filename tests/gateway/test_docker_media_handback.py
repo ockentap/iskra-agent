@@ -71,7 +71,7 @@ def _sandbox_file(monkeypatch, tmp_path):
     sandbox = tmp_path / ".hermes" / "sandboxes" / "docker" / "default"
     (sandbox / "workspace").mkdir(parents=True)
     (sandbox / "home").mkdir()
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
     target = sandbox / "workspace" / "test.txt"
     target.write_text("top-secret")
     target.chmod(0)  # what root's 0600 file is to the gateway user: unreadable

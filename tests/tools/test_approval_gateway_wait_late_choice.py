@@ -92,7 +92,7 @@ def test_prompt_and_wait_use_same_profile_timeout_when_config_changes(monkeypatc
 
 
 def test_gateway_approval_captures_routed_profiles_timeout(tmp_path, monkeypatch):
-    from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
     _clear()
     default = tmp_path / "default"
@@ -100,7 +100,7 @@ def test_gateway_approval_captures_routed_profiles_timeout(tmp_path, monkeypatch
     for home, timeout in ((default, 300), (routed, 3600)):
         home.mkdir()
         (home / "config.yaml").write_text(f"approvals:\n  timeout: {timeout}\n", encoding="utf-8")
-    monkeypatch.setenv("ISKRA_HOME", str(default))
+    monkeypatch.setenv("HERMES_HOME", str(default))
     monkeypatch.setattr(wait_mod._ctx, "_fire_approval_hook", lambda name, **kw: None)
     observed = []
 

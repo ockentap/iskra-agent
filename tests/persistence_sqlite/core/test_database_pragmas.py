@@ -99,7 +99,7 @@ class TestApplyDatabasePragmas:
     @staticmethod
     def _patch_cfg(monkeypatch, cfg):
         monkeypatch.setattr(
-            "iskra_cli.config.load_config_readonly",
+            "hermes_cli.config.load_config_readonly",
             lambda: cfg,
         )
 
@@ -255,7 +255,7 @@ class TestPerformancePragmasEndToEnd:
         )
         home = tmp_path / "hermes_home"
         home.mkdir()
-        monkeypatch.setenv("ISKRA_HOME", str(home))
+        monkeypatch.setenv("HERMES_HOME", str(home))
         if config_text is not None:
             (home / "config.yaml").write_text(config_text)
         return home

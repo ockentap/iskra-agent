@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """X Search tool backed by xAI's built-in ``x_search`` Responses API tool.
 
-Registers when either xAI credential path is available (``XAI_API_KEY`` or ``iskra auth add
+Registers when either xAI credential path is available (``XAI_API_KEY`` or ``hermes auth add
 xai-oauth``). At call time an explicit ``XAI_API_KEY`` wins (``prefer_api_key=True``): x_search
 is API-metered and the subscription OAuth bearer answers ``/v1/responses`` without citations.
 Date filters are validated client-side so malformed windows fail fast instead of burning a
@@ -20,8 +20,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import requests
 
 from tools.registry import tool_error
-from iskra_cli.auth_xai import resolve_xai_http_credentials
-from iskra_cli.version_info import hermes_user_agent
+from hermes_cli.auth_xai import resolve_xai_http_credentials
+from hermes_cli.version_info import hermes_user_agent
 
 logger = logging.getLogger(__name__)
 
@@ -36,7 +36,7 @@ MAX_HANDLES = 10
 
 def _load_x_search_config() -> dict[str, Any]:
     try:
-        from iskra_cli.config import load_config
+        from hermes_cli.config import load_config
         return load_config().get("x_search", {}) or {}
     except Exception:
         return {}
@@ -72,7 +72,7 @@ def _resolve_xai_bearer() -> tuple[str, str, str]:
     api_key = str(creds.get("api_key") or "").strip()
     if not api_key:
         raise RuntimeError(
-            "No xAI credentials available. Run `iskra auth add xai-oauth` "
+            "No xAI credentials available. Run `hermes auth add xai-oauth` "
             "to sign in with your SuperGrok subscription, or set XAI_API_KEY."
         )
     base_url = str(creds.get("base_url") or DEFAULT_XAI_OAUTH_BASE_URL).strip().rstrip("/")

@@ -20,7 +20,7 @@ def db(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     with open_persistence(profile_scope(home=home)) as handle:
         seed_session(handle, "parent", "desktop", model="test-model")
         yield handle
@@ -29,7 +29,7 @@ def db(tmp_path, monkeypatch):
 @pytest.fixture
 def hooks(monkeypatch):
     calls = []
-    monkeypatch.setattr("iskra_cli.lifecycle.invoke_hook", lambda name, **kw: calls.append((name, kw)) or [])
+    monkeypatch.setattr("hermes_cli.lifecycle.invoke_hook", lambda name, **kw: calls.append((name, kw)) or [])
     return calls
 
 

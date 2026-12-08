@@ -6,7 +6,7 @@ from __future__ import annotations
 import os
 
 from agent.secret_scope import reset_secret_scope, set_multiplex_active, set_secret_scope
-from iskra_constants import reset_hermes_home_override, set_hermes_home_override
+from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
 
 def _under_secondary(home, fn):
@@ -29,7 +29,7 @@ def test_env_passthrough_allowlist_follows_the_active_profile(tmp_path, monkeypa
     secondary.mkdir(parents=True)
     (default_home / "config.yaml").write_text("terminal:\n  env_passthrough: [FOO_DEFAULT]\n")
     (secondary / "config.yaml").write_text("terminal:\n  env_passthrough: [FOO_B2]\n")
-    monkeypatch.setenv("ISKRA_HOME", str(default_home))
+    monkeypatch.setenv("HERMES_HOME", str(default_home))
     ep._config_passthrough.clear()
 
     assert ep._load_config_passthrough() == {"FOO_DEFAULT"}

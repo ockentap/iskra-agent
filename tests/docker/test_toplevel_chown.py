@@ -3,7 +3,7 @@
 Build the real image and verify the actual runtime behavior:
 
   1. Root-owned top-level state files (auth.json, state.db, gateway.lock,
-     gateway_state.json) are chowned to iskra on boot
+     gateway_state.json) are chowned to hermes on boot
   2. Non-allowlisted host-owned files are NOT touched (targeted, not
      blanket find -user root sweep)
   3. Symlinked allowlisted files are NOT chowned through the symlink
@@ -33,7 +33,7 @@ ALLOWLISTED_FILES = ("auth.json", "state.db", "gateway.lock", "gateway_state.jso
 def test_root_owned_state_files_repaired_on_boot(
     built_image: str, container_name: str,
 ) -> None:
-    """Root-owned top-level state files must be chowned to iskra on boot."""
+    """Root-owned top-level state files must be chowned to hermes on boot."""
     start_container(built_image, container_name)
 
     # Create root-owned state files to simulate docker exec (root) writes
@@ -75,7 +75,7 @@ def test_root_written_install_state_repaired_on_boot(
     start_container(built_image, container_name)
     take_lock = (
         "import shutil, sys; from pathlib import Path; "
-        "from iskra_cli.runtime_state import install_lock_paths, runtime_lock; "
+        "from hermes_cli.runtime_state import install_lock_paths, runtime_lock; "
         "from pm.environments import install_state_dir; root = Path('/opt/hermes')\n"
         "state = install_state_dir(root)\n"
         "if sys.argv[1:] == ['fresh']: shutil.rmtree(state, ignore_errors=True); assert not state.exists()\n"
@@ -92,13 +92,13 @@ def test_root_written_install_state_repaired_on_boot(
     restart_container(container_name)
 
     r = docker_exec(container_name, "/opt/hermes/.venv/bin/python", "-c", take_lock, timeout=60)
-    assert r.returncode == 0, f"iskra cannot take the install lock after a reboot: {r.stderr}"
+    assert r.returncode == 0, f"hermes cannot take the install lock after a reboot: {r.stderr}"
 
 
 def test_root_written_uv_cache_repaired_on_boot(
     built_image: str, container_name: str,
 ) -> None:
-    """A root dependency build leaves PM's uv cache root-owned; uv run as iskra must still be
+    """A root dependency build leaves PM's uv cache root-owned; uv run as hermes must still be
     able to create its lock and temporary files there after the next boot."""
     start_container(built_image, container_name)
     r = docker_exec_sh(container_name, "mkdir -p /opt/data/cache/uv/wheels-v5 && "
@@ -112,7 +112,7 @@ def test_root_written_uv_cache_repaired_on_boot(
 
     r = docker_exec_sh(container_name, "touch /opt/data/cache/uv/.tmp-probe /opt/data/cache/uv/wheels-v5/x "
                        "&& : >> /opt/data/cache/uv/.lock", timeout=10)
-    assert r.returncode == 0, f"iskra cannot write the uv cache after a reboot: {r.stderr}"
+    assert r.returncode == 0, f"hermes cannot write the uv cache after a reboot: {r.stderr}"
 
 
 def test_non_allowlisted_host_file_not_touched(
@@ -120,7 +120,7 @@ def test_non_allowlisted_host_file_not_touched(
 ) -> None:
     """A non-allowlisted host-owned file must NOT be chowned, even if
     root-owned. Regression guard for #19788 / #19795: a bind-mounted
-    $ISKRA_HOME may contain host-owned files Hermes does not manage."""
+    $HERMES_HOME may contain host-owned files Hermes does not manage."""
     start_container(built_image, container_name)
 
     # Create a non-allowlisted file as root

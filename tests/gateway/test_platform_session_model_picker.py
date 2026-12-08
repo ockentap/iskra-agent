@@ -16,7 +16,7 @@ def settings_env(tmp_path, monkeypatch):
     from gateway.session import SessionSource
 
     monkeypatch.setattr(gateway_run, "_hermes_home", tmp_path)
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     runner = object.__new__(GatewayRunner)
     runner.config = GatewayConfig()
     adapter = object.__new__(_Adapter)
@@ -27,7 +27,7 @@ def settings_env(tmp_path, monkeypatch):
 
 @pytest.fixture
 def catalog(monkeypatch):
-    from iskra_cli import model_switch_providers
+    from hermes_cli import model_switch_providers
 
     calls = []
     rows = [{
@@ -126,9 +126,9 @@ def test_unavailable_route_returns_none_without_catalog(settings_env, catalog, u
 @pytest.mark.asyncio
 async def test_thread_hop_binds_owning_profile_for_catalog(settings_env, catalog, monkeypatch):
     from gateway.session_identity import RoutingIdentity
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     from agent.secret_scope import get_secret
-    from iskra_cli import model_switch_providers
+    from hermes_cli import model_switch_providers
 
     adapter, runner, source, home = settings_env
     secondary = home / "secondary"
@@ -158,8 +158,8 @@ def test_catalog_fetches_stay_in_the_owning_profile_scope(settings_env, monkeypa
     carry the profile scope; cache-only catalogs keep every fetch in the owning profile."""
     from agent.secret_scope import get_secret
     from gateway.session_identity import RoutingIdentity
-    from iskra_cli import models
-    from iskra_constants import get_hermes_home
+    from hermes_cli import models
+    from hermes_constants import get_hermes_home
 
     adapter, _, source, home = settings_env
     secondary = home / "secondary"

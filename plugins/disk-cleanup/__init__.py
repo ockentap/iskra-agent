@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Dict, FrozenSet, List, Optional, Set, Tuple
 
-from iskra_constants import named_profile_home, named_profile_is_live
+from hermes_constants import named_profile_home, named_profile_is_live
 
 from . import disk_cleanup as dg
 
@@ -153,7 +153,7 @@ Subcommands:
 
 Categories: temp | test | research | download | chrome-profile | cron-output | other
 
-All operations are scoped to ISKRA_HOME and /tmp/hermes-*.  # no-tmp: ok — legacy scratch scope this plugin cleans up
+All operations are scoped to HERMES_HOME and /tmp/hermes-*.  # no-tmp: ok — legacy scratch scope this plugin cleans up
 Test files are auto-tracked on write_file / terminal and auto-cleaned at session end.
 """
 
@@ -200,7 +200,7 @@ def _cmd_track(argv: list[str]) -> str:
         return f"Unknown category '{category}'. Allowed: {sorted(dg.ALLOWED_CATEGORIES)}"
     if dg.track(path_arg, category, silent=True):
         return f"Tracked {path_arg} as '{category}'."
-    return f"Not tracked (already present, missing, or outside ISKRA_HOME): {path_arg}"
+    return f"Not tracked (already present, missing, or outside HERMES_HOME): {path_arg}"
 
 
 def _cmd_forget(argv: list[str]) -> str:

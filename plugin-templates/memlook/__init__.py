@@ -47,7 +47,7 @@ _lock = threading.Lock()
 
 
 def _home() -> Path:
-    return Path(os.environ.get("ISKRA_HOME") or (Path.home() / ".hermes"))
+    return Path(os.environ.get("HERMES_HOME") or (Path.home() / ".hermes"))
 
 
 def _store() -> Path:

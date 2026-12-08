@@ -1,4 +1,4 @@
-"""Package definitions for the tools iskra manages. Versions and hashes
+"""Package definitions for the tools hermes manages. Versions and hashes
 live in pm/lock.json (written by `pm lock`), never here."""
 
 from __future__ import annotations
@@ -266,7 +266,7 @@ class Python(_BionicDebArm, BinaryPackage, DebPackage):
         binary = self.binary(staged, target)
         # Host and target both: signing needs codesign, and a bionic tree staged on a Mac is not ours to sign.
         if binary is not None and sys.platform == "darwin" and target.startswith("darwin"):
-            from iskra_cli.macos_signing import sign_managed_python
+            from hermes_cli.macos_signing import sign_managed_python
 
             sign_managed_python(binary)
         # A .deb without the interpreter is verify()'s finding, not this step's.
@@ -444,7 +444,7 @@ _SDIST_NON_POINTER_SUFFIXES = frozenset({
 
 def uv_cache_path() -> Path:
     """Where the hermes-owned uv cache lives; unlike uv_cache_dir(), never seeds or writes."""
-    from iskra_constants import get_default_hermes_root
+    from hermes_constants import get_default_hermes_root
 
     return get_default_hermes_root() / "cache" / "uv"
 
@@ -860,7 +860,7 @@ def _seed_payload_cache_dir(payload_cache: Path, seeded: Path, scope: UvCacheSco
 def uv_cache_dir(*, scope: UvCacheScope = "full") -> Path:
     """The hermes-owned uv cache: machine-scoped and shared (keyed by
     content — two profiles reuse one cache), anchored to the DEFAULT
-    iskra root like partials_root(). A bundle ships a seeded copy at
+    hermes root like partials_root(). A bundle ships a seeded copy at
     the payload root (uv-cache/ on POSIX, uv-cache.hpkg on Windows); the
     first call under each uv.lock merges it into the writable machine
     cache (the read-only payload can't serve uv's working cache).
@@ -1109,7 +1109,7 @@ def npm_env(cache_dir: Path, base_env: Optional[dict] = None) -> dict[str, str]:
 def pnpm_env(base_env: Optional[dict] = None) -> dict[str, str]:
     """pnpm's store, metadata cache and state default to the user's XDG dirs. Keep them
     Hermes-owned beside the uv cache: shared by every profile, gone with the Hermes root."""
-    from iskra_constants import get_default_hermes_root
+    from hermes_constants import get_default_hermes_root
 
     env = dict(os.environ if base_env is None else base_env)
     root = get_default_hermes_root() / "cache" / "pnpm"
@@ -1228,7 +1228,7 @@ class Pnpm(BinaryPackage):
     flatten = False
     # pnpm names its Termux build after the OS, not the libc: a bionic-linked executable.
     exe_platforms = {"linux-arm64-bionic": "android-arm64"}
-    on_demand = {"linux-arm64-bionic": "the Termux .deb ships a prebuilt TUI; `iskra dashboard` fetches pnpm to build the web UI"}
+    on_demand = {"linux-arm64-bionic": "the Termux .deb ships a prebuilt TUI; `hermes dashboard` fetches pnpm to build the web UI"}
 
     def fetch_urls(self, version: str, target: str) -> list[str]:
         exe = self.exe_platforms.get(target, target)
@@ -1375,7 +1375,7 @@ class Gh(BinaryPackage):
 class Ffmpeg(_BionicDebArm, BinaryPackage, DebPackage):
     """FFmpeg builds for supported targets; BtbN Linux archives require glibc.
     optional=False: ffmpeg is a required runtime tool where supported. Sealed bundles ship
-    it baked into the payload; every `iskra update` and `iskra pm install`
+    it baked into the payload; every `hermes update` and `hermes pm install`
     re-ensures it from the new lockfile before the venv sync
     (pm.client.ensure_tools_for_sync), so a pin bump lands. Windows + Linux:
     BtbN/FFmpeg-Builds (month-end autobuild tag, kept two years; ships ffprobe too).
@@ -1665,7 +1665,7 @@ class Chromium(Package):
         # Playwright launches without an executable_path (e.g. the
         # har-derived-api-client skill's `chromium.launch(channel="chromium")`)
         # find this build through the root; Hermes's own launcher asks
-        # iskra_cli.browser_runtime.chromium_executable() instead.
+        # hermes_cli.browser_runtime.chromium_executable() instead.
         return {"PLAYWRIGHT_BROWSERS_PATH": str(entry.parent)}
 
 

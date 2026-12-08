@@ -1,4 +1,4 @@
-"""Coverage for on-demand cancellation of an in-flight cron run (`iskra cron cancel`)."""
+"""Coverage for on-demand cancellation of an in-flight cron run (`hermes cron cancel`)."""
 
 import threading
 import time
@@ -100,7 +100,7 @@ def test_operator_cancel_is_not_treated_as_claim_loss():
 
     # The run stops...
     assert fence.cancel_event.is_set()
-    assert scheduler.cancel_reason(fence.cancel_event) == "cancelled on request (iskra cron cancel)"
+    assert scheduler.cancel_reason(fence.cancel_event) == "cancelled on request (hermes cron cancel)"
     # ...but a cancel is a real outcome the run records itself, not a lost fire claim.
     assert not fence.transport_cancelled()
     assert fence.claim_lost is None
@@ -127,7 +127,7 @@ def test_cancelling_a_script_job_kills_it_and_names_the_reason(tmp_path, monkeyp
     venv = tmp_path / "venv"
     (venv / "bin").mkdir(parents=True)
     (venv / "bin" / "python").symlink_to(sys.executable)
-    monkeypatch.setattr("iskra_cli._launchers.resolve_store_python", lambda repo: Path(sys.executable))
+    monkeypatch.setattr("hermes_cli._launchers.resolve_store_python", lambda repo: Path(sys.executable))
     monkeypatch.setattr("pm.environments.selected_venv", lambda repo: venv)
     # Spawning sanitizes PATH, which resolves the real install's bin dir; the guard refuses that
     # read. The bin dir is irrelevant to the kill, and None is the documented "no install" answer.

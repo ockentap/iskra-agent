@@ -11,11 +11,11 @@ import pytest
 
 @pytest.fixture
 def _create(monkeypatch, tmp_path):
-    monkeypatch.setattr("iskra_cli.banner.prefetch_update_check", lambda: None)
+    monkeypatch.setattr("hermes_cli.banner.prefetch_update_check", lambda: None)
     from tui_gateway import server
 
     (tmp_path / "config.yaml").write_text("model:\n  default: claude-opus-5\n  provider: anthropic\n", encoding="utf-8")
-    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setattr(server, "_sessions", {})
     monkeypatch.setattr(server, "_load_cfg", dict)
     monkeypatch.setattr(server, "_profile_home", lambda *a: None)

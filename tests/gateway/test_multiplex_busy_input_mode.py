@@ -33,7 +33,7 @@ class _ProfileAdapter(BasePlatformAdapter):
 
 
 def _runner(*, default_mode: str = "interrupt") -> GatewayRunner:
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     # The routed profile must really exist: a missing one is refused, never served by the launch home.
     research = get_hermes_home() / "profiles" / "research"
     research.mkdir(parents=True, exist_ok=True)
@@ -121,7 +121,7 @@ async def test_secondary_profile_busy_mode_controls_live_busy_behavior(
     expected_text_mode,
 ):
     """A routed profile chooses queue/steer/interrupt independently."""
-    monkeypatch.setenv("ISKRA_GATEWAY_BUSY_ACK_ENABLED", "false")
+    monkeypatch.setenv("HERMES_GATEWAY_BUSY_ACK_ENABLED", "false")
     runner = _runner(default_mode="interrupt")
     adapter = await _load_profile_snapshot(
         runner,
@@ -161,7 +161,7 @@ async def test_secondary_profile_busy_mode_controls_priority_path(
     secondary_mode,
 ):
     """The runner's early active-agent path uses the same routed policy."""
-    monkeypatch.setenv("ISKRA_TELEGRAM_FOLLOWUP_GRACE_SECONDS", "0")
+    monkeypatch.setenv("HERMES_TELEGRAM_FOLLOWUP_GRACE_SECONDS", "0")
     runner = _runner(default_mode="interrupt")
     adapter = await _load_profile_snapshot(
         runner,
@@ -214,7 +214,7 @@ async def test_busy_change_updates_only_routed_profile(tmp_path, monkeypatch):
         "display:\n  busy_input_mode: interrupt\n",
         encoding="utf-8",
     )
-    monkeypatch.setenv("ISKRA_HOME", str(default_home))
+    monkeypatch.setenv("HERMES_HOME", str(default_home))
 
     runner = _runner(default_mode="interrupt")
     profile_home = tmp_path / "research"
@@ -226,7 +226,7 @@ async def test_busy_change_updates_only_routed_profile(tmp_path, monkeypatch):
     event = _event(profile="research")
     event.text = "/busy steer"
     monkeypatch.setattr(
-        "iskra_cli.profiles.get_profile_dir",
+        "hermes_cli.profiles.get_profile_dir",
         lambda _profile_name: profile_home,
     )
     # Isolate the wrapper's profile scope; active-session dispatch is covered above.
@@ -276,7 +276,7 @@ async def test_secondary_profile_busy_mode_controls_priority_restart_drain(
     tmp_path,
     monkeypatch,
 ):
-    monkeypatch.setenv("ISKRA_TELEGRAM_FOLLOWUP_GRACE_SECONDS", "0")
+    monkeypatch.setenv("HERMES_TELEGRAM_FOLLOWUP_GRACE_SECONDS", "0")
     runner = _runner(default_mode="interrupt")
     adapter = await _load_profile_snapshot(
         runner,
@@ -305,7 +305,7 @@ async def test_secondary_adapter_busy_guard_stamps_profile_before_resolving_mode
     monkeypatch,
 ):
     """Per-profile adapters route busy events before the message wrapper runs."""
-    monkeypatch.setenv("ISKRA_GATEWAY_BUSY_ACK_ENABLED", "false")
+    monkeypatch.setenv("HERMES_GATEWAY_BUSY_ACK_ENABLED", "false")
     runner = _runner(default_mode="interrupt")
     adapter = await _load_profile_snapshot(
         runner,
@@ -360,7 +360,7 @@ async def test_secondary_legacy_busy_text_mode_is_profile_specific(tmp_path):
 
 @pytest.mark.asyncio
 async def test_default_busy_mode_is_unchanged_by_secondary_profile(tmp_path, monkeypatch):
-    monkeypatch.setenv("ISKRA_GATEWAY_BUSY_ACK_ENABLED", "false")
+    monkeypatch.setenv("HERMES_GATEWAY_BUSY_ACK_ENABLED", "false")
     runner = _runner(default_mode="interrupt")
     await _load_profile_snapshot(runner, tmp_path / "research", "steer")
     adapter = _adapter()
@@ -399,7 +399,7 @@ def test_profile_route_and_nonmultiplexed_resolution_preserve_boundaries(
 ):
     runner = _runner(default_mode="interrupt")
     monkeypatch.setattr(
-        "iskra_cli.profiles.profiles_to_serve",
+        "hermes_cli.profiles.profiles_to_serve",
         lambda **_: [("research", tmp_path / "research")],
     )
     runner._snapshot_profile_busy_modes(
@@ -423,7 +423,7 @@ def test_profile_route_and_nonmultiplexed_resolution_preserve_boundaries(
     # before the busy-mode snapshot is consulted. Sibling coverage in
     # tests/gateway/test_profile_resolution.py patches the same seam.
     with patch(
-        "iskra_cli.profiles.profiles_to_serve",
+        "hermes_cli.profiles.profiles_to_serve",
         return_value=[
             ("default", Path("/profiles/default")),
             ("research", Path("/profiles/research")),
@@ -466,16 +466,16 @@ async def test_primary_adapter_busy_origin_uses_routed_privacy(
     """The primary busy callback bypasses the scoped normal-message handler."""
     from dataclasses import asdict
     from agent.agent_runtime_helpers import apply_pending_steer_to_tool_results
-    from iskra_constants import get_hermes_home_override
+    from hermes_constants import get_hermes_home_override
     from run_agent import AIAgent
 
     home = tmp_path / ".hermes"
     secondary = home / "profiles" / "research"
     secondary.mkdir(parents=True)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr("gateway.run._hermes_home", home)
-    monkeypatch.setenv("ISKRA_GATEWAY_BUSY_ACK_ENABLED", "false")
+    monkeypatch.setenv("HERMES_GATEWAY_BUSY_ACK_ENABLED", "false")
     for directory, privacy in ((home, not secondary_privacy), (secondary, secondary_privacy)):
         (directory / "config.yaml").write_text(
             f"privacy:\n  redact_pii: {str(privacy).lower()}\n", encoding="utf-8",
@@ -520,8 +520,8 @@ async def test_primary_adapter_busy_origin_uses_routed_privacy(
 async def test_secondary_busy_text_timing_follows_profile_config_not_process_env(tmp_path, monkeypatch):
     """Debounce / hard-cap are per-profile config (#116893): a launch-process env value must not
     reach a secondary profile's adapter, and each profile keeps its own numbers across A->B->A."""
-    monkeypatch.setenv("ISKRA_GATEWAY_BUSY_TEXT_DEBOUNCE_SECONDS", "9.0")
-    monkeypatch.setenv("ISKRA_GATEWAY_BUSY_TEXT_HARD_CAP_SECONDS", "9.0")
+    monkeypatch.setenv("HERMES_GATEWAY_BUSY_TEXT_DEBOUNCE_SECONDS", "9.0")
+    monkeypatch.setenv("HERMES_GATEWAY_BUSY_TEXT_HARD_CAP_SECONDS", "9.0")
     runner = _runner()
     runner._busy_text_timing = (0.35, 1.0)
     homes = {"alpha": tmp_path / "alpha", "beta": tmp_path / "beta"}
@@ -560,9 +560,9 @@ def test_busy_text_timing_rejects_non_numeric_config(caplog):
 async def test_secondary_human_delay_follows_profile_config_not_process_env(tmp_path, monkeypatch):
     """``human_delay`` pacing is per-profile config (#116895): the launch-process env must not reach
     any adapter, and each profile keeps its own range across A->B->A."""
-    monkeypatch.setenv("ISKRA_HUMAN_DELAY_MODE", "custom")
-    monkeypatch.setenv("ISKRA_HUMAN_DELAY_MIN_MS", "1")
-    monkeypatch.setenv("ISKRA_HUMAN_DELAY_MAX_MS", "2")
+    monkeypatch.setenv("HERMES_HUMAN_DELAY_MODE", "custom")
+    monkeypatch.setenv("HERMES_HUMAN_DELAY_MIN_MS", "1")
+    monkeypatch.setenv("HERMES_HUMAN_DELAY_MAX_MS", "2")
     runner = _runner()
     runner._human_delay = None
     homes = {"alpha": tmp_path / "alpha", "beta": tmp_path / "beta"}

@@ -14,7 +14,7 @@
 //
 // These three are mirrors of backend values, so a change there must not
 // silently invalidate this constant: relay-deliver-budget.test.ts compares
-// them with iskra_cli/config_defaults.py and tools/bot_relay.py and fails if
+// them with hermes_cli/config_defaults.py and tools/bot_relay.py and fails if
 // the mirrors drift or the margin stops being positive.
 export const RELAY_TURN_LOCK_WAIT_MS = 120_000 // bot_mode.turn_wait_seconds default
 export const RELAY_TURN_ATTEMPT_MS = 600_000 // tools/bot_relay.py TURN_ATTEMPT_TIMEOUT_SECONDS

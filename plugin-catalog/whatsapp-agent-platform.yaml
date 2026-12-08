@@ -10,14 +10,14 @@ description: >-
   text and media. Disclosure — sends the API key and message content, files included, only to Meta:
   api.whatsapp.com, plus lookaside.fbsbx.com for downloads (per WhatsApp's Third-Party Agents Terms,
   agent chats are not end-to-end encrypted); stores the poll cursor, recent message ids and the
-  creator's id under ISKRA_HOME; no other network egress, no telemetry, no self-update. Exception:
+  creator's id under HERMES_HOME; no other network egress, no telemetry, no self-update. Exception:
   Hermes fetches image URLs in replies (SSRF-guarded, no key), revealing the server's IP to that host.
   Files go only to the creator; Meta keeps uploads up to 30 days. Received files are cached under
-  ISKRA_HOME (deleted after ~24 h while the gateway runs) and may reach the configured model, vision
+  HERMES_HOME (deleted after ~24 h while the gateway runs) and may reach the configured model, vision
   or speech-to-text provider. WHATSAPP_AGENT_PLATFORM_MEDIA_ENABLED=false disables media. By default
   only the agent's creator (verified through Meta's API) can message Hermes;
   WHATSAPP_AGENT_PLATFORM_ALLOWED_USERS or WHATSAPP_AGENT_PLATFORM_ALLOW_ALL_USERS widens that
-  explicitly. The agent API key is saved to the Hermes .env; the state file under ISKRA_HOME is 0600
+  explicitly. The agent API key is saved to the Hermes .env; the state file under HERMES_HOME is 0600
   and never contains the key.
 maintainer: ahtishamdilawar
 tier: community

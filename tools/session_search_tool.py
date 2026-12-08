@@ -22,14 +22,14 @@ from datetime import datetime, timezone, UTC
 from typing import Any, Dict, List, Optional, Union
 
 from agent.redact import redact_derived_text
-from iskra_time import safe_strftime
+from hermes_time import safe_strftime
 from persistence import MessageId, RowVisibility
 from persistence.conversation.messages import MessageRecord, MessageStorageState, TranscriptRead, TranscriptRow, TranscriptView
 from persistence.conversation.search import SearchHit, SearchSort
 from persistence.conversation.sessions import BOUNDARY_END_REASONS, RecentBrowseQuery, SessionRecord
 from persistence.sqlite._state.common import _PREVIEW_MAX_CHARS
 
-# Hidden from browsing/searching — integrations (ISKRA_SESSION_SOURCE=tool), delegate
+# Hidden from browsing/searching — integrations (HERMES_SESSION_SOURCE=tool), delegate
 # subagent runs, kanban workers are not the user's history.
 _HIDDEN_SESSION_SOURCES = ("kanban", "subagent", "tool")
 # Searchable but DEMOTED below interactive sessions: cron vocabulary dominates bare
@@ -57,7 +57,7 @@ _SCROLL_TOOL_ROW_MAX, _SCROLL_TEXT_MAX = 1500, 8000
 _TOOL_ARGS_PREVIEW, _ANCHOR_TOOL_ARGS_MAX = 200, 2000
 # Asked for "the resume command" in 7 of 81 recall requests; agents then queried state.db for the
 # compression children because nothing said a resume follows the lineage (resolve_resume_target).
-_RESUME_HINT = ("To resume one: `iskra --resume <session_id>`; it opens the latest continuation, "
+_RESUME_HINT = ("To resume one: `hermes --resume <session_id>`; it opens the latest continuation, "
                 "so any session_id from its lineage works.")
 # FTS rows scanned before dedup-by-lineage — well above the distinct sessions a query
 # returns, so interactive matches buried under cron hits survive the demotion pass.
@@ -385,7 +385,7 @@ def _session_link(session_id: str, profile: str | None = None) -> str:
     emits, so it renders as a titled link. The profile segment is omitted when it
     can't be named confidently (a bare id still resolves, just not across profiles)."""
     def _active():
-        from iskra_cli.profiles import get_active_profile_name
+        from hermes_cli.profiles import get_active_profile_name
         resolved = get_active_profile_name()
         return "" if resolved == "custom" else resolved
     name = (profile or "").strip() or _quiet(_active, "", "get_active_profile_name failed for session link")
@@ -745,8 +745,8 @@ def _cross_profile_reads_confined() -> bool:
     launch profile's home.
     """
     from agent.secret_scope import serves_routed_profile
-    from iskra_cli.profiles import get_profile_dir
-    from iskra_constants import get_hermes_home, hermes_home_key
+    from hermes_cli.profiles import get_profile_dir
+    from hermes_constants import get_hermes_home, hermes_home_key
     from tools.approval_context import is_local_interactive_session
     if not serves_routed_profile() or is_local_interactive_session():
         return False
@@ -757,8 +757,8 @@ def _resolve_profile_db(profile: str, handles: ExitStack):
     """Another profile's store opened read-only (safe on a live DB) and closed with *handles*; None = current."""
     if profile is None or not str(profile).strip():
         return None
-    from iskra_cli import profiles as profiles_mod
-    from iskra_constants import get_hermes_home, hermes_home_key
+    from hermes_cli import profiles as profiles_mod
+    from hermes_constants import get_hermes_home, hermes_home_key
     from persistence_assembly import open_persistence_reader
     canon = profiles_mod.normalize_profile_name(profile)
     profiles_mod.validate_profile_name(canon)
@@ -984,7 +984,7 @@ def session_search(query: str = "", role_filter: str | None = None, limit: int |
                    persistence=None) -> str:
     """Run session search through the ``persistence`` handle, or a reader over ``db``'s file without one, closing
     stores opened here. Positional order is frozen for old callers; new parameters are appended after ``detail``."""
-    from iskra_constants import get_hermes_home
+    from hermes_constants import get_hermes_home
     from storage_user_copy import format_session_db_unavailable
     from persistence_assembly import open_persistence_reader
     # A raw `@session:<profile>/<id>` link as session_id: ids never contain "/", so

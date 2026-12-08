@@ -1,7 +1,7 @@
 """/model and /footer report the chat's channel_overrides model, the one its next turn runs."""
 
 import pytest
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 from gateway.config import ChannelOverride, GatewayConfig, Platform, PlatformConfig
 from gateway.platforms.event import MessageEvent, MessageType
@@ -33,7 +33,7 @@ def home(tmp_path, monkeypatch):
         yaml.safe_dump({"model": {"default": "global/default-model", "provider": "openrouter"}}), encoding="utf-8")
     import gateway.run as gateway_run
     monkeypatch.setattr(gateway_run, "_hermes_home", hermes_home)
-    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     return hermes_home
 
 
@@ -43,7 +43,7 @@ def home(tmp_path, monkeypatch):
     ("888", "global/default-model", "pinned/lane-model"),
 ])
 async def test_model_header_reports_channel_override(home, monkeypatch, thread_id, expected, absent):
-    monkeypatch.setattr("iskra_cli.model_switch.list_authenticated_providers", lambda **kw: [])
+    monkeypatch.setattr("hermes_cli.model_switch.list_authenticated_providers", lambda **kw: [])
     reply = await _runner()._handle_model_command(_event("/model", thread_id))
     header = reply.splitlines()[0]
     assert expected in header and absent not in header

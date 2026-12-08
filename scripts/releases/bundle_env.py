@@ -6,8 +6,8 @@ import json
 
 # Keep this list aligned with the Desktop bundle banner and channel decoder.
 _ALLOWED = frozenset({
-    "ISKRA_HOME", "ISKRA_DATA_DIR_SUFFIX", "ISKRA_DESKTOP_USER_DATA_DIR",
-    "ISKRA_SHARED_AUTH_DIR", "ISKRA_PREVIEW_FULL_CONNECTORS",
+    "HERMES_HOME", "HERMES_DATA_DIR_SUFFIX", "HERMES_DESKTOP_USER_DATA_DIR",
+    "HERMES_SHARED_AUTH_DIR", "HERMES_PREVIEW_FULL_CONNECTORS",
 })
 
 

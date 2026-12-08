@@ -25,8 +25,8 @@ import threading
 import uuid
 from typing import Any, Callable, Optional
 
-from iskra_cli.config import DEFAULT_CONFIG
-from iskra_constants import hermes_home_key
+from hermes_cli.config import DEFAULT_CONFIG
+from hermes_constants import hermes_home_key
 from utils import env_int
 
 logger = logging.getLogger(__name__)
@@ -71,7 +71,7 @@ def build_browser_env() -> dict:
     NO_PROXY (a macOS system proxy would capture the local CDP dial, #110565), and a short TMPDIR
     (Chrome's SingletonSocket overflows the AF_UNIX path cap under a deep scratch dir)."""
     from agent.proxy_bypass import add_loopback_no_proxy
-    from iskra_constants import socket_safe_tmpdir
+    from hermes_constants import socket_safe_tmpdir
     from tools.bot_desktop.runtime import desktop_env
     from tools.environments.local import served_profile_child_env
     env = add_loopback_no_proxy(desktop_env(served_profile_child_env(inherit_credentials=False)))
@@ -386,7 +386,7 @@ def _atexit_cleanup() -> None:
     prompt_toolkit key-binding callback corrupts the coroutine state and makes the process unkillable."""
     try:
         from browser.session_lifecycle import emergency_cleanup_all_sessions, stop_cleanup_thread
-    except ImportError:  # half-updated tree mid-`iskra update` (#112437): nothing resolvable to clean
+    except ImportError:  # half-updated tree mid-`hermes update` (#112437): nothing resolvable to clean
         return
     emergency_cleanup_all_sessions()
     stop_cleanup_thread()

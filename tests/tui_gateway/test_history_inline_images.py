@@ -57,7 +57,7 @@ def test_resume_cold_carries_the_switch(tmp_path, monkeypatch):
 
     home = tmp_path / ".hermes"
     home.mkdir(parents=True)
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     db = open_persistence(profile_scope(home=home))
     seed_session(db, "img-chat", "desktop")
     db.messages.append_batch("img-chat", [NewMessage.from_live({"role": "user", "content": IMAGE_TURN[0]["content"]})])

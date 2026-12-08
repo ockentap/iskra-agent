@@ -11,7 +11,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-import iskra_yaml
+import hermes_yaml
 import pytest
 
 from scripts.bundles.release_artifacts import materialize, record, stamp_matches
@@ -75,12 +75,12 @@ def test_windows_executable_version_is_read_from_msix_not_clobbered_unpacked_dir
     tag, commit = 'canary.20261120T173138Z-v0.23.3', 'a' * 40
     root = tmp_path / 'release'
     root.mkdir()
-    package = root / 'IskraBundled-0.23.3+canary.20261120T173138Z-win-x64.msix'
+    package = root / 'HermesBundled-0.23.3+canary.20261120T173138Z-win-x64.msix'
     manifest = (
         '<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10">'
-        '<Identity Name="NousResearch.IskraBundledCanary" Publisher="CN=Test" '
+        '<Identity Name="NousResearch.HermesBundledCanary" Publisher="CN=Test" '
         'Version="26.1120.17.3138" ProcessorArchitecture="x64"/>'
-        '<Applications><Application Id="IskraBundledCanary" '
+        '<Applications><Application Id="HermesBundledCanary" '
         'Executable="app\\Hermes Agent Canary.exe"/></Applications></Package>'
     )
     stamp = {
@@ -128,12 +128,12 @@ def test_windows_executable_is_found_under_its_percent_encoded_msix_part_name(tm
     tag, commit = 'v0.23.3', 'a' * 40
     root = tmp_path / 'release'
     root.mkdir()
-    package = root / 'IskraBundled-0.23.3-win-x64.msix'
+    package = root / 'HermesBundled-0.23.3-win-x64.msix'
     manifest = (
         '<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10">'
-        '<Identity Name="NousResearch.IskraBundled" Publisher="CN=Test" '
+        '<Identity Name="NousResearch.HermesBundled" Publisher="CN=Test" '
         'Version="2026.7769.1898.0" ProcessorArchitecture="x64"/>'
-        '<Applications><Application Id="IskraBundled" '
+        '<Applications><Application Id="HermesBundled" '
         'Executable="app\\Hermes Agent.exe"/></Applications></Package>'
     )
     with zipfile.ZipFile(package, 'w') as archive:
@@ -175,10 +175,10 @@ def staged_candidate(tmp_path, r2_server, https_origin):
             if platform == 'windows':
                 row.update(version=WINDOWS_VERSION, executableVersion=WINDOWS_VERSION,
                            publisher='CN=Test', applicationId='App')
-                package = f'IskraBundled-1.2.3-win-{arch}.msix'
+                package = f'HermesBundled-1.2.3-win-{arch}.msix'
                 handoff_name = f'win32-{arch}'
             elif platform == 'macos':
-                package = f'IskraBundled-1.2.3-mac-{arch}.zip'
+                package = f'HermesBundled-1.2.3-mac-{arch}.zip'
                 row.update(version='1.2.3', teamId='ABCDEFGHIJ', filename=package)
                 handoff_name = f'darwin-{arch}'
             else:
@@ -331,7 +331,7 @@ def test_candidate_publication_and_store_selection(tmp_path, monkeypatch, r2_ser
     artifacts.promote(manifest, tmp_path / 'promote', base)
     puts = [path for method, path, _ in r2_server.requests if method == 'PUT']
     assert puts == ['/hermes-releases/' + name for name in (
-        'releases/darwin/stable/stable-mac.yml', 'releases/darwin/stable/IskraBundled-mac-arm64.dmg',
+        'releases/darwin/stable/stable-mac.yml', 'releases/darwin/stable/HermesBundled-mac-arm64.dmg',
         'releases/win32/stable/stable.appinstaller',
         'releases/termux/stable/dists/hermes-stable/Release', 'releases/termux/stable/dists/hermes-stable/InRelease',
         'releases/stable/index.html')]
@@ -378,13 +378,13 @@ def test_promote_writes_the_stable_mac_feed_from_the_attempt_archive(tmp_path, m
     # this test is order-independent against the per-test self-signed CA.
     monkeypatch.setattr(urllib.request, 'urlopen', https_origin.opener)
     artifacts.promote(manifest, tmp_path / 'promote', base)
-    feed = iskra_yaml.safe_load(r2_server.store['releases/darwin/stable/stable-mac.yml'][0].decode())
+    feed = hermes_yaml.safe_load(r2_server.store['releases/darwin/stable/stable-mac.yml'][0].decode())
     # The feed version is the plain package version, never the attempt ref.
     assert feed['version'] == '1.2.3'
     assert feed['version'] != manifest['archive']
     urls = [entry['url'] for entry in feed['files']]
     assert urls and all(url.startswith(f"/releases/tag/{manifest['archive']}/") for url in urls)
-    assert f"/releases/tag/{manifest['archive']}/IskraBundled-1.2.3-mac-arm64.zip" in urls
+    assert f"/releases/tag/{manifest['archive']}/HermesBundled-1.2.3-mac-arm64.zip" in urls
     assert not any('-mac-x64' in url for url in urls)
 
     # A release that did not opt into Termux promotes the Mac feed and leaves
@@ -398,8 +398,8 @@ def test_promote_writes_the_stable_mac_feed_from_the_attempt_archive(tmp_path, m
     puts = [path for method, path, _ in r2_server.requests if method == 'PUT']
     assert puts == ['/hermes-releases/releases/darwin/stable/stable-mac.yml',
                     '/hermes-releases/releases/win32/stable/stable.appinstaller']
-    feed = iskra_yaml.safe_load(r2_server.store['releases/darwin/stable/stable-mac.yml'][0].decode())
-    assert [entry['url'].rsplit('/', 1)[1] for entry in feed['files']] == ['IskraBundled-1.2.3-mac-arm64.zip']
+    feed = hermes_yaml.safe_load(r2_server.store['releases/darwin/stable/stable-mac.yml'][0].decode())
+    assert [entry['url'].rsplit('/', 1)[1] for entry in feed['files']] == ['HermesBundled-1.2.3-mac-arm64.zip']
 
 
 def test_embedded_descriptor_is_the_stable_feed_promotion_publishes(tmp_path, monkeypatch, r2_server, https_origin,
@@ -475,7 +475,7 @@ def test_standalone_promote_refuses_a_stable_candidate_the_controller_promotes(
 
     _controller_promote(monkeypatch, https_origin, manifest, base, tmp_path / 'controller')
     for key in ('releases/win32/stable/stable.appinstaller', 'releases/darwin/stable/stable-mac.yml',
-                'releases/darwin/stable/IskraBundled-mac-arm64.dmg', 'releases/stable/index.html'):
+                'releases/darwin/stable/HermesBundled-mac-arm64.dmg', 'releases/stable/index.html'):
         assert key in r2_server.store, key
 
 
@@ -493,8 +493,8 @@ def test_standalone_promote_still_promotes_a_canary_candidate(tmp_path, monkeypa
 def candidate_workflow_step(tmp_path, r2_server, staged_candidate):
     """Run real workflow shell/CLIs; replace only service endpoints and tool setup."""
     manifest, fetched, base = staged_candidate
-    jobs = iskra_yaml.safe_load((ROOT / '.github/workflows/desktop-bundled-release.yml').read_text(encoding='utf-8-sig'))['jobs']
-    stable_jobs = iskra_yaml.safe_load(
+    jobs = hermes_yaml.safe_load((ROOT / '.github/workflows/desktop-bundled-release.yml').read_text(encoding='utf-8-sig'))['jobs']
+    stable_jobs = hermes_yaml.safe_load(
         (ROOT / '.github/workflows/stable-release.yml').read_text(encoding='utf-8-sig'))['jobs']
     render = next(step for step in stable_jobs['complete']['steps']
                   if step.get('name', '').startswith('Render the admitted'))
@@ -521,7 +521,7 @@ def candidate_workflow_step(tmp_path, r2_server, staged_candidate):
         f'    runpy.run_path(str({str(ROOT)!r}+"/"+args[0]),run_name="__main__")\n',
         encoding='utf-8')
     body_file = tmp_path / 'release-body'
-    body_file.write_text('<!-- ISKRA_BUILDS_TABLE -->', encoding='utf-8')
+    body_file.write_text('<!-- HERMES_BUILDS_TABLE -->', encoding='utf-8')
     gh = bin_dir / 'gh'
     gh.write_text(
         f'#!{sys.executable}\nimport json,sys\nfrom pathlib import Path\n'
@@ -579,7 +579,7 @@ def test_candidate_smoke_survives_real_promotion_and_renderer(tmp_path, monkeypa
     stored = json.loads(r2_server.store[f"releases/tag/{manifest['archive']}/release-candidates.json"][0])
     assert stored['smoke_results'] == SMOKE_RESULTS
     # An unrelated orphan object must not acquire the candidate's Passed label.
-    orphan = f"releases/tag/{manifest['archive']}/IskraBundled-1.2.3-linux-x64.AppImage"
+    orphan = f"releases/tag/{manifest['archive']}/HermesBundled-1.2.3-linux-x64.AppImage"
     r2_server.store[orphan] = (b'orphan transport fixture', '"e"')
     _controller_promote(monkeypatch, https_origin, manifest, base, tmp_path / 'verified')
     for step in jobs['controller-promote']['steps']:
@@ -593,7 +593,7 @@ def test_candidate_smoke_survives_real_promotion_and_renderer(tmp_path, monkeypa
         assert output.count('Passed') == len(SMOKE_RESULTS)
         assert 'Not run' not in output and 'Build incomplete' not in output
         assert orphan not in output
-        assert base + f"/releases/tag/{manifest['archive']}/IskraBundled-1.2.3-win-x64.msix" in output
+        assert base + f"/releases/tag/{manifest['archive']}/HermesBundled-1.2.3-win-x64.msix" in output
     with https_origin.opener(base + '/releases/stable/index.html', timeout=5) as response:
         assert response.read().decode() == page
 

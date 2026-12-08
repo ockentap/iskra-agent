@@ -16,7 +16,7 @@ import { createDesktopGatewayConnectionsStore } from './gateway-connections-stor
 // feed a ONE-TIME import; after that the shared list is the authority, for Desktop
 // and for the Webapp alike.
 const repo = path.resolve(import.meta.dirname, '../../..')
-const python = process.env.ISKRA_PYTHON || 'python3'
+const python = process.env.HERMES_PYTHON || 'python3'
 const dirs: string[] = []
 
 afterEach(() => {
@@ -90,8 +90,8 @@ test('a gateway the Webapp removed stays removed for Desktop, and its stale rout
   const m = machine()
   m.launch().read()
 
-  const env = { ISKRA_HOME: m.root, HOME: m.dir, PATH: process.env.PATH, PYTHONPATH: repo }
-  const script = 'from iskra_cli import gateway_connections as g\ng.remove_connection("old-http")'
+  const env = { HERMES_HOME: m.root, HOME: m.dir, PATH: process.env.PATH, PYTHONPATH: repo }
+  const script = 'from hermes_cli import gateway_connections as g\ng.remove_connection("old-http")'
   await promisify(execFile)(python, ['-c', script], { env })
 
   const registry = m.launch().read()

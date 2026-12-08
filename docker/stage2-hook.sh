@@ -18,8 +18,8 @@
 set -eu
 
 # Legacy installs set HERMES_HOME; honour it as the pre-rename name.
-ISKRA_HOME="${ISKRA_HOME:-${HERMES_HOME:-/opt/data}}"
-export ISKRA_HOME
+HERMES_HOME="${HERMES_HOME:-${HERMES_HOME:-/opt/data}}"
+export HERMES_HOME
 INSTALL_DIR="/opt/hermes"
 
 # Drop to hermes via s6-setuidgid, but skip it when already non-root.
@@ -34,12 +34,12 @@ as_hermes() { [ "$(id -u)" = 0 ] || { "$@"; return; }; s6-setuidgid hermes "$@";
 # ownership, config seeding) requires root, and it is skipped when the container
 # starts non-root. The baked install tree under /opt/hermes is intentionally
 # root-owned and non-writable; mutable runtime state must live under
-# $ISKRA_HOME. An arbitrary `--user` UID therefore cannot repair or populate
+# $HERMES_HOME. An arbitrary `--user` UID therefore cannot repair or populate
 # the data volume, and startup fails with EACCES. See #34837 for the
 # supervision-tree side of this.
 #
 # The supported way to match host-side ownership is to start as root (the image
-# default) and pass ISKRA_UID/ISKRA_GID — or the PUID/PGID aliases — which the
+# default) and pass HERMES_UID/HERMES_GID — or the PUID/PGID aliases — which the
 # remap block below consumes via usermod/groupmod + targeted chown. That gives
 # the exact same outcome (files owned by your host UID) without breaking s6.
 #
@@ -62,7 +62,7 @@ will fail.
 To make container-written files match your HOST user, DON'T use --user.
 Start the container as root (the default) and pass your host UID/GID instead:
 
-    docker run -e ISKRA_UID=\$(id -u) -e ISKRA_GID=\$(id -g) ...
+    docker run -e HERMES_UID=\$(id -u) -e HERMES_GID=\$(id -g) ...
 
 NAS users (Synology / unRAID / UGOS) can use the PUID/PGID aliases:
 
@@ -75,17 +75,17 @@ EOF
     exit 1
 fi
 
-# --- Bootstrap ISKRA_HOME as root ---
+# --- Bootstrap HERMES_HOME as root ---
 # Create the directory (and any missing parents) while we still have root
 # privileges so the chown checks below see real metadata and the later
 # `s6-setuidgid hermes mkdir -p` block doesn't EACCES on root-owned
-# ancestors. Without this, custom ISKRA_HOME paths whose parents only
-# root can create (e.g. `ISKRA_HOME=/home/hermes/.hermes` in a Compose
+# ancestors. Without this, custom HERMES_HOME paths whose parents only
+# root can create (e.g. `HERMES_HOME=/home/hermes/.hermes` in a Compose
 # file, or any path under a fresh / not pre-populated by the image)
 # fail on first boot with `mkdir: cannot create directory '/...': Permission
 # denied` and the cont-init hook exits non-zero. Idempotent — `mkdir -p`
 # is a no-op if the dir already exists. (#18482, salvages #18488)
-mkdir -p "$ISKRA_HOME"
+mkdir -p "$HERMES_HOME"
 
 # Numeric UID/GID validation: must be digits only, non-root, 1-65534.
 # NAS hosts such as Unraid commonly use low non-root IDs (99:100).
@@ -97,24 +97,24 @@ validate_uid_gid() {
 }
 
 # --- UID/GID remap ---
-# Accept PUID/PGID as aliases for ISKRA_UID/ISKRA_GID.  NAS users (UGOS,
+# Accept PUID/PGID as aliases for HERMES_UID/HERMES_GID.  NAS users (UGOS,
 # Synology, unRAID) expect the LinuxServer.io PUID/PGID convention and
 # bind-mount /opt/data from a host directory owned by their own UID; without
 # this alias those vars are silently ignored and the s6-setuidgid drop to
-# UID 10000 leaves the runtime unable to read the volume.  ISKRA_UID/
-# ISKRA_GID still win when both are set.  See #15290, salvages #25872.
-ISKRA_UID="${ISKRA_UID:-${PUID:-${HERMES_UID:-}}}"
-ISKRA_GID="${ISKRA_GID:-${PGID:-${HERMES_GID:-}}}"
+# UID 10000 leaves the runtime unable to read the volume.  HERMES_UID/
+# HERMES_GID still win when both are set.  See #15290, salvages #25872.
+HERMES_UID="${HERMES_UID:-${PUID:-${HERMES_UID:-}}}"
+HERMES_GID="${HERMES_GID:-${PGID:-${HERMES_GID:-}}}"
 
-if [ -n "${ISKRA_UID:-}" ] && validate_uid_gid "$ISKRA_UID" && [ "$ISKRA_UID" != "$(id -u hermes)" ]; then
-    echo "[stage2] Changing hermes UID to $ISKRA_UID"
-    usermod -u "$ISKRA_UID" hermes
+if [ -n "${HERMES_UID:-}" ] && validate_uid_gid "$HERMES_UID" && [ "$HERMES_UID" != "$(id -u hermes)" ]; then
+    echo "[stage2] Changing hermes UID to $HERMES_UID"
+    usermod -u "$HERMES_UID" hermes
 fi
-if [ -n "${ISKRA_GID:-}" ] && validate_uid_gid "$ISKRA_GID" && [ "$ISKRA_GID" != "$(id -g hermes)" ]; then
-    echo "[stage2] Changing hermes GID to $ISKRA_GID"
+if [ -n "${HERMES_GID:-}" ] && validate_uid_gid "$HERMES_GID" && [ "$HERMES_GID" != "$(id -g hermes)" ]; then
+    echo "[stage2] Changing hermes GID to $HERMES_GID"
     # -o allows non-unique GID (e.g. macOS GID 20 "staff" may already
     # exist as "dialout" in the Debian-based container image).
-    groupmod -o -g "$ISKRA_GID" hermes 2>/dev/null || true
+    groupmod -o -g "$HERMES_GID" hermes 2>/dev/null || true
 fi
 
 # --- Docker socket group membership (docker-in-docker / DooD) ---
@@ -174,9 +174,9 @@ for sock in /var/run/docker.sock /run/docker.sock; do
 done
 
 # --- Fix ownership of data volume ---
-# When ISKRA_UID is remapped or the top-level $ISKRA_HOME isn't owned by
+# When HERMES_UID is remapped or the top-level $HERMES_HOME isn't owned by
 # the runtime hermes UID, restore ownership to hermes — but ONLY for the
-# directories hermes actually writes to. The full $ISKRA_HOME may be a
+# directories hermes actually writes to. The full $HERMES_HOME may be a
 # host-mounted bind containing unrelated user files; `chown -R` would
 # silently destroy host ownership of those (see issue #19788).
 #
@@ -186,7 +186,7 @@ actual_hermes_uid=$(id -u hermes)
 
 path_has_symlink_component() {
     path="$1"
-    root="${2:-$ISKRA_HOME}"
+    root="${2:-$HERMES_HOME}"
     while [ -n "$path" ] && [ "$path" != "/" ]; do
         if [ -L "$path" ]; then
             return 0
@@ -228,30 +228,30 @@ tree_has_non_hermes_owner() {
 }
 
 needs_chown=false
-if [ "$(stat -c %u "$ISKRA_HOME" 2>/dev/null)" != "$actual_hermes_uid" ]; then
+if [ "$(stat -c %u "$HERMES_HOME" 2>/dev/null)" != "$actual_hermes_uid" ]; then
     needs_chown=true
 fi
 if [ "$needs_chown" = true ]; then
-    echo "[stage2] Fixing ownership of $ISKRA_HOME (targeted) to hermes ($actual_hermes_uid)"
+    echo "[stage2] Fixing ownership of $HERMES_HOME (targeted) to hermes ($actual_hermes_uid)"
     # In rootless Podman the container's "root" is mapped to an
     # unprivileged host UID — chown will fail. That's fine: the volume
     # is already owned by the mapped user on the host side.
     #
-    # Top-level $ISKRA_HOME: chown the directory itself (not its contents)
+    # Top-level $HERMES_HOME: chown the directory itself (not its contents)
     # so hermes can mkdir new subdirs but bind-mounted host files keep
     # their existing ownership.
-    if refuse_symlinked_path "chown" "$ISKRA_HOME"; then
+    if refuse_symlinked_path "chown" "$HERMES_HOME"; then
         :
     else
-        chown hermes:hermes "$ISKRA_HOME" 2>/dev/null || \
-            echo "[stage2] Warning: chown $ISKRA_HOME failed (rootless container?) — continuing"
+        chown hermes:hermes "$HERMES_HOME" 2>/dev/null || \
+            echo "[stage2] Warning: chown $HERMES_HOME failed (rootless container?) — continuing"
     fi
     # Hermes-owned subdirs: recursive chown is safe here because these are
     # created and managed exclusively by hermes (see the s6-setuidgid mkdir
     # -p block below for the canonical list).
     for sub in cron sessions logs hooks memories skills skins plans workspace home profiles pairing platforms/pairing; do
-        if [ -e "$ISKRA_HOME/$sub" ] && tree_has_non_hermes_owner "$ISKRA_HOME/$sub"; then
-            chown_hermes_tree "$ISKRA_HOME/$sub"
+        if [ -e "$HERMES_HOME/$sub" ] && tree_has_non_hermes_owner "$HERMES_HOME/$sub"; then
+            chown_hermes_tree "$HERMES_HOME/$sub"
         fi
     done
 fi
@@ -259,15 +259,15 @@ fi
 # --- Immutable install tree ---
 # Do not chown runtime code or dependency trees under $INSTALL_DIR back to the
 # hermes user. Hosted/container instances keep mutable state under
-# $ISKRA_HOME (/opt/data) and run with PYTHONDONTWRITEBYTECODE. Keeping
+# $HERMES_HOME (/opt/data) and run with PYTHONDONTWRITEBYTECODE. Keeping
 # /opt/hermes root-owned and non-writable prevents an agent session from
 # self-modifying the installed source, venv, TUI bundle, or node_modules and
 # bricking the gateway. On-demand dependency installs go to PM generations
-# under $ISKRA_HOME/installs, never into this tree.
+# under $HERMES_HOME/installs, never into this tree.
 
 # Trees the uid-hermes runtime must write that a root-run Hermes command leaves root-owned
-# (`docker exec` with ISKRA_DOCKER_EXEC_AS_ROOT=1, `docker run --entrypoint` naming the venv
-# binary). Healed on every boot, not only when $ISKRA_HOME itself is mis-owned (needs_chown
+# (`docker exec` with HERMES_DOCKER_EXEC_AS_ROOT=1, `docker run --entrypoint` naming the venv
+# binary). Healed on every boot, not only when $HERMES_HOME itself is mis-owned (needs_chown
 # above), so a restart self-heals:
 #   profiles           the hermes-run reconciler (02-reconcile-profiles) walks it
 #   cron               the scheduler reads and rewrites jobs.json
@@ -279,29 +279,29 @@ fi
 #   pairing            the legacy pairing location
 # A correctly owned tree costs one read-only walk; rootless containers warn and continue.
 for sub in profiles cron installs cache/uv platforms/pairing pairing; do
-    if [ -d "$ISKRA_HOME/$sub" ] && tree_has_non_hermes_owner "$ISKRA_HOME/$sub"; then
-        chown_hermes_tree "$ISKRA_HOME/$sub"
+    if [ -d "$HERMES_HOME/$sub" ] && tree_has_non_hermes_owner "$HERMES_HOME/$sub"; then
+        chown_hermes_tree "$HERMES_HOME/$sub"
     fi
 done
 
 # Always ensure logs/gateways is hermes-owned (#45258). Formerly healed by
 # restartable gateway log/run chown — removed due to symlink TOCTOU
 # (CWE-59/367). The targeted data-volume chown above only runs when the
-# top-level $ISKRA_HOME is mis-owned, so a warm volume with hermes-owned
-# ISKRA_HOME but root-owned logs/gateways would otherwise leave
+# top-level $HERMES_HOME is mis-owned, so a warm volume with hermes-owned
+# HERMES_HOME but root-owned logs/gateways would otherwise leave
 # s6-setuidgid hermes mkdir failing with Permission denied. Non-recursive:
 # profile leaf dirs are each created/owned by their own log/run as hermes.
-if [ -d "$ISKRA_HOME/logs/gateways" ]; then
-    if refuse_symlinked_path "chown" "$ISKRA_HOME/logs/gateways"; then
+if [ -d "$HERMES_HOME/logs/gateways" ]; then
+    if refuse_symlinked_path "chown" "$HERMES_HOME/logs/gateways"; then
         :
     else
-        chown hermes:hermes "$ISKRA_HOME/logs/gateways" 2>/dev/null || true
+        chown hermes:hermes "$HERMES_HOME/logs/gateways" 2>/dev/null || true
     fi
 fi
 
 # Reset ownership of hermes-owned top-level state files on every boot.
 # The targeted data-volume chown above only covers hermes-owned
-# *subdirectories*; loose state files living directly under $ISKRA_HOME
+# *subdirectories*; loose state files living directly under $HERMES_HOME
 # are missed. When those files are created or rewritten by
 # `docker exec <container> hermes …` (root unless `-u` is passed) they
 # land root-owned, and the unprivileged hermes runtime then hits
@@ -309,10 +309,10 @@ fi
 # auth.json), producing a gateway restart loop.
 #
 # We use an explicit allowlist rather than a blanket `find -user root`
-# sweep so host-owned files in a bind-mounted $ISKRA_HOME are never
+# sweep so host-owned files in a bind-mounted $HERMES_HOME are never
 # touched — same targeted-ownership contract as the subdir chown above
 # (issue #19788, PR #19795). The list mirrors the top-level *file*
-# entries of iskra_cli.profile_distribution.USER_OWNED_EXCLUDE plus the
+# entries of hermes_cli.profile_distribution.USER_OWNED_EXCLUDE plus the
 # runtime lock files; keep them in sync if that set changes.
 for f in \
     auth.json auth.lock .env \
@@ -321,11 +321,11 @@ for f in \
     response_store.db response_store.db-shm response_store.db-wal \
     gateway.pid gateway.lock gateway_state.json processes.json \
     active_profile; do
-    if [ -e "$ISKRA_HOME/$f" ]; then
-        if refuse_symlinked_path "chown" "$ISKRA_HOME/$f"; then
+    if [ -e "$HERMES_HOME/$f" ]; then
+        if refuse_symlinked_path "chown" "$HERMES_HOME/$f"; then
             :
         else
-            chown hermes:hermes "$ISKRA_HOME/$f" 2>/dev/null || true
+            chown hermes:hermes "$HERMES_HOME/$f" 2>/dev/null || true
         fi
     fi
 done
@@ -333,12 +333,12 @@ done
 # --- config.yaml permissions ---
 # Ensure config.yaml is readable by the hermes runtime user even if it
 # was edited on the host after initial ownership setup.
-if [ -f "$ISKRA_HOME/config.yaml" ]; then
-    if refuse_symlinked_path "chown/chmod" "$ISKRA_HOME/config.yaml"; then
+if [ -f "$HERMES_HOME/config.yaml" ]; then
+    if refuse_symlinked_path "chown/chmod" "$HERMES_HOME/config.yaml"; then
         :
     else
-        chown hermes:hermes "$ISKRA_HOME/config.yaml" 2>/dev/null || true
-        chmod 640 "$ISKRA_HOME/config.yaml" 2>/dev/null || true
+        chown hermes:hermes "$HERMES_HOME/config.yaml" 2>/dev/null || true
+        chmod 640 "$HERMES_HOME/config.yaml" 2>/dev/null || true
     fi
 fi
 
@@ -347,30 +347,30 @@ fi
 # under rootless Podman where chown back to root would fail).
 #
 # Use direct `mkdir -p` invocation (no `sh -c "..."` wrapper) so the
-# shell isn't a second interpreter — defends against $ISKRA_HOME values
+# shell isn't a second interpreter — defends against $HERMES_HOME values
 # containing shell metacharacters. PR #30136 review item O2.
 as_hermes mkdir -p \
-    "$ISKRA_HOME/backups" \
-    "$ISKRA_HOME/cron" \
-    "$ISKRA_HOME/sessions" \
-    "$ISKRA_HOME/logs" \
-    "$ISKRA_HOME/logs/gateways" \
-    "$ISKRA_HOME/hooks" \
-    "$ISKRA_HOME/memories" \
-    "$ISKRA_HOME/skills" \
-    "$ISKRA_HOME/skins" \
-    "$ISKRA_HOME/plans" \
-    "$ISKRA_HOME/workspace" \
-    "$ISKRA_HOME/home" \
-    "$ISKRA_HOME/pairing" \
-    "$ISKRA_HOME/platforms/pairing"
+    "$HERMES_HOME/backups" \
+    "$HERMES_HOME/cron" \
+    "$HERMES_HOME/sessions" \
+    "$HERMES_HOME/logs" \
+    "$HERMES_HOME/logs/gateways" \
+    "$HERMES_HOME/hooks" \
+    "$HERMES_HOME/memories" \
+    "$HERMES_HOME/skills" \
+    "$HERMES_HOME/skins" \
+    "$HERMES_HOME/plans" \
+    "$HERMES_HOME/workspace" \
+    "$HERMES_HOME/home" \
+    "$HERMES_HOME/pairing" \
+    "$HERMES_HOME/platforms/pairing"
 
 # --- XDG_RUNTIME_DIR ---
 # 0700 as dbus requires. It lives in world-writable /tmp under a predictable name
 # and holds the display-allocation lock, so it is a security boundary: refuse a
 # symlink or a directory someone else owns (chowning that one would hand hermes a
 # directory whose creator keeps an fd into it), and chown rather than assume —
-# `usermod -u` above does not chown outside the home dir, so a ISKRA_UID remap
+# `usermod -u` above does not chown outside the home dir, so a HERMES_UID remap
 # would leave it owned by the old uid and every Xfce/dbus/lock open would EACCES.
 if [ -n "${XDG_RUNTIME_DIR:-}" ]; then
     xdg_owner=""
@@ -393,20 +393,20 @@ fi
 # --- Install-method stamp ---
 # The 'docker' stamp is baked into the immutable install tree at
 # /opt/hermes/.install_method (see Dockerfile), NOT written here into
-# $ISKRA_HOME. detect_install_method() reads the code-scoped stamp first.
+# $HERMES_HOME. detect_install_method() reads the code-scoped stamp first.
 #
-# Why we no longer stamp $ISKRA_HOME: it is a shared DATA volume, commonly
+# Why we no longer stamp $HERMES_HOME: it is a shared DATA volume, commonly
 # bind-mounted from the host (~/.hermes:/opt/data) and sometimes shared with a
 # host-side Desktop/CLI install. Stamping 'docker' here clobbered that host
 # install's marker, so its in-app updater read 'docker' and refused to run
 # 'hermes update'. To heal homes already poisoned by older images, remove a
-# stale 'docker' stamp from $ISKRA_HOME if one is present (the host install's
+# stale 'docker' stamp from $HERMES_HOME if one is present (the host install's
 # own installer re-creates its code-scoped stamp; a genuine container relies on
 # the baked /opt/hermes stamp, so deleting the data-dir copy is safe).
-if [ -f "$ISKRA_HOME/.install_method" ]; then
-    stamped="$(tr -d '[:space:]' < "$ISKRA_HOME/.install_method" 2>/dev/null || true)"
+if [ -f "$HERMES_HOME/.install_method" ]; then
+    stamped="$(tr -d '[:space:]' < "$HERMES_HOME/.install_method" 2>/dev/null || true)"
     if [ "$stamped" = "docker" ]; then
-        rm -f "$ISKRA_HOME/.install_method" 2>/dev/null || true
+        rm -f "$HERMES_HOME/.install_method" 2>/dev/null || true
     fi
 fi
 
@@ -414,11 +414,11 @@ fi
 seed_one() {
     dest=$1
     src=$2
-    if [ ! -f "$ISKRA_HOME/$dest" ] && [ -f "$INSTALL_DIR/$src" ]; then
-        if refuse_symlinked_path "seed" "$ISKRA_HOME/$dest"; then
+    if [ ! -f "$HERMES_HOME/$dest" ] && [ -f "$INSTALL_DIR/$src" ]; then
+        if refuse_symlinked_path "seed" "$HERMES_HOME/$dest"; then
             :
         else
-            as_hermes cp "$INSTALL_DIR/$src" "$ISKRA_HOME/$dest"
+            as_hermes cp "$INSTALL_DIR/$src" "$HERMES_HOME/$dest"
         fi
     fi
 }
@@ -450,12 +450,12 @@ seed_one "SOUL.md" "docker/SOUL.md"
 #
 # OPERATOR-PROVIDED KEYS WIN: if the container environment already carries
 # API_SERVER_KEY (documented `docker run -e API_SERVER_KEY=...` flow), do
-# not generate one. Hermes loads $ISKRA_HOME/.env with override=True, so
+# not generate one. Hermes loads $HERMES_HOME/.env with override=True, so
 # a generated key written here would silently SHADOW the operator's env
 # key and 401 every client still using the supplied credential.
 if [ -n "${API_SERVER_KEY:-}" ]; then
-    if [ -f "$ISKRA_HOME/.env" ] && grep -q '^API_SERVER_KEY=..*' "$ISKRA_HOME/.env" 2>/dev/null; then
-        echo "[stage2] Warning: API_SERVER_KEY is set in both the container environment and $ISKRA_HOME/.env — the .env value wins at runtime (loaded with override=True)"
+    if [ -f "$HERMES_HOME/.env" ] && grep -q '^API_SERVER_KEY=..*' "$HERMES_HOME/.env" 2>/dev/null; then
+        echo "[stage2] Warning: API_SERVER_KEY is set in both the container environment and $HERMES_HOME/.env — the .env value wins at runtime (loaded with override=True)"
     else
         # The env key is the effective key on this boot (no .env key wins
         # over it). The api_server startup guard refuses keys shorter than
@@ -472,53 +472,53 @@ if [ -n "${API_SERVER_KEY:-}" ]; then
         # override=True and python-dotenv sets the empty string, which fails
         # the api_server's startup guard — the exact silent-cron-loss symptom
         # this hook exists to prevent. Drop it so the operator key wins.
-        if [ -f "$ISKRA_HOME/.env" ] && ! refuse_symlinked_path "clean" "$ISKRA_HOME/.env"; then
-            sed -i '/^API_SERVER_KEY=$/d' "$ISKRA_HOME/.env" 2>/dev/null || true
+        if [ -f "$HERMES_HOME/.env" ] && ! refuse_symlinked_path "clean" "$HERMES_HOME/.env"; then
+            sed -i '/^API_SERVER_KEY=$/d' "$HERMES_HOME/.env" 2>/dev/null || true
         fi
         echo "[stage2] API_SERVER_KEY provided via container environment — skipping generation"
     fi
-elif ! grep -q '^API_SERVER_KEY=..*' "$ISKRA_HOME/.env" 2>/dev/null; then
-    if refuse_symlinked_path "append" "$ISKRA_HOME/.env"; then
+elif ! grep -q '^API_SERVER_KEY=..*' "$HERMES_HOME/.env" 2>/dev/null; then
+    if refuse_symlinked_path "append" "$HERMES_HOME/.env"; then
         :
     else
-        if [ ! -f "$ISKRA_HOME/.env" ]; then
+        if [ ! -f "$HERMES_HOME/.env" ]; then
             # Create an empty, owner-only .env so the append below (and any
             # later runtime save_env_value writes) have a durable target.
             # Created under a restrictive umask so the file is 0600 from the
             # first instant — no touch→chmod window, and no dependence on a
             # silenced chmod succeeding. The chown/chmod block below still
             # re-tightens perms every boot.
-            (umask 077 && as_hermes touch "$ISKRA_HOME/.env") 2>/dev/null || true
+            (umask 077 && as_hermes touch "$HERMES_HOME/.env") 2>/dev/null || true
         fi
-        if [ -f "$ISKRA_HOME/.env" ]; then
+        if [ -f "$HERMES_HOME/.env" ]; then
             _gen_key=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')
             if [ -n "$_gen_key" ]; then
                 # Drop an empty assignment line if the seed left one behind,
                 # then append the generated key. The append is guarded: on a
                 # read-only volume / full disk it must degrade to the warning
                 # below, not abort the whole stage2 hook under `set -e`.
-                sed -i '/^API_SERVER_KEY=$/d' "$ISKRA_HOME/.env" 2>/dev/null || true
-                if printf 'API_SERVER_KEY=%s\n' "$_gen_key" >> "$ISKRA_HOME/.env" 2>/dev/null; then
+                sed -i '/^API_SERVER_KEY=$/d' "$HERMES_HOME/.env" 2>/dev/null || true
+                if printf 'API_SERVER_KEY=%s\n' "$_gen_key" >> "$HERMES_HOME/.env" 2>/dev/null; then
                     echo "[stage2] Generated API_SERVER_KEY for the loopback gateway api_server"
                 else
-                    echo "[stage2] Warning: could not write API_SERVER_KEY to $ISKRA_HOME/.env (read-only volume?) — gateway api_server (cron fires) will be unavailable"
+                    echo "[stage2] Warning: could not write API_SERVER_KEY to $HERMES_HOME/.env (read-only volume?) — gateway api_server (cron fires) will be unavailable"
                 fi
             fi
             unset _gen_key
         else
-            echo "[stage2] Warning: could not create $ISKRA_HOME/.env — gateway api_server (cron fires) will be unavailable"
+            echo "[stage2] Warning: could not create $HERMES_HOME/.env — gateway api_server (cron fires) will be unavailable"
         fi
     fi
 fi
 
 # --- Sync deploy-injected Nous routing overrides into every profile .env ---
-# Under multiplex, iskra_cli.auth_nous reads ISKRA_PORTAL_BASE_URL (or its
+# Under multiplex, hermes_cli.auth_nous reads HERMES_PORTAL_BASE_URL (or its
 # NOUS_PORTAL_BASE_URL alias) and NOUS_INFERENCE_BASE_URL through the profile
 # secret scope (agent.secret_scope.get_secret, #108319 / #111809), built from
 # <profile>/.env with no os.environ fallback — a value that lives only in the
 # container env is invisible on every routed turn, the Portal URL heals to
 # production and a non-production login is quarantined. The deploy therefore
-# carries the value into $ISKRA_HOME/.env and every profiles/*/.env: the
+# carries the value into $HERMES_HOME/.env and every profiles/*/.env: the
 # container wins over a stale line, an already-correct line is left alone, and
 # lines written here carry a marker so a boot WITHOUT the variable removes them
 # again (a hand-set line is never touched). Known gap: a profile created while the container
@@ -553,7 +553,7 @@ sync_routing_overrides() {
     if refuse_symlinked_path "sync" "$_file"; then
         return 0
     fi
-    for _name in ISKRA_PORTAL_BASE_URL NOUS_PORTAL_BASE_URL NOUS_INFERENCE_BASE_URL; do
+    for _name in HERMES_PORTAL_BASE_URL NOUS_PORTAL_BASE_URL NOUS_INFERENCE_BASE_URL; do
         eval "_value=\${$_name:-}"
         _managed="^$_name=.* $_ROUTING_MARK\$"
         if [ -z "$_value" ]; then
@@ -575,8 +575,8 @@ sync_routing_overrides() {
         fi
     done
 }
-sync_routing_overrides "$ISKRA_HOME/.env"
-for _profile_dir in "$ISKRA_HOME"/profiles/*/; do
+sync_routing_overrides "$HERMES_HOME/.env"
+for _profile_dir in "$HERMES_HOME"/profiles/*/; do
     [ -d "$_profile_dir" ] || continue
     sync_routing_overrides "${_profile_dir}.env"
 done
@@ -585,12 +585,12 @@ unset _profile_dir _file _name _value _managed _line _rest _rc
 # .env holds API keys and secrets — restrict to owner-only access. Applied
 # unconditionally (not only on first-seed) so a host-mounted .env that was
 # created with a permissive umask gets tightened on every container start.
-if [ -f "$ISKRA_HOME/.env" ]; then
-    if refuse_symlinked_path "chown/chmod" "$ISKRA_HOME/.env"; then
+if [ -f "$HERMES_HOME/.env" ]; then
+    if refuse_symlinked_path "chown/chmod" "$HERMES_HOME/.env"; then
         :
     else
-        chown hermes:hermes "$ISKRA_HOME/.env" 2>/dev/null || true
-        chmod 600 "$ISKRA_HOME/.env" 2>/dev/null || true
+        chown hermes:hermes "$HERMES_HOME/.env" 2>/dev/null || true
+        chmod 600 "$HERMES_HOME/.env" 2>/dev/null || true
     fi
 fi
 
@@ -619,34 +619,34 @@ fi
 
 # --- Migrate persisted config schema ---
 # Docker image upgrades replace the code under $INSTALL_DIR but preserve
-# $ISKRA_HOME on the mounted volume. Run the same safe, non-interactive
+# $HERMES_HOME on the mounted volume. Run the same safe, non-interactive
 # config-schema migrations that `hermes update` runs for non-Docker installs,
 # after first-boot seeding and before supervised gateway services start.
-# Set ISKRA_SKIP_CONFIG_MIGRATION=1 for controlled/manual migrations.
-# Remote config mode (ISKRA_CONFIG_BACKEND=remote) has no local config to migrate: the agent
+# Set HERMES_SKIP_CONFIG_MIGRATION=1 for controlled/manual migrations.
+# Remote config mode (HERMES_CONFIG_BACKEND=remote) has no local config to migrate: the agent
 # migrates the fetched document in memory and never writes it back, so a leftover config.yaml must
 # not be migrated or treated as live. The backend is decided by the agent's own selection (same
-# dotenv parser and precedence as at boot: container env, $ISKRA_HOME/.env, managed .env), never
+# dotenv parser and precedence as at boot: container env, $HERMES_HOME/.env, managed .env), never
 # by a second grammar here. If it cannot be decided, nothing is migrated: the agent still decides
 # at boot, and a file-mode migration simply waits for the next boot.
 _config_backend=$(s6-setuidgid hermes "$INSTALL_DIR/.venv/bin/python" -c '
 import sys
 from pathlib import Path
-from iskra_cli.env_loader import selected_config_backend_name
+from hermes_cli.env_loader import selected_config_backend_name
 print(selected_config_backend_name(Path(sys.argv[1])))
-' "$ISKRA_HOME" 2>/dev/null) || _config_backend=""
+' "$HERMES_HOME" 2>/dev/null) || _config_backend=""
 if [ "$_config_backend" = "remote" ]; then
-    echo "[stage2] ISKRA_CONFIG_BACKEND=remote: skipping docker_config_migrate.py"
+    echo "[stage2] HERMES_CONFIG_BACKEND=remote: skipping docker_config_migrate.py"
 elif [ -z "$_config_backend" ]; then
     echo "[stage2] Warning: could not determine the config backend; skipping docker_config_migrate.py"
-elif [ -f "$ISKRA_HOME/config.yaml" ]; then
+elif [ -f "$HERMES_HOME/config.yaml" ]; then
     s6-setuidgid hermes "$INSTALL_DIR/.venv/bin/python" "$INSTALL_DIR/scripts/docker_config_migrate.py" \
         || echo "[stage2] Warning: docker_config_migrate.py failed; continuing"
 fi
 
 # --- Refresh the dependency generation for this image ---
 # Opt-in dependencies (lazy extras, plugin deps) live in PM generations on the
-# volume, selected by $ISKRA_HOME/installs/*/facts.json. An image upgrade
+# volume, selected by $HERMES_HOME/installs/*/facts.json. An image upgrade
 # replaces uv.lock under that durable selection, so re-resolve it here, before
 # any supervised service boots onto a generation built for the previous image.
 # A selection the image's own environment already is boots that environment
@@ -657,7 +657,7 @@ fi
 # collect_generations keeps anything younger than a day.
 s6-setuidgid hermes "$INSTALL_DIR/.venv/bin/python" -c '
 from pathlib import Path
-from iskra_cli.runtime_state import collect_generations
+from hermes_cli.runtime_state import collect_generations
 from pm.environments import install_state_dir
 from pm.recovery import refresh_dependencies
 from pm.runtime import collect_runtime_generations
@@ -672,12 +672,12 @@ print("[stage2] collected", len(removed), "unused dependency generations")
 # their Python dependency generations) are live for the very first session.
 # It holds only for kinds read once at start; platform defaults go on
 # installing in the background and the running gateway serves them as they land.
-# Skipped when ISKRA_CONFIG_BACKEND=remote (same gate as config migration
+# Skipped when HERMES_CONFIG_BACKEND=remote (same gate as config migration
 # above); any non-zero exit logs a warning and continues so boot never stalls.
 if [ "$_config_backend" = "remote" ]; then
-    echo "[stage2] ISKRA_CONFIG_BACKEND=remote: skipping default plugins preflight"
+    echo "[stage2] HERMES_CONFIG_BACKEND=remote: skipping default plugins preflight"
 else
-    s6-setuidgid hermes "$INSTALL_DIR/.venv/bin/python" -m iskra_cli.default_plugins ensure \
+    s6-setuidgid hermes "$INSTALL_DIR/.venv/bin/python" -m hermes_cli.default_plugins ensure \
         --json --timeout 300 \
         || echo "[stage2] Warning: default plugins not settled; continuing"
 fi
@@ -686,18 +686,18 @@ fi
 # dynmem (catalog entry `memory-shaper`) is a community-tier entry, so Hermes' own
 # default set never picks it up — that flag is reserved for official/verified tiers.
 # Install it at the catalog pin and enable it, once per home; a settled name is
-# recorded under $ISKRA_HOME/state/fork-defaults.json so a later remove/disable
+# recorded under $HERMES_HOME/state/fork-defaults.json so a later remove/disable
 # sticks. Failures warn and retry on the next boot; boot never stalls.
-if [ "$_config_backend" != "remote" ] && [ "${ISKRA_FORK_DEFAULTS:-1}" != "0" ]; then
-    s6-setuidgid hermes "$INSTALL_DIR/.venv/bin/python" -m iskra_cli.fork_defaults ensure \
+if [ "$_config_backend" != "remote" ] && [ "${HERMES_FORK_DEFAULTS:-1}" != "0" ]; then
+    s6-setuidgid hermes "$INSTALL_DIR/.venv/bin/python" -m hermes_cli.fork_defaults ensure \
         || echo "[stage2] Warning: fork default plugins not settled; continuing"
 fi
 
 # auth.json: bootstrap from env on first boot only. Same semantics as the
 # pre-s6 entrypoint — the [ ! -f ] guard is critical to avoid clobbering
 # rotated refresh tokens on container restart.
-if [ ! -f "$ISKRA_HOME/auth.json" ] && [ -n "${ISKRA_AUTH_JSON_BOOTSTRAP:-}" ]; then
-    if refuse_symlinked_path "seed" "$ISKRA_HOME/auth.json"; then
+if [ ! -f "$HERMES_HOME/auth.json" ] && [ -n "${HERMES_AUTH_JSON_BOOTSTRAP:-}" ]; then
+    if refuse_symlinked_path "seed" "$HERMES_HOME/auth.json"; then
         :
     else
         # Seed under a restrictive umask so the credential is 0600 from the
@@ -707,9 +707,9 @@ if [ ! -f "$ISKRA_HOME/auth.json" ] && [ -n "${ISKRA_AUTH_JSON_BOOTSTRAP:-}" ]; 
         # against above). The re-tighten is best-effort: under `set -eu` an
         # aborting chmod would leave the seeded credential behind with the
         # boot dead partway.
-        (umask 077 && printf '%s' "$ISKRA_AUTH_JSON_BOOTSTRAP" > "$ISKRA_HOME/auth.json")
-        chown hermes:hermes "$ISKRA_HOME/auth.json" 2>/dev/null || true
-        chmod 600 "$ISKRA_HOME/auth.json" 2>/dev/null \
+        (umask 077 && printf '%s' "$HERMES_AUTH_JSON_BOOTSTRAP" > "$HERMES_HOME/auth.json")
+        chown hermes:hermes "$HERMES_HOME/auth.json" 2>/dev/null || true
+        chmod 600 "$HERMES_HOME/auth.json" 2>/dev/null \
             || echo "[stage2] Warning: could not tighten auth.json permissions" >&2
     fi
 fi
@@ -721,7 +721,7 @@ fi
 # invalid_grant (tokens cleared, providers.nous.last_auth_error.relogin_required
 # stamped) can NOT recover from a plain restart — it stays unauthenticated until
 # the credential is replaced. An orchestrator that manages the container can
-# supply a freshly-issued session via ISKRA_AUTH_JSON_REBOOTSTRAP (distinct
+# supply a freshly-issued session via HERMES_AUTH_JSON_REBOOTSTRAP (distinct
 # from the create-only *_BOOTSTRAP var); this helper swaps ONLY the
 # providers.nous entry when the on-disk entry is provably terminal OR the
 # orchestrator seed has a later obtained_at timestamp. The latter covers the
@@ -729,13 +729,13 @@ fi
 # local session. Older/incomparable seeds remain no-ops, so leaving the env set
 # cannot roll a healthy rotated token backward. Runs as its own stdlib-only
 # subprocess (no app imports) and always exits 0.
-if [ -f "$ISKRA_HOME/auth.json" ] && [ -n "${ISKRA_AUTH_JSON_REBOOTSTRAP:-}" ]; then
-    if refuse_symlinked_path "reseed" "$ISKRA_HOME/auth.json"; then
+if [ -f "$HERMES_HOME/auth.json" ] && [ -n "${HERMES_AUTH_JSON_REBOOTSTRAP:-}" ]; then
+    if refuse_symlinked_path "reseed" "$HERMES_HOME/auth.json"; then
         :
     else
         s6-setuidgid hermes "$INSTALL_DIR/.venv/bin/python" \
             "$INSTALL_DIR/scripts/docker_rebootstrap_nous_session.py" \
-            "$ISKRA_HOME/auth.json" \
+            "$HERMES_HOME/auth.json" \
             || echo "[stage2] Warning: docker_rebootstrap_nous_session.py failed; continuing"
     fi
 fi
@@ -750,14 +750,14 @@ fi
 # freshly-provisioned container comes up with the gateway down until
 # someone starts it (e.g. from the dashboard). An orchestrator that
 # provisions a fresh volume and wants the gateway running from first boot
-# can set ISKRA_GATEWAY_BOOTSTRAP_STATE=running; we seed the state file
+# can set HERMES_GATEWAY_BOOTSTRAP_STATE=running; we seed the state file
 # here, BEFORE 02-reconcile-profiles runs (cont-init.d scripts run in
 # lexicographic order), so the reconciler sees prior_state=running and
 # brings the supervised slot up on the very first boot.
 #
 # This is a generic container contract, not specific to any host: it seeds
 # the SAME gateway_state.json the reconciler already consults, exactly as
-# ISKRA_AUTH_JSON_BOOTSTRAP seeds auth.json. The [ ! -f ] guard is the
+# HERMES_AUTH_JSON_BOOTSTRAP seeds auth.json. The [ ! -f ] guard is the
 # load-bearing part — on every subsequent boot the persisted state wins,
 # so a gateway the operator deliberately stopped stays stopped across
 # restarts and we never clobber real runtime state.
@@ -765,16 +765,16 @@ fi
 # Only a literal "running" is honoured (the sole value in the reconciler's
 # _AUTOSTART_STATES); any other value is ignored so a typo can't write a
 # bogus state the reconciler would treat as "no prior state" anyway.
-if [ ! -f "$ISKRA_HOME/gateway_state.json" ] && \
-        [ "${ISKRA_GATEWAY_BOOTSTRAP_STATE:-}" = "running" ]; then
-    if refuse_symlinked_path "seed" "$ISKRA_HOME/gateway_state.json"; then
+if [ ! -f "$HERMES_HOME/gateway_state.json" ] && \
+        [ "${HERMES_GATEWAY_BOOTSTRAP_STATE:-}" = "running" ]; then
+    if refuse_symlinked_path "seed" "$HERMES_HOME/gateway_state.json"; then
         :
     else
-        printf '{"gateway_state":"running"}\n' > "$ISKRA_HOME/gateway_state.json"
-        chown hermes:hermes "$ISKRA_HOME/gateway_state.json" 2>/dev/null || true
+        printf '{"gateway_state":"running"}\n' > "$HERMES_HOME/gateway_state.json"
+        chown hermes:hermes "$HERMES_HOME/gateway_state.json" 2>/dev/null || true
         # Best-effort like the auth.json seed: under `set -eu` a failing chmod
         # on this non-secret file would otherwise abort the whole boot.
-        chmod 644 "$ISKRA_HOME/gateway_state.json" 2>/dev/null \
+        chmod 644 "$HERMES_HOME/gateway_state.json" 2>/dev/null \
             || echo "[stage2] Warning: could not set gateway_state.json permissions" >&2
     fi
 fi
@@ -792,10 +792,10 @@ fi
 
 # --- Check the pinned Chromium binary ---
 # The image's Dockerfile pm-provisions pinned full Chromium into
-# $ISKRA_RUNTIME_DIR (/opt/hermes/tools) at BUILD time and bakes the
+# $HERMES_RUNTIME_DIR (/opt/hermes/tools) at BUILD time and bakes the
 # resolved binary path into /etc/hermes/chromium-executable-path (the layout
 # differs per arch, so it is resolved at build time, not hard-coded). Hermes
-# reads that file itself (iskra_cli/browser_runtime.py) when pm's facts are
+# reads that file itself (hermes_cli/browser_runtime.py) when pm's facts are
 # hidden, so nothing is exported here: the hook only says, once per boot,
 # when the baked path no longer names a runnable binary (a custom build that
 # stripped the tool store), instead of leaving the first browser_exec call to

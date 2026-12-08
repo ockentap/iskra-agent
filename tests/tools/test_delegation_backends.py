@@ -1,19 +1,19 @@
 """delegation.backend: pluggable delegation providers decide each delegate_task task's route.
 
-Real discovery through PluginManager against a temp ISKRA_HOME, real delegate_task, real credential
+Real discovery through PluginManager against a temp HERMES_HOME, real delegate_task, real credential
 resolution; only child construction/run are stubbed where a test reads what they were handed.
 """
 
 import json
 import types
 
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 import pytest
 
 from pathlib import Path
 
-from iskra_cli import plugins as plugins_mod
-from iskra_cli.plugins import PluginManager
+from hermes_cli import plugins as plugins_mod
+from hermes_cli.plugins import PluginManager
 
 REPO_PLUGINS = Path(__file__).resolve().parents[2] / "plugins"
 
@@ -69,7 +69,7 @@ def _home(tmp_path, monkeypatch, delegation: dict, plugins=("probe-options",), d
     bundled.mkdir()
     (bundled / "delegation").symlink_to(REPO_PLUGINS / "delegation", target_is_directory=True)
     monkeypatch.setenv("HOME", str(tmp_path / "os-home"))
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.setattr(plugins_mod, "get_bundled_plugins_dir", lambda: bundled)
     manager = PluginManager()
     manager.discover_and_load()
@@ -184,7 +184,7 @@ def test_a_missing_backend_fails_closed_and_default_keeps_todays_route(tmp_path,
     assert len(set(definitions)) == 1 and '"option"' not in definitions[0]
     assert [(b["model"], b["override_base_url"]) for b in recorded] == [("pinned-model", "http://127.0.0.1:9/v1")] * 2
     error = outcomes[2]["error"]
-    assert "'not-installed' is not installed" in error and "iskra config set delegation.backend default" in error
+    assert "'not-installed' is not installed" in error and "hermes config set delegation.backend default" in error
 
 
 def test_a_backend_route_without_its_own_chain_inherits_delegation_fallback_providers(tmp_path, monkeypatch):
@@ -275,7 +275,7 @@ def test_a_global_backend_switch_is_refused_on_a_managed_install(tmp_path, monke
         from agent.delegation_backends import set_global_backend
 
         before = (home / "config.yaml").read_bytes()
-        monkeypatch.setenv("ISKRA_MANAGED", "nixos")
+        monkeypatch.setenv("HERMES_MANAGED", "nixos")
         with pytest.raises(PermissionError, match="managed by nixos"):
             set_global_backend("default")
         assert (home / "config.yaml").read_bytes() == before
@@ -344,7 +344,7 @@ def test_route_task_always_sees_the_core_task_position(tmp_path, monkeypatch):
 def test_backend_key_reads_through_the_real_loader(tmp_path, monkeypatch):
     """``delegation.backend`` defaults to ``default`` and a configured value reaches the registry."""
     from agent.delegation_registry import configured_backend
-    from iskra_cli.config import load_config
+    from hermes_cli.config import load_config
     from agent.subagents.config import _load_config
 
     _, manager = _home(tmp_path / "unset", monkeypatch, {}, plugins=())
@@ -407,7 +407,7 @@ def test_runtime_with_zero_plugins_loaded_still_delegates_on_the_bundled_default
     home = tmp_path / ".hermes"
     home.mkdir(parents=True)
     (home / "config.yaml").write_text(yaml.safe_dump({"delegation": {"model": "pinned-model"}}), encoding="utf-8")
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     pinned = PluginManager()
     pinned._discovered = True  # zero plugins, discovery never runs
     monkeypatch.setattr(plugins_mod, "_plugin_manager", pinned)
@@ -437,7 +437,7 @@ def test_first_use_default_never_outlives_a_later_disable(tmp_path, monkeypatch,
     home.mkdir(parents=True)
     config = home / "config.yaml"
     config.write_text(yaml.safe_dump({"delegation": {"model": "pinned-model"}}), encoding="utf-8")
-    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home))
     pinned = PluginManager()
     pinned._discovered = True  # zero plugins, discovery never runs
     monkeypatch.setattr(plugins_mod, "_plugin_manager", pinned)

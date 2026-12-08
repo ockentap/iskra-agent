@@ -3,7 +3,7 @@
 
 from typing import Any
 
-from iskra_cli.version_info import hermes_user_agent
+from hermes_cli.version_info import hermes_user_agent
 from providers import register_provider
 from providers.base import LazyHeaders, ProviderProfile
 
@@ -34,7 +34,7 @@ fireworks = FireworksProfile(
     # Attribution headers (canonical Hermes set); via default_headers so they
     # survive switch_model and credential rotation.
     default_headers=LazyHeaders({
-        "HTTP-Referer": "https://ockentap.github.io/iskra-agent",
+        "HTTP-Referer": "https://ockentap.github.io/hermes-agent",
         "X-Title": "Hermes Agent",
         "User-Agent": lambda: hermes_user_agent("HermesAgent"),
     }),

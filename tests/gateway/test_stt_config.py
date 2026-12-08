@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pytest
-import iskra_yaml as yaml
+import hermes_yaml as yaml
 
 from gateway.config import GatewayConfig, Platform, load_gateway_config
 from gateway.platforms.event import MessageEvent, MessageType
@@ -24,7 +24,7 @@ def test_load_gateway_config_bridges_stt_enabled_from_config_yaml(tmp_path, monk
         encoding="utf-8",
     )
 
-    monkeypatch.setenv("ISKRA_HOME", str(hermes_home))
+    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
     config = load_gateway_config()
