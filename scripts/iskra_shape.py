@@ -51,11 +51,12 @@ TOKENS = (
     ("HERMES", "ISKRA"),
 )
 
-# Names that stay Hermes on purpose even in the fork: wire headers, the state
-# database, the container OS user and its home, unit names, the xAI tool alias,
-# the wake word, and third-party plugin repositories.  They must survive
-# --to-fork untouched, or the fork stops talking to its own data.
-PROTECTED = (
+# Words the swap must leave exactly as it found them, in BOTH spellings: the
+# Hermes form (wire headers, state db, OS user/home, unit names, xAI alias, wake
+# word, third-party plugin repos) and the Iskra form it would otherwise turn
+# into. Freezing both is what keeps the swap an involution — a word that maps
+# INTO a protected name would otherwise never come back on the return pass.
+_PROTECTED_BASE = (
     "X-Hermes-",
     "hermes_state.db",
     "hermes-tools",
@@ -67,6 +68,24 @@ PROTECTED = (
     "hermes-labs-plugins",
 )
 
+_ALL_TOKENS = tuple(dict.fromkeys(t for pair in TOKENS for t in pair))
+_TOKEN_RE = re.compile("|".join(re.escape(t) for t in _ALL_TOKENS))
+_TOKEN_TABLE = {a: b for a, b in TOKENS}
+_TOKEN_TABLE.update({b: a for a, b in TOKENS})
+
+
+def _raw_swap(text: str) -> str:
+    return _TOKEN_RE.sub(lambda m: _TOKEN_TABLE[m.group(0)], text)
+
+
+FROZEN = tuple(sorted({p for p in _PROTECTED_BASE} | {_raw_swap(p) for p in _PROTECTED_BASE},
+                      key=len, reverse=True))
+_FROZEN_SET = frozenset(FROZEN)
+
+# Longest alternatives first, and the frozen words ahead of the bare tokens.
+_SWAP_RE = re.compile("|".join(re.escape(w) for w in FROZEN) + "|"
+                      + "|".join(re.escape(t) for t in _ALL_TOKENS))
+
 # The shape machinery itself: swapping these would rename the tool mid-run and
 # rewrite its own token table.  Never rewritten, never renamed.
 SELF_FILES = {
@@ -77,32 +96,17 @@ SELF_FILES = {
     "scripts/verify_iskra_divergences.py",
 }
 
-_SENTINEL = "\x01P{}\x01"
-
-
-def _protect(text: str) -> str:
-    for i, word in enumerate(PROTECTED):
-        text = text.replace(word, _SENTINEL.format(i))
-    return text
-
-
-def _restore(text: str) -> str:
-    for i, word in enumerate(PROTECTED):
-        text = text.replace(_SENTINEL.format(i), word)
-    return text
-
-
 def _swap_tokens(text: str) -> str:
-    """Swap every hermes<->iskra token in one pass, so the result is invertible."""
-    pattern = re.compile("|".join(re.escape(a) for a, _ in TOKENS))
-    table = {a: b for a, b in TOKENS}
-    table.update({b: a for a, b in TOKENS})
-    return pattern.sub(lambda m: table[m.group(0)], text)
+    """Raw hermes<->iskra swap, used to translate rule patterns."""
+    return _TOKEN_RE.sub(lambda m: _TOKEN_TABLE[m.group(0)], text)
 
 
 def swap_text(text: str) -> str:
-    """Brand swap with the deliberately-Hermes names held aside."""
-    return _restore(_swap_tokens(_protect(text)))
+    """Brand swap that leaves the frozen names alone and is its own inverse."""
+    return _SWAP_RE.sub(
+        lambda m: m.group(0) if m.group(0) in _FROZEN_SET else _TOKEN_TABLE[m.group(0)],
+        text,
+    )
 
 
 @dataclass
@@ -204,7 +208,7 @@ def swap_tokens_in_tree(*, apply: bool) -> tuple[int, list[str]]:
 
 
 def _rename_component(name: str) -> str:
-    return _restore(_swap_tokens(_protect(name)))
+    return swap_text(name)
 
 
 def rename_paths(*, apply: bool) -> tuple[int, list[str]]:
