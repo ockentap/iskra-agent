@@ -159,10 +159,21 @@ def apply_text(text: str, rule: ShapeRule, *, to_fork: bool) -> str:
         return text
 
 
+# Directories never walked. SKIP_PARTS (shared with the rebrand) also lists
+# "build" and "dist", which are artifact names anywhere — but the repo has real
+# source under scripts/build/, so only the root-level artifact dirs are pruned.
+ARTIFACT_DIRS = {".git", ".venv", "node_modules", "site-packages", "__pycache__",
+                 ".pytest_cache", ".ruff_cache", ".mypy_cache"}
+ROOT_ARTIFACT_DIRS = {"build", "dist"}
+
+
 def walk_files() -> list[Path]:
     out: list[Path] = []
+    root = str(ROOT)
     for dirpath, dirnames, filenames in os.walk(ROOT):
-        dirnames[:] = [d for d in dirnames if d not in SKIP_PARTS or dirpath == str(ROOT)]
+        at_root = dirpath == root
+        dirnames[:] = [d for d in dirnames
+                       if d not in ARTIFACT_DIRS and not (at_root and d in ROOT_ARTIFACT_DIRS)]
         for name in filenames:
             # In a linked worktree .git is a FILE holding the admin-dir path;
             # rewriting it detaches the worktree from its repository.
