@@ -948,7 +948,7 @@ from iskra_cli.version_info import iskra_user_agent
 
 
 def _ai_gateway_headers() -> dict[str, str]:
-    return {"HTTP-Referer": "https://ockentap.github.io/iskra-agent", "X-Title": "Iskra Agent",
+    return {"HTTP-Referer": "https://ockentap.github.io/iskra-agent", "X-Title": "Iskra",
             "User-Agent": iskra_user_agent("IskraAgent")}
 
 # Nous Portal attribution tags, built per call. They come from agent.portal_tags so the client=

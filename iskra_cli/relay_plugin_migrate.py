@@ -57,7 +57,7 @@ def relay_plugin_payload_from_legacy_env(env: Mapping[str, Any]) -> dict[str, An
     if _truthy(env.get("ISKRA_NEMO_RELAY_ATIF_ENABLED")):
         kwargs: dict[str, Any] = {
             "enabled": True,
-            "agent_name": _s(env, "ISKRA_NEMO_RELAY_ATIF_AGENT_NAME", "Iskra Agent"),
+            "agent_name": _s(env, "ISKRA_NEMO_RELAY_ATIF_AGENT_NAME", "Iskra"),
             "model_name": _s(env, "ISKRA_NEMO_RELAY_ATIF_MODEL_NAME", "unknown"),
             "filename_template": _s(env, "ISKRA_NEMO_RELAY_ATIF_FILENAME_TEMPLATE", "iskra-atif-{session_id}.json"),
         }
