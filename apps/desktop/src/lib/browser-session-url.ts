@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@hermes/shared'
+import { LOCAL_CONNECTION_ID } from '@iskra/shared'
 
 import type { SessionRouteOwner } from '@/app/routes'
 import { hostHas } from '@/lib/host-capabilities'

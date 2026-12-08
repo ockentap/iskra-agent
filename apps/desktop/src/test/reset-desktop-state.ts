@@ -6,7 +6,7 @@ import { vi } from 'vitest'
 import { InertResizeObserver } from './jsdom'
 import {
   captureDescriptors,
-  clearHermesGlobalKeys,
+  clearIskraGlobalKeys,
   clearTrackedTimers,
   createTrackedTimerState,
   flushNanostoresBatchQueue,
@@ -46,7 +46,7 @@ const WINDOW_RESET_KEYS = [
   'fetch',
   'getComputedStyle',
   'getSelection',
-  'hermesDesktop',
+  'iskraDesktop',
   'indexedDB',
   'innerHeight',
   'innerWidth',
@@ -133,7 +133,7 @@ const HTML_ELEMENT_PROTO_KEYS = [
 const URL_STATIC_KEYS = ['createObjectURL', 'revokeObjectURL'] as const
 const CRYPTO_RESET_KEYS = ['subtle'] as const
 
-// Stored on a non-`hermes.` symbol so `vi.resetModules()` never discards the pristine
+// Stored on a non-`iskra.` symbol so `vi.resetModules()` never discards the pristine
 // per-worker jsdom baseline or stacks duplicate wrappers across files.
 const BASELINE_SYMBOL = Symbol.for('vitest.desktopTestBaseline')
 
@@ -421,7 +421,7 @@ function resetDomTree(baseline: WorkerBaselineState, fullReset: boolean): void {
     }
   }
 
-  // Remove custom elements mounted directly on <html> outside <head>/<body> (e.g. <hermes-watch>).
+  // Remove custom elements mounted directly on <html> outside <head>/<body> (e.g. <iskra-watch>).
   for (const child of [...document.documentElement.children]) {
     if (child !== document.head && child !== document.body) {
       child.remove()
@@ -433,11 +433,11 @@ function resetDomTree(baseline: WorkerBaselineState, fullReset: boolean): void {
   }
 }
 
-function clearHermesGlobals(): void {
-  clearHermesGlobalKeys(globalThis)
+function clearIskraGlobals(): void {
+  clearIskraGlobalKeys(globalThis)
 
   if (typeof window !== 'undefined' && (window as unknown) !== globalThis) {
-    clearHermesGlobalKeys(window)
+    clearIskraGlobalKeys(window)
   }
 }
 
@@ -514,7 +514,7 @@ export function resetDesktopSharedGlobals(): void {
 
   cleanup()
   resetDomTree(baseline, true)
-  clearHermesGlobals()
+  clearIskraGlobals()
 
   if (typeof window !== 'undefined') {
     try {

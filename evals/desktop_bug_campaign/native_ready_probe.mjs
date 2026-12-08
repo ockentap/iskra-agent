@@ -9,16 +9,16 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { waitForDashboardPortAnnouncement } from '../../apps/desktop/electron/backend-ready.ts'
 
 const repo = fileURLToPath(new URL('../../', import.meta.url))
-const home = mkdtempSync(join(tmpdir(), 'hermes-native-ready-'))
+const home = mkdtempSync(join(tmpdir(), 'iskra-native-ready-'))
 const token = randomUUID()
 const env = {
-  PATH: process.env.PATH, HOME: home, HERMES_HOME: home,
-  LANG: 'C.UTF-8', PYTHONUNBUFFERED: '1', HERMES_NONINTERACTIVE: '1',
-  HERMES_DASHBOARD_SESSION_TOKEN: token, HERMES_SERVE_HEADLESS: '1',
-  HERMES_PARENT_PID: String(process.pid),
+  PATH: process.env.PATH, HOME: home, ISKRA_HOME: home,
+  LANG: 'C.UTF-8', PYTHONUNBUFFERED: '1', ISKRA_NONINTERACTIVE: '1',
+  ISKRA_DASHBOARD_SESSION_TOKEN: token, ISKRA_SERVE_HEADLESS: '1',
+  ISKRA_PARENT_PID: String(process.pid),
 }
 const child = spawn(process.argv[2] || join(repo, '.venv/bin/python'),
-  ['-m', 'hermes_cli.main', 'serve', '--host', '127.0.0.1', '--port', '0', '--isolated'],
+  ['-m', 'iskra_cli.main', 'serve', '--host', '127.0.0.1', '--port', '0', '--isolated'],
   { cwd: repo, env, stdio: ['ignore', 'pipe', 'pipe'] })
 let tail = ''
 for (const stream of [child.stdout, child.stderr]) {

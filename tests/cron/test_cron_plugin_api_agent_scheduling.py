@@ -5,9 +5,9 @@ from __future__ import annotations
 
 import pytest
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 from cron.plugin_api import agent_scheduling_allowed
-from hermes_constants import get_hermes_home
+from iskra_constants import get_iskra_home
 
 
 def _write_config(home, cron) -> None:
@@ -24,13 +24,13 @@ def _write_config(home, cron) -> None:
     ("not-a-mapping", False),
 ])
 def test_the_active_profile_setting_decides(cron, allowed):
-    _write_config(get_hermes_home(), cron)
+    _write_config(get_iskra_home(), cron)
     assert agent_scheduling_allowed() is allowed
 
 
 @pytest.mark.parametrize("active, named", [(True, False), (False, True)])
 def test_each_profile_answers_from_its_own_config_only(tmp_path, active, named):
-    active_home = get_hermes_home()
+    active_home = get_iskra_home()
     named_home = tmp_path / "profiles-root" / "work"
     _write_config(active_home, {"allow_agent_scheduling": active})
     _write_config(named_home, {"allow_agent_scheduling": named})
@@ -44,7 +44,7 @@ def test_each_profile_answers_from_its_own_config_only(tmp_path, active, named):
 
 
 def test_a_named_profile_without_the_setting_never_inherits_the_active_one(tmp_path):
-    _write_config(get_hermes_home(), {"allow_agent_scheduling": True})
+    _write_config(get_iskra_home(), {"allow_agent_scheduling": True})
     bare = tmp_path / "bare-profile"
     bare.mkdir()  # no config.yaml at all
     assert agent_scheduling_allowed(home=bare) is False
@@ -58,7 +58,7 @@ def test_a_missing_home_is_refused_and_not_created(tmp_path):
 
 
 def test_an_unreadable_config_fails_closed_even_after_it_once_allowed(tmp_path):
-    home = get_hermes_home()
+    home = get_iskra_home()
     _write_config(home, {"allow_agent_scheduling": True})
     assert agent_scheduling_allowed() is True
     (home / "config.yaml").write_text("cron: {allow_agent_scheduling: true\n  : [broken", encoding="utf-8")
@@ -72,12 +72,12 @@ def test_an_unreadable_config_fails_closed_even_after_it_once_allowed(tmp_path):
 
 
 def test_ctx_reads_the_plugins_profile_in_process():
-    from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
+    from iskra_cli.plugins import PluginContext, PluginManager, PluginManifest
 
     ctx = PluginContext(PluginManifest(name="demo"), PluginManager())
-    _write_config(get_hermes_home(), {"allow_agent_scheduling": False})
+    _write_config(get_iskra_home(), {"allow_agent_scheduling": False})
     assert ctx.cron_agent_scheduling_allowed() is False
-    _write_config(get_hermes_home(), {"allow_agent_scheduling": True})
+    _write_config(get_iskra_home(), {"allow_agent_scheduling": True})
     assert ctx.cron_agent_scheduling_allowed() is True
 
 
@@ -93,8 +93,8 @@ def register(ctx):
 
 @pytest.mark.platforms("any")  # the host is a child process
 def test_a_hosted_plugin_reads_it_through_ctx(tmp_path, monkeypatch):
-    from hermes_cli.plugins import PluginManager
-    from tests.hermes_cli.plugin_host_support import _home_with_plugins
+    from iskra_cli.plugins import PluginManager
+    from tests.iskra_cli.plugin_host_support import _home_with_plugins
 
     home = _home_with_plugins(tmp_path / "plugins", monkeypatch, {"hostedpolicy": HOSTED_PLUGIN}, isolation="host")
     plugins_cfg = yaml.safe_load((home / "config.yaml").read_text(encoding="utf-8"))
@@ -113,13 +113,13 @@ def test_a_hosted_plugin_reads_it_through_ctx(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("ambient, own", [(True, False), (False, True)])
 def test_ctx_reads_its_own_named_profile_not_the_ambient_one_in_process(tmp_path, monkeypatch, ambient, own):
-    from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
+    from iskra_cli.plugins import PluginContext, PluginManager, PluginManifest
 
     default_home = tmp_path / "default"
     work_home = tmp_path / "profiles" / "work"
     _write_config(default_home, {"allow_agent_scheduling": ambient})
     _write_config(work_home, {"allow_agent_scheduling": own})
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("ISKRA_HOME", str(default_home))
 
     ctx = PluginContext(PluginManifest(name="demo"), PluginManager(scope_key=str(work_home), owner_home=work_home))
     assert ctx.cron_agent_scheduling_allowed() is own
@@ -129,8 +129,8 @@ def test_ctx_reads_its_own_named_profile_not_the_ambient_one_in_process(tmp_path
 @pytest.mark.platforms("any")  # the host is a child process
 @pytest.mark.parametrize("ambient, own", [(True, False), (False, True)])
 def test_a_hosted_named_profile_plugin_reads_its_own_profile(tmp_path, monkeypatch, ambient, own):
-    from hermes_cli import plugins as plugins_mod
-    from hermes_cli.plugins import PluginManager
+    from iskra_cli import plugins as plugins_mod
+    from iskra_cli.plugins import PluginManager
 
     default_home = tmp_path / "default"
     work_home = tmp_path / "profiles" / "work"
@@ -145,7 +145,7 @@ def test_a_hosted_named_profile_plugin_reads_its_own_profile(tmp_path, monkeypat
     bundled = tmp_path / "bundled"
     bundled.mkdir()
     monkeypatch.setenv("HOME", str(tmp_path / "os-home"))
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("ISKRA_HOME", str(default_home))
     monkeypatch.setattr(plugins_mod, "get_bundled_plugins_dir", lambda: bundled)
 
     manager = PluginManager(scope_key=str(work_home), owner_home=work_home)
@@ -161,21 +161,21 @@ def test_a_hosted_named_profile_plugin_reads_its_own_profile(tmp_path, monkeypat
 
 def test_a_profile_without_config_yaml_ignores_a_managed_overlay(tmp_path, monkeypatch):
     """cron/scheduler.py reads no config when ``config.yaml`` is absent; the seam must agree."""
-    from hermes_cli import managed_scope
+    from iskra_cli import managed_scope
 
     bare = tmp_path / "bare"
     bare.mkdir()
     managed = tmp_path / "managed"
     managed.mkdir()
     (managed / "config.yaml").write_text(yaml.safe_dump({"cron": {"allow_agent_scheduling": True}}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
+    monkeypatch.setenv("ISKRA_MANAGED_DIR", str(managed))
     managed_scope.invalidate_managed_cache()
     try:
         assert agent_scheduling_allowed(home=bare) is False
         _write_config(bare, None)  # an empty user config: the managed overlay applies, as in cron
         assert agent_scheduling_allowed(home=bare) is True
     finally:
-        monkeypatch.delenv("HERMES_MANAGED_DIR", raising=False)
+        monkeypatch.delenv("ISKRA_MANAGED_DIR", raising=False)
         managed_scope.invalidate_managed_cache()
 
 
@@ -184,20 +184,20 @@ def test_a_frozen_worker_answers_only_for_its_own_profile(tmp_path, monkeypatch)
 
     other = tmp_path / "other"
     _write_config(other, {"allow_agent_scheduling": True})
-    _write_config(get_hermes_home(), {"allow_agent_scheduling": False})
+    _write_config(get_iskra_home(), {"allow_agent_scheduling": False})
     monkeypatch.setattr(safe_worker_policy, "worker_config_snapshot",
                         lambda: {"cron": {"allow_agent_scheduling": True}})
     # Another profile's files are off limits to a frozen worker: fail closed, never its snapshot.
     assert agent_scheduling_allowed(home=other) is False
     # Its own profile (implicit or named) answers from the snapshot, as cron does in that worker.
     assert agent_scheduling_allowed() is True
-    assert agent_scheduling_allowed(home=get_hermes_home()) is True
+    assert agent_scheduling_allowed(home=get_iskra_home()) is True
 
 
 def test_agent_scheduling_allowed_does_not_hydrate_target_profile_secrets(tmp_path, monkeypatch):
     """Reading one boolean for another profile must never hydrate its secrets or run external secret sources."""
     from agent import runtime_scope
-    from hermes_cli import env_loader
+    from iskra_cli import env_loader
 
     other = tmp_path / "other"
     _write_config(other, {"allow_agent_scheduling": True})
@@ -217,12 +217,12 @@ def test_agent_scheduling_allowed_does_not_hydrate_target_profile_secrets(tmp_pa
 
 def test_agent_scheduling_allowed_returns_false_on_config_backend_unavailable(tmp_path, monkeypatch):
     """ConfigBackendUnavailable inherits SystemExit; the policy check must still fail closed."""
-    from hermes_cli import config_backend, config_effective
+    from iskra_cli import config_backend, config_effective
 
     def fail_backend(*a, **kw):
         raise config_backend.ConfigBackendUnavailable("remote config backend down")
 
-    _write_config(get_hermes_home(), {"allow_agent_scheduling": True})
+    _write_config(get_iskra_home(), {"allow_agent_scheduling": True})
     monkeypatch.setattr(config_effective, "load_user_config_effective", fail_backend)
     assert agent_scheduling_allowed() is False
     monkeypatch.setattr(config_backend, "config_exists", fail_backend)

@@ -22,7 +22,7 @@ vi.mock('@/store/gateway', () => ({
   ensureGatewayForProfile,
   openGatewayForProfile: vi.fn()
 }))
-vi.mock('@/hermes', () => ({
+vi.mock('@/iskra', () => ({
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   setApiRequestProfile: vi.fn()
 }))
@@ -36,7 +36,7 @@ beforeEach(() => {
   $activeGatewayProfile.set('default')
   $profileSwitchFailure.set(null)
   $profileSwitchPending.set(null)
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: undefined, writable: true })
+  Object.defineProperty(window, 'iskraDesktop', { configurable: true, value: undefined, writable: true })
 })
 
 describe('rail switch failure', () => {

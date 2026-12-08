@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { host } from '@hermes/plugin-sdk'
+import { host } from '@iskra/plugin-sdk'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -9,18 +9,18 @@ import { resetLastScreengrabs } from '@/app/chat/sidebar/portal/portal-agent-scr
 import { $routineSelection, $routineSheet, closeRoutineSheet } from '@/app/routines/routines-store'
 import { group, split } from '@/components/pane-shell/tree/model'
 import { $layoutTree, noteActiveTreeGroup, setTreePaneHidden } from '@/components/pane-shell/tree/store'
-import type * as HermesApi from '@/hermes'
-import type { CronJob, ProfileInfo } from '@/hermes'
+import type * as IskraApi from '@/iskra'
+import type { CronJob, ProfileInfo } from '@/iskra'
 import { I18nProvider } from '@/i18n'
-import * as CanonicalGroupDetailsModule from '@/plugins/hermes-bots/canonical-group-details'
+import * as CanonicalGroupDetailsModule from '@/plugins/iskra-bots/canonical-group-details'
 import {
   $groupOverviews,
   type ActiveGroupOverview,
   publishGroupOverview
-} from '@/plugins/hermes-bots/canonical-group-overview'
-import { $lastRoster } from '@/plugins/hermes-bots/data'
-import { botsText } from '@/plugins/hermes-bots/i18n'
-import type * as ScreenConnection from '@/plugins/hermes-bots/screen-connection'
+} from '@/plugins/iskra-bots/canonical-group-overview'
+import { $lastRoster } from '@/plugins/iskra-bots/data'
+import { botsText } from '@/plugins/iskra-bots/i18n'
+import type * as ScreenConnection from '@/plugins/iskra-bots/screen-connection'
 import { $artifactRegistry, upsertArtifact } from '@/store/artifacts'
 import { $clarifyRequests } from '@/store/clarify'
 import { beginCronJobsRequest, commitCronJobsRequest, invalidateCronJobsRequests } from '@/store/cron'
@@ -46,7 +46,7 @@ import {
 import { $lastApprovalContentPane } from '@/store/session-focus'
 import { $shellChoice } from '@/store/shell-variant'
 import { registerToolPanelPane, unregisterToolPanelPane } from '@/store/tool-panel-panes'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/iskra'
 
 import { $activeOverviewKey, toggleOverviewPane } from './developer-tool-panel'
 import { OverviewPane } from './overview-pane'
@@ -58,7 +58,7 @@ const api = vi.hoisted(() => ({
   resumeCronJob: vi.fn()
 }))
 
-vi.mock('@/hermes', async importOriginal => ({ ...(await importOriginal<typeof HermesApi>()), ...api }))
+vi.mock('@/iskra', async importOriginal => ({ ...(await importOriginal<typeof IskraApi>()), ...api }))
 
 const frame = 'data:image/jpeg;base64,AA=='
 
@@ -80,17 +80,17 @@ vi.mock('@/app/chat/sidebar/simplified-bot-chat-row', async original => ({
   ...(await original<object>()),
   useBotModeLoaded: () => screenPlugin.loaded
 }))
-vi.mock('@/plugins/hermes-bots/i18n', async original =>
+vi.mock('@/plugins/iskra-bots/i18n', async original =>
   (await import('@/test/bots-screen-mocks')).botsI18nMock(original)
 )
-vi.mock('@/plugins/hermes-bots/screen-portal', async original =>
+vi.mock('@/plugins/iskra-bots/screen-portal', async original =>
   (await import('@/test/bots-screen-mocks')).screenPortalMock(original, screenPlugin)
 )
-vi.mock('@/plugins/hermes-bots/screen-open', async original => ({
+vi.mock('@/plugins/iskra-bots/screen-open', async original => ({
   ...(await original<object>()),
   openBotScreen: screenPlugin.open
 }))
-vi.mock('@/plugins/hermes-bots/screen-connection', async original => ({
+vi.mock('@/plugins/iskra-bots/screen-connection', async original => ({
   ...(await original<typeof ScreenConnection>()),
   displayRequest: screenPlugin.frames
 }))
@@ -156,7 +156,7 @@ afterEach(() => {
   $layoutTree.set(null)
   noteActiveTreeGroup(null)
   closeOverviewPane()
-  unregisterToolPanelPane('plugin-workspace:hermes-bots:screen:ops')
+  unregisterToolPanelPane('plugin-workspace:iskra-bots:screen:ops')
   $shellChoice.set(null)
   resetLastScreengrabs()
   _resetItemIndexForTests()
@@ -415,7 +415,7 @@ describe('OverviewPane', () => {
     expect(view.container.querySelector('[data-section="screen"] img')).toBeNull()
   })
 
-  it('names the default agent and draws its orb as the sidebar does, not as a built-in Hermes', async () => {
+  it('names the default agent and draws its orb as the sidebar does, not as a built-in Iskra', async () => {
     $profiles.set([{ display_name: 'Atlas', is_default: true, name: 'default' } as ProfileInfo])
     setSessions([row('quiet', 'Small talk')])
     setSelectedStoredSessionId('quiet')
@@ -423,7 +423,7 @@ describe('OverviewPane', () => {
     renderPane()
 
     expect(await screen.findByRole('heading', { name: 'Atlas' })).toBeTruthy()
-    expect(screen.queryByRole('heading', { name: 'Hermes' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Iskra' })).toBeNull()
   })
 
   it('reads a remote default agent’s Bot Mode title and stored artwork from its own machine', async () => {
@@ -465,7 +465,7 @@ describe('OverviewPane', () => {
 
     renderPane()
 
-    expect(await screen.findByRole('heading', { name: 'Hermes' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Iskra' })).toBeTruthy()
     expect(screen.queryByRole('heading', { name: 'Local Atlas' })).toBeNull()
   })
 
@@ -557,7 +557,7 @@ describe('OverviewPane in group chat mode (Figma 3175:11109)', () => {
     onOpenSettings: vi.fn(),
     onReviewAction: vi.fn(),
     onSaved: vi.fn(async () => undefined),
-    paneId: 'plugin-workspace:hermes-bots:group:launch-crew',
+    paneId: 'plugin-workspace:iskra-bots:group:launch-crew',
     room: {
       members: [makeMember('ma', 'MA'), makeMember('ada', 'Ada')],
       name: 'Launch crew',
@@ -729,7 +729,7 @@ describe('OverviewPane in group chat mode (Figma 3175:11109)', () => {
   it('keeps the active group in Overview when focusing a right-panel plugin tab like Bot Screen', () => {
     const groupA = makeGroup()
     publishGroupOverview(groupA)
-    const screenPane = 'plugin-workspace:hermes-bots:screen:ops'
+    const screenPane = 'plugin-workspace:iskra-bots:screen:ops'
     registerToolPanelPane(screenPane)
 
     $layoutTree.set(
@@ -759,12 +759,12 @@ describe('OverviewPane in group chat mode (Figma 3175:11109)', () => {
   it('tracks activeOverviewKey per group and switches Overview target in a split view instead of closing it', () => {
     const groupA = makeGroup({
       key: 'canonical:local:default:room-a',
-      paneId: 'plugin-workspace:hermes-bots:group:room-a',
+      paneId: 'plugin-workspace:iskra-bots:group:room-a',
       room: { members: [makeMember('ma', 'MA'), makeMember('ada', 'Ada')], name: 'Room A', revision: 1, room_id: 'room-a' }
     })
     const groupB = makeGroup({
       key: 'canonical:local:default:room-b',
-      paneId: 'plugin-workspace:hermes-bots:group:room-b',
+      paneId: 'plugin-workspace:iskra-bots:group:room-b',
       room: { members: [makeMember('ma', 'MA'), makeMember('ada', 'Ada')], name: 'Room B', revision: 1, room_id: 'room-b' }
     })
     publishGroupOverview(groupA)

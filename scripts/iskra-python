@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Run Python in this checkout's environment: `scripts/iskra-python ARGS...`.
+#
+# A GitHub Actions job runs the interpreter setup-pm exported as ISKRA_PYTHON,
+# so a recipe never re-runs setup on a runner. Anywhere else ISKRA_PYTHON may
+# be inherited from a wrapped `iskra` (a release venv without the dev tools),
+# so scripts/run-in-iskra-env applies (and if stale, syncs) the environment
+# `source ./activate` gives a shell.
+set -euo pipefail
+
+if [ "${GITHUB_ACTIONS:-}" = true ] && [ -z "${__ISKRA_ACTIVATED:-}" ] && [ -n "${ISKRA_PYTHON:-}" ] \
+    && [ -x "$ISKRA_PYTHON" ]; then
+    exec "$ISKRA_PYTHON" "$@"
+fi
+exec "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/run-in-iskra-env" python "$@"

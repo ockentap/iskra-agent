@@ -12,7 +12,7 @@ import time
 import pytest
 from websockets.asyncio.client import connect
 from websockets.exceptions import InvalidStatus
-from tests.fixtures.child_env import hermes_child_env
+from tests.fixtures.child_env import iskra_child_env
 
 
 def control(home, verb, params=None):
@@ -139,8 +139,8 @@ def test_normal_entrypoint_earns_authenticated_authority_readiness(tmp_path, mod
         'auxiliary': {'title_generation': {'enabled': False}},
     }))
     root = Path(__file__).resolve().parents[2]
-    env = hermes_child_env(('PATH', 'LANG', 'TZ', 'TIRITH_ENABLED'))
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home),
+    env = iskra_child_env(('PATH', 'LANG', 'TZ', 'TIRITH_ENABLED'))
+    env.update(HOME=str(user), USERPROFILE=str(user), ISKRA_HOME=str(home),
                PYTHONPATH=str(root), PYTHONUNBUFFERED='1',
                OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=model_url)
     with (tmp_path / 'gateway.log').open('w+') as log:
@@ -191,10 +191,10 @@ async def test_api_bind_failure_unwinds_control_db_and_reservation(tmp_path, mon
     from gateway.run import start_gateway
     from gateway.config import GatewayConfig
     from gateway.runtime_ownership import process_ownership
-    from hermes_cli import web_server as web
-    from hermes_constants import get_hermes_home
+    from iskra_cli import web_server as web
+    from iskra_constants import get_iskra_home
 
-    home = get_hermes_home()
+    home = get_iskra_home()
     with socket.socket() as blocker:
         blocker.bind(('127.0.0.1', 0))
         blocker.listen()

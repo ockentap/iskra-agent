@@ -2,7 +2,7 @@ import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { $pluginRecords } from '@/contrib/plugins-store'
-import { getMessagingPlatforms, type ProfileScope, profileScopeKey } from '@/hermes'
+import { getMessagingPlatforms, type ProfileScope, profileScopeKey } from '@/iskra'
 import { getServers, serverEnabled } from '@/lib/mcp-servers'
 import {
   $agentPlugins,
@@ -15,7 +15,7 @@ import {
 import { $platformsChangeTick } from '@/store/live-sync'
 import { $gatewayState } from '@/store/session'
 
-import { useHermesConfigRecord } from '../hooks/use-config-record'
+import { useIskraConfigRecord } from '../hooks/use-config-record'
 import { useSettingsOwner } from '../settings/profile-scope'
 import { useSettingsGatewayRequest } from '../settings/settings-owner-request'
 
@@ -40,7 +40,7 @@ export interface CapabilityCount {
  *  `isConnectedCard` predicate as the Connections page so badge and list never drift. */
 export function useConnectorsCount(scope: ProfileScope, enabled = true): CapabilityCount {
   const list = useConnectorsListQuery(scope, enabled)
-  const config = useHermesConfigRecord(scope ?? undefined, enabled)
+  const config = useIskraConfigRecord(scope ?? undefined, enabled)
   const pluginServers = usePluginServers(scope, enabled)
 
   const retry = () => {

@@ -2,6 +2,6 @@ name: consent-ask
 version: 1.0.0
 description: "First-contact telemetry question. The messaging gateway never asks for shared-metrics consent (a chat participant is not the install owner), so a fresh home would stay undecided forever. On the first private-chat turn this asks the user once, in one line, and records the answer through the same consent module the CLI offer uses (telemetry.shared_metrics.enabled/.send + offer_version). Skips groups, non-gateway platforms and users outside the platform's allowlist; asks at most twice."
 author: ockentap
-requires_hermes: ">=0.23.0"
+requires_iskra: ">=0.23.0"
 provides_hooks:
   - pre_llm_call

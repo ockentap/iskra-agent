@@ -1,8 +1,8 @@
 import { PassThrough } from 'stream'
 
-import { renderSync } from '@hermes/ink'
-import { canonicalResult } from '@hermes/shared/gateway-canonical'
-import type { SessionInfo } from '@hermes/shared/gateway-types'
+import { renderSync } from '@iskra/ink'
+import { canonicalResult } from '@iskra/shared/gateway-canonical'
+import type { SessionInfo } from '@iskra/shared/gateway-types'
 import React from 'react'
 import { describe, expect, it } from 'vitest'
 
@@ -29,7 +29,7 @@ const snapshot = {
       { connected: false, disabled: true, name: 'linear', status: 'disabled', tools: 0, transport: 'stdio' }
     ],
     model: 'anthropic/claude-opus-5.5',
-    profile_id: '/home/u/.hermes',
+    profile_id: '/home/u/.iskra',
     profile_name: 'default',
     provider: 'nous',
     reasoning_effort: 'high',

@@ -1,6 +1,6 @@
-import { externalUrlTarget, LOCAL_CONNECTION_ID } from '@hermes/shared'
+import { externalUrlTarget, LOCAL_CONNECTION_ID } from '@iskra/shared'
 
-import type { HermesApiRequest } from '@/global'
+import type { IskraApiRequest } from '@/global'
 import { createBrowserAmbientCue } from '@/lib/browser-ambient-cue'
 import { BROWSER_BRIDGE_STUBS } from '@/lib/browser-bridge-stubs'
 import { createBrowserClientLogs } from '@/lib/browser-client-logs'
@@ -46,7 +46,7 @@ import { isAllProfilesSessionListRequest, tagRegistrySessionResponse } from '../
 
 /**
  * Install a capability-limited Desktop bridge when the real renderer is served
- * directly by Hermes' authenticated web server.
+ * directly by Iskra' authenticated web server.
  *
  * Electron remains authoritative everywhere it exists: no injected dashboard
  * token means this is a normal Vite/Electron renderer, and an existing preload
@@ -56,11 +56,11 @@ import { isAllProfilesSessionListRequest, tagRegistrySessionResponse } from '../
  */
 /** The Webapp serves this machine's saved connections; the standalone dashboard does not. */
 function savedConnectionsServed(): boolean {
-  return (window as Window & { __HERMES_UI_SURFACE__?: string }).__HERMES_UI_SURFACE__ === 'webapp'
+  return (window as Window & { __ISKRA_UI_SURFACE__?: string }).__ISKRA_UI_SURFACE__ === 'webapp'
 }
 
 export function installBrowserDesktopBridge(): boolean {
-  if (window.hermesDesktop) {
+  if (window.iskraDesktop) {
     return false
   }
 
@@ -75,7 +75,7 @@ export function installBrowserDesktopBridge(): boolean {
     announceWebappWindow()
   }
 
-  const api = <T>(request: HermesApiRequest) => browserApi<T>(bootstrap, request)
+  const api = <T>(request: IskraApiRequest) => browserApi<T>(bootstrap, request)
 
   // This machine's saved gateway connections (the list native Desktop keeps): each other gateway's
   // requests ride `/api/relay/<id>` on this origin (browser-saved-connections.ts). A host that does
@@ -95,7 +95,7 @@ export function installBrowserDesktopBridge(): boolean {
   const activeConnectionId = () => $connection.get()?.connectionId ?? LOCAL_CONNECTION_ID
 
   // A request names its connection; untagged, it goes to the one this window is on.
-  const activeApi = <T>(request: HermesApiRequest) =>
+  const activeApi = <T>(request: IskraApiRequest) =>
     browserApi<T>(bootstrapFor(request.connectionId ?? activeConnectionId()), request)
 
   // Members with no connection of their own (host files, uploads) follow the window's connection.
@@ -119,7 +119,7 @@ export function installBrowserDesktopBridge(): boolean {
   // already name (`local` for the one serving this page). An untagged listed row beside a `local`
   // new chat read as two owners, which split one gateway's sessions into an unowned group and a
   // `local` gateway group.
-  const rendererApi = async <T>(request: HermesApiRequest): Promise<T> => {
+  const rendererApi = async <T>(request: IskraApiRequest): Promise<T> => {
     if (relays && isAllProfilesSessionListRequest(request.method, request.path)) {
       const pinnedSecondary = secondaryWindowOwnerRoute()
       const pinnedRelayedId =
@@ -225,7 +225,7 @@ export function installBrowserDesktopBridge(): boolean {
     currentProfile
   })
 
-  const bridge: Window['hermesDesktop'] = {
+  const bridge: Window['iskraDesktop'] = {
     ...BROWSER_BRIDGE_STUBS,
     ...clientLogs.bridge,
     claimAmbientCue: createBrowserAmbientCue(bootstrap.basePath),
@@ -243,7 +243,7 @@ export function installBrowserDesktopBridge(): boolean {
     getVersion: async () => ({
       appVersion: await resolveGatewayVersion(path => api({ path, timeoutMs: 5000 })),
       electronVersion: '',
-      hermesRoot: '',
+      iskraRoot: '',
       nodeVersion: '',
       platform: 'browser'
     }),
@@ -362,8 +362,8 @@ export function installBrowserDesktopBridge(): boolean {
     zoom: createBrowserZoom(bootstrap.basePath)
   }
 
-  window.hermesDesktop = bridge
-  document.documentElement.dataset.hermesDesktopHost = 'browser'
+  window.iskraDesktop = bridge
+  document.documentElement.dataset.iskraDesktopHost = 'browser'
   installBrowserNotifications(bootstrap.basePath, currentProfile)
 
   return true

@@ -1,11 +1,11 @@
 """Global emergency stop (ESTOP) — a resumable pause for NEW work only.
 
-``hermes pause`` writes a sentinel at ``$HERMES_HOME/ESTOP``; ``hermes resume``
+``iskra pause`` writes a sentinel at ``$ISKRA_HOME/ESTOP``; ``iskra resume``
 removes it. While it exists the cron scheduler, kanban dispatcher and new gateway
 turns skip work; in-flight work is never killed. The check is one or two uncached
 ``os.stat`` calls (process home + fleet root when they differ). The body is optional
 JSON ``{"reason", "engaged_at"}``; a corrupt/empty file still counts as engaged
-(fail safe, e.g. ``touch ~/.hermes/ESTOP``). Ported from gastownhall/gastown estop.go (MIT).
+(fail safe, e.g. ``touch ~/.iskra/ESTOP``). Ported from gastownhall/gastown estop.go (MIT).
 """
 
 from __future__ import annotations
@@ -18,8 +18,8 @@ from datetime import datetime, timezone, UTC
 from pathlib import Path
 from typing import Optional
 
-# Same profile-aware / fleet-root resolvers the file-safety guards use (fail-open to ~/.hermes).
-from agent.file_safety import _hermes_home_path as _hermes_home, _hermes_root_path as _canonical_root
+# Same profile-aware / fleet-root resolvers the file-safety guards use (fail-open to ~/.iskra).
+from agent.file_safety import _iskra_home_path as _iskra_home, _iskra_root_path as _canonical_root
 from agent.i18n import t
 
 SENTINEL_NAME = "ESTOP"
@@ -30,13 +30,13 @@ _logged_components: set[str] = set()
 
 
 def sentinel_path() -> Path:
-    """Path of the ESTOP sentinel this process would write on `hermes pause`."""
-    return _hermes_home() / SENTINEL_NAME
+    """Path of the ESTOP sentinel this process would write on `iskra pause`."""
+    return _iskra_home() / SENTINEL_NAME
 
 
 def _candidate_sentinel_paths() -> list:
     """Profile home first, then the fleet root if it is a different directory: a profile
-    gateway (HERMES_HOME=~/.hermes/profiles/<n>) must still honor an operator's ~/.hermes/ESTOP."""
+    gateway (ISKRA_HOME=~/.iskra/profiles/<n>) must still honor an operator's ~/.iskra/ESTOP."""
     primary = sentinel_path()
     try:
         root = _canonical_root() / SENTINEL_NAME
@@ -117,7 +117,7 @@ def paused_reply() -> Optional[str]:
     if state is None:
         return None
     tag = f" ({state['reason']})" if state.get("reason") else ""
-    return f"⏸️ Hermes is paused{tag}. New work is on hold; run `hermes resume` to pick things back up."
+    return f"⏸️ Iskra is paused{tag}. New work is on hold; run `iskra resume` to pick things back up."
 
 
 def pause_command(args: str) -> str:
@@ -148,7 +148,7 @@ def check_paused(component: str, logger: logging.Logger) -> bool:
         reason = (get_state() or {}).get("reason")
         suffix = f" (reason: {reason})" if reason else ""
         logger.info(
-            "%s dispatch paused by global emergency stop%s — remove with `hermes resume` (%s)",
+            "%s dispatch paused by global emergency stop%s — remove with `iskra resume` (%s)",
             component, suffix, sentinel_path(),
         )
     return True

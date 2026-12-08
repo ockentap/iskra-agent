@@ -35,7 +35,7 @@ import {
   $updateStatus,
   resetUpdateApplyState
 } from '@/store/updates'
-import type { ContextBreakdown, FreeTierStatus, StatusResponse, UsageStats } from '@/types/hermes'
+import type { ContextBreakdown, FreeTierStatus, StatusResponse, UsageStats } from '@/types/iskra'
 
 import { useStatusbarItems } from './use-statusbar-items'
 
@@ -161,7 +161,7 @@ describe('statusbar update channel vocabulary', () => {
       $desktopVersion.set({
         appVersion: '0.21.6',
         electronVersion: '37',
-        hermesRoot: '/h',
+        iskraRoot: '/h',
         nodeVersion: '22',
         platform: 'linux'
       })
@@ -185,7 +185,7 @@ describe('statusbar update channel vocabulary', () => {
       $desktopVersion.set({
         appVersion: '0.21.7',
         electronVersion: '37',
-        hermesRoot: '/h',
+        iskraRoot: '/h',
         nodeVersion: '22',
         platform: 'linux'
       })
@@ -608,7 +608,7 @@ describe('backend statusbar pill when /api/status reports an unknown version', (
         appVersion: '0.23.6',
         backendVersion: 'git.f035e45',
         electronVersion: '40',
-        hermesRoot: '/h',
+        iskraRoot: '/h',
         nodeVersion: '26',
         platform: 'linux'
       })
@@ -661,7 +661,7 @@ describe('backend statusbar pill when /api/status reports an unknown version', (
         appVersion: '0.23.6',
         backendVersion: '0.23.6+10',
         electronVersion: '40',
-        hermesRoot: '/h',
+        iskraRoot: '/h',
         nodeVersion: '26',
         platform: 'linux'
       })

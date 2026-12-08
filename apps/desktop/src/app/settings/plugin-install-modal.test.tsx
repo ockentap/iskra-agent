@@ -13,7 +13,7 @@ const { requestGateway } = vi.hoisted(() => ({
 vi.mock('@/app/gateway/hooks/use-gateway-request', () => ({
   useGatewayRequest: () => ({ requestGateway })
 }))
-vi.mock('@/hermes', async importOriginal => ({
+vi.mock('@/iskra', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getProfiles: async () => ({ profiles: [] })
 }))
@@ -98,7 +98,7 @@ beforeEach(() => {
   ])
   requestGateway.mockImplementation(async () => ({ plugins: [] }))
   probePluginRepo.mockResolvedValue({ ok: true, agent: true, agentName: 'blender', desktop: false, warnings: [] })
-  vi.stubGlobal('hermesDesktop', { probePluginRepo, installDesktopPlugin })
+  vi.stubGlobal('iskraDesktop', { probePluginRepo, installDesktopPlugin })
 })
 afterEach(() => {
   cleanup()
@@ -114,7 +114,7 @@ describe('A reviewed catalog pick', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Blender' })
     expect(within(dialog).getByText('Verified')).toBeTruthy()
     expect(within(dialog).getByText(BLENDER.summary)).toBeTruthy()
-    expect(within(dialog).getByText('Reviewed by Nous. Installs for Hermes and turns on right away.')).toBeTruthy()
+    expect(within(dialog).getByText('Reviewed by Nous. Installs for Iskra and turns on right away.')).toBeTruthy()
     expect(within(dialog).queryByText(BLENDER.repo)).toBeNull()
     expect(within(dialog).queryByRole('combobox')).toBeNull()
     expect(within(dialog).queryByRole('checkbox')).toBeNull()
@@ -490,7 +490,7 @@ describe('Unified package desktop half on a local backend', () => {
         : { plugins: [] }
     )
     installDesktopPlugin.mockResolvedValue({ ok: true, pluginName: 'pkg' })
-    vi.stubGlobal('hermesDesktop', { installDesktopPlugin, probePluginRepo, reconcileDesktopPlugins })
+    vi.stubGlobal('iskraDesktop', { installDesktopPlugin, probePluginRepo, reconcileDesktopPlugins })
     renderFlow()
     act(() => openPluginInstallRequest({ repo: 'https://github.com/example/pkg' }))
     expect(await screen.findByText('This package includes')).toBeTruthy()
@@ -526,7 +526,7 @@ describe('Unified package desktop half on a local backend', () => {
       method === 'plugins.manage' && params?.action === 'install' ? { ok: true, plugin_name: 'pkg' } : { plugins: [] }
     )
     installDesktopPlugin.mockResolvedValue({ ok: true, pluginName: 'pkg' })
-    vi.stubGlobal('hermesDesktop', { installDesktopPlugin, probePluginRepo, reconcileDesktopPlugins })
+    vi.stubGlobal('iskraDesktop', { installDesktopPlugin, probePluginRepo, reconcileDesktopPlugins })
     renderFlow()
     act(() => openPluginInstallRequest({ repo: 'https://github.com/example/pkg' }))
     expect(await screen.findByText('This package includes')).toBeTruthy()
@@ -559,7 +559,7 @@ describe('Unified package desktop half on a local backend', () => {
       method === 'plugins.manage' && params?.action === 'install' ? { ok: true, plugin_name: 'pkg' } : { plugins: [] }
     )
     installDesktopPlugin.mockResolvedValue({ ok: false, exists: true, error: "Desktop plugin 'pkg' already exists." })
-    vi.stubGlobal('hermesDesktop', { installDesktopPlugin, probePluginRepo, reconcileDesktopPlugins })
+    vi.stubGlobal('iskraDesktop', { installDesktopPlugin, probePluginRepo, reconcileDesktopPlugins })
     renderFlow()
     act(() =>
       openPluginInstallRequest({ ...BLENDER, catalogName: 'pkg', repo: 'https://github.com/example/pkg', title: 'Pkg' })
@@ -595,7 +595,7 @@ describe('Unified package desktop half on a local backend', () => {
 
       return ['/app/desktop-plugins/pkg']
     })
-    vi.stubGlobal('hermesDesktop', { installDesktopPlugin, probePluginRepo, reconcileDesktopPlugins })
+    vi.stubGlobal('iskraDesktop', { installDesktopPlugin, probePluginRepo, reconcileDesktopPlugins })
     renderFlow()
     act(() => openPluginInstallRequest({ repo: 'https://github.com/example/pkg' }))
     expect(await screen.findByText('This package includes')).toBeTruthy()
@@ -620,7 +620,7 @@ describe('Unified package desktop half on a local backend', () => {
     reconcileDesktopPlugins.mockImplementation(async () => ['/app/desktop-plugins/pkg'])
     const desktopPluginsRoot = vi.fn(async () => '/app/desktop-plugins')
     const readDir = vi.fn(async () => ({ entries: [] }))
-    vi.stubGlobal('hermesDesktop', {
+    vi.stubGlobal('iskraDesktop', {
       desktopPluginsRoot,
       installDesktopPlugin,
       probePluginRepo,
@@ -673,7 +673,7 @@ describe('Unified package desktop half on a local backend', () => {
         ? { ok: true, plugin_name: 'pkg', enabled: false }
         : { plugins: [] }
     )
-    vi.stubGlobal('hermesDesktop', {
+    vi.stubGlobal('iskraDesktop', {
       installDesktopPlugin,
       probePluginRepo,
       reconcileDesktopPlugins,

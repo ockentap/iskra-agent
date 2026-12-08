@@ -14,7 +14,7 @@ the platform.
 
 #65176 — a live gateway token conflict may attempt one-shot takeover only
 during the initial connect of an explicit ``gateway run --replace`` startup.
-``gateway run --replace`` only kills same-HERMES_HOME PID-file holders.
+``gateway run --replace`` only kills same-ISKRA_HOME PID-file holders.
 A normal start or reconnect must retain the retryable conflict behavior and
 must never evict the active holder.
 """
@@ -78,7 +78,7 @@ def test_explicit_replace_takeover_reacquires_lock_once(adapter):
     existing = {
         "pid": 4242,
         "kind": "hermes-gateway",
-        "argv": ["hermes", "gateway", "run"],
+        "argv": ["iskra", "gateway", "run"],
         "start_time": 123,
     }
     acquire = MagicMock(side_effect=[(False, existing), (True, None)])
@@ -106,7 +106,7 @@ def test_lock_conflict_names_owning_profile(adapter):
         "pid": 559,
         "start_time": 123,
         "profile": "lead-gen-outreach",
-        "hermes_home": "/opt/data/profiles/lead-gen-outreach",
+        "iskra_home": "/opt/data/profiles/lead-gen-outreach",
     }
 
     with patch(
@@ -125,12 +125,12 @@ def test_lock_conflict_names_owning_profile(adapter):
     assert adapter._fatal_error_retryable is True
     assert adapter._fatal_error_code == "telegram-bot-token_lock"
 
-def test_lock_conflict_infers_profile_from_legacy_hermes_home(adapter):
-    """Locks written before the profile field existed still attribute via hermes_home."""
+def test_lock_conflict_infers_profile_from_legacy_iskra_home(adapter):
+    """Locks written before the profile field existed still attribute via iskra_home."""
     existing = {
         "pid": 559,
         "start_time": 123,
-        "hermes_home": "/opt/data/profiles/lead-gen-outreach",
+        "iskra_home": "/opt/data/profiles/lead-gen-outreach",
     }
 
     with patch(

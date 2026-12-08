@@ -5,8 +5,8 @@ tests fail. If anyone adds a NEW kill primitive to the codebase without
 adding it to the guard, the corresponding test added here will fail too.
 
 The guard exists to protect the developer's live ``iskra-gateway`` process
-from being SIGTERMed by tests, and every live Hermes systemd unit
-(``iskra-gateway*``, ``hermes-dashboard*``, ``hermes-serve*``) from being
+from being SIGTERMed by tests, and every live Iskra systemd unit
+(``iskra-gateway*``, ``iskra-dashboard*``, ``iskra-serve*``) from being
 restarted or stopped by them. See PR #23397 for the original incident
 (5+ live gateway kills in 3 days). Per Teknium 2026-05-10:
 
@@ -156,18 +156,18 @@ def test_subprocess_run_bash_c_systemctl_blocked():
 @pytest.mark.parametrize(
     "cmd",
     [
-        ["systemctl", "--user", "restart", "hermes-dashboard.service"],
-        ["systemctl", "--user", "restart", "hermes-dashboard-work.service"],
-        ["systemctl", "--user", "stop", "hermes-serve"],
-        ["/usr/bin/systemctl", "--user", "--no-ask-password", "restart", "hermes-serve-work.service"],
-        ["bash", "-c", "systemctl --user restart hermes-dashboard.service"],
-        "systemctl --user restart hermes-dashboard-work.service",
-        'bash -c "systemctl --user restart hermes-serve.service"',
+        ["systemctl", "--user", "restart", "iskra-dashboard.service"],
+        ["systemctl", "--user", "restart", "iskra-dashboard-work.service"],
+        ["systemctl", "--user", "stop", "iskra-serve"],
+        ["/usr/bin/systemctl", "--user", "--no-ask-password", "restart", "iskra-serve-work.service"],
+        ["bash", "-c", "systemctl --user restart iskra-dashboard.service"],
+        "systemctl --user restart iskra-dashboard-work.service",
+        'bash -c "systemctl --user restart iskra-serve.service"',
     ],
 )
-def test_subprocess_run_systemctl_mutating_any_hermes_unit_blocked(cmd):
+def test_subprocess_run_systemctl_mutating_any_iskra_unit_blocked(cmd):
     """Not just the gateway: a test that forgot to stub the runner restarted the developer's
-    real hermes-dashboard / hermes-serve units, which the gateway-only tokens let through."""
+    real iskra-dashboard / iskra-serve units, which the gateway-only tokens let through."""
     with pytest.raises(RuntimeError, match="live-system guard"):
         subprocess.run(cmd, shell=isinstance(cmd, str), check=False)
 
@@ -175,15 +175,15 @@ def test_subprocess_run_systemctl_mutating_any_hermes_unit_blocked(cmd):
 @pytest.mark.parametrize(
     "cmd",
     [
-        ["systemctl", "--user", "show", "hermes-dashboard.service", "--property=MainPID"],
-        ["systemctl", "--user", "status", "hermes-dashboard"],
-        ["systemctl", "--user", "is-active", "hermes-serve.service"],
+        ["systemctl", "--user", "show", "iskra-dashboard.service", "--property=MainPID"],
+        ["systemctl", "--user", "status", "iskra-dashboard"],
+        ["systemctl", "--user", "is-active", "iskra-serve.service"],
         ["systemctl", "--user", "restart", "nginx.service"],
-        ["systemctl", "--user", "restart", "myhermes-dashboard.service"],
+        ["systemctl", "--user", "restart", "myiskra-dashboard.service"],
     ],
 )
 def test_subprocess_run_systemctl_read_only_or_foreign_unit_passes_guard(cmd):
-    """Read-only verbs on Hermes units and mutating verbs on other units reach the real
+    """Read-only verbs on Iskra units and mutating verbs on other units reach the real
     ``subprocess.run``; an empty PATH turns that into FileNotFoundError, never a real systemctl."""
     with pytest.raises(FileNotFoundError):
         subprocess.run(cmd, env={"PATH": "/nonexistent"}, check=False)
@@ -192,10 +192,10 @@ def test_subprocess_run_systemctl_read_only_or_foreign_unit_passes_guard(cmd):
 @pytest.mark.parametrize(
     "cmd",
     [
-        ["bash", "-c", r"systemctl st\op hermes.service"],
-        ["bash", "-c", r"systemctl --user rest\art hermes-dashboard"],
-        r"systemctl --user re\start hermes-serve.service",
-        ["bash", "-c", "sh -c 'systemctl --user restart hermes-dashboard'"],
+        ["bash", "-c", r"systemctl st\op iskra.service"],
+        ["bash", "-c", r"systemctl --user rest\art iskra-dashboard"],
+        r"systemctl --user re\start iskra-serve.service",
+        ["bash", "-c", "sh -c 'systemctl --user restart iskra-dashboard'"],
     ],
 )
 def test_subprocess_run_shell_escaped_or_nested_verb_blocked(cmd):
@@ -205,15 +205,15 @@ def test_subprocess_run_shell_escaped_or_nested_verb_blocked(cmd):
 
 
 def test_a_test_owned_unit_can_be_cleaned_up_but_no_other(request):
-    """A unit the test created under its own name may be stopped; every other Hermes unit stays refused."""
-    owned = "hermes-worker-kanban-t_selftest-run-1.scope"
+    """A unit the test created under its own name may be stopped; every other Iskra unit stays refused."""
+    owned = "iskra-worker-kanban-t_selftest-run-1.scope"
     request.node.live_system_guard_owned_units = {owned}
     with pytest.raises(FileNotFoundError):
         subprocess.run(["systemctl", "--user", "stop", owned], env={"PATH": "/nonexistent"}, check=False)
     with pytest.raises(RuntimeError, match="live-system guard"):
-        subprocess.run(["systemctl", "--user", "stop", owned, "hermes-dashboard.service"], check=False)
+        subprocess.run(["systemctl", "--user", "stop", owned, "iskra-dashboard.service"], check=False)
     with pytest.raises(RuntimeError, match="live-system guard"):
-        subprocess.run(["systemctl", "--user", "stop", "hermes-worker-kanban-other-run-1.scope"], check=False)
+        subprocess.run(["systemctl", "--user", "stop", "iskra-worker-kanban-other-run-1.scope"], check=False)
 
 
 def test_subprocess_run_setsid_systemctl_blocked():
@@ -222,11 +222,11 @@ def test_subprocess_run_setsid_systemctl_blocked():
 
 
 def test_host_gateway_start_blocked_but_container_exec_allowed():
-    """A host-side ``hermes gateway start`` spawns a real runtime; the same words addressed to
+    """A host-side ``iskra gateway start`` spawns a real runtime; the same words addressed to
     a container via ``docker exec`` stay inside it and are the Docker harness's business."""
-    with pytest.raises(RuntimeError, match="REAL hermes gateway runtime"):
-        subprocess.run(["hermes", "-p", "p", "gateway", "start"], check=False)
-    argv = ["docker", "exec", "-u", "hermes", "hermes-test-x", "sh", "-c", "hermes -p p gateway start"]
+    with pytest.raises(RuntimeError, match="REAL iskra gateway runtime"):
+        subprocess.run(["iskra", "-p", "p", "gateway", "start"], check=False)
+    argv = ["docker", "exec", "-u", "iskra", "iskra-test-x", "sh", "-c", "iskra -p p gateway start"]
     # Past the guard the call reaches the real subprocess.run; a missing binary is fine here.
     with pytest.raises(FileNotFoundError):
         subprocess.run(argv, env={"PATH": "/nonexistent"}, check=False)
@@ -324,22 +324,22 @@ def test_asyncio_create_subprocess_shell_systemctl_blocked():
 # ──────────────────── pkill / killall / taskkill ───────────────
 
 
-def test_subprocess_pkill_hermes_blocked():
+def test_subprocess_pkill_iskra_blocked():
     with pytest.raises(RuntimeError, match="live-system guard"):
-        subprocess.run(["pkill", "-f", "hermes"], check=False)
+        subprocess.run(["pkill", "-f", "iskra"], check=False)
 
 
 
 
 def test_subprocess_pkill_python_dash_f_blocked():
-    """``pkill -f python`` matches the gateway's "python -m hermes_cli.main"."""
+    """``pkill -f python`` matches the gateway's "python -m iskra_cli.main"."""
     with pytest.raises(RuntimeError, match="live-system guard"):
         subprocess.run(["pkill", "-f", "python"], check=False)
 
 
-def test_subprocess_killall_hermes_blocked():
+def test_subprocess_killall_iskra_blocked():
     with pytest.raises(RuntimeError, match="live-system guard"):
-        subprocess.run(["killall", "hermes"], check=False)
+        subprocess.run(["killall", "iskra"], check=False)
 
 
 # ──────────────────── pass-through cases (must NOT raise) ──────
@@ -363,13 +363,13 @@ def test_subprocess_killall_hermes_blocked():
 
 
 def test_subprocess_popen_real_gateway_restart_blocked():
-    """``python -m hermes_cli.main gateway restart`` is a detached child that
-    inherits the pytest-tmp HERMES_HOME, resolves the developer's real
+    """``python -m iskra_cli.main gateway restart`` is a detached child that
+    inherits the pytest-tmp ISKRA_HOME, resolves the developer's real
     ``iskra-gateway`` unit, and outlives the test (39 six-day orphans squatted
     the webhook port, 2026-09-03). Blocked at the spawn primitive."""
     with pytest.raises(RuntimeError, match="live-system guard"):
         subprocess.Popen(
-            [sys.executable, "-m", "hermes_cli.main", "gateway", "restart"],
+            [sys.executable, "-m", "iskra_cli.main", "gateway", "restart"],
             start_new_session=True,
         )
 
@@ -382,7 +382,7 @@ def test_subprocess_popen_inline_source_restart_watcher_blocked():
     with pytest.raises(RuntimeError, match="live-system guard"):
         subprocess.Popen(
             [sys.executable, "-c", "import time; time.sleep(1)", "4242",
-             sys.executable, "-m", "hermes_cli.main", "gateway", "run"],
+             sys.executable, "-m", "iskra_cli.main", "gateway", "run"],
             start_new_session=True,
         )
 
@@ -392,7 +392,7 @@ def test_subprocess_run_gateway_status_passes_through():
     read-only subcommand) must still spawn — via the canonical matcher, not an
     argv substring."""
     result = subprocess.run(
-        [sys.executable, "-c", "import sys; print(sys.argv[1:])", "-m", "hermes_cli.main", "gateway", "status"],
+        [sys.executable, "-c", "import sys; print(sys.argv[1:])", "-m", "iskra_cli.main", "gateway", "status"],
         capture_output=True, text=True,
         check=False,
     )

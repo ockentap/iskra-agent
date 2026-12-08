@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { DesktopConnectionsRegistry, DesktopRegistryConnection, HermesApiRequest } from '@/global'
+import type { DesktopConnectionsRegistry, DesktopRegistryConnection, IskraApiRequest } from '@/global'
 import { CLOUD_SNAPSHOT_POLL_MS } from '@/lib/cloud-machines-client'
 import { $notifications, clearNotifications } from '@/store/notifications'
 import { $shellChoice } from '@/store/shell-variant'
@@ -85,7 +85,7 @@ const snap = (accounts: CloudAccountSnapshot[], selfId: null | string = null): C
   self: { machineId: selfId }
 })
 
-/** The gateway's `/api/cloud/*` routes, faked behind `window.hermesDesktop.api`. */
+/** The gateway's `/api/cloud/*` routes, faked behind `window.iskraDesktop.api`. */
 const gateway = {
   connect: vi.fn(),
   refresh: vi.fn(),
@@ -100,7 +100,7 @@ const ROUTES: [string, RegExp, keyof typeof gateway][] = [
   ['POST', /^\/api\/cloud\/agents\/[^/]+\/connect$/, 'connect']
 ]
 
-const api = vi.fn(async (request: HermesApiRequest) => {
+const api = vi.fn(async (request: IskraApiRequest) => {
   const path = request.path.split('?')[0]
   const route = ROUTES.find(([method, pattern]) => method === (request.method ?? 'GET') && pattern.test(path))
 
@@ -114,11 +114,11 @@ const api = vi.fn(async (request: HermesApiRequest) => {
 function install(snapshot: CloudMachinesSnapshot) {
   gateway.snapshot.mockResolvedValue(snapshot)
   gateway.refresh.mockResolvedValue(snapshot)
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'iskraDesktop', {
     configurable: true,
     value: {
       // A fresh transport per test: the bridge resolver builds one client per api.
-      api: (request: HermesApiRequest) => api(request),
+      api: (request: IskraApiRequest) => api(request),
       connections: {
         list: vi.fn().mockResolvedValue(registry),
         remove: vi.fn(),
@@ -154,7 +154,7 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-describe('Hermes Cloud on the Machines page', () => {
+describe('Iskra Cloud on the Machines page', () => {
   it('says how to sign in with no account, and offers neither Create machine nor another account', async () => {
     install(snap([]))
     renderPanel()
@@ -169,7 +169,7 @@ describe('Hermes Cloud on the Machines page', () => {
     install(
       snap([
         account('u1:org-a', 'Alpha', [
-          machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://alpha.example', id: 'm1', name: 'Hermes 1' }),
+          machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://alpha.example', id: 'm1', name: 'Iskra 1' }),
           machine({ id: 'm2', name: 'Night owl', status: 'STOPPED' }),
           machine({ id: 'm3', isSleeping: true, name: 'Dozer' }),
           machine({ id: 'm4', missing: true, name: 'Moved away' })
@@ -181,7 +181,7 @@ describe('Hermes Cloud on the Machines page', () => {
     await screen.findByText('Night owl')
     const alpha = within(container.querySelector('[data-account="u1:org-a"]') as HTMLElement)
 
-    expect(alpha.getByText('Hermes 1')).toBeTruthy()
+    expect(alpha.getByText('Iskra 1')).toBeTruthy()
     expect(alpha.getByText(copy.accountProvider, { exact: false })).toBeTruthy()
     expect(alpha.getByText(copy.status.stopped)).toBeTruthy()
     expect(alpha.getByText(copy.status.sleeping)).toBeTruthy()
@@ -200,7 +200,7 @@ describe('Hermes Cloud on the Machines page', () => {
       snap([
         account('u1:org-a', 'Alpha', [
           // A remote gateway answered: its ids name rows of ITS registry.
-          machine({ connectionId: 'remote-7', dashboardUrl: 'https://alpha.example', id: 'm1', name: 'Hermes 1' }),
+          machine({ connectionId: 'remote-7', dashboardUrl: 'https://alpha.example', id: 'm1', name: 'Iskra 1' }),
           machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://elsewhere.example', id: 'm5', name: 'Theirs' })
         ])
       ])
@@ -228,7 +228,7 @@ describe('Hermes Cloud on the Machines page', () => {
     expect(gateway.refresh).not.toHaveBeenCalled()
   })
 
-  it('says the Hermes is too old, with no Retry, when it has no /api/cloud/machines route', async () => {
+  it('says the Iskra is too old, with no Retry, when it has no /api/cloud/machines route', async () => {
     install(snap([]))
     gateway.snapshot.mockRejectedValue(new Error('404: {"detail":"Not Found"}'))
     renderPanel()
@@ -351,7 +351,7 @@ describe('Hermes Cloud on the Machines page', () => {
     expect(screen.queryByLabelText(copy.loading)).toBeNull()
   })
 
-  it('disconnects a single connected Cloud machine after confirmation without signing out of Hermes Cloud', async () => {
+  it('disconnects a single connected Cloud machine after confirmation without signing out of Iskra Cloud', async () => {
     const betaRow: DesktopRegistryConnection = {
       ...alphaRow,
       cloudMachineId: 'm2',
@@ -367,14 +367,14 @@ describe('Hermes Cloud on the Machines page', () => {
     install(
       snap([
         account('u1:org-a', 'Alpha', [
-          machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://alpha.example', id: 'm1', name: 'Hermes 1' }),
-          machine({ connectionId: 'conn-beta', dashboardUrl: 'https://beta.example', id: 'm2', name: 'Hermes 2' })
+          machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://alpha.example', id: 'm1', name: 'Iskra 1' }),
+          machine({ connectionId: 'conn-beta', dashboardUrl: 'https://beta.example', id: 'm2', name: 'Iskra 2' })
         ])
       ])
     )
-    Object.assign(window.hermesDesktop, {
+    Object.assign(window.iskraDesktop, {
       cloud: { logout: cloudLogout },
-      connections: { ...window.hermesDesktop.connections, remove }
+      connections: { ...window.iskraDesktop.connections, remove }
     })
 
     const { container } = renderPanel([alphaRow, betaRow])
@@ -397,7 +397,7 @@ describe('Hermes Cloud on the Machines page', () => {
     install({
       accounts: [
         account('u1:org-a', 'Alpha', [
-          machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://alpha.example', id: 'm1', name: 'Hermes 1' })
+          machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://alpha.example', id: 'm1', name: 'Iskra 1' })
         ])
       ],
       portalBaseUrl: 'https://portal',
@@ -442,7 +442,7 @@ describe('Hermes Cloud on the Machines page', () => {
     install(
       snap([
         account('u1:org-a', 'Alpha', [
-          machine({ connectionId: 'conn-alpha', dashboardUrl: null, id: 'm1', name: 'Hermes 1', status: 'STARTING' })
+          machine({ connectionId: 'conn-alpha', dashboardUrl: null, id: 'm1', name: 'Iskra 1', status: 'STARTING' })
         ])
       ])
     )
@@ -462,28 +462,28 @@ describe('Hermes Cloud on the Machines page', () => {
   it('does not overwrite a newer snapshot when an earlier reconnect finishes refreshing the registry late', async () => {
     const initialSnap = snap([
       account('u1:org-a', 'Alpha', [
-        machine({ connectionId: null, dashboardUrl: 'https://alpha.example', disconnected: true, id: 'm1', name: 'Hermes 1' }),
-        machine({ connectionId: null, dashboardUrl: 'https://beta.example', disconnected: true, id: 'm2', name: 'Hermes 2' })
+        machine({ connectionId: null, dashboardUrl: 'https://alpha.example', disconnected: true, id: 'm1', name: 'Iskra 1' }),
+        machine({ connectionId: null, dashboardUrl: 'https://beta.example', disconnected: true, id: 'm2', name: 'Iskra 2' })
       ])
     ])
     const afterM1Snap = snap([
       account('u1:org-a', 'Alpha', [
-        machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://alpha.example', disconnected: false, id: 'm1', name: 'Hermes 1' }),
-        machine({ connectionId: null, dashboardUrl: 'https://beta.example', disconnected: true, id: 'm2', name: 'Hermes 2' })
+        machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://alpha.example', disconnected: false, id: 'm1', name: 'Iskra 1' }),
+        machine({ connectionId: null, dashboardUrl: 'https://beta.example', disconnected: true, id: 'm2', name: 'Iskra 2' })
       ])
     ])
     const afterBothSnap = snap([
       account('u1:org-a', 'Alpha', [
-        machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://alpha.example', disconnected: false, id: 'm1', name: 'Hermes 1' }),
-        machine({ connectionId: 'conn-beta', dashboardUrl: 'https://beta.example', disconnected: false, id: 'm2', name: 'Hermes 2' })
+        machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://alpha.example', disconnected: false, id: 'm1', name: 'Iskra 1' }),
+        machine({ connectionId: 'conn-beta', dashboardUrl: 'https://beta.example', disconnected: false, id: 'm2', name: 'Iskra 2' })
       ])
     ])
     let releaseFirstList!: () => void
     let listCalls = 0
     install(initialSnap)
-    Object.assign(window.hermesDesktop, {
+    Object.assign(window.iskraDesktop, {
       connections: {
-        ...window.hermesDesktop.connections,
+        ...window.iskraDesktop.connections,
         list: vi.fn().mockImplementation(
           () =>
             new Promise(resolve => {
@@ -536,13 +536,13 @@ describe('Hermes Cloud on the Machines page', () => {
           dashboardUrl: 'https://alpha.example',
           disconnected: true,
           id: 'm1',
-          name: 'Hermes 1'
+          name: 'Iskra 1'
         })
       ])
     ])
     const reconnectedSnap = snap([
       account('u1:org-a', 'Alpha', [
-        machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://alpha.example', id: 'm1', name: 'Hermes 1' })
+        machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://alpha.example', id: 'm1', name: 'Iskra 1' })
       ])
     ])
     install(disconnectedSnap)
@@ -573,7 +573,7 @@ describe('Hermes Cloud on the Machines page', () => {
   })
 })
 
-describe('Hermes Cloud in Saved connections', () => {
+describe('Iskra Cloud in Saved connections', () => {
   const renderRegistry = () =>
     render(
       <StrictMode>
@@ -586,7 +586,7 @@ describe('Hermes Cloud in Saved connections', () => {
     renderRegistry()
 
     fireEvent.click(await screen.findByText('Add connection'))
-    fireEvent.click(await screen.findByRole('button', { name: 'Hermes Cloud' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Iskra Cloud' }))
 
     expect(screen.queryByText(/^Extra .* headers$/)).toBeNull()
     expect(screen.queryByRole('button', { name: 'Save connection' })).toBeNull()
@@ -597,7 +597,7 @@ describe('Hermes Cloud in Saved connections', () => {
     install(
       snap([
         account('u1:org-a', 'Alpha', [
-          machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://alpha.example', id: 'm1', name: 'Hermes 1' })
+          machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://alpha.example', id: 'm1', name: 'Iskra 1' })
         ])
       ])
     )
@@ -623,7 +623,7 @@ describe('Hermes Cloud in Saved connections', () => {
     install({
       accounts: [
         account('u1:org-a', 'Alpha', [
-          machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://alpha.example', id: 'm1', name: 'Hermes 1' })
+          machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://alpha.example', id: 'm1', name: 'Iskra 1' })
         ])
       ],
       portalBaseUrl: 'https://portal',
@@ -647,7 +647,7 @@ describe('Hermes Cloud in Saved connections', () => {
       install(
         snap([
           account('u1:org-a', 'Alpha', [
-            machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://alpha.example', id: 'm1', name: 'Hermes 1' })
+            machine({ connectionId: 'conn-alpha', dashboardUrl: 'https://alpha.example', id: 'm1', name: 'Iskra 1' })
           ])
         ])
       )

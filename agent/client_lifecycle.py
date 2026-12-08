@@ -11,8 +11,8 @@ from contextlib import suppress
 from typing import Any, Optional
 
 from agent.lazy_forward import forward as _forward, forward_static as _forward_static, lazy_attr as _lazy_attr
-from hermes_cli.auth_constants import _decode_jwt_claims
-from hermes_cli.timeouts import get_provider_request_timeout
+from iskra_cli.auth_constants import _decode_jwt_claims
+from iskra_cli.timeouts import get_provider_request_timeout
 from utils import base_url_host_matches, env_float
 
 logger = logging.getLogger("run_agent")  # origin module's logger name: log records / caplog filters unchanged
@@ -25,8 +25,8 @@ _NO_SOCKETS_SUFFIX = " — no sockets found; in-flight request may keep running 
 
 def _routermint_headers() -> dict:
     """User-Agent RouterMint needs to avoid Cloudflare 1010 blocks."""
-    from hermes_cli.version_info import get_version_info
-    return {"User-Agent": f"HermesAgent/{get_version_info().base_version}"}
+    from iskra_cli.version_info import get_version_info
+    return {"User-Agent": f"IskraAgent/{get_version_info().base_version}"}
 
 
 def _qwen_portal_headers() -> dict:
@@ -39,8 +39,8 @@ def _qwen_portal_headers() -> dict:
 
 
 def xai_default_headers() -> dict:
-    from hermes_cli.version_info import hermes_user_agent
-    return {"User-Agent": hermes_user_agent("Hermes-Agent")}
+    from iskra_cli.version_info import iskra_user_agent
+    return {"User-Agent": iskra_user_agent("Iskra-Agent")}
 
 
 # Route-specific default headers; first host match wins (order preserved from the original chain).
@@ -661,7 +661,7 @@ class ClientLifecycleMixin:
         # No silent account swap: a non-singleton credential (manual pool entry, explicit api_key=) must not be
         # replaced by the device_code singleton's tokens — the pool's reactive recovery owns that case.
         try:
-            from hermes_cli import auth as _auth
+            from iskra_cli import auth as _auth
             resolve = (
                 _auth.resolve_codex_runtime_credentials if self.provider == "openai-codex"
                 else _auth.resolve_xai_oauth_runtime_credentials
@@ -708,8 +708,8 @@ class ClientLifecycleMixin:
         if self.provider != "nous" or self.api_mode not in ("chat_completions", "anthropic_messages"):
             return False
         try:
-            from hermes_cli.auth import resolve_nous_runtime_credentials
-            timeout = env_float("HERMES_NOUS_TIMEOUT_SECONDS", 15)
+            from iskra_cli.auth import resolve_nous_runtime_credentials
+            timeout = env_float("ISKRA_NOUS_TIMEOUT_SECONDS", 15)
             # Pass the bearer that just 401'd so a refresh already done by a sibling process is
             # adopted instead of rotating the grant again.
             creds = resolve_nous_runtime_credentials(
@@ -726,7 +726,7 @@ class ClientLifecycleMixin:
             return False  # store holds the same key on the same route: nothing to adopt, no client rebuild
         if require_account is not None:
             try:
-                from hermes_cli.auth_constants import _decode_jwt_claims
+                from iskra_cli.auth_constants import _decode_jwt_claims
                 new_account = _decode_jwt_claims(str(api_key)).get("sub")
             except Exception:
                 new_account = None
@@ -771,7 +771,7 @@ class ClientLifecycleMixin:
         if getattr(self, "provider", "") != "nous" or not getattr(self, "api_key", None):
             return False
         try:
-            from hermes_cli.auth_constants import _decode_jwt_claims
+            from iskra_cli.auth_constants import _decode_jwt_claims
             claims = _decode_jwt_claims(self.api_key)
         except Exception:
             return False
@@ -801,7 +801,7 @@ class ClientLifecycleMixin:
         """
         try:
             from agent.credential_pool import get_env_prefer_dotenv
-            from hermes_cli.auth import PROVIDER_REGISTRY
+            from iskra_cli.auth import PROVIDER_REGISTRY
         except ImportError:
             return None
         pconfig = PROVIDER_REGISTRY.get(self.provider)
@@ -815,10 +815,10 @@ class ClientLifecycleMixin:
             default_base = (pconfig.inference_base_url or "").strip().rstrip("/")
             base_url = env_url or default_base
             if self.provider in {"actual", "kimi-coding", "zai"}:
-                from hermes_cli.auth import resolve_provider_base_url
+                from iskra_cli.auth import resolve_provider_base_url
 
                 if self.provider == "actual":
-                    from hermes_cli.runtime_provider import _config_base_url_for_provider, _get_model_config
+                    from iskra_cli.runtime_provider import _config_base_url_for_provider, _get_model_config
                     env_url = _config_base_url_for_provider(_get_model_config(), "actual") or env_url
                 base_url = resolve_provider_base_url(
                     self.provider, api_key, pconfig.inference_base_url, env_url, bundled_only=True,
@@ -826,7 +826,7 @@ class ClientLifecycleMixin:
         elif self.provider == "custom":
             # Named custom provider: identity in config, credential in key_env; no key_env → nothing to watch.
             try:
-                from hermes_cli.runtime_provider import _get_named_custom_provider
+                from iskra_cli.runtime_provider import _get_named_custom_provider
             except ImportError:
                 return None
             custom_provider = _get_named_custom_provider(getattr(self, "requested_provider", "") or "")
@@ -865,7 +865,7 @@ class ClientLifecycleMixin:
         return (base_url, api_key) != prev and current_base in {default_base, prev[0]} and not unchanged
 
     def _try_refresh_env_client_credentials(self) -> bool:
-        """Adopt ``~/.hermes/.env`` credential/base-url edits at the turn boundary (a Settings save updates ``.env``
+        """Adopt ``~/.iskra/.env`` credential/base-url edits at the turn boundary (a Settings save updates ``.env``
         but a live worker keeps init-time values). Adoption rule: ``_should_adopt_env_credentials``.
 
         Covers api-key registry providers and named custom providers with a ``key_env`` (#67935) — the
@@ -881,7 +881,7 @@ class ClientLifecycleMixin:
         if not self._should_adopt_env_credentials(api_key, base_url, default_base):
             self._env_creds_seen = (base_url, api_key)
             return False
-        from hermes_cli.route_identity import normalize_route_base_url
+        from iskra_cli.route_identity import normalize_route_base_url
         route_changed = normalize_route_base_url(self.base_url) != normalize_route_base_url(base_url)
         prior_api_key, prior_base_url = self.api_key, self.base_url
         prior_client_kwargs = dict(self._client_kwargs)
@@ -1029,7 +1029,7 @@ class ClientLifecycleMixin:
     def _refresh_explicit_route_key(self, explicit_key: str) -> bool:
         """Re-read an explicit fallback key from its own source: a rotated ``key_env`` value goes out on the
         next request, while an inline ``api_key`` (or an unset variable) keeps the key in hand."""
-        from hermes_cli.fallback_config import resolve_entry_api_key
+        from iskra_cli.fallback_config import resolve_entry_api_key
         new_token = resolve_entry_api_key(getattr(self, "_explicit_route_entry", None)) or ""
         if not new_token or new_token == explicit_key or not self._adopt_anthropic_token(new_token):
             return False
@@ -1118,7 +1118,7 @@ class ClientLifecycleMixin:
             log = logger.debug if getattr(self, "_anthropic_pool_refresh_warned", False) else logger.warning
             self._anthropic_pool_refresh_warned = True
             log("Anthropic pool credential refresh failed (%s); keeping the current key. "
-                "Check the anthropic rows with `hermes auth list anthropic`.", exc, exc_info=True)
+                "Check the anthropic rows with `iskra auth list anthropic`.", exc, exc_info=True)
             return False
         if entry is None or not getattr(entry, "runtime_api_key", None):
             return False
@@ -1161,7 +1161,7 @@ class ClientLifecycleMixin:
         if self.api_mode not in ("anthropic_messages", "bedrock_converse"):
             try:
                 from agent.custom_entry_pool import custom_runtime_name
-                from hermes_cli.config import apply_custom_provider_extra_headers_to_client_kwargs
+                from iskra_cli.config import apply_custom_provider_extra_headers_to_client_kwargs
                 apply_custom_provider_extra_headers_to_client_kwargs(self._client_kwargs, base_url, provider_name=(
                     custom_runtime_name(getattr(self, "provider", None), getattr(self, "requested_provider", None), base_url)))
             except Exception:
@@ -1187,19 +1187,19 @@ class ClientLifecycleMixin:
             logger.info("Credential %s skipped: no usable key after preparation", getattr(entry, "id", "?"))
             return False
         runtime_base = getattr(entry, "runtime_base_url", None) or getattr(entry, "base_url", None) or self.base_url
-        from hermes_cli.providers import is_actual_route
+        from iskra_cli.providers import is_actual_route
         actual_route = is_actual_route(getattr(self, "provider", ""), runtime_base)
         if actual_route:
-            from hermes_cli.auth import normalize_actual_base_url
+            from iskra_cli.auth import normalize_actual_base_url
             runtime_base = normalize_actual_base_url(runtime_base)
         stripped_base = runtime_base.rstrip("/") if isinstance(runtime_base, str) else runtime_base
         # Refuse BEFORE any state changes below: a refused swap must leave the agent exactly as it was.
-        from hermes_cli.anon_auth import route_can_serve_model
+        from iskra_cli.anon_auth import route_can_serve_model
         if not route_can_serve_model(getattr(self, "provider", None), stripped_base, getattr(self, "model", None)):
             logger.info("Credential %s skipped: its route cannot serve model %s", getattr(entry, "id", "?"), self.model)
             return False
         if getattr(self, "provider", None) == "anthropic" and base_url_host_matches(str(stripped_base or ""), "azure.com"):
-            from hermes_cli.runtime_provider import anthropic_foundry_entry_ok
+            from iskra_cli.runtime_provider import anthropic_foundry_entry_ok
             if not anthropic_foundry_entry_ok(entry, stripped_base):  # an OAuth/unbound row never reaches Foundry (#154242)
                 logger.info("Credential %s skipped: not a key bound to this Foundry endpoint", getattr(entry, "id", "?"))
                 return False
@@ -1208,7 +1208,7 @@ class ClientLifecycleMixin:
             if hasattr(self, "_transport_cache"):
                 self._transport_cache.clear()
         self._credential_pool_entry_id = getattr(entry, "id", None)
-        from hermes_cli.route_identity import normalize_route_base_url
+        from iskra_cli.route_identity import normalize_route_base_url
         route_changed = normalize_route_base_url(self.base_url) != normalize_route_base_url(runtime_base)
         old_key = getattr(self, "api_key", None)
         if self.api_mode == "anthropic_messages":
@@ -1248,7 +1248,7 @@ class ClientLifecycleMixin:
         self._client_kwargs.pop("ssl_verify", None)
         self._client_kwargs.pop("ssl_ca_cert", None)
         try:
-            from hermes_cli.config import (
+            from iskra_cli.config import (
                 apply_custom_provider_tls_to_client_kwargs, get_compatible_custom_providers, load_config_readonly,
             )
             apply_custom_provider_tls_to_client_kwargs(

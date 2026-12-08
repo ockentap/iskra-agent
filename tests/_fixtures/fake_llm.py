@@ -11,7 +11,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from tests._fixtures.hermes_home import HermesHome
+from tests._fixtures.iskra_home import IskraHome
 from tests.fakes.fake_llm_provider import FakeLLMServer
 
 
@@ -36,13 +36,13 @@ def _reset_auxiliary_caches() -> None:
 @pytest.fixture
 def fake_llm(
     _module_fake_llm: FakeLLMServer,
-    hermes_home: HermesHome,
+    iskra_home: IskraHome,
     monkeypatch: pytest.MonkeyPatch,
 ) -> Iterator[FakeLLMServer]:
-    """Reset the module loopback server, wire ``hermes_home`` to it, and scrub aux caches."""
+    """Reset the module loopback server, wire ``iskra_home`` to it, and scrub aux caches."""
     _module_fake_llm.reset()
     _reset_auxiliary_caches()
-    hermes_home.point_to_llm(_module_fake_llm)
+    iskra_home.point_to_llm(_module_fake_llm)
     monkeypatch.setattr("agent.auxiliary_client._TRANSIENT_RETRY_BACKOFF_BASE", 0.0)
     try:
         yield _module_fake_llm

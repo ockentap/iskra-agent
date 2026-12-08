@@ -137,7 +137,7 @@ class TestCodexBuildKwargs:
         assert "extra_body" in caplog.text
 
     def test_900k_context_variant_suffix_stripped_on_wire(self, transport):
-        """``-900k`` large-context picker variants are Hermes-side aliases —
+        """``-900k`` large-context picker variants are Iskra-side aliases —
         the Codex backend only knows the base slug, so build_kwargs must
         strip the suffix from the wire model id."""
         messages = [{"role": "user", "content": "Hi"}]
@@ -218,7 +218,7 @@ class TestCodexBuildKwargs:
         binding = ProviderProfile(name="acme-responses", base_url="https://api.acme-responses.test",
                                   api_mode="codex_responses", responses_replay_item_ids=False)
         messages = [
-            {"role": "system", "content": "You are Hermes."},
+            {"role": "system", "content": "You are Iskra."},
             {
                 "role": "assistant",
                 "content": "pong",
@@ -250,7 +250,7 @@ class TestCodexBuildKwargs:
 
     def test_non_github_responses_keeps_message_item_id_end_to_end(self, transport):
         messages = [
-            {"role": "system", "content": "You are Hermes."},
+            {"role": "system", "content": "You are Iskra."},
             {
                 "role": "assistant",
                 "content": "pong",
@@ -965,10 +965,10 @@ class TestCodexBuildKwargs:
         names = [t.get("name") for t in kw.get("tools", []) if t.get("type") == "function"]
         assert "read_file" in names
         assert "web_search" not in names
-        assert "hermes_web_search" not in names
+        assert "iskra_web_search" not in names
 
     def test_xai_renames_client_web_search_when_firecrawl_configured(self, transport, monkeypatch):
-        """Configured Firecrawl (or any non-xai backend) must keep Hermes
+        """Configured Firecrawl (or any non-xai backend) must keep Iskra
         dispatch — rename the wire tool so Grok cannot hijack ``web_search``.
         """
         import agent.transports.codex as codex_mod
@@ -993,7 +993,7 @@ class TestCodexBuildKwargs:
         assert not any(t.get("type") == "web_search" for t in tools), tools
         names = [t.get("name") for t in tools if t.get("type") == "function"]
         assert "read_file" in names
-        assert "hermes_web_search" in names
+        assert "iskra_web_search" in names
         assert "web_search" not in names
 
 
@@ -1002,7 +1002,7 @@ class TestCodexBuildKwargs:
         already-requested client ``web_search`` — NOT an additive grant.  A
         turn whose toolset has no ``web_search`` (user never enabled the web
         toolset) must not get Grok server-side search force-injected, which
-        would silently bypass Hermes's web-provider config and tool-trace
+        would silently bypass Iskra's web-provider config and tool-trace
         plumbing for every xai-oauth turn.
         """
         messages = [{"role": "user", "content": "Read this file."}]
@@ -1081,7 +1081,7 @@ class TestCodexBuildKwargs:
         assert "web_extract" in names
 
     def test_openai_native_not_selected_keeps_client_web_search(self, transport, monkeypatch):
-        """A Codex turn that has not selected ``openai-native`` keeps Hermes
+        """A Codex turn that has not selected ``openai-native`` keeps Iskra
         dispatch — the built-in must never be granted additively."""
         import agent.transports.codex as codex_mod
 
@@ -1187,8 +1187,8 @@ class TestResponsesReservedToolAliases:
             base_url="https://opencode.ai/zen/go/v1",
         )
         names = self._names(kw)
-        assert "hermes_search_files" in names
-        assert "hermes_web_search" in names
+        assert "iskra_search_files" in names
+        assert "iskra_web_search" in names
         assert "search_files" not in names
         assert "web_search" not in names
         assert "read_file" in names  # non-reserved untouched
@@ -1203,7 +1203,7 @@ class TestResponsesReservedToolAliases:
             base_url="https://opencode.ai/zen/go/v1",
         )
         names = self._names(kw)
-        assert "hermes_search_files" in names
+        assert "iskra_search_files" in names
         assert "search_files" not in names
 
     def test_opencode_host_match_without_family_provider(self, transport):
@@ -1216,8 +1216,8 @@ class TestResponsesReservedToolAliases:
             base_url="https://opencode.ai/zen/go/v1",
         )
         names = self._names(kw)
-        assert "hermes_search_files" in names
-        assert "hermes_web_search" in names
+        assert "iskra_search_files" in names
+        assert "iskra_web_search" in names
 
     def test_non_opencode_backend_keeps_original_names(self, transport):
         kw = transport.build_kwargs(
@@ -1230,7 +1230,7 @@ class TestResponsesReservedToolAliases:
         names = self._names(kw)
         assert "search_files" in names
         assert "web_search" in names
-        assert "hermes_search_files" not in names
+        assert "iskra_search_files" not in names
 
     def test_perplexity_agent_api_aliases_reserved_names(self, transport, monkeypatch):
         kw = transport.build_kwargs(
@@ -1241,23 +1241,23 @@ class TestResponsesReservedToolAliases:
             base_url="https://api.perplexity.ai/v1",
         )
         names = self._names(kw)
-        assert "hermes_search_files" in names
-        assert "hermes_web_search" in names
+        assert "iskra_search_files" in names
+        assert "iskra_web_search" in names
         assert "search_files" not in names
         assert "web_search" not in names
-        assert "hermes_fetch_url" in names
-        assert "hermes_people_search" in names
-        assert "hermes_finance_search" in names
+        assert "iskra_fetch_url" in names
+        assert "iskra_people_search" in names
+        assert "iskra_finance_search" in names
         assert "fetch_url" not in names
         assert "people_search" not in names
         assert "finance_search" not in names
         assert "read_file" in names
         assert transport._last_wire_aliases == {
-            "hermes_search_files": "search_files",
-            "hermes_web_search": "web_search",
-            "hermes_fetch_url": "fetch_url",
-            "hermes_people_search": "people_search",
-            "hermes_finance_search": "finance_search",
+            "iskra_search_files": "search_files",
+            "iskra_web_search": "web_search",
+            "iskra_fetch_url": "fetch_url",
+            "iskra_people_search": "people_search",
+            "iskra_finance_search": "finance_search",
         }
 
         msg = SimpleNamespace(
@@ -1266,7 +1266,7 @@ class TestResponsesReservedToolAliases:
             tool_calls=[SimpleNamespace(
                 id="call_1", call_id="call_1", response_item_id="fc_1",
                 function=SimpleNamespace(
-                    name="hermes_search_files",
+                    name="iskra_search_files",
                     arguments='{"pattern":"README"}',
                 ),
             )],
@@ -1297,7 +1297,7 @@ class TestResponsesReservedToolAliases:
             names = self._names(kw)
             assert "search_files" in names
             assert "web_search" in names
-            assert "hermes_search_files" not in names
+            assert "iskra_search_files" not in names
 
     def test_normalize_maps_reserved_aliases_back(self, transport, monkeypatch):
         msg = SimpleNamespace(
@@ -1307,15 +1307,15 @@ class TestResponsesReservedToolAliases:
                 SimpleNamespace(
                     id="call_1", call_id="call_1", response_item_id="fc_1",
                     function=SimpleNamespace(
-                        name="hermes_search_files",
+                        name="iskra_search_files",
                         arguments='{"pattern":"README"}',
                     ),
                 ),
                 SimpleNamespace(
                     id="call_2", call_id="call_2", response_item_id="fc_2",
                     function=SimpleNamespace(
-                        name="hermes_web_search",
-                        arguments='{"query":"hermes"}',
+                        name="iskra_web_search",
+                        arguments='{"query":"iskra"}',
                     ),
                 ),
             ],
@@ -1741,8 +1741,8 @@ class TestCodexTransportXaiReasoningEffort:
         assert kw["reasoning"]["effort"] == "xhigh"
 
     @pytest.mark.parametrize("effort", ["max", "ultra"])
-    def test_grok_46_clamps_hermes_aliases_to_model_ceiling(self, transport, effort):
-        """Hermes ladder aliases mean "this model's ceiling" — on grok-4.6
+    def test_grok_46_clamps_iskra_aliases_to_model_ceiling(self, transport, effort):
+        """Iskra ladder aliases mean "this model's ceiling" — on grok-4.6
         that is xhigh, not one rung below it (#87279)."""
         kw = transport.build_kwargs(
             model="x-ai/grok-4.6-latest",

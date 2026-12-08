@@ -19,10 +19,10 @@ import subprocess
 import sys
 import zipfile
 
-import hermes_yaml
+import iskra_yaml
 import pytest
 
-from hermes_cli.release_channels import ChannelReader
+from iskra_cli.release_channels import ChannelReader
 from scripts.releases import channel_releases, handoff
 from scripts.releases.channels import preview_identity
 from tests.ci.desktop_release_roles import commit_claim_stagers, native_builds, stage_step
@@ -34,13 +34,13 @@ pytestmark = pytest.mark.platforms("posix")
 
 
 def workflow_jobs():
-    return hermes_yaml.safe_load((ROOT / ".github/workflows/desktop-bundled-release.yml").read_text())["jobs"]
+    return iskra_yaml.safe_load((ROOT / ".github/workflows/desktop-bundled-release.yml").read_text())["jobs"]
 
 
 
 def _version(tag: str) -> str:
     """The version a fixture tag's packages carry (empty for a tagless commit build)."""
-    from hermes_cli.update_channel import release_version
+    from iskra_cli.update_channel import release_version
 
     return release_version(tag) or ""
 def stage_script(target, mode):
@@ -116,16 +116,16 @@ def canary(tmp_path, r2_server, monkeypatch):
     codesign = tools / "codesign"
     codesign.write_text('#!/bin/sh\nprintf "TeamIdentifier=ABCDEFGHIJ\\n" >&2\n')
     codesign.chmod(0o755)
-    base = f"http://127.0.0.1:{r2_server.server_port}/hermes-releases"
+    base = f"http://127.0.0.1:{r2_server.server_port}/iskra-releases"
     env = {**os.environ, "PATH": str(tools) + os.pathsep + os.environ["PATH"],
            "FIXTURE_RELEASE": str(release_state), "FIXTURE_WINDOWS_VERSION": windows_version, "GITHUB_ACTIONS": "true",
            "GITHUB_WORKSPACE": str(clone),
            "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REPOSITORY": "NousResearch/hermes-agent",
            "GITHUB_WORKFLOW_REF": "NousResearch/hermes-agent/.github/workflows/desktop-bundled-release.yml@refs/heads/main",
-           "RELEASE_TAG": tag, "TAG": tag, "HERMES_PAYLOAD_TAG": tag,
+           "RELEASE_TAG": tag, "TAG": tag, "ISKRA_PAYLOAD_TAG": tag,
            "RELEASE_TAG_OBJECT": tag_object,
-           "RELEASE_COMMIT": commit, "RELEASE_PHASE": "", "HERMES_DESKTOP_VARIANT": "bundled",
-           "HERMES_BUILD_COMMIT": "", "CHANNEL_BUILD": "", "R2_DISPOSABLE_RUN": "",
+           "RELEASE_COMMIT": commit, "RELEASE_PHASE": "", "ISKRA_DESKTOP_VARIANT": "bundled",
+           "ISKRA_BUILD_COMMIT": "", "CHANNEL_BUILD": "", "R2_DISPOSABLE_RUN": "",
            "CLOUDFLARE_R2_PUBLIC_URL": base,
            "RELEASE_NEEDS": "{}"}
 
@@ -171,7 +171,7 @@ def native_leg(root, identity, env, platform, arch, *, channel_request: dict | N
         zip_bytes = zip_path.read_bytes()
         zip_sha = base64.b64encode(hashlib.sha512(zip_bytes).digest()).decode("ascii")
         dmg_sha = base64.b64encode(hashlib.sha512(dmg_bytes).digest()).decode("ascii")
-        (root / "canary-mac.yml").write_text(hermes_yaml.safe_dump({
+        (root / "canary-mac.yml").write_text(iskra_yaml.safe_dump({
             "version": version or "0.0.0",
             "files": [
                 {"url": zip_path.name, "sha512": zip_sha, "size": len(zip_bytes)},
@@ -189,13 +189,13 @@ def native_leg(root, identity, env, platform, arch, *, channel_request: dict | N
 ])
 def test_canary_metadata_is_recorded_and_receipt_bound(canary, r2_server, platform, variant, phase, commit_build):
     clone, identity, original_env, run = canary
-    env = {**original_env, "HERMES_DESKTOP_VARIANT": variant, "RELEASE_PHASE": phase}
+    env = {**original_env, "ISKRA_DESKTOP_VARIANT": variant, "RELEASE_PHASE": phase}
     if phase == "candidate":
-        env["RELEASE_TAG"] = env["HERMES_PAYLOAD_TAG"] = "v0.1.2"
+        env["RELEASE_TAG"] = env["ISKRA_PAYLOAD_TAG"] = "v0.1.2"
         env["FIXTURE_WINDOWS_VERSION"] = "0.1.2.0"
     if commit_build:
-        env["RELEASE_TAG"] = env["HERMES_PAYLOAD_TAG"] = ""
-        env["HERMES_BUILD_COMMIT"] = env["RELEASE_COMMIT"]
+        env["RELEASE_TAG"] = env["ISKRA_PAYLOAD_TAG"] = ""
+        env["ISKRA_BUILD_COMMIT"] = env["RELEASE_COMMIT"]
     root = clone / "apps/desktop/release"
     arch = "x64" if platform == "win32" else "arm64"
     native_leg(root, identity, env, platform, arch)
@@ -265,7 +265,7 @@ def test_darwin_channel_record_and_all_macos_record_steps_provision_ruamel(canar
         root = clone / "apps/desktop/release"
         native_leg(root, channel_id, original_env, "darwin", arch, channel_request=request)
         result = run(script, RUNNER_TEMP=str(tmp_path), TARGET=target,
-                     RELEASE_TAG="", TAG="", HERMES_PAYLOAD_TAG="")
+                     RELEASE_TAG="", TAG="", ISKRA_PAYLOAD_TAG="")
         assert result.returncode == 0, result.stdout + result.stderr
         prefix = handoff.channel_prefix(request)
         metadata_name = f"metadata-macos-{arch}.json"

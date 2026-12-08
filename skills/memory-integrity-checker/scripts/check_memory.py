@@ -2,7 +2,7 @@
 """
 Memory Integrity Checker — rewritten 2026-09-16.
 
-Validates ~/.hermes/memories/MEMORY.md, which is a FLAT KEYWORD INDEX:
+Validates ~/.iskra/memories/MEMORY.md, which is a FLAT KEYWORD INDEX:
   a header block (# comment, provenance + absolute path, retrieval-order
   instructions, and the template line), then
   keyword keyword keyword -> file.md   (space-delimited; the template line
@@ -25,8 +25,8 @@ import re
 import os
 from pathlib import Path
 
-HERMES_HOME = Path(os.environ.get("HERMES_HOME") or (Path.home() / ".hermes"))
-MEMORY_DIR = HERMES_HOME / "memories"
+ISKRA_HOME = Path(os.environ.get("ISKRA_HOME") or (Path.home() / ".iskra"))
+MEMORY_DIR = ISKRA_HOME / "memories"
 MEMORY_FILE = MEMORY_DIR / "MEMORY.md"
 
 EXIT_OK = 0
@@ -223,7 +223,7 @@ def check_file_integrity() -> dict:
         if "\u00a7" not in raw:
             continue
         # A line that carries nothing but the section sign is the STORE's own
-        # entry join (stock Hermes: ENTRY_DELIMITER = "\n§\n"), not content.
+        # entry join (stock Iskra: ENTRY_DELIMITER = "\n§\n"), not content.
         # Flagging it would fire on every clean stock install and push an agent
         # to hand-edit separators out of a file it cannot safely rewrite.
         if raw.strip("\u00a7 \t"):
@@ -269,7 +269,7 @@ def check_file_integrity() -> dict:
             )
 
     # --- legacy artifact ---
-    legacy = HERMES_HOME / "memory-index.md"
+    legacy = ISKRA_HOME / "memory-index.md"
     if legacy.exists():
         issues["warning"].append(
             f"legacy {legacy} exists — it was removed from the architecture. "
@@ -333,7 +333,7 @@ def memory_char_limit() -> int:
     report claimed "near cap" at ~19k chars — a false alarm that reached the user
     in the 2026-10-13 backup report.
     """
-    cfg = HERMES_HOME / "config.yaml"
+    cfg = ISKRA_HOME / "config.yaml"
     try:
         m = re.search(r"^\s*memory_char_limit:\s*(\d+)", cfg.read_text(), re.M)
         if m:

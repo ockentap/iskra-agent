@@ -19,8 +19,8 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-HERMES_HOME = Path(os.getenv("HERMES_HOME", Path.home() / ".hermes"))
-ENV_FILE = HERMES_HOME / ".env"
+ISKRA_HOME = Path(os.getenv("ISKRA_HOME", Path.home() / ".iskra"))
+ENV_FILE = ISKRA_HOME / ".env"
 
 OK = "\033[92m\u2713\033[0m"
 FAIL = "\033[91m\u2717\033[0m"
@@ -176,10 +176,10 @@ def check_env_vars():
 
     # Load .env
     try:
-        from hermes_cli.env_loader import load_hermes_dotenv
+        from iskra_cli.env_loader import load_iskra_dotenv
 
-        load_hermes_dotenv(
-            hermes_home=ENV_FILE.parent,
+        load_iskra_dotenv(
+            iskra_home=ENV_FILE.parent,
             project_env=PROJECT_ROOT / ".env",
         )
     except ImportError:
@@ -235,13 +235,13 @@ def check_env_vars():
 
 
 def check_config(groq_key, eleven_key):
-    """Check hermes config.yaml."""
+    """Check iskra config.yaml."""
     section("Configuration")
 
-    config_path = HERMES_HOME / "config.yaml"
+    config_path = ISKRA_HOME / "config.yaml"
     if config_path.exists():
         try:
-            import hermes_yaml as yaml
+            import iskra_yaml as yaml
             with open(config_path, encoding="utf-8-sig") as f:
                 cfg = yaml.safe_load(f) or {}
 
@@ -264,7 +264,7 @@ def check_config(groq_key, eleven_key):
         warn("config.yaml", "not found — using defaults")
 
     # Voice mode state
-    voice_mode_path = HERMES_HOME / "gateway_voice_mode.json"
+    voice_mode_path = ISKRA_HOME / "gateway_voice_mode.json"
     if voice_mode_path.exists():
         try:
             import json

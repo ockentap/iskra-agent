@@ -22,7 +22,7 @@ const agentSet = (overrides: Partial<NativeTokenSet> = {}): NativeTokenSet => ({
   accessToken: 'AGENT-AT-1',
   refreshToken: '',
   expiresAt: 10_000,
-  provider: 'hermes-cloud-agent',
+  provider: 'iskra-cloud-agent',
   userId: 'agt_1',
   ...overrides
 })

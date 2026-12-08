@@ -1,4 +1,4 @@
-import { JsonRpcGatewayError } from '@hermes/shared'
+import { JsonRpcGatewayError } from '@iskra/shared'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -76,7 +76,7 @@ describe('VaultSettings in the redesign while the gateway is closed', () => {
       </MemoryRouter>
     )
 
-    expect(screen.getByText('Hermes is offline. Saved credentials appear once it reconnects.')).toBeTruthy()
+    expect(screen.getByText('Iskra is offline. Saved credentials appear once it reconnects.')).toBeTruthy()
     expect(screen.getByText('Advanced')).toBeTruthy()
     expect(requestGateway).not.toHaveBeenCalled()
   })
@@ -255,7 +255,7 @@ describe('VaultSettings', () => {
     await waitFor(() =>
       expect(
         screen.getByText(
-          'This Hermes version can’t edit saved items yet. Update Hermes, or delete this item and add it again.'
+          'This Iskra version can’t edit saved items yet. Update Iskra, or delete this item and add it again.'
         )
       ).toBeTruthy()
     )

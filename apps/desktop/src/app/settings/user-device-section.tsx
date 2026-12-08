@@ -1,4 +1,4 @@
-import { USER_DEVICE_MODES, type UserDeviceMode, type UserDeviceState } from '@hermes/shared'
+import { USER_DEVICE_MODES, type UserDeviceMode, type UserDeviceState } from '@iskra/shared'
 import { useStore } from '@nanostores/react'
 import { useEffect } from 'react'
 
@@ -51,7 +51,7 @@ function UserDeviceStatus({ state }: { state: UserDeviceState }) {
 }
 
 /**
- * Settings ▸ Machines ▸ Your computer: whether agents on other machines (remote, SSH, Hermes
+ * Settings ▸ Machines ▸ Your computer: whether agents on other machines (remote, SSH, Iskra
  * Cloud) may act on this computer. Electron only — the Webapp has no bridge and renders nothing.
  */
 export function UserDeviceSection() {

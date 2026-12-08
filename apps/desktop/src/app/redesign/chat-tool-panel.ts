@@ -60,7 +60,7 @@ function decodePanels(raw: string): Record<string, ChatTool[]> {
  *  which is also what an unvisited chat reads: closed. Keyed by the stored id alone (unique across
  *  profiles and machines: a timestamp and a random suffix), so a profile rename keeps every entry and
  *  a deleted profile's entries age out under the bound. */
-export const $chatToolPanels = persistentAtom<Record<string, ChatTool[]>>('hermes.desktop.chatToolPanels.v1', {}, {
+export const $chatToolPanels = persistentAtom<Record<string, ChatTool[]>>('iskra.desktop.chatToolPanels.v1', {}, {
   decode: decodePanels,
   encode: value => (Object.keys(value).length ? JSON.stringify(value) : null)
 })

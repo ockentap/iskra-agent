@@ -3,7 +3,7 @@ name: todos
 version: 1.1.0
 description: "Global + per-topic todo list with reminders. /todo reads and writes <profile>/todos/todos.json with no model call; a pre_llm_call detector files commitments the user states and injects one compact line of open items, transform_llm_output files work the agent deferred, and due dates drive a no_agent reminder dispatcher."
 author: ockentap
-requires_hermes: ">=0.23.0"
+requires_iskra: ">=0.23.0"
 hooks:
   - pre_llm_call
   - transform_llm_output

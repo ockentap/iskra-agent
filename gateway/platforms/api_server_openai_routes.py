@@ -145,7 +145,7 @@ def _response_status(result):
     return 'completed'
 
 
-def _hermes_extras(completed, is_partial, is_failed, err_msg, finish_reason: str, *,
+def _iskra_extras(completed, is_partial, is_failed, err_msg, finish_reason: str, *,
                    budget_exhausted: bool = False) -> dict[str, Any]:
     error_code = ("iteration_budget_exhausted" if budget_exhausted and finish_reason == "length"
                   else "output_truncated" if finish_reason == "length" else "agent_error")
@@ -540,8 +540,8 @@ class _ResponsesStream:
 
     async def emit_status(self, payload: dict[str, Any]) -> None:
         """Lifecycle/warning status (provider wait, auto-recovery countdown, fallback switch) as a
-        ``hermes.status`` custom event; not a Responses output item."""
-        await self.response.write(self._api._sse_frame(payload, event="hermes.status"))
+        ``iskra.status`` custom event; not a Responses output item."""
+        await self.response.write(self._api._sse_frame(payload, event="iskra.status"))
 
     # queue tag -> (method name, payload adapter)
     _TAG_HANDLERS = {
@@ -844,7 +844,7 @@ class OpenAICompatRoutesMixin:
                 stream_q.put_threadsafe(("__reasoning__", text))
         def _on_status(kind, message=None):
             # Lifecycle/warning status (provider wait, auto-recovery countdown, fallback switch) as a
-            # ``hermes.status`` event, so a client sees why the stream is silent instead of a dead socket.
+            # ``iskra.status`` event, so a client sees why the stream is silent instead of a dead socket.
             from gateway.platforms.api_server import _redact_api_error_text
             text = _redact_api_error_text(message if message is not None else kind or "").strip()
             if text:
@@ -932,7 +932,7 @@ class OpenAICompatRoutesMixin:
                 history = []
         else:
             # Stable id from the conversation fingerprint so Open WebUI-style clients map onto
-            # one Hermes session; namespaced by the routed profile (#123989).
+            # one Iskra session; namespaced by the routed profile (#123989).
             first_user = next(
                 (cm.get("content", "") for cm in conversation_messages if cm.get("role") == "user"), "")
             session_id = _derive_chat_session_id(system_prompt, first_user, _api_request_profile.get())
@@ -961,7 +961,7 @@ class OpenAICompatRoutesMixin:
         run_kwargs.update(self._authority_chat_kwargs(request, provided_session_id))
         # This is presentation only. The ordinary API-key/session authorization
         # above still applies; it grants no internal ingress or control authority.
-        if provided_session_id and body.get("hermes_notification_category") == "diagnostic":
+        if provided_session_id and body.get("iskra_notification_category") == "diagnostic":
             run_kwargs["notification_category"] = "diagnostic"
         if stream:
             _stream_q = ThreadSafeAsyncQueue()
@@ -970,7 +970,7 @@ class OpenAICompatRoutesMixin:
             _started_tool_call_ids: set[str] = set()
 
             def _on_tool_start(tool_call_id, function_name, function_args):
-                """``hermes.tool.progress`` status=running; ``_``-prefixed tools stay off the wire."""
+                """``iskra.tool.progress`` status=running; ``_``-prefixed tools stay off the wire."""
                 if not tool_call_id or function_name.startswith("_"):
                     return
                 _started_tool_call_ids.add(tool_call_id)
@@ -1012,7 +1012,7 @@ class OpenAICompatRoutesMixin:
         outcome, err = await self._run_idempotent(
             request, body, _compute_completion, log_label="chat completions",
             fingerprint_keys=["model", "provider", "model_options", "messages", "tools", "tool_choice", "stream",
-                              "hermes_notification_category"],
+                              "iskra_notification_category"],
             route="chat_completions",
         )
         if err is not None:
@@ -1037,12 +1037,12 @@ class OpenAICompatRoutesMixin:
             err_body = _openai_error(
                 "" if presentation_muted else (err_msg or "Agent run did not produce a response."), err_type="server_error",
                 code="agent_incomplete")
-            err_body["error"]["hermes"] = {
+            err_body["error"]["iskra"] = {
                 "completed": completed, "partial": is_partial, "failed": is_failed}
             response_headers["X-Hermes-Completed"] = "false"
             response_headers["X-Hermes-Partial"] = "true" if is_partial else "false"
             return web.json_response(err_body, status=502, headers=response_headers)
-        # Soft partial (some text, run incomplete): 200 + finish_reason="length"/Hermes extras.
+        # Soft partial (some text, run incomplete): 200 + finish_reason="length"/Iskra extras.
         response_data = {
             "id": completion_id, "object": "chat.completion", "created": created,
             "model": model_name,
@@ -1054,7 +1054,7 @@ class OpenAICompatRoutesMixin:
         if reasoning_text and not presentation_muted:
             response_data["choices"][0]["message"]["reasoning_content"] = reasoning_text
         if is_partial or is_failed or not completed:
-            response_data["hermes"] = _hermes_extras(
+            response_data["iskra"] = _iskra_extras(
                 completed, is_partial, is_failed, "" if presentation_muted else err_msg, finish_reason,
                 budget_exhausted=budget_exhausted)
             response_headers["X-Hermes-Completed"] = "false"
@@ -1179,13 +1179,13 @@ class OpenAICompatRoutesMixin:
                     # Custom event: tool lifecycle for frontends without markers in history.
                     if not self._tool_progress_events:
                         continue  # opted out for strict OpenAI clients (#12020)
-                    await response.write(_sse_frame(delta[1], event="hermes.tool.progress"))
+                    await response.write(_sse_frame(delta[1], event="iskra.tool.progress"))
                 elif isinstance(delta, tuple) and len(delta) == 2 and delta[0] == "__reasoning__":
                     # DeepSeek-style ``delta.reasoning_content`` (#99552), the field Open WebUI,
                     # opencode and the Vercel AI SDK render as a thinking block.
                     await response.write(_sse_frame(_chunk({"reasoning_content": delta[1]})))
                 elif isinstance(delta, tuple) and len(delta) == 2 and delta[0] == "__status__":
-                    await response.write(_sse_frame(delta[1], event="hermes.status"))
+                    await response.write(_sse_frame(delta[1], event="iskra.status"))
                 elif isinstance(delta, tuple) and len(delta) == 2 and delta[0] == "__approval__":
                     await response.write(_sse_frame(delta[1], event="approval.request"))
                 else:
@@ -1234,7 +1234,7 @@ class OpenAICompatRoutesMixin:
                     finish_chunk["error"] = {
                         "message": err_msg,
                         "type": type(agent_error).__name__ if agent_error else "agent_error"}
-                finish_chunk["hermes"] = _hermes_extras(
+                finish_chunk["iskra"] = _iskra_extras(
                     completed, is_partial, is_failed, "" if presentation_muted else err_msg, finish_reason,
                     budget_exhausted=budget_exhausted)
             await response.write(_sse_frame(finish_chunk))

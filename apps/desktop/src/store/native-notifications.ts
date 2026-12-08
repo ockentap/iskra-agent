@@ -2,7 +2,7 @@ import { atom } from 'nanostores'
 
 import { translateNow } from '@/i18n'
 import { browserNotificationsAllowed } from '@/lib/browser-notifications'
-import { type HermesOpenTarget, resolveHermesOpenPath } from '@/lib/hermes-open-target'
+import { type IskraOpenTarget, resolveIskraOpenPath } from '@/lib/iskra-open-target'
 import { isBrowserHostedDesktop } from '@/lib/platform'
 import { persistString, storedString } from '@/lib/storage'
 
@@ -21,7 +21,7 @@ import { isSessionGone, isSessionGoneForBackgroundPolling, markSessionGone } fro
 import { $activeSessionId, ownerLookupSessionRows, sessionMatchesStoredId } from './session'
 import { storedSessionIdForRuntimeId } from './session-states'
 
-export type { HermesOpenTarget }
+export type { IskraOpenTarget }
 
 // Native OS notifications (Electron `Notification`), separate from the in-app
 // toast feed in `notifications.ts`. Each kind toggles independently.
@@ -47,7 +47,7 @@ export interface NativeNotificationPrefs {
   kinds: Record<NativeNotificationKind, boolean>
 }
 
-const STORAGE_KEY = 'hermes:native-notifications'
+const STORAGE_KEY = 'iskra:native-notifications'
 
 const DEFAULT_PREFS: NativeNotificationPrefs = {
   enabled: true,
@@ -130,7 +130,7 @@ function throttled(key: string, now: number): boolean {
   return false
 }
 
-// "Backgrounded" = the user isn't on Hermes. `document.hidden` only flips when
+// "Backgrounded" = the user isn't on Iskra. `document.hidden` only flips when
 // minimized/occluded; an alt-tabbed window is visible-but-unfocused, so we also
 // check `document.hasFocus()`.
 function isBackgrounded(): boolean {
@@ -219,7 +219,7 @@ export interface NativeNotificationInput {
   icon?: string
   /**
    * Resolved hash-router path to open on body click when there is no
-   * `sessionId` (plugins). Same vocabulary as `hermes://index-network/intent/1`.
+   * `sessionId` (plugins). Same vocabulary as `iskra://index-network/intent/1`.
    */
   activate?: string
   /** Renderer-side handle so click/action can invoke registered callbacks. */
@@ -236,13 +236,13 @@ function nativeNotificationPasses({ global, kind, sessionId }: Pick<NativeNotifi
 
 // Main's answer to whether it can show an OS notification, asked once per window (bridge); false
 // until it arrives.
-const hostNotifySupport = new WeakMap<NonNullable<Window['hermesDesktop']>, { known: Promise<void>; supported: boolean }>()
+const hostNotifySupport = new WeakMap<NonNullable<Window['iskraDesktop']>, { known: Promise<void>; supported: boolean }>()
 
 /** Ask main, once per window, whether it can show OS notifications. Resolves when the answer is in
  *  (never rejects); undefined where there is nothing to ask (no bridge, or a browser, which checks
  *  its permission live). */
 export function readHostNotifySupport(): Promise<void> | undefined {
-  const bridge = window.hermesDesktop
+  const bridge = window.iskraDesktop
 
   if (!bridge?.notify || isBrowserHostedDesktop()) {
     return undefined
@@ -264,7 +264,7 @@ export function readHostNotifySupport(): Promise<void> | undefined {
 
 /** Whether the host could show a notification handed to it now. Not known yet counts as no. */
 function hostCanNotify(): boolean {
-  const bridge = window.hermesDesktop
+  const bridge = window.iskraDesktop
 
   if (!bridge?.notify) {
     return false
@@ -302,7 +302,7 @@ export function dispatchNativeNotification(input: NativeNotificationInput): bool
   const namedKey = input.sessionId ? (input.namedTitleKey ?? NAMED_TITLE_KEYS[input.kind]) : undefined
   const title = namedKey && input.sessionId ? withSessionLabel(namedKey, input.sessionId) : input.title
 
-  void window.hermesDesktop?.notify({
+  void window.iskraDesktop?.notify({
     actions: input.actions,
     activate: input.activate,
     body: input.body,
@@ -325,8 +325,8 @@ export function dispatchNativeNotification(input: NativeNotificationInput): bool
 export interface PluginNotificationAction {
   id: string
   label: string
-  /** Navigate here on button press (path or `hermes://index-network/intent/1`). */
-  activate?: HermesOpenTarget
+  /** Navigate here on button press (path or `iskra://index-network/intent/1`). */
+  activate?: IskraOpenTarget
   /** Renderer callback — only `id` crosses IPC; this stays in-process. */
   onAction?: () => void
 }
@@ -339,10 +339,10 @@ export interface PluginNativeNotificationInput {
   icon?: string
   /**
    * Where body-click should land. Accepts a plugin deep link
-   * (`hermes://index-network/intent/1`), a hash path (`/index-network/intent/1`),
+   * (`iskra://index-network/intent/1`), a hash path (`/index-network/intent/1`),
    * or `{ path, params }` — all resolve through the same helper as OS deep links.
    */
-  activate?: HermesOpenTarget
+  activate?: IskraOpenTarget
   /** Extra work on body click (runs in addition to `activate` navigation). */
   onActivate?: () => void
   actions?: PluginNotificationAction[]
@@ -400,14 +400,14 @@ export function clearPluginNotifyHandlers(notifyId?: string): void {
 /** Native OS notification on behalf of a plugin. One "Plugin notifications"
  *  preference gates all plugins; the plugin id keys throttling/dedupe so two
  *  plugins can't collapse each other's notifications. Fires only while the
- *  user is away from Hermes — the in-app toast (`host.notify`) covers the
+ *  user is away from Iskra — the in-app toast (`host.notify`) covers the
  *  foreground case. */
 export function dispatchPluginNativeNotification(pluginId: string, input: PluginNativeNotificationInput): void {
-  const activate = resolveHermesOpenPath(input.activate) ?? undefined
+  const activate = resolveIskraOpenPath(input.activate) ?? undefined
   const notifyId = input.onActivate || input.actions?.some(a => a.onAction) ? mintNotifyId(pluginId) : undefined
 
   const actions: NativeNotificationAction[] | undefined = input.actions?.map(action => ({
-    activate: resolveHermesOpenPath(action.activate) ?? undefined,
+    activate: resolveIskraOpenPath(action.activate) ?? undefined,
     id: action.id,
     text: action.label
   }))
@@ -487,7 +487,7 @@ export async function respondToApprovalAction(sessionId: null | string, actionId
 // Settings "send test" — bypasses gating. Returns whether the OS accepted it so
 // the panel can flag a silent permission failure instead of looking dead.
 export async function sendTestNativeNotification(title: string, body: string): Promise<boolean> {
-  const bridge = window.hermesDesktop
+  const bridge = window.iskraDesktop
 
   if (!bridge?.notify) {
     return false

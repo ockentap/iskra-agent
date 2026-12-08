@@ -3,12 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { RootTooltipProvider } from '@/components/ui/tooltip'
 import { MessageSquarePlus, Plus } from '@/lib/icons'
-import type * as GroupRegistry from '@/plugins/hermes-bots/canonical-group-registry'
-import { useGatewayGroupRooms } from '@/plugins/hermes-bots/canonical-group-registry'
-import { $botMeta, $lastRoster } from '@/plugins/hermes-bots/data'
-import { $groupChats } from '@/plugins/hermes-bots/group-chat'
-import { openGroupChat } from '@/plugins/hermes-bots/group-chat-view'
-import type * as BotsI18n from '@/plugins/hermes-bots/i18n'
+import type * as GroupRegistry from '@/plugins/iskra-bots/canonical-group-registry'
+import { useGatewayGroupRooms } from '@/plugins/iskra-bots/canonical-group-registry'
+import { $botMeta, $lastRoster } from '@/plugins/iskra-bots/data'
+import { $groupChats } from '@/plugins/iskra-bots/group-chat'
+import { openGroupChat } from '@/plugins/iskra-bots/group-chat-view'
+import type * as BotsI18n from '@/plugins/iskra-bots/i18n'
 import { wipeSessionListsForGatewaySwitch } from '@/store/gateway-switch'
 import { $activeGatewayProfile } from '@/store/profile'
 import { $seenGroupRooms } from '@/store/seen-group-rooms'
@@ -20,22 +20,22 @@ function GroupChats() {
   return <PortalGroupChats matches={useGroupChatMatches('')} />
 }
 
-vi.mock('@/plugins/hermes-bots/canonical-group-registry', async original => ({
+vi.mock('@/plugins/iskra-bots/canonical-group-registry', async original => ({
   ...await original<typeof GroupRegistry>(),
   useGatewayGroupRooms: vi.fn(() => [])
 }))
-vi.mock('@/plugins/hermes-bots/group-chat-view', () => ({ openGroupChat: vi.fn() }))
+vi.mock('@/plugins/iskra-bots/group-chat-view', () => ({ openGroupChat: vi.fn() }))
 
 const dialog = vi.hoisted(() => ({ props: null as null | { onClose: () => void; onCreated: (key: string, origin: 'key') => void } }))
 
-vi.mock('@/plugins/hermes-bots/create-dialog', () => ({
+vi.mock('@/plugins/iskra-bots/create-dialog', () => ({
   CreateGroupChatDialog: (props: NonNullable<typeof dialog.props>) => {
     dialog.props = props
 
     return <div role="dialog" />
   }
 }))
-vi.mock('@/plugins/hermes-bots/i18n', async original => {
+vi.mock('@/plugins/iskra-bots/i18n', async original => {
   const module = await original<typeof BotsI18n>()
 
   return { ...module, useBots: () => module.BOTS_LOCALES.en }
@@ -255,11 +255,11 @@ it('marks canonical group timestamps in the hover-swapped meta slot beside the a
   const updatedAt = Date.now() - 29 * 86400 * 1000
   vi.mocked(useGatewayGroupRooms).mockReturnValue([
     {
-      binding: { connectionId: 'local', profile: 'default', roomId: 'r-age', roomName: 'Hermes, developer' },
+      binding: { connectionId: 'local', profile: 'default', roomId: 'r-age', roomName: 'Iskra, developer' },
       key: 'canonical:local:default:r-age',
       members: [],
-      name: 'Hermes, developer',
-      room: { room_id: 'r-age', name: 'Hermes, developer', members: [] },
+      name: 'Iskra, developer',
+      room: { room_id: 'r-age', name: 'Iskra, developer', members: [] },
       updatedAt
     }
   ])

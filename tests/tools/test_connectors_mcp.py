@@ -264,22 +264,22 @@ def test_unknown_target_fields_are_rejected():
 def test_install_from_an_old_schema_is_a_pointed_tool_error(backend):
     """A resumed session's cached schema still lists install; the call must explain, not crash."""
     out = json.loads(manage_connections({"action": "install", "connectors": [_linear()]}, mcp_backend=backend))
-    assert "enable" in out["error"] and "authorize" in out["error"] and "hermes mcp add" in out["error"]
+    assert "enable" in out["error"] and "authorize" in out["error"] and "iskra mcp add" in out["error"]
     assert backend.calls == []
 
 
 def test_enable_and_authorize_need_a_configured_server():
     out = json.loads(manage_connections({"action": "enable", "connectors": [{"name": "figma", "mcp": True}]}))
-    assert "figma" in out["error"] and "paper" in out["error"] and "hermes mcp add" in out["error"]
+    assert "figma" in out["error"] and "paper" in out["error"] and "iskra mcp add" in out["error"]
 
 
 def test_enable_and_authorize_work_for_a_configured_server_without_the_catalog_module(monkeypatch, backend):
-    from hermes_cli.config import load_config, save_config
+    from iskra_cli.config import load_config, save_config
 
     cfg = load_config()
     cfg["mcp_servers"] = {"mine": {"url": "https://mcp.example.test/mcp", "enabled": False}}
     save_config(cfg)
-    monkeypatch.setitem(sys.modules, "hermes_cli.mcp_catalog", None)
+    monkeypatch.setitem(sys.modules, "iskra_cli.mcp_catalog", None)
     monkeypatch.setattr("tools.connectors.mcp._configured_names", _real_configured_names)
 
     class RealEnable(_McpBackend, FakeBackend):
@@ -362,13 +362,13 @@ def test_a_desktop_session_with_no_callback_gets_the_link_at_once_and_opens_no_o
 @contextlib.contextmanager
 def _as_home(home):
     """Bind a profile home the way the multiplex gateway binds one per activity."""
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import reset_iskra_home_override, set_iskra_home_override
 
-    token = set_hermes_home_override(str(home))
+    token = set_iskra_home_override(str(home))
     try:
         yield
     finally:
-        reset_hermes_home_override(token)
+        reset_iskra_home_override(token)
 
 
 def _profile_home(tmp_path, name):
@@ -385,7 +385,7 @@ def _park_attempt(home, name="linear", session_key="s1", profile_key="stamped"):
     """Close a runner whose operation parked one approved OAuth attempt, the way
     ``_Runner.close`` does at the end of a tool call bound to ``home``."""
     from tools.connectors import mcp
-    from hermes_constants import hermes_home_key
+    from iskra_constants import iskra_home_key
     from tools.connectors.operation import ConnectionOperation
 
     attempt = FakeAttempt("https://auth.example/linear")
@@ -397,7 +397,7 @@ def _park_attempt(home, name="linear", session_key="s1", profile_key="stamped"):
     runner.work = {name: mcp._Work(attempt=attempt)}
     with _as_home(home):
         if profile_key == "stamped":
-            operation.profile_key = hermes_home_key()  # what live.open stamps
+            operation.profile_key = iskra_home_key()  # what live.open stamps
         else:
             operation.profile_key = profile_key  # "" on the detached no-card path
         runner.close()
@@ -455,9 +455,9 @@ def test_late_attempt_keyed_by_detached_path_uses_calling_profile(tmp_path):
     home_b = _profile_home(tmp_path, "home-b")
     _park_attempt(home_a, profile_key="")
 
-    from hermes_constants import hermes_home_key
+    from iskra_constants import iskra_home_key
     with _as_home(home_a):
-        assert list(mcp._LATE_ATTEMPTS) == [(hermes_home_key(), "s1")]
+        assert list(mcp._LATE_ATTEMPTS) == [(iskra_home_key(), "s1")]
     adopted, _registered, _ = _adopt_as(home_b)
     assert adopted == []
     adopted, _registered, _ = _adopt_as(home_a)

@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { $workspaceIsPage } from '@/app/routes'
 import { findGroupOfPane } from '@/components/pane-shell/tree/model'
 import { $layoutTree, noteActiveTreeGroup, revealTreePane } from '@/components/pane-shell/tree/store'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/iskra'
 import { useI18n } from '@/i18n'
 import { $activeConnectionId } from '@/store/connections'
 import {
@@ -34,7 +34,7 @@ import { sessionRowKey } from './simplified-session-identity'
 /** A synthetic identity for the sessionless fresh draft the main tab shows. Real
  *  ids never start with this prefix, and nothing sends it to a backend: the row
  *  only focuses the main pane and vanishes when its first send mints a session. */
-export const NEW_SESSION_DRAFT_ID = '__hermes-new-session-draft__'
+export const NEW_SESSION_DRAFT_ID = '__iskra-new-session-draft__'
 
 interface DraftOwner {
   connectionId: string | null

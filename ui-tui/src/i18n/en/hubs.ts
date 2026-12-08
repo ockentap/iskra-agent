@@ -175,8 +175,8 @@ export const hubsEn = {
       loading: 'loading plugins…',
       updating: 'updating…',
       empty: 'no plugins installed',
-      // `hermes plugins install owner/repo` is a CLI command: keep it verbatim.
-      installHint: 'install: hermes plugins install owner/repo',
+      // `iskra plugins install owner/repo` is a CLI command: keep it verbatim.
+      installHint: 'install: iskra plugins install owner/repo',
       status: {
         disabled: 'disabled',
         notEnabled: 'not enabled'

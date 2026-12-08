@@ -60,7 +60,7 @@ interface ConnectionActions {
 }
 
 interface ConnectionRowProps extends ConnectionActions {
-  /** The Hermes Cloud account and machine behind a connection Hermes saved automatically. */
+  /** The Iskra Cloud account and machine behind a connection Iskra saved automatically. */
   cloudOrigin?: CloudConnectionOrigin
   isCurrent: boolean
   kindMeta: ConnectionKindMeta
@@ -125,7 +125,7 @@ export function ConnectionRow({ cloudOrigin, isCurrent, kindMeta, peers, ...acti
   )
 }
 
-/** The Hermes Cloud machine's own lifecycle (Running, Sleeping, …) beside the reachability badge. */
+/** The Iskra Cloud machine's own lifecycle (Running, Sleeping, …) beside the reachability badge. */
 function CloudMachinePill({ origin }: { origin: CloudConnectionOrigin }) {
   const copy = useCloudMachinesCopy()
 

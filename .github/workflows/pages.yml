@@ -1,8 +1,8 @@
-name: Deploy Hermes site to Pages
+name: Deploy Iskra site to Pages
 
 on:
   push:
-    branches: [hermes-agent]
+    branches: [iskra-agent]
     paths:
       - 'website/**'
       - 'skills/**'

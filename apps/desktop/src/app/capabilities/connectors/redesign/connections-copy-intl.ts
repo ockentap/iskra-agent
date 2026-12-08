@@ -108,7 +108,7 @@ export const ja: ConnectionsCopy = {
   },
   page: {
     appsTab: 'アプリ',
-    subtitle: 'Hermes があなたの代わりに使えるアプリとツール。',
+    subtitle: 'Iskra があなたの代わりに使えるアプリとツール。',
     title: '接続'
   },
   removeAccount: {
@@ -161,7 +161,7 @@ export const ja: ConnectionsCopy = {
     reopenSignIn: 'サインインページを再度開く',
     reviewAll: count => `すべて確認（${count}）`,
     reviewTools: 'すべてのツールを確認',
-    signInBody: app => `${app} をブラウザで開きます。Hermes がパスワードを見ることはありません。`,
+    signInBody: app => `${app} をブラウザで開きます。Iskra がパスワードを見ることはありません。`,
     signInWith: app => `${app} でサインイン`,
     startsOff: '最初からオフ',
     startsOn: '最初からオン',
@@ -354,7 +354,7 @@ export const zh: ConnectionsCopy = {
   },
   page: {
     appsTab: '应用',
-    subtitle: 'Hermes 可以为你使用的应用和工具。',
+    subtitle: 'Iskra 可以为你使用的应用和工具。',
     title: '连接'
   },
   removeAccount: {
@@ -405,7 +405,7 @@ export const zh: ConnectionsCopy = {
     reopenSignIn: '重新打开登录页面',
     reviewAll: count => `查看全部 ${count} 个`,
     reviewTools: '查看所有工具',
-    signInBody: app => `在浏览器中打开 ${app}。Hermes 永远不会看到你的密码。`,
+    signInBody: app => `在浏览器中打开 ${app}。Iskra 永远不会看到你的密码。`,
     signInWith: app => `使用 ${app} 登录`,
     startsOff: '默认关闭',
     startsOn: '默认开启',
@@ -598,7 +598,7 @@ export const zhHant: ConnectionsCopy = {
   },
   page: {
     appsTab: '應用程式',
-    subtitle: 'Hermes 可以為你使用的應用程式與工具。',
+    subtitle: 'Iskra 可以為你使用的應用程式與工具。',
     title: '連線'
   },
   removeAccount: {
@@ -649,7 +649,7 @@ export const zhHant: ConnectionsCopy = {
     reopenSignIn: '重新開啟登入頁面',
     reviewAll: count => `檢視全部 ${count} 個`,
     reviewTools: '檢視所有工具',
-    signInBody: app => `在瀏覽器中開啟 ${app}。Hermes 永遠不會看到你的密碼。`,
+    signInBody: app => `在瀏覽器中開啟 ${app}。Iskra 永遠不會看到你的密碼。`,
     signInWith: app => `使用 ${app} 登入`,
     startsOff: '預設關閉',
     startsOn: '預設開啟',
@@ -861,7 +861,7 @@ export const ru: ConnectionsCopy = {
   },
   page: {
     appsTab: 'Приложения',
-    subtitle: 'Приложения и инструменты, которые Hermes может использовать за вас.',
+    subtitle: 'Приложения и инструменты, которые Iskra может использовать за вас.',
     title: 'Подключения'
   },
   removeAccount: {
@@ -913,7 +913,7 @@ export const ru: ConnectionsCopy = {
     reopenSignIn: 'Снова открыть страницу входа',
     reviewAll: count => `Проверить все (${count})`,
     reviewTools: 'Проверить все инструменты',
-    signInBody: app => `Откроет ${app} в браузере. Hermes никогда не видит ваш пароль.`,
+    signInBody: app => `Откроет ${app} в браузере. Iskra никогда не видит ваш пароль.`,
     signInWith: app => `Войти через ${app}`,
     startsOff: 'Выключено изначально',
     startsOn: 'Включено изначально',
@@ -1107,7 +1107,7 @@ export const ar: ConnectionsCopy = {
   },
   page: {
     appsTab: 'التطبيقات',
-    subtitle: 'التطبيقات والأدوات التي يمكن لـ Hermes استخدامها نيابةً عنك.',
+    subtitle: 'التطبيقات والأدوات التي يمكن لـ Iskra استخدامها نيابةً عنك.',
     title: 'الاتصالات'
   },
   removeAccount: {
@@ -1159,7 +1159,7 @@ export const ar: ConnectionsCopy = {
     reopenSignIn: 'إعادة فتح صفحة تسجيل الدخول',
     reviewAll: count => `مراجعة الكل (${count})`,
     reviewTools: 'مراجعة كل الأدوات',
-    signInBody: app => `يفتح ${app} في متصفحك. لا يرى Hermes كلمة مرورك أبدًا.`,
+    signInBody: app => `يفتح ${app} في متصفحك. لا يرى Iskra كلمة مرورك أبدًا.`,
     signInWith: app => `تسجيل الدخول باستخدام ${app}`,
     startsOff: 'يبدأ متوقفًا',
     startsOn: 'يبدأ مفعّلًا',

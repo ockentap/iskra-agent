@@ -1,9 +1,9 @@
 """Tests for ``resolve_provider_secret`` — the single owner of STT/TTS
 provider key resolution (#68003).
 
-Keys added via ``hermes auth add <provider>`` live in the credential pool /
+Keys added via ``iskra auth add <provider>`` live in the credential pool /
 auth store and used to be invisible to the voice tools, which only read
-``os.environ`` + ``~/.hermes/.env`` via ``get_env_value``. The shared
+``os.environ`` + ``~/.iskra/.env`` via ``get_env_value``. The shared
 resolver falls back to the pool; env still wins when set; an explicit
 config.yaml value wins over both; and under a multiplexed gateway turn the
 profile secret scope stays authoritative (no pool borrow).
@@ -39,8 +39,8 @@ def _clean_env(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _no_dotenv(monkeypatch):
-    """Keep the developer's real ~/.hermes/.env out of these tests."""
-    import hermes_cli.config as config_mod
+    """Keep the developer's real ~/.iskra/.env out of these tests."""
+    import iskra_cli.config as config_mod
 
     monkeypatch.setattr(config_mod, "load_env", dict)
     yield
@@ -176,10 +176,10 @@ class TestMultiplexScope:
         import json
 
         from agent import secret_scope as ss
-        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from iskra_constants import reset_iskra_home_override, set_iskra_home_override
         from tools.tool_backend_helpers import resolve_openai_audio_api_key
 
-        root, other = tmp_path / "hermes", tmp_path / "hermes" / "profiles" / "b"
+        root, other = tmp_path / "iskra", tmp_path / "iskra" / "profiles" / "b"
         other.mkdir(parents=True)
         row = {"id": "aa1111", "label": "k", "auth_type": "api_key", "priority": 0,
                "source": "manual", "access_token": "sk-root-pool"}
@@ -187,17 +187,17 @@ class TestMultiplexScope:
         (root / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {
             "openai-api": [row], "custom:groq": [legacy]}}))
         (other / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {}}))
-        monkeypatch.setenv("HERMES_HOME", str(root))
+        monkeypatch.setenv("ISKRA_HOME", str(root))
         ss.set_multiplex_active(True)
         resolved = {}
         for name, home in (("root", root), ("other", other)):
-            home_token = set_hermes_home_override(str(home))
+            home_token = set_iskra_home_override(str(home))
             token = ss.set_secret_scope({}, profile_home=str(home))
             try:
                 resolved[name] = resolve_openai_audio_api_key()
             finally:
                 ss.reset_secret_scope(token)
-                reset_hermes_home_override(home_token)
+                reset_iskra_home_override(home_token)
         assert resolved == {"root": "sk-root-pool", "other": ""}
         # No bound scope: no owning profile, so not even the launch profile's own pool answers.
         assert resolve_provider_secret("GROQ_API_KEY", "groq") == ""
@@ -205,14 +205,14 @@ class TestMultiplexScope:
         # ownership read and the pool load must not hand over a fallback row).
         foreign = SimpleNamespace(has_credentials=lambda: True,
                                   peek=lambda: SimpleNamespace(id="root99", runtime_api_key="sk-x", access_token="sk-x"))
-        home_token = set_hermes_home_override(str(root))
+        home_token = set_iskra_home_override(str(root))
         token = ss.set_secret_scope({}, profile_home=str(root))
         try:
             with patch("agent.credential_pool.load_pool", return_value=foreign):
                 assert resolve_openai_audio_api_key() == ""
         finally:
             ss.reset_secret_scope(token)
-            reset_hermes_home_override(home_token)
+            reset_iskra_home_override(home_token)
 
 
 class TestToolWiring:

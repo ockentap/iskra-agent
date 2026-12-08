@@ -27,9 +27,9 @@ def rehome_inbound_media(event: MessageEvent) -> None:
     """
     if not event.media_urls:
         return
-    from hermes_constants import get_hermes_home, get_routing_process_hermes_home, hermes_home_key
-    active, launch = Path(get_hermes_home()), Path(get_routing_process_hermes_home())
-    if hermes_home_key(active) == hermes_home_key(launch):
+    from iskra_constants import get_iskra_home, get_routing_process_iskra_home, iskra_home_key
+    active, launch = Path(get_iskra_home()), Path(get_routing_process_iskra_home())
+    if iskra_home_key(active) == iskra_home_key(launch):
         return
     from terminal_backends.credential_files import to_agent_visible_cache_path
     rewritten = list(event.media_urls)

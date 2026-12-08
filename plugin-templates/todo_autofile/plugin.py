@@ -64,7 +64,7 @@ def pre_llm_call(**kwargs):
             return None
         # A cron run's "user message" is its own job prompt — already scheduled,
         # never a commitment to file.
-        if os.environ.get("HERMES_CRON_SESSION") == "1":
+        if os.environ.get("ISKRA_CRON_SESSION") == "1":
             return None
         message = kwargs.get("user_message") or ""
         written = _file(detect.detect_user(message), "auto:user")

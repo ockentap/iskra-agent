@@ -6,7 +6,7 @@ from gateway.config import GatewayConfig, Platform, PlatformConfig
 from gateway.platforms.event import MessageEvent, MessageType
 from gateway.run import GatewayRunner
 from gateway.session import SessionSource
-from hermes_cli import goals
+from iskra_cli import goals
 
 
 class _FakeSessionEntry:
@@ -52,10 +52,10 @@ def _make_goal_event() -> MessageEvent:
 @pytest.mark.asyncio
 async def test_gateway_goal_uses_goals_max_turns_from_full_config(tmp_path, monkeypatch):
     """Gateway /goal should honor top-level goals.max_turns from config.yaml."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".iskra"
     home.mkdir()
     (home / "config.yaml").write_text("goals:\n  max_turns: 7\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     goals._DB_CACHE.clear()
     # Pre-warm from sync context: the /goal handler runs on the event loop,
     # where a cold cache only waits the bounded bootstrap window — under CI
@@ -87,7 +87,7 @@ async def test_goal_command_slow_db_init_still_persists(tmp_path, monkeypatch):
     window, so the window-only path would drop the write — this test
     discriminates the off-loop warm-up from mere window-widening without
     multi-second sleeps. Loop-freeze bounds are covered separately in
-    tests/hermes_cli/test_goals_db_bootstrap_off_loop.py; no wall-clock
+    tests/iskra_cli/test_goals_db_bootstrap_off_loop.py; no wall-clock
     gap assertions here (those are their own flake class).
     """
     monkeypatch.setattr(goals, "_DB_BOOTSTRAP_INIT_WAIT_S", 0.2)
@@ -101,10 +101,10 @@ async def test_goal_command_slow_db_init_still_persists(tmp_path, monkeypatch):
 
     monkeypatch.setattr(goals, "_acquire_session_db", _slow_acquire)
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".iskra"
     home.mkdir()
     (home / "config.yaml").write_text("goals:\n  max_turns: 7\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     goals._DB_CACHE.clear()
 
     runner = _make_runner()

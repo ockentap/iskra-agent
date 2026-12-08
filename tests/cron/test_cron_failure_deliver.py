@@ -23,20 +23,20 @@ from cron.scheduler import _resolve_delivery_targets
 
 @pytest.fixture
 def cron_env(tmp_path, monkeypatch):
-    """Isolated cron environment with temp HERMES_HOME."""
-    hermes_home = tmp_path / ".hermes"
-    hermes_home.mkdir()
-    (hermes_home / "cron").mkdir()
-    (hermes_home / "cron" / "output").mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    """Isolated cron environment with temp ISKRA_HOME."""
+    iskra_home = tmp_path / ".iskra"
+    iskra_home.mkdir()
+    (iskra_home / "cron").mkdir()
+    (iskra_home / "cron" / "output").mkdir()
+    monkeypatch.setenv("ISKRA_HOME", str(iskra_home))
 
     import cron.jobs as jobs_mod
-    monkeypatch.setattr(jobs_mod, "HERMES_DIR", hermes_home)
-    monkeypatch.setattr(jobs_mod, "CRON_DIR", hermes_home / "cron")
-    monkeypatch.setattr(jobs_mod, "JOBS_FILE", hermes_home / "cron" / "jobs.json")
-    monkeypatch.setattr(jobs_mod, "OUTPUT_DIR", hermes_home / "cron" / "output")
+    monkeypatch.setattr(jobs_mod, "ISKRA_DIR", iskra_home)
+    monkeypatch.setattr(jobs_mod, "CRON_DIR", iskra_home / "cron")
+    monkeypatch.setattr(jobs_mod, "JOBS_FILE", iskra_home / "cron" / "jobs.json")
+    monkeypatch.setattr(jobs_mod, "OUTPUT_DIR", iskra_home / "cron" / "output")
 
-    return hermes_home
+    return iskra_home
 
 
 @pytest.fixture
@@ -47,12 +47,12 @@ def run_env(monkeypatch, tmp_path):
     target resolution are real. Only the outbound platform sender is replaced.
     Queued runs drain explicitly; direct script runs must deliver without a gateway.
     """
-    home = tmp_path / "hermes-home"
+    home = tmp_path / "iskra-home"
     home.mkdir()
     (home / "config.yaml").write_text(
         "platforms:\n  slack:\n    enabled: true\n    token: xoxb-test\n"
     )
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
 
     send_calls = []
     transport = {"success": True}
@@ -65,7 +65,7 @@ def run_env(monkeypatch, tmp_path):
                 "message_id": "1.2", "error": None if success else "transport refused"}
 
     import gateway.platform_registry as reg
-    import hermes_cli.plugins as hp
+    import iskra_cli.plugins as hp
 
     entry = reg.platform_registry.get("slack")
     if entry is None:
@@ -493,7 +493,7 @@ class TestPreflightAndDashboardLanes:
         """The dashboard update lane normalizes failure_deliver like
         deliver: text stripped, empty clears (None) instead of
         coalescing to a target."""
-        from hermes_cli.web_routers.cron import _normalize_dashboard_cron_updates
+        from iskra_cli.web_routers.cron import _normalize_dashboard_cron_updates
 
         out = _normalize_dashboard_cron_updates(
             {"failure_deliver": "  slack:D0ALERTS  "}, tmp_path
@@ -665,7 +665,7 @@ def test_external_worker_script_job_leaves_its_notice_to_the_gateway(run_env, mo
     gateway drain (the only lane to relay-fronted platforms), not go out standalone."""
     from cron import delivery_queue
 
-    monkeypatch.setenv("_HERMES_CRON_EXTERNAL_WORKER", "outer-exec")
+    monkeypatch.setenv("_ISKRA_CRON_EXTERNAL_WORKER", "outer-exec")
     monkeypatch.setattr(delivery_queue, "_ACTIVE_DELIVERIES", set())
     monkeypatch.setattr(s, "run_job", _succeeding_run_job())
     run_env["transport"].update(success=False, alerts_success=True)

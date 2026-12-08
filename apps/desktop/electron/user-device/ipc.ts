@@ -1,4 +1,4 @@
-// The hermes:user-device:* IPC surface: Settings reads/sets the mode, the
+// The iskra:user-device:* IPC surface: Settings reads/sets the mode, the
 // renderer relays the four `device.*` server requests and, after the consent
 // card, asks for a grant. Main owns the authority (see authority.ts); a mode
 // change is broadcast so every window re-declares on its remote connections.
@@ -15,11 +15,11 @@ import { type DescriptorHost, detectDeviceFacts, type DeviceFacts, realDescripto
 import { runDeviceExec } from './executor'
 import { readUserDeviceSettings, USER_DEVICE_SETTINGS_FILE, writeUserDeviceSettings } from './settings'
 
-export const USER_DEVICE_CHANGED_CHANNEL = 'hermes:user-device:changed'
+export const USER_DEVICE_CHANGED_CHANNEL = 'iskra:user-device:changed'
 
 /**
  * Never hand the agent the app's secrets or the package manager's dev env: anything named like a
- * credential (tokens, secrets, passwords, keys), the app's own HERMES_* settings (the remote
+ * credential (tokens, secrets, passwords, keys), the app's own ISKRA_* settings (the remote
  * connection token among them), and npm/pnpm/Electron launch state. PATH, HOME, locale stay.
  */
 const STRIPPED_ENV = [
@@ -29,7 +29,7 @@ const STRIPPED_ENV = [
   /PASSWD/i,
   /CREDENTIAL/i,
   /_KEY$/i,
-  /^HERMES_/i,
+  /^ISKRA_/i,
   /^npm_config_/i,
   /^npm_package_/i,
   /^pnpm_config_/i,
@@ -60,7 +60,7 @@ export function deviceExecEnv(
 }
 
 export interface UserDeviceIpcDeps {
-  hermesHome: string
+  iskraHome: string
   findOnPath: (command: string) => null | string
   /** A bundled (Store/MSIX) payload's tools dir, whose Git is a Git Bash candidate. */
   bundledToolsDir?: null | string
@@ -87,7 +87,7 @@ export function registerUserDeviceIpc(deps: UserDeviceIpcDeps): UserDeviceIpcApi
         appVersion: app.getVersion(),
         bundledToolsDir: deps.bundledToolsDir,
         findOnPath: deps.findOnPath,
-        hermesToolsDirs: hermesToolsDirs(deps.hermesHome, process.env, isWindows)
+        iskraToolsDirs: iskraToolsDirs(deps.iskraHome, process.env, isWindows)
       }))
 
   // Detection spawns sw_vers and walks tool dirs: once, on first use.
@@ -107,9 +107,9 @@ export function registerUserDeviceIpc(deps: UserDeviceIpcDeps): UserDeviceIpcApi
 
   const state = (): UserDeviceState => ({ descriptor: currentFacts().descriptor, mode: authority.mode })
 
-  ipcMain.handle('hermes:user-device:state', () => state())
+  ipcMain.handle('iskra:user-device:state', () => state())
 
-  ipcMain.handle('hermes:user-device:set-mode', (_event, mode: unknown) => {
+  ipcMain.handle('iskra:user-device:set-mode', (_event, mode: unknown) => {
     if (!isUserDeviceMode(mode)) {
       return state()
     }
@@ -129,23 +129,23 @@ export function registerUserDeviceIpc(deps: UserDeviceIpcDeps): UserDeviceIpcApi
     return state()
   })
 
-  ipcMain.handle('hermes:user-device:authorize', (_event, params) => authority.authorize(params))
-  ipcMain.handle('hermes:user-device:grant', (_event, sessionId: unknown, scope: unknown) =>
+  ipcMain.handle('iskra:user-device:authorize', (_event, params) => authority.authorize(params))
+  ipcMain.handle('iskra:user-device:grant', (_event, sessionId: unknown, scope: unknown) =>
     authority.grant(String(sessionId || ''), scope === 'session' ? 'session' : 'once')
   )
-  ipcMain.handle('hermes:user-device:exec', (_event, params) => authority.exec(params))
-  ipcMain.handle('hermes:user-device:cancel', (_event, params) => authority.cancel(params))
-  ipcMain.handle('hermes:user-device:release', (_event, params) => authority.release(params))
+  ipcMain.handle('iskra:user-device:exec', (_event, params) => authority.exec(params))
+  ipcMain.handle('iskra:user-device:cancel', (_event, params) => authority.cancel(params))
+  ipcMain.handle('iskra:user-device:release', (_event, params) => authority.release(params))
 
   return { dispose: () => authority.cancelAll() }
 }
 
-/** Where PM installs tools for this user: `<hermes home>/tools`, plus `%LOCALAPPDATA%\hermes\tools` on Windows. */
-export function hermesToolsDirs(hermesHome: string, env: NodeJS.ProcessEnv, isWindows: boolean): string[] {
-  const dirs = [path.join(hermesHome, 'tools')]
+/** Where PM installs tools for this user: `<iskra home>/tools`, plus `%LOCALAPPDATA%\iskra\tools` on Windows. */
+export function iskraToolsDirs(iskraHome: string, env: NodeJS.ProcessEnv, isWindows: boolean): string[] {
+  const dirs = [path.join(iskraHome, 'tools')]
 
   if (isWindows && env.LOCALAPPDATA) {
-    dirs.push(path.join(env.LOCALAPPDATA, 'hermes', 'tools'))
+    dirs.push(path.join(env.LOCALAPPDATA, 'iskra', 'tools'))
   }
 
   return dirs.filter((dir, index) => dirs.indexOf(dir) === index && fs.existsSync(dir))

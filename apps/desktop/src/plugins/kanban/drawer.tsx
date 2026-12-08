@@ -35,7 +35,7 @@ import {
   useQueryClient,
   useValue,
   writeClipboardText
-} from '@hermes/plugin-sdk'
+} from '@iskra/plugin-sdk'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 import {

@@ -205,7 +205,7 @@ const noInlineRender = {
 }
 
 export default {
-  meta: { name: 'hermes-desktop' },
+  meta: { name: 'iskra-desktop' },
   rules: {
     'no-portal-arbitrary': noPortalArbitrary,
     'no-atom-mirrored-ref': noAtomMirroredRef,

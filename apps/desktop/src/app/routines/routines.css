@@ -981,7 +981,7 @@ button.routines-template:focus-visible {
 
 /* A coarse pointer on the browser host: checkbox rows take the 44px target. */
 @media (hover: none), (pointer: coarse) {
-  html[data-hermes-desktop-host='browser'] .routines-check {
+  html[data-iskra-desktop-host='browser'] .routines-check {
     min-height: var(--portal-touch-target);
   }
 }

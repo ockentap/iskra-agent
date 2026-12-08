@@ -16,7 +16,7 @@ Exit 0 = clean or repaired, 2 = index still malformed after the pass.
 import os, sys, time
 
 ARROW = "\u2192"
-IDX = os.path.join(os.path.expanduser("~/.hermes/memories"), "MEMORY.md")
+IDX = os.path.join(os.path.expanduser("~/.iskra/memories"), "MEMORY.md")
 dry = "--dry-run" in sys.argv
 
 with open(IDX, encoding="utf-8") as fh:

@@ -1,7 +1,7 @@
-"""FileSyncManager keeps the owning profile's HERMES_HOME across thread hops.
+"""FileSyncManager keeps the owning profile's ISKRA_HOME across thread hops.
 
 Remote backends tear down from the inactive-env reaper thread, which carries no profile scope.
-Without the binding, get_files_fn (``iter_sync_files`` resolves ``get_hermes_home()`` lazily),
+Without the binding, get_files_fn (``iter_sync_files`` resolves ``get_iskra_home()`` lazily),
 the config read and the lock path all fall back to the launch profile, so a secondary profile's
 sync-back lands in the default profile's skills tree.
 """
@@ -12,15 +12,15 @@ import threading
 from pathlib import Path
 from unittest.mock import MagicMock
 
-from hermes_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
+from iskra_constants import get_iskra_home, reset_iskra_home_override, set_iskra_home_override
 from terminal_backends.file_sync import FileSyncManager
 
-REMOTE = "/root/.hermes"
+REMOTE = "/root/.iskra"
 
 
 def _lazy_skill_files():
-    """Like iter_skills_files: the host side is resolved from get_hermes_home() at call time."""
-    skills = get_hermes_home() / "skills"
+    """Like iter_skills_files: the host side is resolved from get_iskra_home() at call time."""
+    skills = get_iskra_home() / "skills"
     return [(str(p), f"{REMOTE}/skills/{p.relative_to(skills).as_posix()}") for p in sorted(skills.rglob("*.md"))]
 
 
@@ -60,20 +60,20 @@ def _in_fresh_thread(fn):
 
 def test_sync_back_from_unscoped_thread_writes_into_owning_profile(tmp_path):
     owner = _owner_home(tmp_path)
-    default_home = get_hermes_home()
+    default_home = get_iskra_home()
     assert default_home != owner
 
-    token = set_hermes_home_override(owner)
+    token = set_iskra_home_override(owner)
     try:
         mgr = FileSyncManager(
             get_files_fn=_lazy_skill_files, upload_fn=MagicMock(), delete_fn=MagicMock(),
             bulk_download_fn=_download_of({
-                "root/.hermes/skills/review/SKILL.md": b"pushed",
-                "root/.hermes/skills/review/references/new.md": b"learned on the remote",
+                "root/.iskra/skills/review/SKILL.md": b"pushed",
+                "root/.iskra/skills/review/references/new.md": b"learned on the remote",
             }))
         mgr.sync(force=True)
     finally:
-        reset_hermes_home_override(token)
+        reset_iskra_home_override(token)
 
     _in_fresh_thread(mgr.sync_back)
 
@@ -86,11 +86,11 @@ def test_sync_from_unscoped_thread_reads_owning_profile_files(tmp_path):
     owner = _owner_home(tmp_path)
     upload = MagicMock()
 
-    token = set_hermes_home_override(owner)
+    token = set_iskra_home_override(owner)
     try:
         mgr = FileSyncManager(get_files_fn=_lazy_skill_files, upload_fn=upload, delete_fn=MagicMock())
     finally:
-        reset_hermes_home_override(token)
+        reset_iskra_home_override(token)
 
     _in_fresh_thread(lambda: mgr.sync(force=True))
 
@@ -100,14 +100,14 @@ def test_sync_from_unscoped_thread_reads_owning_profile_files(tmp_path):
 
 def test_binding_does_not_leak_into_the_calling_thread(tmp_path):
     owner = _owner_home(tmp_path)
-    before = get_hermes_home()
+    before = get_iskra_home()
 
-    token = set_hermes_home_override(owner)
+    token = set_iskra_home_override(owner)
     try:
         mgr = FileSyncManager(get_files_fn=_lazy_skill_files, upload_fn=MagicMock(), delete_fn=MagicMock())
     finally:
-        reset_hermes_home_override(token)
+        reset_iskra_home_override(token)
 
     mgr.sync(force=True)
 
-    assert get_hermes_home() == before
+    assert get_iskra_home() == before

@@ -30,7 +30,7 @@ export const agentTokens = (overrides: Partial<NativeTokenSet> = {}): NativeToke
   accessToken: 'AGENT-AT-1',
   refreshToken: '',
   expiresAt: 10_000,
-  provider: 'hermes-cloud-agent',
+  provider: 'iskra-cloud-agent',
   userId: 'agt_1',
   ...overrides
 })

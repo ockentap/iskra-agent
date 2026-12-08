@@ -1,14 +1,14 @@
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process'
 
 import { createGlobalRemoteSessionRoute, probeRemoteAuthMode } from './global-remote-session-route'
-import { createHermesCloudRuntime, lateCloudTokenRoute, registerHermesCloudIpc } from './hermes-cloud-runtime'
+import { createIskraCloudRuntime, lateCloudTokenRoute, registerIskraCloudIpc } from './iskra-cloud-runtime'
 import type { GatewayEndpoint } from './local-gateway'
 import { configurePythonGatewayTicketClient, createLocalGatewayDials, createStaleGatewayRestarter, ensureLocalGateway, localGatewayDial, nativeGatewayHttpHeaders, registerRemoteGatewayTickets, restartLocalGatewayBehind, runGatewayEnsure, runGatewayOwnerRestart } from './local-gateway'
 import { closeGatewayTicketBridges, createGatewayTicketResolver } from './local-gateway-python'
 import { createPluginWsUrlHandler } from './plugin-ws-url'
 const localGatewayDials = createLocalGatewayDials()
 configurePythonGatewayTicketClient(createGatewayTicketResolver(
-  async () => ensureRuntime(await resolveHermesBackend([]), () => undefined), resolveHermesCwd))
+  async () => ensureRuntime(await resolveIskraBackend([]), () => undefined), resolveIskraCwd))
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -69,14 +69,14 @@ import { createBackendConnectionState } from './backend-connection-state'
 import { assertDescriptorStillOwned, forgetFailedDescriptor, forgetStaleConnectionDescriptor, sameGatewayDescriptor } from './backend-descriptor-cache'
 import { BackendDialClaims } from './backend-dial-claim'
 import { buildDesktopBackendEnv, POSIX_SANE_PATH_ENTRIES, profileBackendParentEnv } from './backend-env'
-import { isNousCloudAgentUrl, isReauthRequiredError, waitForHermesReady } from './backend-health'
+import { isNousCloudAgentUrl, isReauthRequiredError, waitForIskraReady } from './backend-health'
 import { createBackendJsonFetcher } from './backend-json-fetch'
 import {
   backendCommandMatches,
   createBackendOwnership,
   createBackendShutdownCoordinator
 } from './backend-ownership'
-import { canImportHermesCli, PROBE_TIMEOUT_MS, shouldTrustHermesOverride, verifyHermesCli } from './backend-probes'
+import { canImportIskraCli, PROBE_TIMEOUT_MS, shouldTrustIskraOverride, verifyIskraCli } from './backend-probes'
 import { recycleOwnedBackend } from './backend-recycle'
 import { isPidAliveWindows, waitForBackendRelease } from './backend-release-gate'
 import { createInstalledRuntimeGate, resolvePublishedLauncherInstall } from './backend-resolution'
@@ -308,7 +308,7 @@ import {
   tightenSecretFileMode,
   writeSecretFileAtomic
 } from './hardening'
-import { isHermesProcess } from './hermes-process'
+import { isIskraProcess } from './iskra-process'
 import { assertNotPassiveSpawn } from './host-backend-singleton'
 import { requestHudClose } from './hud-close'
 import { cursorPointInWindow } from './hud-cursor'
@@ -359,7 +359,7 @@ import { guardMacApplicationsLaunch, type MacApplicationsGuardResult } from './m
 import { resolveMacAppBundle } from './mac-bundle-location'
 import { resolvePosixGitBinary, runOptionalGit } from './mac-clt-git'
 import { registerMachineProfile } from './machine-profile'
-import { resolveMainHermesHome } from './main-hermes-home'
+import { resolveMainIskraHome } from './main-iskra-home'
 import { createMainProcessLagWatchdog } from './main-process-lag-watchdog'
 import { activateWindow, ensureMainWindow, handleSecondInstance, shouldQuitOnLastChatClosed } from './main-window-lifecycle'
 import { createManagedSshRecoveryJournal } from './managed-ssh-recovery-journal'
@@ -672,7 +672,7 @@ import { startUpdateRelaunchWaiter } from './updater/relaunch-waiter'
 import { preflightStateDb } from './updater/state-db-preflight'
 import { filenameFromUrl } from './url-filename'
 import { registerUserDeviceIpc } from './user-device/ipc'
-import { isExternalVenvHolder, isHermesOwnedVenvDaemon } from './venv-holder-select'
+import { isExternalVenvHolder, isIskraOwnedVenvDaemon } from './venv-holder-select'
 import { createWakeIndicatorWindowController } from './wake-indicator-window'
 import { dirWatchSnapshot, fileWatchSnapshot, guardedWatch } from './watch-storm-breaker'
 import { windowAcceleratorAction } from './window-accelerator'
@@ -698,7 +698,7 @@ import {
   windowSize
 } from './window-state'
 import { hiddenWindowsChildOptions } from './windows-child-options'
-import { buildPathExtCandidates, chooseUpdaterArgs, resolveVenvHermesCommand } from './windows-hermes-path'
+import { buildPathExtCandidates, chooseUpdaterArgs, resolveVenvIskraCommand } from './windows-iskra-path'
 import {
   connectWindowsRemote,
   detectRemotePlatform,
@@ -725,7 +725,7 @@ import {
   buildDisableGpuRelaunchArgs,
   decideWindowsGpuStackCookieLaunch,
   gpuStackCookieFallbackMarker,
-  isHermesDesktopGpuOverrideOff,
+  isIskraDesktopGpuOverrideOff,
   markerAfterSuccessfulGpuStackCookieBoot,
   readGpuStackCookieMarker,
   shouldRelaunchForRendererStackCookieCrashLoop,
@@ -737,9 +737,9 @@ import { readWslWindowsClipboardImage } from './wsl-clipboard-image'
 import { resolvePickerDefaultPath, setActiveGatewayProfile, setWslBridgeProfileState } from './wsl-path-bridge'
 
 const IDENTITY_APP_NAME: string | null = applyDesktopIdentity(app)
-const USER_DATA_OVERRIDE: string | undefined = process.env.HERMES_DESKTOP_USER_DATA_DIR
+const USER_DATA_OVERRIDE: string | undefined = process.env.ISKRA_DESKTOP_USER_DATA_DIR
 
-if (USER_DATA_OVERRIDE || process.env.HERMES_DATA_DIR_SUFFIX) {
+if (USER_DATA_OVERRIDE || process.env.ISKRA_DATA_DIR_SUFFIX) {
   const resolvedUserData: string = resolveDesktopUserData(app.getPath('userData'))
   fs.mkdirSync(resolvedUserData, { recursive: true })
   app.setPath('userData', resolvedUserData)
@@ -760,7 +760,7 @@ function acquireSingleInstanceLock(): boolean {
   const stalePid = removeStaleSingletonLock(app.getPath('userData'))
 
   if (stalePid !== null) {
-    console.error(`[hermes] removed stale SingletonLock (owner ${stalePid} dead); retrying launch`)
+    console.error(`[iskra] removed stale SingletonLock (owner ${stalePid} dead); retrying launch`)
 
     return app.requestSingleInstanceLock()
   }
@@ -772,19 +772,19 @@ const isPrimaryInstance: boolean = acquireSingleInstanceLock()
 const relauncher = createAppRelauncher(app)
 
 if (!isPrimaryInstance) {
-  console.error('[hermes] another Hermes Desktop instance holds the single-instance lock; exiting')
+  console.error('[iskra] another Iskra Desktop instance holds the single-instance lock; exiting')
   app.exit(0)
 }
 
-// `hermes desktop` shortens TMPDIR only so the lock above can bind its socket (#124688). The
+// `iskra desktop` shortens TMPDIR only so the lock above can bind its socket (#124688). The
 // backend and every other child get the real one (the profile scratch dir) back.
-if (process.env.HERMES_DESKTOP_TMPDIR) {
-  process.env.TMPDIR = process.env.HERMES_DESKTOP_TMPDIR
-  delete process.env.HERMES_DESKTOP_TMPDIR
+if (process.env.ISKRA_DESKTOP_TMPDIR) {
+  process.env.TMPDIR = process.env.ISKRA_DESKTOP_TMPDIR
+  delete process.env.ISKRA_DESKTOP_TMPDIR
 }
 
-const DEV_SERVER = process.env.HERMES_DESKTOP_DEV_SERVER
-const IS_PACKAGED = app.isPackaged || Boolean(process.env.HERMES_DESKTOP_IS_PACKAGED)
+const DEV_SERVER = process.env.ISKRA_DESKTOP_DEV_SERVER
+const IS_PACKAGED = app.isPackaged || Boolean(process.env.ISKRA_DESKTOP_IS_PACKAGED)
 const IS_MAC = process.platform === 'darwin'
 const IS_WINDOWS = process.platform === 'win32'
 const IS_WSL = isWslEnvironment()
@@ -815,7 +815,7 @@ const PREVIEW_GUEST_PRELOAD_PATH = path.join(APP_ROOT, 'dist', 'preview-guest-pr
 // GPU and never see it. Fall back to software rendering when a remote display
 // is detected; it's rock-steady over the wire and the CPU cost is negligible
 // next to the connection's latency. Must run before app `ready` — these
-// switches only apply pre-launch. Override with HERMES_DESKTOP_DISABLE_GPU
+// switches only apply pre-launch. Override with ISKRA_DESKTOP_DISABLE_GPU
 // (1/true → always disable, 0/false → keep GPU on).
 const REMOTE_DISPLAY_REASON = detectRemoteDisplay()
 
@@ -827,14 +827,14 @@ if (REMOTE_DISPLAY_REASON) {
 
   // #97616: disableHardwareAcceleration() alone does NOT stop a GPU child
   // from spawning (it then dies error_code=1002 on AMD/Mesa). For the explicit
-  // HERMES_DESKTOP_DISABLE_GPU override, fully spawn-block it. Remote-display
+  // ISKRA_DESKTOP_DISABLE_GPU override, fully spawn-block it. Remote-display
   // detections keep their long-standing compositing-only behavior.
   if (disableGpuSwitchNeededForReason(REMOTE_DISPLAY_REASON)) {
     app.commandLine.appendSwitch('disable-gpu')
   }
 
   console.log(
-    `[hermes] remote display detected (${REMOTE_DISPLAY_REASON}); disabling GPU hardware acceleration to prevent flicker`
+    `[iskra] remote display detected (${REMOTE_DISPLAY_REASON}); disabling GPU hardware acceleration to prevent flicker`
   )
 }
 
@@ -872,7 +872,7 @@ if (IS_WINDOWS) {
     app.disableHardwareAcceleration()
     app.commandLine.appendSwitch('disable-gpu-compositing')
     console.log(
-      `[hermes] Windows GPU stack-cookie fallback enabled (${gpuStackCookieDecision.reason}); disabling GPU hardware acceleration (0xC0000409 / #108047)`
+      `[iskra] Windows GPU stack-cookie fallback enabled (${gpuStackCookieDecision.reason}); disabling GPU hardware acceleration (0xC0000409 / #108047)`
     )
   }
 }
@@ -889,14 +889,14 @@ if (DEV_CDP.port) {
   // so a future edit can't widen it by omission.
   app.commandLine.appendSwitch('remote-debugging-address', '127.0.0.1')
   console.log(
-    `[hermes] renderer debugging on http://127.0.0.1:${DEV_CDP.port} — anything that can reach it ` +
-      'can run code in the renderer. HERMES_DESKTOP_CDP_PORT=off to disable.'
+    `[iskra] renderer debugging on http://127.0.0.1:${DEV_CDP.port} — anything that can reach it ` +
+      'can run code in the renderer. ISKRA_DESKTOP_CDP_PORT=off to disable.'
   )
 } else {
   const why = describeDevCdpDecision(DEV_CDP)
 
   if (why) {
-    console.warn(`[hermes] ${why}`)
+    console.warn(`[iskra] ${why}`)
   }
 }
 
@@ -913,7 +913,7 @@ if (
   app.commandLine.appendSwitch('ignore-gpu-blocklist')
   app.commandLine.appendSwitch('enable-gpu-rasterization')
   app.commandLine.appendSwitch('enable-zero-copy')
-  console.log('[hermes] WSL GPU passthrough (/dev/dxg) detected; enabling GPU acceleration')
+  console.log('[iskra] WSL GPU passthrough (/dev/dxg) detected; enabling GPU acceleration')
 }
 
 // NVIDIA EGL failures use a build-qualified, lock-owned recovery witness.
@@ -946,7 +946,7 @@ const nvidiaEglRecovery = createNvidiaEglRecovery({
   remoteDisplayReason: REMOTE_DISPLAY_REASON,
   primary: isPrimaryInstance,
   log: message => {
-    console.warn(`[hermes] ${message}`)
+    console.warn(`[iskra] ${message}`)
     void app.whenReady().then(() => {
       rememberLog(message)
       flushDesktopLogBufferSync()
@@ -963,7 +963,7 @@ const NVIDIA_EGL_FALLBACK = nvidiaEglRecovery.decision
 
 if (NVIDIA_EGL_FALLBACK.enable) {
   app.commandLine.appendSwitch('use-angle', 'swiftshader')
-  console.log(`[hermes] NVIDIA EGL fallback enabled (${NVIDIA_EGL_FALLBACK.reason}); routing ANGLE through SwiftShader`)
+  console.log(`[iskra] NVIDIA EGL fallback enabled (${NVIDIA_EGL_FALLBACK.reason}); routing ANGLE through SwiftShader`)
 }
 
 // #124843: on Mesa/Wayland the Chromium GPU child can fail init
@@ -971,7 +971,7 @@ if (NVIDIA_EGL_FALLBACK.enable) {
 // gpu-process, no crash. Bound it: one relaunch into software rendering,
 // then a sticky per-version marker so the next boot goes straight there.
 // Reactive only — healthy Mesa/Wayland stacks keep full acceleration. Must
-// run before app `ready`. Override with HERMES_DESKTOP_DISABLE_GPU
+// run before app `ready`. Override with ISKRA_DESKTOP_DISABLE_GPU
 // (1/true → always software, 0/false → keep GPU on).
 let linuxGpuFallbackActive = false
 let linuxGpuFallbackSticky = false
@@ -1007,26 +1007,26 @@ if (process.platform === 'linux') {
     app.disableHardwareAcceleration()
     app.commandLine.appendSwitch('disable-gpu-compositing')
     console.log(
-      `[hermes] Linux GPU software fallback enabled (${linuxGpuDecision.reason}); disabling GPU ` +
-        'hardware acceleration after a GPU-child init failure (#124843). HERMES_DESKTOP_DISABLE_GPU=0 to opt out.'
+      `[iskra] Linux GPU software fallback enabled (${linuxGpuDecision.reason}); disabling GPU ` +
+        'hardware acceleration after a GPU-child init failure (#124843). ISKRA_DESKTOP_DISABLE_GPU=0 to opt out.'
     )
   }
 }
 
 // Linux: point Chromium at the session's keychain backend so safeStorage can
 // encrypt remote gateway tokens (hardening.ts refuses to persist them without
-// it). The value arrives via HERMES_DESKTOP_PASSWORD_STORE, bridged by the
-// `hermes desktop` launcher from detection or `desktop.password_store` in
+// it). The value arrives via ISKRA_DESKTOP_PASSWORD_STORE, bridged by the
+// `iskra desktop` launcher from detection or `desktop.password_store` in
 // config.yaml. Must run before app `ready` — the switch only applies pre-launch.
 const PASSWORD_STORE = resolveLinuxPasswordStore()
 
 if (PASSWORD_STORE.warning) {
-  console.warn(`[hermes] ${PASSWORD_STORE.warning}`)
+  console.warn(`[iskra] ${PASSWORD_STORE.warning}`)
 }
 
 if (PASSWORD_STORE.store) {
   app.commandLine.appendSwitch('password-store', PASSWORD_STORE.store)
-  console.log(`[hermes] using password-store backend: ${PASSWORD_STORE.store}`)
+  console.log(`[iskra] using password-store backend: ${PASSWORD_STORE.store}`)
 }
 
 // Windows sandbox / GPU breakpoint crash recovery (#38216).
@@ -1036,7 +1036,7 @@ if (PASSWORD_STORE.store) {
 // 0x80000003. After enough GPU deaths the browser process FATAL-exits before the
 // UI is usable. Must run before app `ready` so `--no-sandbox` applies to child
 // processes. The sticky marker recovers Start Menu / shortcut launches that
-// never go through `hermes desktop`; it is version-scoped so an app update
+// never go through `iskra desktop`; it is version-scoped so an app update
 // re-probes the sandbox instead of degrading forever.
 //
 // `windowsSandboxFallbackActive` = this process runs without the Chromium
@@ -1065,15 +1065,15 @@ if (IS_WINDOWS || process.platform === 'linux') {
   // engaged — icacls /T recurses the whole install tree, so healthy launches
   // skip it (the installer already granted the ACE at install time). Repair
   // targets the install dir only: granting AppContainer read on userData would
-  // expose Hermes sessions/config to every packaged app on the machine.
+  // expose Iskra sessions/config to every packaged app on the machine.
   if (shouldAttemptAclRepair(priorMarker)) {
     const exeDir = path.dirname(process.execPath)
     const acl = grantAllApplicationPackagesAcl(exeDir, { execFileSync })
 
     if (acl.ok) {
-      console.log(`[hermes] granted ALL APPLICATION PACKAGES RX on ${exeDir} (#38216)`)
+      console.log(`[iskra] granted ALL APPLICATION PACKAGES RX on ${exeDir} (#38216)`)
     } else if (acl.error && acl.error !== 'missing-target-or-exec') {
-      console.warn(`[hermes] AppContainer ACL grant failed on ${exeDir}: ${acl.error}`)
+      console.warn(`[iskra] AppContainer ACL grant failed on ${exeDir}: ${acl.error}`)
     }
   }
 
@@ -1095,7 +1095,7 @@ if (IS_WINDOWS || process.platform === 'linux') {
     app.commandLine.appendSwitch('no-sandbox')
     process.env.ELECTRON_DISABLE_SANDBOX = '1'
     console.log(
-      `[hermes] sandbox fallback enabled (${sandboxDecision.reason}); launching with --no-sandbox (#38216, #121954)`
+      `[iskra] sandbox fallback enabled (${sandboxDecision.reason}); launching with --no-sandbox (#38216, #121954)`
     )
   }
 
@@ -1131,14 +1131,14 @@ if (IS_WINDOWS || process.platform === 'linux') {
     }
 
     console.warn(
-      `[hermes] GPU child died with the sandbox signature (exit=${details?.exitCode}); relaunching once with --no-sandbox (#38216)`
+      `[iskra] GPU child died with the sandbox signature (exit=${details?.exitCode}); relaunching once with --no-sandbox (#38216)`
     )
 
     try {
       relaunchApp(relauncher, { args: buildNoSandboxRelaunchArgs(process.argv.slice(1)) })
       void exitAfterBackendShutdown(0)
     } catch (error) {
-      console.error(`[hermes] --no-sandbox relaunch failed: ${errorMessage(error)}`)
+      console.error(`[iskra] --no-sandbox relaunch failed: ${errorMessage(error)}`)
     }
   }
 
@@ -1183,14 +1183,14 @@ if (IS_WINDOWS || process.platform === 'linux') {
       }
 
       console.warn(
-        `[hermes] Linux GPU child died with the sandbox signature (exit=${details?.exitCode}); relaunching once with --no-sandbox (#121954)`
+        `[iskra] Linux GPU child died with the sandbox signature (exit=${details?.exitCode}); relaunching once with --no-sandbox (#121954)`
       )
 
       try {
         relaunchApp(relauncher, { args: buildNoSandboxRelaunchArgs(process.argv.slice(1)) })
         void exitAfterBackendShutdown(0)
       } catch (error) {
-        console.error(`[hermes] --no-sandbox relaunch failed: ${errorMessage(error)}`)
+        console.error(`[iskra] --no-sandbox relaunch failed: ${errorMessage(error)}`)
       }
 
       return
@@ -1210,21 +1210,21 @@ if (IS_WINDOWS || process.platform === 'linux') {
       }
 
       console.warn(
-        `[hermes] Linux GPU child gone (reason=${details?.reason}); relaunching once with --disable-gpu (#124843)`
+        `[iskra] Linux GPU child gone (reason=${details?.reason}); relaunching once with --disable-gpu (#124843)`
       )
 
       try {
         relaunchApp(relauncher, { args: buildDisableGpuRelaunchArgs(process.argv.slice(1)) })
         void exitAfterBackendShutdown(0)
       } catch (error) {
-        console.error(`[hermes] --disable-gpu relaunch failed: ${errorMessage(error)}`)
+        console.error(`[iskra] --disable-gpu relaunch failed: ${errorMessage(error)}`)
       }
     }
   })
 }
 
-ipcMain.handle('hermes:get-remote-display-reason', () => REMOTE_DISPLAY_REASON)
-ipcMain.handle('hermes:embed-host:origin', () => embedHostOrigin())
+ipcMain.handle('iskra:get-remote-display-reason', () => REMOTE_DISPLAY_REASON)
+ipcMain.handle('iskra:embed-host:origin', () => embedHostOrigin())
 
 // Keep the renderer's PROCESS priority normal while its windows are hidden —
 // a deprioritized renderer streams a live answer visibly slower once the
@@ -1237,7 +1237,7 @@ ipcMain.handle('hermes:embed-host:origin', () => embedHostOrigin())
 // `backgroundThrottling: false` on every chat window) pinned every renderer's
 // `document.visibilityState` to 'visible' forever — which silently turned all
 // the renderer's visibility-gated backstop polls and clock ticks into
-// always-on timers. A completely idle, minimized Hermes burned ~20% CPU
+// always-on timers. A completely idle, minimized Iskra burned ~20% CPU
 // around the clock. Throttling is now a runtime dial scoped to streaming:
 // see createStreamThrottle() — visible chat windows are unthrottled while any
 // turn is in flight, including blurred or occluded windows. Hidden/minimized
@@ -1250,23 +1250,23 @@ const SOURCE_REPO_ROOT = path.resolve(APP_ROOT, '../..')
 // Runtime identity comes only from the baked artifact stamp. Dev runs have none.
 if (INSTALL_STAMP) {
   console.log(
-    `[hermes] install stamp: ${INSTALL_STAMP.commit ? INSTALL_STAMP.commit.slice(0, 12) : 'no-commit'}${INSTALL_STAMP.branch ? ` (${INSTALL_STAMP.branch})` : ''}${INSTALL_STAMP.dirty ? ' [DIRTY]' : ''} from ${INSTALL_STAMP.source || 'unknown'}`
+    `[iskra] install stamp: ${INSTALL_STAMP.commit ? INSTALL_STAMP.commit.slice(0, 12) : 'no-commit'}${INSTALL_STAMP.branch ? ` (${INSTALL_STAMP.branch})` : ''}${INSTALL_STAMP.dirty ? ' [DIRTY]' : ''} from ${INSTALL_STAMP.source || 'unknown'}`
   )
 } else if (IS_PACKAGED) {
   // Dev builds without a stamp are normal; packaged builds without one
   // mean the bootstrap won't know what to clone. Surface clearly.
   console.error(
-    '[hermes] WARNING: no install-stamp.json found in packaged build. First-launch bootstrap will not have a pinned ref to install.'
+    '[iskra] WARNING: no install-stamp.json found in packaged build. First-launch bootstrap will not have a pinned ref to install.'
   )
 }
 
 const DESKTOP_PROFILE_CONFIG_PATH: string = path.join(app.getPath('userData'), 'active-profile.json')
 
-const HERMES_HOME: string = resolveMainHermesHome(app.getPath('home'))
+const ISKRA_HOME: string = resolveMainIskraHome(app.getPath('home'))
 
 // #77311: `desktop.electron_flags` and the renderer heap ceiling
 // (`desktop.renderer_max_old_space_mb`) used to reach Chromium only through
-// the `hermes desktop` launcher's argv, so a packaged app opened from its
+// the `iskra desktop` launcher's argv, so a packaged app opened from its
 // Start-menu / .desktop entry ran with no `--js-flags` at all. Apply them here
 // from config.yaml, before `ready` — Chromium copies `js-flags` to renderer
 // processes only from the browser's pre-launch command line.
@@ -1279,7 +1279,7 @@ let desktopSshBudgets: DesktopSshBudgets = {} // desktop.ssh_*_timeout (#132508)
   let desktopLaunchYaml: string = ''
 
   try {
-    desktopLaunchYaml = fs.readFileSync(path.join(HERMES_HOME, 'config.yaml'), 'utf8')
+    desktopLaunchYaml = fs.readFileSync(path.join(ISKRA_HOME, 'config.yaml'), 'utf8')
   } catch {
     void 0 // first run: no config yet → Chromium defaults
   }
@@ -1289,12 +1289,12 @@ let desktopSshBudgets: DesktopSshBudgets = {} // desktop.ssh_*_timeout (#132508)
   desktopSshBudgets = readDesktopSshBudgets(desktopLaunchYaml)
 
   // `desktop.renderer_accessibility: false` must reach packaged launches too,
-  // not only the `hermes desktop` launcher's env bridge (#118271).
+  // not only the `iskra desktop` launcher's env bridge (#118271).
   if (
     desktopLaunchConfig.rendererAccessibility === false &&
-    process.env.HERMES_DESKTOP_RENDERER_ACCESSIBILITY === undefined
+    process.env.ISKRA_DESKTOP_RENDERER_ACCESSIBILITY === undefined
   ) {
-    process.env.HERMES_DESKTOP_RENDERER_ACCESSIBILITY = '0'
+    process.env.ISKRA_DESKTOP_RENDERER_ACCESSIBILITY = '0'
   }
 
   applyLaunchSwitches(app.commandLine, desktopLaunchConfig, process.argv.slice(1))
@@ -1309,25 +1309,25 @@ if (isPrimaryInstance) {
   })
 }
 
-// ACTIVE_HERMES_ROOT — the canonical mutable Hermes install. Same path
+// ACTIVE_ISKRA_ROOT — the canonical mutable Iskra install. Same path
 // install.ps1 / install.sh use, so a desktop-only user and a CLI-only user end
 // up with identical layouts and can share one install.
-const ACTIVE_HERMES_ROOT = path.join(HERMES_HOME, 'hermes-agent')
-setNoConsoleGitRoots([!IS_PACKAGED ? SOURCE_REPO_ROOT : null, ACTIVE_HERMES_ROOT])
+const ACTIVE_ISKRA_ROOT = path.join(ISKRA_HOME, 'iskra-agent')
+setNoConsoleGitRoots([!IS_PACKAGED ? SOURCE_REPO_ROOT : null, ACTIVE_ISKRA_ROOT])
 // VENV_ROOT — venv lives inside the repo, exactly like install.ps1 does it.
-const VENV_ROOT = path.join(ACTIVE_HERMES_ROOT, 'venv')
+const VENV_ROOT = path.join(ACTIVE_ISKRA_ROOT, 'venv')
 // BOOTSTRAP_COMPLETE_MARKER — written by the first-launch bootstrap runner
 // (Phase 1D) after install.ps1 has completed all stages and the user has
 // finished initial configuration. Presence of this marker means the install
 // is in a known-good state and we can skip the bootstrap flow on subsequent
-// boots, going straight to `resolveHermesBackend()`. Missing or stale marker
+// boots, going straight to `resolveIskraBackend()`. Missing or stale marker
 // means we re-run the bootstrap; install.ps1's stages are idempotent so a
 // re-run on an already-good install just discovers everything in place.
 //
-// We deliberately put the marker INSIDE ACTIVE_HERMES_ROOT (not alongside)
+// We deliberately put the marker INSIDE ACTIVE_ISKRA_ROOT (not alongside)
 // so that deleting the checkout to start fresh also deletes the marker --
 // avoids the confusing "marker exists but checkout is gone" state.
-const BOOTSTRAP_COMPLETE_MARKER = path.join(ACTIVE_HERMES_ROOT, '.hermes-bootstrap-complete')
+const BOOTSTRAP_COMPLETE_MARKER = path.join(ACTIVE_ISKRA_ROOT, '.iskra-bootstrap-complete')
 const BOOTSTRAP_MARKER_SCHEMA_VERSION = 1
 
 const DESKTOP_CONNECTION_CONFIG_PATH = path.join(app.getPath('userData'), 'connection.json')
@@ -1339,24 +1339,24 @@ const DESKTOP_MANAGED_SSH_RECOVERY_PATH = path.join(app.getPath('userData'), 'ma
 
 const { readManagedSshRecoveryRecords, persistManagedSshRecovery, markManagedSshRecoveryLaunching, recordManagedSshRecoveryAttempt, clearManagedSshRecovery } =
   createManagedSshRecoveryJournal(DESKTOP_MANAGED_SSH_RECOVERY_PATH)
-// active-profile.json records which Hermes profile the desktop launches its
-// local backend as. When set, startHermes() passes `hermes --profile <name>
-// dashboard …`, which deterministically pins HERMES_HOME (see
-// _apply_profile_override in hermes_cli/main.py) and bypasses the sticky
-// ~/.hermes/active_profile file. Unset (null) preserves the legacy behavior:
+// active-profile.json records which Iskra profile the desktop launches its
+// local backend as. When set, startIskra() passes `iskra --profile <name>
+// dashboard …`, which deterministically pins ISKRA_HOME (see
+// _apply_profile_override in iskra_cli/main.py) and bypasses the sticky
+// ~/.iskra/active_profile file. Unset (null) preserves the legacy behavior:
 // no --profile flag, so the backend honors active_profile / default.
 
-// Mirrors hermes_cli.profiles._PROFILE_ID_RE so we never hand the backend a
+// Mirrors iskra_cli.profiles._PROFILE_ID_RE so we never hand the backend a
 // value its profile resolver would reject and exit on.
 const PROFILE_NAME_RE = DESKTOP_PROFILE_NAME_RE
 // Branch we track for self-update. The GUI work has merged to main, so this
 // tracks main. User can also override at runtime via
-// hermesDesktop.updates.setBranch().
+// iskraDesktop.updates.setBranch().
 const DEFAULT_UPDATE_BRANCH = 'main'
-// desktop.log lives under HERMES_HOME/logs/ so it sits next to agent.log,
-// errors.log, gateway.log produced by hermes_logging.setup_logging — one log
+// desktop.log lives under ISKRA_HOME/logs/ so it sits next to agent.log,
+// errors.log, gateway.log produced by iskra_logging.setup_logging — one log
 // directory per user, regardless of which UI surface produced the line.
-const DESKTOP_LOG_PATH = path.join(HERMES_HOME, 'logs', 'desktop.log')
+const DESKTOP_LOG_PATH = path.join(ISKRA_HOME, 'logs', 'desktop.log')
 const DESKTOP_LOG_FLUSH_MS = 120
 const DESKTOP_LOG_BUFFER_MAX_CHARS = 64 * 1024
 // Bound desktop.log on disk. It is an append-only forensic log, so a boot loop
@@ -1385,15 +1385,15 @@ enableLinuxCrashDiagnostics(CRASH_DIAGNOSTICS, CRASH_DIAGNOSTICS_LOGS_DIR, {
   startCrashReporter: options => crashReporter.start(options)
 })
 
-const BOOT_FAKE_MODE = process.env.HERMES_DESKTOP_BOOT_FAKE === '1'
-const BOOT_FAKE_ERROR = process.env.HERMES_DESKTOP_BOOT_FAKE_ERROR || ''
+const BOOT_FAKE_MODE = process.env.ISKRA_DESKTOP_BOOT_FAKE === '1'
+const BOOT_FAKE_ERROR = process.env.ISKRA_DESKTOP_BOOT_FAKE_ERROR || ''
 // Automated teardown (Playwright's app.close(), harness scripts) quits with
 // nobody to answer a modal, so the active-work confirmation would hang the
 // caller instead of letting the process exit. Force quits set this.
-const SKIP_QUIT_CONFIRM = process.env.HERMES_DESKTOP_SKIP_QUIT_CONFIRM === '1'
+const SKIP_QUIT_CONFIRM = process.env.ISKRA_DESKTOP_SKIP_QUIT_CONFIRM === '1'
 
 const BOOT_FAKE_STEP_MS = (() => {
-  const raw = Number.parseInt(String(process.env.HERMES_DESKTOP_BOOT_FAKE_STEP_MS || ''), 10)
+  const raw = Number.parseInt(String(process.env.ISKRA_DESKTOP_BOOT_FAKE_STEP_MS || ''), 10)
 
   if (!Number.isFinite(raw) || raw <= 0) {
     return 650
@@ -1402,14 +1402,14 @@ const BOOT_FAKE_STEP_MS = (() => {
   return Math.max(120, raw)
 })()
 
-const APP_NAME: string = IDENTITY_APP_NAME || process.env.HERMES_DESKTOP_APP_NAME || 'Hermes'
+const APP_NAME: string = IDENTITY_APP_NAME || process.env.ISKRA_DESKTOP_APP_NAME || 'Iskra'
 const HUD_WINDOW_TITLE = `${APP_NAME} HUD`
 
 // Native chrome follows the band the renderer draws, from the shell choice in the shared UI
 // preferences read before the first window exists, so it is created at the right height.
 const windowChrome = createWindowChromeBands<BrowserWindow>({
   isMac: IS_MAC,
-  portal: adoptShellPreference(tryReadUiPreferences(uiPreferencesPath(uiPreferencesRoot(HERMES_HOME)))?.values),
+  portal: adoptShellPreference(tryReadUiPreferences(uiPreferencesPath(uiPreferencesRoot(ISKRA_HOME)))?.values),
   relayout: win => {
     applyTitleBarOverlay(win, getTitleBarOverlayOptions(win))
     sendWindowStateChanged(undefined, win)
@@ -1443,7 +1443,7 @@ interface TitleBarThemeState { background?: string | null; mode?: string | null 
 // tracks the window's effective appearance and ignores `backgroundColor` —
 // so a dark-themed app on a light-mode Mac flashes a white material on every
 // new window until the renderer covers it. The renderer reports its mode via
-// 'hermes:native-theme' ('dark' | 'light' | 'system'); we pin
+// 'iskra:native-theme' ('dark' | 'light' | 'system'); we pin
 // nativeTheme.themeSource to it and persist the value so cold launches paint
 // correctly before the renderer has even loaded.
 const NATIVE_THEME_CONFIG_PATH = path.join(app.getPath('userData'), 'native-theme.json')
@@ -1768,17 +1768,17 @@ Menu.setApplicationMenu(null)
 // Windows toast notifications silently no-op unless an AppUserModelID is set:
 // `new Notification().show()` returns without error and nothing appears. The
 // AUMID must match the installed Start Menu shortcut's AUMID, which
-// electron-builder derives from the build `appId` (com.nousresearch.hermes) —
+// electron-builder derives from the build `appId` (com.nousresearch.iskra) —
 // keep this string in sync with package.json `build.appId`. macOS/Linux don't
 // need this, so gate it on Windows. (Fixes: desktop approval/turn notifications
 // never firing on Windows.)
 if (IS_WINDOWS) {
-  app.setAppUserModelId(IDENTITY_APP_NAME ? PRODUCT_IDENTITY.appId : 'com.nousresearch.hermes')
+  app.setAppUserModelId(IDENTITY_APP_NAME ? PRODUCT_IDENTITY.appId : 'com.nousresearch.iskra')
 }
 
-// Seed the native About panel with the best-known Hermes version. This is
+// Seed the native About panel with the best-known Iskra version. This is
 // refreshed on every open via showAboutPanelFresh, so an in-place
-// `hermes update` mid-session is reflected without an app restart; the seed
+// `iskra update` mid-session is reflected without an app restart; the seed
 // covers the first open and any non-menu invocation path. Never seed empty:
 // an empty applicationVersion falls back to the bundle version, which is the
 // 0.0.0 placeholder on local builds (#124581).
@@ -1892,20 +1892,20 @@ const backendDialClaims = new BackendDialClaims()
 let softRehomeInProgress = false
 // Cached connection DESCRIPTORS for every non-primary (connectionId, profile)
 // scope the app has dialed: canonical local gateways reached through
-// `hermes gateway ensure`, registry remotes, per-profile remote overrides.
+// `iskra gateway ensure`, registry remotes, per-profile remote overrides.
 // Never a process — the gateway owns its own lifetime; forgetting an entry only
 // forces the next ensure*() to re-dial. A user with no named profiles never
 // populates this map.
 const backendPool = new Map() // scope key -> { connectionPromise, remoteBaseUrl }
 // Escape hatch: a dedicated, private backend for this app instead of the host's.
-const ISOLATED_BACKEND = process.env.HERMES_DESKTOP_ISOLATED_BACKEND === '1'
+const ISOLATED_BACKEND = process.env.ISKRA_DESKTOP_ISOLATED_BACKEND === '1'
 const profileDeletionGate = new ProfileDeletionGate()
 let macGuardResult: MacApplicationsGuardResult | null = null
 
 // rememberLog() state. Declared before any top-level caller that logs during
 // module evaluation; declaring these later crashed launch with `undefined.push`
 // in the packaged build (esbuild lowers the TDZ to undefined instead of throwing).
-const hermesLog: string[] = []
+const iskraLog: string[] = []
 let desktopLogBuffer = ''
 let desktopLogFlushTimer: ReturnType<typeof setTimeout> | null = null
 let desktopLogFlushPromise = Promise.resolve()
@@ -1913,7 +1913,7 @@ let desktopLogFlushPromise = Promise.resolve()
 // Land a spawn failure in desktop.log.
 function logPoolSpawnFailure(label: string, error: unknown): void {
   rememberLog(
-    `Hermes backend for profile ${label} failed to start: ${error instanceof Error ? error.message : String(error)}`
+    `Iskra backend for profile ${label} failed to start: ${error instanceof Error ? error.message : String(error)}`
   )
 }
 
@@ -1928,13 +1928,13 @@ const RENDERER_RELOAD_WINDOW_MS = 60_000
 const RENDERER_RELOAD_MAX = 3
 const rendererReloadTimesRef: { current: number[] } = { current: [] }
 // Latched bootstrap failure: when the first-launch install fails, we hold
-// onto the error so subsequent startHermes() calls (e.g. the renderer's
+// onto the error so subsequent startIskra() calls (e.g. the renderer's
 // ensureGatewayOpen retrying after the WS won't open) return the same error
 // instead of re-running install.ps1 in a hot loop. Cleared explicitly by
 // the renderer's "Reload and retry" path or by quitting the app.
 let bootstrapFailure: (Error & { logPath?: string | null }) | null = null
 // Latched non-bootstrap backend spawn failure — stops getConnection() from
-// respawning hermes serve backend children in a tight loop while boot is broken.
+// respawning iskra serve backend children in a tight loop while boot is broken.
 let backendStartFailure: Error | null = null
 // Latched CONFIRMED remote reauth failure. Remote failures deliberately do not
 // latch via backendStartFailure (they're usually transient and must stay
@@ -1965,7 +1965,7 @@ let connectionConfigCache: DesktopConnectionConfigCache | null = null
 let connectionConfigCacheMtime: number | null = null
 
 const gatewayConnectionsStore = createDesktopGatewayConnectionsStore({
-  root: uiPreferencesRoot(HERMES_HOME),
+  root: uiPreferencesRoot(ISKRA_HOME),
   userData: app.getPath('userData'),
   readV1Config: () => readDesktopConnectionConfig(),
   decrypt: secret => decryptDesktopSecret(secret),
@@ -1983,7 +1983,7 @@ let bootProgressState = {
   errorKind: null as null | string,
   fakeMode: BOOT_FAKE_MODE,
   isCloudBackendDown: false,
-  message: 'Waiting to start Hermes backend',
+  message: 'Waiting to start Iskra backend',
   phase: 'idle',
   progress: 0,
   retryable: false,
@@ -2128,10 +2128,10 @@ function rememberLog(chunk) {
   // at the same moment.  Local time, same shape as agent.log/gui.log.
   const stamp = formatLogStamp(new Date())
   const lines = text.split(/\r?\n/).map(line => formatDesktopLogLine(line, stamp))
-  hermesLog.push(...lines)
+  iskraLog.push(...lines)
 
-  if (hermesLog.length > 300) {
-    hermesLog.splice(0, hermesLog.length - 300)
+  if (iskraLog.length > 300) {
+    iskraLog.splice(0, iskraLog.length - 300)
   }
 
   desktopLogBuffer += `${lines.join('\n')}\n`
@@ -2271,10 +2271,10 @@ async function openExternalFile(rawUrl: string) {
   }
 }
 
-// The `hermes:openExternal` route for a BARE local filesystem path — a chat
+// The `iskra:openExternal` route for a BARE local filesystem path — a chat
 // media link, a markdown href, or an artifacts-panel value carrying
 // `C:\…`, `~/…`, `/…` or a UNC path instead of a `file://` URL. `new URL()`
-// cannot express those (hermes-agent 80946): resolve through the same audited
+// cannot express those (iskra-agent 80946): resolve through the same audited
 // `resolveRequestedPathForIpc` the file route uses, then OPEN with the OS
 // handler, or reveal-in-folder for a launchable type (installer, script, app
 // bundle: the link text is agent-written) and on an open failure, with
@@ -2304,7 +2304,7 @@ async function openLocalFilesystemPath(rawPath: string): Promise<boolean> {
       return true
     }
 
-    // Include the path so "Failed to open path" is diagnosable (hermes-agent
+    // Include the path so "Failed to open path" is diagnosable (iskra-agent
     // 84361), then reveal: on Windows archive artifacts have no usable
     // association, and the reveal never re-opens so it can't loop (#53170).
     rememberLog(`[file] openPath failed: ${errorMessage}; path=${localPath}; revealing in folder instead`)
@@ -2336,7 +2336,7 @@ function broadcastOpenFailed(url: string, message: string, code?: 'missing-file'
   rememberLog(`[open-failed] ${url}: ${message}`)
 
   for (const win of BrowserWindow.getAllWindows()) {
-    win.webContents.send('hermes:external-open-failed', { url, message, ...(code ? { code } : {}) })
+    win.webContents.send('iskra:external-open-failed', { url, message, ...(code ? { code } : {}) })
   }
 }
 
@@ -2359,7 +2359,7 @@ function ensureWslWindowsFonts() {
 
   try {
     const confDir = path.join(app.getPath('home'), '.config', 'fontconfig', 'conf.d')
-    const confPath = path.join(confDir, '99-hermes-wsl-windows-fonts.conf')
+    const confPath = path.join(confDir, '99-iskra-wsl-windows-fonts.conf')
     let existing = ''
 
     try {
@@ -2412,7 +2412,7 @@ function broadcastBootProgress() {
     return
   }
 
-  webContents.send('hermes:boot-progress', bootProgressState)
+  webContents.send('iskra:boot-progress', bootProgressState)
 }
 
 // Bootstrap-event broadcast channel + state. The bootstrap runner emits a
@@ -2426,7 +2426,7 @@ function broadcastBootProgress() {
 //   - log:      bounded ring buffer of the last 200 log lines for the
 //               "Show details" affordance in the overlay
 //
-// The snapshot is queryable via the hermes:bootstrap:get IPC handler so a
+// The snapshot is queryable via the iskra:bootstrap:get IPC handler so a
 // reloaded renderer (e.g. devtools reload during dev) recovers state.
 // Bootstrap log ring: bounded buffer so a long install (npm + playwright
 // downloads can emit thousands of lines) doesn't grow unbounded in memory
@@ -2522,7 +2522,7 @@ function broadcastBootstrapEvent(ev) {
     return
   }
 
-  webContents.send('hermes:bootstrap:event', ev)
+  webContents.send('iskra:bootstrap:event', ev)
 }
 
 function getBootstrapState() {
@@ -2559,7 +2559,7 @@ function promptFirstRunSetupChoice(backend) {
     type: 'setup-choice',
     active: true,
     platform: backend.platform || process.platform,
-    activeRoot: backend.activeRoot || ACTIVE_HERMES_ROOT,
+    activeRoot: backend.activeRoot || ACTIVE_ISKRA_ROOT,
     local: backend.local || 'none',
     bundled: installShape() === 'bundled'
   })
@@ -2677,12 +2677,12 @@ async function advanceBootProgress(phase, message, progress) {
 }
 
 // --- in-app update mutual exclusion (#50238) -------------------------------
-// The Tauri updater writes HERMES_HOME/.hermes-update-in-progress for the whole
+// The Tauri updater writes ISKRA_HOME/.iskra-update-in-progress for the whole
 // duration of an `--update` run (see update.rs UpdateMarkerGuard). If the user
 // relaunches the desktop mid-update — because the window vanished with no
 // progress and looks crashed — a fresh instance must NOT spawn its own local
 // backend: that backend re-locks the venv shim, the updater's straggler cleanup
-// (`force_kill_other_hermes`, taskkill /IM hermes.exe) kills it, the launch
+// (`force_kill_other_iskra`, taskkill /IM iskra.exe) kills it, the launch
 // fails with the 45s "backend didn't come up" error, and the relaunch/kill
 // cycle loops. Instead the fresh instance parks until the update finishes, then
 // brings the backend up itself (it is the surviving instance — the updater's
@@ -2702,7 +2702,7 @@ async function advanceBootProgress(phase, message, progress) {
 function updateGateDeps(callbacks: MarkerGateCallbacks = {}) {
   return {
     hasLiveMarker: markerGateProbe(
-      { hermesHome: HERMES_HOME, isWindows: IS_WINDOWS, log: rememberLog, updateRoot: resolveUpdateRoot },
+      { iskraHome: ISKRA_HOME, isWindows: IS_WINDOWS, log: rememberLog, updateRoot: resolveUpdateRoot },
       callbacks
     ),
     isUpdateInFlight: () => updateInFlight,
@@ -2712,7 +2712,7 @@ function updateGateDeps(callbacks: MarkerGateCallbacks = {}) {
 
 // The blocked boot screen (R8 D3) every update wait publishes its hold on.
 const updateHoldScreen = createUpdateHoldScreen({
-  hermesHome: HERMES_HOME,
+  iskraHome: ISKRA_HOME,
   log: rememberLog,
   bootHold: () => bootProgressState.updateHold,
   updateBootProgress
@@ -2780,7 +2780,7 @@ async function waitForUpdateToFinish() {
 
         await advanceBootProgress(
           'backend.update-wait',
-          'An update is still running — Hermes will start automatically when it finishes. Its progress is in logs/update.log.',
+          'An update is still running — Iskra will start automatically when it finishes. Its progress is in logs/update.log.',
           12
         )
 
@@ -2789,7 +2789,7 @@ async function waitForUpdateToFinish() {
 
       await advanceBootProgress(
         'backend.update-wait',
-        'An update is finishing — Hermes will start automatically when it completes…',
+        'An update is finishing — Iskra will start automatically when it completes…',
         12
       )
     },
@@ -2802,7 +2802,7 @@ async function waitForUpdateToFinish() {
   // A detached update's result file is the only way the user learns it
   // failed: consumed once, here, where boot passes the update gate.
   parkedRun.report({
-    hermesHome: HERMES_HOME,
+    iskraHome: ISKRA_HOME,
     log: rememberLog,
     dialog,
     shell,
@@ -2834,7 +2834,7 @@ async function waitForUpdateToFinish() {
       log: rememberLog
     })
   ) {
-    await advanceBootProgress('backend.update-restart', 'Restarting Hermes to load the updated app…', 14)
+    await advanceBootProgress('backend.update-restart', 'Restarting Iskra to load the updated app…', 14)
     // Park while the scheduled exit lands so this stale build never starts a
     // backend; the failsafe below only runs if the exit somehow does not.
     await new Promise(resolve => setTimeout(resolve, BUNDLE_SWAP_RELAUNCH_FAILSAFE_MS))
@@ -2876,7 +2876,7 @@ function findOnPath(command) {
   // On Windows, try PATHEXT extensions BEFORE the bare (empty-extension) name.
   // A real command must resolve via its .exe/.cmd (Windows command-resolution
   // semantics consult PATHEXT); an extensionless file — e.g. a Git-Bash
-  // shell-script shim named `hermes` — must not shadow `hermes.cmd`/`hermes.exe`.
+  // shell-script shim named `iskra` — must not shadow `iskra.cmd`/`iskra.exe`.
   // The empty entry is kept LAST so callers that already include the extension
   // (py.exe, pwsh.exe, powershell.exe) still resolve.
   const extensions = buildPathExtCandidates(process.env.PATHEXT, IS_WINDOWS)
@@ -2898,13 +2898,13 @@ function isCommandScript(command) {
   return IS_WINDOWS && /\.(cmd|bat)$/i.test(command || '')
 }
 
-async function unwrapWindowsVenvHermesCommand(command, backendArgs) {
-  return resolveVenvHermesCommand(command, backendArgs, {
+async function unwrapWindowsVenvIskraCommand(command, backendArgs) {
+  return resolveVenvIskraCommand(command, backendArgs, {
     isWindows: IS_WINDOWS,
     isCommandScript,
     fileExists,
     directoryExists,
-    canImportHermesCli,
+    canImportIskraCli,
     getVenvPython,
     buildDesktopBackendEnv,
     resolvePath: (...segments) => path.resolve(...segments),
@@ -2959,13 +2959,13 @@ function looksLikeDesktopAppBinary(commandPath) {
   )
 }
 
-function isHermesSourceRoot(root) {
-  return directoryExists(root) && fileExists(path.join(root, 'hermes_cli', 'main.py'))
+function isIskraSourceRoot(root) {
+  return directoryExists(root) && fileExists(path.join(root, 'iskra_cli', 'main.py'))
 }
 
 async function findPythonForRoot(root: string): Promise<string | null> {
   return resolveSourcePython(root, {
-    override: process.env.HERMES_DESKTOP_PYTHON,
+    override: process.env.ISKRA_DESKTOP_PYTHON,
     isWindows: IS_WINDOWS,
     fileExists
   })
@@ -2998,7 +2998,7 @@ async function findSystemPython() {
   //      miss real Python 3.13 installs (user-reported case).
   //
   // We also restrict ourselves to Python 3.11–3.13. 3.14 is the latest
-  // CPython but several Hermes deps (notably pywinpty's Rust-built
+  // CPython but several Iskra deps (notably pywinpty's Rust-built
   // windows_x86_64_msvc crate) don't yet publish 3.14 wheels, and
   // `pip install -e .` falls back to source-build, which fails without
   // a Rust toolchain. install.ps1 sidesteps this by pinning to 3.11
@@ -3131,11 +3131,11 @@ function getVenvPython(venvRoot) {
 // This makes "no flashing windows" a property of the one backend launch rather
 // than a flag that has to be remembered at every descendant spawn site. Restoring
 // console python also restores stdout, so the backend announces its port on the
-// normal HERMES_DASHBOARD_READY stdout line and no ready-file side channel is
+// normal ISKRA_DASHBOARD_READY stdout line and no ready-file side channel is
 // needed.
 
 // resolveGitBinary — locate git.exe on Windows. A fresh installer-driven
-// install only has PortableGit under %LOCALAPPDATA%\hermes\git (never on
+// install only has PortableGit under %LOCALAPPDATA%\iskra\git (never on
 // PATH), so a bare spawn('git') ENOENTs and self-update checks fail with
 // "Couldn't check for updates". Bundled payload and PortableGit first, then UGit
 // (see ./git-binary-candidates), then standard Git-for-Windows locations,
@@ -3254,7 +3254,7 @@ function resolveGhBinary() {
   return _ghBinaryCache
 }
 
-// ─── Self-update (git-pull against the running backend's hermes root) ──────
+// ─── Self-update (git-pull against the running backend's iskra root) ──────
 
 function readDesktopUpdateConfig(): { branch: string; branchExplicit: boolean } {
   try {
@@ -3350,16 +3350,16 @@ function writeZoomState(zoomLevel) {
 }
 
 // Match the backend's source resolution but bias toward a real git checkout.
-// Dev → SOURCE_REPO_ROOT. Packaged/CLI install → ACTIVE_HERMES_ROOT.
-// HERMES_DESKTOP_HERMES_ROOT always wins so devs can pin a worktree.
+// Dev → SOURCE_REPO_ROOT. Packaged/CLI install → ACTIVE_ISKRA_ROOT.
+// ISKRA_DESKTOP_ISKRA_ROOT always wins so devs can pin a worktree.
 function resolveUpdateRoot() {
   const candidates = [
-    process.env.HERMES_DESKTOP_HERMES_ROOT && path.resolve(process.env.HERMES_DESKTOP_HERMES_ROOT),
-    !IS_PACKAGED && isHermesSourceRoot(SOURCE_REPO_ROOT) ? SOURCE_REPO_ROOT : null,
-    isHermesSourceRoot(ACTIVE_HERMES_ROOT) ? ACTIVE_HERMES_ROOT : null
+    process.env.ISKRA_DESKTOP_ISKRA_ROOT && path.resolve(process.env.ISKRA_DESKTOP_ISKRA_ROOT),
+    !IS_PACKAGED && isIskraSourceRoot(SOURCE_REPO_ROOT) ? SOURCE_REPO_ROOT : null,
+    isIskraSourceRoot(ACTIVE_ISKRA_ROOT) ? ACTIVE_ISKRA_ROOT : null
   ].filter((x): x is string => Boolean(x))
 
-  return candidates.find(isGitCheckout) || candidates[0] || ACTIVE_HERMES_ROOT
+  return candidates.find(isGitCheckout) || candidates[0] || ACTIVE_ISKRA_ROOT
 }
 
 function emitUpdateProgress(payload) {
@@ -3368,7 +3368,7 @@ function emitUpdateProgress(payload) {
   desktopMetrics.noteUpdateProgress(merged.stage)
 
   for (const window of BrowserWindow.getAllWindows()) {
-    window.webContents.send('hermes:updates:progress', merged)
+    window.webContents.send('iskra:updates:progress', merged)
   }
 }
 
@@ -3444,7 +3444,7 @@ async function createPackagedUpdateStrategy(): Promise<UpdaterStrategy | null> {
       return appInstallerMod.createAppInstallerStrategy(
         {
           app, openPath: file => shell.openPath(file), python: payload.storePython,
-          module: 'hermes_cli.windows_appinstaller_update', pythonPath: payloadPythonPath(payload),
+          module: 'iskra_cli.windows_appinstaller_update', pythonPath: payloadPythonPath(payload),
           env: process.env, channel: resolveUpdaterChannelFromStamp(), light: isLightVariant(),
           feedBaseUrl: resolveDesktopFeedBaseUrl(), identityName: PRODUCT_IDENTITY.msixAppIdWithOrg,
           resourcesPath: process.resourcesPath,
@@ -3459,7 +3459,7 @@ async function createPackagedUpdateStrategy(): Promise<UpdaterStrategy | null> {
       const payload: PayloadInfo = requireBundledPayload(mechanism)
 
       return storeMod.createStoreStrategy({
-        python: payload.storePython, module: 'hermes_cli.windows_store_update',
+        python: payload.storePython, module: 'iskra_cli.windows_store_update',
         pythonPath: payloadPythonPath(payload), env: process.env,
         windowHandle: () => (BrowserWindow.getFocusedWindow() ?? mainWindow)?.getNativeWindowHandle() ?? null,
         appVersion: app.getVersion(), teardown: teardownBundledBackend, restore: restoreBundledBackend,
@@ -3501,7 +3501,7 @@ async function resolveCheckoutUpdateStrategy(): Promise<CheckoutStrategy> {
   ])
 
   return createCheckoutStrategy({
-    hermesHome: HERMES_HOME,
+    iskraHome: ISKRA_HOME,
     isWindows: IS_WINDOWS,
     isMac: IS_MAC,
     defaultUpdateBranch: DEFAULT_UPDATE_BRANCH,
@@ -3514,7 +3514,7 @@ async function resolveCheckoutUpdateStrategy(): Promise<CheckoutStrategy> {
         python: await findPythonForRoot(updateRoot),
         git: resolveGitBinary(),
         updateRoot,
-        hermesHome: HERMES_HOME,
+        iskraHome: ISKRA_HOME,
         branchConfigPath: DESKTOP_UPDATE_CONFIG_PATH,
         force: opts.force,
         setChannel: opts.setChannel
@@ -3525,7 +3525,7 @@ async function resolveCheckoutUpdateStrategy(): Promise<CheckoutStrategy> {
 
     emitUpdateProgress,
     rememberLog,
-    startHermes,
+    startIskra,
     stopBackendsForUpdate,
     repairMacUpdaterHelper: updater => repairMacUpdaterHelper(updater, { isMac: IS_MAC, log: rememberLog }),
     preflightStateDb: async (home: string, log: (message: string) => void): Promise<void> => {
@@ -3536,7 +3536,7 @@ async function resolveCheckoutUpdateStrategy(): Promise<CheckoutStrategy> {
       // too (4de06d1dbf7b). An unreadable answer keeps the snapshot.
       if (
         !(await readPreUpdateBackupEnabled(
-          resolveHermesBackend(['config', 'get', 'updates.pre_update_backup', '--json']),
+          resolveIskraBackend(['config', 'get', 'updates.pre_update_backup', '--json']),
           home
         ))
       ) {
@@ -3550,7 +3550,7 @@ async function resolveCheckoutUpdateStrategy(): Promise<CheckoutStrategy> {
       // contract as readSourceUpdate and the hand-off script.
       const managed: boolean = directoryExists(path.join(root, 'pm'))
 
-      const launcher: string | null = managed ? resolveInstallationLauncher(root, IS_WINDOWS, HERMES_HOME) : null
+      const launcher: string | null = managed ? resolveInstallationLauncher(root, IS_WINDOWS, ISKRA_HOME) : null
 
       if (managed && !launcher) {
         const message =
@@ -3564,7 +3564,7 @@ async function resolveCheckoutUpdateStrategy(): Promise<CheckoutStrategy> {
       await preflightStateDb({
         python: managed ? null : await findPythonForRoot(root),
         launcher,
-        script: path.join(root, 'hermes_cli', 'backup_sqlite.py'),
+        script: path.join(root, 'iskra_cli', 'backup_sqlite.py'),
         home,
         log
       })
@@ -3583,7 +3583,7 @@ async function resolveCheckoutUpdateStrategy(): Promise<CheckoutStrategy> {
  * source.
  */
 function resolveDesktopFeedBaseUrl(): string {
-  return resolveFeedBaseUrl(readUpdatesFeedBaseFromConfig(path.join(HERMES_HOME, 'config.yaml')))
+  return resolveFeedBaseUrl(readUpdatesFeedBaseFromConfig(path.join(ISKRA_HOME, 'config.yaml')))
 }
 
 /** The updater channel from the baked install stamp ('canary' vs 'stable'). */
@@ -3624,7 +3624,7 @@ async function restoreBundledBackend(): Promise<void> {
   }
 
   backendStartFailure = null
-  await startHermes()
+  await startIskra()
 }
 
 // Set to true when the desktop is about to quit so a detached swap/install/
@@ -3644,22 +3644,22 @@ let quitPromptOpen = false
 let quitConfirmedWithActiveWork = false
 
 // Resolve the staged updater binary the desktop may hand an update to. On
-// Windows that binary owns ALL repo mutation — running `hermes update` +
+// Windows that binary owns ALL repo mutation — running `iskra update` +
 // rebuilding the desktop — so the desktop never touches its own bits while
 // running. macOS/Linux stage the same binary but deliberately do not use it;
 // see resolveStagedUpdaterBinary for the policy and for #74836. Returns null
 // whenever no hand-off applies; callers degrade gracefully.
 function resolveUpdaterBinary() {
-  return resolveStagedUpdaterBinary(HERMES_HOME, { fileExists, isWindows: IS_WINDOWS })
+  return resolveStagedUpdaterBinary(ISKRA_HOME, { fileExists, isWindows: IS_WINDOWS })
 }
 
-// Path to the venv shim whose lock decides whether `hermes update` can write
+// Path to the venv shim whose lock decides whether `iskra update` can write
 // fresh entry points. On Windows this is the file the running backend
-// `hermes.exe` holds open; on POSIX it's never mandatory-locked.
-function venvHermesShimPath(updateRoot) {
+// `iskra.exe` holds open; on POSIX it's never mandatory-locked.
+function venvIskraShimPath(updateRoot) {
   const venvDir = resolveVenvDir(updateRoot)
 
-  return IS_WINDOWS ? path.join(venvDir, 'Scripts', 'hermes.exe') : path.join(venvDir, 'bin', 'hermes')
+  return IS_WINDOWS ? path.join(venvDir, 'Scripts', 'iskra.exe') : path.join(venvDir, 'bin', 'iskra')
 }
 
 // Best-effort lock probe mirroring the Rust updater's is_locked(): a running
@@ -3692,10 +3692,10 @@ function isShimLocked(shimPath) {
   }
 }
 
-// Kill only Hermes-OWNED venv daemons (the memory plugin's hindsight daemon:
+// Kill only Iskra-OWNED venv daemons (the memory plugin's hindsight daemon:
 // exe under venv\Scripts AND cmdline referencing hindsight_api.main). The
 // daemon is spawned DETACHED, so it outlives the backend tree-kill and keeps
-// venv files mapped. External holders (a user terminal running `hermes`,
+// venv files mapped. External holders (a user terminal running `iskra`,
 // unrelated scripts) are NOT killed. The uninstall lock probe refuses a
 // held installation. Selection lives in the pure
 // venv-holder-select module (ordinal path-prefix, no PowerShell -like
@@ -3716,7 +3716,7 @@ function scanWindowsProcesses(): Array<{ ProcessId?: unknown; ExecutablePath?: s
   return Array.isArray(parsed) ? parsed : [parsed]
 }
 
-function killHermesOwnedVenvDaemons(updateRoot) {
+function killIskraOwnedVenvDaemons(updateRoot) {
   if (!IS_WINDOWS) {
     return
   }
@@ -3726,7 +3726,7 @@ function killHermesOwnedVenvDaemons(updateRoot) {
   let holders: ReturnType<typeof scanWindowsProcesses> = []
 
   try {
-    holders = scanWindowsProcesses().filter(p => isHermesOwnedVenvDaemon(p?.ExecutablePath, p?.CommandLine, scriptsDir))
+    holders = scanWindowsProcesses().filter(p => isIskraOwnedVenvDaemon(p?.ExecutablePath, p?.CommandLine, scriptsDir))
   } catch {
     // Best-effort: the uninstall lock probe remains the backstop.
     return
@@ -3736,7 +3736,7 @@ function killHermesOwnedVenvDaemons(updateRoot) {
     const pid = Number(holder?.ProcessId)
 
     if (Number.isInteger(pid) && pid > 0) {
-      rememberLog(`[updates] stopping Hermes-owned venv daemon (hindsight) PID ${pid} before hand-off`)
+      rememberLog(`[updates] stopping Iskra-owned venv daemon (hindsight) PID ${pid} before hand-off`)
 
       try {
         forceKillProcessTree(pid)
@@ -3749,12 +3749,12 @@ function killHermesOwnedVenvDaemons(updateRoot) {
   }
 }
 
-// Kill EXTERNAL Hermes processes that hold this install's venv shim (#62311):
+// Kill EXTERNAL Iskra processes that hold this install's venv shim (#62311):
 // the gateway Startup item and dashboard Scheduled Task are launched outside
 // this app (Task Scheduler / autostart), so the backend teardown above never
 // sees them — yet they map venv files and made every update hand-off abort
 // with "venv shim still locked". Selection is deliberately narrow
-// (isExternalVenvHolder: exe under venv\Scripts AND unambiguously a Hermes
+// (isExternalVenvHolder: exe under venv\Scripts AND unambiguously a Iskra
 // program) — unrelated processes that merely mention the install root or use
 // the venv interpreter for their own scripts are never killed; the shim-lock
 // probe still aborts the hand-off for those. Called before the release gate
@@ -3781,7 +3781,7 @@ function killExternalVenvHolders(updateRoot) {
 
     if (Number.isInteger(pid) && pid > 0) {
       rememberLog(
-        `[updates] stopping external Hermes venv holder (autostart gateway/dashboard) PID ${pid} before hand-off`
+        `[updates] stopping external Iskra venv holder (autostart gateway/dashboard) PID ${pid} before hand-off`
       )
 
       try {
@@ -3794,8 +3794,8 @@ function killExternalVenvHolders(updateRoot) {
 }
 
 // Force-kill the entire process TREE rooted at each PID. Node's child.kill()
-// only signals the direct child, so on Windows a backend `hermes.exe` that
-// spawned its own grandchildren (a `hermes` REPL, a pty terminal session, the
+// only signals the direct child, so on Windows a backend `iskra.exe` that
+// spawned its own grandchildren (a `iskra` REPL, a pty terminal session, the
 // gateway) would survive and keep the venv shim locked. taskkill /T /F reaps
 // the whole tree synchronously. The command is not widened: one owned PID,
 // /T /F, nothing else. Failures propagate — close/stop must not discard them.
@@ -3844,8 +3844,8 @@ function holderPidsFromLockFile(lockPath: string): Pick<RuntimeLock, 'holderPids
 }
 
 function collectCloseStopLocks(): RuntimeLock[] {
-  const roots = [HERMES_HOME]
-  const profilesRoot = path.join(HERMES_HOME, 'profiles')
+  const roots = [ISKRA_HOME]
+  const profilesRoot = path.join(ISKRA_HOME, 'profiles')
 
   try {
     for (const name of fs.readdirSync(profilesRoot)) {
@@ -4130,7 +4130,7 @@ function reapOrphanedBackendsOnce() {
 
 // Stop app-owned Windows backends before replacing application outputs.
 // PM generations can retain live readers. Gateway draining/restart belongs to
-// `hermes update`; neither venv scans nor a second fleet stop belong here.
+// `iskra update`; neither venv scans nor a second fleet stop belong here.
 async function stopBackendsForUpdate(): Promise<void> {
   closeGatewayTicketBridges()
 
@@ -4148,18 +4148,18 @@ async function releaseBackendLock(updateRoot: string, tag: string): Promise<{ un
     return { unlocked: true }
   }
 
-  const hermesProcess = backendConnectionState.getProcess()
+  const iskraProcess = backendConnectionState.getProcess()
 
   // Seed the release gate with every PID we are about to signal (the
   // supervised primary backend, when one exists). The gate waits for these to
   // actually LEAVE the process table, not just for the shim to unlock — the
-  // shim probe only covers venv\Scripts\hermes.exe, but the backend is
-  // `python.exe -m hermes_cli.main serve`, which need not hold the shim at all
+  // shim probe only covers venv\Scripts\iskra.exe, but the backend is
+  // `python.exe -m iskra_cli.main serve`, which need not hold the shim at all
   // (#74805 first-attempt race).
   const initialPids: number[] = []
 
-  if (hermesProcess && hermesProcess.pid !== undefined && Number.isInteger(hermesProcess.pid)) {
-    initialPids.push(hermesProcess.pid)
+  if (iskraProcess && iskraProcess.pid !== undefined && Number.isInteger(iskraProcess.pid)) {
+    initialPids.push(iskraProcess.pid)
   }
 
   // No backend comes back after an uninstall: stay silent, like a quit.
@@ -4167,22 +4167,22 @@ async function releaseBackendLock(updateRoot: string, tag: string): Promise<{ un
 
   // Uninstall deletes the whole runtime. Drain separately-running gateways
   // through the CLI, rather than targeting a gateway worker by PID.
-  stopGatewayBeforeUpdate(venvHermesShimPath(updateRoot), HERMES_HOME)
+  stopGatewayBeforeUpdate(venvIskraShimPath(updateRoot), ISKRA_HOME)
 
-  // Reap Hermes-OWNED venv daemons the tree-kill above cannot reach: the
+  // Reap Iskra-OWNED venv daemons the tree-kill above cannot reach: the
   // memory plugin's hindsight daemon is spawned DETACHED (it outlives the
   // backend) yet runs off venv\Scripts\pythonw.exe, keeping venv files
   // mapped past the backend teardown (#75477/#75478). Narrowly scoped
   // (venv-holder-select) — external holders are never killed here.
-  killHermesOwnedVenvDaemons(updateRoot)
+  killIskraOwnedVenvDaemons(updateRoot)
 
-  // External autostart Hermes processes (gateway Startup item, dashboard
+  // External autostart Iskra processes (gateway Startup item, dashboard
   // Scheduled Task) also hold the venv shim and are invisible to the backend
   // teardown (#62311). Kill them before the gate AND re-scan inside each gate
   // pass, so a respawning holder loses the race instead of the update.
   killExternalVenvHolders(updateRoot)
 
-  const shim = venvHermesShimPath(updateRoot)
+  const shim = venvIskraShimPath(updateRoot)
 
   const gate = await waitForBackendRelease(
     initialPids,
@@ -4195,10 +4195,10 @@ async function releaseBackendLock(updateRoot: string, tag: string): Promise<{ un
         killExternalVenvHolders(updateRoot)
         const stragglers: number[] = []
 
-        const currentHermesProcess = backendConnectionState.getProcess()
+        const currentIskraProcess = backendConnectionState.getProcess()
 
-        if (currentHermesProcess && currentHermesProcess.pid !== undefined && Number.isInteger(currentHermesProcess.pid)) {
-          stragglers.push(currentHermesProcess.pid)
+        if (currentIskraProcess && currentIskraProcess.pid !== undefined && Number.isInteger(currentIskraProcess.pid)) {
+          stragglers.push(currentIskraProcess.pid)
         }
 
         return stragglers
@@ -4239,8 +4239,8 @@ async function releaseBackendLock(updateRoot: string, tag: string): Promise<{ un
 //
 // The desktop is a pure consumer: it does NOT git pull / pip install / rebuild
 // itself (the old open-coded git dance lived here and drifted from
-// `hermes update`). Instead we spawn the staged Hermes-Setup binary with
-// --update and quit, so it can run `hermes update` (which refuses while we
+// `iskra update`). Instead we spawn the staged Iskra-Setup binary with
+// --update and quit, so it can run `iskra update` (which refuses while we
 // hold the venv shim) and rebuild the desktop with our exe already gone.
 //
 // Detection (checkUpdates / commit changelog / "N behind") stays in the UI;
@@ -4284,7 +4284,7 @@ async function handOffWindowsBootstrapRecovery(reason) {
     return false
   }
 
-  // A bundled install does not own %LOCALAPPDATA%\hermes — the updater
+  // A bundled install does not own %LOCALAPPDATA%\iskra — the updater
   // would try to heal a tree the app never created. The payload IS the
   // runtime; recovery means reinstalling the app, not spawning the
   // updater. (ensureRuntime's bundled guard also short-circuits before
@@ -4301,7 +4301,7 @@ async function handOffWindowsBootstrapRecovery(reason) {
     return false
   }
 
-  const handoffConflict = await updateHandoffConflict(HERMES_HOME)
+  const handoffConflict = await updateHandoffConflict(ISKRA_HOME)
 
   if (handoffConflict) {
     // Same hazard as applyUpdates (#75778): a live foreign updater already
@@ -4330,11 +4330,11 @@ async function handOffWindowsBootstrapRecovery(reason) {
   await stopBackendsForUpdate()
 
   const child = spawnUpdaterProcess(updater, updaterArgs, {
-    cwd: HERMES_HOME,
+    cwd: ISKRA_HOME,
     env: {
       ...process.env,
-      HERMES_HOME,
-      HERMES_INSTALL_ROOT: updateRoot
+      ISKRA_HOME,
+      ISKRA_INSTALL_ROOT: updateRoot
     },
     detached: true,
     stdio: 'ignore'
@@ -4349,7 +4349,7 @@ async function handOffWindowsBootstrapRecovery(reason) {
   // Exclusive create only (A7 rule 3): over any existing marker the pre-write
   // is skipped — the staged updater claims (and reclaims) for itself.
   if (child.pid !== undefined && Number.isInteger(child.pid) && stagedUpdaterSupportsPrewrittenMarker(updater)) {
-    const prewrite = await writeUpdateMarker(HERMES_HOME, child.pid)
+    const prewrite = await writeUpdateMarker(ISKRA_HOME, child.pid)
 
     if (!prewrite.ok) {
       rememberLog(`[bootstrap] skipping marker pre-write: ${describeSkippedPrewrite(prewrite)}`)
@@ -4391,8 +4391,8 @@ async function handOffWindowsBootstrapRecovery(reason) {
 
 // macOS/Linux update hand-off: spawn the repo-owned posix orchestrator
 // (scripts/desktop-update/posix.sh) detached and QUIT. The script waits us
-// out, runs `hermes update`, swaps/relaunches the app bundle, and writes
-// .hermes-update-result.json for the relaunched Desktop to surface. It shows
+// out, runs `iskra update`, swaps/relaunches the app bundle, and writes
+// .iskra-update-result.json for the relaunched Desktop to surface. It shows
 // its own tiny shim window (or nothing, headless) — this process only needs
 // to leave. Checkouts that predate the script get the manual card once.
 function readJson(filePath) {
@@ -4421,18 +4421,18 @@ function readBootstrapMarker() {
   return readJson(BOOTSTRAP_COMPLETE_MARKER)
 }
 
-// Marker-independent: is the canonical install at ACTIVE_HERMES_ROOT actually
+// Marker-independent: is the canonical install at ACTIVE_ISKRA_ROOT actually
 // runnable right now? A complete CLI install (`install.sh --include-desktop`)
 // or a DMG launch over a prior CLI install satisfies this WITHOUT the desktop
 // ever having written the bootstrap marker -- so we must be able to recognise
 // "already installed" off the filesystem alone, not just the marker.
 async function isSourceRuntimeUsable(root: string): Promise<boolean> {
-  return (await resolveSourceInstallationBackend(root, [], { hermesHome: HERMES_HOME })) !== null
+  return (await resolveSourceInstallationBackend(root, [], { iskraHome: ISKRA_HOME })) !== null
 }
 
 function activeRuntimeState(backend: SourceBackend | null): ActiveRuntimeState {
   // We DELIBERATELY do NOT verify that the checkout is currently at the
-  // pinned commit -- users update via the in-app update path or `hermes
+  // pinned commit -- users update via the in-app update path or `iskra
   // update`, which moves HEAD legitimately. The marker only attests "a
   // desktop-managed bootstrap ran here at least once"; runtime usability is
   // what decides whether we can actually launch.
@@ -4451,11 +4451,11 @@ function activeRuntimeState(backend: SourceBackend | null): ActiveRuntimeState {
 }
 
 /** Read the checkout-owned install stamp in the canonical runtime root
- *  (`ACTIVE_HERMES_ROOT/install-stamp.json`), written by the Python
+ *  (`ACTIVE_ISKRA_ROOT/install-stamp.json`), written by the Python
  *  completion tail. Returns null when absent or unreadable. */
 function readCanonicalInstallStamp() {
   try {
-    const raw = fs.readFileSync(path.join(ACTIVE_HERMES_ROOT, 'install-stamp.json'), 'utf8')
+    const raw = fs.readFileSync(path.join(ACTIVE_ISKRA_ROOT, 'install-stamp.json'), 'utf8')
     const parsed = JSON.parse(raw)
 
     if (parsed && typeof parsed === 'object' && typeof parsed.source === 'string') {
@@ -4482,7 +4482,7 @@ function writeBootstrapMarker(payload) {
   writeFileAtomic(BOOTSTRAP_COMPLETE_MARKER, JSON.stringify(merged, null, 2) + '\n', 'utf8')
 
   // The checkout's own install stamp is written by the Python completion tail
-  // (hermes_cli/source_completion.py) during the products stage, from the
+  // (iskra_cli/source_completion.py) during the products stage, from the
   // checkout itself. The desktop never synthesizes it: the checkout is the
   // authority for its runtime identity, and a desktop-written copy would
   // clobber the completion tail's richer provenance.
@@ -4491,7 +4491,7 @@ function writeBootstrapMarker(payload) {
 }
 
 function resolveWebDist() {
-  const override = process.env.HERMES_DESKTOP_WEB_DIST
+  const override = process.env.ISKRA_DESKTOP_WEB_DIST
 
   if (override && directoryExists(path.resolve(override))) {
     return path.resolve(override)
@@ -4516,7 +4516,7 @@ function resolveWebDist() {
     rememberLog(
       `[web-dist] dashboard frontend dir resolved to an asar-internal path that ` +
         `is not a real directory: ${fallback}. Static routes will 404. ` +
-        `Ensure dist/** is unpacked (asarUnpack) or set HERMES_DESKTOP_WEB_DIST.`
+        `Ensure dist/** is unpacked (asarUnpack) or set ISKRA_DESKTOP_WEB_DIST.`
     )
   }
 
@@ -4584,7 +4584,7 @@ function resolveRendererIndexWithMissing(): { index: string; missing: string[] }
     rememberLog(
       `[renderer] every renderer bundle is incomplete (${present.join(', ')}). ` +
         `The last update replaced the app while its files were locked. ` +
-        `Repair with: hermes desktop --force-build`
+        `Repair with: iskra desktop --force-build`
     )
 
     // present[0]'s own list, captured on the first loop iteration — never the
@@ -4598,7 +4598,7 @@ function resolveRendererIndexWithMissing(): { index: string; missing: string[] }
   rememberLog(
     `[renderer] index.html not found — the desktop app was packaged without a ` +
       `renderer bundle. Tried: ${candidates.join(', ')}. ` +
-      `Rebuild with: hermes desktop --force-build`
+      `Rebuild with: iskra desktop --force-build`
   )
 
   return { index: candidates[0], missing: [] }
@@ -4629,9 +4629,9 @@ function isPackagedInstallPath(dir) {
   })
 }
 
-function resolveHermesCwd() {
+function resolveIskraCwd() {
   // In a packaged build, `process.cwd()` resolves to the install root (e.g.
-  // `…/win-unpacked` on Windows or `/Applications/Hermes.app/Contents/...`
+  // `…/win-unpacked` on Windows or `/Applications/Iskra.app/Contents/...`
   // on macOS). Sessions spawned there leave files inside the app bundle
   // and bewilder users when "where did my files go?" is the install dir.
   // The user-configurable default project directory wins over everything,
@@ -4639,7 +4639,7 @@ function resolveHermesCwd() {
   // real directory), then the home dir.
   const candidates = [
     readDefaultProjectDir(),
-    process.env.HERMES_DESKTOP_CWD,
+    process.env.ISKRA_DESKTOP_CWD,
     IS_PACKAGED ? null : process.env.INIT_CWD,
     IS_PACKAGED ? null : process.cwd(),
     !IS_PACKAGED ? SOURCE_REPO_ROOT : null,
@@ -4669,7 +4669,7 @@ function sanitizeWorkspaceCwd(cwd) {
   const trimmed = typeof cwd === 'string' ? cwd.trim() : ''
 
   if (!trimmed || isPackagedInstallPath(trimmed)) {
-    return { cwd: resolveHermesCwd(), sanitized: Boolean(trimmed) }
+    return { cwd: resolveIskraCwd(), sanitized: Boolean(trimmed) }
   }
 
   try {
@@ -4682,7 +4682,7 @@ function sanitizeWorkspaceCwd(cwd) {
     // Fall through to the resolved default.
   }
 
-  return { cwd: resolveHermesCwd(), sanitized: Boolean(trimmed) }
+  return { cwd: resolveIskraCwd(), sanitized: Boolean(trimmed) }
 }
 
 // Persisted "Default project directory" — surfaced as a setting in the
@@ -4729,9 +4729,9 @@ function writeDefaultProjectDir(dir) {
 
 const installedRuntimeGate = createInstalledRuntimeGate(process.env, rememberLog)
 // Boot rungs fall through to the first-run install card, so a timed-out probe is "unknown", not "absent" (#79087).
-const BOOT_RUNG_PROBE = { hermesHome: HERMES_HOME, onProbeTimeout: 'accept', log: rememberLog } as const
+const BOOT_RUNG_PROBE = { iskraHome: ISKRA_HOME, onProbeTimeout: 'accept', log: rememberLog } as const
 
-async function resolveHermesBackend(backendArgs: string[], progress?: typeof advanceBootProgress): Promise<ResolvedHermesBackend> {
+async function resolveIskraBackend(backendArgs: string[], progress?: typeof advanceBootProgress): Promise<ResolvedIskraBackend> {
   const payload = await runnableBundledPayload(rememberLog, progress)
 
   if (payload) {
@@ -4744,7 +4744,7 @@ async function resolveHermesBackend(backendArgs: string[], progress?: typeof adv
       label: `bundled payload at ${payload.root}`,
       command: payload.shim,
       args: [...backendArgs],
-      env: { ...buildDesktopBackendEnv(), HERMES_RUNTIME_DIR: payload.toolsDir },
+      env: { ...buildDesktopBackendEnv(), ISKRA_RUNTIME_DIR: payload.toolsDir },
       ...payloadTicketRuntime(payload),
       root: payload.repoDir,
       bootstrap: false,
@@ -4753,12 +4753,12 @@ async function resolveHermesBackend(backendArgs: string[], progress?: typeof adv
     }
   }
 
-  // 1. Explicit override -- HERMES_DESKTOP_HERMES_ROOT points at a developer
+  // 1. Explicit override -- ISKRA_DESKTOP_ISKRA_ROOT points at a developer
   //    checkout. Honour it as-is (no bootstrap; the user is driving).
   const overrideRoot: string | undefined =
-    process.env.HERMES_DESKTOP_HERMES_ROOT && path.resolve(process.env.HERMES_DESKTOP_HERMES_ROOT)
+    process.env.ISKRA_DESKTOP_ISKRA_ROOT && path.resolve(process.env.ISKRA_DESKTOP_ISKRA_ROOT)
 
-  if (overrideRoot && isHermesSourceRoot(overrideRoot)) {
+  if (overrideRoot && isIskraSourceRoot(overrideRoot)) {
     const backend: SourceBackend | null = createSourcePythonBackend(
       overrideRoot,
       await findPythonForRoot(overrideRoot),
@@ -4772,9 +4772,9 @@ async function resolveHermesBackend(backendArgs: string[], progress?: typeof adv
 
   // 2. Development source -- when running `pnpm run dev` from a checkout, the
   //    cloned repo at SOURCE_REPO_ROOT takes precedence over ACTIVE and any
-  //    installed `hermes` on PATH so local Python edits are actually exercised.
-  //    (In dev with no checkout, SOURCE_REPO_ROOT won't pass isHermesSourceRoot.)
-  if (!IS_PACKAGED && isHermesSourceRoot(SOURCE_REPO_ROOT)) {
+  //    installed `iskra` on PATH so local Python edits are actually exercised.
+  //    (In dev with no checkout, SOURCE_REPO_ROOT won't pass isIskraSourceRoot.)
+  if (!IS_PACKAGED && isIskraSourceRoot(SOURCE_REPO_ROOT)) {
     const backend: SourceBackend | null = createSourcePythonBackend(
       SOURCE_REPO_ROOT,
       await findPythonForRoot(SOURCE_REPO_ROOT),
@@ -4786,72 +4786,72 @@ async function resolveHermesBackend(backendArgs: string[], progress?: typeof adv
     }
   }
 
-  // 3. HERMES_DESKTOP_HERMES — an explicit deployment override (the Nix wrapper), not a PATH
+  // 3. ISKRA_DESKTOP_ISKRA — an explicit deployment override (the Nix wrapper), not a PATH
   //    candidate; the pinned backend is the only valid runtime there. Resolve it before any
   //    mutable install (older release, other Python env). It carries the root its launcher reports.
-  const hermesOverride: string | undefined = process.env.HERMES_DESKTOP_HERMES
-  let hermesCommand: string | null = null
+  const iskraOverride: string | undefined = process.env.ISKRA_DESKTOP_ISKRA
+  let iskraCommand: string | null = null
 
-  if (hermesOverride) {
-    const resolvedOverride: string | null = findOnPath(hermesOverride)
+  if (iskraOverride) {
+    const resolvedOverride: string | null = findOnPath(iskraOverride)
 
     if (resolvedOverride) {
-      hermesCommand = resolvedOverride
-    } else if (!isWindowsBinaryPathInWsl(hermesOverride, { isWsl: IS_WSL })) {
-      hermesCommand = hermesOverride
+      iskraCommand = resolvedOverride
+    } else if (!isWindowsBinaryPathInWsl(iskraOverride, { isWsl: IS_WSL })) {
+      iskraCommand = iskraOverride
     } else {
-      rememberLog(`Ignoring Windows Hermes override under WSL: ${hermesOverride}`)
+      rememberLog(`Ignoring Windows Iskra override under WSL: ${iskraOverride}`)
     }
 
-    if (hermesCommand) {
-      if (looksLikeDesktopAppBinary(hermesCommand)) {
-        rememberLog(`Ignoring desktop app executable on PATH while resolving Hermes CLI: ${hermesCommand}`)
-        hermesCommand = null
+    if (iskraCommand) {
+      if (looksLikeDesktopAppBinary(iskraCommand)) {
+        rememberLog(`Ignoring desktop app executable on PATH while resolving Iskra CLI: ${iskraCommand}`)
+        iskraCommand = null
       } else {
-        const unwrapped: Awaited<ReturnType<typeof unwrapWindowsVenvHermesCommand>> =
-          await unwrapWindowsVenvHermesCommand(hermesCommand, backendArgs)
+        const unwrapped: Awaited<ReturnType<typeof unwrapWindowsVenvIskraCommand>> =
+          await unwrapWindowsVenvIskraCommand(iskraCommand, backendArgs)
 
         if (unwrapped) {
           return unwrapped
         }
 
-        const shellForProbe: boolean = isCommandScript(hermesCommand)
+        const shellForProbe: boolean = isCommandScript(iskraCommand)
 
         if (
-          shouldTrustHermesOverride(hermesOverride) ||
-          (await verifyHermesCli(hermesCommand, { shell: shellForProbe }))
+          shouldTrustIskraOverride(iskraOverride) ||
+          (await verifyIskraCli(iskraCommand, { shell: shellForProbe }))
         ) {
           return {
-            label: `existing Hermes CLI at ${hermesCommand}`,
-            command: hermesCommand,
+            label: `existing Iskra CLI at ${iskraCommand}`,
+            command: iskraCommand,
             args: backendArgs,
             bootstrap: false,
             env: {},
             kind: 'command',
             shell: shellForProbe,
-            local: 'installed', root: await launcherInstallRoot(hermesCommand) // ticket minting needs it (#138774)
+            local: 'installed', root: await launcherInstallRoot(iskraCommand) // ticket minting needs it (#138774)
           }
         }
 
         rememberLog(
-          `Ignoring existing Hermes CLI at ${hermesCommand}: --version probe failed; falling through to bootstrap.`
+          `Ignoring existing Iskra CLI at ${iskraCommand}: --version probe failed; falling through to bootstrap.`
         )
       }
     }
   }
 
-  // 4. ACTIVE_HERMES_ROOT — the canonical install at
-  //    %LOCALAPPDATA%\\hermes\\hermes-agent (Windows) or ~/.hermes/hermes-agent.
+  // 4. ACTIVE_ISKRA_ROOT — the canonical install at
+  //    %LOCALAPPDATA%\\iskra\\iskra-agent (Windows) or ~/.iskra/iskra-agent.
   //    A valid bootstrap marker proves Desktop finished the first-run install
   //    flow, but marker provenance is NOT the same thing as runtime usability:
   //    the CLI can publish the same installation launcher, and older desktop
   //    builds could leave a healthy install behind without the marker. If the
   //    active runtime is usable, launch it directly; only fall through to
   //    bootstrap when the runtime itself is unusable.
-  //    HERMES_DESKTOP_IGNORE_EXISTING=1 skips this rung (see backend-resolution).
+  //    ISKRA_DESKTOP_IGNORE_EXISTING=1 skips this rung (see backend-resolution).
   //    Repair bypasses this runtime anyway, so a timeout must not refuse its way to the installer.
-  const activeBackend: SourceBackend | null = await installedRuntimeGate.resolve(ACTIVE_HERMES_ROOT, () =>
-    resolveSourceInstallationBackend(ACTIVE_HERMES_ROOT, backendArgs, bootstrapRepairRequested ? { hermesHome: HERMES_HOME } : BOOT_RUNG_PROBE)
+  const activeBackend: SourceBackend | null = await installedRuntimeGate.resolve(ACTIVE_ISKRA_ROOT, () =>
+    resolveSourceInstallationBackend(ACTIVE_ISKRA_ROOT, backendArgs, bootstrapRepairRequested ? { iskraHome: ISKRA_HOME } : BOOT_RUNG_PROBE)
   )
 
   const activeRuntime: ActiveRuntimeState = activeRuntimeState(activeBackend)
@@ -4859,7 +4859,7 @@ async function resolveHermesBackend(backendArgs: string[], progress?: typeof adv
   if (activeBackend && !bootstrapRepairRequested) {
     if (!activeRuntime.hasValidMarker) {
       rememberLog(
-        `[bootstrap] Active Hermes runtime at ${ACTIVE_HERMES_ROOT} is usable but the bootstrap marker is missing or stale; skipping first-run bootstrap.`
+        `[bootstrap] Active Iskra runtime at ${ACTIVE_ISKRA_ROOT} is usable but the bootstrap marker is missing or stale; skipping first-run bootstrap.`
       )
     }
 
@@ -4871,8 +4871,8 @@ async function resolveHermesBackend(backendArgs: string[], progress?: typeof adv
   } else {
     // 5. A source install a launcher published at a fixed user-bin location (backend-resolution).
     const userBackend: SourceBackend | null = await resolvePublishedLauncherInstall(installedRuntimeGate, backendArgs, {
-      activeRoot: ACTIVE_HERMES_ROOT,
-      hermesHome: HERMES_HOME,
+      activeRoot: ACTIVE_ISKRA_ROOT,
+      iskraHome: ISKRA_HOME,
       isWindows: IS_WINDOWS,
       log: rememberLog
     })
@@ -4889,19 +4889,19 @@ async function resolveHermesBackend(backendArgs: string[], progress?: typeof adv
   //    explaining what's missing.
   //
   //    We deliberately do NOT throw here -- throwing inside
-  //    resolveHermesBackend was the old "no payload" path and forced the
+  //    resolveIskraBackend was the old "no payload" path and forced the
   //    user into a dead end. With the bootstrap protocol, "no install yet"
   //    is a recoverable state the GUI can drive through.
   return {
     kind: 'bootstrap-needed',
-    label: 'Hermes Agent not installed yet; bootstrap required',
+    label: 'Iskra Agent not installed yet; bootstrap required',
     command: null,
     args: backendArgs,
     bootstrap: true,
     env: {},
     shell: false,
     // Hints for the bootstrap runner / UI layer:
-    activeRoot: ACTIVE_HERMES_ROOT,
+    activeRoot: ACTIVE_ISKRA_ROOT,
     installStamp: INSTALL_STAMP, // may be null in dev
     isPackaged: IS_PACKAGED,
     platform: process.platform,
@@ -4909,7 +4909,7 @@ async function resolveHermesBackend(backendArgs: string[], progress?: typeof adv
   }
 }
 
-interface ResolvedHermesBackend {
+interface ResolvedIskraBackend {
   kind: string
   label: string
   command: string | null
@@ -4929,9 +4929,9 @@ interface ResolvedHermesBackend {
 }
 
 async function ensureRuntime(
-  backend: ResolvedHermesBackend,
+  backend: ResolvedIskraBackend,
   assertStillOwned: () => void
-): Promise<ResolvedHermesBackend> {
+): Promise<ResolvedIskraBackend> {
   localBackendLifecycle.assertCanStart()
   assertStillOwned()
 
@@ -4942,7 +4942,7 @@ async function ensureRuntime(
     return backend
   }
 
-  // backend.kind === 'bootstrap-needed' means resolveHermesBackend couldn't
+  // backend.kind === 'bootstrap-needed' means resolveIskraBackend couldn't
   // find anything to spawn. Hand off to the bootstrap runner which drives the
   // platform installer, writes the bootstrap-complete marker on success, then
   // we re-resolve to get the now-installed backend.
@@ -4957,7 +4957,7 @@ async function ensureRuntime(
     rememberLog('[bootstrap] REFUSING installer on a bundled install; payload missing or damaged — reinstall the app')
 
     const bundledError: Error & { isBootstrapFailure?: boolean } = new Error(
-      'This app bundles its own Hermes runtime, but the runtime files are missing or damaged. Reinstall Hermes Desktop to restore it.'
+      'This app bundles its own Iskra runtime, but the runtime files are missing or damaged. Reinstall Iskra Desktop to restore it.'
     )
 
     bundledError.isBootstrapFailure = true
@@ -4967,11 +4967,11 @@ async function ensureRuntime(
 
   if (backend.kind === 'bootstrap-needed') {
     getFirstRunSetupGate().refuseReinstallAfterReady(backend, bootstrapRepairRequested)
-    rememberLog('[bootstrap] no Hermes install found; starting first-launch bootstrap')
+    rememberLog('[bootstrap] no Iskra install found; starting first-launch bootstrap')
 
     if (await handOffWindowsBootstrapRecovery('bootstrap-needed')) {
       const handoffError: Error & { isBootstrapFailure?: boolean; bootstrapHandedOff?: boolean } = new Error(
-        'Hermes recovery was handed off to Hermes Setup. The desktop will restart when recovery completes.'
+        'Iskra recovery was handed off to Iskra Setup. The desktop will restart when recovery completes.'
       )
 
       handoffError.isBootstrapFailure = true
@@ -5009,8 +5009,8 @@ async function ensureRuntime(
       installStamp: backend.installStamp,
       activeRoot: backend.activeRoot,
       sourceRepoRoot: SOURCE_REPO_ROOT,
-      hermesHome: HERMES_HOME,
-      logRoot: path.join(HERMES_HOME, 'logs'),
+      iskraHome: ISKRA_HOME,
+      logRoot: path.join(ISKRA_HOME, 'logs'),
       abortSignal: bootstrapAbortController.signal,
       onEvent: ev => {
         // Tee every bootstrap event to (a) the desktop log for forensics
@@ -5036,7 +5036,7 @@ async function ensureRuntime(
     bootstrapAbortController = null
 
     if (bootstrapResult.cancelled) {
-      const cancelledError = new Error('Hermes install was cancelled.') as any
+      const cancelledError = new Error('Iskra install was cancelled.') as any
       cancelledError.isBootstrapFailure = true
       cancelledError.bootstrapCancelled = true
       bootstrapFailure = cancelledError
@@ -5052,9 +5052,9 @@ async function ensureRuntime(
 
       bootstrapError.isBootstrapFailure = true
       bootstrapError.failedStage = bootstrapResult.failedStage || null
-      // Latch the failure so subsequent startHermes() calls return this
+      // Latch the failure so subsequent startIskra() calls return this
       // same error without re-running install.ps1.  Cleared by the
-      // hermes:bootstrap:reset IPC (renderer's "Reload and retry").
+      // iskra:bootstrap:reset IPC (renderer's "Reload and retry").
       bootstrapFailure = bootstrapError
       throw bootstrapError
     }
@@ -5063,7 +5063,7 @@ async function ensureRuntime(
 
     // Resolve the newly published launcher after the installer completes.
     return ensureRuntime(
-      await installedRuntimeGate.afterInstall(() => resolveHermesBackend(backend.args)),
+      await installedRuntimeGate.afterInstall(() => resolveIskraBackend(backend.args)),
       assertStillOwned
     )
   }
@@ -5075,7 +5075,7 @@ async function ensureRuntime(
 // endpoints, e.g. kanban attachments). Hand-rolled because node's http has no
 // FormData and the payload is one file — a dependency would be overkill.
 function multipartBody(upload) {
-  const boundary = `----hermes-${crypto.randomBytes(12).toString('hex')}`
+  const boundary = `----iskra-${crypto.randomBytes(12).toString('hex')}`
   const filename = String(upload.filename || 'file').replace(/["\r\n]/g, '_')
 
   const body = Buffer.concat([
@@ -5099,7 +5099,7 @@ function fetchJson(url, token, options: any = {}) {
     async (requestState: any) => {
       // Mint inside each retry: a grant authorizes exactly one HTTP request.
       const nativeHeaders = options.gatewayDescriptor
-        ? await nativeGatewayHttpHeaders(options.gatewayDescriptor, url, HERMES_HOME, options.method || 'GET', options.upload ? undefined : options.body)
+        ? await nativeGatewayHttpHeaders(options.gatewayDescriptor, url, ISKRA_HOME, options.method || 'GET', options.upload ? undefined : options.body)
         : null
 
       return new Promise((resolve, reject) => {
@@ -5116,7 +5116,7 @@ function fetchJson(url, token, options: any = {}) {
         const timeoutMs = resolveTimeoutMs(options.timeoutMs, DEFAULT_FETCH_TIMEOUT_MS)
 
         if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-          reject(new Error(`Unsupported Hermes backend URL protocol: ${parsed.protocol}`))
+          reject(new Error(`Unsupported Iskra backend URL protocol: ${parsed.protocol}`))
 
           return
         }
@@ -5199,7 +5199,7 @@ function fetchJson(url, token, options: any = {}) {
 
         req.on('error', reject)
         req.setTimeout(timeoutMs, () => {
-          req.destroy(new Error(`Timed out connecting to Hermes backend after ${timeoutMs}ms`))
+          req.destroy(new Error(`Timed out connecting to Iskra backend after ${timeoutMs}ms`))
         })
 
         // From here the request goes on the wire: a later transport error can no
@@ -5243,7 +5243,7 @@ function fetchPublicJson(url, options: any = {}) {
         const timeoutMs = resolveTimeoutMs(options.timeoutMs, DEFAULT_FETCH_TIMEOUT_MS)
 
         if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-          reject(new Error(`Unsupported Hermes backend URL protocol: ${parsed.protocol}`))
+          reject(new Error(`Unsupported Iskra backend URL protocol: ${parsed.protocol}`))
 
           return
         }
@@ -5304,7 +5304,7 @@ function fetchPublicJson(url, options: any = {}) {
 
         req.on('error', reject)
         req.setTimeout(timeoutMs, () => {
-          req.destroy(new Error(`Timed out connecting to Hermes backend after ${timeoutMs}ms`))
+          req.destroy(new Error(`Timed out connecting to Iskra backend after ${timeoutMs}ms`))
         })
 
         // Past this point the request is on the wire — see fetchJson.
@@ -5510,7 +5510,7 @@ function decodedPathIfMissing(resolvedPath) {
 
 async function previewFileTarget(rawTarget, baseDir) {
   const raw = String(rawTarget || '').trim()
-  const base = baseDir ? path.resolve(expandUserPath(baseDir)) : resolveHermesCwd()
+  const base = baseDir ? path.resolve(expandUserPath(baseDir)) : resolveIskraCwd()
 
   // A plain backend target is a WSL/POSIX path; bridge it to a Windows-
   // accessible form before resolving so the existence checks below (and the
@@ -5521,13 +5521,13 @@ async function previewFileTarget(rawTarget, baseDir) {
   })
 
   // Attachment references stored in chat history are frequently HOME-relative
-  // (e.g. "AppData/Local/hermes/attachments/foo.xlsx" on Windows, or
-  // ".hermes/attachments/foo.xlsx" elsewhere) rather than relative to the
+  // (e.g. "AppData/Local/iskra/attachments/foo.xlsx" on Windows, or
+  // ".iskra/attachments/foo.xlsx" elsewhere) rather than relative to the
   // agent's working directory. The primary resolution above only tries
   // `base` (the working dir), so such a ref never exists there and the
   // preview/download 404s even though the file is present on disk (#115609).
   if (!fileExists(resolved) && !directoryExists(resolved)) {
-    for (const candidate of homeRelativeAttachmentCandidates(raw, app.getPath('home'), HERMES_HOME)) {
+    for (const candidate of homeRelativeAttachmentCandidates(raw, app.getPath('home'), ISKRA_HOME)) {
       if (fileExists(candidate)) {
         resolved = candidate
 
@@ -5688,7 +5688,7 @@ async function watchPreviewFile(owner, rawUrl) {
     pollMs: process.platform === 'darwin' ? 500 : undefined,
     onPollChange: emit,
     onTrip: ({ events, windowMs }) =>
-      console.warn(`[hermes] fs.watch storm on ${watchDir} (${events} events within ${windowMs}ms); polling instead`)
+      console.warn(`[iskra] fs.watch storm on ${watchDir} (${events} events within ${windowMs}ms); polling instead`)
   })
 
   previewWatchers.set(id, {
@@ -5781,7 +5781,7 @@ async function watchDirectory(owner, rawDir) {
     pollMs: process.platform === 'darwin' ? 2000 : undefined,
     onPollChange: emit,
     onTrip: ({ events, windowMs }) =>
-      console.warn(`[hermes] fs.watch storm on ${watchDir} (${events} events within ${windowMs}ms); polling instead`)
+      console.warn(`[iskra] fs.watch storm on ${watchDir} (${events} events within ${windowMs}ms); polling instead`)
   })
 
   previewWatchers.set(id, {
@@ -5842,7 +5842,7 @@ async function gatewayAuthProviders(baseUrl, headers = {}) {
 // an anonymous probe 401s forever against a live session, and it can never
 // see the 404 that identifies a backend predating /api/health (the auth gate
 // answers before the SPA catch-all). `probeIsCredentialed` tells
-// waitForHermesReady how to read a 401 — rejected session vs gated route.
+// waitForIskraReady how to read a 401 — rejected session vs gated route.
 async function buildReadinessHealthProbe(baseUrl, authMode, token) {
   if (authMode === 'oauth') {
     return {
@@ -5871,39 +5871,39 @@ async function buildReadinessHealthProbe(baseUrl, authMode, token) {
   return { probeHealth: fetchPublicJson, probeIsCredentialed: false }
 }
 
-// Boot-time readiness for a remote connection object. For a Hermes Cloud agent
-// whose bearer the gateway rejected, `waitForHermes` ends in the terminal
+// Boot-time readiness for a remote connection object. For a Iskra Cloud agent
+// whose bearer the gateway rejected, `waitForIskra` ends in the terminal
 // reauth error even though the portal session that can mint a fresh one is
 // still live. Run one silent per-agent sign-in (a token exchange whose
-// audience comes only from a portal-confirmed binding — hermesCloud.agentAuth.signIn)
+// audience comes only from a portal-confirmed binding — iskraCloud.agentAuth.signIn)
 // and retry once; anything that is not that exact case surfaces unchanged.
-async function waitForRemoteHermes(remote) {
+async function waitForRemoteIskra(remote) {
   try {
-    await waitForHermes(remote.baseUrl, remote.token, undefined, remote.authMode, remote.headers)
+    await waitForIskra(remote.baseUrl, remote.token, undefined, remote.authMode, remote.headers)
   } catch (error) {
     if (!shouldAttemptCloudBootCascade(remote, error)) {
       throw error
     }
 
-    if (!hermesCloud.portalSession.hasLivePortalSession()) {
+    if (!iskraCloud.portalSession.hasLivePortalSession()) {
       throw error
     }
 
     rememberLog('[cloud] boot: agent bearer rejected but portal session is live, running silent sign-in')
 
     try {
-      await hermesCloud.agentAuth.signIn(remote.baseUrl)
+      await iskraCloud.agentAuth.signIn(remote.baseUrl)
     } catch (cascadeError) {
       rememberLog(`[cloud] boot: silent sign-in did not complete: ${errorMessage(cascadeError)}`)
 
       throw error
     }
 
-    await waitForHermes(remote.baseUrl, remote.token, undefined, remote.authMode, remote.headers)
+    await waitForIskra(remote.baseUrl, remote.token, undefined, remote.authMode, remote.headers)
   }
 }
 
-async function waitForHermes(
+async function waitForIskra(
   baseUrl: string,
   token: string | null | undefined,
   signal?: AbortSignal,
@@ -5913,7 +5913,7 @@ async function waitForHermes(
 ): Promise<void> {
   const { probeHealth, probeIsCredentialed } = await buildReadinessHealthProbe(baseUrl, authMode, token)
 
-  return waitForHermesReady(baseUrl, {
+  return waitForIskraReady(baseUrl, {
     token,
     signal,
     fetchPublicJson,
@@ -5969,7 +5969,7 @@ function sendBackendExit(payload) {
     return
   }
 
-  webContents.send('hermes:backend-exit', payload)
+  webContents.send('iskra:backend-exit', payload)
 }
 
 function sendClosePreviewRequested() {
@@ -5983,7 +5983,7 @@ function sendClosePreviewRequested() {
     return
   }
 
-  webContents.send('hermes:close-preview-requested')
+  webContents.send('iskra:close-preview-requested')
 }
 
 /**
@@ -6008,7 +6008,7 @@ function sendPreviewNavCommand(command: 'back' | 'forward' | 'reload') {
     return
   }
 
-  webContents.send('hermes:preview-nav', command)
+  webContents.send('iskra:preview-nav', command)
 }
 
 /**
@@ -6052,12 +6052,12 @@ function sendOpenFolderRequested() {
     return
   }
 
-  webContents.send('hermes:open-folder-requested')
+  webContents.send('iskra:open-folder-requested')
 }
 
 // Tell the renderer the machine just woke. Sleep silently drops the
 // renderer's WebSocket to the local backend; the renderer reconnects on this
-// signal so the chat composer doesn't stay stuck on "Starting Hermes...".
+// signal so the chat composer doesn't stay stuck on "Starting Iskra...".
 function sendPowerResume() {
   if (!mainWindow || mainWindow.isDestroyed()) {
     return
@@ -6069,7 +6069,7 @@ function sendPowerResume() {
     return
   }
 
-  webContents.send('hermes:power-resume')
+  webContents.send('iskra:power-resume')
 }
 
 let powerResumeRegistered = false
@@ -6080,8 +6080,8 @@ let powerResumeRegistered = false
 let onBatteryPower: boolean | null = null
 
 // Renderer-side battery gating seeds from this and stays current via the
-// 'hermes:power-battery' push below.
-ipcMain.handle('hermes:power-battery:get', () => onBatteryPower === true)
+// 'iskra:power-battery' push below.
+ipcMain.handle('iskra:power-battery:get', () => onBatteryPower === true)
 
 function broadcastBatteryState(next: boolean) {
   if (onBatteryPower === next) {
@@ -6089,7 +6089,7 @@ function broadcastBatteryState(next: boolean) {
   }
 
   onBatteryPower = next
-  sendToEveryWindow(BrowserWindow.getAllWindows(), 'hermes:power-battery', next)
+  sendToEveryWindow(BrowserWindow.getAllWindows(), 'iskra:power-battery', next)
 }
 
 function registerPowerResumeListeners() {
@@ -6144,7 +6144,7 @@ function getAppIconPath() {
 function sendOpenUpdatesRequested() {
   // The renderer mounts its open-updates listener in the same effect pass that
   // signals deep-link readiness. Before that (e.g. a boot-time dialog answered
-  // before the window is up) queue the request; 'hermes:deep-link-ready' flushes it.
+  // before the window is up) queue the request; 'iskra:deep-link-ready' flushes it.
   if (!_rendererReadyForDeepLink || !mainWindow || mainWindow.isDestroyed()) {
     _pendingOpenUpdates = true
 
@@ -6157,7 +6157,7 @@ function sendOpenUpdatesRequested() {
     return
   }
 
-  webContents.send('hermes:open-updates')
+  webContents.send('iskra:open-updates')
 
   // #83998: never pump the Windows foreground from an ambient surface —
   // showInactive + a guarded focus keep the raise from dismissing another
@@ -6191,7 +6191,7 @@ function sendWindowStateChanged(nextIsFullscreen?: boolean, target = mainWindow)
     state.isFullscreen = nextIsFullscreen
   }
 
-  webContents.send('hermes:window-state-changed', state)
+  webContents.send('iskra:window-state-changed', state)
 }
 
 function buildApplicationMenu() {
@@ -6364,7 +6364,7 @@ function installDevToolsShortcut(window) {
       if (decision === 'forward') {
         event.preventDefault()
 
-        window.webContents.send('hermes:f12-shortcut', toF12KeyboardEventPayload(input))
+        window.webContents.send('iskra:f12-shortcut', toF12KeyboardEventPayload(input))
 
         return
       }
@@ -6597,7 +6597,7 @@ function installContextMenuBridge(window: BrowserWindow) {
     const suggestions = Array.isArray(params.dictionarySuggestions) ? params.dictionarySuggestions : []
 
     if (params.isEditable && params.misspelledWord) {
-      window.webContents.send('hermes:context-menu-spellcheck', {
+      window.webContents.send('iskra:context-menu-spellcheck', {
         misspelledWord: params.misspelledWord,
         suggestions
       })
@@ -6608,7 +6608,7 @@ function installContextMenuBridge(window: BrowserWindow) {
 // Chromium-initiated downloads (renderer anchor/blob downloads, drag-outs, a
 // media player's ⋮ Download) land here. Without a handler the OS save dialog
 // opens in the process cwd (win-unpacked in packaged installs) with whatever name
-// the URL carried. Route every download to Downloads, name hermes-media:// saves
+// the URL carried. Route every download to Downloads, name iskra-media:// saves
 // after the file, and guarantee a MIME-derived extension.
 function installDownloadHandling() {
   session.defaultSession.on('will-download', (_event, item) => {
@@ -6656,11 +6656,11 @@ function installMediaPermissions() {
 // ---------------------------------------------------------------------------
 // OAuth remote-gateway auth.
 //
-// Hosted Hermes gateways gate the dashboard behind an OAuth provider (e.g.
+// Hosted Iskra gateways gate the dashboard behind an OAuth provider (e.g.
 // Nous Research) instead of a static session token. The auth model is
 // fundamentally different from the token path:
 //
-//   * REST is authed by HttpOnly session cookies (``hermes_session_at``),
+//   * REST is authed by HttpOnly session cookies (``iskra_session_at``),
 //     established by a browser redirect round-trip (/login → IDP →
 //     /auth/callback sets cookies). We cannot read the HttpOnly cookie value
 //     in JS — instead we let an Electron BrowserWindow complete the round
@@ -6671,9 +6671,9 @@ function installMediaPermissions() {
 //     ``POST /api/auth/ws-ticket`` (cookie-authed). The legacy ``?token=``
 //     path is unconditionally rejected by gated gateways.
 //   * Nous Portal now issues a 24h ROTATING, reuse-detected refresh token
-//     alongside the ~15-min access token (Portal NAS #293 / hermes #37247).
-//     Both are set as HttpOnly cookies (``hermes_session_at`` ~15 min,
-//     ``hermes_session_rt`` 24h). When the AT cookie lapses but the RT cookie
+//     alongside the ~15-min access token (Portal NAS #293 / iskra #37247).
+//     Both are set as HttpOnly cookies (``iskra_session_at`` ~15 min,
+//     ``iskra_session_rt`` 24h). When the AT cookie lapses but the RT cookie
 //     is still alive, the gateway middleware transparently rotates a fresh AT
 //     on the next authenticated request — so connectivity must NOT be gated on
 //     the AT cookie alone. We probe liveness by actually minting a ws-ticket
@@ -6749,8 +6749,8 @@ function oauthSessionForPartition(partition) {
 // cookies.get() on a fresh cold start can resolve BEFORE the jar has finished
 // hydrating from disk and return an empty array — even though the user is
 // signed in. That false-negative used to make hasLiveOauthSession() report
-// "not signed in", which on the initial boot path (startHermes → the renderer's
-// single-shot boot() with no retry) surfaced as the "Hermes couldn't start"
+// "not signed in", which on the initial boot path (startIskra → the renderer's
+// single-shot boot() with no retry) surfaced as the "Iskra couldn't start"
 // OAuth overlay that vanishes the instant the user clicks Retry.
 //
 // We force the store to hydrate once, up front: flushStorageData() then a
@@ -6879,7 +6879,7 @@ async function hasLiveOauthSession(baseUrl) {
 
   // Cold-start false-negative guard. A `persist:` partition's cookie store
   // loads lazily, so the FIRST read on a fresh boot can come back empty even
-  // for a signed-in user — the exact race that produced the transient "Hermes
+  // for a signed-in user — the exact race that produced the transient "Iskra
   // couldn't start / not signed in" overlay that Retry always cleared. Before
   // trusting a negative, force the store to hydrate and re-read a couple of
   // times with a short backoff. A genuinely signed-out user still resolves
@@ -6950,7 +6950,7 @@ async function clearOauthSession(baseUrl): Promise<boolean> {
 // background request is never a user gesture, so `background` (or a
 // withoutInteractiveOauthLogin scope) keeps the window hidden; only a
 // user-driven caller may show one. oauth-login-flights.ts keeps one flow per
-// cookie jar, so a burst of callers shares one window. Hermes Cloud agents
+// cookie jar, so a burst of callers shares one window. Iskra Cloud agents
 // never come here: they sign in through the system browser and the portal's
 // token exchange (portal-session.ts, cloud-agent-auth.ts).
 const oauthLoginFlights = new OauthLoginFlights()
@@ -7015,7 +7015,7 @@ function openOauthLoginWindow(
 // session cookie is attached automatically by Electron's net stack. Used for
 // authed REST against a gated gateway, including minting WS tickets.
 // #61457: the partition's Chromium jar is not a reliable cookie source — it can
-// drop the `hermes_session*` cookies (Windows %3A profile folders, lazy
+// drop the `iskra_session*` cookies (Windows %3A profile folders, lazy
 // hydration, flush races), and the request then 401s `no_cookie` right after a
 // successful sign-in. Two mitigations, both keyed by the OAuth partition +
 // origin each attempt resolves for itself (the owner the jar is scoped to):
@@ -7055,7 +7055,7 @@ function fetchJsonViaOauthSession(url, options: any = {}) {
       }
 
       if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-        reject(new Error(`Unsupported Hermes backend URL protocol: ${parsed.protocol}`))
+        reject(new Error(`Unsupported Iskra backend URL protocol: ${parsed.protocol}`))
 
         return
       }
@@ -7103,7 +7103,7 @@ function fetchJsonViaOauthSession(url, options: any = {}) {
           // already finished
         }
 
-        reject(new Error(`Timed out connecting to Hermes backend after ${timeoutMs}ms`))
+        reject(new Error(`Timed out connecting to Iskra backend after ${timeoutMs}ms`))
       }, timeoutMs)
 
       request.on('response', (res: Electron.IncomingMessage): void => {
@@ -7134,9 +7134,9 @@ function fetchJsonViaOauthSession(url, options: any = {}) {
 
   return requestWithSessionCookieRecovery(url, options, {
     attempt,
-    // Hermes Cloud agents authenticate with exchanged bearers only; a cookie
+    // Iskra Cloud agents authenticate with exchanged bearers only; a cookie
     // re-login there would open the portal's login page in an app window.
-    cookieLoginAllowed: !isHermesCloudAgentRequestUrl(url),
+    cookieLoginAllowed: !isIskraCloudAgentRequestUrl(url),
     log: rememberLog,
     // A refused request is never a user gesture: try the hidden auto-SSO, and
     // on failure leave the 401 to the app's own "Sign in" surface instead of
@@ -7164,7 +7164,7 @@ function fetchJsonViaOauthSession(url, options: any = {}) {
 // involved. Tokens are persisted encrypted at rest via Electron ``safeStorage``
 // (OS keychain) keyed by gateway base URL, and refreshed via
 // ``/auth/native/refresh`` before expiry. This is the desktop half of the
-// feature; the server half lives in hermes_cli/dashboard_auth/native_flow.py.
+// feature; the server half lives in iskra_cli/dashboard_auth/native_flow.py.
 // ---------------------------------------------------------------------------
 
 // Sign-ins live in the machine's gateway-connection-tokens.json beside the
@@ -7214,13 +7214,13 @@ function postJsonNoAuth(url: string, body: unknown, opts: any = {}) {
 // All explicit mutations go through the coordinator; only its refresh/store
 // dependencies may call the raw persistence helpers above.
 //
-// The refresh strategy is per connection and decided ONLY by the Hermes Cloud
+// The refresh strategy is per connection and decided ONLY by the Iskra Cloud
 // agent registry (written from portal discovery), never by token-set fields a
 // remote gateway can write: a registry-known dashboard renews by re-exchanging
 // the portal session (and lazily exchanges when nothing is stored yet), with
 // the audience always taken from a freshly portal-confirmed binding; every
 // other gateway rotates through its own /auth/native/refresh. See
-// native-token-coordinator-deps.ts. The Hermes Cloud helpers are resolved at
+// native-token-coordinator-deps.ts. The Iskra Cloud helpers are resolved at
 // call time; they are defined below, long before any request needs a token.
 const nativeAccessTokenCoordinator: ReturnType<typeof createNativeAccessTokenCoordinator> =
   createNativeAccessTokenCoordinator(
@@ -7238,16 +7238,16 @@ const nativeAccessTokenCoordinator: ReturnType<typeof createNativeAccessTokenCoo
             { timeoutMs: 10_000 }
           )
         ),
-      ...lateCloudTokenRoute(() => hermesCloud.tokenRoute),
+      ...lateCloudTokenRoute(() => iskraCloud.tokenRoute),
       isSavedCloudConnection: baseUrl => isSavedCloudConnectionUrl(baseUrl)
     })
   )
 
-// Whether a request URL targets a Hermes Cloud agent dashboard: the Cloud
+// Whether a request URL targets a Iskra Cloud agent dashboard: the Cloud
 // host suffix, a portal-confirmed registry binding, or a saved Cloud-mode
 // connection. Errs toward "Cloud" — the only consequence is that no embedded
 // cookie login is attempted for it.
-function isHermesCloudAgentRequestUrl(url: string): boolean {
+function isIskraCloudAgentRequestUrl(url: string): boolean {
   if (isNousCloudAgentUrl(url)) {
     return true
   }
@@ -7261,7 +7261,7 @@ function isHermesCloudAgentRequestUrl(url: string): boolean {
     for (let depth = segments.length; depth >= 0; depth--) {
       const base = `${parsed.origin}${depth ? `/${segments.slice(0, depth).join('/')}` : ''}`
 
-      if (hermesCloud.agentRegistry.agentIdFor(base) !== null || isSavedCloudConnectionUrl(base)) {
+      if (iskraCloud.agentRegistry.agentIdFor(base) !== null || isSavedCloudConnectionUrl(base)) {
         return true
       }
     }
@@ -7273,7 +7273,7 @@ function isHermesCloudAgentRequestUrl(url: string): boolean {
 }
 
 // Whether a saved connection (legacy connection.json — global or per-profile —
-// or the v2 registry) points at this URL in Hermes Cloud mode. Only gates the
+// or the v2 registry) points at this URL in Iskra Cloud mode. Only gates the
 // bootstrap's one throttled portal discovery; the portal's answer decides.
 function isSavedCloudConnectionUrl(baseUrl) {
   const key = normalizeRemoteBaseUrl(baseUrl)
@@ -7427,8 +7427,8 @@ async function readGatewayFileDataUrl(connection: GatewayFileConnection, request
 // Mint a single-use WS ticket for a gated gateway: native bearer first (one
 // forced rotation / re-exchange after a structured 401), OAuth cookie second.
 // Transient ticket POST failures keep their bounded retry; auth rejections,
-// binding changes and Hermes Cloud 429s never retry
-// (oauth-rest-request.mintGatewayWsTicketWithRetries). Hermes Cloud agents
+// binding changes and Iskra Cloud 429s never retry
+// (oauth-rest-request.mintGatewayWsTicketWithRetries). Iskra Cloud agents
 // never take a cookie-session recovery: their only credential is the bearer
 // exchanged from the desktop's portal session.
 async function mintGatewayWsTicket(baseUrl: string, headers: Record<string, string> = {}, wake = false): Promise<string> {
@@ -7451,7 +7451,7 @@ async function freshGatewayWsUrl(profile, webContentsId) {
   const connection = await ensureBackend(profile)
 
   if (connection.gatewayEndpoint) {
-    return localGatewayDial({ ensure: () => ensureBackend(profile), forget: () => forgetLocalGatewayDescriptor(profile), launchHome: HERMES_HOME,
+    return localGatewayDial({ ensure: () => ensureBackend(profile), forget: () => forgetLocalGatewayDescriptor(profile), launchHome: ISKRA_HOME,
       prepare: (baseUrl, ticket) => localGatewayDials.prepare(baseUrl, ticket, webContentsId), profile: String(profile ?? '') })
   }
 
@@ -7470,10 +7470,10 @@ async function freshGatewayWsUrl(profile, webContentsId) {
   return connection.wsUrl
 }
 
-// --- Hermes Cloud: system-browser sign-in, discovery, per-agent bearers -----
+// --- Iskra Cloud: system-browser sign-in, discovery, per-agent bearers -----
 //
 // The "cloud" connection mode signs the desktop in to the Nous portal ONCE as
-// the public OAuth client `hermes-desktop` — in the user's default browser
+// the public OAuth client `iskra-desktop` — in the user's default browser
 // (RFC 8252 loopback + PKCE), where the portal handles login, team choice and
 // consent. The resulting desktop token set (portal-session.ts) then:
 //   - authenticates discovery   → GET {portal}/api/agents with a bearer;
@@ -7482,13 +7482,13 @@ async function freshGatewayWsUrl(profile, webContentsId) {
 //     the existing bearer transport (REST + ws-ticket) is reused as-is.
 // No embedded window and no partition cookies are involved for cloud.
 
-// Hermes Cloud (hermes-cloud-runtime.ts): the desktop portal session shares the encrypted
+// Iskra Cloud (iskra-cloud-runtime.ts): the desktop portal session shares the encrypted
 // native token store (and its keychain-optional policy) with gateway tokens; rows the local
 // gateway saved for its Nous accounts mint through that gateway, which is never spawned
 // just to list (null); a Cloud row's own dial starts it (startLocalGateway), even on a remote primary.
 const localGatewayCall = async (requestPath, request) =>
   fetchJsonForBackend(await ensureRegistryBackend(LOCAL_CONNECTION_ID, 'default', '', { authHost: true }), requestPath, request)
-const hermesCloud = createHermesCloudRuntime({
+const iskraCloud = createIskraCloudRuntime({
   userDataDir: () => app.getPath('userData'),
   portalBaseUrl: resolvePortalBaseUrl,
   normalizeUrl: normalizeRemoteBaseUrl,
@@ -7515,7 +7515,7 @@ const hermesCloud = createHermesCloudRuntime({
 // silently reuse a portal session after a Cloud sign-out, so drop them: on
 // every Cloud sign-out, and once for installs upgrading from the cookie flow.
 function _legacyPortalCookiesPurgedMarkerPath() {
-  return path.join(app.getPath('userData'), 'hermes-cloud-legacy-portal-cookies-purged')
+  return path.join(app.getPath('userData'), 'iskra-cloud-legacy-portal-cookies-purged')
 }
 
 async function clearLegacyPortalCookies(): Promise<boolean> {
@@ -8165,7 +8165,7 @@ function sanitizeConnectionsRegistry(registry = readDesktopConnectionsRegistry()
 /**
  * Save (create or edit) a registry connection from a renderer payload.
  * Edits merge over the stored entry (mergeConnectionInput) so fields the
- * editor doesn't carry — cloud `org`, ssh `remoteHermesPath`/`remoteProfile` —
+ * editor doesn't carry — cloud `org`, ssh `remoteIskraPath`/`remoteProfile` —
  * survive a rename. Token handling mirrors coerceDesktopConnectionConfig: an
  * incoming plaintext token is encrypted (honoring the same allowPlainTextToken
  * opt-in seam as Settings → Gateway); an absent token field inherits the
@@ -8247,7 +8247,7 @@ const desktopProfilePreferences = createDesktopProfilePreferences(DESKTOP_PROFIL
   onDefaultChanged: (route, change) => {
     for (const win of BrowserWindow.getAllWindows()) {
       if (!win.webContents.isDestroyed()) {
-        win.webContents.send('hermes:profile:default:changed', route, change)
+        win.webContents.send('iskra:profile:default:changed', route, change)
       }
     }
   }
@@ -8272,8 +8272,8 @@ function writeActiveDesktopProfile(name: string | null): string | null {
 
 // Seed active-profile.json from the best available signal when the file does
 // not yet exist.  Runs exactly once (no-op once the file exists).  Priority:
-//   1. Legacy ~/.hermes/active_profile (explicit CLI choice via hermes profile use)
-//   2. Running gateway (gateway.pid with verified liveness + hermes identity)
+//   1. Legacy ~/.iskra/active_profile (explicit CLI choice via iskra profile use)
+//   2. Running gateway (gateway.pid with verified liveness + iskra identity)
 //   3. state.db heuristics (hybrid recency×size score picks the primary workspace)
 // The stored JSON includes _migrated:true so the renderer can optionally surface
 // a one-time notification that the profile was auto-detected.
@@ -8289,14 +8289,14 @@ function migrateActiveProfileIfMissing() {
 
   activeProfileMigrationAttempted = true
   migrateActiveProfileIfMissingPure(DESKTOP_PROFILE_CONFIG_PATH, {
-    legacyActivePath: path.join(HERMES_HOME, 'active_profile'),
-    hermesHome: HERMES_HOME,
-    profilesRoot: path.join(HERMES_HOME, 'profiles'),
+    legacyActivePath: path.join(ISKRA_HOME, 'active_profile'),
+    iskraHome: ISKRA_HOME,
+    profilesRoot: path.join(ISKRA_HOME, 'profiles'),
     existsSync: p => fs.existsSync(p),
     readFileSync: (p, enc) => fs.readFileSync(p, enc),
     statSync: p => fs.statSync(p),
     readdirSync: (p, opts) => fs.readdirSync(p, opts as { withFileTypes: true }),
-    isHermesProcess,
+    isIskraProcess,
     now: () => Date.now(),
     writeJson: (target, decision) => {
       // Mirror writeActiveDesktopProfile's atomic-write + parent-dir-create
@@ -8318,7 +8318,7 @@ async function sanitizeDesktopConnectionConfig(config = readDesktopConnectionCon
   const scoped = key ? config.profiles?.[key] || null : null
   const block = key ? scoped || {} : config.remote || {}
 
-  const envOverride = key ? false : Boolean(process.env.HERMES_DESKTOP_REMOTE_URL)
+  const envOverride = key ? false : Boolean(process.env.ISKRA_DESKTOP_REMOTE_URL)
   const savedMode = key ? scoped?.mode : config.mode
   const ssh = savedMode === 'ssh' ? normalizeSshConfig(block) : null
 
@@ -8326,7 +8326,7 @@ async function sanitizeDesktopConnectionConfig(config = readDesktopConnectionCon
 
   const remoteToken = decryptDesktopSecret(block.token)
   const authMode = normAuthMode(block.authMode)
-  const remoteUrl = envOverride ? String(process.env.HERMES_DESKTOP_REMOTE_URL || '') : String(block.url || '')
+  const remoteUrl = envOverride ? String(process.env.ISKRA_DESKTOP_REMOTE_URL || '') : String(block.url || '')
   const mode = envOverride ? 'remote' : savedMode === 'ssh' ? 'ssh' : modeIsRemoteLike(savedMode) ? savedMode : 'local'
 
   // Whether the OS keyring (safeStorage) can encrypt the saved token. When
@@ -8367,7 +8367,7 @@ async function sanitizeDesktopConnectionConfig(config = readDesktopConnectionCon
     remoteAuthMode: authMode,
     remoteOauthConnected,
     remoteUrl,
-    // The persisted Hermes Cloud org (slug/id) for a cloud connection, or '' for
+    // The persisted Iskra Cloud org (slug/id) for a cloud connection, or '' for
     // remote/local. Lets Settings → Gateway reopen into the same org.
     cloudOrg: mode === 'cloud' ? String(block.org || '') : '',
     remoteTokenPreview: tokenPreview(remoteToken),
@@ -8382,10 +8382,10 @@ async function sanitizeDesktopConnectionConfig(config = readDesktopConnectionCon
     sshUser: (ssh || savedSsh)?.user || '',
     sshPort: (ssh || savedSsh)?.port || null,
     sshKeyPath: (ssh || savedSsh)?.keyPath || '',
-    sshRemoteHermesPath: (ssh || savedSsh)?.remoteHermesPath || '',
+    sshRemoteIskraPath: (ssh || savedSsh)?.remoteIskraPath || '',
     sshRemoteProfile: (ssh || savedSsh)?.remoteProfile || '',
     // The env override only forces the global/primary connection; a per-profile
-    // scope is never overridden by HERMES_DESKTOP_REMOTE_URL.
+    // scope is never overridden by ISKRA_DESKTOP_REMOTE_URL.
     envOverride,
     launcher: profileLauncher(config, key)
   }
@@ -8403,7 +8403,7 @@ function coerceDesktopConnectionConfig(input: any = {}, existing = readDesktopCo
   // The block being edited: a per-profile entry or the global remote block.
   const rawExistingBlock = key ? existing.profiles?.[key] || {} : existing.remote || {}
   // Leaving a CLOUD connection unselects it: a cloud block's url/org/token
-  // describe a discovered Hermes Cloud instance, NOT a user-owned remote gateway,
+  // describe a discovered Iskra Cloud instance, NOT a user-owned remote gateway,
   // so switching to local or remote must NOT inherit them (otherwise the stale
   // cloud URL lingers and re-selecting Cloud looks "already connected"). When the
   // saved block was cloud and the new mode is not cloud, start from an empty
@@ -8517,7 +8517,7 @@ function buildSshBlock(input: any, existingBlock: any = {}) {
     user: input.sshUser ?? existingBlock.user,
     port: input.sshPort ?? existingBlock.port,
     keyPath: input.sshKeyPath ?? existingBlock.keyPath,
-    remoteHermesPath: input.sshRemoteHermesPath ?? existingBlock.remoteHermesPath,
+    remoteIskraPath: input.sshRemoteIskraPath ?? existingBlock.remoteIskraPath,
     remoteProfile: input.sshRemoteProfile ?? existingBlock.remoteProfile
   })
 
@@ -8744,8 +8744,8 @@ function activeSshTerminalTarget(webContentsId?: number) {
   const route = resolveDesktopRemoteRoute({
     config,
     env: {
-      token: process.env.HERMES_DESKTOP_REMOTE_TOKEN,
-      url: process.env.HERMES_DESKTOP_REMOTE_URL
+      token: process.env.ISKRA_DESKTOP_REMOTE_TOKEN,
+      url: process.env.ISKRA_DESKTOP_REMOTE_URL
     },
     profile,
     registry: readDesktopConnectionsRegistry()
@@ -8775,7 +8775,7 @@ async function ensureTerminalBackend(webContentsId: number) {
   }
 
   const profile = windowRoute?.profile ?? primaryProfileKey()
-  // No window route: follow the primary, like a profile-less hermes:connection.
+  // No window route: follow the primary, like a profile-less iskra:connection.
   const inheritsPrimary = !windowRoute?.profile
 
   return backendDialClaims.run(primaryDialClaimKey(backendScopeKey(null, profile), inheritsPrimary), () =>
@@ -8969,8 +8969,8 @@ async function rollbackSshBootstrapResult(ssh, result, profile, sshConfig, bound
       pid: result.pid,
       spawnNonce: result.spawnNonce,
       profile: resolveRemoteSshDashboardProfile(sshConfig.remoteProfile, profile),
-      hermesPath: result.hermesPath,
-      hermesHome: result.hermesHome,
+      iskraPath: result.iskraPath,
+      iskraHome: result.iskraHome,
       startedAt: result.startedAt,
       creationTimeNs: result.creationTimeNs,
       creationTime: result.creationTime
@@ -8979,7 +8979,7 @@ async function rollbackSshBootstrapResult(ssh, result, profile, sshConfig, bound
     if (result.platform?.os === 'Windows') {
       await terminateOwnedWindowsDashboardForUpdate(
         ssh,
-        { hermesPath: result.hermesPath, hermesHome: result.hermesHome, python: result.pythonPath },
+        { iskraPath: result.iskraPath, iskraHome: result.iskraHome, python: result.pythonPath },
         expected
       )
     } else if (result.platform?.os === 'Linux' || result.platform?.os === 'Darwin') {
@@ -9025,9 +9025,9 @@ async function rollbackSshBootstrapResult(ssh, result, profile, sshConfig, bound
 // The connect phase of an SSH bootstrap: the host's own gateway when attaching is on and the host
 // supports it, else this app's private serve (Linux/macOS lifecycle or the Windows twin).
 async function connectSshRemote(ssh, profile, sshConfig, reuseToken, lease) {
-  const platform = await detectRemotePlatform(ssh, sshConfig.remoteHermesPath || '')
+  const platform = await detectRemotePlatform(ssh, sshConfig.remoteIskraPath || '')
 
-  // A Linux/macOS host whose Hermes has `gateway tickets` is reached through its own gateway
+  // A Linux/macOS host whose Iskra has `gateway tickets` is reached through its own gateway
   // (`--no-ssh-gateway-attach` opts out); any other host, and every host with the switch off,
   // keeps the private serve below. Windows hosts stay on it until their ticket relay is proven there.
   const attached =
@@ -9035,7 +9035,7 @@ async function connectSshRemote(ssh, profile, sshConfig, reuseToken, lease) {
       ? await connectPosixSshGateway({
           ssh,
           profile: resolveRemoteSshDashboardProfile(sshConfig.remoteProfile, profile),
-          remoteHermesPath: sshConfig.remoteHermesPath || '',
+          remoteIskraPath: sshConfig.remoteIskraPath || '',
           openForward: (remotePort, remoteHost) =>
             remoteLifecycle.openForward({ forward: (localPort, port) => ssh.forward(localPort, port, remoteHost), pickLocalPort }, remotePort),
           cancelForward: (localPort, remotePort, remoteHost) => ssh.cancelForward(localPort, remotePort, remoteHost),
@@ -9054,13 +9054,13 @@ async function connectSshRemote(ssh, profile, sshConfig, reuseToken, lease) {
     ssh,
     platform,
     profile: resolveRemoteSshDashboardProfile(sshConfig.remoteProfile, profile),
-    remoteHermesPath: sshConfig.remoteHermesPath || '',
+    remoteIskraPath: sshConfig.remoteIskraPath || '',
     ownershipId: sshOwnershipKey(profile),
     reuseToken: reuseToken || '',
     forward: (localPort, remotePort) => ssh.forward(localPort, remotePort),
     cancelForward: (localPort, remotePort) => ssh.cancelForward(localPort, remotePort),
     pickLocalPort,
-    waitForHermes: (baseUrl, token) => waitForHermes(baseUrl, token, lease.signal, 'token'),
+    waitForIskra: (baseUrl, token) => waitForIskra(baseUrl, token, lease.signal, 'token'),
     probeReuseProof: sshProbeReuseProof,
     adoptServedToken: adoptServedDashboardToken,
     rememberLog: sshRememberLog,
@@ -9074,7 +9074,7 @@ async function connectSshRemote(ssh, profile, sshConfig, reuseToken, lease) {
 async function sshBootstrapConnection(result, source, hostLabel) {
   sshRememberLog(
     `[ssh] connection ${result.gateway ? 'ATTACHED to the host gateway' : result.reused ? 'REUSED dashboard' : 'spawned dashboard'}: ` +
-      `${result.hermesVersion || 'hermes (version unknown)'} at ${result.hermesPath || '?'}`
+      `${result.iskraVersion || 'iskra (version unknown)'} at ${result.iskraPath || '?'}`
   )
 
   return result.gateway
@@ -9189,22 +9189,22 @@ async function bootstrapSshConnectionInner(profile, sshConfig, reuseToken, sourc
         pid: result.pid,
         host: sshConfig.host,
         hostLabel,
-        hermesVersion: result.hermesVersion || '',
+        iskraVersion: result.iskraVersion || '',
         remotePlatform: result.platform?.os || '',
         reused: result.reused,
         spawnNonce: result.spawnNonce,
         creationTimeNs: result.creationTimeNs,
         creationTime: result.creationTime,
         startedAt: result.startedAt,
-        hermesPath: result.hermesPath,
-        hermesHome: result.hermesHome,
+        iskraPath: result.iskraPath,
+        iskraHome: result.iskraHome,
         pythonPath: result.pythonPath,
         remoteProfile: resolveRemoteSshDashboardProfile(sshConfig.remoteProfile, profile),
         registryConnectionId:
           metadata.registryConnectionId ||
           (typeof source === 'string' && source.startsWith('registry:') ? source.slice('registry:'.length) : ''),
         // Never infer primary ownership from a non-composite scope key: legacy
-        // per-profile pools also use bare keys. Only startHermes' explicit call
+        // per-profile pools also use bare keys. Only startIskra' explicit call
         // site may label a registry-qualified SSH scope as the primary backend.
         primaryRegistryScope: metadata.primaryRegistryScope === true,
         ...(result.gateway
@@ -9230,13 +9230,13 @@ async function bootstrapSshConnectionInner(profile, sshConfig, reuseToken, sourc
 
   return {
     ...connection,
-    remoteHermesVersion: result.hermesVersion || '',
+    remoteIskraVersion: result.iskraVersion || '',
     ssh: {
       effectiveConfigFingerprint: sshConfig.effectiveConfigFingerprint,
       host: sshConfig.host,
       keyPath: sshConfig.keyPath,
       port: sshConfig.port,
-      remoteHermesPath: sshConfig.remoteHermesPath,
+      remoteIskraPath: sshConfig.remoteIskraPath,
       remoteProfile: sshConfig.remoteProfile,
       user: sshConfig.user
     }
@@ -9283,7 +9283,7 @@ function persistSshConnectionToken(profile, source, token, registryConnectionId 
 // Resolve the remote backend for a given profile, or null when that profile
 // should run a LOCAL backend. Precedence:
 //   1. explicit per-profile remote override (connection.json `profiles[name]`)
-//   2. env override (HERMES_DESKTOP_REMOTE_URL/_TOKEN) — applies app-wide
+//   2. env override (ISKRA_DESKTOP_REMOTE_URL/_TOKEN) — applies app-wide
 //   3. global remote (connection.json `mode: 'remote'`)
 // A null/empty profile resolves the env/global remote, so legacy callers and
 // the connection test (which pass no profile) are unchanged.
@@ -9312,8 +9312,8 @@ async function resolveRemoteBackend(
     const currentRoute = resolveDesktopRemoteRoute({
       config: readDesktopConnectionConfig(),
       env: {
-        token: process.env.HERMES_DESKTOP_REMOTE_TOKEN,
-        url: process.env.HERMES_DESKTOP_REMOTE_URL
+        token: process.env.ISKRA_DESKTOP_REMOTE_TOKEN,
+        url: process.env.ISKRA_DESKTOP_REMOTE_URL
       },
       profile: profileKey,
       registry: readDesktopConnectionsRegistry()
@@ -9349,8 +9349,8 @@ async function resolveRemoteBackend(
     : resolveDesktopRemoteRoute({
         config,
         env: {
-          token: process.env.HERMES_DESKTOP_REMOTE_TOKEN,
-          url: process.env.HERMES_DESKTOP_REMOTE_URL
+          token: process.env.ISKRA_DESKTOP_REMOTE_TOKEN,
+          url: process.env.ISKRA_DESKTOP_REMOTE_URL
         },
         profile,
         registry
@@ -9420,7 +9420,7 @@ function configuredRemoteProfileNames() {
 // profile via ?profile=. Cloud counts — it resolves to a remote backend (Q6).
 // Distinct from per-profile overrides — here there's one host for all.
 function globalRemoteActive() {
-  if (process.env.HERMES_DESKTOP_REMOTE_URL) {
+  if (process.env.ISKRA_DESKTOP_REMOTE_URL) {
     return true
   }
 
@@ -9456,7 +9456,7 @@ function registryPrimaryIsRemote() {
 // True when the PRIMARY profile's backend resolves to a remote/cloud host —
 // i.e. resolveRemoteBackend(primaryProfileKey()) would return a descriptor
 // rather than null. Mirrors that function's precedence (per-profile override →
-// env → global) so a startHermes() failure can be classified as remote (never
+// env → global) so a startIskra() failure can be classified as remote (never
 // latch — transient, must stay retryable) vs local (latch to break install
 // loops) BEFORE the throwing resolve/mint runs.
 function primaryBackendIsRemote() {
@@ -9482,7 +9482,7 @@ const globalRemoteSessions = createGlobalRemoteSessionRoute({
   requestPrimary: (path, method, body) => requestJsonForProfile(null, path, method, body as string),
   resolveGlobalRemote: () => resolveRemoteBackend(null),
   resolvePrimary: () => ensureBackend(null, { passive: true }),
-  waitReady: conn => waitForRemoteHermes(conn)
+  waitReady: conn => waitForRemoteIskra(conn)
 })
 
 async function testDesktopConnectionConfig(input: any = {}) {
@@ -9493,7 +9493,7 @@ async function testDesktopConnectionConfig(input: any = {}) {
       user: input.sshUser,
       port: input.sshPort,
       keyPath: input.sshKeyPath,
-      remoteHermesPath: input.sshRemoteHermesPath
+      remoteIskraPath: input.sshRemoteIskraPath
     })
 
     if (!sshConfig) {
@@ -9514,28 +9514,28 @@ async function testDesktopConnectionConfig(input: any = {}) {
       for (;;) {
         try {
           await ssh.open()
-          const platform: any = await detectRemotePlatform(ssh, sshConfig.remoteHermesPath || '')
-          let hermesPath
-          let hermesVersion
+          const platform: any = await detectRemotePlatform(ssh, sshConfig.remoteIskraPath || '')
+          let iskraPath
+          let iskraVersion
           let supported
 
           if (platform.os === 'Windows') {
             const runtime = platform
-            hermesPath = runtime.hermesPath
+            iskraPath = runtime.iskraPath
             const inspection = await inspectWindowsSupport(ssh, runtime)
-            hermesVersion = inspection.version
+            iskraVersion = inspection.version
             supported = inspection.supported
           } else {
-            hermesPath = await remoteLifecycle.locateHermes(ssh, sshConfig.remoteHermesPath || '')
-            hermesVersion = await remoteLifecycle.probeHermesVersion(ssh, hermesPath)
-            supported = await remoteLifecycle.remoteSupportsSshOwnership(ssh, hermesPath)
+            iskraPath = await remoteLifecycle.locateIskra(ssh, sshConfig.remoteIskraPath || '')
+            iskraVersion = await remoteLifecycle.probeIskraVersion(ssh, iskraPath)
+            supported = await remoteLifecycle.remoteSupportsSshOwnership(ssh, iskraPath)
           }
 
           if (!supported) {
             return {
               reachable: false,
               sshError: 'update-required',
-              error: 'Update Hermes on the remote host before connecting with Desktop SSH.'
+              error: 'Update Iskra on the remote host before connecting with Desktop SSH.'
             }
           }
 
@@ -9544,8 +9544,8 @@ async function testDesktopConnectionConfig(input: any = {}) {
             sshError: null,
             error: null,
             remotePlatform: `${platform.os}/${platform.arch}`,
-            remoteHermesPath: hermesPath,
-            remoteHermesVersion: hermesVersion,
+            remoteIskraPath: iskraPath,
+            remoteIskraVersion: iskraVersion,
             host: sshConfig.user ? `${sshConfig.user}@${sshConfig.host}` : sshConfig.host
           }
         } catch (error: any) {
@@ -9598,7 +9598,7 @@ async function testDesktopConnectionConfig(input: any = {}) {
       token = decryptDesktopSecret(block.token)
     }
   } else {
-    const remote = (await resolveRemoteBackend(key)) || (await startHermes())
+    const remote = (await resolveRemoteBackend(key)) || (await startIskra())
     baseUrl = remote.baseUrl
     token = remote.token
     authMode = normAuthMode(remote.authMode)
@@ -9612,7 +9612,7 @@ async function testDesktopConnectionConfig(input: any = {}) {
   // connects — a separate transport with separate server-side guards (Host/
   // Origin, ws-ticket/token auth). Validating only the HTTP side produced a
   // false-positive "reachable" while the real boot still failed with "Could not
-  // connect to Hermes gateway". Mirror the renderer's connect here so the test
+  // connect to Iskra gateway". Mirror the renderer's connect here so the test
   // reflects the full path the app actually uses.
   const wsUrl = await resolveTestWsUrl(baseUrl, authMode, token, {
     mintTicket: url => mintGatewayWsTicket(url, testHeaders)
@@ -9660,12 +9660,12 @@ function resetBootProgressForReconnect() {
 
 // Reset routing and UI state only. Local callers must await physical teardown.
 // Remote revalidation has no local child and can reset this state directly.
-function resetHermesConnectionState({ soft = false }: { soft?: boolean } = {}): void {
+function resetIskraConnectionState({ soft = false }: { soft?: boolean } = {}): void {
   backendStartFailure = null
   remoteReauthFailure = null
   globalRemoteSessions.reset()
   remoteLiveness.clear()
-  // The next startHermes() re-reads active-profile.json for its launch profile.
+  // The next startIskra() re-reads active-profile.json for its launch profile.
   primaryProfilePin.clear()
   invalidatePrimaryConnection()
 
@@ -9684,7 +9684,7 @@ function invalidatePrimaryConnection() {
 
 // Re-home the primary backend: reset connection state, then wait for the live
 // dashboard process to actually exit (SIGKILL after 5s) so the next
-// startHermes() spawns fresh instead of racing the dying one. Shared by the
+// startIskra() spawns fresh instead of racing the dying one. Shared by the
 // connection-config and profile switch flows.
 async function teardownPrimaryBackendAndWait({ soft = false }: { soft?: boolean } = {}): Promise<void> {
   const stopping = backendConnectionState.stopProcess(localBackendLifecycle.stop)
@@ -9694,7 +9694,7 @@ async function teardownPrimaryBackendAndWait({ soft = false }: { soft?: boolean 
   }
 
   try {
-    resetHermesConnectionState({ soft })
+    resetIskraConnectionState({ soft })
     await stopping
   } finally {
     if (soft) {
@@ -9714,7 +9714,7 @@ function sendConnectionApplied() {
     return
   }
 
-  webContents.send('hermes:connection:applied')
+  webContents.send('iskra:connection:applied')
 }
 
 // Registry lifecycle push: a connection was removed or materially edited, so
@@ -9727,13 +9727,13 @@ function broadcastConnectionsChanged(payload: { connectionId: string; reason: 'r
     const { webContents } = win
 
     if (webContents && !webContents.isDestroyed()) {
-      webContents.send('hermes:connections:changed', payload)
+      webContents.send('iskra:connections:changed', payload)
     }
   }
 }
 
 // The profile the primary (window) backend was actually LAUNCHED as. Pinned by
-// startHermes() and cleared when the primary is torn down; while a primary is
+// startIskra() and cleared when the primary is torn down; while a primary is
 // live this must NOT follow active-profile.json (see primary-profile-pin.ts).
 const primaryProfilePin = new PrimaryProfilePin()
 
@@ -9746,11 +9746,11 @@ function primaryProfileKey() {
 const launchedProfiles = createLaunchedProfileHost({
   ensureProfileBackend: profile => ensureBackend(profile),
   fetchJson: (backend, requestPath, opts) => fetchJsonForBackend(backend, requestPath, opts),
-  hermesHome: HERMES_HOME,
+  iskraHome: ISKRA_HOME,
   isProfileName: name => PROFILE_NAME_RE.test(name),
   primaryProfile: primaryProfileKey,
   readConfig: readDesktopConnectionConfig,
-  startPrimary: () => startHermes()
+  startPrimary: () => startIskra()
 })
 
 // Options describing the current connection setup for `resolveProfileBackendRoute`.
@@ -9883,7 +9883,7 @@ async function ensureBackend(
       joinPrimaryBoot(request, route, {
         primaryKey: primaryProfileKey,
         resolveRoute: next => resolveProfileBackendRoute(next, profileRouteOptions(next, opts.request)),
-        start: boot => startHermes(boot.key, boot.inheritsPrimary)
+        start: boot => startIskra(boot.key, boot.inheritsPrimary)
       })
     )
 
@@ -10024,7 +10024,7 @@ async function ensureRegistryBackend(
     const rawProfile = String(profile ?? '').trim()
 
     const localProfileExists = rawProfile
-      ? directoryExists(path.join(HERMES_HOME, 'profiles', rawProfile.toLowerCase()))
+      ? directoryExists(path.join(ISKRA_HOME, 'profiles', rawProfile.toLowerCase()))
       : undefined
 
     // Pass the raw profile, not profileKey: profileKey collapses null to
@@ -10070,7 +10070,7 @@ async function ensureRegistryBackend(
   const key = backendScopeKey(id, profile)
   const existing = backendPool.get(key)
 
-  // One remote `hermes serve` per SSH host: a named profile rides the default backend when it can.
+  // One remote `iskra serve` per SSH host: a named profile rides the default backend when it can.
   const shared = existing ? null : await resolveSharedSshProfileBackend(source, profile, {
     ensureDefault: (): Promise<any> => ensureRegistryBackend(id, 'default', managedUpdateCorrelation, { passive }),
     listProfiles: descriptor => fetchJsonForBackend(descriptor, '/api/profiles', { timeoutMs: 8_000 })
@@ -10190,10 +10190,10 @@ async function connectRegistryBackend(
       profile: profileKey,
       connectionId: source.id,
       // The remote process runs as this profile; the desktop-side profile key
-      // is only the routing label. hermes:api uses it to translate explicit
+      // is only the routing label. iskra:api uses it to translate explicit
       // self-profile query filters into the backend's namespace.
       remoteProfile: sshConfig.remoteProfile || '',
-      logs: hermesLog.slice(-80),
+      logs: iskraLog.slice(-80),
       ...getWindowState()
     }
   }
@@ -10214,7 +10214,7 @@ async function connectRegistryBackend(
     source.headers
   )
 
-  await waitForRemoteHermes(connection)
+  await waitForRemoteIskra(connection)
   poolEntry.remoteBaseUrl = connection.baseUrl
 
   // Remote/cloud backends live on another host too — disable the WSL path
@@ -10228,7 +10228,7 @@ async function connectRegistryBackend(
     // One host, many profiles: REST paths must carry ?profile= (same contract
     // as the global-remote shared-primary route).
     sharedRemote: true,
-    logs: hermesLog.slice(-80),
+    logs: iskraLog.slice(-80),
     ...getWindowState()
   }
 }
@@ -10281,7 +10281,7 @@ async function restoreManagedPrimarySshBackend(source, profile, correlationId) {
   backendConnectionState.invalidate()
 
   try {
-    return await startHermes()
+    return await startIskra()
   } finally {
     if (managedPrimaryRestoreOwners.get(source.id)?.correlationId === correlationId) {
       managedPrimaryRestoreOwners.delete(source.id)
@@ -10298,8 +10298,8 @@ async function captureManagedSshScopes(source) {
     resolveDesktopRemoteRoute({
       config,
       env: {
-        token: process.env.HERMES_DESKTOP_REMOTE_TOKEN,
-        url: process.env.HERMES_DESKTOP_REMOTE_URL
+        token: process.env.ISKRA_DESKTOP_REMOTE_TOKEN,
+        url: process.env.ISKRA_DESKTOP_REMOTE_URL
       },
       profile,
       registry
@@ -10410,7 +10410,7 @@ async function captureManagedSshScopes(source) {
 }
 
 function remoteUpdateTargetFromState(state): RemoteUpdateTarget {
-  if (!state?.ssh || !state?.hermesPath || !state?.hermesHome) {
+  if (!state?.ssh || !state?.iskraPath || !state?.iskraHome) {
     throw new Error('The managed SSH scope does not carry a complete remote runtime identity.')
   }
 
@@ -10421,8 +10421,8 @@ function remoteUpdateTargetFromState(state): RemoteUpdateTarget {
   return {
     ssh: state.ssh,
     platform: state.remotePlatform,
-    hermesPath: state.hermesPath,
-    hermesHome: state.hermesHome,
+    iskraPath: state.iskraPath,
+    iskraHome: state.iskraHome,
     ...(state.pythonPath ? { pythonPath: state.pythonPath } : {})
   }
 }
@@ -10444,29 +10444,29 @@ async function openManagedSshUpdateTransport(
   await ssh.open()
 
   try {
-    const platform: any = await detectRemotePlatform(ssh, config.remoteHermesPath || '')
+    const platform: any = await detectRemotePlatform(ssh, config.remoteIskraPath || '')
 
     if (platform.os === 'Windows') {
-      const runtime = platform.hermesPath ? platform : await probeWindowsRemote(ssh, config.remoteHermesPath || '')
+      const runtime = platform.iskraPath ? platform : await probeWindowsRemote(ssh, config.remoteIskraPath || '')
 
       return {
         close: () => ssh.close(),
         target: {
           ssh,
           platform: 'Windows',
-          hermesPath: runtime.hermesPath,
-          hermesHome: runtime.hermesHome,
+          iskraPath: runtime.iskraPath,
+          iskraHome: runtime.iskraHome,
           pythonPath: runtime.python
         }
       }
     }
 
-    const hermesPath = await remoteLifecycle.locateHermes(ssh, config.remoteHermesPath || '')
-    const hermesHome = await remoteLifecycle.probeRemoteHermesHome(ssh)
+    const iskraPath = await remoteLifecycle.locateIskra(ssh, config.remoteIskraPath || '')
+    const iskraHome = await remoteLifecycle.probeRemoteIskraHome(ssh)
 
     return {
       close: () => ssh.close(),
-      target: { ssh, platform: platform.os, hermesPath, hermesHome }
+      target: { ssh, platform: platform.os, iskraPath, iskraHome }
     }
   } catch (error) {
     await ssh.close()
@@ -10495,8 +10495,8 @@ async function drainManagedSshScope(scope) {
       pid: state.pid,
       spawnNonce: state.spawnNonce,
       profile: state.remoteProfile || '',
-      hermesPath: state.hermesPath,
-      hermesHome: state.hermesHome,
+      iskraPath: state.iskraPath,
+      iskraHome: state.iskraHome,
       startedAt: state.startedAt,
       creationTimeNs: state.creationTimeNs,
       creationTime: state.creationTime
@@ -10505,7 +10505,7 @@ async function drainManagedSshScope(scope) {
     if (state.remotePlatform === 'Windows') {
       await terminateOwnedWindowsDashboardForUpdate(
         state.ssh,
-        { hermesPath: state.hermesPath, hermesHome: state.hermesHome, python: state.pythonPath },
+        { iskraPath: state.iskraPath, iskraHome: state.iskraHome, python: state.pythonPath },
         expected
       )
     } else if (state.remotePlatform === 'Linux' || state.remotePlatform === 'Darwin') {
@@ -10525,10 +10525,10 @@ async function drainManagedSshScope(scope) {
         // exact token first; only recreate the forward when cancellation was
         // confirmed, avoiding a duplicate-bind attempt that masks recovery.
         if (!forwardClosed) {
-          await waitForHermes(`http://127.0.0.1:${state.localPort}`, scope.reuseToken, undefined, 'token')
+          await waitForIskra(`http://127.0.0.1:${state.localPort}`, scope.reuseToken, undefined, 'token')
         } else {
           await state.ssh.forward(state.localPort, state.remotePort)
-          await waitForHermes(`http://127.0.0.1:${state.localPort}`, scope.reuseToken, undefined, 'token')
+          await waitForIskra(`http://127.0.0.1:${state.localPort}`, scope.reuseToken, undefined, 'token')
         }
 
         scope.forwardRestored = true
@@ -10743,12 +10743,12 @@ function assertPoolEntryStillOwned(poolKey: string, entry: any) {
   assertDescriptorStillOwned(backendPool, poolKey, entry)
 }
 
-const preflightGateway = createPreflightGatewayRunner({ buildParentEnv: profile => profileBackendParentEnv({ hermesHome: HERMES_HOME, profile }), buildSpawnEnv: desktopBackendSpawnEnv, getSignal: () => localBackendLifecycle.signal, hermesHome: HERMES_HOME, log: rememberLog, resolveCwd: resolveHermesCwd, runEnsure: runGatewayEnsure })
+const preflightGateway = createPreflightGatewayRunner({ buildParentEnv: profile => profileBackendParentEnv({ iskraHome: ISKRA_HOME, profile }), buildSpawnEnv: desktopBackendSpawnEnv, getSignal: () => localBackendLifecycle.signal, iskraHome: ISKRA_HOME, log: rememberLog, resolveCwd: resolveIskraCwd, runEnsure: runGatewayEnsure })
 
 // Resolve the connection descriptor for a named profile that is not the
 // primary: attach to (or start) its canonical local gateway via
-// `hermes gateway ensure`, or verify and describe its remote. Mirrors the local
-// portion of startHermes() without the boot-progress UI, bootstrap, or
+// `iskra gateway ensure`, or verify and describe its remote. Mirrors the local
+// portion of startIskra() without the boot-progress UI, bootstrap, or
 // first-run handling (those belong to the primary only). `opts.forceLocal`
 // skips remote resolution entirely (the registry 'local' entry means THIS
 // machine regardless of the v1 routing table); `opts.poolKey` is the
@@ -10768,7 +10768,7 @@ async function dialPoolBackend(profile, entry, opts: { forceLocal?: boolean; poo
   profileDeletionGate.assertCanStart(profile)
 
   if (remote) {
-    await waitForRemoteHermes(remote)
+    await waitForRemoteIskra(remote)
 
     // Recorded on the entry so revalidation can probe this descriptor without
     // awaiting connectionPromise, which may still be pending for a sibling.
@@ -10777,20 +10777,20 @@ async function dialPoolBackend(profile, entry, opts: { forceLocal?: boolean; poo
     return {
       ...remote,
       profile,
-      logs: hermesLog.slice(-80),
+      logs: iskraLog.slice(-80),
       ...getWindowState()
     }
   }
 
   assertLocalProfileCanStart(profile, profileDeletionGate, key =>
-    directoryExists(path.join(HERMES_HOME, 'profiles', key))
+    directoryExists(path.join(ISKRA_HOME, 'profiles', key))
   )
 
   const preflightOnce = { ran: false }
 
   const connection = await launchedProfiles.startLocally(profile, ensureLocalGateway, async () => {
     const backend = await ensureRuntime(
-      await resolveHermesBackend(['--profile', profile, 'gateway', 'ensure', '--json']),
+      await resolveIskraBackend(['--profile', profile, 'gateway', 'ensure', '--json']),
       () => assertPoolEntryStillOwned(poolKey, entry)
     )
 
@@ -10816,16 +10816,16 @@ async function dialPoolBackend(profile, entry, opts: { forceLocal?: boolean; poo
     })
     // Update waits yield: retirement or profile deletion may win in that gap.
     assertPoolEntryStillOwned(poolKey, entry)
-    assertLocalProfileCanStart(profile, profileDeletionGate, key => directoryExists(path.join(HERMES_HOME, 'profiles', key)))
+    assertLocalProfileCanStart(profile, profileDeletionGate, key => directoryExists(path.join(ISKRA_HOME, 'profiles', key)))
   }, restartStaleLocalGateway)
 
   assertPoolEntryStillOwned(poolKey, entry)
   getFirstRunSetupGate().markLocalGatewayReady()
 
-  return { ...connection, profile, logs: hermesLog.slice(-80), ...getWindowState() }
+  return { ...connection, profile, logs: iskraLog.slice(-80), ...getWindowState() }
 }
 
-// `hermes gateway restart` drains in-flight turns before the owner exits; the CLI client is
+// `iskra gateway restart` drains in-flight turns before the owner exits; the CLI client is
 // bounded so a wedged drain cannot hang Restart. The gateway's own drain is unaffected by the kill.
 const GATEWAY_RESTART_CLIENT_TIMEOUT_MS = 120_000
 
@@ -10837,20 +10837,20 @@ async function restartLocalGatewayOwner(ownerProfile: string): Promise<void> {
   const preflightOnce = { ran: false }
 
   const result = await runGatewayOwnerRestart(async args => {
-    const backend = await ensureRuntime(await resolveHermesBackend(args), () => undefined)
+    const backend = await ensureRuntime(await resolveIskraBackend(args), () => undefined)
 
-    return preflightGateway.run(backend, ownerProfile, { once: preflightOnce, recheck: true, ensureOptions: { timeoutMs: GATEWAY_RESTART_CLIENT_TIMEOUT_MS, label: 'hermes gateway restart' } })
+    return preflightGateway.run(backend, ownerProfile, { once: preflightOnce, recheck: true, ensureOptions: { timeoutMs: GATEWAY_RESTART_CLIENT_TIMEOUT_MS, label: 'iskra gateway restart' } })
   }, ownerProfile)
 
   const reason = `${result.stdout}\n${result.stderr}`.trim().split(/\r?\n/).filter(Boolean).pop()
-  rememberLog(`[gateway] hermes --profile ${ownerProfile} gateway restart exited ${result.code}${reason ? `: ${reason}` : ''}`)
+  rememberLog(`[gateway] iskra --profile ${ownerProfile} gateway restart exited ${result.code}${reason ? `: ${reason}` : ''}`)
 }
 
-// A ready gateway whose boot commit differs from this Hermes (it outlived `hermes update`) is
+// A ready gateway whose boot commit differs from this Iskra (it outlived `iskra update`) is
 // restarted once before attaching instead of being re-attached on every dial.
 const restartStaleLocalGateway = createStaleGatewayRestarter(restartLocalGatewayOwner, rememberLog)
 
-// Models-page "Restart Hermes": restart the local gateway behind `profile`'s cached descriptor.
+// Models-page "Restart Iskra": restart the local gateway behind `profile`'s cached descriptor.
 // A descriptor without an endpoint, or whose endpoint is another host's, touches nothing here.
 async function restartAttachedLocalGateway(profile: string): Promise<void> {
   const pending = profile === primaryProfileKey()
@@ -10861,7 +10861,7 @@ async function restartAttachedLocalGateway(profile: string): Promise<void> {
 }
 
 // Forget a cached descriptor. Nothing is killed: the gateway behind it owns its
-// own lifetime (`hermes gateway ensure` attach semantics), so the next
+// own lifetime (`iskra gateway ensure` attach semantics), so the next
 // ensure*() for this key simply re-dials. Every retire path — dispatch probe
 // failure, resume revalidation, registry removal, profile delete/rename, quit —
 // funnels through here so the verb stays in one place.
@@ -10898,7 +10898,7 @@ async function stopAllPoolBackends() {
  * root — it is machine-scoped and shared with the surviving gateway and
  * other installs; image locks there are the updater's pause/resume job.
  * Runs after the graceful backend teardown, skips the pids it owned and
- * every live Hermes runtime process, so it is only the net for what
+ * every live Iskra runtime process, so it is only the net for what
  * detached. Best effort throughout; see package-process-reap.ts.
  */
 function reapInstallRootedStragglers(excludePids: number[]): void {
@@ -10931,7 +10931,7 @@ function reapInstallRootedStragglers(excludePids: number[]): void {
 }
 
 // Closing Desktop never stops the detached gateway: only processes this app
-// still owns are torn down, and the straggler reap protects every live Hermes
+// still owns are torn down, and the straggler reap protects every live Iskra
 // runtime tree (package-process-reap.ts).
 const backendShutdown = createBackendShutdownCoordinator(async (): Promise<void> => {
   const ownedChildren = IS_WINDOWS ? collectOwnedBackendChildren() : []
@@ -10994,7 +10994,7 @@ async function exitAfterBackendShutdown(code) {
 // Returns the profile name whose backend was torn down, or null when the
 // request is not a profile-delete.  The caller uses this to skip ensureBackend
 // for the just-torn-down profile — otherwise ensureBackend respawns a pool
-// backend whose ensure_hermes_home() recreates the deleted profile directory.
+// backend whose ensure_iskra_home() recreates the deleted profile directory.
 //
 // The routing *decision* (which branch fires, what profile name gets
 // returned) lives in the pure decideProfileDeleteAction() in
@@ -11033,7 +11033,7 @@ async function prepareProfileRenameRequest(request) {
       mainWindow?.reload()
     },
     restartPrimaryBackend: async () => {
-      await startHermes()
+      await startIskra()
     },
     teardownPoolBackendAndWait,
     teardownPrimaryBackendAndWait,
@@ -11058,21 +11058,21 @@ function latchedBootFailure(): Error | null {
   return bootstrapFailure ?? backendStartFailure ?? remoteReauthFailure ?? null
 }
 
-async function startHermes(requestedProfile?: string, inheritsPrimary = false) {
+async function startIskra(requestedProfile?: string, inheritsPrimary = false) {
   // Only the single-instance lock holder may reap/spawn/claim the desktop
   // backend. A lock-losing instance must stay inert even if some path reaches
   // here (e.g. the deferred-quit window before `ready`): its reapOrphans()
   // otherwise SIGTERMs the running instance's live backend (#87295).
   if (!isPrimaryInstance) {
     rememberLog('[boot] non-primary instance: skipping backend machinery')
-    throw new Error('Hermes Desktop is already running in another window.')
+    throw new Error('Iskra Desktop is already running in another window.')
   }
 
   await reapOrphanedBackendsOnce()
   localBackendLifecycle.assertCanStart()
 
   // Latched-failure short-circuit: once bootstrap has failed in this
-  // process, every subsequent startHermes() call re-throws the same error
+  // process, every subsequent startIskra() call re-throws the same error
   // without re-running install.ps1. This prevents the renderer's
   // ensureGatewayOpen retries (and any other getConnection callers) from
   // restarting a 5-10 minute install loop while the user is still reading
@@ -11083,7 +11083,7 @@ async function startHermes(requestedProfile?: string, inheritsPrimary = false) {
   // its "Sign in" button clickable, instead of re-driving boot on every retry.
   //
   // Deliberately silent: this runs on every proxied request while a failure is
-  // latched (ensureBackend -> startHermes), so a log line here would flood the
+  // latched (ensureBackend -> startIskra), so a log line here would flood the
   // bounded rememberLog ring and evict the lines that explain the original
   // failure. The supervisor logs the refusal once in runPrimaryRecoverySpawn.
   const latched = latchedBootFailure()
@@ -11095,7 +11095,7 @@ async function startHermes(requestedProfile?: string, inheritsPrimary = false) {
   // E2E: simulate a boot failure without breaking the real backend. The boot
   // progresses a few steps, then fails with the given error message.
   if (BOOT_FAKE_ERROR) {
-    await advanceBootProgress('backend.resolve', 'Resolving Hermes backend', 8)
+    await advanceBootProgress('backend.resolve', 'Resolving Iskra backend', 8)
     const error = new Error(BOOT_FAKE_ERROR) as any
     error.isBootstrapFailure = true
     bootstrapFailure = error
@@ -11121,7 +11121,7 @@ async function startHermes(requestedProfile?: string, inheritsPrimary = false) {
 
   // ONE launch-profile decision for this attempt (#108417): routing identity,
   // the --profile argv and the child env all derive from the same read, so a
-  // hermes:profile:remember landing mid-startup becomes the NEXT boot's
+  // iskra:profile:remember landing mid-startup becomes the NEXT boot's
   // preference instead of splitting routing identity from the launch
   // argument. An explicit profile-scoped caller names both.
   const launch = requestedProfile
@@ -11149,7 +11149,7 @@ async function startHermes(requestedProfile?: string, inheritsPrimary = false) {
         signal: localBackendLifecycle.signal,
         assertCurrentAttempt: () => backendConnectionState.assertCurrentAttempt(connectionAttempt),
         advanceBootProgress,
-        waitForRemote: waitForRemoteHermes,
+        waitForRemote: waitForRemoteIskra,
         readProfiles: descriptor => fetchJsonForBackend(descriptor, '/api/profiles', { timeoutMs: 8_000 }),
         readStatus: descriptor => fetchJsonForBackend(descriptor, '/api/status', { timeoutMs: 8_000 }),
         connectionProfile: desktopProfilePreferences.connectionProfile,
@@ -11160,11 +11160,11 @@ async function startHermes(requestedProfile?: string, inheritsPrimary = false) {
           setActiveGatewayProfile(profile)
         },
         updateBootProgress,
-        logs: () => hermesLog.slice(-80),
+        logs: () => iskraLog.slice(-80),
         windowState: getWindowState
       })
 
-    await advanceBootProgress('backend.resolve', 'Resolving Hermes backend', 8)
+    await advanceBootProgress('backend.resolve', 'Resolving Iskra backend', 8)
     // Resolve for the desktop's primary profile so a per-profile remote
     // override on the active profile is honored (falls back to env / global).
 
@@ -11186,10 +11186,10 @@ async function startHermes(requestedProfile?: string, inheritsPrimary = false) {
     const backendArgs = ['gateway', 'ensure', '--json']
 
     // Pin the desktop's chosen profile via the global --profile flag. This is
-    // deterministic (it wins over the sticky ~/.hermes/active_profile file) and
-    // resolves HERMES_HOME the same way `hermes -p <name>` does on the CLI. A
-    // launch override is persisted into active-profile.json before startHermes,
-    // so Hermes.exe --profile <name> and hermes -p <name> desktop both land
+    // deterministic (it wins over the sticky ~/.iskra/active_profile file) and
+    // resolves ISKRA_HOME the same way `iskra -p <name>` does on the CLI. A
+    // launch override is persisted into active-profile.json before startIskra,
+    // so Iskra.exe --profile <name> and iskra -p <name> desktop both land
     // here. `activeProfile` is the SAME decision that named routing above —
     // never re-read here (#108417). An unset preference keeps the legacy
     // launch so existing installs are unaffected.
@@ -11205,9 +11205,9 @@ async function startHermes(requestedProfile?: string, inheritsPrimary = false) {
         ensureRuntime(backend, () => backendConnectionState.assertCurrentAttempt(connectionAttempt)),
       prepareLocalBackend: () =>
         launchedProfiles.startLocally(activeProfile || primaryProfile, async () => {
-          await advanceBootProgress('backend.runtime', 'Resolving Hermes runtime', 28)
+          await advanceBootProgress('backend.runtime', 'Resolving Iskra runtime', 28)
 
-          return resolveHermesBackend(backendArgs, advanceBootProgress)
+          return resolveIskraBackend(backendArgs, advanceBootProgress)
         }),
       resolveRemote: () => {
         // Classify immediately before each throwing resolve. This callback runs
@@ -11243,7 +11243,7 @@ async function startHermes(requestedProfile?: string, inheritsPrimary = false) {
       return setup.connection
     }
 
-    // No `attachHostBackend` is wired: `hermes gateway ensure` below IS the
+    // No `attachHostBackend` is wired: `iskra gateway ensure` below IS the
     // attach-or-start step for the canonical local gateway.
     if (setup.kind === 'attached') {
       throw new Error('Unexpected attached backend outcome without a host attach step.')
@@ -11255,7 +11255,7 @@ async function startHermes(requestedProfile?: string, inheritsPrimary = false) {
     const connection = await ensureLocalGateway(
       await preflightGateway.prepare(setup.backend, primaryProfile, {
         onBefore: () => advanceBootProgress(DEFAULT_PLUGINS_BOOT_PHASE, DEFAULT_PLUGINS_BOOT_MESSAGE, 45),
-        onAfter: async () => { localBackendLifecycle.assertCanStart(); backendConnectionState.assertCurrentAttempt(connectionAttempt); await advanceBootProgress('backend.starting', 'Starting Hermes gateway...', 55) }
+        onAfter: async () => { localBackendLifecycle.assertCanStart(); backendConnectionState.assertCurrentAttempt(connectionAttempt); await advanceBootProgress('backend.starting', 'Starting Iskra gateway...', 55) }
       }),
       undefined,
       restartStaleLocalGateway
@@ -11265,14 +11265,14 @@ async function startHermes(requestedProfile?: string, inheritsPrimary = false) {
 
     backendStartFailure = null
     getFirstRunSetupGate().markLocalGatewayReady()
-    rememberLog('[backend] Hermes gateway is ready')
-    updateBootProgress({ phase: 'backend.ready', message: 'Hermes gateway is ready', progress: 94, running: true, error: null })
+    rememberLog('[backend] Iskra gateway is ready')
+    updateBootProgress({ phase: 'backend.ready', message: 'Iskra gateway is ready', progress: 94, running: true, error: null })
     bootstrapRepairAttempt = 0
 
     // The primary descriptor names its own profile: a profile-less descriptor
     // reads as "default" downstream and breaks per-source profile memory when
     // the primary actually booted as another profile (#825324fd).
-    return { ...connection, profile: primaryProfile, logs: hermesLog.slice(-80), ...getWindowState() }
+    return { ...connection, profile: primaryProfile, logs: iskraLog.slice(-80), ...getWindowState() }
   })().catch(async error => {
     if (!backendConnectionState.clearPromiseForAttempt(connectionAttempt)) {
       throw error
@@ -11425,7 +11425,7 @@ function wireCommonWindowHandlers(win, { zoom = true }: { zoom?: boolean } = {})
 
   installContextMenuBridge(win)
   // Always deny, never open as a side effect: GHSA-9f4c-93c8-jc8g. Trusted
-  // links arrive via `hermes:openExternal`, not here. See window-open-policy.ts.
+  // links arrive via `iskra:openExternal`, not here. See window-open-policy.ts.
   win.webContents.setWindowOpenHandler(createWindowOpenHandler(origin => rememberLog(`[window-open] denied: ${origin}`)))
   win.webContents.on('will-navigate', (event, url) => {
     if ((DEV_SERVER && url.startsWith(DEV_SERVER)) || (!DEV_SERVER && url.startsWith('file:'))) {
@@ -11483,14 +11483,14 @@ function installPreviewGuestEscapeHatch() {
 /**
  * Give the preview pane's `<webview>` guests a preload — and ONLY those
  * guests. The pane's webview is the one `webview` tag in the app and it
- * always carries the `persist:hermes-preview` partition, so the partition is
+ * always carries the `persist:iskra-preview` partition, so the partition is
  * the ownership key: any future webview that does not opt into that partition
  * inherits nothing from this mechanism.
  *
  * The preload (preview-guest-preload-entry.ts) never opens anything itself.
  * It forwards a clicked `_blank` anchor to the host renderer via
  * `sendToHost`, and the pane admits the scheme and routes the URL through the
- * audited `hermes:openExternal` channel. Popup requests themselves stay
+ * audited `iskra:openExternal` channel. Popup requests themselves stay
  * denied-by-omission: the webview has no `allowpopups`, and the
  * `setWindowOpenHandler` contract (GHSA-9f4c-93c8-jc8g) stays side-effect
  * free.
@@ -11536,10 +11536,10 @@ const minimizeToTray = createMinimizeToTray({
   isQuittingForHandoff: () => isQuittingForHandoff,
   log: rememberLog
 })
-registerLocalGatewayService({ log: rememberLog, resolveBackend: resolveHermesBackend, cwd: resolveHermesCwd, home: HERMES_HOME,
-  parentEnv: () => profileBackendParentEnv({ hermesHome: HERMES_HOME, profile: 'default' }), routeFor: id => windowConnectionRoutes.get(id),
+registerLocalGatewayService({ log: rememberLog, resolveBackend: resolveIskraBackend, cwd: resolveIskraCwd, home: ISKRA_HOME,
+  parentEnv: () => profileBackendParentEnv({ iskraHome: ISKRA_HOME, profile: 'default' }), routeFor: id => windowConnectionRoutes.get(id),
   remoteRouteFor: profile => resolveDesktopRemoteRoute({ config: readDesktopConnectionConfig(), profile: profile ?? primaryProfileKey(),
-    env: { token: process.env.HERMES_DESKTOP_REMOTE_TOKEN, url: process.env.HERMES_DESKTOP_REMOTE_URL }, registry: readDesktopConnectionsRegistry() }) })
+    env: { token: process.env.ISKRA_DESKTOP_REMOTE_TOKEN, url: process.env.ISKRA_DESKTOP_REMOTE_URL }, registry: readDesktopConnectionsRegistry() }) })
 
 function focusWindow(win) {
   if (!win || win.isDestroyed()) {
@@ -11551,7 +11551,7 @@ function focusWindow(win) {
   }
 
   // #83998: show() and focus() both seize the Windows OS foreground,
-  // dismissing other apps' native save/confirm dialogs while Hermes streams
+  // dismissing other apps' native save/confirm dialogs while Iskra streams
   // in the background. Reveal without activation, and only take the keyboard
   // when the window doesn't already have focus — a redundant focus() still
   // pumps SetForegroundWindow.
@@ -11577,7 +11577,7 @@ function spawnSecondaryWindow({
     height: SESSION_WINDOW_MIN_HEIGHT,
     minWidth: SESSION_WINDOW_MIN_WIDTH,
     minHeight: SESSION_WINDOW_MIN_HEIGHT,
-    title: 'Hermes',
+    title: 'Iskra',
     ...nativeWindowFrameOptions('chat'),
     trafficLightPosition: IS_MAC ? windowChrome.buttonPositionFor('chat') : undefined,
     ...chatWindowSurfaceOptions(),
@@ -11666,7 +11666,7 @@ function notifyBrowserPopoutClosed(tabId) {
 
   for (const other of BrowserWindow.getAllWindows()) {
     if (!other.isDestroyed()) {
-      other.webContents.send('hermes:browser-popout:closed', tabId)
+      other.webContents.send('iskra:browser-popout:closed', tabId)
     }
   }
 }
@@ -11679,7 +11679,7 @@ function spawnBrowserWindow(tabId) {
     height: BROWSER_WINDOW_HEIGHT,
     minWidth: BROWSER_WINDOW_MIN_WIDTH,
     minHeight: BROWSER_WINDOW_MIN_HEIGHT,
-    title: 'Hermes',
+    title: 'Iskra',
     ...nativeWindowFrameOptions('browser'),
     trafficLightPosition: IS_MAC ? windowChrome.buttonPositionFor('browser') : undefined,
     ...chatWindowSurfaceOptions(),
@@ -11787,7 +11787,7 @@ function createInstanceWindow(
     ...nextInstanceBounds(source),
     minWidth: WINDOW_MIN_WIDTH,
     minHeight: WINDOW_MIN_HEIGHT,
-    title: 'Hermes',
+    title: 'Iskra',
     ...nativeWindowFrameOptions('chat'),
     trafficLightPosition: IS_MAC ? windowChrome.buttonPositionFor('chat') : undefined,
     ...chatWindowSurfaceOptions(),
@@ -11865,11 +11865,11 @@ registerMachineProfile()
 
 // The pet overlay: a single transparent, frameless, always-on-top window that
 // hosts ONLY the floating mascot. Shift-clicking the in-window pet "pops it out"
-// here so it can leave the app's bounds and stay visible while Hermes is
+// here so it can leave the app's bounds and stay visible while Iskra is
 // minimized (Codex-style task-completion glance). It carries no gateway
 // connection of its own — the main renderer is the single source of truth and
-// pushes pet state over IPC (hermes:pet-overlay:state); the overlay just renders
-// it. Control flows back (pop-in, composer submit) via hermes:pet-overlay:control.
+// pushes pet state over IPC (iskra:pet-overlay:state); the overlay just renders
+// it. Control flows back (pop-in, composer submit) via iskra:pet-overlay:control.
 let petOverlayWindow: BrowserWindow | null = null
 // Set once the app is really exiting (before-quit, or the primary window's
 // close on Windows/Linux where closing it IS quitting). Distinct from
@@ -11913,7 +11913,7 @@ function spawnPetOverlayWindow(bounds) {
     // taskbar/alt-tab entry. On macOS, cmd-tab is app-level and this can make
     // the whole app look like it vanished when the only newly-created visible
     // window is a frameless overlay. Use NSPanel + Mission Control hiding below
-    // instead, leaving the main Hermes app as the Dock/cmd-tab anchor.
+    // instead, leaving the main Iskra app as the Dock/cmd-tab anchor.
     skipTaskbar: !IS_MAC,
     hasShadow: false,
     alwaysOnTop: true,
@@ -11923,9 +11923,9 @@ function spawnPetOverlayWindow(bounds) {
     hiddenInMissionControl: IS_MAC,
     // Non-activating: the overlay must never become the app's key/main window,
     // or it (a frameless, taskbar-skipping panel) becomes the app's switcher
-    // anchor and the Hermes icon drops out of cmd/alt-tab — especially when the
+    // anchor and the Iskra icon drops out of cmd/alt-tab — especially when the
     // main window is minimized. We flip this on only while the composer needs
-    // the keyboard (see hermes:pet-overlay:set-focusable).
+    // the keyboard (see iskra:pet-overlay:set-focusable).
     focusable: false,
     show: false,
     // Fully transparent — the renderer paints only the sprite + bubble.
@@ -11951,7 +11951,7 @@ function spawnPetOverlayWindow(bounds) {
 
   // The overlay is a transparent rectangle; only the sprite pixels should be
   // interactive. The renderer toggles click-through as the cursor enters/
-  // leaves the sprite (hermes:pet-overlay:ignore-mouse), but the window MUST
+  // leaves the sprite (iskra:pet-overlay:ignore-mouse), but the window MUST
   // start click-through from the main process: if the overlay page is slow to
   // load, blank, or its renderer has died, a mouse-enabled transparent window
   // sits over the desktop eating clicks (the invisible "dead zone" bug). The
@@ -11966,7 +11966,7 @@ function spawnPetOverlayWindow(bounds) {
   try {
     // Electron docs: macOS may transform process type on each
     // setVisibleOnAllWorkspaces() call unless skipTransformProcessType=true,
-    // which briefly hides the Dock/cmd-tab presence. Keep Hermes in the normal
+    // which briefly hides the Dock/cmd-tab presence. Keep Iskra in the normal
     // ForegroundApplication class so shift-clicking the pet never drops the app
     // out of app switchers.
     win.setVisibleOnAllWorkspaces(
@@ -12003,7 +12003,7 @@ function spawnPetOverlayWindow(bounds) {
     if (
       shouldPopInOnOverlayClosed({ appQuitting, mainWindowAlive: Boolean(mainWindow && !mainWindow.isDestroyed()) })
     ) {
-      mainWindow?.webContents.send('hermes:pet-overlay:control', { type: 'pop-in' })
+      mainWindow?.webContents.send('iskra:pet-overlay:control', { type: 'pop-in' })
     }
   })
 
@@ -12086,14 +12086,14 @@ function rehomePetOverlay() {
   petOverlayWindow.setBounds(resolved)
 
   if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('hermes:pet-overlay:control', { type: 'bounds', bounds: resolved })
+    mainWindow.webContents.send('iskra:pet-overlay:control', { type: 'bounds', bounds: resolved })
   }
 }
 
 // ── HUD mode ────────────────────────────────────────────────────────────────
 //
 // The chrome-free floating chat: a transparent, frameless, always-on-top
-// window showing only the composer and its scrollback, so Hermes can be driven
+// window showing only the composer and its scrollback, so Iskra can be driven
 // while the user works in another app.
 //
 // Unlike the pet overlay / quick entry, this is a FULL app renderer with its
@@ -12111,7 +12111,7 @@ const hudWindows = new WeakSet<BrowserWindow>()
 // live main window exists at HUD-open time, visible or not: the HUD hides the
 // app window itself, so a main window minimized or behind another app when
 // the HUD opened still needs a surface back — arming only on `isVisible()`
-// left the user with NO Hermes window after the second toggle (#88513).
+// left the user with NO Iskra window after the second toggle (#88513).
 let hudRestoreMainWindow = false
 
 // The session the HUD is currently on, reported by its renderer whenever the
@@ -12292,7 +12292,7 @@ function startHudCursorFeed(win: BrowserWindow) {
     }
 
     last = key
-    win.webContents.send('hermes:hud:cursor', point)
+    win.webContents.send('iskra:hud:cursor', point)
   }, HUD_CURSOR_POLL_MS)
 
   win.on('closed', () => clearInterval(timer))
@@ -12312,7 +12312,7 @@ function startHudGameOverlayFeed(win: BrowserWindow) {
 
   const push = (state: { active: boolean; app: string }) => {
     if (!win.isDestroyed()) {
-      win.webContents.send('hermes:hud:game-overlay', state)
+      win.webContents.send('iskra:hud:game-overlay', state)
     }
   }
 
@@ -12340,7 +12340,7 @@ function startHudGameOverlayFeed(win: BrowserWindow) {
 
     if (!reported) {
       reported = true
-      console.warn(`[hermes] HUD cannot enumerate windows: ${windows.reason}`)
+      console.warn(`[iskra] HUD cannot enumerate windows: ${windows.reason}`)
     }
 
     return null
@@ -12409,7 +12409,7 @@ function broadcastHudState(open) {
 
   for (const win of BrowserWindow.getAllWindows()) {
     if (!win.isDestroyed()) {
-      win.webContents.send('hermes:hud:changed', payload)
+      win.webContents.send('iskra:hud:changed', payload)
     }
   }
 }
@@ -12428,7 +12428,7 @@ function spawnHudWindow(sessionId, profile) {
     // window grows a few px every drag (worse at >100% DPI scaling). The
     // composer drag calls setPosition, which must move the window, not resize
     // it. Resizing is done by the renderer's edge/corner handles through
-    // `hermes:hud:set-bounds`, which flips resizable on for the call — the
+    // `iskra:hud:set-bounds`, which flips resizable on for the call — the
     // same pattern the pet overlay uses for its wheel-scale.
     resizable: false,
     // macOS AppKit's constrainFrameRect clamps setBounds to the current
@@ -12466,7 +12466,7 @@ function spawnHudWindow(sessionId, profile) {
   win.setHiddenInMissionControl?.(true)
 
   // Linux intentionally starts on ONE virtual desktop. During a renderer
-  // grab, hermes:hud:workspace-transfer temporarily makes the X11 window
+  // grab, iskra:hud:workspace-transfer temporarily makes the X11 window
   // sticky; releasing it assigns the HUD to KDE's then-current desktop.
 
   // Streaming into a window that is ALWAYS blurred (the user is in another
@@ -12600,7 +12600,7 @@ function openHudWindow(sessionId, profile) {
     // conversation in the HUD", and a plain focus leaves the wrong one there.
     if (sessionId && sessionId !== hudSessionId) {
       hudSessionId = sessionId
-      hudWindow.webContents.send('hermes:hud:goto', sessionId)
+      hudWindow.webContents.send('iskra:hud:goto', sessionId)
       // Keep every window's idea of where the HUD is pointed in step, so the
       // toggle keeps reading "switch" vs "dismiss" correctly.
       broadcastHudState(true)
@@ -12763,7 +12763,7 @@ function spawnQuickEntryWindow() {
   // renderer already reported a live gateway.
   win.webContents.on('did-finish-load', () => {
     if (!win.isDestroyed() && quickEntryLastState) {
-      win.webContents.send('hermes:quick-entry:state', quickEntryLastState)
+      win.webContents.send('iskra:quick-entry:state', quickEntryLastState)
     }
   })
 
@@ -12805,7 +12805,7 @@ function showQuickEntryWindow() {
   quickEntryWindow.show()
   quickEntryWindow.focus()
   // Re-summoned: tell the renderer to clear any stale draft and refocus.
-  quickEntryWindow.webContents.send('hermes:quick-entry:shown')
+  quickEntryWindow.webContents.send('iskra:quick-entry:shown')
 }
 
 function hideQuickEntryWindow() {
@@ -12869,7 +12869,7 @@ function createWindow(bootRenderer?: { index: string; missing: string[] } | null
     ),
     minWidth: WINDOW_MIN_WIDTH,
     minHeight: WINDOW_MIN_HEIGHT,
-    title: 'Hermes',
+    title: 'Iskra',
     // macOS keeps `titleBarStyle: 'hidden'` with its traffic-light overlay. Windows keeps the
     // DWM frame (shadow, rounded corners, Aero Snap, resize borders) without a native overlay;
     // Linux/WSLg are frameless. Windows/Linux/WSLg paint min/max/close in the renderer.
@@ -12993,7 +12993,7 @@ function createWindow(bootRenderer?: { index: string; missing: string[] } | null
               LINUX_GPU_SOFTWARE_ACTIVE ||
               linuxGpuFallbackActive ||
               alreadyHasDisableGpu(process.argv, process.env) ||
-              isHermesDesktopGpuOverrideOff(process.env)
+              isIskraDesktopGpuOverrideOff(process.env)
 
             const gpuChildPresent = app
               .getAppMetrics()
@@ -13019,7 +13019,7 @@ function createWindow(bootRenderer?: { index: string; missing: string[] } | null
               }
 
               console.warn(
-                '[hermes] Linux: no GPU child after window reveal — GPU init is retrying silently; software fallback engaged for the next launch (#124843)'
+                '[iskra] Linux: no GPU child after window reveal — GPU init is retrying silently; software fallback engaged for the next launch (#124843)'
               )
             }
           }
@@ -13105,7 +13105,7 @@ function createWindow(bootRenderer?: { index: string; missing: string[] } | null
             windowsGpuStackCookieFallbackActive ||
             alreadyHasDisableGpu(process.argv, process.env),
           relaunchAttempted: windowsGpuStackCookieRelaunchAttempted,
-          gpuOverrideOff: isHermesDesktopGpuOverrideOff(process.env)
+          gpuOverrideOff: isIskraDesktopGpuOverrideOff(process.env)
         }
 
         if (shouldRelaunchForRendererStackCookieCrashLoop(stackCookieCrashLoop)) {
@@ -13143,7 +13143,7 @@ function createWindow(bootRenderer?: { index: string; missing: string[] } | null
           if (mainWindow) { void loadRendererLoadErrorPage(mainWindow, {
             errorCode: details?.exitCode,
             errorDescription: 'The desktop renderer crashed repeatedly (Windows STATUS_STACK_BUFFER_OVERRUN / 0xC0000409). GPU fallback could not recover the window.',
-            repairHint: 'hermes desktop --force-build',
+            repairHint: 'iskra desktop --force-build',
             reloadUrl: DEV_SERVER || pathToFileURL(resolveRendererIndex()).toString()
           }) }
 
@@ -13200,7 +13200,7 @@ function createWindow(bootRenderer?: { index: string; missing: string[] } | null
             errorCode: details?.errorCode,
             url: details?.url,
             errorDescription: 'The desktop renderer failed to load repeatedly after the update.',
-            repairHint: 'hermes desktop --force-build',
+            repairHint: 'iskra desktop --force-build',
             reloadUrl: DEV_SERVER || pathToFileURL(resolveRendererIndex()).toString()
           }) }
       },
@@ -13219,7 +13219,7 @@ function createWindow(bootRenderer?: { index: string; missing: string[] } | null
         const exit = details?.exitCode === undefined ? '' : `, exit code ${String(details.exitCode)}`
         rememberLog(`[renderer:main] renderer terminated while live (reason=${reason}${exit}); surfacing recovery page`)
         if (mainWindow) { void loadRendererLoadErrorPage(mainWindow, {
-            title: 'Hermes desktop UI was terminated',
+            title: 'Iskra desktop UI was terminated',
             errorDescription: `The desktop UI process was terminated unexpectedly (reason: ${reason}${exit}). Your sessions and the background gateway are unaffected — reload to continue.`,
             reloadUrl: DEV_SERVER || pathToFileURL(resolveRendererIndex()).toString()
           }) }
@@ -13259,7 +13259,7 @@ function createWindow(bootRenderer?: { index: string; missing: string[] } | null
       errorCode: 'ERR_FILE_NOT_FOUND',
       errorDescription: `The desktop renderer bundle is incomplete after the last update (${tornAssets.length} missing file(s)).`,
       missingAssets: tornAssets,
-      repairHint: 'hermes desktop --force-build',
+      repairHint: 'iskra desktop --force-build',
       reloadUrl: pathToFileURL(rendererIndex).toString()
     })
   } else {
@@ -13277,7 +13277,7 @@ function createWindow(bootRenderer?: { index: string; missing: string[] } | null
   // shared (backendConnectionState), so the renderer's getConnection() joins
   // this in-flight boot instead of duplicating it; early boot-progress events
   // the renderer misses are recovered by its getBootProgress() pull on mount.
-  const startup = defaultRoute ? connectDesktopProfileRoute(defaultRoute) : startHermes()
+  const startup = defaultRoute ? connectDesktopProfileRoute(defaultRoute) : startIskra()
   startup.catch(error => rememberLog(error.stack || error.message))
 
   mainWindow.webContents.once('did-finish-load', () => {
@@ -13288,7 +13288,7 @@ function createWindow(bootRenderer?: { index: string; missing: string[] } | null
   })
 }
 
-ipcMain.handle('hermes:connection', withCloudSignInSentinel(withSshGatewayAttachKind(async (event, profile, opts) => {
+ipcMain.handle('iskra:connection', withCloudSignInSentinel(withSshGatewayAttachKind(async (event, profile, opts) => {
   const source = windowConnectionRoutes.get(event.sender.id) ?? null
   const route = resolveDesktopConnectionRequest(profile, source, primaryProfileKey())
 
@@ -13311,12 +13311,12 @@ async function connectDesktopProfileRoute(route: DesktopProfileRoute, sender?: E
   )
 
   // Every republish carries LIVE window state (#102451): the backend pool entry
-  // (and the getWindowState() snapshot startHermes baked into it) outlives
+  // (and the getWindowState() snapshot startIskra baked into it) outlives
   // reloads, reconnects and sleep/wake, so a reply built only from the cached
   // descriptor overwrites the renderer's live fullscreen flag with the
   // mint-time snapshot. Reading the caller's state HERE keeps registry-scoped,
   // primary-resolved and bare replies consistent with the
-  // hermes:window-state-changed live-push path.
+  // iskra:window-state-changed live-push path.
   const windowState = liveWindowState(sender, {
     fromWebContents: BrowserWindow.fromWebContents,
     getWindowState,
@@ -13341,7 +13341,7 @@ async function connectDesktopProfileRoute(route: DesktopProfileRoute, sender?: E
 // ensureBackend when the v1 route is local, and attaches to this machine's
 // canonical gateway when the v1 global mode is remote (the registry 'local'
 // entry always means this machine) unless the profile is remote-only.
-ipcMain.handle('hermes:connection:for', withCloudSignInSentinel(withSshGatewayAttachKind(async (event, payload) => {
+ipcMain.handle('iskra:connection:for', withCloudSignInSentinel(withSshGatewayAttachKind(async (event, payload) => {
   const { connectionId, profile } = payload && typeof payload === 'object' ? (payload as any) : ({} as any)
   const registry = readDesktopConnectionsRegistry()
   const id = registryDialConnectionId(connectionId, registry.primary)
@@ -13375,16 +13375,16 @@ function recordWindowConnectionRoute(sender: Electron.WebContents, route: unknow
   }
 }
 
-ipcMain.on('hermes:connection:active-route', (event, route) => recordWindowConnectionRoute(event.sender, route))
+ipcMain.on('iskra:connection:active-route', (event, route) => recordWindowConnectionRoute(event.sender, route))
 // Reconnect-after-wake recovery. A REMOTE primary backend has no child process,
 // so the 'exit'/'error' handlers that would clear a dead connection promise never
 // fire — once the remote becomes unreachable across a sleep/wake the renderer
 // re-dials the same dead descriptor forever and the composer stays stuck on
-// "Starting Hermes…". Before the renderer's backoff loop reconnects, it asks us
+// "Starting Iskra…". Before the renderer's backoff loop reconnects, it asks us
 // to confirm the cached PRIMARY backend is still reachable; if a remote one is
 // not, we drop the cache so the next getConnection() rebuilds it. Local backends
 // self-heal via their child 'exit' handler, so we never touch them here.
-ipcMain.handle('hermes:connection:revalidate', async () => {
+ipcMain.handle('iskra:connection:revalidate', async () => {
   const connectionPromise = backendConnectionState.getPromise()
 
   if (!connectionPromise) {
@@ -13403,7 +13403,7 @@ ipcMain.handle('hermes:connection:revalidate', async () => {
         currentConnectionPromise: () => backendConnectionState.getPromise(),
         log: rememberLog,
         probe: (connection, path, options) => fetchJsonForBackend(connection, path, { ...options, freshSocket: true }),
-        resetConnection: () => resetHermesConnectionState({ soft: true }),
+        resetConnection: () => resetIskraConnectionState({ soft: true }),
         tracker: remoteLiveness
       }),
       revalidatePool()
@@ -13481,10 +13481,10 @@ function revalidateSuspectPoolAfterResume() {
   )
 }
 
-ipcMain.handle('hermes:gateway:ws-url', async (_event, profile, opts) => {
+ipcMain.handle('iskra:gateway:ws-url', async (_event, profile, opts) => {
   return asUserWake(opts?.wake === true, () => gatewayWsUrlIpcResult(() => freshGatewayWsUrl(profile, _event.sender.id)))
 })
-ipcMain.handle('hermes:window:openSession', async (_event, sessionId, opts) => {
+ipcMain.handle('iskra:window:openSession', async (_event, sessionId, opts) => {
   if (typeof sessionId !== 'string' || !sessionId.trim()) {
     return { ok: false, error: 'invalid-session-id' }
   }
@@ -13497,13 +13497,13 @@ ipcMain.handle('hermes:window:openSession', async (_event, sessionId, opts) => {
 
   return { ok: true }
 })
-ipcMain.handle('hermes:window:openInstance', async (event, options) => {
+ipcMain.handle('iskra:window:openInstance', async (event, options) => {
   createInstanceWindow(options, BrowserWindow.fromWebContents(event.sender))
 
   return { ok: true }
 })
 registerWindowControlIpc(ipcMain, sender => BrowserWindow.fromWebContents(sender))
-ipcMain.handle('hermes:window:openBrowser', async (_event, tabId) => {
+ipcMain.handle('iskra:window:openBrowser', async (_event, tabId) => {
   if (typeof tabId !== 'string' || !tabId.trim()) {
     return { ok: false, error: 'invalid-tab-id' }
   }
@@ -13519,35 +13519,35 @@ ipcMain.handle('hermes:window:openBrowser', async (_event, tabId) => {
 // between them over IPC. Destination validation and reply correlation stay
 // renderer-side, so every feature riding this relay still fails closed instead
 // of falling through to whatever window happens to be active later.
-ipcMain.on('hermes:window:relay', (event, payload) => {
+ipcMain.on('iskra:window:relay', (event, payload) => {
   for (const other of BrowserWindow.getAllWindows()) {
     if (!other.isDestroyed() && other.webContents.id !== event.sender.id) {
-      other.webContents.send('hermes:window:relay', payload)
+      other.webContents.send('iskra:window:relay', payload)
     }
   }
 })
 
 // Hand a session to the user's OWN terminal emulator, running the TUI against
-// it (`hermes --tui --resume <id>`). Not the in-app terminal pane: the point is
+// it (`iskra --tui --resume <id>`). Not the in-app terminal pane: the point is
 // to continue the chat in the terminal they already live in.
 //
 // The desktop's runtime is usually a venv Python invoked as
-// `python -m hermes_cli.main`, so we resolve the SAME backend the app itself
+// `python -m iskra_cli.main`, so we resolve the SAME backend the app itself
 // launches and carry its argv + PYTHONPATH into a launcher script rather than
-// hoping a `hermes` exists on the user's interactive PATH. Resolution only —
+// hoping a `iskra` exists on the user's interactive PATH. Resolution only —
 // never ensureRuntime(), which would kick off a first-run install from a menu
 // click; an unresolved runtime is reported instead.
-ipcMain.handle('hermes:window:openInTerminal', async (_event, sessionId, opts) => {
+ipcMain.handle('iskra:window:openInTerminal', async (_event, sessionId, opts) => {
   if (typeof sessionId !== 'string' || !sessionId.trim()) {
     return { ok: false, error: 'invalid-session-id' }
   }
 
   try {
     const profile = typeof opts?.profile === 'string' ? opts.profile.trim() : ''
-    const backend = await resolveHermesBackend(tuiResumeArgs(sessionId.trim(), profile || undefined))
+    const backend = await resolveIskraBackend(tuiResumeArgs(sessionId.trim(), profile || undefined))
 
     if (!backend.command) {
-      return { ok: false, error: 'Hermes is not installed yet' }
+      return { ok: false, error: 'Iskra is not installed yet' }
     }
 
     const { cwd } = sanitizeWorkspaceCwd(opts?.cwd)
@@ -13556,7 +13556,7 @@ ipcMain.handle('hermes:window:openInTerminal', async (_event, sessionId, opts) =
 
     const scriptPath = path.join(
       scriptDir,
-      `hermes-${crypto.randomBytes(6).toString('hex')}${terminalScriptExtension()}`
+      `iskra-${crypto.randomBytes(6).toString('hex')}${terminalScriptExtension()}`
     )
 
     fs.writeFileSync(
@@ -13565,7 +13565,7 @@ ipcMain.handle('hermes:window:openInTerminal', async (_event, sessionId, opts) =
         args: backend.args,
         command: backend.command,
         cwd,
-        env: terminalScriptEnv(backend.env, HERMES_HOME)
+        env: terminalScriptEnv(backend.env, ISKRA_HOME)
       }),
       { mode: 0o700 }
     )
@@ -13590,8 +13590,8 @@ ipcMain.handle('hermes:window:openInTerminal', async (_event, sessionId, opts) =
     return { ok: false, error: errorMessage(error) }
   }
 })
-ipcMain.handle('hermes:wake-indicator:get', () => wakeIndicatorController.getState())
-ipcMain.on('hermes:wake-indicator:set', (_event, state) => {
+ipcMain.handle('iskra:wake-indicator:get', () => wakeIndicatorController.getState())
+ipcMain.on('iskra:wake-indicator:set', (_event, state) => {
   wakeIndicatorController.setState(state)
 })
 
@@ -13600,14 +13600,14 @@ ipcMain.on('hermes:wake-indicator:set', (_event, state) => {
 // shortcuts and the View menu. Reads and writes target the asking window.
 registerPreparedSubmissions()
 
-ipcMain.handle('hermes:zoom:get', event => {
+ipcMain.handle('iskra:zoom:get', event => {
   const window = BrowserWindow.fromWebContents(event.sender)
 
   const level = window && !window.isDestroyed() ? window.webContents.getZoomLevel() : DEFAULT_ZOOM_LEVEL
 
   return { level, percent: zoomLevelToPercent(level) }
 })
-ipcMain.on('hermes:zoom:set-percent', (event, percent) => {
+ipcMain.on('iskra:zoom:set-percent', (event, percent) => {
   const window = BrowserWindow.fromWebContents(event.sender)
 
   if (!window || window.isDestroyed()) {
@@ -13638,7 +13638,7 @@ const hudIpc = registerHudIpc({
   }
 })
 
-ipcMain.handle('hermes:backend:recycle', async (_event, profile) => {
+ipcMain.handle('iskra:backend:recycle', async (_event, profile) => {
   // Models-page recovery after a code-skew 503 (#97046): kill the owned
   // SSH serve (if any) before the local child so reconnect cannot reuse a
   // stale lockfile, and restart the attached local gateway (Desktop does not
@@ -13655,9 +13655,9 @@ ipcMain.handle('hermes:backend:recycle', async (_event, profile) => {
 
   return { ok: true }
 })
-ipcMain.handle('hermes:bootstrap:reset', async () => {
+ipcMain.handle('iskra:bootstrap:reset', async () => {
   // Renderer's "Reload and retry" path. Clear the latched failure and
-  // reset connection state so the next startHermes() call restarts the
+  // reset connection state so the next startIskra() call restarts the
   // full backend flow (including a fresh runBootstrap pass).
   rememberLog('[bootstrap] reset requested by renderer; clearing latched failure')
   await teardownPrimaryBackendAndWait()
@@ -13669,10 +13669,10 @@ ipcMain.handle('hermes:bootstrap:reset', async () => {
 
   return { ok: true }
 })
-ipcMain.handle('hermes:bootstrap:repair', async (): Promise<{ ok: boolean; bundled?: boolean; error?: string }> => {
+ipcMain.handle('iskra:bootstrap:repair', async (): Promise<{ ok: boolean; bundled?: boolean; error?: string }> => {
   // A bundled install's payload is immutable and sealed at build time —
   // "repair" would re-run the installer against a separate
-  // %LOCALAPPDATA%\hermes tree the app doesn't own. The only repair for a
+  // %LOCALAPPDATA%\iskra tree the app doesn't own. The only repair for a
   // damaged bundle is reinstalling the app itself. Refuse without touching
   // bootstrapRepairRequested so a stale renderer can't drive an install.
   if (installShape() === 'bundled') {
@@ -13681,7 +13681,7 @@ ipcMain.handle('hermes:bootstrap:repair', async (): Promise<{ ok: boolean; bundl
     return { ok: false, error: 'bundled-immutable' }
   }
 
-  // Forceful repair: force the next startHermes() through the full installer
+  // Forceful repair: force the next startIskra() through the full installer
   // (refreshing a broken/partial venv) and clear any latched failure + live
   // connection. The renderer reloads afterwards to re-drive the boot flow.
   //
@@ -13719,7 +13719,7 @@ ipcMain.handle('hermes:bootstrap:repair', async (): Promise<{ ok: boolean; bundl
   // The guard may decide the install is healthy enough that a restart
   // (without touching the venv) is the right answer. Translate that into
   // the existing flag: if the guard said "soft restart", we skip the
-  // "bypass active runtime" path inside startHermes() and fall through
+  // "bypass active runtime" path inside startIskra() and fall through
   // to the normal restart branch, which just kills the current child
   // and respawns it against the same venv. See #74874 — this is what
   // breaks the infinite reinstall loop the user hit.
@@ -13743,13 +13743,13 @@ registerUpdateHoldIpc(ipcMain, {
   quit: () => app.quit()
 })
 
-ipcMain.handle('hermes:bootstrap:continue-local', async () => {
+ipcMain.handle('iskra:bootstrap:continue-local', async () => {
   rememberLog('[bootstrap] local install selected by renderer; continuing first-launch bootstrap')
   continueFirstRunLocalBootstrap()
 
   return { ok: true }
 })
-ipcMain.handle('hermes:bootstrap:cancel', async () => {
+ipcMain.handle('iskra:bootstrap:cancel', async () => {
   // Renderer's Cancel button during first-launch install. Abort the running
   // install script (SIGTERM via the runner's abortSignal). runBootstrap
   // resolves with { cancelled: true }, which surfaces the recovery overlay.
@@ -13765,18 +13765,18 @@ ipcMain.handle('hermes:bootstrap:cancel', async () => {
 
   return { ok: false, cancelled: false }
 })
-ipcMain.handle('hermes:bootstrap:get', async () => getBootstrapState())
-ipcMain.handle('hermes:local-backend:probe', async () => {
+ipcMain.handle('iskra:bootstrap:get', async () => getBootstrapState())
+ipcMain.handle('iskra:local-backend:probe', async () => {
   // Resolution only. ensureRuntime/runBootstrap must not start from a hover
   // or a click that has not confirmed the install.
-  const backend = await resolveHermesBackend([])
+  const backend = await resolveIskraBackend([])
 
   return { bootstrapNeeded: backend?.kind === 'bootstrap-needed' }
 })
-ipcMain.handle('hermes:connection-config:get', async (_event, profile) =>
+ipcMain.handle('iskra:connection-config:get', async (_event, profile) =>
   sanitizeDesktopConnectionConfig(readDesktopConnectionConfig(), profile)
 )
-ipcMain.handle('hermes:plugin-profile-routes', async (_event, rawProfileNames) => {
+ipcMain.handle('iskra:plugin-profile-routes', async (_event, rawProfileNames) => {
   const fallbackProfileNames = Array.isArray(rawProfileNames)
     ? rawProfileNames
         .filter(name => typeof name === 'string')
@@ -13848,8 +13848,8 @@ ipcMain.handle('hermes:plugin-profile-routes', async (_event, rawProfileNames) =
     sources: registry.connections
   })
 })
-ipcMain.handle('hermes:ssh-config:hosts', async () => ({ hosts: collectSshConfigHosts() }))
-ipcMain.handle('hermes:ssh-config:resolve', async (_event, host) => {
+ipcMain.handle('iskra:ssh-config:hosts', async () => ({ hosts: collectSshConfigHosts() }))
+ipcMain.handle('iskra:ssh-config:resolve', async (_event, host) => {
   const value = String(host || '').trim()
 
   if (!value) {
@@ -13889,25 +13889,25 @@ ipcMain.handle('hermes:ssh-config:resolve', async (_event, host) => {
     })
   })
 })
-ipcMain.handle('hermes:connection-config:test', async (_event, payload) => testDesktopConnectionConfig(payload))
+ipcMain.handle('iskra:connection-config:test', async (_event, payload) => testDesktopConnectionConfig(payload))
 
 // ── Opt-in keychain encryption for stored secrets ───────────────────────────
 // get returns the current policy without touching safeStorage; set flips it
 // and re-encodes every stored secret (see applySecretStorageEncryption).
-ipcMain.handle('hermes:secret-storage:get', async () => ({ on: secretStoragePolicy().on }))
-ipcMain.handle('hermes:secret-storage:set', async (_event: any, on: any) => applySecretStorageEncryption(on === true))
+ipcMain.handle('iskra:secret-storage:get', async () => ({ on: secretStoragePolicy().on }))
+ipcMain.handle('iskra:secret-storage:set', async (_event: any, on: any) => applySecretStorageEncryption(on === true))
 
 // ── v2 connection registry IPC (multi-source) ───────────────────────────────
 // Storage-level CRUD for named agent sources. Routing/pooling consumption of
 // the registry lands separately; these handlers only manage the persisted
 // list, so they are safe to ship ahead of the switchover.
-ipcMain.handle('hermes:connections:list', async () => sanitizeConnectionsRegistry())
-ipcMain.handle('hermes:connections:save', async (_event, payload) => {
+ipcMain.handle('iskra:connections:list', async () => sanitizeConnectionsRegistry())
+ipcMain.handle('iskra:connections:save', async (_event, payload) => {
   const saved = await saveRegistryConnection(payload)
 
   return { ok: true, connection: saved, registry: sanitizeConnectionsRegistry() }
 })
-ipcMain.handle('hermes:connections:remove', async (_event, id) => {
+ipcMain.handle('iskra:connections:remove', async (_event, id) => {
   const key = String(id || '')
   managedConnectionUpdateGate.assertCanMutate(key)
   // Every jar it rode, primary or not (#98242); its native sign-in goes with the write (signedInIdsGone).
@@ -13930,27 +13930,27 @@ ipcMain.handle('hermes:connections:remove', async (_event, id) => {
 
   return { ok: true, registry: sanitizeConnectionsRegistry(registry) }
 })
-ipcMain.handle('hermes:connections:set-primary', async (_event, id) => {
+ipcMain.handle('iskra:connections:set-primary', async (_event, id) => {
   assertCanMutateManagedPrimaryRouting()
   const registry = setPrimaryConnection(readDesktopConnectionsRegistry(), String(id || ''))
   writeDesktopConnectionsRegistry(registry)
 
   return { ok: true, registry: sanitizeConnectionsRegistry(registry) }
 })
-ipcMain.handle('hermes:connections:set-launch-mode', async (_event, mode) => {
+ipcMain.handle('iskra:connections:set-launch-mode', async (_event, mode) => {
   assertCanMutateManagedPrimaryRouting()
   const registry = setConnectionLaunchMode(readDesktopConnectionsRegistry(), String(mode || ''))
   writeDesktopConnectionsRegistry(registry)
 
   return { ok: true, registry: sanitizeConnectionsRegistry(registry) }
 })
-ipcMain.handle('hermes:connections:set-last-used', async (_event, id) => {
+ipcMain.handle('iskra:connections:set-last-used', async (_event, id) => {
   const registry = setLastUsedConnection(readDesktopConnectionsRegistry(), String(id || ''))
   writeDesktopConnectionsRegistry(registry)
 
   return { ok: true, registry: sanitizeConnectionsRegistry(registry) }
 })
-ipcMain.handle('hermes:connections:test', async (_event, id) => {
+ipcMain.handle('iskra:connections:test', async (_event, id) => {
   const registry = readDesktopConnectionsRegistry()
   const entry = registry.connections.find(c => c.id === String(id || ''))
 
@@ -13967,7 +13967,7 @@ ipcMain.handle('hermes:connections:test', async (_event, id) => {
       sshUser: entry.user,
       sshPort: entry.port,
       sshKeyPath: entry.keyPath,
-      sshRemoteHermesPath: entry.remoteHermesPath
+      sshRemoteIskraPath: entry.remoteIskraPath
     })
 
     if (result?.reachable) {
@@ -13992,7 +13992,7 @@ ipcMain.handle('hermes:connections:test', async (_event, id) => {
   let testHeaders = {}
 
   if (entry.kind === 'local') {
-    const local = await startHermes()
+    const local = await startIskra()
     baseUrl = local.baseUrl
     token = local.token
     authMode = normAuthMode(local.authMode)
@@ -14086,7 +14086,7 @@ async function probeSshProfileInventory(connection) {
     user: connection.user,
     port: connection.port,
     keyPath: connection.keyPath,
-    remoteHermesPath: connection.remoteHermesPath
+    remoteIskraPath: connection.remoteIskraPath
   })
 
   if (!sshConfig) {
@@ -14099,8 +14099,8 @@ async function probeSshProfileInventory(connection) {
   )
 
   try {
-    const platform = await ssh.open().then(() => detectRemotePlatform(ssh, sshConfig.remoteHermesPath || ''))
-    const profiles = await remoteLifecycle.listRemoteHermesProfiles(ssh, platform)
+    const platform = await ssh.open().then(() => detectRemotePlatform(ssh, sshConfig.remoteIskraPath || ''))
+    const profiles = await remoteLifecycle.listRemoteIskraProfiles(ssh, platform)
 
     if (profiles.length > 0) {
       sshRosterCache.set(connection.id, profiles)
@@ -14133,7 +14133,7 @@ const localRouteForRoster = () =>
 const rosterSourceDeferred = async connection =>
   ({
     local: () => shouldDeferLocalEnumeration(localRouteForRoster(), backendPool.keys(), connection.id),
-    cloud: () => hermesCloud.machines.shouldDeferRoster(connection)
+    cloud: () => iskraCloud.machines.shouldDeferRoster(connection)
   })[rosterSourceKind(connection)]?.() ?? false
 
 async function enumerateRegistryAgentSources(registry = readDesktopConnectionsRegistry()) {
@@ -14199,7 +14199,7 @@ async function enumerateRegistryAgentSources(registry = readDesktopConnectionsRe
             // it is the delegate route (local-primary desktops, unchanged
             // behavior) or a forced-local child is ALREADY pooled (the user
             // opened one).
-            // A sleeping (or not running) Hermes Cloud machine keeps its last-known agents:
+            // A sleeping (or not running) Iskra Cloud machine keeps its last-known agents:
             // /api/profiles would wake a scale-to-zero machine just to list them.
             if (await rosterSourceDeferred(connection)) {
               const deferred = { profiles: null, error: 'connect-on-demand' }
@@ -14235,7 +14235,7 @@ async function enumerateRegistryAgentSources(registry = readDesktopConnectionsRe
               ? profileMetadataFromApiProfiles(body.profiles)
               : undefined
 
-            // The root HERMES_HOME is an agent too; enumerations that omit it
+            // The root ISKRA_HOME is an agent too; enumerations that omit it
             // (older backends list only named profiles) still get a default row.
             if (!profiles.includes('default')) {
               profiles.unshift('default')
@@ -14289,7 +14289,7 @@ async function enumerateRegistryAgentSources(registry = readDesktopConnectionsRe
   )
 }
 
-ipcMain.handle('hermes:agents:roster', async () => {
+ipcMain.handle('iskra:agents:roster', async () => {
   const registry = readDesktopConnectionsRegistry()
   const enumerations = await enumerateRegistryAgentSources(registry)
 
@@ -14311,7 +14311,7 @@ ipcMain.handle('hermes:agents:roster', async () => {
   }
 })
 
-// Registry-scoped fresh WS URL: hermes:gateway:ws-url per (connectionId, profile); one-use OAuth tickets.
+// Registry-scoped fresh WS URL: iskra:gateway:ws-url per (connectionId, profile); one-use OAuth tickets.
 const registryGatewayWsUrlHandler = createRegistryGatewayWsUrlHandler({
   ensureBackend: ensureRegistryBackend,
   mintTicket: mintGatewayWsTicket,
@@ -14319,13 +14319,13 @@ const registryGatewayWsUrlHandler = createRegistryGatewayWsUrlHandler({
   rememberHeaders: rememberRemoteWsHeaders
 })
 
-ipcMain.handle('hermes:gateway:ws-url-for', async (_event, payload) => {
+ipcMain.handle('iskra:gateway:ws-url-for', async (_event, payload) => {
   return asUserWake(payload?.wake === true, () => gatewayWsUrlIpcResult(async () => {
-    await refuseAutomaticDialWhileAsleep(payload, readDesktopConnectionsRegistry().connections, row => hermesCloud.machines.shouldDeferRoster(row))
+    await refuseAutomaticDialWhileAsleep(payload, readDesktopConnectionsRegistry().connections, row => iskraCloud.machines.shouldDeferRoster(row))
     const connection = await ensureRegistryBackend(payload?.connectionId, payload?.profile)
 
     if (connection.gatewayEndpoint) {
-      return localGatewayDial({ ensure: () => ensureRegistryBackend(payload?.connectionId, payload?.profile), launchHome: HERMES_HOME,
+      return localGatewayDial({ ensure: () => ensureRegistryBackend(payload?.connectionId, payload?.profile), launchHome: ISKRA_HOME,
         forget: failed => forgetRegistryLocalGatewayDescriptor(payload?.connectionId, payload?.profile, failed), profile: String(payload?.profile ?? ''),
         prepare: (baseUrl, ticket) => localGatewayDials.prepare(baseUrl, ticket, _event.sender.id) })
     }
@@ -14335,9 +14335,9 @@ ipcMain.handle('hermes:gateway:ws-url-for', async (_event, payload) => {
 })
 
 const pluginWsUrl = createPluginWsUrlHandler({ ensureBackend, ensureRegistryBackend, forgetLocalGatewayDescriptor,
-  forgetRegistryLocalGatewayDescriptor, launchHome: HERMES_HOME, prepare: localGatewayDials.preparePlugin })
+  forgetRegistryLocalGatewayDescriptor, launchHome: ISKRA_HOME, prepare: localGatewayDials.preparePlugin })
 
-ipcMain.handle('hermes:plugin:ws-url', (event, payload) => pluginWsUrl(payload ?? {}, event.sender.id))
+ipcMain.handle('iskra:plugin:ws-url', (event, payload) => pluginWsUrl(payload ?? {}, event.sender.id))
 
 // Transactional update for a Desktop-managed SSH install. Unlike the generic
 // fleet fan-out below, this path owns the remote serve lifecycle: it gates new
@@ -14387,14 +14387,14 @@ async function requestManagedSshUpdate(rawId) {
   return operation
 }
 
-ipcMain.handle('hermes:connections:update-managed', async (_event, rawId) => requestManagedSshUpdate(rawId))
+ipcMain.handle('iskra:connections:update-managed', async (_event, rawId) => requestManagedSshUpdate(rawId))
 
-// Fan out `hermes update` to every eligible registered connection at once.
+// Fan out `iskra update` to every eligible registered connection at once.
 // Cloud entries are excluded (platform-managed); each dispatch reports
 // independently so one dead LAN box can't wedge the batch. Local reuses the
 // app's own update pipeline; Desktop-managed SSH uses the transactional
 // drain/update/restore lifecycle; URL remotes POST their backend updater.
-ipcMain.handle('hermes:connections:update-all', async (_event, payload) => {
+ipcMain.handle('iskra:connections:update-all', async (_event, payload) => {
   const results = await updateAllConnections(
     readDesktopConnectionsRegistry().connections,
     payload,
@@ -14425,7 +14425,7 @@ ipcMain.handle('hermes:connections:update-all', async (_event, payload) => {
           ensureRegistryBackend(connection.id, null)
         )
 
-        const body: any = await postJsonForBackend(descriptor, '/api/hermes/update', {}, { timeoutMs: 15_000 })
+        const body: any = await postJsonForBackend(descriptor, '/api/iskra/update', {}, { timeoutMs: 15_000 })
 
         if (body?.ok === false) {
           // The backend refused (docker/nix/externally-managed installs) —
@@ -14466,8 +14466,8 @@ const fetchJsonForBackend = createBackendJsonFetcher({
   fetchJsonViaOauthSession
 })
 
-ipcMain.handle('hermes:connection-config:probe', async (_event, rawUrl) => probeRemoteAuthMode(rawUrl, fetchPublicJson))
-ipcMain.handle('hermes:connection-config:oauth-login', async (_event, rawUrl, rawOpts) => {
+ipcMain.handle('iskra:connection-config:probe', async (_event, rawUrl) => probeRemoteAuthMode(rawUrl, fetchPublicJson))
+ipcMain.handle('iskra:connection-config:oauth-login', async (_event, rawUrl, rawOpts) => {
   // Capability-gated login (RFC 8252). Probe the gateway's public /api/status
   // for supported auth_flows and /api/auth/providers for provider capabilities:
   //   - all providers support password → always use the embedded login window
@@ -14559,7 +14559,7 @@ ipcMain.handle('hermes:connection-config:oauth-login', async (_event, rawUrl, ra
 
       nativeAccessTokenCoordinator.storeTokens(baseUrl, tokens)
       // Confirmed sign-in — release the reauth latch so the next
-      // startHermes() re-dials instead of replaying the stale rejection.
+      // startIskra() re-dials instead of replaying the stale rejection.
       remoteReauthFailure = null
 
       return { ok: true, baseUrl, connected: true, connectionId: loginConnectionId || undefined }
@@ -14604,7 +14604,7 @@ ipcMain.handle('hermes:connection-config:oauth-login', async (_event, rawUrl, ra
 
   return { ok: true, baseUrl, connected, connectionId: loginConnectionId || undefined }
 })
-ipcMain.handle('hermes:connection-config:oauth-logout', async (_event, rawUrl) => {
+ipcMain.handle('iskra:connection-config:oauth-logout', async (_event, rawUrl) => {
   const baseUrl = normalizeRemoteBaseUrl(rawUrl)
 
   // Also drop any native (RFC 8252) bearer tokens for this gateway so a
@@ -14622,15 +14622,15 @@ ipcMain.handle('hermes:connection-config:oauth-logout', async (_event, rawUrl) =
   return { ok: true, connected }
 })
 
-// --- Hermes Cloud ---
-// One system-browser sign-in (client `hermes-desktop`) powers discovery and the
-// silent per-agent token exchange. See the Hermes Cloud helpers above.
-registerHermesCloudIpc(ipcMain, hermesCloud, {
+// --- Iskra Cloud ---
+// One system-browser sign-in (client `iskra-desktop`) powers discovery and the
+// silent per-agent token exchange. See the Iskra Cloud helpers above.
+registerIskraCloudIpc(ipcMain, iskraCloud, {
   portalBaseUrl: resolvePortalBaseUrl,
   clearLegacyPortalCookies,
   ensureAgentToken: baseUrl => nativeAccessTokenCoordinator.ensure(baseUrl)
 })
-ipcMain.handle('hermes:connection-config:save', async (_event, payload) => {
+ipcMain.handle('iskra:connection-config:save', async (_event, payload) => {
   assertCanMutateManagedPrimaryRouting()
   const previousConfig = readDesktopConnectionConfig()
   const previousRegistry = readDesktopConnectionsRegistry()
@@ -14658,14 +14658,14 @@ registerProfileBackendIpc(ipcMain, {
   forgetDial: claimKey => backendDialClaims.forget(claimKey),
   mainWindow: () => mainWindow,
   primaryProfile: primaryProfileKey,
-  profileExists: profile => PROFILE_NAME_RE.test(profile) && directoryExists(path.join(HERMES_HOME, 'profiles', profile)),
+  profileExists: profile => PROFILE_NAME_RE.test(profile) && directoryExists(path.join(ISKRA_HOME, 'profiles', profile)),
   readConfig: readDesktopConnectionConfig,
   stopPool: stopPoolBackend,
   teardownPrimary: () => teardownPrimaryBackendAndWait({ soft: true }),
   teardownSsh: scope => teardownSshConnection(scope || null),
   writeConfig: writeDesktopConnectionConfig
 })
-ipcMain.handle('hermes:connection-config:apply', async (_event, payload) => {
+ipcMain.handle('iskra:connection-config:apply', async (_event, payload) => {
   assertCanMutateManagedPrimaryRouting()
   const previousConfig = readDesktopConnectionConfig()
   const previousRegistry = readDesktopConnectionsRegistry()
@@ -14746,19 +14746,19 @@ ipcMain.handle('hermes:connection-config:apply', async (_event, payload) => {
 registerDesktopProfilePreferenceIpc(ipcMain, desktopProfilePreferences, connectionId =>
   readDesktopConnectionsRegistry().connections.some(connection => connection.id === connectionId)
 )
-ipcMain.handle('hermes:profile:get', async () => ({ profile: readActiveDesktopProfile() }))
-// Persistence-only sibling of hermes:profile:set: records the profile the
+ipcMain.handle('iskra:profile:get', async () => ({ profile: readActiveDesktopProfile() }))
+// Persistence-only sibling of iskra:profile:set: records the profile the
 // Desktop last used WITHOUT tearing down the backend or reloading the window.
 // An explicit default route wins at launch and is never replaced here.
-ipcMain.handle('hermes:profile:remember', async (_event, name) => ({
+ipcMain.handle('iskra:profile:remember', async (_event, name) => ({
   profile: writeActiveDesktopProfile(name)
 }))
-ipcMain.handle('hermes:profile:set', async (_event, name) => {
+ipcMain.handle('iskra:profile:set', async (_event, name) => {
   assertCanMutateManagedPrimaryRouting()
   const next = writeActiveDesktopProfile(name)
 
   // Switching profiles is a backend re-home: relaunch the dashboard under the
-  // new HERMES_HOME. Pool backends keep their own homes, so only the primary
+  // new ISKRA_HOME. Pool backends keep their own homes, so only the primary
   // is torn down.
   await teardownPrimaryBackendAndWait()
   mainWindow?.reload()
@@ -14766,7 +14766,7 @@ ipcMain.handle('hermes:profile:set', async (_event, name) => {
   return { profile: next }
 })
 
-ipcMain.on('hermes:previewShortcutActive', (_event, active) => {
+ipcMain.on('iskra:previewShortcutActive', (_event, active) => {
   previewShortcutActive = Boolean(active)
 })
 
@@ -14782,10 +14782,10 @@ registerPreviewSignins({
 
     return { profile: route.profile, local: connection.mode !== 'remote' }
   },
-  exportSignins: async profile => runSigninExport(await ensureRuntime(await resolveHermesBackend(['--profile', profile, 'browser', 'export-signins', '--json']), () => undefined), resolveHermesCwd(), HERMES_HOME, profileBackendParentEnv({ hermesHome: HERMES_HOME, profile }))
+  exportSignins: async profile => runSigninExport(await ensureRuntime(await resolveIskraBackend(['--profile', profile, 'browser', 'export-signins', '--json']), () => undefined), resolveIskraCwd(), ISKRA_HOME, profileBackendParentEnv({ iskraHome: ISKRA_HOME, profile }))
 })
 
-ipcMain.on('hermes:f12ShortcutActive', (event, active) => {
+ipcMain.on('iskra:f12ShortcutActive', (event, active) => {
   if (active) {
     f12ShortcutActiveWindows.add(event.sender.id)
   } else {
@@ -14797,7 +14797,7 @@ app.on('web-contents-created', (_event, contents) => {
   contents.once('destroyed', () => f12ShortcutActiveWindows.delete(contents.id))
 })
 
-ipcMain.handle('hermes:requestMicrophoneAccess', async () => {
+ipcMain.handle('iskra:requestMicrophoneAccess', async () => {
   if (!IS_MAC || typeof systemPreferences.askForMediaAccess !== 'function') {
     return true
   }
@@ -14809,7 +14809,7 @@ ipcMain.handle('hermes:requestMicrophoneAccess', async () => {
 // Metadata only (app, title, bounds) — never pixels. On macOS, other apps'
 // window titles are gated behind the Screen Recording permission; pass titles
 // through only when it is ALREADY granted, and never prompt for it here.
-ipcMain.handle('hermes:window:readBelow', async event => {
+ipcMain.handle('iskra:window:readBelow', async event => {
   const win = BrowserWindow.fromWebContents(event.sender)
 
   if (!win || win.isDestroyed()) {
@@ -15204,7 +15204,7 @@ async function dispatchRegistryApiRequest(
   if (request?.passive) {
     const row = readDesktopConnectionsRegistry().connections.find(c => c.id === registryConnectionId)
 
-    if (row && (await hermesCloud.machines.shouldDeferRoster(row))) {
+    if (row && (await iskraCloud.machines.shouldDeferRoster(row))) {
       throw new Error(`Passive read: Cloud machine "${registryConnectionId}" is not confirmed awake`)
     }
   }
@@ -15246,7 +15246,7 @@ async function teardownConnectionScopedProfileBackend(connectionId, profile) {
   ])
 }
 
-async function handleHermesApiRequest(request) {
+async function handleIskraApiRequest(request) {
   // Registry-pinned request (request.connectionId): the renderer is working
   // against a REGISTERED gateway connection, so the data — cron jobs and their
   // run sessions included — lives in THAT host's state.db, not any local
@@ -15267,12 +15267,12 @@ async function handleHermesApiRequest(request) {
           kind: () => registryConnectionKind(registryConnectionId)
         }
       : undefined,
-    async () => withUncoveredConnections(request, await forwardHermesApiRequest(request, registryConnectionId), isAllProfilesSessionListRequest(request?.method, request?.path) ? readDesktopConnectionsRegistry().connections : undefined, registryConnectionId)
+    async () => withUncoveredConnections(request, await forwardIskraApiRequest(request, registryConnectionId), isAllProfilesSessionListRequest(request?.method, request?.path) ? readDesktopConnectionsRegistry().connections : undefined, registryConnectionId)
   )
 }
 
 // Every request the launched-profile host does not answer itself.
-async function forwardHermesApiRequest(request, registryConnectionId) {
+async function forwardIskraApiRequest(request, registryConnectionId) {
   if (registryConnectionId) {
     if (isAllProfilesSessionListRequest(request?.method, request?.path)) {
       const aggregate = await interceptSessionRequestForRemote(request, registryConnectionId)
@@ -15301,13 +15301,13 @@ async function forwardHermesApiRequest(request, registryConnectionId) {
   const profile = request?.profile
   // After tearing down a backend for profile deletion, route to the primary
   // backend instead of spawning a fresh pool backend.  A freshly spawned
-  // backend calls ensure_hermes_home() which recreates the profile directory,
+  // backend calls ensure_iskra_home() which recreates the profile directory,
   // defeating the deletion and leaving a zombie process.
   //
   // Local-profile REST calls stay on the primary dashboard and carry ?profile=
   // (or name the profile in the path / PATCH body). A request that MUTATES
   // state the server cannot scope at all retains its pooled backend, whose
-  // HERMES_HOME is then the scope, so a destructive call can never fall
+  // ISKRA_HOME is then the scope, so a destructive call can never fall
   // through to the primary home — `resolveProfileBackendRoute` case 6.
   //
   // A profile rename tears down the old-name backend the same way; for a
@@ -15381,13 +15381,13 @@ function formatApiRequestFailure(
   const path = String(request?.path ?? '(no path)').slice(0, 500)
   const detail = error instanceof Error ? (error.stack ?? error.message) : String(error)
 
-  return `[hermes:api ${method} ${path}] ${detail}`.slice(0, 6000)
+  return `[iskra:api ${method} ${path}] ${detail}`.slice(0, 6000)
 }
 
-ipcMain.handle('hermes:api', withCloudSignInSentinel(async (_event, request) => {
+ipcMain.handle('iskra:api', withCloudSignInSentinel(async (_event, request) => {
   // Hold the deletion gate for BOTH profile deletes and renames: a concurrent
   // renderer reconnect entering ensureBackend() mid-mutation would otherwise
-  // respawn the old-name backend and recreate its HERMES_HOME (#45474).
+  // respawn the old-name backend and recreate its ISKRA_HOME (#45474).
   const deletingProfile = profileNameFromDeleteRequest(request)
   const mutatingProfile = deletingProfile || profileRenameFromRequest(request)?.oldName || null
   const registryConnectionId = apiRequestRegistryConnectionId(request)
@@ -15407,14 +15407,14 @@ ipcMain.handle('hermes:api', withCloudSignInSentinel(async (_event, request) => 
     }
 
     if (!mutatingProfile) {
-      return await handleHermesApiRequest(request)
+      return await handleIskraApiRequest(request)
     }
 
     const releaseProfileDeletion = profileDeletionGate.acquire(mutatingProfile)
 
-    return await handleHermesApiRequest(request).finally(releaseProfileDeletion)
+    return await handleIskraApiRequest(request).finally(releaseProfileDeletion)
   } catch (error) {
-    // Electron logs "Error occurred in handler for 'hermes:api'" with a full
+    // Electron logs "Error occurred in handler for 'iskra:api'" with a full
     // stack for EVERY rejected invoke, and there is no opt-out on the handler.
     // Session resolution is a deliberate probe ladder (`resolveStoredSession`:
     // cache → active backend → each other profile) and the renderer already
@@ -15443,7 +15443,7 @@ ipcMain.handle('hermes:api', withCloudSignInSentinel(async (_event, request) => 
 
 // Speech claims outlive instant cues so throttled peer windows cannot replay a reply.
 const ownsAmbientCue: ReturnType<typeof createAmbientClaimArbiter> = createAmbientClaimArbiter()
-ipcMain.handle('hermes:ambient:claim', (_event: IpcMainInvokeEvent, key: unknown): boolean =>
+ipcMain.handle('iskra:ambient:claim', (_event: IpcMainInvokeEvent, key: unknown): boolean =>
   ownsAmbientCue(String(key ?? ''))
 )
 
@@ -15482,14 +15482,14 @@ function persistDataUrlReadMaxMb(maxMb) {
   return next
 }
 
-ipcMain.handle('hermes:data-url-read-max:get', () => ({
+ipcMain.handle('iskra:data-url-read-max:get', () => ({
   maxMb: dataUrlReadMaxMb,
   // Keep the default bytes constant visible for tests / diagnostics.
   defaultMaxMb: DATA_URL_READ_DEFAULT_MAX_MB,
   maxBytes: dataUrlReadMaxBytesFromMb(dataUrlReadMaxMb)
 }))
 
-ipcMain.handle('hermes:data-url-read-max:set', (_event, maxMb) => {
+ipcMain.handle('iskra:data-url-read-max:set', (_event, maxMb) => {
   const next = persistDataUrlReadMaxMb(maxMb)
 
   return {
@@ -15499,7 +15499,7 @@ ipcMain.handle('hermes:data-url-read-max:set', (_event, maxMb) => {
   }
 })
 
-ipcMain.handle('hermes:readFileDataUrl', async (_event, filePath) => {
+ipcMain.handle('iskra:readFileDataUrl', async (_event, filePath) => {
   // Backend-reported paths are WSL/POSIX (`/home/...`, `/mnt/c/...`); on a
   // Windows host bridge them to a UNC/drive form, same as directory reads.
   const bridgedPath = resolveIpcFileReadPath(filePath)
@@ -15523,7 +15523,7 @@ ipcMain.handle('hermes:readFileDataUrl', async (_event, filePath) => {
 // Keep a finite cap so Electron + base64 memory stays bounded while archives
 // can exceed the default 16 MiB preview ceiling (and still fit the gateway
 // WebSocket frame limit after base64 expansion).
-ipcMain.handle('hermes:readFileDataUrlForAttach', async (_event, filePath) => {
+ipcMain.handle('iskra:readFileDataUrlForAttach', async (_event, filePath) => {
   const bridgedPath = resolveIpcFileReadPath(filePath)
 
   try {
@@ -15541,7 +15541,7 @@ ipcMain.handle('hermes:readFileDataUrlForAttach', async (_event, filePath) => {
   }
 })
 
-ipcMain.handle('hermes:readFileText', async (_event, filePath) => {
+ipcMain.handle('iskra:readFileText', async (_event, filePath) => {
   try {
     const { resolvedPath, stat } = await resolveReadableFileForIpc(resolveIpcFileReadPath(filePath), {
       maxBytes: TEXT_PREVIEW_SOURCE_MAX_BYTES,
@@ -15583,13 +15583,13 @@ ipcMain.handle('hermes:readFileText', async (_event, filePath) => {
 })
 
 // Runtime desktop plugins load their FULL source through this door.
-// `hermes:readFileText` is the *preview* read and silently truncates at
+// `iskra:readFileText` is the *preview* read and silently truncates at
 // TEXT_PREVIEW_MAX_BYTES (512 KiB) — for a plugin that means evaluating half a
 // file. Dedicated generous cap, full read, and a hard EFBIG (via maxBytes)
 // instead of truncation when the source exceeds it.
 const PLUGIN_SOURCE_MAX_BYTES = 16 * 1024 * 1024
 
-ipcMain.handle('hermes:readPluginSource', async (_event: unknown, filePath: unknown) => {
+ipcMain.handle('iskra:readPluginSource', async (_event: unknown, filePath: unknown) => {
   const { resolvedPath, stat } = await resolveReadableFileForIpc(filePath, {
     maxBytes: PLUGIN_SOURCE_MAX_BYTES,
     purpose: 'Plugin source'
@@ -15603,7 +15603,7 @@ ipcMain.handle('hermes:readPluginSource', async (_event: unknown, filePath: unkn
   }
 })
 
-ipcMain.handle('hermes:selectPaths', async (_event, options: any = {}) => {
+ipcMain.handle('iskra:selectPaths', async (_event, options: any = {}) => {
   const properties = selectPathsDialogProperties(options || {})
 
   let resolvedDefaultPath
@@ -15646,13 +15646,13 @@ registerSaveDialogIpc(ipcMain, {
   showSaveDialog: options => (mainWindow ? dialog.showSaveDialog(mainWindow, options) : dialog.showSaveDialog(options))
 })
 
-ipcMain.handle('hermes:saveGatewayFile', (_event, payload) => saveGatewayFile(payload))
+ipcMain.handle('iskra:saveGatewayFile', (_event, payload) => saveGatewayFile(payload))
 
-ipcMain.handle('hermes:saveImageFromUrl', (_event, url) => saveImageFromUrl(String(url || '')))
+ipcMain.handle('iskra:saveImageFromUrl', (_event, url) => saveImageFromUrl(String(url || '')))
 
 // The custom context menu's edit verbs. They act on the SENDER's focused
 // element, so the renderer restores focus to the editable before invoking.
-ipcMain.handle('hermes:context-menu:edit', (event, command) => {
+ipcMain.handle('iskra:context-menu:edit', (event, command) => {
   const contents = event.sender
 
   if (command === 'copy') {
@@ -15668,7 +15668,7 @@ ipcMain.handle('hermes:context-menu:edit', (event, command) => {
 
 // Copy the image under the sender's LAST context-menu gesture. Chromium only
 // exposes image bytes through copyImageAt, and only main saw the coordinates.
-ipcMain.handle('hermes:context-menu:copy-image', event => {
+ipcMain.handle('iskra:context-menu:copy-image', event => {
   const point = lastContextMenuPoint.get(event.sender.id)
 
   if (point) {
@@ -15678,23 +15678,23 @@ ipcMain.handle('hermes:context-menu:copy-image', event => {
 
 registerSpellcheckDictionaryIpc(ipcMain, electronWebContents)
 
-ipcMain.handle('hermes:capturePreview', async (_event, payload) => {
+ipcMain.handle('iskra:capturePreview', async (_event, payload) => {
   const guest = electronWebContents.fromId(Number(payload?.webContentsId))
 
   return capturePreviewContents(guest, payload?.rect, payload?.viewport)
 })
 
-ipcMain.handle('hermes:saveImageBuffer', async (_event, payload) => {
+ipcMain.handle('iskra:saveImageBuffer', async (_event, payload) => {
   const buffer = composerImageBufferFromIpc(payload?.data)
 
   return writeComposerImage(buffer, payload?.ext || '.png', payload?.name)
 })
 
-ipcMain.handle('hermes:savePastedText', async (_event, payload) => {
-  return writeComposerPaste(HERMES_HOME, composerPasteTextFromIpc(payload?.text))
+ipcMain.handle('iskra:savePastedText', async (_event, payload) => {
+  return writeComposerPaste(ISKRA_HOME, composerPasteTextFromIpc(payload?.text))
 })
 
-ipcMain.handle('hermes:saveClipboardImage', async () => {
+ipcMain.handle('iskra:saveClipboardImage', async () => {
   // Electron 44 removed clipboard.readImage(); PNG bytes now arrive through
   // clipboard.read() + ClipboardItem.getType('image/png') as a Blob.
   const png = await readClipboardImagePng(clipboard)
@@ -15717,15 +15717,15 @@ ipcMain.handle('hermes:saveClipboardImage', async () => {
   return ''
 })
 
-ipcMain.handle('hermes:normalizePreviewTarget', (_event, target, baseDir) =>
+ipcMain.handle('iskra:normalizePreviewTarget', (_event, target, baseDir) =>
   normalizePreviewTarget(String(target || ''), baseDir ? String(baseDir) : '')
 )
 
-ipcMain.handle('hermes:watchPreviewFile', (event, url) => watchPreviewFile(event.sender, String(url || '')))
+ipcMain.handle('iskra:watchPreviewFile', (event, url) => watchPreviewFile(event.sender, String(url || '')))
 
-ipcMain.handle('hermes:watchDirectory', (event, dir) => watchDirectory(event.sender, String(dir || '')))
+ipcMain.handle('iskra:watchDirectory', (event, dir) => watchDirectory(event.sender, String(dir || '')))
 
-ipcMain.handle('hermes:stopPreviewFileWatch', (_event, id) => stopPreviewFileWatch(String(id || '')))
+ipcMain.handle('iskra:stopPreviewFileWatch', (_event, id) => stopPreviewFileWatch(String(id || '')))
 
 // Each renderer reports the turns it has in flight; the quit guard reads the
 // merged picture. Keyed by webContents id so a closed window stops counting.
@@ -15773,7 +15773,7 @@ function updateStreamThrottleFromActiveWork() {
   applyKeepAwake(working)
 }
 
-ipcMain.on('hermes:active-work', (event, payload) => {
+ipcMain.on('iskra:active-work', (event, payload) => {
   const id = event.sender.id
   const owner = BrowserWindow.fromWebContents(event.sender)
 
@@ -15810,7 +15810,7 @@ ipcMain.on('hermes:active-work', (event, payload) => {
   updateStreamThrottleFromActiveWork()
 })
 
-ipcMain.on('hermes:titlebar-theme', (_event, payload) => {
+ipcMain.on('iskra:titlebar-theme', (_event, payload) => {
   if (!payload || !isHexColor(payload.background)) {
     return
   }
@@ -15819,7 +15819,7 @@ ipcMain.on('hermes:titlebar-theme', (_event, payload) => {
 })
 
 // Pin the native appearance to the app theme (see NATIVE_THEME_CONFIG_PATH).
-ipcMain.on('hermes:native-theme', (_event, mode) => {
+ipcMain.on('iskra:native-theme', (_event, mode) => {
   if (isThemeSource(mode) && nativeTheme.themeSource !== mode) {
     nativeTheme.themeSource = mode
     writePersistedThemeSource(NATIVE_THEME_CONFIG_PATH, mode, e => rememberLog(`[theme] write failed: ${errorMessage(e)}`))
@@ -15877,18 +15877,18 @@ app.on('quit', () => {
 // Answered synchronously so preload can publish the verdict before the
 // renderer's first script — see the note there on why it cannot decide this
 // itself. Registered at module scope, which runs long before any window.
-ipcMain.on('hermes:translucency:support', event => {
+ipcMain.on('iskra:translucency:support', event => {
   event.returnValue = { glass: GLASS_SUPPORTED, translucency: TRANSLUCENCY_SUPPORTED }
 })
 
 // Feature-flag facts the renderer needs before first paint (same sendSync
 // pattern as translucency). Resolved in feature-flags.ts from the launch
-// argv and the artifact's channel: `--local` (from `hermes desktop --local`
-// or directly on Hermes.exe, a shortcut edit) gates the local-models GUI on
+// argv and the artifact's channel: `--local` (from `iskra desktop --local`
+// or directly on Iskra.exe, a shortcut edit) gates the local-models GUI on
 // stable builds, and canary builds get the same surfaces by default. Launch
 // flags survive self-relaunches because collectRelaunchArgs only strips
 // internal flags.
-ipcMain.on('hermes:feature-flags', (event: IpcMainEvent): void => {
+ipcMain.on('iskra:feature-flags', (event: IpcMainEvent): void => {
   event.returnValue = resolveLaunchFacts({
     argv: process.argv,
     canary: resolveUpdaterChannelFromStamp() === 'canary',
@@ -15896,7 +15896,7 @@ ipcMain.on('hermes:feature-flags', (event: IpcMainEvent): void => {
   })
 })
 
-ipcMain.on('hermes:translucency', (_event, payload) => {
+ipcMain.on('iskra:translucency', (_event, payload) => {
   const next = normalizeTranslucency(payload, GLASS_SUPPORTED)
   const previous = translucencyState
 
@@ -15954,7 +15954,7 @@ const keepAwake = createKeepAwakeController({
       return false
     }
 
-    mainWindow.webContents.send('hermes:keep-awake-offer')
+    mainWindow.webContents.send('iskra:keep-awake-offer')
 
     return true
   }
@@ -15965,14 +15965,14 @@ function applyKeepAwake(working = isAnyTurnInFlight()) {
   keepAwake.apply(working)
 }
 
-ipcMain.on('hermes:keep-awake', (_event, value) => keepAwake.setMode(value))
+ipcMain.on('iskra:keep-awake', (_event, value) => keepAwake.setMode(value))
 
 // Quick Entry: the renderer reads the live registration state on settings mount
 // and writes the preference back. Main is authoritative — it owns the OS
 // accelerator — so both handlers return the state that ACTUALLY resulted,
 // including `registered: false` + `error: 'taken'` when another app owns the
 // chord. See electron/quick-entry.ts + store/quick-entry.
-ipcMain.handle('hermes:quick-entry:settings:get', async () => {
+ipcMain.handle('iskra:quick-entry:settings:get', async () => {
   const settings = readQuickEntrySettings()
   const state = quickEntryShortcut.current()
 
@@ -15986,7 +15986,7 @@ ipcMain.handle('hermes:quick-entry:settings:get', async () => {
   }
 })
 
-ipcMain.handle('hermes:quick-entry:settings:set', async (_event, patch) => {
+ipcMain.handle('iskra:quick-entry:settings:set', async (_event, patch) => {
   const current = readQuickEntrySettings()
 
   const next = sanitizeQuickEntrySettings({
@@ -16009,7 +16009,7 @@ const quickEntrySubmitRelay = createQuickEntrySubmitRelay({
   // resending a prompt that may already be delivered.
   onLateResult: (correlationId, result) => {
     if (quickEntryWindow && !quickEntryWindow.isDestroyed()) {
-      quickEntryWindow.webContents.send('hermes:quick-entry:late-result', { correlationId, result })
+      quickEntryWindow.webContents.send('iskra:quick-entry:late-result', { correlationId, result })
     }
   },
   onSuccess: () => {
@@ -16028,7 +16028,7 @@ const quickEntrySubmitRelay = createQuickEntrySubmitRelay({
 
 // Main owns the request lifecycle so the capture window can keep text until
 // the primary renderer confirms delivery (#85590).
-ipcMain.handle('hermes:quick-entry:submit', (event, payload) => {
+ipcMain.handle('iskra:quick-entry:submit', (event, payload) => {
   if (!quickEntryWindow || event.sender !== quickEntryWindow.webContents) {
     return { code: 'forbidden', message: 'Quick Entry sender is not authorized.', ok: false, retryable: false }
   }
@@ -16041,20 +16041,20 @@ ipcMain.handle('hermes:quick-entry:submit', (event, payload) => {
   }
 
   if (!mainWindow || mainWindow.isDestroyed()) {
-    return { code: 'no-primary', message: 'The primary Hermes window is unavailable.', ok: false, retryable: true }
+    return { code: 'no-primary', message: 'The primary Iskra window is unavailable.', ok: false, retryable: true }
   }
 
   const target =
     typeof payload === 'object' && typeof payload?.target === 'string' && payload.target ? payload.target : 'current'
 
   return quickEntrySubmitRelay.begin(correlationId => {
-    mainWindow?.webContents.send('hermes:quick-entry:submit', { correlationId, target, text })
+    mainWindow?.webContents.send('iskra:quick-entry:submit', { correlationId, target, text })
   })
 })
 
 // Main cannot invoke the primary renderer, so the primary returns by id. Stale
 // or duplicate acknowledgements are intentionally ignored (#85590).
-ipcMain.on('hermes:quick-entry:ack', (event, payload) => {
+ipcMain.on('iskra:quick-entry:ack', (event, payload) => {
   if (!mainWindow || event.sender !== mainWindow.webContents) {
     return
   }
@@ -16065,15 +16065,15 @@ ipcMain.on('hermes:quick-entry:ack', (event, payload) => {
 // Primary renderer → main → quick window: gateway connection state + the
 // recent-session list for the target picker. Cached so a quick window spawned
 // AFTER the last push still boots from truth instead of "disconnected".
-ipcMain.on('hermes:quick-entry:state', (_event, payload) => {
+ipcMain.on('iskra:quick-entry:state', (_event, payload) => {
   quickEntryLastState = payload ?? null
 
   if (quickEntryWindow && !quickEntryWindow.isDestroyed()) {
-    quickEntryWindow.webContents.send('hermes:quick-entry:state', payload)
+    quickEntryWindow.webContents.send('iskra:quick-entry:state', payload)
   }
 })
 
-ipcMain.on('hermes:quick-entry:dismiss', () => hideQuickEntryWindow())
+ipcMain.on('iskra:quick-entry:dismiss', () => hideQuickEntryWindow())
 
 // Disable F12 DevTools: maintained in the main process so a cold launch
 // restores it before any window is shown (applied on ready). The renderer
@@ -16088,7 +16088,7 @@ function readPersistedDisableF12() {
   }
 }
 
-ipcMain.on('hermes:devtools:disable-f12', (_event, on) => {
+ipcMain.on('iskra:devtools:disable-f12', (_event, on) => {
   f12Blocked = Boolean(on)
 
   try {
@@ -16108,7 +16108,7 @@ registerChallengeWindowIpc({
   rememberLog
 })
 
-ipcMain.handle('hermes:openExternal', async (_event, url) => {
+ipcMain.handle('iskra:openExternal', async (_event, url) => {
   const result = await openExternalUrl(url)
 
   if (result.ok === false && result.reason === 'invalid') {
@@ -16118,7 +16118,7 @@ ipcMain.handle('hermes:openExternal', async (_event, url) => {
 
 // ── Find-in-page (Ctrl/Cmd+F) ─────────────────────────────────────────────
 // The desktop supports multiple BrowserWindows (one primary plus any
-// per-session secondary windows spawned via `hermes:window:openSession`).
+// per-session secondary windows spawned via `iskra:window:openSession`).
 // Find must run against the requesting window, not a global — otherwise
 // Cmd+F pressed in a secondary session window would search the primary
 // and the match counter would report matches the user can't see. Resolve
@@ -16145,7 +16145,7 @@ function ensureFoundInPageForwarder(sender: Electron.WebContents): void {
   })
 }
 
-ipcMain.handle('hermes:find-in-page', async (event, query, options) => {
+ipcMain.handle('iskra:find-in-page', async (event, query, options) => {
   const win = BrowserWindow.fromWebContents(event.sender)
 
   if (!win || win.isDestroyed()) {
@@ -16160,7 +16160,7 @@ ipcMain.handle('hermes:find-in-page', async (event, query, options) => {
   return { count: 0 }
 })
 
-ipcMain.handle('hermes:stop-find-in-page', event => {
+ipcMain.handle('iskra:stop-find-in-page', event => {
   const win = BrowserWindow.fromWebContents(event.sender)
 
   if (!win || win.isDestroyed()) {
@@ -16172,9 +16172,9 @@ ipcMain.handle('hermes:stop-find-in-page', event => {
 
 // The renderer can't know whether a loopback URL is reachable — only main
 // knows which transport backs this gateway. Ask before loading one.
-ipcMain.handle('hermes:preview:reach', async (event, url) => reachablePreviewUrl(event.sender.id, String(url || '')))
+ipcMain.handle('iskra:preview:reach', async (event, url) => reachablePreviewUrl(event.sender.id, String(url || '')))
 
-ipcMain.handle('hermes:openPreviewInBrowser', async (_event, url) => {
+ipcMain.handle('iskra:openPreviewInBrowser', async (_event, url) => {
   if (!(await openPreviewInBrowser(url))) {
     throw new Error('Invalid preview URL')
   }
@@ -16182,17 +16182,17 @@ ipcMain.handle('hermes:openPreviewInBrowser', async (_event, url) => {
 
 // User-configurable default project directory. The renderer reads this on
 // settings mount and seeds the value into the picker; writing back persists
-// it via writeDefaultProjectDir so resolveHermesCwd picks it up on the next
+// it via writeDefaultProjectDir so resolveIskraCwd picks it up on the next
 // session spawn (no app restart needed).
-ipcMain.handle('hermes:setting:defaultProjectDir:get', async () => ({
+ipcMain.handle('iskra:setting:defaultProjectDir:get', async () => ({
   dir: readDefaultProjectDir(),
   defaultLabel: app.getPath('home'),
-  resolvedCwd: resolveHermesCwd()
+  resolvedCwd: resolveIskraCwd()
 }))
 
-ipcMain.handle('hermes:workspace:sanitize', async (_event, cwd) => sanitizeWorkspaceCwd(cwd))
+ipcMain.handle('iskra:workspace:sanitize', async (_event, cwd) => sanitizeWorkspaceCwd(cwd))
 
-ipcMain.handle('hermes:setting:defaultProjectDir:set', async (_event, dir) => {
+ipcMain.handle('iskra:setting:defaultProjectDir:set', async (_event, dir) => {
   const next = typeof dir === 'string' && dir.trim() ? dir.trim() : null
 
   if (next) {
@@ -16208,7 +16208,7 @@ ipcMain.handle('hermes:setting:defaultProjectDir:set', async (_event, dir) => {
   return { dir: next }
 })
 
-ipcMain.handle('hermes:setting:defaultProjectDir:pick', async () => {
+ipcMain.handle('iskra:setting:defaultProjectDir:pick', async () => {
   const result = await dialog.showOpenDialog({
     title: 'Choose default project directory',
     properties: ['openDirectory', 'createDirectory'],
@@ -16222,11 +16222,11 @@ ipcMain.handle('hermes:setting:defaultProjectDir:pick', async () => {
   return { canceled: false, dir: result.filePaths[0] }
 })
 
-ipcMain.handle('hermes:fetchLinkTitle', (_event, url) => fetchLinkTitle(url))
+ipcMain.handle('iskra:fetchLinkTitle', (_event, url) => fetchLinkTitle(url))
 
-ipcMain.handle('hermes:resolveFavicon', (_event, url) => resolveFaviconCached(url))
+ipcMain.handle('iskra:resolveFavicon', (_event, url) => resolveFaviconCached(url))
 
-ipcMain.handle('hermes:logs:reveal', async () => {
+ipcMain.handle('iskra:logs:reveal', async () => {
   try {
     await fs.promises.mkdir(path.dirname(DESKTOP_LOG_PATH), { recursive: true })
 
@@ -16242,14 +16242,14 @@ ipcMain.handle('hermes:logs:reveal', async () => {
   }
 })
 
-ipcMain.handle('hermes:logs:recent', async () => ({ path: DESKTOP_LOG_PATH, lines: hermesLog.slice(-200) }))
+ipcMain.handle('iskra:logs:recent', async () => ({ path: DESKTOP_LOG_PATH, lines: iskraLog.slice(-200) }))
 
 // Renderer error-boundary catches (#79428 defect B): the component stack only
 // exists in renderer memory, so the boundary posts it here and we persist it
 // via the desktop.log pipeline. `on`, not `handle` — the sender may be mid-
 // crash and must not await. Flush immediately: a crashing window can be gone
 // before the debounced flush timer fires.
-ipcMain.on('hermes:logs:renderer-error', (_event, report) => {
+ipcMain.on('iskra:logs:renderer-error', (_event, report) => {
   const { label, boundary, message, componentStack } = report && typeof report === 'object' ? report : {}
   rememberLog(formatRendererBoundaryReport(label, boundary, message, componentStack))
   flushDesktopLogBufferSync()
@@ -16257,8 +16257,8 @@ ipcMain.on('hermes:logs:renderer-error', (_event, report) => {
 
 // Pre-paint payloads the preload reads synchronously: the local skin, and this
 // machine's shared UI preferences (#145213) — see local-skin.ts, ui-preferences.ts.
-registerLocalSkinIpc(ipcMain, HERMES_HOME, id => windowConnectionRoutes.get(id)?.profile, primaryProfileKey)
-registerMachineUiPreferences(HERMES_HOME, snapshot => {
+registerLocalSkinIpc(ipcMain, ISKRA_HOME, id => windowConnectionRoutes.get(id)?.profile, primaryProfileKey)
+registerMachineUiPreferences(ISKRA_HOME, snapshot => {
   adoptShellPreference(snapshot.values)
   windowChrome.applyPreferences(snapshot.values)
 })
@@ -16289,7 +16289,7 @@ gatewayConnectionsStore.watch({
 // so the caller posts the full error here for desktop.log. Fire-and-forget,
 // like renderer-error — the toast must never depend on this round-trip.
 // Clamp: the line is renderer-supplied.
-ipcMain.on('hermes:logs:renderer-line', (_event, line) => {
+ipcMain.on('iskra:logs:renderer-line', (_event, line) => {
   const text = typeof line === 'string' ? line.slice(0, 6000) : ''
 
   if (!text) {
@@ -16302,7 +16302,7 @@ ipcMain.on('hermes:logs:renderer-line', (_event, line) => {
 
 // Local filesystem + plugin-root IPC (readDir/reveal/rename/trash/…) — see fs-ipc.ts.
 registerFsIpc({
-  hermesHome: HERMES_HOME,
+  iskraHome: ISKRA_HOME,
   isLaunchedProfile: launchedProfiles.homeIsSandboxed,
   readActiveDesktopProfile,
   expandUserPath,
@@ -16318,7 +16318,7 @@ registerGitIpc({ resolveGitBinary, resolveGhBinary })
 // mcp-oauth-callback-ipc.ts.
 registerMcpOauthCallbackIpc()
 
-// Embedded terminal PTY host (hermes:terminal:*) — see terminal-ipc.ts.
+// Embedded terminal PTY host (iskra:terminal:*) — see terminal-ipc.ts.
 const terminalIpc = registerTerminalIpc({
   isWindows: IS_WINDOWS,
   findOnPath,
@@ -16336,16 +16336,16 @@ const terminalIpc = registerTerminalIpc({
 
 const disposeTerminalSession = terminalIpc.disposeTerminalSession
 
-// "Execution on this computer" (hermes:user-device:*) — see user-device/ipc.ts.
+// "Execution on this computer" (iskra:user-device:*) — see user-device/ipc.ts.
 const userDeviceIpc = registerUserDeviceIpc({
   bundledToolsDir: bundledPayload(process.resourcesPath)?.toolsDir,
   findOnPath,
-  hermesHome: HERMES_HOME,
+  iskraHome: ISKRA_HOME,
   rememberLog
 })
 
 ipcMain.handle(
-  'hermes:updates:check',
+  'iskra:updates:check',
   async (_event: Electron.IpcMainInvokeEvent, opts?: { force?: boolean }): Promise<UpdaterStatusWire> =>
     checkUpdates({ force: Boolean(opts?.force) }).catch((error: Error): UpdaterStatusWire => ({
       supported: true,
@@ -16356,7 +16356,7 @@ ipcMain.handle(
     }))
 )
 
-ipcMain.handle('hermes:updates:apply', async (_event, payload) =>
+ipcMain.handle('iskra:updates:apply', async (_event, payload) =>
   applyUpdates().catch(error => ({
     ok: false,
     error: 'apply-failed',
@@ -16364,7 +16364,7 @@ ipcMain.handle('hermes:updates:apply', async (_event, payload) =>
   }))
 )
 
-ipcMain.handle('hermes:updates:channel:set', async (_event, name: unknown): Promise<UpdaterStatusWire> => {
+ipcMain.handle('iskra:updates:channel:set', async (_event, name: unknown): Promise<UpdaterStatusWire> => {
   assertSourceUpdateChannel(INSTALL_STAMP)
   const [{ sourceChannelName }, strategy] = await Promise.all([
     import('./updater/checkout-source'),
@@ -16375,11 +16375,11 @@ ipcMain.handle('hermes:updates:channel:set', async (_event, name: unknown): Prom
 })
 registerPrestageIpc(ipcMain, prestageController, resolvePackagedUpdateStrategy)
 
-function resolveHermesVersion(scope: { connectionId?: string; profile?: string } = {}): Promise<string> {
-  return resolveGatewayVersion(path => handleHermesApiRequest({ ...scope, path, timeoutMs: 5000 }))
+function resolveIskraVersion(scope: { connectionId?: string; profile?: string } = {}): Promise<string> {
+  return resolveGatewayVersion(path => handleIskraApiRequest({ ...scope, path, timeoutMs: 5000 }))
 }
 
-// Renderer-bundle skew: `hermes update` moves the SOURCE TREE, but the UI
+// Renderer-bundle skew: `iskra update` moves the SOURCE TREE, but the UI
 // (including bundled plugins like Bot Mode) is compiled into this binary at
 // build time. A terminal-side update — or an in-app update whose bundle-swap
 // leg failed — leaves the new runtime running under an old renderer, so About
@@ -16393,18 +16393,18 @@ const checkRendererSkew = createBundleSkewChecker(
   (args, options) => runOptionalGit(resolveGitBinary(), args, options, execGit),
   // Only a LIVE marker defers the warning: Desktop never deletes a dead one,
   // so a leftover file would otherwise suppress it indefinitely.
-  { isUpdating: async () => updateInFlight || isQuittingForHandoff || Boolean(await readLiveUpdateMarker(HERMES_HOME)) }
+  { isUpdating: async () => updateInFlight || isQuittingForHandoff || Boolean(await readLiveUpdateMarker(ISKRA_HOME)) }
 )
 
 async function detectRendererSkew() {
   return checkRendererSkew(resolveUpdateRoot())
 }
 
-// Re-resolve the focused window's live Hermes version just before showing the native About
-// panel, so an in-place `hermes update` shows without a restart. macOS only (no-op elsewhere).
+// Re-resolve the focused window's live Iskra version just before showing the native About
+// panel, so an in-place `iskra update` shows without a restart. macOS only (no-op elsewhere).
 function showAboutPanelFresh(): void {
   const scope = windowConnectionRoutes.versionScopeFor(BrowserWindow.getFocusedWindow() ?? mainWindow)
-  void Promise.all([detectRendererSkew(), resolveHermesVersion(scope)]).then(([skew, version]) => {
+  void Promise.all([detectRendererSkew(), resolveIskraVersion(scope)]).then(([skew, version]) => {
     const info: AppVersionInfo = appVersionInfo(INSTALL_STAMP, version, app.getVersion())
     // The product name already identifies canary and commit builds. Never pass
     // through empty/placeholder: the panel would render the bundle's 0.0.0 (#124581).
@@ -16418,11 +16418,11 @@ function showAboutPanelFresh(): void {
   })
 }
 
-ipcMain.handle('hermes:version', async (_event, scope?: { connectionId?: string; profile?: string }) => {
+ipcMain.handle('iskra:version', async (_event, scope?: { connectionId?: string; profile?: string }) => {
   const [skew, version, clientVersion] = await Promise.all([
     detectRendererSkew(),
-    resolveHermesVersion(scope),
-    resolveDesktopClientVersion(INSTALL_STAMP, resolveUpdateRoot(), HERMES_HOME, app.getVersion())
+    resolveIskraVersion(scope),
+    resolveDesktopClientVersion(INSTALL_STAMP, resolveUpdateRoot(), ISKRA_HOME, app.getVersion())
   ])
 
   return {
@@ -16433,13 +16433,13 @@ ipcMain.handle('hermes:version', async (_event, scope?: { connectionId?: string;
     electronVersion: process.versions.electron,
     nodeVersion: process.versions.node,
     platform: process.platform,
-    hermesRoot: resolveUpdateRoot(),
-    hermesHome: HERMES_HOME,
+    iskraRoot: resolveUpdateRoot(),
+    iskraHome: ISKRA_HOME,
     bundleOutOfSync: skew.outOfSync,
     bundleCommitsBehind: skew.desktopCommitsBehind,
     // The install id: sha16 of the canonical install-root path — the key of
     // this install's per-install channel record and its installs/<sha16>/
-    // state folder. Same value `hermes update --install-id` prints; About
+    // state folder. Same value `iskra update --install-id` prints; About
     // renders it as `sha16 (path)`.
     installId: installIdForRoot(resolveUpdateRoot(), canonicalizeInstallPath),
     // The artifact kind of THIS app plus whether the runtime checkout came
@@ -16451,7 +16451,7 @@ ipcMain.handle('hermes:version', async (_event, scope?: { connectionId?: string;
     // Bundled artifacts always run their payload; light artifacts have no
     // runtime and only reach remote backends. External builds classify from
     // the install stamp (git/docker/nix), 'unknown' when it can't be told.
-    hermesRuntime: resolveHermesRuntime(),
+    iskraRuntime: resolveIskraRuntime(),
     // True when the bundle on disk is not the one this process loaded — a
     // plain app restart (no rebuild, no installer) clears the skew above.
     // Packaged only: a dev `--build-only` rewrites build/install-stamp.json
@@ -16461,28 +16461,28 @@ ipcMain.handle('hermes:version', async (_event, scope?: { connectionId?: string;
   }
 })
 
-// The About page's "Restart Hermes" button (shown when bundleSwapPending):
+// The About page's "Restart Iskra" button (shown when bundleSwapPending):
 // load the already-swapped bundle without asking the user to quit manually.
 // The relaunch re-executes by path, so the fresh process loads the bundle now there.
-ipcMain.handle('hermes:app:relaunch', async () => {
+ipcMain.handle('iskra:app:relaunch', async () => {
   rememberLog('[updates] renderer requested an app relaunch (swapped bundle pending)')
   relaunchApp(relauncher, { args: buildNoSandboxRelaunchArgs(process.argv.slice(1)) })
   void exitAfterBackendShutdown(0)
 })
 
 /** The latest pm/venv/plugin-operation receipt — the machine-readable
- *  surface every medium reads (CLI: `hermes pm status`). Returned as one
+ *  surface every medium reads (CLI: `iskra pm status`). Returned as one
  *  parsed JSON object: { kind, outcome, venv_rebuild, plugin_bisect,
  *  plugin_checks, ... } or null when no operation has run yet. The file
- *  lives at <HERMES_HOME>/logs/update_receipts/latest.json — written by
+ *  lives at <ISKRA_HOME>/logs/update_receipts/latest.json — written by
  *  pm syncs (bisect disables, failed rebuilds), plugin update checks,
  *  and (embedded) updates. */
 function readLatestSyncReceipt(): Record<string, unknown> | null {
-  const receiptPath = path.join(HERMES_HOME, 'logs', 'update_receipts', 'latest.json')
+  const receiptPath = path.join(ISKRA_HOME, 'logs', 'update_receipts', 'latest.json')
 
   try {
     const text = fs.readFileSync(receiptPath, 'utf8')
-    // tolerate a BOM (hermes writes plain, but editors touch configs)
+    // tolerate a BOM (iskra writes plain, but editors touch configs)
     const stripped = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text
 
     return JSON.parse(stripped)
@@ -16491,7 +16491,7 @@ function readLatestSyncReceipt(): Record<string, unknown> | null {
   }
 }
 
-ipcMain.handle('hermes:sync-status', () => readLatestSyncReceipt())
+ipcMain.handle('iskra:sync-status', () => readLatestSyncReceipt())
 
 // Python's Path.resolve() equivalent for install-id derivation: realpath when
 // the path exists, plain resolve otherwise. Must stay byte-compatible with
@@ -16507,11 +16507,11 @@ function canonicalizeInstallPath(p: string): string {
 
 /** True when the runtime checkout was created by a bootstrap installer
  *  (install.sh / install.ps1 / the desktop first-launch bootstrap): those all
- *  finish by writing `.hermes-bootstrap-complete` into the checkout root, and
- *  `hermes update` preserves the file, so a manual clone never grows one. A
+ *  finish by writing `.iskra-bootstrap-complete` into the checkout root, and
+ *  `iskra update` preserves the file, so a manual clone never grows one. A
  *  missing checkout (sealed bundled payloads, remote backends) is not
  *  installer-created. */
-export function isInstallerCreatedCheckout(root: string | null = ACTIVE_HERMES_ROOT): boolean {
+export function isInstallerCreatedCheckout(root: string | null = ACTIVE_ISKRA_ROOT): boolean {
   if (!root) {
     return false
   }
@@ -16528,7 +16528,7 @@ export function isInstallerCreatedCheckout(root: string | null = ACTIVE_HERMES_R
  *  the canonical-root checkout stamp plus the bootstrap marker, or the app
  *  stamp's `source`, so About's Runtime row names
  *  git/docker/nix/desktop-bootstrap instead of a bare "external". */
-function resolveHermesRuntime() {
+function resolveIskraRuntime() {
   const stamp = INSTALL_STAMP as InstallStamp | null
 
   if (stamp?.payload === 'light') {
@@ -16572,9 +16572,9 @@ function resolveHermesRuntime() {
 //
 // The renderer's About → Danger Zone surfaces three options that mirror the
 // CLI exactly: GUI only, Lite (keep user data), Full. We ask the agent to do
-// the actual removal via `hermes uninstall …` so the cross-platform PATH /
+// the actual removal via `iskra uninstall …` so the cross-platform PATH /
 // registry / service / node-symlink cleanup all lives in one place
-// (hermes_cli/uninstall.py + hermes_cli/gui_uninstall.py).
+// (iskra_cli/uninstall.py + iskra_cli/gui_uninstall.py).
 //
 // The IPC boundary applies the baked install policy before either callback.
 // Only self-managed installs use the Python summary or the cleanup script.
@@ -16585,8 +16585,8 @@ function uninstallVenvPython(): string {
 
 function fallbackUninstallSummary(): UninstallSummaryDetails {
   return {
-    hermes_home: HERMES_HOME,
-    agent_installed: isHermesSourceRoot(ACTIVE_HERMES_ROOT) && fileExists(uninstallVenvPython()),
+    iskra_home: ISKRA_HOME,
+    agent_installed: isIskraSourceRoot(ACTIVE_ISKRA_ROOT) && fileExists(uninstallVenvPython()),
     gui_installed: true,
     source_built_artifacts: [],
     packaged_app_paths: [],
@@ -16599,7 +16599,7 @@ function fallbackUninstallSummary(): UninstallSummaryDetails {
 
 async function probeUninstallSummary(): Promise<UninstallSummaryDetails> {
   const py: string = uninstallVenvPython()
-  const agentRoot: string = ACTIVE_HERMES_ROOT
+  const agentRoot: string = ACTIVE_ISKRA_ROOT
 
   if (!fileExists(py)) {
     return fallbackUninstallSummary()
@@ -16621,10 +16621,10 @@ async function probeUninstallSummary(): Promise<UninstallSummaryDetails> {
     try {
       const child: ChildProcess = spawn(
         py,
-        ['-m', 'hermes_cli.main', 'uninstall', '--gui-summary'],
+        ['-m', 'iskra_cli.main', 'uninstall', '--gui-summary'],
         hiddenWindowsChildOptions({
           cwd: agentRoot,
-          env: { ...process.env, HERMES_HOME, NO_COLOR: '1' },
+          env: { ...process.env, ISKRA_HOME, NO_COLOR: '1' },
           stdio: ['ignore', 'pipe', 'ignore']
         })
       )
@@ -16672,14 +16672,14 @@ async function runDesktopUninstall(mode: string): Promise<DesktopUninstallResult
     return {
       ok: false,
       error: 'agent-missing',
-      message: `Can't run the uninstaller: no Hermes agent venv at ${VENV_ROOT}.`
+      message: `Can't run the uninstaller: no Iskra agent venv at ${VENV_ROOT}.`
     }
   }
 
   // Interpreter choice (Finding 3): lite/full rmtree the venv that holds the
   // running python.exe. On Windows a running .exe is mandatory-locked, so the
   // rmtree must NOT be driven by the venv's own interpreter — use a system
-  // Python with PYTHONPATH=<agentRoot> so `import hermes_cli` resolves from
+  // Python with PYTHONPATH=<agentRoot> so `import iskra_cli` resolves from
   // source while the venv is torn down. gui-only doesn't touch the venv, so the
   // venv python is fine there. If no system Python exists (the Windows edge
   // case), fall back to the venv python — gui-only is unaffected; lite/full may
@@ -16692,7 +16692,7 @@ async function runDesktopUninstall(mode: string): Promise<DesktopUninstallResult
 
     if (sysPy) {
       py = sysPy
-      pythonPath = ACTIVE_HERMES_ROOT
+      pythonPath = ACTIVE_ISKRA_ROOT
     } else if (IS_WINDOWS) {
       rememberLog(
         '[uninstall] no system Python found for lite/full on Windows; falling back ' +
@@ -16712,7 +16712,7 @@ async function runDesktopUninstall(mode: string): Promise<DesktopUninstallResult
   // lock would make the script's rmdir half-fail (#37532 for the update path).
   // Reuses the incident-hardened update teardown; no-op on macOS/Linux.
   try {
-    await releaseBackendLock(ACTIVE_HERMES_ROOT, 'uninstall')
+    await releaseBackendLock(ACTIVE_ISKRA_ROOT, 'uninstall')
   } catch (error) {
     rememberLog(`[uninstall] backend teardown errored (continuing): ${errorMessage(error)}`)
   }
@@ -16721,10 +16721,10 @@ async function runDesktopUninstall(mode: string): Promise<DesktopUninstallResult
     desktopPid: process.pid,
     pythonExe: py,
     pythonPath,
-    agentRoot: ACTIVE_HERMES_ROOT,
+    agentRoot: ACTIVE_ISKRA_ROOT,
     uninstallArgs,
     appPath: removeBundle,
-    hermesHome: HERMES_HOME
+    iskraHome: ISKRA_HOME
   }
 
   let scriptPath
@@ -16733,12 +16733,12 @@ async function runDesktopUninstall(mode: string): Promise<DesktopUninstallResult
 
   try {
     if (IS_WINDOWS) {
-      scriptPath = path.join(app.getPath('temp'), `hermes-uninstall-${Date.now()}.cmd`)
+      scriptPath = path.join(app.getPath('temp'), `iskra-uninstall-${Date.now()}.cmd`)
       fs.writeFileSync(scriptPath, buildWindowsCleanupScript(scriptArgs))
       runner = process.env.ComSpec || 'cmd.exe'
       runnerArgs = ['/c', scriptPath]
     } else {
-      scriptPath = path.join(app.getPath('temp'), `hermes-uninstall-${Date.now()}.sh`)
+      scriptPath = path.join(app.getPath('temp'), `iskra-uninstall-${Date.now()}.sh`)
       fs.writeFileSync(scriptPath, buildPosixCleanupScript(scriptArgs), { mode: 0o755 })
       runner = '/bin/bash'
       runnerArgs = [scriptPath]
@@ -16784,30 +16784,30 @@ registerDesktopUninstallIpc({
 
 // Download a VS Code Marketplace extension and return the raw color-theme JSON
 // it contributes. No theme code is executed — we only read JSON from the .vsix.
-ipcMain.handle('hermes:vscode-theme:fetch', async (_event, id) =>
+ipcMain.handle('iskra:vscode-theme:fetch', async (_event, id) =>
   (await import('./vscode-marketplace')).fetchMarketplaceThemes(String(id || ''))
 )
 
 // Search the Marketplace for color-theme extensions (empty query = top installs).
-ipcMain.handle('hermes:vscode-theme:search', async (_event, query) =>
+ipcMain.handle('iskra:vscode-theme:search', async (_event, query) =>
   (await import('./vscode-marketplace')).searchMarketplaceThemes(String(query || ''), 20)
 )
 
 // ---------------------------------------------------------------------------
-// hermes:// deep links (e.g. hermes://blueprint/morning-brief?time=08:00,
-// hermes://mcp/install?name=NAME&config=B64 — the vendor "Add to Hermes"
-// button, or hermes://plugin/install?repo=owner/repo). Dev
-// (`HERMES_DESKTOP_DEV_SERVER`) registers hermes-dev:// instead — bare
-// Electron or a stale OS handler often owns hermes:// on dev machines.
+// iskra:// deep links (e.g. iskra://blueprint/morning-brief?time=08:00,
+// iskra://mcp/install?name=NAME&config=B64 — the vendor "Add to Iskra"
+// button, or iskra://plugin/install?repo=owner/repo). Dev
+// (`ISKRA_DESKTOP_DEV_SERVER`) registers iskra-dev:// instead — bare
+// Electron or a stale OS handler often owns iskra:// on dev machines.
 // Parsing is generic ({kind, name, params}); the renderer routes per kind
 // and anything install-shaped requires explicit user confirmation there.
 // A docs/dashboard "Send to App" button opens this URL; we route it into the
 // running app. Three delivery paths: macOS 'open-url',
 // Win/Linux running-app 'second-instance' (argv), Win/Linux cold-start argv.
 // ---------------------------------------------------------------------------
-const HERMES_PROTOCOL = DEV_SERVER ? 'hermes-dev' : 'hermes'
+const ISKRA_PROTOCOL = DEV_SERVER ? 'iskra-dev' : 'iskra'
 /** Schemes accepted when parsing inbound URLs (dev accepts both). */
-const DEEPLINK_SCHEMES = DEV_SERVER ? ['hermes-dev', 'hermes'] : ['hermes']
+const DEEPLINK_SCHEMES = DEV_SERVER ? ['iskra-dev', 'iskra'] : ['iskra']
 let _pendingDeepLink: { kind: string; name: string; params: Record<string, string> } | null = null
 let _rendererReadyForDeepLink = false
 // Set by sendOpenUpdatesRequested() when the renderer cannot hear it yet.
@@ -16843,7 +16843,7 @@ function handleDeepLink(url) {
     return
   }
 
-  // hermes://blueprint/<key>?slot=val  -> host="blueprint", path="/<key>"
+  // iskra://blueprint/<key>?slot=val  -> host="blueprint", path="/<key>"
   const kind = parsed.hostname || ''
   const name = decodeURIComponent((parsed.pathname || '').replace(/^\//, ''))
   const params = {}
@@ -16864,7 +16864,7 @@ function handleDeepLink(url) {
     return
   }
 
-  // hermes://close-preview — the out-of-band exit hatch for a preview pane
+  // iskra://close-preview — the out-of-band exit hatch for a preview pane
   // that fullscreened itself and now owns all input (#97213). Handled here
   // rather than in the renderer because the whole point is to work when the
   // renderer cannot hear anything: exit the fullscreen window and close the
@@ -16903,18 +16903,18 @@ function handleDeepLink(url) {
     // #130810 un-hide a tray-hidden window; #83998 no foreground re-pump.
     activateWindow(mainWindow)
 
-    mainWindow.webContents.send('hermes:deep-link', payload)
+    mainWindow.webContents.send('iskra:deep-link', payload)
     rememberLog(`[deeplink] delivered ${kind}/${name}`)
   } catch (err) {
     rememberLog(`[deeplink] delivery failed: ${errorMessage(err)}`)
   }
 }
 
-routeCloudSignInToMainWindow(ipcMain, { activate: activateWindow, createMainWindow: () => createWindow(), mainWindow: () => mainWindow, onSignedIn: () => hermesCloud.machines.forgetRefusedLogins(), windows: () => BrowserWindow.getAllWindows() })
+routeCloudSignInToMainWindow(ipcMain, { activate: activateWindow, createMainWindow: () => createWindow(), mainWindow: () => mainWindow, onSignedIn: () => iskraCloud.machines.forgetRefusedLogins(), windows: () => BrowserWindow.getAllWindows() })
 
 // Renderer calls this (via IPC) once it has mounted its deep-link listener, so
 // a link that arrived during boot/install is flushed exactly once.
-ipcMain.handle('hermes:deep-link-ready', () => {
+ipcMain.handle('iskra:deep-link-ready', () => {
   _rendererReadyForDeepLink = true
 
   if (_pendingOpenUpdates) {
@@ -16926,7 +16926,7 @@ ipcMain.handle('hermes:deep-link-ready', () => {
     const queued = _pendingDeepLink
     _pendingDeepLink = null
     handleDeepLink(
-      `${HERMES_PROTOCOL}://${queued.kind}/${encodeURIComponent(queued.name)}` +
+      `${ISKRA_PROTOCOL}://${queued.kind}/${encodeURIComponent(queued.name)}` +
         (Object.keys(queued.params).length ? '?' + new URLSearchParams(queued.params).toString() : '')
     )
   }
@@ -16936,7 +16936,7 @@ ipcMain.handle('hermes:deep-link-ready', () => {
 
 function registerDeepLinkProtocol() {
   registerDeepLinkProtocolWith({
-    app, protocol: HERMES_PROTOCOL, env: process.env, defaultApp: Boolean(process.defaultApp),
+    app, protocol: ISKRA_PROTOCOL, env: process.env, defaultApp: Boolean(process.defaultApp),
     argv: process.argv, execPath: process.execPath, resolve: entry => path.resolve(entry), log: rememberLog
   })
 }
@@ -16952,20 +16952,20 @@ if (preReadyDockSteps.includes('register-deep-link')) {
 }
 
 // Single-instance lock: deep links on a running app (Win/Linux) arrive as a
-// second-instance argv. Without the lock a second `hermes://` launch spawns a
+// second-instance argv. Without the lock a second `iskra://` launch spawns a
 // whole new app instead of routing into the running one.
 if (!isPrimaryInstance) {
   // Hard-exit, not app.quit(): the before-quit teardown coordinator defers a
   // plain quit (event.preventDefault + async backend shutdown), and in that
   // window `ready` still fires — the lock-losing instance then runs the full
-  // startup (shortcut registration, createWindow → startHermes), whose
+  // startup (shortcut registration, createWindow → startIskra), whose
   // reapOrphans() SIGTERMs the running instance's live backend (#87295).
   // app.exit() terminates immediately, before `ready`, so a second launch
   // routes into the running window and never touches backend machinery.
   app.exit(0)
 } else {
   // Cold-start --profile must win over the stored preference before
-  // startHermes() reads active-profile.json. Only the instance that will
+  // startIskra() reads active-profile.json. Only the instance that will
   // boot writes: a second launch must not retarget the running app. A missing
   // or invalid flag is a no-op, so the stored profile stays.
   try {
@@ -16973,7 +16973,7 @@ if (!isPrimaryInstance) {
       writeActiveDesktopProfile(name)
     })
   } catch (error) {
-    console.error('[hermes] failed to persist --profile launch override:', error)
+    console.error('[iskra] failed to persist --profile launch override:', error)
   }
 
   app.on('second-instance', (_event, argv) =>
@@ -17016,7 +17016,7 @@ app.whenReady().then(async () => {
 
   // Post-update relaunch detection (App Installer arm): when the previous
   // version wrote the one-shot pending-relaunch marker before quitting into
-  // an OS package swap, consume it here — the renderer toasts "Hermes
+  // an OS package swap, consume it here — the renderer toasts "Iskra
   // updated to vX.Y.Z" once its bridge is up. Same-version markers (update
   // never landed) are deleted silently.
   const relaunchInfo: ConsumedRelaunch = consumePendingRelaunch(app, app.getVersion())
@@ -17056,7 +17056,7 @@ app.whenReady().then(async () => {
   // Settings → Gateway. Must run before createWindow() and the first
   // connection resolution.
   migrateLegacyEncryptedSecretsOnce()
-  // Hermes Cloud no longer signs in inside the OAuth cookie partition; drop
+  // Iskra Cloud no longer signs in inside the OAuth cookie partition; drop
   // any portal cookies an earlier build left there (one-shot, best-effort).
   void purgeLegacyPortalCookiesAtStartup()
   // After the store's one-time import: drop a stale route to a removed gateway.
@@ -17067,7 +17067,7 @@ app.whenReady().then(async () => {
   // APIs don't register as screen readers, so Chromium never builds the tree
   // and the composer stays invisible to them. Must run after `ready` (the
   // API's requirement). Opt out with desktop.renderer_accessibility: false
-  // (bridged as HERMES_DESKTOP_RENDERER_ACCESSIBILITY=0); the platform/env
+  // (bridged as ISKRA_DESKTOP_RENDERER_ACCESSIBILITY=0); the platform/env
   // decision lives in the extracted helper.
   enableRendererAccessibility({ appApi: app })
 
@@ -17091,17 +17091,17 @@ app.whenReady().then(async () => {
   void minimizeToTray.start()
   mainProcessLagWatchdog.start()
   f12Blocked = readPersistedDisableF12()
-  // Before the first profile read: a remembered local profile this HERMES_HOME
+  // Before the first profile read: a remembered local profile this ISKRA_HOME
   // no longer has would fail every boot with `Profile '<name>' does not exist`.
   desktopProfilePreferences.forgetMissingLocalProfiles({
     globalRemote: globalRemoteActive(),
     hasRemoteOverride: profileHasRemoteOverride,
     launchProfile: parseLaunchProfile(process.argv),
     log: rememberLog,
-    profileExists: profile => localProfileIsLive(HERMES_HOME, profile)
+    profileExists: profile => localProfileIsLive(ISKRA_HOME, profile)
   })
   // Seed this before the first window exists: a picker can open before
-  // startHermes() finishes resolving the configured backend.
+  // startIskra() finishes resolving the configured backend.
   const primaryProfile = primaryProfileKey()
 
   setActiveGatewayProfile(primaryProfile)
@@ -17156,7 +17156,7 @@ app.whenReady().then(async () => {
     createWindow: () => createWindow(bootRenderer)
   })
 
-  // Win/Linux cold start: the launching hermes:// URL is in our own argv.
+  // Win/Linux cold start: the launching iskra:// URL is in our own argv.
   const _coldStartLink = extractDeepLink(process.argv, DEEPLINK_SCHEMES)
 
   if (_coldStartLink) {
@@ -17214,8 +17214,8 @@ function quitStopsBackendWork(): boolean {
       resolveDesktopRemoteRoute({
         config: readDesktopConnectionConfig(),
         env: {
-          token: process.env.HERMES_DESKTOP_REMOTE_TOKEN,
-          url: process.env.HERMES_DESKTOP_REMOTE_URL
+          token: process.env.ISKRA_DESKTOP_REMOTE_TOKEN,
+          url: process.env.ISKRA_DESKTOP_REMOTE_URL
         },
         profile: primaryProfileKey(),
         registry: readDesktopConnectionsRegistry()
@@ -17462,7 +17462,7 @@ app.on('before-quit', event => {
   hudWindow = null
 
   // Same for the Quick Entry composer — and release its global accelerator so a
-  // quitting Hermes never keeps another app's chord hostage.
+  // quitting Iskra never keeps another app's chord hostage.
   closeQuickEntryWindow()
 
   // Quitting mid-install should stop the installer, not orphan it.

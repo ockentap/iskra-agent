@@ -1,7 +1,7 @@
 """Main's TUI text for the session reads its sidecar answered itself: /status, /context.
 
 On main the TUI's ``slash.exec`` never reached the messaging gateway's handlers: ``/status`` was
-``session.status`` (``Hermes TUI Status``), ``/context`` was ``_format_live_context_output`` (the
+``session.status`` (``Iskra TUI Status``), ``/context`` was ``_format_live_context_output`` (the
 conversation counts, then the desktop gauge's category table). A TUI session on the shared owner
 gets the same lines here, read from the owner's live agent and stored row; every other surface keeps
 the gateway's own handlers (``gateway/session_commands.py``). ``/cron``, the classic CLI's handler
@@ -53,7 +53,7 @@ def _model_history(store, tip) -> list:
 def _status(authority, ref, live, policy, agent, arg) -> str:
     """``tui_gateway/methods_session.py`` ``session.status`` on main, for the owner's session."""
     from gateway.run import _profile_runtime_scope
-    from hermes_cli.status_report import build_status_fields, egress_status_lines, status_lines
+    from iskra_cli.status_report import build_status_fields, egress_status_lines, status_lines
     from tui_gateway import server
     stored = _stored_id(authority, ref)
     row = {}
@@ -67,7 +67,7 @@ def _status(authority, ref, live, policy, agent, arg) -> str:
         tokens=getattr(agent, 'session_total_tokens', 0) if agent is not None else None,
         agent_running=running, home=authority.profile_id)
     if fields['provider'] == 'custom':  # the adapter's billing class: show the entry the session runs on
-        from hermes_cli.runtime_provider_custom import session_provider_identity
+        from iskra_cli.runtime_provider_custom import session_provider_identity
         with _profile_runtime_scope(Path(authority.profile_id)):
             fields['provider'] = session_provider_identity('custom', getattr(agent, 'requested_provider', None),
                 getattr(agent, 'base_url', None) or policy.base_url, fields['model'])
@@ -75,7 +75,7 @@ def _status(authority, ref, live, policy, agent, arg) -> str:
     with _profile_runtime_scope(Path(authority.profile_id)):  # /egress's section reads the owner's profile
         egress = egress_status_lines()
     return '\n'.join([
-        'Hermes TUI Status', '', *status_lines(fields, 'session_id', 'path'),
+        'Iskra TUI Status', '', *status_lines(fields, 'session_id', 'path'),
         *([f"Project: {project['name']}"] if project else []),
         *status_lines(fields, 'title', 'model', 'created', 'last_activity', 'tokens', 'agent_running'), *egress])
 
@@ -258,7 +258,7 @@ def _idle_lookup(config: dict, model, row=None) -> int:
     from agent.model_metadata import get_model_context_length
     from agent.model_metadata_http import offline
     from gateway.session_mutation_compress import _configured_context_length
-    from hermes_cli.config import get_compatible_custom_providers
+    from iskra_cli.config import get_compatible_custom_providers
     model = str(model or '')
     if not model:
         return 0
@@ -292,9 +292,9 @@ def _provider_url(provider: str, config: dict) -> str:
     """The endpoint *provider* routes to, from config and the provider tables (no credential read): a
     session switched to a named endpoint persists only the provider name. OpenRouter is the one built-in
     the registry leaves out."""
-    from hermes_cli.auth import PROVIDER_REGISTRY
-    from hermes_cli.runtime_provider_custom import _entry_url, _get_named_custom_provider
-    from hermes_constants import OPENROUTER_BASE_URL
+    from iskra_cli.auth import PROVIDER_REGISTRY
+    from iskra_cli.runtime_provider_custom import _entry_url, _get_named_custom_provider
+    from iskra_constants import OPENROUTER_BASE_URL
     if not provider:
         return ''
     entry = _get_named_custom_provider(provider, config=config, resolve_credentials=False)

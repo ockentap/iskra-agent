@@ -82,7 +82,7 @@ const terminalApi = {
 }
 
 Object.assign(window, {
-  hermesDesktop: {
+  iskraDesktop: {
     terminal: terminalApi,
     zoom
   },

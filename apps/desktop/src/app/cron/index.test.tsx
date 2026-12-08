@@ -4,8 +4,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as HermesApi from '@/hermes'
-import type { CronJob, SessionInfo } from '@/hermes'
+import type * as IskraApi from '@/iskra'
+import type { CronJob, SessionInfo } from '@/iskra'
 import { en } from '@/i18n/en'
 import { queryClient } from '@/lib/query-client'
 import { $cronFocusJobId, $cronJobs, $cronJobsFailedScope, setCronFocusJobId, setCronJobs } from '@/store/cron'
@@ -20,8 +20,8 @@ const getCronJobRuns = vi.fn()
 const getCronJobs = vi.fn()
 const triggerCronJob = vi.fn()
 
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof HermesApi>()),
+vi.mock('@/iskra', async importOriginal => ({
+  ...(await importOriginal<typeof IskraApi>()),
   getCronJobRuns: (jobId: string) => getCronJobRuns(jobId),
   getCronJobs: (profile?: string) => getCronJobs(profile),
   triggerCronJob: (jobId: string) => triggerCronJob(jobId)

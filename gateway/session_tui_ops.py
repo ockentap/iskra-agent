@@ -39,8 +39,8 @@ def _profile_home(authority):
     home = Path(str(authority.profile_id))
     if home.is_absolute() and home.is_dir():
         return home
-    from hermes_constants import get_hermes_home
-    return get_hermes_home()
+    from iskra_constants import get_iskra_home
+    return get_iskra_home()
 
 
 def _multiplexed(authority):
@@ -65,7 +65,7 @@ async def save_session(connection, ref, params):
     target = physical_target(authority, ref)
 
     def write():
-        from hermes_cli.session_export import load_save_snapshot, render_session_for_save
+        from iskra_cli.session_export import load_save_snapshot, render_session_for_save
         from gateway.session_persistence import authority_persistence
         from persistence.core.errors import ExportTooLarge
         try:
@@ -76,7 +76,7 @@ async def save_session(connection, ref, params):
         if not data:
             raise AuthorityRefusal('not_found')
         path = (_profile_home(authority) / 'sessions' / 'saved'
-                / f'hermes_conversation_{datetime.now():%Y%m%d_%H%M%S}.json')
+                / f'iskra_conversation_{datetime.now():%Y%m%d_%H%M%S}.json')
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(render_session_for_save(data, 'json'), encoding='utf-8')
@@ -94,7 +94,7 @@ async def export_session(connection, ref, params):
     fmt, redact = params.get('format', 'json'), params.get('redact', False)
     if not isinstance(fmt, str) or not isinstance(redact, bool):
         raise AuthorityRefusal('invalid_params')
-    from hermes_cli.session_export import default_save_filename, normalize_save_format
+    from iskra_cli.session_export import default_save_filename, normalize_save_format
     try:
         fmt = normalize_save_format(fmt)
     except ValueError:
@@ -104,7 +104,7 @@ async def export_session(connection, ref, params):
     target = physical_target(authority, ref)
 
     def render():
-        from hermes_cli.session_export import load_save_snapshot, render_session_for_save
+        from iskra_cli.session_export import load_save_snapshot, render_session_for_save
         from gateway.session_persistence import authority_persistence
         from persistence.core.errors import ExportTooLarge
         try:
@@ -115,7 +115,7 @@ async def export_session(connection, ref, params):
         if not data:
             raise AuthorityRefusal('not_found')
         if redact:
-            from hermes_cli.session_export_md import redact_session_data
+            from iskra_cli.session_export_md import redact_session_data
             data = redact_session_data(data)
         return render_session_for_save(data, fmt)
     content = await asyncio.to_thread(render)
@@ -143,7 +143,7 @@ async def session_history(connection, ref, params):
 async def reload_env(connection, ref, params):
     """``/reload``: re-read the profile's ``.env`` (main's ``reload.env`` / CLI ``/reload``).
 
-    Single-profile owner: main's ``hermes_cli.config.reload_env()`` verbatim — the owner's
+    Single-profile owner: main's ``iskra_cli.config.reload_env()`` verbatim — the owner's
     ``os.environ`` is what its turns read, exactly as the TUI's own sidecar process was. Built agents
     keep their credential pool until ``/new`` (main's documented behaviour).
 
@@ -159,10 +159,10 @@ async def reload_env(connection, ref, params):
 
     def reload():
         if not _multiplexed(authority):
-            from hermes_cli.config import reload_env as reload_process_env
+            from iskra_cli.config import reload_env as reload_process_env
             return reload_process_env()
         from agent.secret_scope import build_profile_secret_scope, invalidate_env_file_cache
-        from hermes_cli.env_loader import hydrate_profile_secret_sources, reset_secret_source_cache
+        from iskra_cli.env_loader import hydrate_profile_secret_sources, reset_secret_source_cache
         home = _profile_home(authority)
         before = build_profile_secret_scope(home)
         invalidate_env_file_cache(home / '.env')
@@ -193,7 +193,7 @@ async def pause_delegation(connection, ref, params):
         if profile is not None and not isinstance(profile, str):
             raise AuthorityRefusal('invalid_params')
         if profile:
-            from hermes_cli.profiles import profile_matches_home
+            from iskra_cli.profiles import profile_matches_home
             if not profile_matches_home(profile, Path(connection.authority.profile_id)):
                 raise AuthorityRefusal('profile_mismatch')
     from agent.subagents.registry import set_spawn_paused
@@ -204,7 +204,7 @@ _ROLLBACK_FIELDS = {'list': {'session_id', 'profile', 'undo_since', 'undo_messag
                     'restore': {'session_id', 'profile', 'hash', 'file_path', 'all'},
                     'session_diff': {'session_id', 'profile'}}
 # ``rollback.session_diff`` stat + body bound, in bytes on the wire: half the 8 MiB frame every client
-# accepts (``hermes_cli/gateway_client.py``). Counted JSON-escaped, since a control character is one
+# accepts (``iskra_cli/gateway_client.py``). Counted JSON-escaped, since a control character is one
 # character but six bytes (``\u0001``); the classic CLI shows 400 lines either way.
 _SESSION_DIFF_BYTES = 4 * 1024 * 1024
 

@@ -40,7 +40,7 @@ async def _post(client, messages, *, session_id=None, key=None):
         headers['X-Hermes-Session-Id'] = session_id
     if key:
         headers['Idempotency-Key'] = key
-    response = await client.post('/v1/chat/completions', json={'model': 'hermes-agent', 'messages': messages},
+    response = await client.post('/v1/chat/completions', json={'model': 'iskra-agent', 'messages': messages},
                                  headers=headers)
     return response.status, await response.json(), response.headers.get('X-Hermes-Session-Id')
 
@@ -139,7 +139,7 @@ async def test_a_store_that_cannot_answer_the_lookup_returns_an_openai_error(api
     monkeypatch.setattr('gateway.session_api.implicit_api_session', unreadable)
     async with TestClient(TestServer(_app(api))) as client:
         response = await client.post('/v1/chat/completions',
-                                     json={'model': 'hermes-agent', 'messages': _OPENING, 'stream': stream},
+                                     json={'model': 'iskra-agent', 'messages': _OPENING, 'stream': stream},
                                      headers={'Authorization': 'Bearer ' + _API_KEY})
         assert response.content_type == 'application/json', await response.text()
         payload = await response.json()

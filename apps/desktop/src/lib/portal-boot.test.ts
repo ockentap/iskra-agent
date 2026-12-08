@@ -15,7 +15,7 @@ vi.mock('../store/portal-accent', () => ({ installPortalAccentAttribute: vi.fn()
 vi.mock('../store/portal-density', () => ({ installPortalDensityAttribute: vi.fn() }))
 vi.mock('../store/portal-reading-width', () => ({ installPortalReadingWidthAttribute: vi.fn() }))
 
-const shellKey = 'hermes.desktop.agentShell.v1'
+const shellKey = 'iskra.desktop.agentShell.v1'
 const cleanups: (() => void)[] = []
 
 type Installers = Record<'accent' | 'density' | 'readingWidth' | 'artwork' | 'scale' | 'sheet' | 'chrome', Mock>

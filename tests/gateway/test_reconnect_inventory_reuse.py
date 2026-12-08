@@ -31,7 +31,7 @@ async def _make_authority(tmp_path, monkeypatch, *, extra_config: str = ""):
     from gateway.config import GatewayConfig
     from gateway.session import SessionStore
     from gateway.session_authority import initialize_session_authority
-    from hermes_cli import banner
+    from iskra_cli import banner
 
     home = tmp_path / "home"
     home.mkdir(parents=True, exist_ok=True)
@@ -40,8 +40,8 @@ async def _make_authority(tmp_path, monkeypatch, *, extra_config: str = ""):
         "platform_toolsets: {cli: [file, terminal, reconnect-probe]}\n"
         + extra_config
     )
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setattr(run, "_hermes_home", home)
+    monkeypatch.setenv("ISKRA_HOME", str(home))
+    monkeypatch.setattr(run, "_iskra_home", home)
     monkeypatch.setattr(banner, "_available_skills_cache", None)
     store = SessionStore(tmp_path / "sessions", GatewayConfig())
     runner = SimpleNamespace(
@@ -386,7 +386,7 @@ async def test_cached_inventory_refreshes_volatile_branch_project_and_update_fie
     """Cache hits must still reflect live git branch, project, and update_behind changes."""
     from gateway import session_local_inventory
     from gateway.session_controls import AuthorityConnection
-    from hermes_cli import banner
+    from iskra_cli import banner
     from tui_gateway import git_probe
 
     branch = ["main"]

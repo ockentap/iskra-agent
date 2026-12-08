@@ -77,7 +77,7 @@ function AppUpdatesSettings({ includeUninstall }: AppUpdatesSettingsProps): Reac
   const version = useStore($desktopVersion)
   const connection = useStore($connection)
   const remote = connection?.mode === 'remote'
-  // Hermes Cloud updates its agents itself: no checker, channel or Update button for what it owns.
+  // Iskra Cloud updates its agents itself: no checker, channel or Update button for what it owns.
   const cloudOwned = useStore($cloudOwnsUpdates)
   const showBackend = remote && !cloudOwned.backend
 
@@ -256,7 +256,7 @@ function AppVersionRow({ clientOwned, separateGateway, version }: AppVersionRowP
   )
 }
 
-/** This computer's Hermes agent, when it is a different build from the desktop app.
+/** This computer's Iskra agent, when it is a different build from the desktop app.
  *  Its update is the desktop app's update on a local connection, so this row is version-only. */
 function LocalAgentVersionRow({ version }: { version: DesktopVersionInfo | null }): ReactElement | null {
   const { t } = useI18n()

@@ -1,7 +1,7 @@
 """Which contract checks a pausing ``session.interrupt``, by the socket it arrives on.
 
 The caller that pauses a turn (``resume: true``) is a host plugin's launcher. It writes the frame on the socket it
-relays to the backend it launched, a ``hermes serve`` (``--isolated``). That app has no session authority, so
+relays to the backend it launched, a ``iskra serve`` (``--isolated``). That app has no session authority, so
 ``tui_gateway.ws`` hands every frame to ``server.dispatch`` and the standalone contract (``SessionInterruptParams``)
 checks it: ``resume`` is taken there and the turn's ``message.complete`` says ``paused``.
 
@@ -36,7 +36,7 @@ def pause_frame(sid: str, **extra) -> dict:
 
 
 class Socket:
-    """A WebSocket of an app without a session authority (``hermes serve``)."""
+    """A WebSocket of an app without a session authority (``iskra serve``)."""
 
     def __init__(self):
         self.inbound: asyncio.Queue = asyncio.Queue()

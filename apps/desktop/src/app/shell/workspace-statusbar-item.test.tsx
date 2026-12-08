@@ -87,8 +87,8 @@ describe('useWorkspaceStatusbarItem', () => {
     $projectTree.set([
       {
         id: 'proj-1',
-        label: 'Hermes Desktop',
-        path: '/work/hermes-desktop',
+        label: 'Iskra Desktop',
+        path: '/work/iskra-desktop',
         repos: [],
         sessionCount: 2
       },
@@ -137,9 +137,9 @@ describe('useWorkspaceStatusbarItem', () => {
   })
 
   it('offers Home from a folder chat and starts a detached Home session', async () => {
-    render(<WorkspaceBarHarness currentCwd="/work/hermes-desktop" portal />)
+    render(<WorkspaceBarHarness currentCwd="/work/iskra-desktop" portal />)
 
-    const trigger = screen.getByRole('button', { name: 'Hermes Desktop' })
+    const trigger = screen.getByRole('button', { name: 'Iskra Desktop' })
     pressAndRelease(trigger)
 
     expect(await screen.findByRole('menuitem', { name: 'Copy path' })).toBeTruthy()
@@ -152,17 +152,17 @@ describe('useWorkspaceStatusbarItem', () => {
     $projectTree.set([
       {
         id: 'proj-1',
-        label: 'Hermes Desktop',
-        path: '/work/hermes-desktop',
+        label: 'Iskra Desktop',
+        path: '/work/iskra-desktop',
         repos: [
           {
             groups: [
-              { id: 'main', isMain: true, label: 'main', path: '/work/hermes-desktop', sessions: [] },
-              { id: 'retry', label: 'retry', path: '/work/hermes-desktop-retry', sessions: [] }
+              { id: 'main', isMain: true, label: 'main', path: '/work/iskra-desktop', sessions: [] },
+              { id: 'retry', label: 'retry', path: '/work/iskra-desktop-retry', sessions: [] }
             ],
-            id: '/work/hermes-desktop',
-            label: 'hermes-desktop',
-            path: '/work/hermes-desktop',
+            id: '/work/iskra-desktop',
+            label: 'iskra-desktop',
+            path: '/work/iskra-desktop',
             sessionCount: 0
           }
         ],
@@ -172,16 +172,16 @@ describe('useWorkspaceStatusbarItem', () => {
     const changeSessionCwd = vi.fn(async () => {})
 
     const { rerender } = render(
-      <WorkspaceBarHarness changeSessionCwd={changeSessionCwd} currentCwd="/work/hermes-desktop-retry" portal />
+      <WorkspaceBarHarness changeSessionCwd={changeSessionCwd} currentCwd="/work/iskra-desktop-retry" portal />
     )
 
-    pressAndRelease(screen.getByRole('button', { name: 'Hermes Desktop' }))
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Hermes Desktop' }))
-    await waitFor(() => expect(changeSessionCwd).toHaveBeenCalledWith('/work/hermes-desktop', undefined))
+    pressAndRelease(screen.getByRole('button', { name: 'Iskra Desktop' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Iskra Desktop' }))
+    await waitFor(() => expect(changeSessionCwd).toHaveBeenCalledWith('/work/iskra-desktop', undefined))
 
-    rerender(<WorkspaceBarHarness changeSessionCwd={changeSessionCwd} currentCwd="/work/hermes-desktop/" portal />)
-    pressAndRelease(screen.getByRole('button', { name: 'Hermes Desktop' }))
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Hermes Desktop' }))
+    rerender(<WorkspaceBarHarness changeSessionCwd={changeSessionCwd} currentCwd="/work/iskra-desktop/" portal />)
+    pressAndRelease(screen.getByRole('button', { name: 'Iskra Desktop' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Iskra Desktop' }))
     expect(changeSessionCwd).toHaveBeenCalledTimes(1)
   })
 
@@ -211,10 +211,10 @@ describe('useWorkspaceStatusbarItem', () => {
 
   it('hides project switching on cold or remote-owned tiles while keeping Home available', async () => {
     render(
-      <WorkspaceBarHarness currentCwd="/work/hermes-desktop" focusedRuntimeId={null} portal primaryFocused={false} />
+      <WorkspaceBarHarness currentCwd="/work/iskra-desktop" focusedRuntimeId={null} portal primaryFocused={false} />
     )
 
-    pressAndRelease(screen.getByRole('button', { name: 'Hermes Desktop' }))
+    pressAndRelease(screen.getByRole('button', { name: 'Iskra Desktop' }))
     expect(await screen.findByRole('menuitem', { name: 'Home' })).toBeTruthy()
     expect(screen.queryByRole('menuitem', { name: 'Docs Site' })).toBeNull()
     expect(screen.queryByRole('menuitem', { name: 'Change working directory' })).toBeNull()

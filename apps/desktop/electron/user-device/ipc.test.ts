@@ -30,8 +30,8 @@ describe('deviceExecEnv', () => {
         DB_PASSWORD: 'p',
         GITHUB_TOKEN: 'g',
         GOOGLE_APPLICATION_CREDENTIALS: '/c.json',
-        HERMES_DESKTOP_REMOTE_TOKEN: 'r',
-        HERMES_HOME: '/h',
+        ISKRA_DESKTOP_REMOTE_TOKEN: 'r',
+        ISKRA_HOME: '/h',
         HF_TOKEN: 'hf',
         HOME: '/home/u',
         LANG: 'en_US.UTF-8',
@@ -59,7 +59,7 @@ describe('deviceExecEnv', () => {
   })
 })
 
-describe('hermes:user-device:set-mode', () => {
+describe('iskra:user-device:set-mode', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'user-device-ipc-'))
 
   afterAll(() => fs.rmSync(dir, { force: true, recursive: true }))
@@ -70,7 +70,7 @@ describe('hermes:user-device:set-mode', () => {
     env: {},
     exists: file => file === '/bin/bash',
     findOnPath: () => null,
-    hermesToolsDirs: [],
+    iskraToolsDirs: [],
     home: '/home/u',
     hostname: 'h',
     platform: 'linux',
@@ -87,8 +87,8 @@ describe('hermes:user-device:set-mode', () => {
     electron.userData = dir
     fs.writeFileSync(path.join(dir, USER_DEVICE_SETTINGS_FILE), JSON.stringify({ deviceId: 'device-aaaa-1111', mode: 'ask' }))
 
-    const api = registerUserDeviceIpc({ findOnPath: () => null, hermesHome: dir, host, rememberLog: () => undefined })
-    const call = (channel: string, ...args: unknown[]) => electron.handlers.get(`hermes:user-device:${channel}`)!({}, ...args)
+    const api = registerUserDeviceIpc({ findOnPath: () => null, iskraHome: dir, host, rememberLog: () => undefined })
+    const call = (channel: string, ...args: unknown[]) => electron.handlers.get(`iskra:user-device:${channel}`)!({}, ...args)
     const authorize = { device_id: 'device-aaaa-1111', session_id: 's1', summary: 'ls', tool: 'terminal' }
 
     // The settings path is now a directory: writing the file fails.

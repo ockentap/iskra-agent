@@ -25,7 +25,7 @@ import {
 import { notifyError } from '@/store/notifications'
 import { $activeGatewayProfile } from '@/store/profile'
 import { forgetSessionOwnerHintsForSession, requestSessionResume } from '@/store/session'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/iskra'
 
 import { openCronRun } from '../cron/open-cron-run'
 import { useRefreshHotkey } from '../hooks/use-refresh-hotkey'

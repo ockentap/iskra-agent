@@ -32,27 +32,27 @@ def _restore_tool_and_agent_modules():
     original_modules = {
         name: module
         for name, module in sys.modules.items()
-        if name in {"tools", "terminal_backends", "agent", "hermes_cli"}
+        if name in {"tools", "terminal_backends", "agent", "iskra_cli"}
         or name.startswith("tools.")
         or name.startswith("terminal_backends.")
         or name.startswith("agent.")
-        or name.startswith("hermes_cli.")
+        or name.startswith("iskra_cli.")
     }
     try:
         yield
     finally:
-        _reset_modules(("tools", "terminal_backends", "agent", "hermes_cli"))
+        _reset_modules(("tools", "terminal_backends", "agent", "iskra_cli"))
         sys.modules.update(original_modules)
 
 
 def _install_fake_tools_package(*, credential_mounts=None):
-    _reset_modules(("tools", "terminal_backends", "agent", "hermes_cli"))
+    _reset_modules(("tools", "terminal_backends", "agent", "iskra_cli"))
 
-    hermes_cli = types.ModuleType("hermes_cli")
-    hermes_cli.__path__ = []  # type: ignore[attr-defined]
-    sys.modules["hermes_cli"] = hermes_cli
-    sys.modules["hermes_cli.config"] = types.SimpleNamespace(
-        get_hermes_home=lambda: Path(tempfile.gettempdir()) / "hermes-home",
+    iskra_cli = types.ModuleType("iskra_cli")
+    iskra_cli.__path__ = []  # type: ignore[attr-defined]
+    sys.modules["iskra_cli"] = iskra_cli
+    sys.modules["iskra_cli.config"] = types.SimpleNamespace(
+        get_iskra_home=lambda: Path(tempfile.gettempdir()) / "iskra-home",
     )
 
     tools_package = types.ModuleType("tools")
@@ -150,7 +150,7 @@ def test_managed_modal_rejects_host_credential_passthrough():
     _install_fake_tools_package(
         credential_mounts=[{
             "host_path": "/tmp/token.json",
-            "container_path": "/root/.hermes/token.json",
+            "container_path": "/root/.iskra/token.json",
         }]
     )
     managed_modal = _load_tool_module("terminal_backends.managed_modal", "../terminal_backends/managed_modal.py")

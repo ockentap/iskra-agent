@@ -48,7 +48,7 @@ function previewData(number: number): GithubPrPreview {
     merged: true,
     number,
     owner: 'NousResearch',
-    repo: 'hermes-agent',
+    repo: 'iskra-agent',
     state: 'merged',
     title: `PR #${number}: keep fixed portals anchored at every UI scale`,
     updatedAt: '2026-12-06T20:00:00Z',
@@ -57,7 +57,7 @@ function previewData(number: number): GithubPrPreview {
 }
 
 Object.assign(window, {
-  hermesDesktop: {
+  iskraDesktop: {
     api: async ({ path }: { path: string }) => {
       if (path.startsWith('/api/git/github-pr')) {
         const number = Number(new URLSearchParams(path.split('?')[1]).get('number')) || 165129
@@ -268,7 +268,7 @@ function Fixture() {
                         fragment: '',
                         number: 165129,
                         owner: 'NousResearch',
-                        repo: 'hermes-agent',
+                        repo: 'iskra-agent',
                         subpath: ''
                       }}
                     />
@@ -281,7 +281,7 @@ function Fixture() {
                         fragment: '',
                         number: 165130,
                         owner: 'NousResearch',
-                        repo: 'hermes-agent',
+                        repo: 'iskra-agent',
                         subpath: ''
                       }}
                     />

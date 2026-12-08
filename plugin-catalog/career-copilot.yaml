@@ -13,8 +13,8 @@ description: >-
   and contain the private profile, CV, stories, contacts and tracker; the bundled
   local scripts act only when the user or host agent invokes them. `draft_only`
   remains the default. The released core has clean, reversible local lifecycle
-  evidence for Hermes Agent, Claude Code and OpenClaw; this catalog entry only
-  distributes the Hermes package. Optional Google Sheets, Gmail and Obsidian
+  evidence for Iskra Agent, Claude Code and OpenClaw; this catalog entry only
+  distributes the Iskra package. Optional Google Sheets, Gmail and Obsidian
   integrations require separate user configuration and explicit authorization.
   Optional public vacancy acquisition is explicitly invoked against a
   candidate-confirmed Greenhouse or Lever source; no publisher-operated endpoint
@@ -23,7 +23,7 @@ description: >-
 maintainer: ricardo588
 tier: community
 category: general
-requires_hermes: ">=0.22.2"
+requires_iskra: ">=0.22.2"
 docs_url: https://github.com/ricardo588/career-copilot/blob/0d7940d0fe5ef0d9ddafff392a4a84b73b863c6b/README.md
 readme: true
 platforms: []

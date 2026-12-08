@@ -36,7 +36,7 @@ it('leaves the default Portal skin without a custom-skin switch', () => {
   mount()
 
   expect(seen?.themeName).toBe('portal')
-  expect(window.document.documentElement.dataset.hermesTheme).toBe('portal')
+  expect(window.document.documentElement.dataset.iskraTheme).toBe('portal')
   expect(window.document.documentElement.hasAttribute('data-custom-skin')).toBe(false)
 })
 
@@ -44,7 +44,7 @@ it('marks every non-Portal skin, both modes, and clears it when Portal returns',
   mount()
 
   act(() => seen?.setTheme('everforest'))
-  expect(window.document.documentElement.dataset.hermesTheme).toBe('everforest')
+  expect(window.document.documentElement.dataset.iskraTheme).toBe('everforest')
   expect(window.document.documentElement.dataset.customSkin).toBe('')
 
   act(() => seen?.setMode('light'))

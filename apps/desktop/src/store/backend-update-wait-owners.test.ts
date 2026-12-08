@@ -22,20 +22,20 @@ import {
   startActiveUpdate
 } from '@/store/updates'
 
-const updateHermesMock = vi.fn()
+const updateIskraMock = vi.fn()
 const getActionStatusMock = vi.fn()
 const getUpdateActiveWorkMock = vi.fn()
-const checkHermesUpdateMock = vi.fn()
+const checkIskraUpdateMock = vi.fn()
 
-vi.mock('@/hermes', async importOriginal => {
+vi.mock('@/iskra', async importOriginal => {
   const actual = await importOriginal<Record<string, unknown>>()
 
   return {
     ...actual,
-    checkHermesUpdate: (...args: unknown[]) => checkHermesUpdateMock(...args),
+    checkIskraUpdate: (...args: unknown[]) => checkIskraUpdateMock(...args),
     getActionStatus: (...args: unknown[]) => getActionStatusMock(...args),
     getUpdateActiveWork: (...args: unknown[]) => getUpdateActiveWorkMock(...args),
-    updateHermes: (...args: unknown[]) => updateHermesMock(...args)
+    updateIskra: (...args: unknown[]) => updateIskraMock(...args)
   }
 })
 
@@ -62,7 +62,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
     $updateOverlayOpen.set(true)
     resetUpdateApplyState()
     resetBackendUpdateWait()
-    checkHermesUpdateMock.mockResolvedValue({
+    checkIskraUpdateMock.mockResolvedValue({
       behind: 0,
       can_apply: true,
       commits: [],
@@ -104,7 +104,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
     expect($backendUpdateWait.get().preflightWork).toEqual([])
 
     await forceBackendUpdate()
-    expect(updateHermesMock).not.toHaveBeenCalled()
+    expect(updateIskraMock).not.toHaveBeenCalled()
 
     resolveB({ active_work: [], count: 0 })
     await pendingB
@@ -113,14 +113,14 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
   })
 
   it('preserves a running background backend update wait when closing a client error or manual view', async () => {
-    updateHermesMock.mockResolvedValueOnce({ action_id: 'act-bg-keep', name: 'hermes-update', ok: true, pid: 505 })
+    updateIskraMock.mockResolvedValueOnce({ action_id: 'act-bg-keep', name: 'iskra-update', ok: true, pid: 505 })
     getActionStatusMock.mockResolvedValue({
       action_id: 'act-bg-keep',
       active_work: [{ kind: 'chat', profile: 'default', session_id: 's-bg', title: 'Long task' }],
       can_cancel: true,
       exit_code: null,
       lines: ['  ⏳ still waiting for idle — 800s left'],
-      name: 'hermes-update',
+      name: 'iskra-update',
       pid: 505,
       running: true,
       wait_remaining_s: 800,
@@ -152,8 +152,8 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
     getActionStatusMock.mockResolvedValueOnce({
       action_id: 'act-bg-keep',
       exit_code: 0,
-      lines: ['=== hermes-update completed act-bg-keep ==='],
-      name: 'hermes-update',
+      lines: ['=== iskra-update completed act-bg-keep ==='],
+      name: 'iskra-update',
       pid: null,
       running: false
     })
@@ -163,15 +163,15 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
 
   it('Update Everything excludes the completed backend leg machine instead of the newly focused machine after switching', async () => {
     const updateAll = vi.fn().mockResolvedValue({ results: [] })
-    const prevDesktop = window.hermesDesktop
+    const prevDesktop = window.iskraDesktop
     const prevRegistry = $connectionsRegistry.get()
-    window.hermesDesktop = {
+    window.iskraDesktop = {
       ...prevDesktop,
       connections: {
         ...prevDesktop?.connections,
         updateAll
       }
-    } as typeof window.hermesDesktop
+    } as typeof window.iskraDesktop
 
     try {
       $connectionsRegistry.set({
@@ -203,7 +203,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
       startActiveUpdate()
       await vi.waitFor(() => expect($backendUpdateWait.get().preflightWork).toHaveLength(1))
 
-      updateHermesMock.mockResolvedValueOnce({ action_id: 'act-a', name: 'hermes-update', ok: true, pid: 601 })
+      updateIskraMock.mockResolvedValueOnce({ action_id: 'act-a', name: 'iskra-update', ok: true, pid: 601 })
       getActionStatusMock
         .mockResolvedValueOnce({
           action_id: 'act-a',
@@ -211,7 +211,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
           can_cancel: true,
           exit_code: null,
           lines: ['  ⏳ still waiting for idle — 800s left'],
-          name: 'hermes-update',
+          name: 'iskra-update',
           pid: 601,
           running: true,
           wait_remaining_s: 800,
@@ -220,8 +220,8 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
         .mockResolvedValueOnce({
           action_id: 'act-a',
           exit_code: 0,
-          lines: ['=== hermes-update completed act-a ==='],
-          name: 'hermes-update',
+          lines: ['=== iskra-update completed act-a ==='],
+          name: 'iskra-update',
           pid: null,
           running: false
         })
@@ -252,21 +252,21 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
       expect(updateAll).toHaveBeenCalledWith({ excludeIds: ['local', 'conn-a'] })
     } finally {
       $connectionsRegistry.set(prevRegistry)
-      window.hermesDesktop = prevDesktop
+      window.iskraDesktop = prevDesktop
     }
   })
 
   it('Update Everything joining an already in-flight backend update excludes the in-flight machine after switching focus', async () => {
     const updateAll = vi.fn().mockResolvedValue({ results: [] })
-    const prevDesktop = window.hermesDesktop
+    const prevDesktop = window.iskraDesktop
     const prevRegistry = $connectionsRegistry.get()
-    window.hermesDesktop = {
+    window.iskraDesktop = {
       ...prevDesktop,
       connections: {
         ...prevDesktop?.connections,
         updateAll
       }
-    } as typeof window.hermesDesktop
+    } as typeof window.iskraDesktop
 
     try {
       $connectionsRegistry.set({
@@ -291,7 +291,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
       })
 
       // 1. Machine A starts a standalone backend update and enters wait state.
-      updateHermesMock.mockResolvedValueOnce({ action_id: 'act-in-flight-a', name: 'hermes-update', ok: true, pid: 701 })
+      updateIskraMock.mockResolvedValueOnce({ action_id: 'act-in-flight-a', name: 'iskra-update', ok: true, pid: 701 })
       getActionStatusMock
         .mockResolvedValueOnce({
           action_id: 'act-in-flight-a',
@@ -299,7 +299,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
           can_cancel: true,
           exit_code: null,
           lines: ['  ⏳ still waiting for idle — 800s left'],
-          name: 'hermes-update',
+          name: 'iskra-update',
           pid: 701,
           running: true,
           wait_remaining_s: 800,
@@ -308,8 +308,8 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
         .mockResolvedValueOnce({
           action_id: 'act-in-flight-a',
           exit_code: 0,
-          lines: ['=== hermes-update completed act-in-flight-a ==='],
-          name: 'hermes-update',
+          lines: ['=== iskra-update completed act-in-flight-a ==='],
+          name: 'iskra-update',
           pid: null,
           running: false
         })
@@ -347,21 +347,21 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
       expect(updateAll).toHaveBeenCalledWith({ excludeIds: ['local', 'conn-a'] })
     } finally {
       $connectionsRegistry.set(prevRegistry)
-      window.hermesDesktop = prevDesktop
+      window.iskraDesktop = prevDesktop
     }
   })
 
-  it('Update Everything awaits an in-flight remote backend update even after focusing a Hermes Cloud connection', async () => {
+  it('Update Everything awaits an in-flight remote backend update even after focusing a Iskra Cloud connection', async () => {
     const updateAll = vi.fn().mockResolvedValue({ results: [] })
-    const prevDesktop = window.hermesDesktop
+    const prevDesktop = window.iskraDesktop
     const prevRegistry = $connectionsRegistry.get()
-    window.hermesDesktop = {
+    window.iskraDesktop = {
       ...prevDesktop,
       connections: {
         ...prevDesktop?.connections,
         updateAll
       }
-    } as typeof window.hermesDesktop
+    } as typeof window.iskraDesktop
 
     try {
       $connectionsRegistry.set({
@@ -369,7 +369,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
         connections: [
           { id: 'local', label: 'Local', mode: 'local', url: '' },
           { id: 'conn-a', label: 'Machine A', mode: 'remote', url: 'http://machine-a:8443' },
-          { id: 'conn-cloud', kind: 'hermes-cloud', label: 'Cloud', mode: 'remote', url: 'https://cloud.hermes.test' }
+          { id: 'conn-cloud', kind: 'iskra-cloud', label: 'Cloud', mode: 'remote', url: 'https://cloud.iskra.test' }
         ]
       } as unknown as ReturnType<typeof $connectionsRegistry.get>)
       $connection.set({
@@ -385,7 +385,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
         wsUrl: 'ws://machine-a:8443/api/ws'
       })
 
-      updateHermesMock.mockResolvedValueOnce({ action_id: 'act-cloud-switch', name: 'hermes-update', ok: true, pid: 702 })
+      updateIskraMock.mockResolvedValueOnce({ action_id: 'act-cloud-switch', name: 'iskra-update', ok: true, pid: 702 })
       getActionStatusMock
         .mockResolvedValueOnce({
           action_id: 'act-cloud-switch',
@@ -393,7 +393,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
           can_cancel: true,
           exit_code: null,
           lines: ['  ⏳ still waiting for idle — 800s left'],
-          name: 'hermes-update',
+          name: 'iskra-update',
           pid: 702,
           running: true,
           wait_remaining_s: 800,
@@ -402,8 +402,8 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
         .mockResolvedValueOnce({
           action_id: 'act-cloud-switch',
           exit_code: 0,
-          lines: ['=== hermes-update completed act-cloud-switch ==='],
-          name: 'hermes-update',
+          lines: ['=== iskra-update completed act-cloud-switch ==='],
+          name: 'iskra-update',
           pid: null,
           running: false
         })
@@ -411,17 +411,17 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
       const runA = applyBackendUpdate()
       await vi.advanceTimersByTimeAsync(1500)
 
-      // Switch foreground to the Hermes Cloud connection while Machine A is still waiting.
+      // Switch foreground to the Iskra Cloud connection while Machine A is still waiting.
       $connectionsRegistry.set({
         activeId: 'conn-cloud',
         connections: [
           { id: 'local', label: 'Local', mode: 'local', url: '' },
           { id: 'conn-a', label: 'Machine A', mode: 'remote', url: 'http://machine-a:8443' },
-          { id: 'conn-cloud', kind: 'hermes-cloud', label: 'Cloud', mode: 'remote', url: 'https://cloud.hermes.test' }
+          { id: 'conn-cloud', kind: 'iskra-cloud', label: 'Cloud', mode: 'remote', url: 'https://cloud.iskra.test' }
         ]
       } as unknown as ReturnType<typeof $connectionsRegistry.get>)
       $connection.set({
-        baseUrl: 'https://cloud.hermes.test',
+        baseUrl: 'https://cloud.iskra.test',
         connectionId: 'conn-cloud',
         isFullscreen: false,
         logs: [],
@@ -431,7 +431,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
         remoteKind: 'cloud',
         token: 'tok-cloud',
         windowButtonPosition: { x: 0, y: 0 },
-        wsUrl: 'wss://cloud.hermes.test/api/ws'
+        wsUrl: 'wss://cloud.iskra.test/api/ws'
       })
       expect(cloudOwnsUpdates('backend')).toBe(true)
 
@@ -445,7 +445,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
       expect(updateAll).toHaveBeenCalledWith({ excludeIds: ['local', 'conn-a'] })
     } finally {
       $connectionsRegistry.set(prevRegistry)
-      window.hermesDesktop = prevDesktop
+      window.iskraDesktop = prevDesktop
     }
   })
 })

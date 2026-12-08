@@ -18,7 +18,7 @@ const BIG5_TITLE = Buffer.from([
 ])
 
 const TRAILER = Buffer.from(
-  '\nhermes-content-type:text/html; charset=big5\nhermes-url-effective:https://example.test/final'
+  '\niskra-content-type:text/html; charset=big5\niskra-url-effective:https://example.test/final'
 )
 
 describe('parseCurlTitleResponse', () => {
@@ -44,8 +44,8 @@ describe('parseCurlTitleResponse', () => {
     const body = Buffer.concat([
       Buffer.from('<title>Moved</title>'),
       Buffer.from(
-        '\nhermes-content-type:text/html\nhermes-url-effective:http://origin.test/a\n' +
-          'hermes-url-redirect:https://origin.test/b\nhermes-http-code:302'
+        '\niskra-content-type:text/html\niskra-url-effective:http://origin.test/a\n' +
+          'iskra-url-redirect:https://origin.test/b\niskra-http-code:302'
       )
     ])
 
@@ -61,7 +61,7 @@ describe('parseCurlTitleResponse', () => {
     const body = Buffer.concat([
       Buffer.from('<title>ok</title>'),
       Buffer.from(
-        '\nhermes-content-type:text/html\nhermes-url-effective:https://a.test/\nhermes-http-code:not-a-number'
+        '\niskra-content-type:text/html\niskra-url-effective:https://a.test/\niskra-http-code:not-a-number'
       )
     ])
 

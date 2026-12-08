@@ -65,9 +65,9 @@ def language_options() -> list[LanguageOption]:
     """``[{"id", "endonym", "rtl", "source", "surfaces"}, ...]`` for every supported language, ``en`` first then sorted
     by id — the list ``i18n.languages`` serves and every switcher renders (endonym only, no flags)."""
     from agent import i18n, i18n_layers
-    from hermes_constants import get_hermes_home
+    from iskra_constants import get_iskra_home
 
-    home = get_hermes_home()
+    home = get_iskra_home()
     overlay_langs = i18n_layers.overlay_languages(home)
     surfaces = i18n.language_surfaces(str(home))
     return [

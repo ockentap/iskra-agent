@@ -1,4 +1,4 @@
-import { JsonRpcGatewayError, type SharedMetricsDesktopDailyParams } from '@hermes/shared'
+import { JsonRpcGatewayError, type SharedMetricsDesktopDailyParams } from '@iskra/shared'
 
 import type { SharedMetricsRequester } from './shared-metrics'
 

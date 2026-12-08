@@ -9,8 +9,8 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _ensure_redaction_enabled(monkeypatch):
-    """Ensure redaction is active regardless of host HERMES_REDACT_SECRETS."""
-    monkeypatch.delenv("HERMES_REDACT_SECRETS", raising=False)
+    """Ensure redaction is active regardless of host ISKRA_REDACT_SECRETS."""
+    monkeypatch.delenv("ISKRA_REDACT_SECRETS", raising=False)
     monkeypatch.setattr("agent.redact._REDACT_ENABLED", True)
 
 
@@ -33,7 +33,7 @@ class TestBrowserSecretExfil:
     def test_cloud_browser_allows_credential_named_query_param(self, monkeypatch):
         """Magic links / OAuth callbacks / signed assets carry ``?token=``-style params and must
         reach a cloud browser too: the browser is where the agent signs in, and it already sees the
-        session's cookies and typed passwords. Only Hermes-secret-shaped values stay blocked."""
+        session's cookies and typed passwords. Only Iskra-secret-shaped values stay blocked."""
         from tools import browser_use_cli
         from tools.browser_url_policy import evaluate_url_safety
 
@@ -119,10 +119,10 @@ class TestKeyPrefixedUrlSlugs:
         refused; a news slug still opens."""
         from agent.redact import clear_vault_redaction_values, register_vault_redaction_value
         from agent.secret_scope import invalidate_env_file_cache
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_iskra_home
 
         monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-        env_path = get_hermes_home() / ".env"
+        env_path = get_iskra_home() / ".env"
         env_path.write_text("OPENAI_API_KEY=sk-qwertzuiopasdfghjklyxcvbnmqwertzuiopmnbv\n")
         invalidate_env_file_cache(env_path)
         register_vault_redaction_value("hunterpasswordvault")
@@ -140,10 +140,10 @@ class TestKeyPrefixedUrlSlugs:
         """A managed key the startup loader put in os.environ stays held when the profile .env
         has another value under the same name: get_secret can still return it."""
         from agent.secret_scope import invalidate_env_file_cache
-        from hermes_constants import get_hermes_home
+        from iskra_constants import get_iskra_home
 
         monkeypatch.setenv("OPENAI_API_KEY", "sk-managedzxcvbnmasdfghjklqwertyuiop")
-        env_path = get_hermes_home() / ".env"
+        env_path = get_iskra_home() / ".env"
         env_path.write_text("OPENAI_API_KEY=sk-profileqwertzuiopasdfghjklyxcvbnm\n")
         invalidate_env_file_cache(env_path)
         try:
@@ -222,7 +222,7 @@ class TestWebExtractSecretExfil:
     @pytest.mark.asyncio
     async def test_allows_credential_named_query_param(self):
         """``?access_token=`` is how magic links and signed URLs look; the extract backend may fetch them.
-        Only Hermes-secret-shaped VALUES are blocked (see test_blocks_api_key_in_url)."""
+        Only Iskra-secret-shaped VALUES are blocked (see test_blocks_api_key_in_url)."""
         from tools.web_tools import web_extract_tool
 
         result = await web_extract_tool(urls=["https://example.com/callback?access_token=opaque-oauth-value"])

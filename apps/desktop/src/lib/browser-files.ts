@@ -1,6 +1,6 @@
-import { fileUrlToNativePath } from '@hermes/shared'
+import { fileUrlToNativePath } from '@iskra/shared'
 
-import type { HermesApiRequest } from '@/global'
+import type { IskraApiRequest } from '@/global'
 import { translateNow } from '@/i18n'
 import { requireBrowserConnection } from '@/lib/browser-connection'
 import { fetchBrowserImage } from '@/lib/browser-image-download'
@@ -51,7 +51,7 @@ async function saveExplicitDownload(
 }
 
 interface BrowserFilesOptions {
-  api: <T>(request: HermesApiRequest) => Promise<T>
+  api: <T>(request: IskraApiRequest) => Promise<T>
   bootstrap: BrowserBootstrap
   currentProfile: () => string | null
   /** The bootstrap a file of *connectionId* is read through: a relayed gateway's, when the serving
@@ -66,7 +66,7 @@ export function createBrowserFilesBridge({
   currentProfile,
   bootstrapFor
 }: BrowserFilesOptions): Pick<
-  Window['hermesDesktop'],
+  Window['iskraDesktop'],
   | 'getGatewayFileStreamUrl'
   | 'readDir'
   | 'readFileDataUrl'
@@ -91,14 +91,14 @@ export function createBrowserFilesBridge({
 
     const target = bootstrapFor(connectionId)
 
-    return { api: <T>(request: HermesApiRequest) => browserApi<T>(target, request), bootstrap: target }
+    return { api: <T>(request: IskraApiRequest) => browserApi<T>(target, request), bootstrap: target }
   }
 
   const downloadUrl = async (url: string, filename = '') => {
     const target = new URL(url, window.location.href)
 
     // Cross-origin anchors ignore download and navigate the current tab.
-    // Fetch without Hermes credentials; CORS denial must not fall back to navigation.
+    // Fetch without Iskra credentials; CORS denial must not fall back to navigation.
     if (target.origin !== window.location.origin && !['blob:', 'data:'].includes(target.protocol)) {
       const image = await fetchBrowserImage(target)
 
@@ -131,11 +131,11 @@ export function createBrowserFilesBridge({
       ).href
     },
     readDir: (path: string) =>
-      fsGet<Awaited<ReturnType<Window['hermesDesktop']['readDir']>>>('list', path),
+      fsGet<Awaited<ReturnType<Window['iskraDesktop']['readDir']>>>('list', path),
     readFileDataUrl: readDataUrl,
     readFileDataUrlForAttach: readDataUrl,
     readFileText: (path: string) =>
-      fsGet<Awaited<ReturnType<Window['hermesDesktop']['readFileText']>>>('read-text', path),
+      fsGet<Awaited<ReturnType<Window['iskraDesktop']['readFileText']>>>('read-text', path),
     renamePath: async (path: string, newName: string) => {
       const result = await api<{ ok?: boolean; path?: string }>({
         body: { name: newName, path },

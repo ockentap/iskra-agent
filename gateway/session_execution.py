@@ -21,7 +21,7 @@ from gateway.platforms.base import BasePlatformAdapter
 from gateway.session_api_turn import api_runtime_locked
 from gateway.turn_context import TurnContext
 from gateway.user_device_bridge import turn_device
-from hermes_cli.config import cfg_get
+from iskra_cli.config import cfg_get
 from tools.user_device.descriptor import device_fingerprint, user_device_build_scope
 from utils import is_truthy_value
 
@@ -49,7 +49,7 @@ class GatewaySessionAgentMixin:
         if policy:
             return policy.ignore_rules
         platforms_cfg = (self._ctx.user_config.get("gateway") or {}).get("platforms") or {}
-        # ``hermes gateway setup`` writes ``gateway.platforms`` as a LIST of enabled platform names,
+        # ``iskra gateway setup`` writes ``gateway.platforms`` as a LIST of enabled platform names,
         # not a dict; treat any non-dict shape as "no per-platform overrides" rather than crashing.
         if not isinstance(platforms_cfg, dict):
             return False

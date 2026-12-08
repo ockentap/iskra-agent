@@ -357,10 +357,10 @@ def current_scope() -> tuple[str, str]:
     label_env = os.environ.get("TODO_SCOPE_LABEL")
     if key_env:
         return key_env, (label_env or key_env)
-    platform = (_session_env("HERMES_SESSION_PLATFORM") or "local").strip().lower()
-    chat = _session_env("HERMES_SESSION_CHAT_ID").strip()
-    thread = _session_env("HERMES_SESSION_THREAD_ID").strip()
-    name = _session_env("HERMES_SESSION_CHAT_NAME").strip()
+    platform = (_session_env("ISKRA_SESSION_PLATFORM") or "local").strip().lower()
+    chat = _session_env("ISKRA_SESSION_CHAT_ID").strip()
+    thread = _session_env("ISKRA_SESSION_THREAD_ID").strip()
+    name = _session_env("ISKRA_SESSION_CHAT_NAME").strip()
     if not chat:
         return "local", "local"
     key = f"{platform}:{chat}" + (f":{thread}" if thread else "")

@@ -4,16 +4,16 @@ import type * as Preset from '@docusaurus/preset-classic';
 import relativeDocLinks from './src/remark/relativeDocLinks';
 
 const config: Config = {
-  title: 'Hermes',
+  title: 'Iskra',
   tagline: 'The self-improving AI agent',
   favicon: 'img/favicon.ico',
 
-  // GitHub Pages project site: https://ockentap.github.io/hermes-agent/
+  // GitHub Pages project site: https://ockentap.github.io/iskra-agent/
   url: 'https://ockentap.github.io',
-  baseUrl: '/hermes-agent/',
+  baseUrl: '/iskra-agent/',
 
   organizationName: 'ockentap',
-  projectName: 'hermes-agent',
+  projectName: 'iskra-agent',
 
   onBrokenLinks: 'warn',
   markdown: {
@@ -31,7 +31,7 @@ const config: Config = {
   headTags: [
     {
       tagName: 'link',
-      attributes: {rel: 'apple-touch-icon', href: '/hermes-agent/img/apple-touch-icon.png'},
+      attributes: {rel: 'apple-touch-icon', href: '/iskra-agent/img/apple-touch-icon.png'},
     },
     {tagName: 'meta', attributes: {name: 'theme-color', content: '#0B0908'}},
     {
@@ -39,7 +39,7 @@ const config: Config = {
       attributes: {
         name: 'description',
         content:
-          'Hermes — the self-improving AI agent: a built-in learning loop that creates skills from experience and remembers across sessions.',
+          'Iskra — the self-improving AI agent: a built-in learning loop that creates skills from experience and remembers across sessions.',
       },
     },
   ],
@@ -64,7 +64,7 @@ const config: Config = {
       {
         redirects: [
           {from: '/docs/guides/automation-templates', to: '/docs/guides/automation-blueprints'},
-          {from: '/docs/guides/build-a-hermes-plugin', to: '/docs/developer-guide/plugins'},
+          {from: '/docs/guides/build-a-iskra-plugin', to: '/docs/developer-guide/plugins'},
           {from: '/docs/quickstart', to: '/docs/getting-started/quickstart'},
           {from: '/docs/installation', to: '/docs/getting-started/installation'},
         ],
@@ -79,7 +79,7 @@ const config: Config = {
         docs: {
           routeBasePath: 'docs',
           sidebarPath: './sidebars.ts',
-          editUrl: 'https://github.com/ockentap/hermes-agent/edit/hermes-agent/website/',
+          editUrl: 'https://github.com/ockentap/iskra-agent/edit/iskra-agent/website/',
           beforeDefaultRemarkPlugins: [[relativeDocLinks, {siteDir: __dirname}]],
         },
         blog: false,
@@ -91,7 +91,7 @@ const config: Config = {
   ],
 
   themeConfig: {
-    image: 'img/hermes-banner.png',
+    image: 'img/iskra-banner.png',
     colorMode: {
       defaultMode: 'dark',
       respectPrefersColorScheme: false,
@@ -104,13 +104,13 @@ const config: Config = {
       },
     },
     navbar: {
-      title: 'Hermes',
-      logo: {alt: 'Hermes', src: 'img/logo.svg'},
+      title: 'Iskra',
+      logo: {alt: 'Iskra', src: 'img/logo.svg'},
       items: [
         {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs'},
         {to: '/skills', label: 'Skills', position: 'left'},
         {to: '/docs/getting-started/installation', label: 'Install', position: 'left'},
-        {href: 'https://github.com/ockentap/hermes-agent', label: 'GitHub', position: 'right'},
+        {href: 'https://github.com/ockentap/iskra-agent', label: 'GitHub', position: 'right'},
       ],
     },
     footer: {
@@ -128,8 +128,8 @@ const config: Config = {
         {
           title: 'Project',
           items: [
-            {label: 'GitHub', href: 'https://github.com/ockentap/hermes-agent'},
-            {label: 'Issues', href: 'https://github.com/ockentap/hermes-agent/issues'},
+            {label: 'GitHub', href: 'https://github.com/ockentap/iskra-agent'},
+            {label: 'Issues', href: 'https://github.com/ockentap/iskra-agent/issues'},
             {label: 'Skills Hub', href: 'https://agentskills.io'},
           ],
         },
@@ -137,11 +137,11 @@ const config: Config = {
           title: 'More',
           items: [
             {label: 'Install', to: '/docs/getting-started/installation'},
-            {label: 'GitHub', href: 'https://github.com/ockentap/hermes-agent'},
+            {label: 'GitHub', href: 'https://github.com/ockentap/iskra-agent'},
           ],
         },
       ],
-      copyright: `Hermes · MIT License · ${new Date().getFullYear()}`,
+      copyright: `Iskra · MIT License · ${new Date().getFullYear()}`,
     },
     prism: {
       theme: prismThemes.github,

@@ -47,7 +47,7 @@ _lock = threading.Lock()
 
 
 def _home() -> Path:
-    return Path(os.environ.get("HERMES_HOME") or (Path.home() / ".hermes"))
+    return Path(os.environ.get("ISKRA_HOME") or (Path.home() / ".iskra"))
 
 
 def _store() -> Path:
@@ -58,7 +58,7 @@ def _key() -> str:
     for n in ("OPENCODE_GO_API_KEY", "OPENAI_API_KEY"):
         if os.environ.get(n):
             return os.environ[n]
-    for p in (_home() / ".env", Path(os.path.expanduser("~/.hermes/.env"))):
+    for p in (_home() / ".env", Path(os.path.expanduser("~/.iskra/.env"))):
         try:
             for line in p.read_text(encoding="utf-8", errors="ignore").splitlines():
                 m = re.match(r"\s*([A-Z0-9_]+)\s*=\s*(.*)", line)

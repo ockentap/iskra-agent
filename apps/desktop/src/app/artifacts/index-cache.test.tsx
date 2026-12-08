@@ -21,8 +21,8 @@ const getSessionMessages = vi.fn(defaultSessionMessages)
 
 const INDEXING = { name: 'Indexing recent session artifacts' }
 
-vi.mock('@/hermes', async () => ({
-  ...(await vi.importActual('@/hermes')),
+vi.mock('@/iskra', async () => ({
+  ...(await vi.importActual('@/iskra')),
   listAllProfileSessions: () => listAllProfileSessions(),
   getSessionMessages: () => getSessionMessages()
 }))

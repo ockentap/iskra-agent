@@ -24,7 +24,7 @@ and never sent in the URL. Every report opens its own connection, and a redirect
 | `status.nous_session_valid` | `"valid"`, `"terminal"` or `"unknown"` | Optional. |
 | `status.version` | string, at most 64 characters | Optional. The release version the public `/api/status` shows. |
 | `status.memory` | object | Optional. Always these five keys: `pressure` (`"ok"`, `"elevated"`, `"critical"` or `"unknown"`), `system_total_mb` and `system_available_mb` (whole megabytes or null), `last_boot_suspected_oom` (boolean), `boot_id` (string of at most 64 characters or null: when this gateway life started; compare it, never parse it, and it is not the report's `boot_id`). |
-| `status.disk` | object | Optional. One key: `pressure`, the same four levels, for the volume that holds the Hermes home. |
+| `status.disk` | object | Optional. One key: `pressure`, the same four levels, for the volume that holds the Iskra home. |
 
 `beat.json` carries every field, `beat-minimal.json` the smallest body, `goodbye.json` a goodbye,
 `beat-stopping.json` the last beat of a gateway that is stopping. Nothing else is sent.

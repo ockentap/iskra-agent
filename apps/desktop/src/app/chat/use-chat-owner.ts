@@ -13,7 +13,7 @@ import {
   sessionMatchesStoredId
 } from '@/store/session'
 import { $sessionTiles } from '@/store/session-states'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/iskra'
 
 export interface ChatOwner {
   /** The chat's list row, when a list has it. */

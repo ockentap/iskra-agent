@@ -173,15 +173,15 @@ export function restoreDescriptors(target: object, descriptors: Map<string, Save
   }
 }
 
-export function clearHermesGlobalKeys(target: object): void {
+export function clearIskraGlobalKeys(target: object): void {
   for (const sym of Object.getOwnPropertySymbols(target)) {
-    if (sym.description?.startsWith('hermes.')) {
+    if (sym.description?.startsWith('iskra.')) {
       Reflect.deleteProperty(target, sym)
     }
   }
 
   for (const key of Object.getOwnPropertyNames(target)) {
-    if (key.startsWith('__HERMES_') || key.startsWith('__hermes')) {
+    if (key.startsWith('__ISKRA_') || key.startsWith('__iskra')) {
       Reflect.deleteProperty(target, key)
     }
   }

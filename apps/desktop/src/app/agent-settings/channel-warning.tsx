@@ -1,4 +1,4 @@
-import type { MessagingPlatformsResponse } from '@/hermes'
+import type { MessagingPlatformsResponse } from '@/iskra'
 import { AlertTriangle } from '@/lib/icons'
 import { platformStatusTone } from '@/lib/platform-status'
 

@@ -73,7 +73,7 @@ describe('host.completeMcpOAuth', () => {
   })
 
   it('routes browser-hosted calls through the gateway REST flow with connectionId and profile intact', async () => {
-    const originalDesktop = (window as unknown as { hermesDesktop?: Window['hermesDesktop'] }).hermesDesktop
+    const originalDesktop = (window as unknown as { iskraDesktop?: Window['iskraDesktop'] }).iskraDesktop
     const callbackUrl = 'https://studio.example/api/mcp/oauth/callback/linear'
     const authUrl = `https://idp.example/authorize?state=s1&redirect_uri=${encodeURIComponent(callbackUrl)}`
     const popup = { closed: false, close: vi.fn(), location: { href: '' }, opener: {} as unknown }
@@ -100,8 +100,8 @@ describe('host.completeMcpOAuth', () => {
     })
 
     warmMocks.completeMcpDesktopOAuth.mockClear()
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
-    ;(window as unknown as { hermesDesktop?: unknown }).hermesDesktop = {
+    document.documentElement.dataset.iskraDesktopHost = 'browser'
+    ;(window as unknown as { iskraDesktop?: unknown }).iskraDesktop = {
       api,
       connections: {
         list: vi.fn(async () => ({
@@ -135,8 +135,8 @@ describe('host.completeMcpOAuth', () => {
       )
       expect(popup.location.href).toBe(authUrl)
     } finally {
-      delete document.documentElement.dataset.hermesDesktopHost
-      ;(window as unknown as { hermesDesktop?: Window['hermesDesktop'] }).hermesDesktop = originalDesktop
+      delete document.documentElement.dataset.iskraDesktopHost
+      ;(window as unknown as { iskraDesktop?: Window['iskraDesktop'] }).iskraDesktop = originalDesktop
       open.mockRestore()
     }
   })
@@ -246,8 +246,8 @@ describe('host.state turn flags', () => {
 })
 
 describe('host.connections', () => {
-  const desktopWindow = window as unknown as { hermesDesktop?: Window['hermesDesktop'] }
-  const originalDesktop = desktopWindow.hermesDesktop
+  const desktopWindow = window as unknown as { iskraDesktop?: Window['iskraDesktop'] }
+  const originalDesktop = desktopWindow.iskraDesktop
 
   const connection = (id: string, label: string) => ({
     id,
@@ -259,14 +259,14 @@ describe('host.connections', () => {
   })
 
   const stubBridge = (list: () => Promise<unknown>) => {
-    desktopWindow.hermesDesktop = {
+    desktopWindow.iskraDesktop = {
       ...originalDesktop,
       connections: { list }
-    } as unknown as Window['hermesDesktop']
+    } as unknown as Window['iskraDesktop']
   }
 
   afterEach(() => {
-    desktopWindow.hermesDesktop = originalDesktop
+    desktopWindow.iskraDesktop = originalDesktop
   })
 
   it('returns the registry rows, not the envelope that carries them (#89823)', async () => {
@@ -305,7 +305,7 @@ describe('host.connections', () => {
   })
 
   it('still rejects on a Desktop build without the connection registry', async () => {
-    desktopWindow.hermesDesktop = undefined
+    desktopWindow.iskraDesktop = undefined
 
     await expect(host.connections()).rejects.toThrow('This Desktop build has no connection registry')
   })
@@ -359,8 +359,8 @@ describe('host.composer draft facade', () => {
 
     const onFocus = (event: Event) => seen.push(`focus:${(event as CustomEvent<{ target: string }>).detail.target}`)
 
-    window.addEventListener('hermes:composer-insert', onInsert)
-    window.addEventListener('hermes:composer-focus', onFocus)
+    window.addEventListener('iskra:composer-insert', onInsert)
+    window.addEventListener('iskra:composer-focus', onFocus)
 
     const [tileOk, activeOk] = await Promise.all([
       host.composer.insertText('sess-1', ' snippet ', { mode: 'inline' }),
@@ -372,8 +372,8 @@ describe('host.composer draft facade', () => {
     // requestComposerFocus defers a plain focus request one macrotask.
     await new Promise(resolve => window.setTimeout(resolve, 0))
 
-    window.removeEventListener('hermes:composer-insert', onInsert)
-    window.removeEventListener('hermes:composer-focus', onFocus)
+    window.removeEventListener('iskra:composer-insert', onInsert)
+    window.removeEventListener('iskra:composer-focus', onFocus)
 
     expect([tileOk, activeOk]).toEqual([true, true])
     // A session id never resolves to the primary unless the primary shows it —

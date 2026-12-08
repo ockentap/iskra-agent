@@ -2,8 +2,8 @@
 # Build the installed CLI's invocation for a source-to-source update.
 # Older releases do not accept either flag, so probe their own help first.
 build_source_update_command() {
-  local hermes="$1" help="$2"
-  update_cmd=("$hermes" update)
+  local iskra="$1" help="$2"
+  update_cmd=("$iskra" update)
   if grep -qF -- --yes <<< "$help"; then
     update_cmd+=(--yes)
   fi
@@ -22,8 +22,8 @@ build_source_update_command() {
 # the user-state snapshot (config.yaml is part of the baseline). Releases that
 # predate --set-channel follow main already.
 pin_source_main_channel() {
-  local hermes="$1" help
-  help="$("$hermes" update --help 2>&1)" || { printf 'update --help failed: %s\n' "$help" >&2; return 1; }
+  local iskra="$1" help
+  help="$("$iskra" update --help 2>&1)" || { printf 'update --help failed: %s\n' "$help" >&2; return 1; }
   grep -qF -- --set-channel <<< "$help" || return 0
-  "$hermes" update --set-channel main < /dev/null
+  "$iskra" update --set-channel main < /dev/null
 }

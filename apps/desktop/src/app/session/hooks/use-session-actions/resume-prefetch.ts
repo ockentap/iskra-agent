@@ -1,6 +1,6 @@
-import { getLatestSessionMessages, type ProfileScope } from '@/hermes'
+import { getLatestSessionMessages, type ProfileScope } from '@/iskra'
 import { sameTranscriptScope, type TranscriptTailScope } from '@/store/transcript-tail-cache'
-import type { SessionMessagesResponse } from '@/types/hermes'
+import type { SessionMessagesResponse } from '@/types/iskra'
 
 export interface HoistedTranscriptPrefetch {
   promise: Promise<SessionMessagesResponse | null>

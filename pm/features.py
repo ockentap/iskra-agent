@@ -76,7 +76,7 @@ def declared_extras(repo_dir: Path) -> list[str]:
 def opt_in_extras(repo_dir: Path) -> list[str]:
     """Extras that only an explicit selection installs, never an all-extras build.
 
-    ``[tool.hermes] opt-in-extras`` in the repo's pyproject. They stay
+    ``[tool.iskra] opt-in-extras`` in the repo's pyproject. They stay
     installable through ``sync_venv([extra])``; bundles and other
     ``--all-extras`` builds leave them out, so their closures are absent
     from shipped payloads and from the recorded feature list.
@@ -86,11 +86,11 @@ def opt_in_extras(repo_dir: Path) -> list[str]:
     with (repo_dir / "pyproject.toml").open("rb") as f:
         data = tomllib.load(f)
     tool = data.get("tool", {})
-    names = (tool.get("hermes") or tool.get("hermes") or {}).get("opt-in-extras", [])
+    names = (tool.get("iskra") or tool.get("iskra") or {}).get("opt-in-extras", [])
     declared = set(data.get("project", {}).get("optional-dependencies", {}))
     unknown = sorted(set(names) - declared)
     if unknown:
-        raise ValueError(f"[tool.hermes] opt-in-extras names undeclared extras: {unknown}")
+        raise ValueError(f"[tool.iskra] opt-in-extras names undeclared extras: {unknown}")
     return sorted(set(names))
 
 

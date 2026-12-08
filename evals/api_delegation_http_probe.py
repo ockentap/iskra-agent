@@ -24,7 +24,7 @@ async def probe():
     from agent.subagents.batch import _resolve_async_wake_sid
     import gateway.session_context as sc
 
-    store = open_persistence(profile_scope(home=Path(os.environ["HERMES_HOME"])), eager=True)
+    store = open_persistence(profile_scope(home=Path(os.environ["ISKRA_HOME"])), eager=True)
     store.sessions.create(NewSession(session_id="parent", source="api_server"))
     store.messages.append("parent", NewMessage(role="user", content="request"))
     store.messages.append("parent", NewMessage(role="assistant", content="acknowledged"))
@@ -39,7 +39,7 @@ async def probe():
         agent.session_id = kwargs.get("session_id")
         agent.session_prompt_tokens = agent.session_completion_tokens = agent.session_total_tokens = 0
         def run(**turn):
-            sid = get_session_env("HERMES_SESSION_CHAT_ID", "")
+            sid = get_session_env("ISKRA_SESSION_CHAT_ID", "")
             args = [sid]
             if len(inspect.signature(_resolve_async_wake_sid).parameters) > 1:
                 args.append(sc.session_history_delivery_supported())

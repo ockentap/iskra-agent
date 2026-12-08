@@ -1,19 +1,19 @@
-import type { HermesGateway } from '@/hermes'
+import type { IskraGateway } from '@/iskra'
 import { translateNow } from '@/i18n'
 
 export type GatewayReconnectSource = 'manual' | 'restart-followthrough'
 
 export interface PrimaryGatewayRecoveryResult {
-  gateway: HermesGateway | null
+  gateway: IskraGateway | null
   reauthError: unknown
 }
 
 type PrimaryGatewayRecoveryHandler = () => Promise<PrimaryGatewayRecoveryResult>
 
-const primaryRecoveryHandlers = new WeakMap<HermesGateway, PrimaryGatewayRecoveryHandler>()
+const primaryRecoveryHandlers = new WeakMap<IskraGateway, PrimaryGatewayRecoveryHandler>()
 
 export function registerPrimaryGatewayRecovery(
-  gateway: HermesGateway,
+  gateway: IskraGateway,
   handler: PrimaryGatewayRecoveryHandler
 ): () => void {
   primaryRecoveryHandlers.set(gateway, handler)
@@ -26,7 +26,7 @@ export function registerPrimaryGatewayRecovery(
 }
 
 export function recoverRegisteredPrimaryGateway(
-  gateway: HermesGateway
+  gateway: IskraGateway
 ): Promise<PrimaryGatewayRecoveryResult> | null {
   const handler = primaryRecoveryHandlers.get(gateway)
 
@@ -81,7 +81,7 @@ export function reconnectGateway(options?: GatewayReconnectOptions): Promise<voi
 }
 
 /** Toast button that re-dials the active connection — attached wherever a
- *  send fails because Hermes is offline (sudo/secret/approval prompts …). */
+ *  send fails because Iskra is offline (sudo/secret/approval prompts …). */
 export function reconnectAction(): { label: string; onClick: () => void } {
   return {
     label: translateNow('prompts.reconnect'),

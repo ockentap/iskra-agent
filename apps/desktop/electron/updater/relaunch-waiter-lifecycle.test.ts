@@ -273,32 +273,32 @@ test('the script log report keeps only this attempt, reads a bounded suffix, and
 
   try {
     // Older attempt's lines, then enough filler to push them past the bounded read.
-    const filler: string = `t [hermes-relaunch-old] pid=1 ${'x'.repeat(200)}\n`.repeat(
+    const filler: string = `t [iskra-relaunch-old] pid=1 ${'x'.repeat(200)}\n`.repeat(
       Math.ceil(RELAUNCH_WAITER_LOG_TAIL_BYTES / 200) + 5
     )
 
     fs.writeFileSync(
       file,
-      `t [hermes-relaunch-gone] pid=2 stale line\n${filler}t [hermes-relaunch-me] pid=3 pfad C:\\Benutzer\\Jörg fehlgeschlagen\nt [hermes-relaunch-other] pid=4 not mine\n`,
+      `t [iskra-relaunch-gone] pid=2 stale line\n${filler}t [iskra-relaunch-me] pid=3 pfad C:\\Benutzer\\Jörg fehlgeschlagen\nt [iskra-relaunch-other] pid=4 not mine\n`,
       'utf8'
     )
 
-    const report: string = waiterLogTail(file, 'hermes-relaunch-me')
+    const report: string = waiterLogTail(file, 'iskra-relaunch-me')
     assert.match(report, /Jörg fehlgeschlagen/)
-    assert.doesNotMatch(report, /not mine|stale line|\[hermes-relaunch-old\]/)
-    assert.equal(waiterLogTail(file, 'hermes-relaunch-gone'), `${file}:\nno lines from this attempt`)
+    assert.doesNotMatch(report, /not mine|stale line|\[iskra-relaunch-old\]/)
+    assert.equal(waiterLogTail(file, 'iskra-relaunch-gone'), `${file}:\nno lines from this attempt`)
     // Every physical line of a multi-line script error carries the tag, so none is dropped.
     fs.writeFileSync(
       file,
       [
-        't [hermes-relaunch-me] pid=3 failed: Exception: run.ps1:1',
-        't [hermes-relaunch-me] pid=3 Line |',
-        't [hermes-relaunch-me] pid=3  | first line second line third line',
-        't [hermes-relaunch-other] pid=4 not mine'
+        't [iskra-relaunch-me] pid=3 failed: Exception: run.ps1:1',
+        't [iskra-relaunch-me] pid=3 Line |',
+        't [iskra-relaunch-me] pid=3  | first line second line third line',
+        't [iskra-relaunch-other] pid=4 not mine'
       ].join('\n'),
       'utf8'
     )
-    const multi: string = waiterLogTail(file, 'hermes-relaunch-me')
+    const multi: string = waiterLogTail(file, 'iskra-relaunch-me')
     assert.match(multi, /Line \|/)
     assert.match(multi, /third line/)
     assert.doesNotMatch(multi, /not mine/)
@@ -312,7 +312,7 @@ test('buildRelaunchWaiterArgs appends staged registration parameters only when p
   const base = {
     processId: 42,
     processStartTimeMs: 1_000_000,
-    identityName: 'NousResearch.HermesBundled',
+    identityName: 'NousResearch.IskraBundled',
     scriptPath: 'C:\\temp\\update-relaunch-waiter.ps1'
   }
 
@@ -323,17 +323,17 @@ test('buildRelaunchWaiterArgs appends staged registration parameters only when p
   const staged = buildRelaunchWaiterArgs(
     {
       ...base,
-      stagedPackageFullName: 'NousResearch.HermesBundled_26.1201.2.4413_x64__e60prshbsznhj',
-      fallbackInstallerFile: 'C:\\Users\\hermes\\update.appinstaller'
+      stagedPackageFullName: 'NousResearch.IskraBundled_26.1201.2.4413_x64__e60prshbsznhj',
+      fallbackInstallerFile: 'C:\\Users\\iskra\\update.appinstaller'
     },
     'C:\\temp\\ready.txt'
   )
 
   assert.deepEqual(staged.slice(-4), [
     '-StagedPackageFullName',
-    'NousResearch.HermesBundled_26.1201.2.4413_x64__e60prshbsznhj',
+    'NousResearch.IskraBundled_26.1201.2.4413_x64__e60prshbsznhj',
     '-FallbackInstallerFile',
-    'C:\\Users\\hermes\\update.appinstaller'
+    'C:\\Users\\iskra\\update.appinstaller'
   ])
 })
 
@@ -342,7 +342,7 @@ const powershell = ['pwsh', 'powershell'].find(
 )
 
 test.skipIf(!powershell)(
-  'a staged registration that throws after Hermes quit still opens the fallback descriptor',
+  'a staged registration that throws after Iskra quit still opens the fallback descriptor',
   (): void => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'relaunch-staged-throw-'))
     const quote = (value: string): string => `'${value.replaceAll("'", "''")}'`
@@ -365,7 +365,7 @@ function Get-AppxPackage {
   return [pscustomobject]@{ Version = $version; PackageFamilyName = 'audit-only_e60prshbsznhj'; PackageFullName = "audit-only_$($version)_x64__e60prshbsznhj" }
 }
 function Get-AppxPackageManifest {
-  return [pscustomobject]@{ Package = [pscustomobject]@{ Applications = [pscustomobject]@{ Application = [pscustomobject]@{ Id = 'Hermes' } } } }
+  return [pscustomobject]@{ Package = [pscustomobject]@{ Applications = [pscustomobject]@{ Application = [pscustomobject]@{ Id = 'Iskra' } } } }
 }
 function Add-Type { throw 'WinRT projection unavailable' }
 function Start-Process {
@@ -389,7 +389,7 @@ exit $LASTEXITCODE
       assert.equal(result.status, 0, result.stdout + result.stderr)
       assert.deepEqual(fs.readFileSync(calls, 'utf8').trim().split(/\r?\n/), [
         fallback,
-        'shell:AppsFolder\\audit-only_e60prshbsznhj!Hermes'
+        'shell:AppsFolder\\audit-only_e60prshbsznhj!Iskra'
       ])
     } finally {
       fs.rmSync(root, { recursive: true, force: true })

@@ -2,7 +2,7 @@ name: question-gate
 version: 1.0.0
 description: "Answer-only turns: when the user's message ends with '?', block every non-read-only tool call for that turn (read/lookup tools stay allowed)."
 author: ockentap
-requires_hermes: ">=0.23.0"
+requires_iskra: ">=0.23.0"
 provides_hooks:
   - pre_llm_call
   - pre_tool_call

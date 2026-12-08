@@ -1,7 +1,7 @@
-import { isGatewayReauthRequired, resolveGatewayWsUrl } from '@hermes/shared'
+import { isGatewayReauthRequired, resolveGatewayWsUrl } from '@iskra/shared'
 
-import type { HermesConnection } from '@/global'
-import type { HermesGateway } from '@/hermes'
+import type { IskraConnection } from '@/global'
+import type { IskraGateway } from '@/iskra'
 import { UnservedProfileError } from '@/lib/browser-served-profiles'
 import { CloudMachineAsleepError, cloudSignInRefusalOf, offerCloudSignInRefusal } from '@/lib/browser-transport'
 import { cloudSignInNoticeId } from '@/lib/cloud-signin-refusal'
@@ -51,8 +51,8 @@ export interface Secondary {
   profile: string
   /** Registry connection serving this socket; null = the local/legacy path. */
   connectionId: null | string
-  connection: HermesConnection | null
-  gateway: HermesGateway
+  connection: IskraConnection | null
+  gateway: IskraGateway
   /**
    * Date.now() of the most recent socket 'open'. The live-work pruner's
    * min-lifetime grace reads this: an idle prune can race an on-demand dial
@@ -183,7 +183,7 @@ export const normKey = (profile: string | null | undefined): string => (profile 
 
 // Read connection state through a call so TS control-flow analysis doesn't
 // narrow the getter to a constant across guards (it genuinely changes).
-export const isOpen = (gateway: HermesGateway | null): boolean => gateway?.connectionState === 'open'
+export const isOpen = (gateway: IskraGateway | null): boolean => gateway?.connectionState === 'open'
 
 /** What a failed dial of a secondary throws: a Cloud machine's refused Nous login (from the
  *  descriptor, the ticket mint or the socket, any step) as the one typed refusal both shells share,
@@ -194,10 +194,10 @@ export function dialFailure(error: unknown, wake: boolean): unknown {
 
 /** The registry dial of *entry* (`wake`: the user's own open). */
 export async function dialRoute(
-  getConnectionFor: NonNullable<Window['hermesDesktop']['getConnectionFor']>,
+  getConnectionFor: NonNullable<Window['iskraDesktop']['getConnectionFor']>,
   entry: Pick<Secondary, 'connectionId' | 'profile'>,
   wake: boolean
-): Promise<HermesConnection> {
+): Promise<IskraConnection> {
   try {
     return await getConnectionFor({ connectionId: entry.connectionId, profile: entry.profile, ...(wake && { wake }) })
   } catch (error) {
@@ -205,7 +205,7 @@ export async function dialRoute(
   }
 }
 
-/** The Hermes Cloud machine row a user's own open (*wake*) of *entry* dials, if it is one. */
+/** The Iskra Cloud machine row a user's own open (*wake*) of *entry* dials, if it is one. */
 function wakingCloudRow(entry: Pick<Secondary, 'connectionId'>, wake: boolean) {
   const row = wake ? $connectionsRegistry.get()?.connections.find(conn => conn.id === entry.connectionId) : undefined
 
@@ -230,7 +230,7 @@ export function mintSecondaryWsUrl(
   entry: Pick<Secondary, 'connectionId' | 'profile'>,
   wake: boolean,
   deps: Parameters<typeof resolveGatewayWsUrl>[0],
-  conn: HermesConnection
+  conn: IskraConnection
 ): Promise<string> {
   return withTimeout(
     resolveGatewayWsUrl(deps, conn),

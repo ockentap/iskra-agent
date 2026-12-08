@@ -1,4 +1,4 @@
-import type * as PluginSdk from '@hermes/plugin-sdk'
+import type * as PluginSdk from '@iskra/plugin-sdk'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useState } from 'react'
 import { MemoryRouter } from 'react-router'
@@ -8,12 +8,12 @@ import { $apiRequestScope } from '@/api/client'
 import { newAgentTarget } from '@/app/agent-settings/new-agent-button'
 import { StableNavigateProvider } from '@/app/stable-navigate'
 import { RootTooltipProvider } from '@/components/ui/tooltip'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/iskra'
 import { en } from '@/i18n/en'
-import { $botMeta, $lastRoster } from '@/plugins/hermes-bots/data'
-import { botsText } from '@/plugins/hermes-bots/i18n'
-import { rosterSectionRenderers } from '@/plugins/hermes-bots/roster-pane-sections'
-import { $botSections } from '@/plugins/hermes-bots/user-sections'
+import { $botMeta, $lastRoster } from '@/plugins/iskra-bots/data'
+import { botsText } from '@/plugins/iskra-bots/i18n'
+import { rosterSectionRenderers } from '@/plugins/iskra-bots/roster-pane-sections'
+import { $botSections } from '@/plugins/iskra-bots/user-sections'
 import { $hiddenSidebarAgents, $hiddenSidebarAgentsExpanded } from '@/store/agent-sidebar-preferences'
 import { $fleetRoster } from '@/store/fleet-roster'
 import { previewInterfaceMode } from '@/store/interface-mode'
@@ -39,10 +39,10 @@ import { PortalBotAgentDialogs } from './portal-bot-agent-items'
 
 // Bot Mode loaded; its Screen row stands in as a marker, so mounting it (which reads a status) shows.
 const botMode = vi.hoisted(() => ({ loaded: true }))
-vi.mock('@/plugins/hermes-bots/i18n', async original =>
+vi.mock('@/plugins/iskra-bots/i18n', async original =>
   (await import('@/test/bots-screen-mocks')).botsI18nMock(original)
 )
-vi.mock('@hermes/plugin-sdk', async importOriginal => {
+vi.mock('@iskra/plugin-sdk', async importOriginal => {
   const sdk = await importOriginal<typeof PluginSdk>()
 
   return { ...sdk, host: { ...sdk.host, requestProfile: async () => ({ profiles: [] }) } }
@@ -866,7 +866,7 @@ it('keeps Move up, Move down, and drag-drop inside the pinned or unpinned run', 
   const makeDrag = () => ({
     effectAllowed: 'none',
     setData: vi.fn(),
-    types: ['application/x-hermes-portal-agent']
+    types: ['application/x-iskra-portal-agent']
   })
   const crossDrag = makeDrag()
   fireEvent.dragStart(headingOf('alpha'), { dataTransfer: crossDrag })
@@ -934,8 +934,8 @@ it('HADESK-439: merges null and local into one device heading and keeps DOM node
     label,
     profile
   })
-  const nullDefault = localRow(null, 'default', 'Hermes')
-  const localDefault = localRow('local', 'default', 'Hermes')
+  const nullDefault = localRow(null, 'default', 'Iskra')
+  const localDefault = localRow('local', 'default', 'Iskra')
   const localOps = localRow('local', 'ops', 'Ops')
 
   const onToggle = vi.fn()

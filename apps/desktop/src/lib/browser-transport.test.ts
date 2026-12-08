@@ -17,10 +17,10 @@ import {
 } from './browser-transport'
 
 type MutableWindow = Window & {
-  __HERMES_AUTH_REQUIRED__?: boolean
-  __HERMES_BASE_PATH__?: string
-  __HERMES_UI_SURFACE__?: string
-  hermesDesktop?: Window['hermesDesktop']
+  __ISKRA_AUTH_REQUIRED__?: boolean
+  __ISKRA_BASE_PATH__?: string
+  __ISKRA_UI_SURFACE__?: string
+  iskraDesktop?: Window['iskraDesktop']
 }
 
 const mutableWindow = () => window as unknown as MutableWindow
@@ -51,12 +51,12 @@ function hangingFetch() {
 afterEach(() => {
   vi.useRealTimers()
   const win = mutableWindow()
-  delete win.__HERMES_AUTH_REQUIRED__
-  delete win.__HERMES_BASE_PATH__
-  delete win.__HERMES_UI_SURFACE__
+  delete win.__ISKRA_AUTH_REQUIRED__
+  delete win.__ISKRA_BASE_PATH__
+  delete win.__ISKRA_UI_SURFACE__
   clearWebappSession()
-  Reflect.deleteProperty(win, 'hermesDesktop')
-  document.documentElement.removeAttribute('data-hermes-desktop-host')
+  Reflect.deleteProperty(win, 'iskraDesktop')
+  document.documentElement.removeAttribute('data-iskra-desktop-host')
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
@@ -118,7 +118,7 @@ describe('browser transport typed errors', () => {
   it('suppresses login redirect when caller aborts before response handling finishes', async () => {
     const caller = new AbortController()
     const reauthListener = vi.fn((event: Event) => event.preventDefault())
-    window.addEventListener('hermes:browser-reauth-required', reauthListener)
+    window.addEventListener('iskra:browser-reauth-required', reauthListener)
 
     vi.stubGlobal(
       'fetch',
@@ -135,7 +135,7 @@ describe('browser transport typed errors', () => {
       expect(err).not.toBeInstanceOf(BrowserNetworkError)
       expect(reauthListener).not.toHaveBeenCalled()
     } finally {
-      window.removeEventListener('hermes:browser-reauth-required', reauthListener)
+      window.removeEventListener('iskra:browser-reauth-required', reauthListener)
     }
   })
 })
@@ -147,7 +147,7 @@ describe('browser ticket-mint deadlines', () => {
     const { signals } = hangingFetch()
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    const minted = mutableWindow().hermesDesktop!.getGatewayWsUrl()
+    const minted = mutableWindow().iskraDesktop!.getGatewayWsUrl()
 
     const rejected = minted.then(
       () => null,
@@ -171,14 +171,14 @@ describe('browser ticket-mint deadlines', () => {
     const { signals } = hangingFetch()
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    const audio = mutableWindow().hermesDesktop!.getAudioWsUrl!({ path: '/api/audio/speak-stream' })
+    const audio = mutableWindow().iskraDesktop!.getAudioWsUrl!({ path: '/api/audio/speak-stream' })
 
     const audioErr = audio.then(
       () => null,
       error => error
     )
 
-    const term = mutableWindow().hermesDesktop!.terminal.start({ cwd: '/work' })
+    const term = mutableWindow().iskraDesktop!.terminal.start({ cwd: '/work' })
 
     const termErr = term.then(
       () => null,
@@ -201,7 +201,7 @@ describe('browser ticket-mint deadlines', () => {
 describe('browserFetchBlob shared sign-in policy', () => {
   it('applies gated 401 reauth redirect and loopback 401 sign-in policy identically to browserFetch', async () => {
     const reauthListener = vi.fn((event: Event) => event.preventDefault())
-    window.addEventListener('hermes:browser-reauth-required', reauthListener)
+    window.addEventListener('iskra:browser-reauth-required', reauthListener)
 
     vi.stubGlobal(
       'fetch',
@@ -234,9 +234,9 @@ describe('browserFetchBlob shared sign-in policy', () => {
         path: '/api/ops/backup/download?archive=a.zip'
       }).catch(err => err)
       expect(loopbackErr).toBeInstanceOf(Error)
-      expect((loopbackErr as Error).message).toMatch(/hermes webapp/i)
+      expect((loopbackErr as Error).message).toMatch(/iskra webapp/i)
     } finally {
-      window.removeEventListener('hermes:browser-reauth-required', reauthListener)
+      window.removeEventListener('iskra:browser-reauth-required', reauthListener)
     }
   })
 })

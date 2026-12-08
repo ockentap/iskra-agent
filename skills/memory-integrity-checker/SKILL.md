@@ -1,8 +1,8 @@
 ---
 name: memory-integrity-checker
-description: "Post-write validator for ~/.hermes/memories/MEMORY.md — confirms the file is a clean keyword index (keyword keyword → file.md, space-delimited), finds orphan topic files and phantom targets in both directions, and detects prose/§ drift. Exit 0=clean, 2=errors."
+description: "Post-write validator for ~/.iskra/memories/MEMORY.md — confirms the file is a clean keyword index (keyword keyword → file.md, space-delimited), finds orphan topic files and phantom targets in both directions, and detects prose/§ drift. Exit 0=clean, 2=errors."
 version: 3.0.0
-author: hermes-agent
+author: iskra-agent
 tags: [memory, validation, integrity]
 triggered_by: [memory integrity, check memory, validate memory, memory audit, orphan, phantom]
 related_skills: [dynamic-memory]
@@ -10,7 +10,7 @@ related_skills: [dynamic-memory]
 
 # Memory Integrity Checker
 
-Validates `~/.hermes/memories/MEMORY.md` after every memory write to catch
+Validates `~/.iskra/memories/MEMORY.md` after every memory write to catch
 forbidden patterns before they accumulate. Companion to the `dynmem` plugin,
 which blocks bad writes at the hook layer (live); this script catches anything
 that slipped past (post-write audit).
@@ -78,7 +78,7 @@ keyword keyword keyword → neuron.md
 - An **engram** carries no `keywords:` header and no arrow lines; its identity is
   the route line that points at it.
 
-`MEMORY.md` **IS** the index. `~/.hermes/memory-index.md` does not exist (removed
+`MEMORY.md` **IS** the index. `~/.iskra/memory-index.md` does not exist (removed
 2026-09-12, archived to `old-memories/`) and must never be referenced.
 
 ## What it checks
@@ -104,7 +104,7 @@ keyword keyword keyword → neuron.md
   first (see "Second-hop reachability" below).
 - Duplicate keywords within a line, empty keyword slots, keywords containing
   spaces, non-lowercase keywords.
-- A stale `~/.hermes/memory-index.md` reappearing (a re-created legacy artifact).
+- A stale `~/.iskra/memory-index.md` reappearing (a re-created legacy artifact).
 
 **Deliberately NOT warned about:** 5–11 keywords. Narrow topics legitimately need
 few, and warning on ~35 entries per run trains the reader to ignore warnings.
@@ -152,7 +152,7 @@ but does not enforce *which* entries deserve a tag.
 ## Usage
 
 ```bash
-python3 ~/.hermes/skills/memory-integrity-checker/scripts/check_memory.py
+python3 ~/.iskra/skills/memory-integrity-checker/scripts/check_memory.py
 
 # Exit codes
 # 0 = clean
@@ -275,25 +275,25 @@ merge the orphan line into the preceding keyword line, back up first, write
 atomically, then re-run the validator. Ready-made:
 
 ```bash
-python3 ~/.hermes/skills/memory-integrity-checker/scripts/repair_split_index_line.py --dry-run
-python3 ~/.hermes/skills/memory-integrity-checker/scripts/repair_split_index_line.py
+python3 ~/.iskra/skills/memory-integrity-checker/scripts/repair_split_index_line.py --dry-run
+python3 ~/.iskra/skills/memory-integrity-checker/scripts/repair_split_index_line.py
 ```
 
 Keep every `memory()` content string on a single line.
 
 ## Profile-scoped stores: the helper scripts are NOT
 
-`~/.hermes/scripts/strip_section_markers.py` — and most helpers written before profiles existed —
-hardcodes `Path.home() / ".hermes" / "memories" / "MEMORY.md"`, i.e. the **default** profile. Run
+`~/.iskra/scripts/strip_section_markers.py` — and most helpers written before profiles existed —
+hardcodes `Path.home() / ".iskra" / "memories" / "MEMORY.md"`, i.e. the **default** profile. Run
 from a profile session it prints `removed 0 marker line(s)` / `after 1 lines` / `written.` and
 silently leaves the active store dirty.
 
 - **Always confirm the path a helper printed before trusting its result.** `after 1 lines` means it
   read the wrong file; `written.` is not evidence of a fix.
-- Resolve the target from the active profile (`$HERMES_PROFILE`, or
-  `~/.hermes/profiles/<p>/memories/MEMORY.md`) and, for a one-line removal like a stray `§`,
+- Resolve the target from the active profile (`$ISKRA_PROFILE`, or
+  `~/.iskra/profiles/<p>/memories/MEMORY.md`) and, for a one-line removal like a stray `§`,
   do it inline against the explicit path rather than through a default-profile helper.
-- Same caution for any script under `~/.hermes/scripts/` that touches memories, config or sessions:
+- Same caution for any script under `~/.iskra/scripts/` that touches memories, config or sessions:
   a default-profile path baked into the script is invisible until its output is read carefully.
 
 `memory(action='add')` used to emit a bare `§` separator ahead of the new entry, and every pass

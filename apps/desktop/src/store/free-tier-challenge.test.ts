@@ -12,11 +12,11 @@ const challenge = {
 }
 
 function installBridge(run: (request: unknown) => Promise<string>) {
-  ;(window as unknown as { hermesDesktop?: unknown }).hermesDesktop = { freeTierChallenge: { run } }
+  ;(window as unknown as { iskraDesktop?: unknown }).iskraDesktop = { freeTierChallenge: { run } }
 }
 
 afterEach(() => {
-  delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as unknown as { iskraDesktop?: unknown }).iskraDesktop
 })
 
 describe('runFreeTierChallenge', () => {

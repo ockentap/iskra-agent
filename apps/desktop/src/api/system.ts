@@ -14,12 +14,12 @@ import type {
   MemoryProviderOAuthStatus,
   MemoryStatusResponse,
   UpdateActiveWorkResponse
-} from '@/types/hermes'
+} from '@/types/iskra'
 
 import {
   capabilityScoped,
-  hermesApi,
-  hermesApiAs,
+  iskraApi,
+  iskraApiAs,
   type OwnerScope,
   ownerScoped,
   type ProfileScope,
@@ -60,7 +60,7 @@ export function audioTranscribeRequestTimeoutMs(dataUrl: string): number {
 
 // surface=declared serves the curated desktop schema; the dashboard consumes the raw plugin schema.
 export function getMemoryProviderConfig(provider: string, profile?: ProfileScope): Promise<MemoryProviderConfig> {
-  return hermesApi<MemoryProviderConfig>({
+  return iskraApi<MemoryProviderConfig>({
     ...capabilityScoped(profile),
     path: `/api/memory/providers/${encodeURIComponent(provider)}/config?surface=declared`
   })
@@ -71,7 +71,7 @@ export function saveMemoryProviderConfig(
   values: Record<string, string>,
   profile?: ProfileScope
 ): Promise<{ ok: boolean }> {
-  return hermesApi<{ ok: boolean }>({
+  return iskraApi<{ ok: boolean }>({
     ...capabilityScoped(profile),
     path: `/api/memory/providers/${encodeURIComponent(provider)}/config?surface=declared`,
     method: 'PUT',
@@ -82,7 +82,7 @@ export function saveMemoryProviderConfig(
 // Memory-provider OAuth connect (provider-keyed; 404s for providers without an
 // OAuth flow). Profile-scoped: the grant lands in the active profile's config.
 export function startMemoryProviderOAuth(provider: string, profile?: ProfileScope): Promise<MemoryProviderOAuthStatus> {
-  return hermesApi<MemoryProviderOAuthStatus>({
+  return iskraApi<MemoryProviderOAuthStatus>({
     ...capabilityScoped(profile),
     path: `/api/memory/providers/${encodeURIComponent(provider)}/oauth/start`,
     method: 'POST'
@@ -93,25 +93,25 @@ export function getMemoryProviderOAuthStatus(
   provider: string,
   profile?: ProfileScope
 ): Promise<MemoryProviderOAuthStatus> {
-  return hermesApi<MemoryProviderOAuthStatus>({
+  return iskraApi<MemoryProviderOAuthStatus>({
     ...capabilityScoped(profile),
     path: `/api/memory/providers/${encodeURIComponent(provider)}/oauth/status`
   })
 }
 
 // ---------------------------------------------------------------------------
-// Memory data + curator (parity with `hermes memory` / `hermes curator`).
+// Memory data + curator (parity with `iskra memory` / `iskra curator`).
 // ---------------------------------------------------------------------------
 
 export function getMemoryStatus(profile?: ProfileScope): Promise<MemoryStatusResponse> {
-  return hermesApi<MemoryStatusResponse>({
+  return iskraApi<MemoryStatusResponse>({
     ...capabilityScoped(profile),
     path: '/api/memory'
   })
 }
 
 export function resetMemory(target: 'all' | 'memory' | 'user'): Promise<{ ok: boolean; deleted: string[] }> {
-  return hermesApi<{ ok: boolean; deleted: string[] }>({
+  return iskraApi<{ ok: boolean; deleted: string[] }>({
     ...profileScoped(),
     path: '/api/memory/reset',
     method: 'POST',
@@ -120,14 +120,14 @@ export function resetMemory(target: 'all' | 'memory' | 'user'): Promise<{ ok: bo
 }
 
 export function getCuratorStatus(): Promise<CuratorStatusResponse> {
-  return hermesApi<CuratorStatusResponse>({
+  return iskraApi<CuratorStatusResponse>({
     ...profileScoped(),
     path: '/api/curator'
   })
 }
 
 export function setCuratorPaused(paused: boolean): Promise<{ ok: boolean; paused: boolean }> {
-  return hermesApi<{ ok: boolean; paused: boolean }>({
+  return iskraApi<{ ok: boolean; paused: boolean }>({
     ...profileScoped(),
     path: '/api/curator/paused',
     method: 'PUT',
@@ -136,7 +136,7 @@ export function setCuratorPaused(paused: boolean): Promise<{ ok: boolean; paused
 }
 
 export function runCurator(): Promise<ActionResponse> {
-  return hermesApi<ActionResponse>({
+  return iskraApi<ActionResponse>({
     ...profileScoped(),
     path: '/api/curator/run',
     method: 'POST',
@@ -145,14 +145,14 @@ export function runCurator(): Promise<ActionResponse> {
 }
 
 export function restartGateway(profile?: ProfileScope): Promise<ActionResponse> {
-  return hermesApi<ActionResponse>({
+  return iskraApi<ActionResponse>({
     ...capabilityScoped(profile),
     path: '/api/gateway/restart',
     method: 'POST'
   })
 }
 
-export function updateHermes(options?: {
+export function updateIskra(options?: {
   force?: boolean
   escalate?: boolean
   actionId?: string
@@ -173,49 +173,49 @@ export function updateHermes(options?: {
   }
 
   const request = {
-    path: '/api/hermes/update',
+    path: '/api/iskra/update',
     method: 'POST' as const,
     ...(Object.keys(body).length > 0 ? { body } : {})
   }
 
   return options?.owner
-    ? hermesApiAs<ActionResponse>(options.owner, request)
-    : hermesApi<ActionResponse>({ ...profileScoped(), ...request })
+    ? iskraApiAs<ActionResponse>(options.owner, request)
+    : iskraApi<ActionResponse>({ ...profileScoped(), ...request })
 }
 
 export function getUpdateActiveWork(owner?: ResolvedOwner): Promise<UpdateActiveWorkResponse> {
-  const request = { path: '/api/hermes/update/active-work' }
+  const request = { path: '/api/iskra/update/active-work' }
 
   return owner
-    ? hermesApiAs<UpdateActiveWorkResponse>(owner, request)
-    : hermesApi<UpdateActiveWorkResponse>({ ...profileScoped(), ...request })
+    ? iskraApiAs<UpdateActiveWorkResponse>(owner, request)
+    : iskraApi<UpdateActiveWorkResponse>({ ...profileScoped(), ...request })
 }
 
-export function cancelHermesUpdate(
+export function cancelIskraUpdate(
   options?: { owner?: ResolvedOwner; actionId?: string }
 ): Promise<CancelUpdateResponse> {
   const owner = options?.owner
   const actionId = options?.actionId
   const request = {
-    path: '/api/hermes/update/cancel',
+    path: '/api/iskra/update/cancel',
     method: 'POST' as const,
     ...(actionId ? { body: { action_id: actionId } } : {})
   }
 
   return owner
-    ? hermesApiAs<CancelUpdateResponse>(owner, request)
-    : hermesApi<CancelUpdateResponse>({ ...profileScoped(), ...request })
+    ? iskraApiAs<CancelUpdateResponse>(owner, request)
+    : iskraApi<CancelUpdateResponse>({ ...profileScoped(), ...request })
 }
 
 /** Query the connected backend's own update state. In remote mode this is the
  *  authoritative source for the backend's behind-count + "what's changed",
  *  distinct from the Electron client clone's git state. */
-export function checkHermesUpdate(force = false, owner?: ResolvedOwner): Promise<BackendUpdateCheckResponse> {
-  const request = { path: `/api/hermes/update/check${force ? '?force=true' : ''}` }
+export function checkIskraUpdate(force = false, owner?: ResolvedOwner): Promise<BackendUpdateCheckResponse> {
+  const request = { path: `/api/iskra/update/check${force ? '?force=true' : ''}` }
 
   return owner
-    ? hermesApiAs<BackendUpdateCheckResponse>(owner, request)
-    : hermesApi<BackendUpdateCheckResponse>({ ...profileScoped(), ...request })
+    ? iskraApiAs<BackendUpdateCheckResponse>(owner, request)
+    : iskraApi<BackendUpdateCheckResponse>({ ...profileScoped(), ...request })
 }
 
 export function getActionStatus(
@@ -229,10 +229,10 @@ export function getActionStatus(
   const path = `/api/actions/${encodeURIComponent(name)}/status?lines=${Math.max(1, lines)}${actionQuery}`
 
   if (owner) {
-    return hermesApiAs<ActionStatusResponse>(owner, { path })
+    return iskraApiAs<ActionStatusResponse>(owner, { path })
   }
 
-  return window.hermesDesktop.api<ActionStatusResponse>({
+  return window.iskraDesktop.api<ActionStatusResponse>({
     ...capabilityScoped(profile),
     path
   })
@@ -259,14 +259,14 @@ export function transcribeAudio(
   }
 
   return owner
-    ? hermesApiAs<AudioTranscriptionResponse>(owner, request)
-    : hermesApi<AudioTranscriptionResponse>({ ...profileScoped(), ...request })
+    ? iskraApiAs<AudioTranscriptionResponse>(owner, request)
+    : iskraApi<AudioTranscriptionResponse>({ ...profileScoped(), ...request })
 }
 
 // `owner` = the speaking session's (connection, profile) — a Bot's own TTS
 // voice on its own gateway; omitted halves → the active scope.
 export function speakText(text: string, owner?: OwnerScope): Promise<AudioSpeakResponse> {
-  return hermesApi<AudioSpeakResponse>({
+  return iskraApi<AudioSpeakResponse>({
     ...ownerScoped(owner),
     path: '/api/audio/speak',
     method: 'POST',
@@ -289,7 +289,7 @@ export const AUDIO_TTS_LEASE_REQUEST_TIMEOUT_MS = 180_000
  * `lease` names the toggle — `desktop:read-aloud`, `desktop:conversation`.
  */
 export function setTtsLease(lease: string, active: boolean): Promise<AudioTtsLeaseResponse> {
-  return hermesApi<AudioTtsLeaseResponse>({
+  return iskraApi<AudioTtsLeaseResponse>({
     ...profileScoped(),
     path: '/api/audio/tts-lease',
     method: 'POST',
@@ -313,7 +313,7 @@ export const AUDIO_STT_LEASE_REQUEST_TIMEOUT_MS = 180_000
  * is never re-routed by a later gateway/profile switch.
  */
 export function setSttLease(lease: string, active: boolean, owner: ResolvedOwner): Promise<AudioSttLeaseResponse> {
-  return hermesApiAs<AudioSttLeaseResponse>(owner, {
+  return iskraApiAs<AudioSttLeaseResponse>(owner, {
     path: '/api/audio/stt-lease',
     method: 'POST',
     body: { active, lease },
@@ -322,15 +322,15 @@ export function setSttLease(lease: string, active: boolean, owner: ResolvedOwner
 }
 
 export function getElevenLabsVoices(profile?: ProfileScope): Promise<ElevenLabsVoicesResponse> {
-  return hermesApi<ElevenLabsVoicesResponse>({
+  return iskraApi<ElevenLabsVoicesResponse>({
     path: '/api/audio/elevenlabs/voices',
     ...capabilityScoped(profile)
   })
 }
 
 // ---------------------------------------------------------------------------
-// Maintenance operations (parity with `hermes doctor` / `hermes security
-// audit` / `hermes backup` / `hermes debug share` and the dashboard System
+// Maintenance operations (parity with `iskra doctor` / `iskra security
+// audit` / `iskra backup` / `iskra debug share` and the dashboard System
 // page). All except debug share are spawn-based background actions tailed via
 // getActionStatus().
 //
@@ -341,11 +341,11 @@ export function getElevenLabsVoices(profile?: ProfileScope): Promise<ElevenLabsV
 // ---------------------------------------------------------------------------
 
 export function runDoctor(): Promise<ActionResponse> {
-  return hermesApi<ActionResponse>({ ...profileScoped(), path: '/api/ops/doctor', method: 'POST', body: {} })
+  return iskraApi<ActionResponse>({ ...profileScoped(), path: '/api/ops/doctor', method: 'POST', body: {} })
 }
 
 export function runSecurityAudit(): Promise<ActionResponse> {
-  return hermesApi<ActionResponse>({
+  return iskraApi<ActionResponse>({
     ...profileScoped(),
     path: '/api/ops/security-audit',
     method: 'POST',
@@ -354,7 +354,7 @@ export function runSecurityAudit(): Promise<ActionResponse> {
 }
 
 export function runBackup(): Promise<ActionResponse & { archive?: string }> {
-  return hermesApi<ActionResponse & { archive?: string }>({
+  return iskraApi<ActionResponse & { archive?: string }>({
     ...profileScoped(),
     path: '/api/ops/backup',
     method: 'POST',
@@ -365,7 +365,7 @@ export function runBackup(): Promise<ActionResponse & { archive?: string }> {
 // `owner` is resolved before the consent dialog opens: profile shortcuts stay
 // live behind it, so the ambient scope at upload time may be another profile.
 export function runDebugShare(owner: ResolvedOwner): Promise<DebugShareResponse> {
-  return hermesApiAs<DebugShareResponse>(owner, {
+  return iskraApiAs<DebugShareResponse>(owner, {
     path: '/api/ops/debug-share',
     method: 'POST',
     // Only called after the user confirmed the upload; the backend refuses a missing consent.

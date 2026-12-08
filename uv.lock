@@ -2315,7 +2315,7 @@ wheels = [
 ]
 
 [[package]]
-name = "hermes-agent"
+name = "iskra-agent"
 version = "0.0.0"
 source = { editable = "." }
 default-groups = []
@@ -2677,23 +2677,23 @@ requires-dist = [
     { name = "httpx2", marker = "extra == 'computer-use'", specifier = "==2.15.1" },
     { name = "httpx2", marker = "extra == 'mcp'", specifier = "==2.15.1" },
     { name = "huggingface-hub", marker = "extra == 'trace-upload'", specifier = "==1.33.0" },
-    { name = "hermes-agent", extras = ["acp"], marker = "extra == 'all'" },
-    { name = "hermes-agent", extras = ["acp"], marker = "extra == 'termux'" },
-    { name = "hermes-agent", extras = ["cron"], marker = "extra == 'all'" },
-    { name = "hermes-agent", extras = ["cron"], marker = "extra == 'termux'" },
-    { name = "hermes-agent", extras = ["google"], marker = "extra == 'all'" },
-    { name = "hermes-agent", extras = ["google"], marker = "extra == 'termux-all'" },
-    { name = "hermes-agent", extras = ["mcp"], marker = "extra == 'all'" },
-    { name = "hermes-agent", extras = ["mcp"], marker = "extra == 'termux'" },
-    { name = "hermes-agent", extras = ["pty"], marker = "extra == 'all'" },
-    { name = "hermes-agent", extras = ["pty"], marker = "extra == 'termux-all'" },
-    { name = "hermes-agent", extras = ["sms"], marker = "extra == 'all'" },
-    { name = "hermes-agent", extras = ["sms"], marker = "extra == 'termux-all'" },
-    { name = "hermes-agent", extras = ["termux"], marker = "extra == 'termux-all'" },
-    { name = "hermes-agent", extras = ["uvloop"], marker = "extra == 'all'" },
-    { name = "hermes-agent", extras = ["web"], marker = "extra == 'all'" },
-    { name = "hermes-agent", extras = ["web"], marker = "extra == 'termux-all'" },
-    { name = "hermes-agent", extras = ["youtube"], marker = "extra == 'all'" },
+    { name = "iskra-agent", extras = ["acp"], marker = "extra == 'all'" },
+    { name = "iskra-agent", extras = ["acp"], marker = "extra == 'termux'" },
+    { name = "iskra-agent", extras = ["cron"], marker = "extra == 'all'" },
+    { name = "iskra-agent", extras = ["cron"], marker = "extra == 'termux'" },
+    { name = "iskra-agent", extras = ["google"], marker = "extra == 'all'" },
+    { name = "iskra-agent", extras = ["google"], marker = "extra == 'termux-all'" },
+    { name = "iskra-agent", extras = ["mcp"], marker = "extra == 'all'" },
+    { name = "iskra-agent", extras = ["mcp"], marker = "extra == 'termux'" },
+    { name = "iskra-agent", extras = ["pty"], marker = "extra == 'all'" },
+    { name = "iskra-agent", extras = ["pty"], marker = "extra == 'termux-all'" },
+    { name = "iskra-agent", extras = ["sms"], marker = "extra == 'all'" },
+    { name = "iskra-agent", extras = ["sms"], marker = "extra == 'termux-all'" },
+    { name = "iskra-agent", extras = ["termux"], marker = "extra == 'termux-all'" },
+    { name = "iskra-agent", extras = ["uvloop"], marker = "extra == 'all'" },
+    { name = "iskra-agent", extras = ["web"], marker = "extra == 'all'" },
+    { name = "iskra-agent", extras = ["web"], marker = "extra == 'termux-all'" },
+    { name = "iskra-agent", extras = ["youtube"], marker = "extra == 'all'" },
     { name = "jinja2", marker = "python_full_version >= '3.14'", specifier = "==3.1.6" },
     { name = "keyring", marker = "extra == 'keychain'", specifier = "==25.7.0" },
     { name = "kittentts", marker = "(platform_machine != 'x86_64' and sys_platform == 'darwin' and extra == 'kittentts') or (platform_machine != 'ARM64' and sys_platform == 'win32' and extra == 'kittentts') or (sys_platform != 'android' and sys_platform != 'darwin' and sys_platform != 'win32' and extra == 'kittentts')", url = "https://github.com/KittenML/KittenTTS/releases/download/0.8.1/kittentts-0.8.1-py3-none-any.whl" },

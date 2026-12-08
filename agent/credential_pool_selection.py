@@ -12,7 +12,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, Callable, Iterator, Optional, TYPE_CHECKING, TypeVar
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_iskra_home
 
 
 def _unavailable_probe_atomic_write(_path: str | Path, _size: int = 0) -> None:
@@ -47,7 +47,7 @@ def _serving(entries: list, endpoint_url: Optional[str], as_called: AsCalled = N
         return entries
     if as_called is None:
         return [e for e in entries if serves(e, endpoint_url)]
-    from hermes_cli.route_identity import normalize_route_base_url as norm
+    from iskra_cli.route_identity import normalize_route_base_url as norm
     target = norm(as_called(endpoint_url))
     return [e for e in entries
             if not (url := getattr(e, "runtime_base_url", None) or getattr(e, "base_url", None)) or norm(as_called(url)) == target]
@@ -56,7 +56,7 @@ def _serving(entries: list, endpoint_url: Optional[str], as_called: AsCalled = N
 def borrowed_pool_root(provider: str) -> Optional[Path]:
     """Root auth.json that owns *provider*'s rows when this profile borrows a single-use pool, else None (active store)."""
     from agent.credential_pool import _borrowed_single_use_pool_root, _profile_owns_pool_provider
-    from hermes_cli.auth_oauth_grants import uses_single_use_refresh_grants
+    from iskra_cli.auth_oauth_grants import uses_single_use_refresh_grants
     if uses_single_use_refresh_grants(provider) and not _profile_owns_pool_provider(provider):
         return _borrowed_single_use_pool_root()
     return None
@@ -72,14 +72,14 @@ class CredentialPoolSelectionMixin:
         """Hold the auth-store lock with this pool's rows brought in line with the store (no-op for a pool it doesn't own).
 
         A chat holds its pool for hours while other processes change the store. A row this pool saw there and that is
-        gone was removed (`hermes auth remove`): it leaves memory, so the next write cannot bring it back. A row whose
-        health another process changed since this pool's last look (a session benched it, `hermes auth reset` cleared
+        gone was removed (`iskra auth remove`): it leaves memory, so the next write cannot bring it back. A row whose
+        health another process changed since this pool's last look (a session benched it, `iskra auth reset` cleared
         it) takes the newer observation, so a retry never picks a login benched elsewhere; this pool's own decisions
         (a lifted cooldown, a reset) stand. Use counts take the larger value, so a write never puts back older ones;
         ``counters`` also takes the store's order, which other runtimes advance between this pool's loads, and the
         caller's pick and write then happen under the same lock.
         """
-        from hermes_cli.auth import _auth_store_lock, _entry_ids, read_credential_pool
+        from iskra_cli.auth import _auth_store_lock, _entry_ids, read_credential_pool
         if self._store_seen is None:
             yield
             return
@@ -131,24 +131,24 @@ class CredentialPoolSelectionMixin:
 
         A single-use refresh POST spends the stored token; if the save then fails, every reader replays the spent one
         and the provider revokes the login. Probe every file the save targets (root's for a borrowed row, plus the
-        ``.anthropic_oauth.json`` a hermes_pkce rotation also commits: root's when borrowed, this home's otherwise) first.
+        ``.anthropic_oauth.json`` a iskra_pkce rotation also commits: root's when borrowed, this home's otherwise) first.
         claude_code commits to the external CLI's file and Nous refreshes through its own store path: not probed.
         """
         from agent.credential_pool import _singleton_target_for_entry
-        from hermes_cli import auth as auth_mod
-        from hermes_cli.auth_oauth_grants import uses_single_use_refresh_grants
+        from iskra_cli import auth as auth_mod
+        from iskra_cli.auth_oauth_grants import uses_single_use_refresh_grants
         if self.provider == "nous" or entry.source == "claude_code" or not uses_single_use_refresh_grants(self.provider):
             return True
         root = borrowed_pool_root(self.provider)
         singleton = _singleton_target_for_entry(self, entry)
-        if singleton is None and self.provider == "anthropic" and entry.source == "hermes_pkce":
-            from agent.anthropic_credentials import _get_hermes_oauth_file
-            singleton = _get_hermes_oauth_file()  # where _write_hermes_oauth_credentials writes with no target
+        if singleton is None and self.provider == "anthropic" and entry.source == "iskra_pkce":
+            from agent.anthropic_credentials import _get_iskra_oauth_file
+            singleton = _get_iskra_oauth_file()  # where _write_iskra_oauth_credentials writes with no target
         for target in (root or auth_mod._auth_file_path(), *([singleton] if singleton is not None else [])):
             try:
                 probe_atomic_write(target, 4096)  # room for the rotated pair, too
             except OSError as exc:
-                login = f"hermes -p {get_hermes_home().name} auth add {self.provider}"
+                login = f"iskra -p {get_iskra_home().name} auth add {self.provider}"
                 hint = f", or give this profile its own login with '{login}'" if root else ""
                 logger.warning(
                     "%s: not refreshing OAuth credential %s: its refresh token is single-use and the rotated one could "
@@ -160,7 +160,7 @@ class CredentialPoolSelectionMixin:
     def _enter_store_locks(self, timeout_seconds: float) -> contextlib.ExitStack:
         """The active store's lock, then root's when this profile borrows root's single-use rows."""
         from agent.credential_pool import _pool_owner_lock
-        from hermes_cli.auth import _auth_store_lock
+        from iskra_cli.auth import _auth_store_lock
         stores = contextlib.ExitStack()
         try:
             stores.enter_context(_auth_store_lock(timeout_seconds=timeout_seconds))
@@ -221,7 +221,7 @@ class CredentialPoolSelectionMixin:
     def _codex_quota_probe_eligible(self, entry: PooledCredential) -> bool:
         """A Codex row in a 429/quota-shaped cooldown, the only kind the early-reopen probe asks about."""
         from agent.credential_pool import STATUS_EXHAUSTED
-        from hermes_cli import auth as auth_mod
+        from iskra_cli import auth as auth_mod
         return (self.provider == "openai-codex" and entry.last_status == STATUS_EXHAUSTED
                 and auth_mod._is_codex_rate_limit_shaped(
                     entry.last_error_code, entry.last_error_reason, entry.last_error_message, entry.failure_reason))
@@ -233,7 +233,7 @@ class CredentialPoolSelectionMixin:
         the usage endpoint answers 401 -> None -> cooldown kept. The rotation spends a single-use refresh token, so
         it is deferred to ``_refresh_cooling_codex_grant`` outside the pool lock, never POSTed here.
         """
-        from hermes_cli.auth_codex import _codex_probe_refresh_due
+        from iskra_cli.auth_codex import _codex_probe_refresh_due
         return self._codex_quota_probe_eligible(entry) and _codex_probe_refresh_due(
             entry.access_token, entry.refresh_token)
 
@@ -245,8 +245,8 @@ class CredentialPoolSelectionMixin:
         so it is safe on the hot selection path. It never refreshes: an expired token goes through
         ``_refresh_cooling_codex_grant`` first.
         """
-        from hermes_cli import auth as auth_mod
-        from hermes_cli.auth_codex import _codex_pool_route_base_url
+        from iskra_cli import auth as auth_mod
+        from iskra_cli.auth_codex import _codex_pool_route_base_url
         if not self._codex_quota_probe_eligible(entry) or not entry.access_token:
             return False
         # The row keeps the canonical URL; a gateway key belongs to its route host (#121486). Both calls absorb
@@ -263,8 +263,8 @@ class CredentialPoolSelectionMixin:
         benching the row (``_refresh_expired_codex_probe_token``).
         """
         from agent.credential_pool import STATUS_EXHAUSTED
-        from hermes_cli import auth as auth_mod
-        from hermes_cli.auth_codex import _codex_probe_refresh_due
+        from iskra_cli import auth as auth_mod
+        from iskra_cli.auth_codex import _codex_probe_refresh_due
         try:
             with self._refresh_locked(self._single_use_refresh_lock_timeout()):
                 synced = self._sync_entry_from_pool_store(self._sync_entry_from_auth_store(entry))
@@ -300,7 +300,7 @@ class CredentialPoolSelectionMixin:
     def _adopt_written_rows(self, written: list[dict[str, Any]]) -> None:
         """After a write: take the rows the store overrode with a peer's newer token pair."""
         from agent.credential_pool import PooledCredential
-        from hermes_cli import auth as auth_mod
+        from iskra_cli import auth as auth_mod
         rows = auth_mod._entry_ids(written)
         read_fingerprints = getattr(self._persisted_token_pairs, "fingerprints", {})
         self._persisted_token_pairs = auth_mod._token_pairs_by_id(written)
@@ -503,7 +503,7 @@ class CredentialPoolSelectionMixin:
         """Entry *credential_id* once its cooldown has lifted (cleared and token-refreshed the way ``select`` would), else
         ``None``. Never bumps ``request_count`` or round-robin order: a live session asking "may I go back?" every turn is
         not a request. Answered from rows brought in line with the store, like ``select``'s pick, so a login another
-        process removed (``hermes auth remove``) or benched since this pool loaded is never handed back."""
+        process removed (``iskra auth remove``) or benched since this pool loaded is never handed back."""
         with self._lock:
             pending = self._available_entries(clear_expired=True, refresh=True, model=model)[1]
         if any(e.id == credential_id for e in pending):
@@ -546,7 +546,7 @@ POOL_STATUS_EXTRA_FIELDS = ("failure_reason", "cooldown_kind", "transient_strike
 
 def with_disk_status(row: dict[str, Any], disk_entry: dict[str, Any]) -> dict[str, Any]:
     """*row* with *disk_entry*'s status and the extra keys sizing it (absent on disk: dropped, not nulled)."""
-    from hermes_cli.auth import _POOL_STATUS_FIELDS
+    from iskra_cli.auth import _POOL_STATUS_FIELDS
     merged = {**row, **{f: disk_entry.get(f) for f in _POOL_STATUS_FIELDS}}
     for field in POOL_STATUS_EXTRA_FIELDS:
         if field in disk_entry:
@@ -561,7 +561,7 @@ def _reconciled(entry: PooledCredential, row: dict[str, Any], counters: bool, *,
     newer one, the larger use count, and with ``counters`` its place in the order (a plain write keeps its own
     round-robin move)."""
     from agent.credential_pool_timestamps import _parse_absolute_timestamp
-    from hermes_cli.auth import _POOL_STATUS_FIELDS, _merge_disk_cooldown_state
+    from iskra_cli.auth import _POOL_STATUS_FIELDS, _merge_disk_cooldown_state
     updates: dict[str, Any] = {}
     if health:
         merged = _merge_disk_cooldown_state(entry.to_dict(), row, entry.provider)
@@ -572,7 +572,7 @@ def _reconciled(entry: PooledCredential, row: dict[str, Any], counters: bool, *,
             updates = {**status, "extra": {**{k: v for k, v in entry.extra.items() if k not in POOL_STATUS_EXTRA_FIELDS},
                                            **sizing}}
         # Model cooldowns are health too: another pool's model-only 429 benches the model here as well, and a
-        # `hermes auth reset` run elsewhere cleared this pool's (#148937), which a later write must not put back.
+        # `iskra auth reset` run elsewhere cleared this pool's (#148937), which a later write must not put back.
         cooldowns = merged.get("model_cooldowns") or None
         if cooldowns != (entry.model_cooldowns or None):
             updates["model_cooldowns"] = cooldowns

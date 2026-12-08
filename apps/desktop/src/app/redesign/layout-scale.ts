@@ -57,9 +57,9 @@ const scaleDocument = (scale: number) => [...document.styleSheets].forEach(sheet
  * behaviour it has on main.
  */
 export function installLayoutScale(): void {
-  const zoom = window.hermesDesktop?.zoom
+  const zoom = window.iskraDesktop?.zoom
 
-  if (document.documentElement.dataset.hermesDesktopHost !== 'browser' || !zoom?.factor) {
+  if (document.documentElement.dataset.iskraDesktopHost !== 'browser' || !zoom?.factor) {
     return
   }
 

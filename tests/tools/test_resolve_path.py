@@ -41,27 +41,27 @@ class TestResolvePath:
 
 
 class TestAgentEnvExpansion:
-    """The ``$HERMES_HOME`` form used by skills and prompts must resolve like the shell's."""
+    """The ``$ISKRA_HOME`` form used by skills and prompts must resolve like the shell's."""
 
-    def test_hermes_home_expands_to_the_profile_override(self, monkeypatch, tmp_path):
+    def test_iskra_home_expands_to_the_profile_override(self, monkeypatch, tmp_path):
         monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
-        import hermes_constants
+        import iskra_constants
 
         profile = tmp_path / "profile"
-        monkeypatch.setattr(hermes_constants, "get_hermes_home_override", lambda: str(profile))
+        monkeypatch.setattr(iskra_constants, "get_iskra_home_override", lambda: str(profile))
         from tools.file_tools_paths import _resolve_path_for_task
 
-        assert (_resolve_path_for_task("$HERMES_HOME/skills/x")
+        assert (_resolve_path_for_task("$ISKRA_HOME/skills/x")
                 == profile / "skills" / "x")
-        assert (_resolve_path_for_task("${HERMES_HOME}/memories")
+        assert (_resolve_path_for_task("${ISKRA_HOME}/memories")
                 == profile / "memories")
 
     def test_unset_variable_stays_literal(self, monkeypatch, tmp_path):
         monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
         monkeypatch.delenv("NOT_A_REAL_VAR_XYZ", raising=False)
-        import hermes_constants
+        import iskra_constants
 
-        monkeypatch.setattr(hermes_constants, "get_hermes_home_override", lambda: None)
+        monkeypatch.setattr(iskra_constants, "get_iskra_home_override", lambda: None)
         from tools.file_tools_paths import _resolve_path_for_task
 
         assert (_resolve_path_for_task("$NOT_A_REAL_VAR_XYZ/x")

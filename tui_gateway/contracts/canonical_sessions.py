@@ -53,7 +53,7 @@ class CanonicalCreateParams(ProfileParams):
     run_budget: float | None = None
     # The classic CLI's `-v`: the session agent's status lines are not quieted.
     verbose: bool = False
-    # A shell-launched client's allowlisted environment (HERMES_* behaviour values, toolchain PATH/venv),
+    # A shell-launched client's allowlisted environment (ISKRA_* behaviour values, toolchain PATH/venv),
     # applied to this session only; never echoed in ``launch_request``.
     client_env: dict[str, str] | None = None
     # The creating client's self-declared label, echoed as ``session.info.client``; no policy reads it.
@@ -186,7 +186,7 @@ class CanonicalListParams(ProfileParams):
     title: str | None = None
     include_hidden: bool = False
     # Only conversations of this folder, judged on each conversation's first row by the classic CLI's
-    # ``hermes -c`` rule (``persistence.conversation.sessions.workspace_key``): its git repo root equals this, or
+    # ``iskra -c`` rule (``persistence.conversation.sessions.workspace_key``): its git repo root equals this, or
     # (no root recorded) its cwd is this folder or under it. Pass the caller's repo root (else its cwd).
     workspace: str | None = None
     # Each row also carries the picker fields below (off by default: a live-list poll does not pay for them).
@@ -258,9 +258,9 @@ class CanonicalSubmitParams(CanonicalSessionParams):
     attachments: list[CanonicalAttachment] | None = None
     finite: bool = False
     unattended: bool = False
-    # A Hermes turn ran this finite submitter (``agent.turn_lineage``). It only removes trust (no
+    # A Iskra turn ran this finite submitter (``agent.turn_lineage``). It only removes trust (no
     # remote repository writes under ``single_query_mode: deny``); ``false`` is the same as omitting it.
-    hermes_launched: bool = False
+    iskra_launched: bool = False
     surface: str | None = None
     voice_context: str | None = None
     interrupted: bool = False

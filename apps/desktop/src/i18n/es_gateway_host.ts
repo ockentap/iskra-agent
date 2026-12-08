@@ -4,10 +4,10 @@ import type { GatewayHostTranslations } from './types_gateway_host'
 export const esGatewayHost: GatewayHostTranslations = {
   unavailableTitle: 'Ajustes del gateway no disponibles',
   unavailableDesc:
-    'Los ajustes de conexión solo se pueden cambiar desde la app Hermes Desktop en el equipo que la ejecuta.',
-  webappHostTitle: 'Host de Hermes',
+    'Los ajustes de conexión solo se pueden cambiar desde la app Iskra Desktop en el equipo que la ejecuta.',
+  webappHostTitle: 'Host de Iskra',
   webappHostDesc:
-    'La Webapp siempre se ejecuta en el host de Hermes que la sirve. Las conexiones guardadas de abajo son la lista de esta máquina, compartida con la app Hermes Desktop; los demás gateways se alcanzan a través de este host.',
+    'La Webapp siempre se ejecuta en el host de Iskra que la sirve. Las conexiones guardadas de abajo son la lista de esta máquina, compartida con la app Iskra Desktop; los demás gateways se alcanzan a través de este host.',
   webappOauthPaste: {
     title: 'Terminar de iniciar sesión',
     description:
@@ -19,7 +19,7 @@ export const esGatewayHost: GatewayHostTranslations = {
   webAccess: {
     title: 'Acceso web',
     intro:
-      'Abre Hermes de este ordenador desde tu teléfono u otro ordenador, con tu cuenta de Nous. Quien inicie sesión puede ejecutar comandos en este ordenador.',
+      'Abre Iskra de este ordenador desde tu teléfono u otro ordenador, con tu cuenta de Nous. Quien inicie sesión puede ejecutar comandos en este ordenador.',
     failed: 'No se pudo cambiar el acceso web',
     running: 'En ejecución',
     stopped: 'Detenido',
@@ -27,7 +27,7 @@ export const esGatewayHost: GatewayHostTranslations = {
     stopping: 'Deteniendo',
     restartNeeded: 'Reinicio necesario',
     unavailable: 'No disponible',
-    notRunningDetail: 'Inícialo para abrir Hermes desde otro dispositivo.',
+    notRunningDetail: 'Inícialo para abrir Iskra desde otro dispositivo.',
     needsNous: 'Primero inicia sesión en tu cuenta de Nous en Proveedores.',
     runningLan: 'Abre esta dirección en un dispositivo de la misma red.',
     runningPublic: 'Servido a través de tu URL.',
@@ -60,18 +60,18 @@ export const esGatewayHost: GatewayHostTranslations = {
     modePublicDetail: port =>
       `Una dirección HTTPS que ya tengas, como Tailscale Serve o un túnel, que reenvíe a http://127.0.0.1:${port}.`,
     multiAccount: providers =>
-      `El inicio de sesión con ${providers} puede admitir más de una cuenta. Quien inicia sesión actúa como tú, con los mismos chats, memoria, agente y terminal. Da a cada persona su propio perfil o instancia de Hermes.`,
-    multiAccountDocs: 'Un solo dueño por Hermes'
+      `El inicio de sesión con ${providers} puede admitir más de una cuenta. Quien inicia sesión actúa como tú, con los mismos chats, memoria, agente y terminal. Da a cada persona su propio perfil o instancia de Iskra.`,
+    multiAccountDocs: 'Un solo dueño por Iskra'
   },
   userDevice: {
     section: 'Tu ordenador',
     title: 'Ejecución en este ordenador',
     description:
-      'Permite que los agentes de tus otras máquinas y de Hermes Cloud ejecuten comandos, lean y editen archivos y usen apps en este ordenador. Las aprobaciones de comandos de Hermes siguen aplicándose.',
+      'Permite que los agentes de tus otras máquinas y de Iskra Cloud ejecuten comandos, lean y editen archivos y usen apps en este ordenador. Las aprobaciones de comandos de Iskra siguen aplicándose.',
     modes: { off: 'Desactivado', ask: 'Preguntar siempre', always: 'Permitir siempre' },
     status: (os, shell) => `${os} · ${shell}`,
     noGitBash:
-      'Se necesita Git for Windows para ejecutar comandos aquí. Instálalo desde git-scm.com y reinicia Hermes.',
+      'Se necesita Git for Windows para ejecutar comandos aquí. Instálalo desde git-scm.com y reinicia Iskra.',
     computerUseOn: 'El uso del ordenador está disponible.',
     computerUseOff: 'El uso del ordenador no está instalado en este ordenador.',
     failed: 'No se pudo cambiar este ajuste'

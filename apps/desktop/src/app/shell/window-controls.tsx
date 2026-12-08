@@ -29,7 +29,7 @@ const stopTitlebarDrag = (event: PointerEvent<HTMLButtonElement>) => {
 }
 
 export function WindowControls({ isFullscreen, isMaximized }: WindowControlsProps) {
-  const controls = window.hermesDesktop?.windowControls
+  const controls = window.iskraDesktop?.windowControls
 
   if (!controls || isFullscreen) {
     return null

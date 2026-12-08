@@ -7,7 +7,7 @@ import { ActionsContextMenu, ActionsMenu, type MenuKit } from '@/components/ui/a
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { Tip } from '@/components/ui/tooltip'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/iskra'
 import { useI18n } from '@/i18n'
 import { ChevronRight, MoreVertical, Pencil, Plus, Trash2 } from '@/lib/icons'
 import { useStoreSelector } from '@/lib/use-session-slice'
@@ -73,7 +73,7 @@ import { buildProjectWorktreeTags, type PortalWorktreeTags } from './portal-proj
 import { usePortalProjectsCopy } from './portal-projects-copy'
 
 /** Custom MIME type keeps project reorders from claiming agent, machine, or session drags. */
-const PROJECT_DRAG_TYPE = 'application/x-hermes-portal-project'
+const PROJECT_DRAG_TYPE = 'application/x-iskra-portal-project'
 
 /** The drop affordance, painted with the sidebar's own focus ring token. */
 const DROP_TARGET = [

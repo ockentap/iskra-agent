@@ -4,9 +4,9 @@
 Run daily via cron (no_agent). Silent when nothing needs saying.
 
 Pipeline, each run:
-  1. TALLY.    Scan new assistant tool_call rows in ~/.hermes/state.db
+  1. TALLY.    Scan new assistant tool_call rows in ~/.iskra/state.db
                (incrementally, by rowid watermark) and count every argument
-               reference to a topic file under ~/.hermes/memories/ as one
+               reference to a topic file under ~/.iskra/memories/ as one
                "access" of that file. Two counters are kept per file in the
                sidecar memories/.access-tally.json — the index itself is never
                annotated:
@@ -46,7 +46,7 @@ Usage:
   dynmem-watchdog.py --dry-run      # report only, touch nothing
   dynmem-watchdog.py --report       # print a top/bottom status card and exit
   WATCHDOG_GRACE_DAYS=30 ...        # grace window override
-  WATCHDOG_HERMES_HOME=/path ...    # test against a different hermes home
+  WATCHDOG_ISKRA_HOME=/path ...    # test against a different iskra home
 
 Watchdog delivery contract (no_agent cron):
   empty stdout + exit 0  -> silent
@@ -72,7 +72,7 @@ WINDOW_DAYS = int(os.environ.get("WATCHDOG_WINDOW_DAYS", "30"))
 BUCKET_KEEP_DAYS = WINDOW_DAYS + 15          # keep a little slack for the window edge
 SOFT_CAP_FRAC = float(os.environ.get("WATCHDOG_SOFT_CAP_FRAC", "0.95"))
 HARD_TARGET_FRAC = float(os.environ.get("WATCHDOG_HARD_TARGET_FRAC", "0.80"))
-DEFAULT_CAP = 2200                       # matches Hermes' memory_char_limit default
+DEFAULT_CAP = 2200                       # matches Iskra' memory_char_limit default
 WARN_COOLDOWN_DAYS = 7
 TEMPLATE_PREFIX = "keyword,keyword,keyword"
 NAME_RE = re.compile(r"([A-Za-z0-9][A-Za-z0-9._-]{1,80})\.md")
@@ -168,7 +168,7 @@ def atomic_write(path: Path, text: str):
 
 
 def read_char_cap(paths):
-    """memory.memory_char_limit from config.yaml, Hermes default if absent."""
+    """memory.memory_char_limit from config.yaml, Iskra default if absent."""
     try:
         m = re.search(r"memory_char_limit:\s*(\d+)", paths.config.read_text())
         if m:
@@ -409,7 +409,7 @@ def access_of(entry, files):
 
 
 def content_chars(lines, body_start):
-    """Char count the way Hermes' memory store counts it: non-empty lines
+    """Char count the way Iskra' memory store counts it: non-empty lines
     after the header joined by newline. Header prose does not count."""
     body = [l for l in lines[body_start:] if l.strip() and not SECTION_RE.match(l)]
     return len("\n".join(body))
@@ -603,8 +603,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--report", action="store_true")
-    ap.add_argument("--home", default=os.environ.get("WATCHDOG_HERMES_HOME",
-                        os.environ.get("HERMES_HOME", str(Path.home() / ".hermes"))))
+    ap.add_argument("--home", default=os.environ.get("WATCHDOG_ISKRA_HOME",
+                        os.environ.get("ISKRA_HOME", str(Path.home() / ".iskra"))))
     args = ap.parse_args()
 
     paths = Paths(Path(os.path.expanduser(args.home)).resolve())

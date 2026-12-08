@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_agent.compat.paths import current_path
+from iskra_agent.compat.paths import current_path
 
 REPO = Path(__file__).resolve().parents[3]
 GEN = REPO / "scripts" / "gen_gateway_contracts.py"
@@ -78,8 +78,8 @@ def emitted_event_names() -> set[str]:
     tools_dir = REPO / current_path("tools")
     for src in [*tools_dir.glob("*.py"), *tools_dir.glob("*/tool.py")]:
         names.update(_DESKTOP_UI_EMIT.findall(_read(src)))
-    names.update(_SETUP_READY.findall(_read(REPO / current_path("hermes_cli/free_tier_bootstrap.py"))))
-    names.update(_FREE_TIER_CHALLENGE.findall(_read(REPO / current_path("hermes_cli/anon_challenge.py"))))
+    names.update(_SETUP_READY.findall(_read(REPO / current_path("iskra_cli/free_tier_bootstrap.py"))))
+    names.update(_FREE_TIER_CHALLENGE.findall(_read(REPO / current_path("iskra_cli/anon_challenge.py"))))
     names.update(_LOCAL_VIEWER_PUBLISH.findall(_read(REPO / current_path("gateway/local_viewer_events.py"))))
     names.update(_NOTE_PUBLISH.findall(_read(REPO / current_path("gateway/session_completion_notes.py"))))
     return names

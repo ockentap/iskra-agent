@@ -1,5 +1,5 @@
-#!/usr/bin/env -S bash -c 'exec "$BASH" "$(dirname "$0")/run-in-hermes-env" python3 "$0" "$@"'
-"""Render the release download tables into <!-- HERMES_BUILDS_TABLE -->, and
+#!/usr/bin/env -S bash -c 'exec "$BASH" "$(dirname "$0")/run-in-iskra-env" python3 "$0" "$@"'
+"""Render the release download tables into <!-- ISKRA_BUILDS_TABLE -->, and
 the same rows as standalone pages in the bucket.
 
 Runs after the build jobs of desktop-bundled-release.yml finish, including
@@ -20,7 +20,7 @@ so a build can be read straight from the download origin:
   releases/commit/<sha>/index.html  commit mode: every expected binary of
                                     one commit build, built or not
 
-Tables: Hermes Desktop (bundled) and Hermes Light, one row per (OS,
+Tables: Iskra Desktop (bundled) and Iskra Light, one row per (OS,
 arch). Feed manifests (latest*/light*/canary*.yml), blockmaps and mac .zip
 (an electron-updater delta target, not a user download) stay out of the
 tables on purpose; they still live in the bucket for the updater to
@@ -72,8 +72,8 @@ from scripts.releases.downloads_page import (
     table_rows,
 )
 
-MARKER = "<!-- HERMES_BUILDS_TABLE -->"
-END_MARKER = "<!-- /HERMES_BUILDS_TABLE -->"
+MARKER = "<!-- ISKRA_BUILDS_TABLE -->"
+END_MARKER = "<!-- /ISKRA_BUILDS_TABLE -->"
 
 
 def render_tables(assets_by_app: dict, base_url: str,
@@ -120,15 +120,15 @@ def render_pending(run_url: str) -> str:
 # A row needs a unique receipt-listed artifact and its uploaded object.
 _COMMIT_EXPECTED = [
     ("Windows x64 (MSIX)", "win32-x64",
-     r"^HermesBundled-[^-]+-win-x64\.msix$"),
+     r"^IskraBundled-[^-]+-win-x64\.msix$"),
     ("Windows ARM64 (MSIX)", "win32-arm64",
-     r"^HermesBundled-[^-]+-win-arm64\.msix$"),
+     r"^IskraBundled-[^-]+-win-arm64\.msix$"),
     ("Windows universal bundle (MSIXBUNDLE)", "windows-universal",
-     r"^HermesBundled-[^-]+-win\.msixbundle$"),
+     r"^IskraBundled-[^-]+-win\.msixbundle$"),
     ("macOS Apple Silicon (DMG)", "darwin-arm64",
-     r"^HermesBundled-[^-]+-mac-arm64\.dmg$"),
+     r"^IskraBundled-[^-]+-mac-arm64\.dmg$"),
     ("macOS Apple Silicon (ZIP)", "darwin-arm64",
-     r"^HermesBundled-[^-]+-mac-arm64\.zip$"),
+     r"^IskraBundled-[^-]+-mac-arm64\.zip$"),
     ("Termux aarch64 (.deb)", "termux", r"^.*\.deb$"),
 ]
 
@@ -303,14 +303,14 @@ def render_commit_page(commit: str, names: list[str], base_url: str,
         cell = (f"{_link(url)}{html.escape(link_text)}</a>" if url and link_text else "—")
         rows.append([html.escape(label), html.escape(status), cell])
     body = [
-        f"<h1>Hermes commit build <code>{html.escape(commit[:12])}</code></h1>",
+        f"<h1>Iskra commit build <code>{html.escape(commit[:12])}</code></h1>",
         f"<p>Commit {_link(commit_url)}<code>{html.escape(commit)}</code></a>. Every expected binary is listed; "
         "built rows link to downloads; incomplete rows link to the build run when available.</p>",
         *_table(("Binary", "Status", "Download / diagnostics"), rows),
         *_bundle_env_html(bundle_env),
     ]
     body.extend(smoke_html(smoke_results))
-    return _page(f"Hermes commit build {commit[:12]}", commit, body)
+    return _page(f"Iskra commit build {commit[:12]}", commit, body)
 
 
 def write_page(key: str, page: str, base_url: str) -> str:
@@ -377,7 +377,7 @@ def r2_object_names(tag: str) -> list[str]:
 
     keys = r2_object_names_under(f"releases/tag/{tag}/")
     parsed = parse_attempt_ref(tag)
-    from hermes_cli.update_channel import release_version
+    from iskra_cli.update_channel import release_version
 
     return filter_names_for_version(keys, parsed[0] if parsed else (release_version(tag) or tag.lstrip("v")))
 
@@ -447,7 +447,7 @@ def _write_tag_page(args, archive: str, assets: dict, incomplete: list[str],
                     windows_autoupdate_verified: bool = False) -> None:
     """The archive's own page. A commit build's page links its commit, lists every staged
     downloadable artifact and lists its bundle defaults."""
-    from hermes_cli.update_channel import is_commit_tag
+    from iskra_cli.update_channel import is_commit_tag
     from scripts.releases.bundle_env import decode
 
     commit_page = is_commit_tag(archive)
@@ -505,7 +505,7 @@ def main() -> int:
                         help="With --summary-commit: comma-separated failed job names, "
                              "blamed on the Not built rows")
     parser.add_argument("--repo", default=DEFAULT_REPO)
-    parser.add_argument("--bundle-env-json", default=os.environ.get("HERMES_BUNDLE_ENV_JSON", ""),
+    parser.add_argument("--bundle-env-json", default=os.environ.get("ISKRA_BUNDLE_ENV_JSON", ""),
                         help="Explicit non-secret commit desktop bundle overrides, not the CI environment")
     parser.add_argument("--run-url", default=None,
                         help="Actual workflow run URL for incomplete-build diagnostics")
@@ -536,7 +536,7 @@ def main() -> int:
     archive = args.archive or args.tag
 
     if args.channel_build:
-        from hermes_cli.release_channels import ChannelReader
+        from iskra_cli.release_channels import ChannelReader
         from scripts.releases.channel_publish import read_request
         if args.tag or args.summary_commit or not args.summary_out or not args.r2_base_url:
             parser.error("Channel summary needs --summary-out and --r2-base-url; no tag/commit mode")
@@ -563,7 +563,7 @@ def main() -> int:
     if not args.tag:
         parser.error("--tag is required (or use --summary-commit for a commit build summary)")
 
-    from hermes_cli.update_channel import is_commit_tag
+    from iskra_cli.update_channel import is_commit_tag
 
     commit_claim = is_commit_tag(args.tag)
     incomplete: list[str] = []
@@ -638,7 +638,7 @@ def main() -> int:
             windows_autoupdate_verified=windows_autoupdate_verified,
         )
     if MARKER not in body:
-        print("::warning::release body has no HERMES_BUILDS_TABLE marker; leaving it unchanged")
+        print("::warning::release body has no ISKRA_BUILDS_TABLE marker; leaving it unchanged")
         return 0
 
     new_body = splice(body, block)

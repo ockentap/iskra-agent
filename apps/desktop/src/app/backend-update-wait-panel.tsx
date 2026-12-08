@@ -17,7 +17,7 @@ import {
 import { $connection } from '@/store/session'
 import { usePortalShell } from '@/store/shell-variant'
 import { setUpdateOverlayOpen } from '@/store/updates'
-import type { UpdateActiveWorkUnit } from '@/types/hermes'
+import type { UpdateActiveWorkUnit } from '@/types/iskra'
 
 function kindFallbackLabel(kind: string, copy: UpdateWaitCopy): string {
   switch (kind) {

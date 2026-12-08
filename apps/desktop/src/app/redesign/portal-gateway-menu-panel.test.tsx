@@ -32,7 +32,7 @@ const renderPanel = (overrides: Partial<Parameters<typeof GatewayMenuPanel>[0]> 
     <GatewayMenuPanel
       gatewayState="open"
       inferenceStatus={null}
-      name="Hermes host"
+      name="Iskra host"
       onClose={vi.fn()}
       onOpenSystem={vi.fn()}
       {...overrides}

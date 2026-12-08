@@ -1,4 +1,4 @@
-import { isGatewayReauthRequired } from '@hermes/shared'
+import { isGatewayReauthRequired } from '@iskra/shared'
 import { useStore } from '@nanostores/react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -66,7 +66,7 @@ export interface GatewaySettingsState {
   sshUser: string
   sshPort: number | null
   sshKeyPath: string
-  sshRemoteHermesPath: string
+  sshRemoteIskraPath: string
   sshRemoteProfile: string
 }
 
@@ -87,7 +87,7 @@ const EMPTY_STATE: GatewaySettingsState = {
   sshUser: '',
   sshPort: null,
   sshKeyPath: '',
-  sshRemoteHermesPath: '',
+  sshRemoteIskraPath: '',
   sshRemoteProfile: ''
 }
 
@@ -284,7 +284,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
     host: 'settings',
     enabled: !loading && state.mode === 'remote',
     beforeOAuthLogin: async (payload: DesktopConnectionConfigInput): Promise<void> => {
-      await window.hermesDesktop.saveConnectionConfig(payload)
+      await window.iskraDesktop.saveConnectionConfig(payload)
     },
     onNotice: notify
   })
@@ -327,7 +327,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
   // so confirm resumes the right one.
   const [plainTextConfirm, setPlainTextConfirm] = useState<null | { apply: boolean }>(null)
 
-  // --- Hermes Cloud (cloud mode) state ---
+  // --- Iskra Cloud (cloud mode) state ---
   // Accounts and machines live on the gateway (CloudModePanel); this page keeps only the saved-row
   // switch and its re-auth: a pending browser sign-in and which row is mid-connect.
   const [cloudBrowserPending, setCloudBrowserPending] = useState(false)
@@ -335,7 +335,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
 
   useEffect(() => {
     let cancelled = false
-    const desktop = window.hermesDesktop
+    const desktop = window.iskraDesktop
 
     if (!desktop?.getConnectionConfig) {
       setLoading(false)
@@ -387,7 +387,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
         throw error
       }
 
-      const desktop = window.hermesDesktop
+      const desktop = window.iskraDesktop
 
       // Cloud registry URLs are the persisted agent dashboardUrl. Keep saved
       // rows usable without discovery, but never run the cascade against ''.
@@ -441,12 +441,12 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
   }, [state.sshHost, sshHostSuggestions])
 
   useEffect(() => {
-    if (state.mode !== 'ssh' || !window.hermesDesktop?.sshConfigHosts) {
+    if (state.mode !== 'ssh' || !window.iskraDesktop?.sshConfigHosts) {
       return
     }
 
     let cancelled = false
-    void window.hermesDesktop
+    void window.iskraDesktop
       .sshConfigHosts()
       .then(result => {
         if (!cancelled) {
@@ -462,7 +462,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
     return () => void (cancelled = true)
   }, [state.mode])
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- monotonic request-sequence counters, not an atom mirror
+  // eslint-disable-next-line iskra-desktop/no-atom-mirrored-ref -- monotonic request-sequence counters, not an atom mirror
   useEffect(() => {
     contextSeq.current += 1
     sshTestSeq.current += 1
@@ -478,7 +478,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
     state.sshUser,
     state.sshPort,
     state.sshKeyPath,
-    state.sshRemoteHermesPath,
+    state.sshRemoteIskraPath,
     state.sshRemoteProfile
   ])
 
@@ -499,7 +499,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
           sshUser: state.sshUser.trim(),
           sshPort: state.sshPort,
           sshKeyPath: state.sshKeyPath.trim(),
-          sshRemoteHermesPath: state.sshRemoteHermesPath.trim(),
+          sshRemoteIskraPath: state.sshRemoteIskraPath.trim(),
           // A blank clears an existing remote-profile mapping.
           sshRemoteProfile: state.sshRemoteProfile.trim()
         }),
@@ -523,8 +523,8 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
 
     try {
       const next = apply
-        ? await window.hermesDesktop.applyConnectionConfig(payload(allowPlainTextToken))
-        : await window.hermesDesktop.saveConnectionConfig(payload(allowPlainTextToken))
+        ? await window.iskraDesktop.applyConnectionConfig(payload(allowPlainTextToken))
+        : await window.iskraDesktop.saveConnectionConfig(payload(allowPlainTextToken))
 
       if (seq !== saveSeq.current) {
         return
@@ -552,7 +552,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
 
       const errors = {
         'auth-failed': g.sshErrAuth,
-        'hermes-not-found': g.sshErrNotInstalled,
+        'iskra-not-found': g.sshErrNotInstalled,
         'host-key-changed': g.sshErrHostKey,
         'interactive-auth': g.sshErrInteractiveAuth,
         timeout: g.sshErrTimeout,
@@ -601,14 +601,14 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
   }
 
   const resolveSshHost = async (host: string) => {
-    if (!host || !window.hermesDesktop?.sshResolveHost) {
+    if (!host || !window.iskraDesktop?.sshResolveHost) {
       return
     }
 
     const seq = ++sshResolveSeq.current
 
     try {
-      const resolved = await window.hermesDesktop.sshResolveHost(host)
+      const resolved = await window.iskraDesktop.sshResolveHost(host)
 
       if (seq !== sshResolveSeq.current) {
         return
@@ -646,7 +646,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
     setLastTest(null)
 
     try {
-      const result = await window.hermesDesktop.testConnectionConfig(payload())
+      const result = await window.iskraDesktop.testConnectionConfig(payload())
 
       if (seq !== sshTestSeq.current) {
         return
@@ -655,7 +655,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
       if (!result.reachable) {
         const errors = {
           'auth-failed': g.sshErrAuth,
-          'hermes-not-found': g.sshErrNotInstalled,
+          'iskra-not-found': g.sshErrNotInstalled,
           'host-key-changed': g.sshErrHostKey,
           'interactive-auth': g.sshErrInteractiveAuth,
           timeout: g.sshErrTimeout,
@@ -698,7 +698,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
     )
   }
 
-  if (!window.hermesDesktop?.getConnectionConfig) {
+  if (!window.iskraDesktop?.getConnectionConfig) {
     return <EmptyState description={g.unavailableDesc} title={g.unavailableTitle} />
   }
 
@@ -742,7 +742,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
           onSelect={mode => setState(current => ({ ...current, mode }))}
         />
 
-        {/* Hermes Cloud: the Nous account the gateway holds, its machines and the saved Cloud rows.
+        {/* Iskra Cloud: the Nous account the gateway holds, its machines and the saved Cloud rows.
           Replaces the URL/token form while in cloud mode. */}
         {state.mode === 'cloud' && !state.envOverride ? (
           <CloudModePanel
@@ -754,7 +754,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
           />
         ) : null}
 
-        {/* An env-pinned remote (HERMES_DESKTOP_REMOTE_URL) still renders this
+        {/* An env-pinned remote (ISKRA_DESKTOP_REMOTE_URL) still renders this
           block: the override pins the URL/mode, but the browser SESSION is not
           env-owned — docs promise "you still sign in from the Gateway settings
           panel" (user-guide/desktop.md). Hiding it left a lapsed session with
@@ -875,13 +875,13 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
               action={
                 <Input
                   className={cn('h-8 font-mono', CONTROL_TEXT)}
-                  onChange={event => setState(current => ({ ...current, sshRemoteHermesPath: event.target.value }))}
-                  placeholder={g.sshHermesPathPlaceholder}
-                  value={state.sshRemoteHermesPath}
+                  onChange={event => setState(current => ({ ...current, sshRemoteIskraPath: event.target.value }))}
+                  placeholder={g.sshIskraPathPlaceholder}
+                  value={state.sshRemoteIskraPath}
                 />
               }
-              description={g.sshHermesPathDesc}
-              title={g.sshHermesPathTitle}
+              description={g.sshIskraPathDesc}
+              title={g.sshIskraPathTitle}
             />
           </SettingsCard>
         ) : null}
@@ -942,7 +942,7 @@ function GatewayDiagnosticsRows({ keychain }: { keychain: ReturnType<typeof useK
       <KeychainEncryptionSetting keychain={keychain} />
       <ListRow
         action={
-          <Button onClick={() => void window.hermesDesktop?.revealLogs()} size="sm" variant="textStrong">
+          <Button onClick={() => void window.iskraDesktop?.revealLogs()} size="sm" variant="textStrong">
             <FileText />
             {g.openLogs}
           </Button>

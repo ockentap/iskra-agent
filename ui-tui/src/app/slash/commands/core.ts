@@ -1,4 +1,4 @@
-import { forceRedraw, type MouseTrackingMode } from '@hermes/ink'
+import { forceRedraw, type MouseTrackingMode } from '@iskra/ink'
 import type {
   ConfigFullResponse,
   ConfigSetResponse,
@@ -9,7 +9,7 @@ import type {
   SessionTitleResponse,
   SessionUndoResponse,
   SlashExecResponse
-} from '@hermes/shared/gateway-types'
+} from '@iskra/shared/gateway-types'
 
 import { DASHBOARD_TUI_MODE, NO_CONFIRM_DESTRUCTIVE } from '../../../config/env.js'
 import { dailyFortune, randomFortune } from '../../../content/fortunes.js'
@@ -127,7 +127,7 @@ export const coreCommands: SlashCommand[] = [
 
   {
     aliases: ['exit'],
-    help: 'exit hermes',
+    help: 'exit iskra',
     name: 'quit',
     run: (_arg, ctx) => {
       // In the hosted dashboard chat there is no in-page restart path after
@@ -148,7 +148,7 @@ export const coreCommands: SlashCommand[] = [
   },
 
   {
-    help: 'update Hermes Agent to the latest version (exits TUI)',
+    help: 'update Iskra to the latest version (exits TUI)',
     name: 'update',
     run: (_arg, ctx) => {
       if (DASHBOARD_TUI_MODE) {
@@ -158,7 +158,7 @@ export const coreCommands: SlashCommand[] = [
       }
 
       ctx.transcript.sys(t('slashCmd.core.update.exiting'))
-      // Exit code 42 signals the Python wrapper to exec `hermes update`.
+      // Exit code 42 signals the Python wrapper to exec `iskra update`.
       // Use dieWithCode for proper cleanup (gateway kill + Ink unmount).
       setTimeout(() => ctx.session.dieWithCode(42), 100)
     }
@@ -360,7 +360,7 @@ export const coreCommands: SlashCommand[] = [
 
       // T10: the owner's config.get `full` is the redacted presentation projection (display,
       // approvals, voice keybinding) — never provider/MCP/terminal config, which can hold secrets.
-      // The client renders it; the classic CLI's full dump stays `hermes config`.
+      // The client renders it; the classic CLI's full dump stays `iskra config`.
       ctx.gateway
         .rpc<ConfigFullResponse>('config.get', { key: 'full', ...(ctx.sid ? { session_id: ctx.sid } : {}) })
         .then(
@@ -547,7 +547,7 @@ export const coreCommands: SlashCommand[] = [
         const index = String(i + 1)
 
         const tag =
-          m.role === 'user' ? t('slashCmd.core.history.youTag', index) : t('slashCmd.core.history.hermesTag', index)
+          m.role === 'user' ? t('slashCmd.core.history.youTag', index) : t('slashCmd.core.history.iskraTag', index)
 
         const toolCount = m.tools?.length ?? 0
 
@@ -591,10 +591,10 @@ export const coreCommands: SlashCommand[] = [
       const { filename, format, redact } = parseSaveArgs(arg)
 
       if (ctx.gateway.gw?.isCanonical) {
-        // The user's folder, fixed now: a local session's cwd, else the launch HERMES_CWD (a remote
+        // The user's folder, fixed now: a local session's cwd, else the launch ISKRA_CWD (a remote
         // session's folder names the gateway host's disk, not this one).
-        const remote = Boolean(process.env.HERMES_TUI_GATEWAY_URL?.trim())
-        const cwd = (remote ? process.env.HERMES_CWD : sessionCwd()) || process.cwd()
+        const remote = Boolean(process.env.ISKRA_TUI_GATEWAY_URL?.trim())
+        const cwd = (remote ? process.env.ISKRA_CWD : sessionCwd()) || process.cwd()
 
         // The write is the user's accepted request: it runs even when another slash has started
         // since (the stale-flight guard drops only the success notice; a failure always shows).
@@ -618,7 +618,7 @@ export const coreCommands: SlashCommand[] = [
           .catch(ctx.guardedErr)
       }
 
-      // A listener without session.export (HERMES_TUI_GATEWAY_URL on an older or non-authority
+      // A listener without session.export (ISKRA_TUI_GATEWAY_URL on an older or non-authority
       // gateway): its session.save writes default-named, unredacted JSON on the gateway host, so
       // only a plain /save may use it, as the CLI and Desktop do.
       if (redact || filename || !LEGACY_SAVE_FORMATS.has(format.toLowerCase())) {

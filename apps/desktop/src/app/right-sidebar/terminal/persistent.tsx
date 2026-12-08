@@ -255,7 +255,7 @@ export function PersistentTerminal({ onAddSelectionToChat }: PersistentTerminalP
     // and file-tree updates are unrelated and used to wake this tracker).
     const unsubscribeLayout = $layoutTree.listen(() => scheduleMeasure('layout-tree'))
     const unsubscribePanes = $paneStates.listen(() => scheduleMeasure('pane-state'))
-    const unsubscribeZoom = window.hermesDesktop?.zoom?.onChanged?.(() => scheduleMeasure('zoom'))
+    const unsubscribeZoom = window.iskraDesktop?.zoom?.onChanged?.(() => scheduleMeasure('zoom'))
 
     const handleResize = () => scheduleMeasure('window-resize')
 

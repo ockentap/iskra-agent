@@ -7,7 +7,7 @@ import { useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SegmentedControl } from '@/components/ui/segmented-control'
-import { getElevenLabsVoices, getHermesConfigSchema } from '@/hermes'
+import { getElevenLabsVoices, getIskraConfigSchema } from '@/iskra'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { isSubmitEnter } from '@/lib/ime'
@@ -34,11 +34,11 @@ import { repoDiscoveryPolicyFromConfig, repoDiscoveryPolicySignature, scanAndRec
 import { $settingsRequestProfile } from '@/store/settings-scope'
 import { usePortalShell } from '@/store/shell-variant'
 import { $autoSpeakReplies, setAutoSpeakReplies } from '@/store/voice-prefs'
-import type { ConfigFieldSchema, HermesConfigRecord } from '@/types/hermes'
+import type { ConfigFieldSchema, IskraConfigRecord } from '@/types/iskra'
 
 import { useAgentSettingsEditorCopy } from '../agent-settings/settings-copy'
 import { useAgentSettingsLayoutCopy } from '../agent-settings/settings-layout-copy'
-import { hermesConfigCacheWriter, hermesConfigKey, useHermesConfigRecord } from '../hooks/use-config-record'
+import { iskraConfigCacheWriter, iskraConfigKey, useIskraConfigRecord } from '../hooks/use-config-record'
 import { useOnProfileSwitch } from '../hooks/use-on-profile-switch'
 import { PanelEmpty } from '../overlays/panel'
 
@@ -265,14 +265,14 @@ function ConfigSettingsInner({
   const retainedDraft = useContext(ConfigSettingsDraftContext)
   const localDraft = useRef<ConfigSettingsDraft | null>(null)
   const draft = retainedDraft ?? localDraft
-  const [config, setConfig] = useState<HermesConfigRecord | null>(() => draft.current?.config ?? null)
+  const [config, setConfig] = useState<IskraConfigRecord | null>(() => draft.current?.config ?? null)
 
   const {
     data: loadedConfig,
     isError: configLoadFailed,
     refetch: refetchConfig,
     writeScope
-  } = useHermesConfigRecord(requestScope)
+  } = useIskraConfigRecord(requestScope)
   const queryClient = useQueryClient()
 
   const desktopReadAloud = useStore($autoSpeakReplies)
@@ -285,11 +285,11 @@ function ConfigSettingsInner({
     // Base key when following the active profile (matches every pre-existing
     // consumer); suffixed only for an explicit scope override.
     queryKey: owner
-      ? ['hermes-config-schema', owner.connectionId ?? '', owner.profile]
+      ? ['iskra-config-schema', owner.connectionId ?? '', owner.profile]
       : scopeProfile == null
-        ? ['hermes-config-schema']
-        : ['hermes-config-schema', normalizeProfileKey(scopeProfile)],
-    queryFn: () => getHermesConfigSchema(requestScope),
+        ? ['iskra-config-schema']
+        : ['iskra-config-schema', normalizeProfileKey(scopeProfile)],
+    queryFn: () => getIskraConfigSchema(requestScope),
     staleTime: 5 * 60 * 1000
   })
 
@@ -313,7 +313,7 @@ function ConfigSettingsInner({
 
   // Keep the seed, baseline and write owner together across presentation changes.
   // Refetches must not replace unsaved fields or redirect their eventual write.
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- scoped editor draft, not an atom mirror
+  // eslint-disable-next-line iskra-desktop/no-atom-mirrored-ref -- scoped editor draft, not an atom mirror
   useEffect(() => {
     if (loadedConfig && !draft.current) {
       draft.current = {
@@ -336,7 +336,7 @@ function ConfigSettingsInner({
   // first mounted. Only a clean draft may adopt it: any unsaved edit (version
   // ahead of savedVersion, or a pending removal) is left alone, and so is a
   // save still in flight (savedVersion advances only once it resolves).
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- scoped editor draft, not an atom mirror
+  // eslint-disable-next-line iskra-desktop/no-atom-mirrored-ref -- scoped editor draft, not an atom mirror
   useEffect(() => {
     const pending = draft.current
 
@@ -396,7 +396,7 @@ function ConfigSettingsInner({
     // scopeProfile is constant per mount (the inner component is keyed on it).
   }, [requestScope])
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- autosave bookkeeping refs, not an atom mirror
+  // eslint-disable-next-line iskra-desktop/no-atom-mirrored-ref -- autosave bookkeeping refs, not an atom mirror
   useEffect(() => {
     const pending = draft.current
 
@@ -425,11 +425,11 @@ function ConfigSettingsInner({
           // A background GET that started before this PUT can resolve afterwards
           // and paint the pre-save record over the draft (the resync effect
           // adopts any clean loadedConfig). Drop it before caching our write.
-          await queryClient.cancelQueries({ queryKey: hermesConfigKey(pending.writeScope), exact: true })
+          await queryClient.cancelQueries({ queryKey: iskraConfigKey(pending.writeScope), exact: true })
 
           // Mirror the saved record into the shared cache so MCP/model surfaces
           // reflect the edit without their own refetch.
-          hermesConfigCacheWriter(pending.writeScope)(snapshot)
+          iskraConfigCacheWriter(pending.writeScope)(snapshot)
           const savedScope = pending.writeScope
 
           recordSettingsSaved(patch, schema ?? {}, typeof savedScope === 'string' ? savedScope : savedScope?.profile)
@@ -470,7 +470,7 @@ function ConfigSettingsInner({
   }, [config, draft, editsActiveAgent, onConfigSaved, owner, queryClient, saveVersion])
 
   /** *removed*: entries the user deleted in this edit (saved as `unset`, see saveDraftSnapshot). */
-  const applyConfig = (next: HermesConfigRecord, removed: readonly string[][] = []) => {
+  const applyConfig = (next: IskraConfigRecord, removed: readonly string[][] = []) => {
     if (!draft.current) {
       return
     }
@@ -484,7 +484,7 @@ function ConfigSettingsInner({
     setSaveVersion(draft.current.version)
   }
 
-  const updateConfig = (next: HermesConfigRecord, removed?: readonly string[][]) => {
+  const updateConfig = (next: IskraConfigRecord, removed?: readonly string[][]) => {
     // Guard the single most destructive config edit: clearing the entire
     // "Enabled Toolsets" list silently disables memory, terminal, web search,
     // delegation, and most tools, and a stray select-all + Backspace can do it.

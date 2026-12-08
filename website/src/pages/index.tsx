@@ -225,8 +225,8 @@ const DOCS = [
   {to: '/docs/user-guide/features/memory', title: 'Memory & Skills', desc: 'How the learning loop remembers and improves.'},
 ];
 
-const INSTALL_UNIX = 'curl -fsSL https://ockentap.github.io/hermes-agent/install.sh | bash';
-const INSTALL_WIN = 'iex (irm https://ockentap.github.io/hermes-agent/install.ps1)';
+const INSTALL_UNIX = 'curl -fsSL https://ockentap.github.io/iskra-agent/install.sh | bash';
+const INSTALL_WIN = 'iex (irm https://ockentap.github.io/iskra-agent/install.ps1)';
 
 function InstallChip() {
   const [copied, copy] = useCopy();
@@ -255,7 +255,7 @@ function InstallPanel() {
         <span className={styles.dot} data-c="r" />
         <span className={styles.dot} data-c="y" />
         <span className={styles.dot} data-c="g" />
-        <span className={styles.terminalTitle}>install — hermes</span>
+        <span className={styles.terminalTitle}>install — iskra</span>
         <div className={styles.tabs} role="tablist" aria-label="Platform">
           <button
             type="button"
@@ -283,8 +283,8 @@ function InstallPanel() {
         </button>
       </div>
       <p className={styles.terminalNote}>
-        One command clones the fork, sets up Python, and publishes the <code>hermes</code> CLI. Then run{' '}
-        <code>hermes setup</code> to pick a model and start talking.
+        One command clones the fork, sets up Python, and publishes the <code>iskra</code> CLI. Then run{' '}
+        <code>iskra setup</code> to pick a model and start talking.
       </p>
     </div>
   );
@@ -298,8 +298,8 @@ export default function Home(): React.ReactElement {
   const logo = useBaseUrl('/img/logo.svg');
   return (
     <Layout
-      title="Hermes — the self-improving AI agent"
-      description="Hermes is the spark of brilliance you need in your daily life: an autonomous agent with a built-in learning loop that creates skills from experience and remembers across sessions.">
+      title="Iskra — the self-improving AI agent"
+      description="Iskra is the spark of brilliance you need in your daily life: an autonomous agent with a built-in learning loop that creates skills from experience and remembers across sessions.">
       <div className={styles.page}>
         <ScrollProgress />
 
@@ -311,11 +311,11 @@ export default function Home(): React.ReactElement {
           <div className={styles.heroInner}>
             <img src={logo} alt="" className={styles.emblem} />
             <h1 className={styles.wordmark}>
-              hermes<span className={styles.wordmarkSpark} aria-hidden="true" />
+              iskra<span className={styles.wordmarkSpark} aria-hidden="true" />
             </h1>
             <p className={styles.tagline}>The self-improving AI agent</p>
             <p className={styles.lede}>
-              A spark that keeps learning. Hermes creates skills from experience, improves them as it
+              A spark that keeps learning. Iskra creates skills from experience, improves them as it
               works, and remembers you across sessions — running anywhere, reachable from anywhere.
             </p>
             <div className={styles.ctaRow}>
@@ -325,7 +325,7 @@ export default function Home(): React.ReactElement {
               </Link>
               <a
                 className={styles.btnGhost}
-                href="https://github.com/ockentap/hermes-agent"
+                href="https://github.com/ockentap/iskra-agent"
                 target="_blank"
                 rel="noreferrer">
                 View on GitHub
@@ -343,9 +343,9 @@ export default function Home(): React.ReactElement {
           {/* WHAT / LEARNING LOOP */}
           <section className={`${styles.section} ${styles.tintA}`}>
             <Reveal>
-              <p className={styles.kicker}>Why “hermes”</p>
+              <p className={styles.kicker}>Why “iskra”</p>
               <h2 className={styles.h2}>
-                <em>Hermes</em> is the <span className={styles.ember}>spark of brilliance</span> you
+                <em>Iskra</em> is the <span className={styles.ember}>spark of brilliance</span> you
                 need in your daily life.
               </h2>
               <p className={styles.body}>
@@ -399,8 +399,8 @@ export default function Home(): React.ReactElement {
               <p className={styles.kicker}>Get it running</p>
               <h2 className={styles.h2}>One command to a working agent.</h2>
               <p className={styles.body}>
-                Hermes installs from the fork with one command. Pick your platform, copy the command,
-                and run <code>hermes setup</code> to choose a model.
+                Iskra installs from the fork with one command. Pick your platform, copy the command,
+                and run <code>iskra setup</code> to choose a model.
               </p>
             </Reveal>
             <Reveal delay={120}>
@@ -439,7 +439,7 @@ export default function Home(): React.ReactElement {
                 </p>
                 <div className={styles.ctaRow}>
                   <Link className={styles.btnPrimary} to="/docs/getting-started/installation">
-                    Install Hermes
+                    Install Iskra
                   </Link>
                   <Link className={styles.btnGhost} to="/docs/getting-started/quickstart">
                     Read the quickstart

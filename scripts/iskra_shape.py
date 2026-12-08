@@ -67,6 +67,10 @@ _PROTECTED_BASE = (
     "hermes-gateway",
     "hermes-official-plugins",
     "hermes-labs-plugins",
+    # Upstream's own repository identity: the rebrand rules point our updater,
+    # installer and release links at the fork; a blind token swap would invent
+    # "NousResearch/iskra-agent", which does not exist.
+    "NousResearch/hermes-agent",
 )
 
 _ALL_TOKENS = tuple(dict.fromkeys(t for pair in TOKENS for t in pair))
@@ -302,9 +306,12 @@ def transform(*, to_fork: bool, apply: bool) -> tuple[dict[str, int], list[str]]
     failures: list[str] = []
     if to_fork:
         counts["paths"], notes = rename_paths(to_fork=True, apply=apply)
-        counts["tokens"], fails = swap_tokens_in_tree(to_fork=True, apply=apply)
-        failures += fails
+        # Rules first: they encode the fork's exact wording and anchor on
+        # upstream's text. Running the token swap before them would rewrite
+        # that anchor and leave every rule in drift.
         counts["rules"], fails = only_rules(to_fork=True, apply=apply)
+        failures += fails
+        counts["tokens"], fails = swap_tokens_in_tree(to_fork=True, apply=apply)
         failures += fails
     else:
         counts["rules"], fails = only_rules(to_fork=False, apply=apply)

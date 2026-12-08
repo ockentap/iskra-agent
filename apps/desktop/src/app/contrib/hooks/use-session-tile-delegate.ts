@@ -11,7 +11,7 @@ import {
   getSession,
   type ProfileScope,
   PROMPT_SUBMIT_REQUEST_TIMEOUT_MS
-} from '@/hermes'
+} from '@/iskra'
 import { translateNow } from '@/i18n/runtime'
 import {
   type ChatMessage,
@@ -43,7 +43,7 @@ import {
   sessionTileOwnerRoute,
   setSessionTileDelegate
 } from '@/store/session-states'
-import type { SessionMessagesResponse, SessionResumeResult, SessionRuntimeInfo } from '@/types/hermes'
+import type { SessionMessagesResponse, SessionResumeResult, SessionRuntimeInfo } from '@/types/iskra'
 
 import { refreshCronRunWriteGate } from '../../cron/open-cron-run'
 import { modelPickKey } from '../../session/hooks/model-pick-ledger'

@@ -1,8 +1,8 @@
-hermes-dynamic-memory
+iskra-dynamic-memory
 Copyright 2026 ockentap
 
 This product includes software developed by ockentap
-(https://github.com/ockentap/hermes-dynamic-memory).
+(https://github.com/ockentap/iskra-dynamic-memory).
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -22,13 +22,13 @@ If you redistribute this software, or a derivative work based on it, in
 source or object form, you must retain this NOTICE file and the copyright
 notice above, and you must credit the original project:
 
-    hermes-dynamic-memory by ockentap
-    https://github.com/ockentap/hermes-dynamic-memory
+    iskra-dynamic-memory by ockentap
+    https://github.com/ockentap/iskra-dynamic-memory
 
 Attribution must appear in your documentation, about screen, or credits
 where other third-party notices are listed. You may not present this
 software, or a substantial portion of it, as your own original work.
 
-The name "hermes-dynamic-memory" and the identifier "ockentap" are not
+The name "iskra-dynamic-memory" and the identifier "ockentap" are not
 granted for use in the endorsement, promotion, or naming of derived
 products without prior written permission. See Section 6 of the License.

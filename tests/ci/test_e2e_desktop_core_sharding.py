@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from ruamel.yaml import YAML
 
-from hermes_platform.resolver import locate_command
+from iskra_platform.resolver import locate_command
 from tests.ci import _gha_expr as gha
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -104,7 +104,7 @@ def test_core_job_shards_playwright_across_parallel_runners_without_fail_fast(tm
     assert run_step.get("working-directory") == "apps/desktop"
     env = run_step.get("env") or {}
     assert str(env.get("CI")) == "true"
-    assert str(env.get("HERMES_E2E_REQUIRE_PACKAGED")) == "1"
+    assert str(env.get("ISKRA_E2E_REQUIRE_PACKAGED")) == "1"
 
     seen_shards: list[str] = []
     for shard in shards:

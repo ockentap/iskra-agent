@@ -11,7 +11,7 @@ import { ApiError } from "./api-error";
 const reload = vi.fn();
 
 function setToken(value: string) {
-  Object.defineProperty(window, "__HERMES_SESSION_TOKEN__", {
+  Object.defineProperty(window, "__ISKRA_SESSION_TOKEN__", {
     configurable: true,
     value,
     writable: true,
@@ -55,7 +55,7 @@ beforeEach(() => {
     reload,
     search: "",
   });
-  Object.defineProperty(window, "__HERMES_AUTH_REQUIRED__", {
+  Object.defineProperty(window, "__ISKRA_AUTH_REQUIRED__", {
     configurable: true,
     value: false,
     writable: true,

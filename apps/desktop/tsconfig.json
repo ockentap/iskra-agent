@@ -18,13 +18,13 @@
     "noEmit": true,
     "paths": {
       "@/*": ["./src/*"],
-      "@hermes/plugin-sdk": ["./src/sdk/index.ts"],
-      "@hermes/shared/ansi": ["../shared/src/ansi.ts"],
-      "@hermes/shared/billing": ["../shared/src/billing-types.ts"],
-      "@hermes/shared/color": ["../shared/src/color.ts"],
-      "@hermes/shared/i18n": ["../shared/src/i18n.ts"],
-      "@hermes/shared/translucency": ["../shared/src/translucency.ts"],
-      "@hermes/shared": ["../shared/src/index.ts"]
+      "@iskra/plugin-sdk": ["./src/sdk/index.ts"],
+      "@iskra/shared/ansi": ["../shared/src/ansi.ts"],
+      "@iskra/shared/billing": ["../shared/src/billing-types.ts"],
+      "@iskra/shared/color": ["../shared/src/color.ts"],
+      "@iskra/shared/i18n": ["../shared/src/i18n.ts"],
+      "@iskra/shared/translucency": ["../shared/src/translucency.ts"],
+      "@iskra/shared": ["../shared/src/index.ts"]
     }
   },
   "include": ["src", "../shared/src"],

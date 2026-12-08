@@ -1,7 +1,7 @@
 """config.yaml / gateway.json → ``GatewayConfig.from_dict`` schema (the ``load_gateway_config`` phases).
 
 Precedence for top-level keys: key-presence at the TOP LEVEL of config.yaml wins; the nested
-``gateway.<key>`` form (what ``hermes config set gateway.<key>`` produces) is consulted only when the
+``gateway.<key>`` form (what ``iskra config set gateway.<key>`` produces) is consulted only when the
 top-level key is absent — not merely falsy/mistyped — so a present-but-empty top-level value is never
 silently replaced by the nested one. Both overwrite whatever legacy gateway.json set.
 """
@@ -40,7 +40,7 @@ def load_legacy_gateway_json(home: Path) -> Any:
 
 # --- top-level key bridging ----------------------------------------------------
 #
-# Top-level settings are also accepted nested under ``gateway:`` (what ``hermes config set
+# Top-level settings are also accepted nested under ``gateway:`` (what ``iskra config set
 # gateway.<key>`` produces). This loader builds gw_data FLAT and never forwards the yaml ``gateway:``
 # section, so even keys GatewayConfig.from_dict can fall back on itself (loop_watchdog*,
 # multiplex_profiles, ...) must be bridged here or they are silently ignored on real startup.
@@ -286,7 +286,7 @@ def _apply_managed_extra(authored: dict, managed: dict, platforms_data: dict) ->
     sets under ``platforms.<plat>.extra`` stays authored."""
     if not managed:
         return {}
-    from hermes_cli.config import _deep_merge
+    from iskra_cli.config import _deep_merge
 
     managed_platforms = merge_platform_sections(managed, managed.get("gateway"), {})
     hook_pins = {}
@@ -505,14 +505,14 @@ def read_yaml_layers(home: Path, *, strict_managed: bool = False) -> dict:
     ``load_gateway_config()`` on which files count. *strict_managed* raises instead of silently
     dropping an unreadable or malformed managed layer.
     """
-    from hermes_cli.config_backend import config_exists, read_config_doc
+    from iskra_cli.config_backend import config_exists, read_config_doc
 
     config_path = Path(home) / "config.yaml"
     yaml_cfg: dict = {}
     if config_exists(config_path):
         yaml_cfg = read_config_doc(config_path) or {}
 
-    from hermes_cli.config import _expand_env_vars
+    from iskra_cli.config import _expand_env_vars
 
     # ${VAR} / ${env:VAR} expansion — the same primitive the CLI loader applies, so platform
     # adapter settings (webhook secret, api_server key, teams credentials) arrive resolved
@@ -521,8 +521,8 @@ def read_yaml_layers(home: Path, *, strict_managed: bool = False) -> dict:
     yaml_cfg = _expand_env_vars(yaml_cfg)
 
     # Managed scope: overlay administrator-pinned values (this loader bypasses
-    # hermes_cli.config.load_config, so managed quick_commands / stt would otherwise be ignored).
-    from hermes_cli import managed_scope
+    # iskra_cli.config.load_config, so managed quick_commands / stt would otherwise be ignored).
+    from iskra_cli import managed_scope
     return managed_scope.apply_managed_overlay(yaml_cfg, strict=strict_managed)
 
 
@@ -565,12 +565,12 @@ def _load_yaml_layer(home: Path, gw_data: dict) -> None:
     gateway_platforms = gateway_section.get("platforms") if isinstance(gateway_section, dict) else None
     # A platform that left core is not a Platform() name before its plugin registers it below: its
     # ``gateway.<name>`` shorthand counts by name, as in ``platform_blocks``.
-    from hermes_cli.left_core_migration import LEFT_CORE
+    from iskra_cli.left_core_migration import LEFT_CORE
     moved = frozenset(f.platform for f in LEFT_CORE if f.platform)
     platforms_data = merge_platform_sections(yaml_cfg, gateway_section, gw_data, also=moved)
 
     try:
-        from hermes_cli.plugins import discover_plugins
+        from iskra_cli.plugins import discover_plugins
         discover_plugins()  # idempotent
         from gateway.platform_registry import platform_registry as registry
     except Exception as e:
@@ -593,7 +593,7 @@ def _load_yaml_layer(home: Path, gw_data: dict) -> None:
     # "Authored" is config.yaml only: a scratch merge leaves out the legacy gateway.json extra
     # already in ``platforms_data``, which stays the base layer every config.yaml key overrides.
     authored = snapshot_authored_extra(merge_platform_sections(yaml_cfg, gateway_section, {}, also=moved))
-    from hermes_cli import managed_scope
+    from iskra_cli import managed_scope
     managed_extra = _apply_managed_extra(authored, managed_scope.apply_managed_overlay({}), platforms_data)
     warned: set = set()  # one warning per conflicting (platform, key) across both copy sites
     bridge_platform_shared_keys(
@@ -641,7 +641,7 @@ def _yaml_platform_blocks(home: Path, also: frozenset, gw_data: dict) -> dict:
     """:func:`platform_blocks`' merged map over every layer, in the loader's order (:func:`_load_yaml_layer`);
     raises where it would."""
     from gateway.config import platform_value
-    from hermes_cli import managed_scope
+    from iskra_cli import managed_scope
     yaml_cfg = read_yaml_layers(home)
     yaml_cfg = yaml_cfg if isinstance(yaml_cfg, dict) else {}
     gateway_section = yaml_cfg.get("gateway")
@@ -668,9 +668,9 @@ def _yaml_platform_blocks(home: Path, also: frozenset, gw_data: dict) -> dict:
 def load_gateway_config_file(gateway_config_file: str):
     """``gateway --config <file>``: a ``GatewayConfig`` from an explicit local YAML file. Refused
     when the config backend has no file tooling (Remote Config: config comes only from the plane)."""
-    import hermes_yaml as yaml
+    import iskra_yaml as yaml
     from gateway.config import GatewayConfig
-    from hermes_cli.config_backend import require_file_tooling
+    from iskra_cli.config_backend import require_file_tooling
     require_file_tooling("gateway --config <file>")
     with open(gateway_config_file, encoding="utf-8-sig") as f:
         return GatewayConfig.from_dict(yaml.safe_load(f) or {})

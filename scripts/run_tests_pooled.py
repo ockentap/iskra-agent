@@ -13,7 +13,7 @@ isolation guarantees intact:
   import reload``, aliased imports, and ``getattr(importlib, "reload")``) or
   ``_reset_modules`` run in isolated per-file subprocesses.
 * **Exact per-file durations:** Each pooled worker writes a lightweight JSON
-  report (``HERMES_TEST_POOLED_REPORT``, read by ``tests/_fixtures/pooled_hooks.py``)
+  report (``ISKRA_TEST_POOLED_REPORT``, read by ``tests/_fixtures/pooled_hooks.py``)
   so ``test_durations.json`` stays accurate for LPT slicing and timeout scaling.
 """
 from __future__ import annotations
@@ -37,9 +37,9 @@ ISOLATED_FILES: frozenset[str] = frozenset({
     "tests/agent/test_review_engine.py",
     "tests/agent/test_shell_hooks_tree_kill.py",
     "tests/gateway/test_restart_drain.py",
-    "tests/hermes_cli/test_cli_output.py",
-    "tests/hermes_cli/test_update_pause_step_interruptions.py",
-    "tests/hermes_cli/test_update_wedged_gateway.py",
+    "tests/iskra_cli/test_cli_output.py",
+    "tests/iskra_cli/test_update_pause_step_interruptions.py",
+    "tests/iskra_cli/test_update_wedged_gateway.py",
 })
 
 DEFAULT_BATCH_SIZE = 30
@@ -254,11 +254,11 @@ def _run_one_batch(
     env = os.environ.copy()
     env["PYTEST_DEBUG_TEMPROOT"] = temproot
     env["TMPDIR"] = temproot
-    env["HERMES_TEST_POOLED_REPORT"] = str(report_file)
+    env["ISKRA_TEST_POOLED_REPORT"] = str(report_file)
     if shuffle_seed:
-        env["HERMES_TEST_SHUFFLE_SEED"] = shuffle_seed
+        env["ISKRA_TEST_SHUFFLE_SEED"] = shuffle_seed
     else:
-        env.pop("HERMES_TEST_SHUFFLE_SEED", None)
+        env.pop("ISKRA_TEST_SHUFFLE_SEED", None)
 
     rel_args = [_rel_posix(p, repo_root) for p in batch]
     cmd = [sys.executable, "-m", "pytest", *pytest_args, *rel_args]

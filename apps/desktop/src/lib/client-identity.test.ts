@@ -5,19 +5,19 @@ type Version = Record<string, string | undefined>
 
 async function identityFrom(getVersion?: () => Promise<Version>) {
   vi.resetModules()
-  ;(window as { hermesDesktop?: unknown }).hermesDesktop = getVersion ? { getVersion } : undefined
+  ;(window as { iskraDesktop?: unknown }).iskraDesktop = getVersion ? { getVersion } : undefined
 
   return (await import('./client-identity')).desktopClientIdentity
 }
 
 const identity = async (getVersion?: () => Promise<Version>) => (await identityFrom(getVersion))()
 
-const DESKTOP = { kind: 'desktop', name: 'hermes-desktop' }
+const DESKTOP = { kind: 'desktop', name: 'iskra-desktop' }
 
 describe('desktopClientIdentity', () => {
   afterEach(() => {
-    delete (window as { hermesDesktop?: unknown }).hermesDesktop
-    delete document.documentElement.dataset.hermesDesktopHost
+    delete (window as { iskraDesktop?: unknown }).iskraDesktop
+    delete document.documentElement.dataset.iskraDesktopHost
     vi.useRealTimers()
   })
 
@@ -46,11 +46,11 @@ describe('desktopClientIdentity', () => {
   })
 
   it('names the Webapp behind the browser bridge', async () => {
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.iskraDesktopHost = 'browser'
 
     await expect(identity(async () => ({ appVersion: '0.21.5' }))).resolves.toEqual({
       kind: 'webapp',
-      name: 'hermes-webapp',
+      name: 'iskra-webapp',
       version: '0.21.5'
     })
   })

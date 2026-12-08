@@ -68,7 +68,7 @@ def test_failed_install_returns_false_with_hint_and_never_raises(
 
 def test_interactive_setup_explicitly_syncs_matrix(tmp_path, monkeypatch):
     import pm
-    from hermes_cli import cli_output, config
+    from iskra_cli import cli_output, config
 
     answers = iter(["https://matrix.example.test", "test-token", "@bot:example.test", "@owner:example.test", "!home:example.test"])
     monkeypatch.setattr(cli_output, "prompt", lambda *args, **kwargs: next(answers))
@@ -97,7 +97,7 @@ def test_extra_names_track_the_platform_configs_e2ee_mode(monkeypatch):
 def test_setup_enabling_e2ee_prepares_the_e2ee_extra(tmp_path, monkeypatch):
     """Saying yes to E2EE in setup must install the closure, not just the plain SDK."""
     import pm
-    from hermes_cli import cli_output, config
+    from iskra_cli import cli_output, config
 
     answers = iter(["https://matrix.example.test", "test-token", "@bot:example.test",
                     "@owner:example.test", "!home:example.test"])
@@ -113,10 +113,10 @@ def test_setup_enabling_e2ee_prepares_the_e2ee_extra(tmp_path, monkeypatch):
 
 
 def _locked_closure(extras) -> set[str]:
-    """Package names uv.lock resolves for these hermes-agent extras (markers ignored: a superset)."""
+    """Package names uv.lock resolves for these iskra-agent extras (markers ignored: a superset)."""
     lock = tomllib.loads((Path(__file__).resolve().parents[2] / "uv.lock").read_text(encoding="utf-8-sig"))
     packages = {package["name"]: package for package in lock["package"]}
-    todo = [dep for extra in extras for dep in packages["hermes-agent"]["optional-dependencies"][extra]]
+    todo = [dep for extra in extras for dep in packages["iskra-agent"]["optional-dependencies"][extra]]
     seen: set[tuple[str, tuple[str, ...]]] = set()
     while todo:
         dep = todo.pop()

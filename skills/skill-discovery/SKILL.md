@@ -1,15 +1,15 @@
 ---
 name: skill-discovery
-description: "Search online skill registries (Hermes-Agent, OpenClaw ClawHub, GitHub) BEFORE creating a new skill locally. Trigger when the user asks for a new capability that might already exist as a published skill, when you lack a skill for a task, or when about to create a new SKILL.md. Returns existing skills to reuse, merge, or install — only writes a fresh skill if the search confirms none exists."
+description: "Search online skill registries (Iskra-Agent, OpenClaw ClawHub, GitHub) BEFORE creating a new skill locally. Trigger when the user asks for a new capability that might already exist as a published skill, when you lack a skill for a task, or when about to create a new SKILL.md. Returns existing skills to reuse, merge, or install — only writes a fresh skill if the search confirms none exists."
 version: 1.0.0
-author: Hermes Agent (for Hermes)
+author: Iskra Agent (for Iskra)
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
-    tags: [meta, skills, discovery, search, clawhub, openclaw, hermes-agent, before-create]
+  iskra:
+    tags: [meta, skills, discovery, search, clawhub, openclaw, iskra-agent, before-create]
     category: system-administration
-    related_skills: [hermes-agent, dynamic-memory]
+    related_skills: [iskra-agent, dynamic-memory]
 ---
 
 # Skill Discovery: Search Before Creating
@@ -40,41 +40,41 @@ Soft triggers (worth a quick scan):
 
 ### 1. Local first — both skills folders
 
-Before going online, exhaust the local copy. Hermes ships skills from two places and you always have both:
+Before going online, exhaust the local copy. Iskra ships skills from two places and you always have both:
 
 ```bash
 # Active user skills (may include plugin-provided skills)
-ls ~/.hermes/skills/
+ls ~/.iskra/skills/
 
-# Built-in skills bundled with the hermes-agent repo
-ls ~/.hermes/hermes-agent/skills/
+# Built-in skills bundled with the iskra-agent repo
+ls ~/.iskra/iskra-agent/skills/
 
 # Optional add-ons shipped but disabled by default
-ls ~/.hermes/hermes-agent/optional-skills/
+ls ~/.iskra/iskra-agent/optional-skills/
 ```
 
 Then grep for the capability keyword:
 
 ```bash
 # Names match
-search_files(pattern="KEYWORD", target="files", path="~/.hermes")
+search_files(pattern="KEYWORD", target="files", path="~/.iskra")
 
 # SKILL.md content mentions it
-search_files(pattern="KEYWORD", target="content", path="~/.hermes", file_glob="SKILL.md")
+search_files(pattern="KEYWORD", target="content", path="~/.iskra", file_glob="SKILL.md")
 ```
 
 Use 2-4 synonyms. For "autobiography" try: `autobiograph`, `memoir`, `lifestory`, `life.story`, `biograph`, `personal.narrative`. For "video encoding" try: `ffmpeg`, `video`, `encode`, `transcode`, `av1`, `hevc`.
 
 **If a local skill exists → stop here. Use it.** Don't go online.
 
-### 2. Hermes-Agent upstream on GitHub
+### 2. Iskra-Agent upstream on GitHub
 
 The repo may have skills your local checkout doesn't. Tree-walk the repo with `git/trees?recursive=1` (unauthenticated, ~2k entries typical):
 
 ```python
 import urllib.request, json
 url = "https://api.github.com/repos/NousResearch/hermes-agent/git/trees/main?recursive=1"
-req = urllib.request.Request(url, headers={"User-Agent": "hermes-agent",
+req = urllib.request.Request(url, headers={"User-Agent": "iskra-agent",
                                           "Accept": "application/vnd.github+json"})
 data = json.loads(urllib.request.urlopen(req, timeout=10).read())
 paths = [it["path"] for it in data["tree"]]
@@ -148,8 +148,8 @@ After the ladder:
 | Situation | Action |
 |---|---|
 | Local skill exists | Use it. Link to it. Done. |
-| Upstream Hermes skill matches ≥70% | Copy/symlink it locally, adapt voice + examples |
-| OpenClaw / awesome-openclaw match | Fetch, evaluate, port to Hermes format (frontmatter + tool names) |
+| Upstream Iskra skill matches ≥70% | Copy/symlink it locally, adapt voice + examples |
+| OpenClaw / awesome-openclaw match | Fetch, evaluate, port to Iskra format (frontmatter + tool names) |
 | Partial match in any source | Cite it as inspiration in your new skill's "Related skills" section, but still create yours if the gap is real |
 | Zero matches across all 6 layers | Now (and only now) is creating your own justified. Document the search in your new SKILL.md "Why this skill exists" section |
 
@@ -162,9 +162,9 @@ Whenever you create a skill after a search, **append a comment block at the top 
 ```markdown
 <!--
 Search provenance (YYYY-MM-DD):
-- ~/.hermes/skills/ — no hit
-- ~/.hermes/hermes-agent/skills/ — no hit
-- ~/.hermes/hermes-agent/optional-skills/ — no hit
+- ~/.iskra/skills/ — no hit
+- ~/.iskra/iskra-agent/skills/ — no hit
+- ~/.iskra/iskra-agent/optional-skills/ — no hit
 - github.com/NousResearch/hermes-agent — no hit (tree API)
 - github.com/openclaw/clawhub — no hit (tree API)
 - github.com/VoltAgent/awesome-openclaw-skills — no hit (README grep)
@@ -184,8 +184,8 @@ Keep these handy in this skill so you don't re-discover them:
 
 | Source | URL | Auth? | Notes |
 |---|---|---|---|
-| Hermes-Agent repo tree | `https://api.github.com/repos/NousResearch/hermes-agent/git/trees/main?recursive=1` | No | Bundled skills + optional-skills/ |
-| Hermes-Agent raw file | `https://raw.githubusercontent.com/NousResearch/hermes-agent/main/<path>` | No | Fetch a specific SKILL.md |
+| Iskra-Agent repo tree | `https://api.github.com/repos/NousResearch/hermes-agent/git/trees/main?recursive=1` | No | Bundled skills + optional-skills/ |
+| Iskra-Agent raw file | `https://raw.githubusercontent.com/NousResearch/hermes-agent/main/<path>` | No | Fetch a specific SKILL.md |
 | OpenClaw ClawHub repo tree | `https://api.github.com/repos/openclaw/clawhub/git/trees/main?recursive=1` | No | Internal + published skills |
 | OpenClaw ClawHub live API | `https://clawhub.ai/api/skills?q=<query>` | No | Best-effort, often 404 |
 | Awesome-OpenClaw-Skills | `https://raw.githubusercontent.com/VoltAgent/awesome-openclaw-skills/main/README.md` | No | 134k curated README |
@@ -196,10 +196,10 @@ Local paths:
 
 | Path | What lives there |
 |---|---|
-| `~/.hermes/skills/` | Active user skills (loaded every session) |
-| `~/.hermes/hermes-agent/skills/` | Hermes-Agent bundled built-ins |
-| `~/.hermes/hermes-agent/optional-skills/` | Hermes-Agent optional add-ons (disabled by default) |
-| `~/.hermes/skills/autobiography/` | The autobiography skill (created 2026-09-10, see provenance) |
+| `~/.iskra/skills/` | Active user skills (loaded every session) |
+| `~/.iskra/iskra-agent/skills/` | Iskra-Agent bundled built-ins |
+| `~/.iskra/iskra-agent/optional-skills/` | Iskra-Agent optional add-ons (disabled by default) |
+| `~/.iskra/skills/autobiography/` | The autobiography skill (created 2026-09-10, see provenance) |
 
 ---
 
@@ -209,9 +209,9 @@ User: *"I want to write an autobiography so you have a skill for that"*
 
 I wrote the skill first, then the user asked me to verify it wasn't already published. Search ladder:
 
-1. `~/.hermes/skills/` — no hit (autobiograph/memoir/life.story/biograph all 0)
-2. `~/.hermes/hermes-agent/skills/` — no hit
-3. `~/.hermes/hermes-agent/optional-skills/` — no hit
+1. `~/.iskra/skills/` — no hit (autobiograph/memoir/life.story/biograph all 0)
+2. `~/.iskra/iskra-agent/skills/` — no hit
+3. `~/.iskra/iskra-agent/optional-skills/` — no hit
 4. NousResearch/hermes-agent GitHub tree — not queried (only local). **Gap: should have been checked before create.**
 5. openclaw/clawhub tree — 62 SKILL.md files, no match
 6. VoltAgent/awesome-openclaw-skills README (134k chars) — 0 keyword hits

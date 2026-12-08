@@ -21,12 +21,12 @@ const failures: Array<[string, string, string]> = [
   [
     'probe killed by the watchdog',
     'gateway-probe-indeterminate',
-    'Could not tell whether Hermes on this host can attach Desktop to its gateway (the probe was killed (exit 137)). Desktop did not start a private session instead. Check the SSH connection and retry.'
+    'Could not tell whether Iskra on this host can attach Desktop to its gateway (the probe was killed (exit 137)). Desktop did not start a private session instead. Check the SSH connection and retry.'
   ],
   [
     'probe timed out locally',
     'gateway-probe-indeterminate',
-    'Could not tell whether Hermes on this host can attach Desktop to its gateway (ssh timed out after 83000ms). Desktop did not start a private session instead. Check the SSH connection and retry.'
+    'Could not tell whether Iskra on this host can attach Desktop to its gateway (ssh timed out after 83000ms). Desktop did not start a private session instead. Check the SSH connection and retry.'
   ],
   ['gateway refused: authorization', 'gateway-attach-refused', 'gateway inaccessible: authorization'],
   ['gateway refused: runtime_protocol', 'gateway-attach-refused', 'gateway incompatible: runtime_protocol'],
@@ -46,7 +46,7 @@ describe('an SSH gateway attach failure', () => {
     expect(sshBootFailureHeadline(ssh, error.message, copy, error.kind)).toBe(error.message)
     expect(readableError(error, copy.sshErrUnknown).message).toBe(error.message)
     // main's boot/connect wrapper carries the kind as `sshError`, and IPC wraps the message.
-    const wrapped = Object.assign(new Error(`Error invoking remote method 'hermes:connection-config:apply': Error: ${error.message}`), { sshError: kind })
+    const wrapped = Object.assign(new Error(`Error invoking remote method 'iskra:connection-config:apply': Error: ${error.message}`), { sshError: kind })
 
     expect(readableError(wrapped, copy.sshErrUnknown).message).toBe(error.message)
   })
@@ -59,7 +59,7 @@ describe('an SSH gateway attach failure', () => {
 
   it.each(failures)('%s: survives the invoke() rejection with its kind and its whole message', (_label, kind, reason) => {
     const error = attachFailure(kind, reason)
-    const received = throughInvoke('hermes:connection', sshGatewayAttachIpcError(error))
+    const received = throughInvoke('iskra:connection', sshGatewayAttachIpcError(error))
 
     expect(Object.keys(received)).toEqual([])
     expect(readableError(received, copy.sshErrUnknown)).toEqual({ message: error.message, category: 'other' })
@@ -88,7 +88,7 @@ describe('an SSH gateway attach failure', () => {
     failDesktopBoot(error.message)
     expect($desktopBoot.get().errorKind).toBe('gateway-probe-indeterminate')
 
-    failDesktopBoot('Timed out connecting to Hermes backend')
+    failDesktopBoot('Timed out connecting to Iskra backend')
     expect($desktopBoot.get().errorKind ?? null).toBeNull()
   })
 })

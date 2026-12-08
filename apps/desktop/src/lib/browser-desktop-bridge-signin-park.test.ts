@@ -10,10 +10,10 @@ import { clearWebappSession } from '@/test/webapp-session'
 import { installBrowserDesktopBridge } from './browser-desktop-bridge'
 
 type RelayWindow = Window & {
-  __HERMES_AUTH_REQUIRED__?: boolean
-  __HERMES_BASE_PATH__?: string
-  __HERMES_UI_SURFACE__?: string
-  hermesDesktop?: Window['hermesDesktop']
+  __ISKRA_AUTH_REQUIRED__?: boolean
+  __ISKRA_BASE_PATH__?: string
+  __ISKRA_UI_SURFACE__?: string
+  iskraDesktop?: Window['iskraDesktop']
 }
 
 const win = window as unknown as RelayWindow
@@ -44,13 +44,13 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' }, status })
 
 function install() {
-  win.__HERMES_AUTH_REQUIRED__ = true
-  win.__HERMES_BASE_PATH__ = '/hermes'
-  win.__HERMES_UI_SURFACE__ = 'webapp'
+  win.__ISKRA_AUTH_REQUIRED__ = true
+  win.__ISKRA_BASE_PATH__ = '/iskra'
+  win.__ISKRA_UI_SURFACE__ = 'webapp'
 
   expect(installBrowserDesktopBridge()).toBe(true)
 
-  return win.hermesDesktop!
+  return win.iskraDesktop!
 }
 
 beforeEach(() => {
@@ -58,11 +58,11 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  delete win.__HERMES_AUTH_REQUIRED__
-  delete win.__HERMES_BASE_PATH__
-  delete win.__HERMES_UI_SURFACE__
+  delete win.__ISKRA_AUTH_REQUIRED__
+  delete win.__ISKRA_BASE_PATH__
+  delete win.__ISKRA_UI_SURFACE__
   clearWebappSession()
-  Reflect.deleteProperty(win, 'hermesDesktop')
+  Reflect.deleteProperty(win, 'iskraDesktop')
   window.localStorage.clear()
   $connection.set(null)
   vi.unstubAllGlobals()
@@ -76,11 +76,11 @@ it('asks a re-pointed connection again in the background after its old target re
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: URL) => {
-      if (url.pathname === '/hermes/api/gateway-connections') {
+      if (url.pathname === '/iskra/api/gateway-connections') {
         return json(registryWith([row]))
       }
 
-      if (url.pathname === '/hermes/api/relay/owl-edit/api/profiles') {
+      if (url.pathname === '/iskra/api/relay/owl-edit/api/profiles') {
         polls.push(url.pathname)
 
         return refuses

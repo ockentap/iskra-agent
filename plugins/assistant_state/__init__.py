@@ -1,6 +1,6 @@
 """assistant-state: curated goals/todos/reminders + autonomous update tool.
 
-Prototype for the Hermes proactive-assistant loop. The hard part (per design) is
+Prototype for the Iskra proactive-assistant loop. The hard part (per design) is
 not injection but the agent reliably reasoning about WHEN to update the list,
 WHEN to create a cron reminder, and HOW to deliver it — without being told. The
 system-prompt section below carries those triggers; the tool persists updates and
@@ -23,10 +23,10 @@ _BUCKET = {"goal": "goals", "todo": "todos", "reminder": "reminders"}
 
 def _store_path() -> Path:
     try:
-        from hermes_constants import get_hermes_home
-        home = Path(get_hermes_home())
+        from iskra_constants import get_iskra_home
+        home = Path(get_iskra_home())
     except Exception:
-        home = Path.home() / ".hermes"
+        home = Path.home() / ".iskra"
     return home / "assistant_state.json"
 
 
@@ -207,8 +207,8 @@ def _schedule_reminder_cron(entry: dict) -> Optional[str]:
             origin = None
         message = "\u23f0 Don't forget: " + entry.get("text", "")
         # cron 'script' must be a file under <home>/scripts/, not a command line.
-        from hermes_constants import get_hermes_home
-        scripts_dir = Path(get_hermes_home()) / "scripts"
+        from iskra_constants import get_iskra_home
+        scripts_dir = Path(get_iskra_home()) / "scripts"
         scripts_dir.mkdir(parents=True, exist_ok=True)
         fname = f"assistant_reminder_{entry.get('id', uuid.uuid4().hex[:6])}.sh"
         spath = scripts_dir / fname
@@ -261,8 +261,8 @@ def _post_llm_hook(session_id=None, user_message=None, assistant_response=None, 
         if _ctx is None or not _has_signal(user_message or ""):
             return
         try:
-            import hermes_time
-            now_iso = hermes_time.now().strftime("%Y-%m-%dT%H:%M:%S (%A)")
+            import iskra_time
+            now_iso = iskra_time.now().strftime("%Y-%m-%dT%H:%M:%S (%A)")
         except Exception:
             now_iso = time.strftime("%Y-%m-%dT%H:%M:%S (%A)")
         excerpt = (f"CURRENT DATETIME: {now_iso}\nUSER: {user_message}\n"

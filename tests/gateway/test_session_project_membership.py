@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import projects_db
-from hermes_constants import get_hermes_home
+from iskra_cli import projects_db
+from iskra_constants import get_iskra_home
 from persistence.core.errors import AuthorityRefusal
 from tests.fixtures.storage_seed import seed_messages, seed_session
 
@@ -365,15 +365,15 @@ class TestHttpSessionProjectMembership:
     and enforce active-project validation with HTTP 422."""
 
     @pytest.fixture(autouse=True)
-    def _setup_client(self, _isolate_hermes_home):
+    def _setup_client(self, _isolate_iskra_home):
         try:
             from starlette.testclient import TestClient
         except ImportError:
             pytest.skip("fastapi/starlette not installed")
 
-        from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+        from iskra_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 
-        self.home = get_hermes_home()
+        self.home = get_iskra_home()
         self.auth_client = TestClient(app)
         self.auth_client.headers[_SESSION_HEADER_NAME] = _SESSION_TOKEN
 

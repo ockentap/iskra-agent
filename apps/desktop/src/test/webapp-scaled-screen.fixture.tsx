@@ -2,21 +2,21 @@ import '@/app/redesign/tokens/index.css'
 import '@/styles.css'
 import '@/app/redesign/portal-shell.css'
 
-import { host } from '@hermes/plugin-sdk'
+import { host } from '@iskra/plugin-sdk'
 import { createRoot } from 'react-dom/client'
 
 import { I18nProvider } from '@/i18n/context'
 import { createBrowserZoom } from '@/lib/browser-zoom'
-import { type DisplayStatus, viewerHash } from '@/plugins/hermes-bots/screen-connection'
-import { BotScreenPane } from '@/plugins/hermes-bots/screen-pane'
-import { $screenState } from '@/plugins/hermes-bots/screen-state'
+import { type DisplayStatus, viewerHash } from '@/plugins/iskra-bots/screen-connection'
+import { BotScreenPane } from '@/plugins/iskra-bots/screen-pane'
+import { $screenState } from '@/plugins/iskra-bots/screen-state'
 import { ThemeProvider } from '@/themes/context'
 
 const VIEWER_ID = 'scaled-screen-e2e-viewer'
 
 localStorage.clear()
-localStorage.setItem('hermes-desktop-mode-v1', 'dark')
-localStorage.setItem('hermes-desktop-theme-v2', 'portal')
+localStorage.setItem('iskra-desktop-mode-v1', 'dark')
+localStorage.setItem('iskra-desktop-theme-v2', 'portal')
 
 document.documentElement.dataset.shell = 'portal'
 document.documentElement.classList.add('dark')
@@ -46,7 +46,7 @@ const baseStatus = async (): Promise<DisplayStatus> => {
     missing: [],
     pid: 4242,
     profile: 'default',
-    profile_key: '/synthetic/agent/.hermes',
+    profile_key: '/synthetic/agent/.iskra',
     running: true,
     socket: '/synthetic/runtime/rfb.sock',
     supported: true
@@ -68,7 +68,7 @@ host.requestProfile = (async (_route, method) => {
 }) as typeof host.requestProfile
 
 Object.assign(window, {
-  hermesDesktop: {
+  iskraDesktop: {
     getConnection: async () => ({
       httpUrl: `http://127.0.0.1:${rfbPort}`,
       wsUrl: `ws://127.0.0.1:${rfbPort}/api/ws`

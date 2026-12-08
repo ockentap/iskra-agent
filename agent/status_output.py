@@ -31,7 +31,7 @@ def deliver_kept_startup_notices(agent) -> None:
     warn_dependency_blocked_plugins(say=(lambda message: agent._emit_startup_warning(message)) if watched else None)
     if not watched:
         return
-    from hermes_cli.left_core_migration import claim_kept_notices
+    from iskra_cli.left_core_migration import claim_kept_notices
     for message in claim_kept_notices():
         agent._emit_startup_warning(message)
 
@@ -53,7 +53,7 @@ class StatusOutputMixin:
 
     def _vprint(self, *args, force: bool = False, diagnostic: bool = False, **kwargs):
         """Verbose print — suppressed while tokens are streaming (allowed during tool execution) and after
-        the main response; ``force=True`` bypasses both. ``suppress_status_output`` (``hermes chat -q``) wins."""
+        the main response; ``force=True`` bypasses both. ``suppress_status_output`` (``iskra chat -q``) wins."""
         if getattr(self, "suppress_status_output", False):
             return
         if diagnostic and not self._warning_presentation_enabled():
@@ -75,7 +75,7 @@ class StatusOutputMixin:
         """True when quiet-mode tool summaries should print directly (CLI, no callback owns rendering);
         ``suppress_status_output`` always wins so ``[tool]``/``[done]`` never land in captured stdout.
 
-        ``suppress_status_output`` (the strict machine-readable mode used by ``hermes chat -Q``) always
+        ``suppress_status_output`` (the strict machine-readable mode used by ``iskra chat -Q``) always
         wins: those flows neutralize the rendering callbacks, and without this gate the "no callback owns
         rendering" fallback would print ``[tool]``/``[done]`` spinner lines into the captured stdout it
         exists to keep clean (#93220).
@@ -130,7 +130,7 @@ class StatusOutputMixin:
 
     def _emit_startup_warning(self, message: str) -> None:
         """A warning raised during ``__init__`` that the user must see (e.g. a memory provider that
-        could not be recovered). The CLI prints it; a CLI session the gateway hosts (``hermes chat``) has
+        could not be recovered). The CLI prints it; a CLI session the gateway hosts (``iskra chat``) has
         no viewer sink until its first turn wires one, so the line waits for that turn. Other drivers get
         a sticky warn ``AgentNotice``: Desktop renders notices but no warn-kind ``status.update``, and the
         messaging gateway wires its callbacks per turn, after init, so a notice raised before then waits

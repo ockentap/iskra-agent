@@ -31,7 +31,7 @@ def _selection_readers(config_path: Path):
     backend; a file deployment never asks whether this is PM's runtime (the selector is all it needs)."""
     import os
 
-    from hermes_cli import config_backend
+    from iskra_cli import config_backend
 
     if os.environ.get(config_backend.BACKEND_ENV, "").strip().lower() in ("", "file"):
         return config_backend.config_version, config_backend.read_config_doc, True
@@ -129,10 +129,10 @@ def _enabled_from_config(config: dict[str, Any], plugins_dir: Optional[Path] = N
     order. Each entry is resolved to the installed trees discovery loads for it and the dir it names by path in
     *plugins_dir* (``plugin_identity.path_tree``: a manifest-less or staged tree, the home's own ``<entry>``
     before a core-era key's catalog dir), and each tree is kept unless ``plugins.disabled`` names it: all by the
-    loader's own rule (``hermes_cli.plugin_identity``), so a fork, a nested copy or a core-era key gets the
+    loader's own rule (``iskra_cli.plugin_identity``), so a fork, a nested copy or a core-era key gets the
     verdict the loader gives it. ``tree`` is ``None`` for an entry nothing in *plugins_dir* answers to (a bundled
     plugin): the caller resolves it (``pm.workspace.selected_plugin_dir``), judged by the identity its name gives."""
-    from hermes_cli.plugin_identity import installed_trees, path_tree, plugin_identity, plugin_listed
+    from iskra_cli.plugin_identity import installed_trees, path_tree, plugin_identity, plugin_listed
     plugins_cfg = config.get("plugins")
     if not isinstance(plugins_cfg, dict):
         return []
@@ -150,7 +150,7 @@ def _enabled_from_config(config: dict[str, Any], plugins_dir: Optional[Path] = N
         by_path = path_tree(plugins_dir, name, trees) if plugins_dir is not None else None
         hits += [by_path] if by_path is not None else []
         if not hits:
-            from hermes_cli.left_core_migration import legacy_plugin_alias
+            from iskra_cli.left_core_migration import legacy_plugin_alias
             if not plugin_listed(plugin_identity(legacy_plugin_alias(name) or name, name), disabled):
                 out.append((name, None))
             continue
@@ -174,11 +174,11 @@ def dependency_homes() -> list[Path]:
     """Every home whose selection feeds the shared venv: the default home plus each LIVE profile.
     Enumerates the complete union or refuses; a partial scan cannot remove members.
 
-    Live means what ``hermes profile`` lists (hermes_constants): a valid id carrying an identity
+    Live means what ``iskra profile`` lists (iskra_constants): a valid id carrying an identity
     marker and no tombstone. Staging dirs (``.work.staging-*``), deleted profiles and stray
     marker-less dirs must not put plugins into the shared environment.
     """
-    from hermes_constants import PROFILE_ID_RE, named_profile_is_live
+    from iskra_constants import PROFILE_ID_RE, named_profile_is_live
     from pm.environments import dependency_home_root
 
     homes = [dependency_home_root()]
@@ -214,7 +214,7 @@ def enabled_selection(*, proposed_home=None, enabled=None, disabled=None, instal
     plugins.enabled — without this, a provider's dep plugin never joins
     the union. Admission refuses a conflicting candidate without changing
     the active environment or disabling an existing provider."""
-    from hermes_cli.plugin_identity import one_bundled_walk
+    from iskra_cli.plugin_identity import one_bundled_walk
     out: dict[Path, list[tuple[str, Optional[Path]]]] = {}
     homes = dependency_homes()
     with one_bundled_walk():  # every home's flat trees are judged against one walk of the bundled dir

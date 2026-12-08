@@ -1,7 +1,7 @@
-import type { ShellExecResponse } from '@hermes/shared/gateway-types'
-import { hasInterpolation, INTERPOLATION_RE } from '@hermes/shared/interpolation'
-import { looksLikeSlashCommand, parseSlashCommand } from '@hermes/shared/slash'
-import { completionToApplyOnSubmit } from '@hermes/shared/slash-input'
+import type { ShellExecResponse } from '@iskra/shared/gateway-types'
+import { hasInterpolation, INTERPOLATION_RE } from '@iskra/shared/interpolation'
+import { looksLikeSlashCommand, parseSlashCommand } from '@iskra/shared/slash'
+import { completionToApplyOnSubmit } from '@iskra/shared/slash-input'
 import { type MutableRefObject, useCallback, useEffect, useRef } from 'react'
 
 import { TYPING_IDLE_MS } from '../config/timing.js'

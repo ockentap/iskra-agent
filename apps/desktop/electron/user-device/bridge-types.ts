@@ -1,4 +1,4 @@
-// window.hermesDesktop.userDevice: the preload surface over hermes:user-device:*.
+// window.iskraDesktop.userDevice: the preload surface over iskra:user-device:*.
 import type {
   DeviceAuthorizeRequestParams,
   DeviceAuthorizeResult,

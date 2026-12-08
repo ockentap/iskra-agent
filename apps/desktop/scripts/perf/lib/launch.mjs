@@ -5,9 +5,9 @@
 // the measurement that the single-instance lock used to prevent:
 //   · its own --user-data-dir  → its own Electron single-instance lock, so it
 //     never collides with (or steals focus from) the user's running `hgui`.
-//   · its own HERMES_HOME      → its own backend + sessions, no shared state.
+//   · its own ISKRA_HOME      → its own backend + sessions, no shared state.
 //   · its own --remote-debugging-port → a private CDP endpoint.
-//   · HERMES_DESKTOP_BOOT_FAKE=1 → deterministic boot overlay.
+//   · ISKRA_DESKTOP_BOOT_FAKE=1 → deterministic boot overlay.
 // The synthetic scenarios drive `$messages` directly, so no LLM credits are
 // spent regardless of the isolated backend.
 
@@ -142,7 +142,7 @@ function selectLaunchArgs(args, env) {
 
   let electronFlags = []
   try {
-    electronFlags = readDesktopLaunchConfig(readFileSync(join(env.HERMES_HOME, 'config.yaml'), 'utf8')).electronFlags
+    electronFlags = readDesktopLaunchConfig(readFileSync(join(env.ISKRA_HOME, 'config.yaml'), 'utf8')).electronFlags
   } catch {
     // An unseeded home may not yet have a config.
   }
@@ -164,7 +164,7 @@ export async function startIsolatedInstance({
   devPort = 5174,
   prod = false,
   coldStart = false,
-  hermesHome,
+  iskraHome,
   userDataDir,
   seedConfig = true,
   settleMs = 2500,
@@ -180,12 +180,12 @@ export async function startIsolatedInstance({
     return dir
   }
 
-  const home = hermesHome ?? mkTemp('hermes-perf-home-')
-  const userData = userDataDir ?? mkTemp('hermes-perf-ud-')
+  const home = iskraHome ?? mkTemp('iskra-perf-home-')
+  const userData = userDataDir ?? mkTemp('iskra-perf-ud-')
   const devUrl = prod ? null : `http://127.0.0.1:${devPort}`
 
-  if (seedConfig && !hermesHome) {
-    seedConfigFrom(join(homedir(), '.hermes'), home, resolve(DESKTOP_DIR, '..', '..'))
+  if (seedConfig && !iskraHome) {
+    seedConfigFrom(join(homedir(), '.iskra'), home, resolve(DESKTOP_DIR, '..', '..'))
   }
 
   const teardown = () => {
@@ -226,25 +226,25 @@ export async function startIsolatedInstance({
     }
 
     // Isolated Electron: own --user-data-dir (single-instance lock scope) + own
-    // HERMES_HOME (backend + sessions). No DEV_SERVER env in prod → dist load.
+    // ISKRA_HOME (backend + sessions). No DEV_SERVER env in prod → dist load.
     const electronBin = require('electron')
-    // NB: do NOT set HERMES_DESKTOP_BOOT_FAKE here — it injects artificial
+    // NB: do NOT set ISKRA_DESKTOP_BOOT_FAKE here — it injects artificial
     // per-phase sleeps into the boot overlay, which inflates cold-start timing
     // (and adds pointless startup latency to the steady-state runs). We want the
     // real boot sequence.
     const env = {
       ...process.env,
-      HERMES_HOME: home,
+      ISKRA_HOME: home,
       // The app's dev-CDP resolver (electron/dev-cdp.ts) appends its own
       // remote-debugging-port switch AFTER argv, so on a non-default --port the
       // Chromium flag below loses and the instance binds 9222 anyway. The env
       // override is the supported knob — set it so --port actually wins.
-      HERMES_DESKTOP_CDP_PORT: String(port),
+      ISKRA_DESKTOP_CDP_PORT: String(port),
       XCURSOR_SIZE: '24'
     }
 
     if (devUrl) {
-      env.HERMES_DESKTOP_DEV_SERVER = devUrl
+      env.ISKRA_DESKTOP_DEV_SERVER = devUrl
     }
 
     const spawnAt = Date.now()
@@ -342,9 +342,9 @@ export async function coldStartSamples({ runs = 3, port = 9222, devPort = 5174, 
   if (warm) {
     // Shared profile across runs: run 0 warms the V8 code cache (discarded),
     // runs 1..N are the representative warm samples.
-    const home = mkdtempSync(join(tmpdir(), 'hermes-perf-cold-home-'))
-    const userDataDir = mkdtempSync(join(tmpdir(), 'hermes-perf-cold-ud-'))
-    seedConfigFrom(join(homedir(), '.hermes'), home, resolve(DESKTOP_DIR, '..', '..'))
+    const home = mkdtempSync(join(tmpdir(), 'iskra-perf-cold-home-'))
+    const userDataDir = mkdtempSync(join(tmpdir(), 'iskra-perf-cold-ud-'))
+    seedConfigFrom(join(homedir(), '.iskra'), home, resolve(DESKTOP_DIR, '..', '..'))
 
     try {
       for (let i = 0; i <= runs; i++) {
@@ -353,7 +353,7 @@ export async function coldStartSamples({ runs = 3, port = 9222, devPort = 5174, 
           devPort: devPort + i,
           prod,
           coldStart: true,
-          hermesHome: home,
+          iskraHome: home,
           userDataDir,
           seedConfig: false
         })

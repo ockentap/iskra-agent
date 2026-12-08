@@ -12,27 +12,27 @@ import time
 from typing import Callable, Iterable
 
 from terminal_backends.environment_session_env import _SHELL_ENV_NAME_RE
-from terminal_backends.local_env_policy import _is_hermes_internal_secret, _is_provider_env_blocklisted
+from terminal_backends.local_env_policy import _is_iskra_internal_secret, _is_provider_env_blocklisted
 
 logger = logging.getLogger(__name__)
 
 
-def load_hermes_env_vars() -> dict[str, str]:
-    """``~/.hermes/.env`` values, or ``{}`` — a broken .env must not fail command execution."""
+def load_iskra_env_vars() -> dict[str, str]:
+    """``~/.iskra/.env`` values, or ``{}`` — a broken .env must not fail command execution."""
     try:
-        from hermes_cli.config import load_env
+        from iskra_cli.config import load_env
         return load_env() or {}
     except Exception:
         return {}
 
 
 def resolve_passthrough_env(explicit_forward: Iterable[str] = (),
-                            hermes_env_loader: Callable[[], dict[str, str]] = load_hermes_env_vars,
+                            iskra_env_loader: Callable[[], dict[str, str]] = load_iskra_env_vars,
                             ) -> tuple[dict[str, str], set[str]]:
     """Values to forward into a remote shell plus the scoped names that must be unset there.
 
     Implicit passthrough (skill ``required_environment_variables`` + ``terminal.env_passthrough``)
-    is filtered through the Hermes provider-credential blocklist and the dynamic internal-secret
+    is filtered through the Iskra provider-credential blocklist and the dynamic internal-secret
     check; ``explicit_forward`` entries (docker_forward_env) are an operator opt-in that bypasses
     both. Each value is the routed profile's secret when multiplex is active; a name the active
     scope lacks is returned in the unset set so a shared sandbox cannot leak another profile's
@@ -49,14 +49,14 @@ def resolve_passthrough_env(explicit_forward: Iterable[str] = (),
         passthrough_keys = set(get_all_passthrough())
     except Exception:
         pass
-    implicit_forward = {k for k in passthrough_keys if not _is_hermes_internal_secret(k)}
+    implicit_forward = {k for k in passthrough_keys if not _is_iskra_internal_secret(k)}
     forward_keys = set(explicit_forward) | {
         k for k in implicit_forward if not _is_provider_env_blocklisted(k)}
-    hermes_env = hermes_env_loader() if forward_keys else {}
+    iskra_env = iskra_env_loader() if forward_keys else {}
     exec_env: dict[str, str] = {}
     unset_names: set[str] = set()
     for key in sorted(forward_keys):
-        value = os.getenv(key) or hermes_env.get(key)
+        value = os.getenv(key) or iskra_env.get(key)
         if resolve_passthrough_value is not None:
             value = resolve_passthrough_value(key, value)
         if value is not None:
@@ -108,7 +108,7 @@ def record_exec_group(cmd_string: str, pidfile: str) -> str:
     q = shlex.quote(pidfile)
     return (f"{{ echo $$ > {q}; }} 2>/dev/null\n"
             f"if [ -e {q}.stop ]; then rm -f {q} {q}.stop; exit 130; fi\n(\n{cmd_string}\n)\n"
-            f"__hermes_exec_rc=$?\nrm -f {q}\nexit $__hermes_exec_rc")
+            f"__iskra_exec_rc=$?\nrm -f {q}\nexit $__iskra_exec_rc")
 
 
 def exec_group_kill_script(pidfile: str) -> str:
@@ -160,7 +160,7 @@ def launch_remote_kill(argv: list[str], *, timeout: float = REMOTE_KILL_TIMEOUT_
             with contextlib.suppress(OSError, subprocess.SubprocessError):
                 proc.wait(timeout=1)
 
-    threading.Thread(target=_reap, name=f"hermes-{label}", daemon=True).start()
+    threading.Thread(target=_reap, name=f"iskra-{label}", daemon=True).start()
     return proc
 
 

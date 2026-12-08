@@ -1,1 +1,1 @@
-# Hermes plugins package
+# Iskra plugins package

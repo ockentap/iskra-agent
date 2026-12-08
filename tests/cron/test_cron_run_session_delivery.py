@@ -12,7 +12,7 @@ import pytest
 from cron import executions, jobs, scheduler, scheduler_authority
 from gateway.config import GatewayConfig, Platform, PlatformConfig
 from gateway.platforms.base import SendResult
-from hermes_cli import gateway_client
+from iskra_cli import gateway_client
 
 
 def _peer(monkeypatch, call):

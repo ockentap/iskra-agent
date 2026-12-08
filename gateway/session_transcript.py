@@ -216,9 +216,9 @@ class SessionTranscriptMixin:
             if _spool_dropped(session_id, dropped) is None:
                 logger.warning("pending fallback failed for replaced state.db transcript on %s", session_id)
         try:
-            from hermes_constants import get_hermes_home
+            from iskra_constants import get_iskra_home
             from session_rescue import divert_session_transcript_jsonl
-            divert_session_transcript_jsonl(session_id, remaining, sessions_dir=get_hermes_home() / "sessions")
+            divert_session_transcript_jsonl(session_id, remaining, sessions_dir=get_iskra_home() / "sessions")
         except Exception:
             logger.warning(
                 "JSONL divert failed for replaced state.db transcript on %s", session_id,

@@ -1,2 +1,2 @@
 lease-logic
-# Lease Logic Technologies (lease-logic) — hermes-agent contributor
+# Lease Logic Technologies (lease-logic) — iskra-agent contributor

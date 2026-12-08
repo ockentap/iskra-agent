@@ -8202,8 +8202,8 @@
     },
     "session_id": "wire-snapshot",
     "tags": [
-     "product=hermes-agent",
-     "client=hermes-client-v<VERSION>",
+     "product=iskra-agent",
+     "client=iskra-client-v<VERSION>",
      "conversation=wire-snapshot"
     ]
    },
@@ -8300,8 +8300,8 @@
    "extra_body": {
     "session_id": "wire-snapshot",
     "tags": [
-     "product=hermes-agent",
-     "client=hermes-client-v<VERSION>",
+     "product=iskra-agent",
+     "client=iskra-client-v<VERSION>",
      "conversation=wire-snapshot"
     ]
    },
@@ -8401,8 +8401,8 @@
     },
     "session_id": "wire-snapshot",
     "tags": [
-     "product=hermes-agent",
-     "client=hermes-client-v<VERSION>",
+     "product=iskra-agent",
+     "client=iskra-client-v<VERSION>",
      "conversation=wire-snapshot"
     ]
    },

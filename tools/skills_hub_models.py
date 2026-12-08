@@ -11,7 +11,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Union
 from urllib.parse import unquote, urlsplit
 
 import httpx
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 logger = logging.getLogger("tools.skills_hub")
 
@@ -185,11 +185,11 @@ def _parse_frontmatter(content: str) -> dict:
         return {}
 
 
-def _hermes_tags(fm: dict) -> Any:
-    """``metadata.hermes.tags`` from parsed frontmatter, or ``[]`` (unvalidated type)."""
+def _iskra_tags(fm: dict) -> Any:
+    """``metadata.iskra.tags`` from parsed frontmatter, or ``[]`` (unvalidated type)."""
     metadata = fm.get("metadata", {})
-    hermes_meta = metadata.get("hermes", {}) if isinstance(metadata, dict) else None
-    return hermes_meta.get("tags", []) if isinstance(hermes_meta, dict) else []
+    iskra_meta = metadata.get("iskra", {}) if isinstance(metadata, dict) else None
+    return iskra_meta.get("tags", []) if isinstance(iskra_meta, dict) else []
 
 
 def source_url_for_bundle(bundle: SkillBundle) -> str:

@@ -11,7 +11,7 @@ Stop at the first step that answers the question.
    the user's message and grep the topic-file contents, ranked by hit count:
 
 ```bash
-cd "${HERMES_HOME:-$HOME/.hermes}/memories" && grep -ric "<noun>" \
+cd "${ISKRA_HOME:-$HOME/.iskra}/memories" && grep -ric "<noun>" \
   --exclude=memory-retrieval-order.md *.md | grep -v ':0$' | \
   sort -t: -k2 -rn | head -10
 ```

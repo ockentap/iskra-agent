@@ -12,7 +12,7 @@ export function preUpdateBackupEnabled(value: unknown): boolean {
   return typeof value !== 'string' || !DISABLED_BACKUP_MODES.has(value.trim().toLowerCase())
 }
 
-export interface HermesConfigRuntime {
+export interface IskraConfigRuntime {
   command?: string | null
   args?: string[]
   env?: NodeJS.ProcessEnv
@@ -20,8 +20,8 @@ export interface HermesConfigRuntime {
 }
 
 export async function readPreUpdateBackupEnabled(
-  runtime: HermesConfigRuntime | Promise<HermesConfigRuntime>,
-  hermesHome: string,
+  runtime: IskraConfigRuntime | Promise<IskraConfigRuntime>,
+  iskraHome: string,
   run = execFileAsync
 ): Promise<boolean> {
   try {
@@ -33,7 +33,7 @@ export async function readPreUpdateBackupEnabled(
 
     const result = await run(resolvedRuntime.command, resolvedRuntime.args, {
       encoding: 'utf8',
-      env: { ...process.env, ...resolvedRuntime.env, HERMES_HOME: hermesHome },
+      env: { ...process.env, ...resolvedRuntime.env, ISKRA_HOME: iskraHome },
       shell: Boolean(resolvedRuntime.shell),
       timeout: 15_000,
       windowsHide: true

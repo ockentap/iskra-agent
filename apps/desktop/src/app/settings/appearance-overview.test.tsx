@@ -14,7 +14,7 @@ import { ThemeProvider } from '@/themes/context'
 import { AppearanceOverview } from './appearance-overview'
 import { SETTING_IDS, settingElementId } from './settings-manifest'
 
-const STORAGE_KEY = 'hermes.desktop.chat-text-scale.v1'
+const STORAGE_KEY = 'iskra.desktop.chat-text-scale.v1'
 const CSS = readFileSync(resolve(process.cwd(), 'src/app/settings/appearance-overview.css'), 'utf8')
 const initialScale = $chatTextScale.get()
 const initialChoice = $shellChoice.get()

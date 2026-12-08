@@ -178,7 +178,7 @@ def _bypass_policy(params, *, private_secrets, client_local=False):
     block or shape the session; there is no default model to inherit, so one must be explicit."""
     import copy
     from gateway.session_policy import build_policy
-    from hermes_cli.config_defaults import DEFAULT_CONFIG
+    from iskra_cli.config_defaults import DEFAULT_CONFIG
     if not params.get('model'):
         raise AuthorityRefusal('invalid_params', field='model',
                                detail='a bypass launch has no profile to inherit a model from')
@@ -220,21 +220,21 @@ def profile_env_scope(home=None):
 
 def project_plugins_warning(policy):
     """The plain notice for a session whose client opted into project plugins (its forwarded
-    ``HERMES_ENABLE_PROJECT_PLUGINS``) in a folder that has some: the gateway never loads them."""
+    ``ISKRA_ENABLE_PROJECT_PLUGINS``) in a folder that has some: the gateway never loads them."""
     from pathlib import Path
     from utils import is_truthy_value
     # The client's folder is a path on this host only for a client the gateway proved local.
     env = policy.client_env() if policy is not None and not policy.client_env_remote else None
-    folder = Path(policy.cwd) / '.hermes' / 'plugins' if env else None
-    if not env or not is_truthy_value(env.get('HERMES_ENABLE_PROJECT_PLUGINS')) or not folder.is_dir():
+    folder = Path(policy.cwd) / '.iskra' / 'plugins' if env else None
+    if not env or not is_truthy_value(env.get('ISKRA_ENABLE_PROJECT_PLUGINS')) or not folder.is_dir():
         return None
     try:
         if not any(folder.iterdir()):
             return None
     except OSError:  # an unlistable folder skips the optional notice, never the session
         return None
-    return (f'project plugins in {folder} are not loaded: the gateway that runs Hermes sessions does not '
-            'load ./.hermes/plugins, so HERMES_ENABLE_PROJECT_PLUGINS has no effect here.')
+    return (f'project plugins in {folder} are not loaded: the gateway that runs Iskra sessions does not '
+            'load ./.iskra/plugins, so ISKRA_ENABLE_PROJECT_PLUGINS has no effect here.')
 
 
 def create_local_session(authority, actor, params, *, trusted_policy=None, trusted_secrets=None, skills_prompt=None,
@@ -344,7 +344,7 @@ def stage_local_session(authority, actor, params, *, trusted_policy=None, truste
                 sort_keys=True))
         marks = {LOCAL_DESKTOP_CHAT: True} if desktop_local and policy.source == 'gui' else {}
         if policy.model is None:
-            from hermes_cli.anon_auth import GUEST_MODEL
+            from iskra_cli.anon_auth import GUEST_MODEL
             # Owner-filled like the profile default, so the client's request (and its exact retry) stays as sent.
             entry_model = entry_default_model(params, config)
             policy = replace(policy, model=entry_model or _resolve_gateway_model(policy.config()) or None)
@@ -387,7 +387,7 @@ def stage_local_session(authority, actor, params, *, trusted_policy=None, truste
                 raise AuthorityRefusal('admission_conflict')
         return restore_local_session(authority, sid)
     if params.get('project_id'):
-        from hermes_cli.projects_db import is_active_project_id
+        from iskra_cli.projects_db import is_active_project_id
         if not is_active_project_id(store.scope.profile_dir, params['project_id']):
             raise AuthorityRefusal('invalid_project', field='project_id',
                                    detail=f"unknown or archived project: {params['project_id']}")
@@ -441,7 +441,7 @@ def _lazy_model(authority, policy):
             or str(policy.provider or '').strip().lower() not in {'', 'auto'}):
         return model
     from gateway.session_authorities import owner_scope
-    from hermes_cli.anon_auth import GUEST_MODEL, free_tier_route
+    from iskra_cli.anon_auth import GUEST_MODEL, free_tier_route
     with owner_scope(authority):
         return GUEST_MODEL if free_tier_route() else model
 
@@ -452,7 +452,7 @@ def _resolved_provider_identity(provider, requested_provider, base_url, model, *
         return ''
     if name.lower() != 'custom':
         return name
-    from hermes_cli.runtime_provider_custom import session_provider_identity
+    from iskra_cli.runtime_provider_custom import session_provider_identity
     return session_provider_identity(name, requested_provider, base_url, model, config=config)
 
 
@@ -548,7 +548,7 @@ def _resolve_session_effort_fields(
         api_mode = getattr(view, 'api_mode', None)
     elif policy is not None:
         from agent.fast_mode import parse_service_tier
-        from hermes_constants import resolve_reasoning_config
+        from iskra_constants import resolve_reasoning_config
         effective, next_model = policy.effective(authority, secrets=False)
         route = effective.get('model') or {}
         config = (None if tier_override is not None
@@ -569,7 +569,7 @@ def effort_fields(config, tier, model, provider, base_url, api_mode=None):
     """Session-info ``reasoning_effort`` / ``_wire`` / ``service_tier`` / ``fast`` for one resolved route."""
     from agent.fast_mode import STATIC_TIERS
     from agent.reasoning_effort import session_effort_wire
-    from hermes_cli.models import resolve_fast_mode_overrides
+    from iskra_cli.models import resolve_fast_mode_overrides
     tier = tier or ''
     effort = ''
     if isinstance(config, dict):
@@ -648,7 +648,7 @@ def local_session_info(authority, ref):
 
 
 def _classic_cli_fields(authority, ref, live, agent, policy):
-    """What main's HermesCLI read off itself for /status, the status bar and the exit summary: the
+    """What main's IskraCLI read off itself for /status, the status bar and the exit summary: the
     stored title, archived flag, and times, the session's yolo, api_mode, the loaded tool count and a
     masked credential hint (never the key). Lazy sessions report what is known without building an
     agent. ``archived`` is a JSON boolean (``bool(row.get("archived"))``), never SQLite ``1``:

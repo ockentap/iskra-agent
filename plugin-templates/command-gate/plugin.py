@@ -1,6 +1,6 @@
 """command-gate — ask before running gated shell commands.
 
-Hermes' built-in approval gate is bypassed once approvals are off (`/yolo`,
+Iskra' built-in approval gate is bypassed once approvals are off (`/yolo`,
 `approvals.mode: off`). This plugin is deliberately NOT bypassed by that: it
 blocks the tool call and only re-allows it after the user answers the question.
 

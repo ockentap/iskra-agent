@@ -48,7 +48,7 @@ class _Kernel:
         real_path = cgroup_cleanup.Path
         monkeypatch.setattr(cgroup_cleanup, "Path",
                             lambda p: self.self_cgroup if p == "/proc/self/cgroup" else real_path(p))
-        monkeypatch.setattr("hermes_cli.process_identity._live_boot_id", lambda: self.boot_id)
+        monkeypatch.setattr("iskra_cli.process_identity._live_boot_id", lambda: self.boot_id)
 
     def set(self, *, host: int | None, cgroup: int | None, cgroup_line: str = _CGROUP_V2) -> None:
         if host is not None:
@@ -300,10 +300,10 @@ def test_a_heartbeat_older_than_the_lifes_claim_makes_no_oom_claim(tmp_path: Pat
 def test_non_utf8_cgroup_path_still_records_the_unclean_exit(tmp_path: Path, kernel: _Kernel) -> None:
     kernel.set(host=7, cgroup=2)
     _died_with_heartbeat(tmp_path, sample_oom_kills())
-    kernel.self_cgroup.write_bytes(b"0::/system.slice/hermes-\xff.service\n")
+    kernel.self_cgroup.write_bytes(b"0::/system.slice/iskra-\xff.service\n")
     lifecycle_ledger._cgroup_v2_events_path.cache_clear()
 
-    assert cgroup_cleanup._own_cgroup_path() == "/system.slice/hermes-\udcff.service"
+    assert cgroup_cleanup._own_cgroup_path() == "/system.slice/iskra-\udcff.service"
     evidence = record_startup(home=tmp_path)
 
     assert evidence is not None

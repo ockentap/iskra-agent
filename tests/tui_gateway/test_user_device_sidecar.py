@@ -157,7 +157,7 @@ def test_a_chat_whose_desktop_declared_the_computer_never_moves_to_a_compute_wor
     from tui_gateway import server
     from tui_gateway.connection_capabilities import apply_client_capabilities
     from tui_gateway.transport import FanoutTransport
-    monkeypatch.delenv("HERMES_COMPUTE_HOST_CHILD", raising=False)
+    monkeypatch.delenv("ISKRA_COMPUTE_HOST_CHILD", raising=False)
     cfg = {"turn_isolation": True}
     desktop, viewer = _DesktopSocket(), _DesktopSocket()
     lazy = {"agent": None, "agent_ready": object()}

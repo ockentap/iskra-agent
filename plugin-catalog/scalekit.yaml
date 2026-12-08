@@ -3,7 +3,7 @@ title: Scalekit
 repo: https://github.com/scalekit-inc/hermes-tools
 sha: 35bfcedf59442377a930c4c3ed1c818ca425c11a
 description: >-
-  Call any Scalekit connector from Hermes: 500+ connectors and 20,000+ tools.
+  Call any Scalekit connector from Iskra: 500+ connectors and 20,000+ tools.
   Disclosure — HTTP calls go to the Scalekit environment URL you paste; the
   three Scalekit values are read with get_secret; one person id is stored at
   plugin-data/scalekit/identifier; the model can request an approval link, run
@@ -12,7 +12,7 @@ description: >-
 maintainer: scalekit-inc
 tier: community
 category: tools
-requires_hermes: ">=0.20.0"
+requires_iskra: ">=0.20.0"
 docs_url: https://github.com/scalekit-inc/hermes-tools#readme
 version: "0.1.0"
 image: https://raw.githubusercontent.com/scalekit-inc/hermes-tools/35bfcedf59442377a930c4c3ed1c818ca425c11a/screenshots/catalog-card.png

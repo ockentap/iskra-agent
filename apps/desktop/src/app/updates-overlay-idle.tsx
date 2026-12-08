@@ -122,7 +122,7 @@ function UpdateChangeList({
           href={notes.url}
           onClick={event => {
             event.preventDefault()
-            void window.hermesDesktop?.openExternal?.(event.currentTarget.href)
+            void window.iskraDesktop?.openExternal?.(event.currentTarget.href)
           }}
           rel="noreferrer"
           target="_blank"

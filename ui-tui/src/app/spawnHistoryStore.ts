@@ -1,5 +1,5 @@
-import type { SubagentStatus } from '@hermes/shared/gateway-events'
-import type { SpawnTreeLoadResponse } from '@hermes/shared/gateway-types'
+import type { SubagentStatus } from '@iskra/shared/gateway-events'
+import type { SpawnTreeLoadResponse } from '@iskra/shared/gateway-types'
 import { atom } from 'nanostores'
 
 import type { SubagentProgress } from '../types.js'

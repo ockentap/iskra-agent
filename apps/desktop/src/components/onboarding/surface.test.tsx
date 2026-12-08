@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { OverlayView } from '@/app/overlays/overlay-view'
-import type * as HermesApi from '@/hermes'
+import type * as IskraApi from '@/iskra'
 import { en } from '@/i18n/en'
 import { $desktopOnboarding, type DesktopOnboardingState, type OnboardingContext } from '@/store/onboarding'
 import { markOnboardingDecided } from '@/store/onboarding-presence'
@@ -13,8 +13,8 @@ import { makeOAuthProvider } from '@/test/oauth-provider'
 
 import { DesktopOnboardingOverlay } from '.'
 
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof HermesApi>()),
+vi.mock('@/iskra', async importOriginal => ({
+  ...(await importOriginal<typeof IskraApi>()),
   getGlobalModelOptions: async () => ({ providers: [] })
 }))
 

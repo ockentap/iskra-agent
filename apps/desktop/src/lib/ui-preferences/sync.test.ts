@@ -55,9 +55,9 @@ function memoryStore(initial: null | Record<string, string>) {
   return { bridge, external, snapshot, writes }
 }
 
-const DENSITY = 'hermes.desktop.sessionListDensity'
-const MODE = 'hermes-desktop-mode-v1'
-const DRAFT = 'hermes.desktop.composerQueue.v1'
+const DENSITY = 'iskra.desktop.sessionListDensity'
+const MODE = 'iskra-desktop-mode-v1'
+const DRAFT = 'iskra.desktop.composerQueue.v1'
 
 describe('machine UI preferences sync', () => {
   let stop: () => void = () => undefined
@@ -194,7 +194,7 @@ describe('machine UI preferences sync', () => {
 
   it('reads the store before the first write made on a host snapshot, retrying while it is unreachable', async () => {
     const store = memoryStore({ [DENSITY]: 'compact' })
-    window.localStorage.setItem('hermes:ui-preferences:generation', 'g1')
+    window.localStorage.setItem('iskra:ui-preferences:generation', 'g1')
     window.localStorage.setItem(DENSITY, 'compact')
     const read = vi.fn(store.bridge.read).mockRejectedValueOnce(new Error('offline'))
 

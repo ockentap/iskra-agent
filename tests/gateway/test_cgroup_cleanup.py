@@ -71,7 +71,7 @@ class TestLiveGatewayGuard:
         import gateway.status
 
         cgroup_path = "/some.slice/some-gateway.service"
-        gateway_cmdline = f"/opt/hermes/venv/bin/python -m hermes_cli.main gateway {verb}"
+        gateway_cmdline = f"/opt/hermes/venv/bin/python -m iskra_cli.main gateway {verb}"
         monkeypatch.setattr(
             cgroup_cleanup, "_read_cgroup_pids", lambda _p: [777, os.getpid()]
         )
@@ -115,7 +115,7 @@ class TestLiveGatewayGuard:
 
 class TestForegroundScopeSweep:
     """The ExecStopPost parity for foreground scopes (#70716): a SIGKILLed gateway
-    leaves its long-lived command in ``hermes-fg-<pid>-*.scope``, which neither the
+    leaves its long-lived command in ``iskra-fg-<pid>-*.scope``, which neither the
     unit's KillMode nor the cgroup reap reaches, and the next gateway has a new PID.
 
     The sweep enumerates those units and reads the PID out of each name, so it never
@@ -131,11 +131,11 @@ class TestForegroundScopeSweep:
         live = os.getpid()  # this test process: alive on purpose
         monkeypatch.setattr(gateway.status, "_pid_exists", lambda pid: pid == live)
         units = [
-            "hermes-fg-4242-c0ffee01.scope",  # a gateway that is gone: its command stops
-            f"hermes-fg-{live}-c0ffee02.scope",  # a live gateway: it keeps its command
-            "hermes-fg-4242-c0ffee03.scope",  # the dead gateway's second command
-            "hermes-fg-c0ffee04.scope",  # no PID in the name: never touched
-            "hermes-pty-99.scope",  # another scope family entirely
+            "iskra-fg-4242-c0ffee01.scope",  # a gateway that is gone: its command stops
+            f"iskra-fg-{live}-c0ffee02.scope",  # a live gateway: it keeps its command
+            "iskra-fg-4242-c0ffee03.scope",  # the dead gateway's second command
+            "iskra-fg-c0ffee04.scope",  # no PID in the name: never touched
+            "iskra-pty-99.scope",  # another scope family entirely
         ]
         # Real `systemctl --user list-units --plain --no-legend` rows: the parser keeps column 1.
         listing = "".join(f"{u} loaded active running Scope for a command\n" for u in units).encode()
@@ -154,8 +154,8 @@ class TestForegroundScopeSweep:
         # --no-block: on the restart path a stop job for a SIGTERM-ignoring escapee must not
         # spend the unit's TimeoutStopSec.
         assert stops == [
-            ["/usr/bin/systemctl", "--user", "--no-block", "stop", "hermes-fg-4242-c0ffee01.scope"],
-            ["/usr/bin/systemctl", "--user", "--no-block", "stop", "hermes-fg-4242-c0ffee03.scope"],
+            ["/usr/bin/systemctl", "--user", "--no-block", "stop", "iskra-fg-4242-c0ffee01.scope"],
+            ["/usr/bin/systemctl", "--user", "--no-block", "stop", "iskra-fg-4242-c0ffee03.scope"],
         ]
 
     def test_main_sweeps_only_after_a_permitted_reap(self, monkeypatch):

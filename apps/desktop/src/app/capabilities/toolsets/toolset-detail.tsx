@@ -1,11 +1,11 @@
-import { compactNumber } from '@hermes/shared'
+import { compactNumber } from '@iskra/shared'
 import { useNavigate } from 'react-router'
 
 import { Button } from '@/components/ui/button'
-import { type ProfileScope, profileScopeKey } from '@/hermes'
+import { type ProfileScope, profileScopeKey } from '@/iskra'
 import { useI18n } from '@/i18n'
 import { usePortalShell } from '@/store/shell-variant'
-import type { ToolsetInfo } from '@/types/hermes'
+import type { ToolsetInfo } from '@/types/iskra'
 
 import { ToolChip } from '../../master-detail'
 import { PanelPill } from '../../overlays/panel'

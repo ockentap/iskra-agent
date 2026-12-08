@@ -6,14 +6,14 @@ import json
 
 import pytest
 
-from hermes_constants import get_hermes_home
+from iskra_constants import get_iskra_home
 
 
 def _removed_provider_error(via_gateway: bool):
     from gateway.run import _resolve_runtime_agent_kwargs_for_provider
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from iskra_cli.runtime_provider import resolve_runtime_provider
 
-    home = get_hermes_home()
+    home = get_iskra_home()
     home.mkdir(parents=True, exist_ok=True)
     (home / "config.yaml").write_text(json.dumps({"model": {"provider": "openrouter", "default": "m"}}), encoding="utf-8")
     with pytest.raises(Exception) as caught:
@@ -50,7 +50,7 @@ def test_removed_provider_pin_is_a_provider_choice_not_a_rejected_key(platform_n
 
 def test_a_credential_failure_still_offers_the_key_fix():
     from gateway.config import Platform
-    from hermes_cli.auth import AuthError
+    from iskra_cli.auth import AuthError
 
     _, surface = _surface(AuthError("API key rejected", provider="openrouter", code="invalid_api_key"), Platform.LOCAL)
 

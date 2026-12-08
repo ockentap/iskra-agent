@@ -10,7 +10,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from hermes_cli import approvals_test
+from iskra_cli import approvals_test
 from approval import gate as approval
 from approval import context as approval_context
 from approval import smart as approval_smart
@@ -55,9 +55,9 @@ def gate(monkeypatch):
         parser_budget._scans.clear()
     monkeypatch.setattr(approval_context, "_get_approval_mode", lambda: mode["value"])
     monkeypatch.setattr(approval, "_YOLO_MODE_FROZEN", False)
-    monkeypatch.setenv("HERMES_INTERACTIVE", "1")
-    monkeypatch.setenv("HERMES_SESSION_KEY", SESSION)
-    for name in ("HERMES_GATEWAY_SESSION", "HERMES_EXEC_ASK", "HERMES_YOLO_MODE", "HERMES_CRON_SESSION"):
+    monkeypatch.setenv("ISKRA_INTERACTIVE", "1")
+    monkeypatch.setenv("ISKRA_SESSION_KEY", SESSION)
+    for name in ("ISKRA_GATEWAY_SESSION", "ISKRA_EXEC_ASK", "ISKRA_YOLO_MODE", "ISKRA_CRON_SESSION"):
         monkeypatch.delenv(name, raising=False)
     token = approval_context.set_current_session_key(SESSION)
     saved = set(approval._permanent_approved)
@@ -124,16 +124,16 @@ def test_yolo_and_off_refuse_an_unread_command(bypass, guard, gate, monkeypatch)
 @pytest.mark.parametrize("guard", [check_all_command_guards, check_dangerous_command])
 def test_cron_approve_mode_refuses_an_unread_command(guard, gate, monkeypatch, tmp_path):
     (tmp_path / "config.yaml").write_text("approvals:\n  cron_mode: approve\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_CRON_SESSION", "1")
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_CRON_SESSION", "1")
     result = guard(BEAR_PAD + "\nrm -rf build/", "local")
     assert result["approved"] is False and "no human is present" in result["message"]
     assert guard("rm -rf build/", "local")["approved"] is True
 
 
 def test_ask_mode_without_a_notifier_refuses_instead_of_parking(gate, monkeypatch):
-    monkeypatch.delenv("HERMES_INTERACTIVE", raising=False)
-    monkeypatch.setenv("HERMES_EXEC_ASK", "1")
+    monkeypatch.delenv("ISKRA_INTERACTIVE", raising=False)
+    monkeypatch.setenv("ISKRA_EXEC_ASK", "1")
     result = check_all_command_guards(GREP_PAD, "local")
     assert result["approved"] is False and result.get("status") != "pending_approval"
     assert "no human is present" in result["message"]

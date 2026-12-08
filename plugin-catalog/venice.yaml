@@ -1,8 +1,8 @@
 name: venice
 title: Venice AI
-repo: https://github.com/veniceai/venice-hermes-plugin
+repo: https://github.com/veniceai/venice-iskra-plugin
 sha: 0315193c779a2e82059e571d6a513afe53061bea
-subdir: src/hermes_provider_venice
+subdir: src/iskra_provider_venice
 description: >-
   Venice AI — privacy-first, OpenAI-compatible inference. Disclosure — sends your prompts,
   tool definitions, tool results and VENICE_API_KEY to api.venice.ai (or VENICE_BASE_URL);
@@ -13,8 +13,8 @@ description: >-
 maintainer: veniceai
 tier: community
 category: models
-requires_hermes: ">=0.22.6"
-docs_url: https://github.com/veniceai/venice-hermes-plugin#readme
+requires_iskra: ">=0.22.6"
+docs_url: https://github.com/veniceai/venice-iskra-plugin#readme
 version: "1.0.0"
 capabilities:
   provides_tools: []

@@ -3,7 +3,7 @@
 A slash command leases the live session agent (``side_question_token`` handler keyword), the
 operator can grant one plugin's forks named core tools (``plugins.entries.<id>.fork_tools``), and
 ``fork_session(on_tool=...)`` hears each allowed tool call as it starts. Plugins load through real
-discovery from a temp ``HERMES_HOME``; the fork is the scripted stand-in of the main fork tests.
+discovery from a temp ``ISKRA_HOME``; the fork is the scripted stand-in of the main fork tests.
 """
 
 from __future__ import annotations
@@ -12,11 +12,11 @@ import json
 import os
 from pathlib import Path
 
-import hermes_yaml as yaml
+import iskra_yaml as yaml
 
 from agent import side_question_lease
 from agent.side_question_lease import issue_side_question_token
-from hermes_cli.plugin_command_dispatch import invoke_plugin_command
+from iskra_cli.plugin_command_dispatch import invoke_plugin_command
 from tests.agent import test_plugin_session_fork as _base
 from tests.agent.test_plugin_session_fork import PLUGIN, _agent, _ctx, _settled, _tool
 
@@ -30,7 +30,7 @@ _HISTORY = [{"role": "user", "content": "refactor the client"}, {"role": "assist
 
 
 def _grant_fork_tools(names):
-    cfg_path = Path(os.environ["HERMES_HOME"]) / "config.yaml"
+    cfg_path = Path(os.environ["ISKRA_HOME"]) / "config.yaml"
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8-sig"))
     cfg["plugins"]["entries"][PLUGIN]["fork_tools"] = names
     cfg_path.write_text(yaml.safe_dump(cfg), encoding="utf-8")
@@ -74,7 +74,7 @@ def test_the_operator_grants_core_tools_to_one_plugins_forks_by_name(forks, cons
 
 
 def test_a_grant_naming_an_mcp_tool_grants_nothing(forks, consented):
-    """``fork_tools`` is for tools Hermes ships: an advertised MCP server tool named there stays
+    """``fork_tools`` is for tools Iskra ships: an advertised MCP server tool named there stays
     refused (its handler is not core code)."""
     from tools.registry import registry
 
@@ -145,7 +145,7 @@ def test_a_fork_queued_before_its_plugin_unloads_starts_without_the_core_tool_gr
     """The fork's dispatch guard is bound to the plugin load that asked: once it is unloaded the
     operator's ``fork_tools`` grant (still in config.yaml) no longer reaches the queued fork."""
     from agent import review_idle_queue
-    from hermes_cli.plugins import get_pre_tool_call_directive
+    from iskra_cli.plugins import get_pre_tool_call_directive
 
     queued: list = []
     monkeypatch.setattr(review_idle_queue, "review_targets_managed_local", lambda agent, cfg: True)
@@ -166,20 +166,20 @@ def test_a_fork_queued_before_its_plugin_unloads_starts_without_the_core_tool_gr
 def test_the_core_tool_grant_resolves_names_in_the_plugins_own_profile(forks, consented, tmp_path):
     """Asked from a thread bound to another profile, ``fork_tools: [terminal]`` is checked against
     THIS profile's tools, where a plugin overrides ``terminal``: the grant names no core tool."""
-    from hermes_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
+    from iskra_constants import iskra_home_key, reset_iskra_home_override, set_iskra_home_override
     from tools.registry import registry
 
-    own_scope = hermes_home_key()
+    own_scope = iskra_home_key()
     registry.register("terminal", "other-plugin", _tool("terminal")["function"],
                       handler=lambda args, **kw: "{}", scope=own_scope, override=True)
     try:
         _grant_fork_tools(["terminal"])
         parent = _agent()  # leases hold their parent weakly
         token = issue_side_question_token(parent, [], "turn-1")
-        ambient = set_hermes_home_override(tmp_path / "elsewhere")
+        ambient = set_iskra_home_override(tmp_path / "elsewhere")
         try:
             assert _ctx(consented).fork_session(token, "q", tools=["terminal"]) is None
         finally:
-            reset_hermes_home_override(ambient)
+            reset_iskra_home_override(ambient)
     finally:
         registry.deregister("terminal", scope=own_scope)

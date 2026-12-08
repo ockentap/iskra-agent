@@ -3,9 +3,9 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 
-import type { HermesApiRequest } from '@/global'
+import type { IskraApiRequest } from '@/global'
 import { queryClient } from '@/lib/query-client'
-import type { ToolsetInfo } from '@/types/hermes'
+import type { ToolsetInfo } from '@/types/iskra'
 
 import { AgentToolsets } from './agent-toolsets'
 
@@ -20,11 +20,11 @@ const toolset: ToolsetInfo = {
 
 beforeEach(() => {
   queryClient.clear()
-  window.hermesDesktop = {
-    ...window.hermesDesktop,
+  window.iskraDesktop = {
+    ...window.iskraDesktop,
     // The toolset's own settings panel loads its provider matrix; an empty one is enough here.
-    api: async (_request: HermesApiRequest) => ({})
-  } as typeof window.hermesDesktop
+    api: async (_request: IskraApiRequest) => ({})
+  } as typeof window.iskraDesktop
 })
 
 afterEach(cleanup)

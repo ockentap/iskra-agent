@@ -346,7 +346,7 @@ export const en: ConnectionsCopy = {
     reopenSignIn: 'Reopen sign-in page',
     reviewAll: count => `Review all ${count}`,
     reviewTools: 'Review all tools',
-    signInBody: app => `Opens ${app} in your browser. Hermes never sees your password.`,
+    signInBody: app => `Opens ${app} in your browser. Iskra never sees your password.`,
     signInWith: app => `Sign in with ${app}`,
     startsOff: 'Starts off',
     startsOn: 'Starts on',

@@ -74,7 +74,7 @@ tolerance.
 
 ## Legacy artifact check
 
-If `~/.hermes/memory-index.md` exists, warn. It's a removed design artifact; its
+If `~/.iskra/memory-index.md` exists, warn. It's a removed design artifact; its
 reappearance means an agent is following stale docs. Archive it.
 
 ## Exit codes

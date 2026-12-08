@@ -2,7 +2,7 @@ name: todo_autofile
 version: 1.0.0
 description: "Files commitments into the persistent todo store without model compliance: a pre_llm_call detector reads the user message, transform_llm_output catches the agent's own deferrals, and todo_add/todo_update tools give the model a deliberate path. Due dates drive a no_agent reminder dispatcher."
 author: ockentap
-requires_hermes: ">=0.23.0"
+requires_iskra: ">=0.23.0"
 hooks:
   - pre_llm_call
   - transform_llm_output

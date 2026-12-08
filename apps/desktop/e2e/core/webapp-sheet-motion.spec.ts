@@ -379,9 +379,9 @@ test('HADESK-408: Routine and Connections sheets slide+fade, reveal line by line
   test.setTimeout(180_000)
 
   await withWebapp('webapp-sheet-motion', async (sandbox, _provider, browser) => {
-    seedUiPreferences(sandbox.hermesHome, { 'hermes.desktop.guidance.v1': JSON.stringify(GUIDANCE) })
+    seedUiPreferences(sandbox.iskraHome, { 'iskra.desktop.guidance.v1': JSON.stringify(GUIDANCE) })
 
-    const cronDir = join(sandbox.hermesHome, 'cron')
+    const cronDir = join(sandbox.iskraHome, 'cron')
     mkdirSync(cronDir, { recursive: true })
     writeFileSync(
       join(cronDir, 'jobs.json'),
@@ -409,7 +409,7 @@ test('HADESK-408: Routine and Connections sheets slide+fade, reveal line by line
 
     const context = await browser.newContext({ colorScheme: 'dark', viewport: { height: 900, width: 1440 } })
     await context.addInitScript(() => {
-      localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('iskra:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const page = await context.newPage()

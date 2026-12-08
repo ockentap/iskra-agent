@@ -1,13 +1,13 @@
-Hermes — licensing
+Iskra — licensing
 
-Hermes is free to use for individuals and for any noncommercial purpose under the
+Iskra is free to use for individuals and for any noncommercial purpose under the
 PolyForm Noncommercial License 1.0.0 reproduced below. Commercial use — using it in
 or for a business, reselling it, or offering it as a hosted or managed service —
 requires a commercial license from Ockentap. See LICENSING.md.
 
-Commercial licensing: https://github.com/ockentap/hermes-agent/issues
+Commercial licensing: https://github.com/ockentap/iskra-agent/issues
 
-Hermes is derived from the Hermes Agent project, which is licensed under the MIT
+Iskra is derived from the Iskra Agent project, which is licensed under the MIT
 License. That upstream copyright and permission notice is retained verbatim in
 LICENSE-MIT and continues to apply to the upstream portions of this software.
 

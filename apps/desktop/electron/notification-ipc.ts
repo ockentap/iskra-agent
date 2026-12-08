@@ -4,7 +4,7 @@ import { createEventDeduper } from './event-dedupe'
 import { resolveNotificationAction } from './notification-actions'
 import type { createLinuxNotifications } from './notification-linux'
 import { createNotificationRegistry } from './notification-registry'
-import type { HermesNotification } from './notification-types'
+import type { IskraNotification } from './notification-types'
 
 interface NotificationHost {
   getMainWindow: () => BrowserWindow | null
@@ -69,7 +69,7 @@ export function registerNativeNotifications({
   const notifications = createNotificationRegistry({ releaseOnClose: isLinux })
   const supported = () => isLinux || Notification.isSupported()
 
-  ipcMain.handle('hermes:notify', async (event, payload: HermesNotification) => {
+  ipcMain.handle('iskra:notify', async (event, payload: IskraNotification) => {
     // The source renderer owns runtime bindings and plugin callbacks.
     const sourceWindow = BrowserWindow.fromWebContents(event.sender)
     const targetWindow = () => (sourceWindow && !sourceWindow.isDestroyed() ? sourceWindow : getMainWindow())
@@ -89,7 +89,7 @@ export function registerNativeNotifications({
     const icon = typeof payload?.icon === 'string' && payload.icon.trim() ? payload.icon.trim() : undefined
 
     const options = {
-      title: payload?.title || 'Hermes',
+      title: payload?.title || 'Iskra',
       body: payload?.body || '',
       silent: Boolean(payload?.silent),
       ...(icon ? { icon } : {}),
@@ -113,11 +113,11 @@ export function registerNativeNotifications({
         const focusSessionId = payload?.focusSessionId || payload?.sessionId
 
         if (focusSessionId) {
-          window.webContents.send('hermes:focus-session', focusSessionId)
+          window.webContents.send('iskra:focus-session', focusSessionId)
         }
 
         if (payload?.activate || payload?.notifyId) {
-          window.webContents.send('hermes:notification-activate', {
+          window.webContents.send('iskra:notification-activate', {
             activate: payload?.activate,
             notifyId: window === sourceWindow ? payload?.notifyId : undefined,
             tag: payload?.tag
@@ -143,13 +143,13 @@ export function registerNativeNotifications({
             return
           }
 
-          window.webContents.send('hermes:notification-action', { sessionId: payload.sessionId, actionId: action.id })
+          window.webContents.send('iskra:notification-action', { sessionId: payload.sessionId, actionId: action.id })
 
           return
         }
 
         focusWindow(window)
-        window.webContents.send('hermes:notification-activate', {
+        window.webContents.send('iskra:notification-activate', {
           actionId: action.id,
           activate: action.activate || payload?.activate,
           notifyId: window === sourceWindow ? payload?.notifyId : undefined,
@@ -176,9 +176,9 @@ export function registerNativeNotifications({
 
     return delivery
   })
-  // Read-only, so the renderer can tell ahead of time whether `hermes:notify` could show anything.
+  // Read-only, so the renderer can tell ahead of time whether `iskra:notify` could show anything.
   // Linux asks the session bus for a notification service each time it is asked.
-  ipcMain.handle('hermes:notify:supported', () => (isLinux ? getLinuxNotifications().then(linux => linux.available()) : supported()))
+  ipcMain.handle('iskra:notify:supported', () => (isLinux ? getLinuxNotifications().then(linux => linux.available()) : supported()))
 
   return {
     dispose: () => {

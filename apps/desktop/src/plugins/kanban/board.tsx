@@ -51,7 +51,7 @@ import {
   useQueryClient,
   useValue,
   WorkspacePageHeaderControl
-} from '@hermes/plugin-sdk'
+} from '@iskra/plugin-sdk'
 import {
   type CSSProperties,
   type DragEvent as ReactDragEvent,

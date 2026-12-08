@@ -152,7 +152,7 @@ jobs:
 
           echo "Downloading currently live skills index"
           if curl -fsSL --retry 3 --retry-delay 5 \
-            "https://ockentap.github.io/hermes-agent/api/skills-index.json" \
+            "https://ockentap.github.io/iskra-agent/api/skills-index.json" \
             -o "$INDEX_PATH" && validate_index; then
             exit 0
           fi
@@ -185,16 +185,16 @@ jobs:
         run: npm run build
         working-directory: website
         env:
-          # prebuild renders icons on a Hermes runtime interpreter; the ci-tools
-          # step above re-exports HERMES_PYTHON to a tools-only environment.
-          HERMES_PYTHON: ${{ steps.pm.outputs.python-path }}
+          # prebuild renders icons on a Iskra runtime interpreter; the ci-tools
+          # step above re-exports ISKRA_PYTHON to a tools-only environment.
+          ISKRA_PYTHON: ${{ steps.pm.outputs.python-path }}
 
       - name: Stage deployment
         run: |
           mkdir -p _site/docs
           cp -r website/build/* _site/docs/
           # llms.txt / llms-full.txt are also published at the site root
-          # (https://ockentap.github.io/hermes-agent/llms.txt) because some
+          # (https://ockentap.github.io/iskra-agent/llms.txt) because some
           # agents and IDE plugins probe the classic root-level path rather
           # than /docs/llms.txt. Same file, two URLs, one source of truth.
           if [ -f website/build/llms.txt ]; then

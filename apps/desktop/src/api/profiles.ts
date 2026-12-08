@@ -4,12 +4,12 @@ import type {
   ProfileSetupCommand,
   ProfileSoul,
   ProfilesResponse
-} from '@/types/hermes'
+} from '@/types/iskra'
 
-import { capabilityScoped, hermesApi, type ProfileScope, STARTUP_REQUEST_TIMEOUT_MS } from './client'
+import { capabilityScoped, iskraApi, type ProfileScope, STARTUP_REQUEST_TIMEOUT_MS } from './client'
 
 export function getProfiles(scope?: ProfileScope): Promise<ProfilesResponse> {
-  return hermesApi<ProfilesResponse>({
+  return iskraApi<ProfilesResponse>({
     ...(scope === undefined ? {} : capabilityScoped(scope)),
     path: '/api/profiles',
     timeoutMs: STARTUP_REQUEST_TIMEOUT_MS
@@ -21,14 +21,14 @@ export function getProfiles(scope?: ProfileScope): Promise<ProfilesResponse> {
  * profile; `gateway_shared_with` here is the set its gateway actually serves.
  */
 export function getConnectionServedProfiles(connectionId: string): Promise<{ gateway_shared_with?: null | string[] }> {
-  return hermesApi<{ gateway_shared_with?: null | string[] }>({
+  return iskraApi<{ gateway_shared_with?: null | string[] }>({
     ...capabilityScoped({ connectionId }),
     path: '/api/status',
     timeoutMs: STARTUP_REQUEST_TIMEOUT_MS
   })
 }
 
-// Matches CREATE_RPC_TIMEOUT (hermes_cli/profile_provision_gateway.py): fresh profile creation
+// Matches CREATE_RPC_TIMEOUT (iskra_cli/profile_provision_gateway.py): fresh profile creation
 // seeds bundled skills (up to 60s) and runs the bounded default-plugins preflight (120s).
 export const PROFILE_CREATE_TIMEOUT_MS = 300_000
 
@@ -36,7 +36,7 @@ export function createProfile(
   body: ProfileCreatePayload,
   scope?: ProfileScope
 ): Promise<{ name: string; ok: boolean; path: string; soul_set?: boolean }> {
-  return hermesApi<{ name: string; ok: boolean; path: string; soul_set?: boolean }>({
+  return iskraApi<{ name: string; ok: boolean; path: string; soul_set?: boolean }>({
     ...(scope === undefined ? {} : capabilityScoped(scope)),
     path: '/api/profiles',
     method: 'POST',
@@ -59,7 +59,7 @@ export function renameProfile(
   newName: string,
   scope?: ProfileScope
 ): Promise<{ name: string; ok: boolean; path: string }> {
-  return hermesApi<{ name: string; ok: boolean; path: string }>({
+  return iskraApi<{ name: string; ok: boolean; path: string }>({
     ...profileOwnerScoped(scope),
     path: `/api/profiles/${encodeURIComponent(name)}`,
     method: 'PATCH',
@@ -79,7 +79,7 @@ export function deleteProfile(name: string, scope?: ProfileScope): Promise<{ ok:
     return Promise.reject(new Error('The default profile cannot be deleted.'))
   }
 
-  return hermesApi<{ ok: boolean; path: string }>({
+  return iskraApi<{ ok: boolean; path: string }>({
     ...profileOwnerScoped(scope),
     path: `/api/profiles/${encodeURIComponent(normalized)}`,
     method: 'DELETE'
@@ -87,14 +87,14 @@ export function deleteProfile(name: string, scope?: ProfileScope): Promise<{ ok:
 }
 
 export function getProfileSoul(name: string, scope?: ProfileScope): Promise<ProfileSoul> {
-  return hermesApi<ProfileSoul>({
+  return iskraApi<ProfileSoul>({
     ...profileOwnerScoped(scope),
     path: `/api/profiles/${encodeURIComponent(name)}/soul`
   })
 }
 
 export function updateProfileSoul(name: string, content: string, scope?: ProfileScope): Promise<{ ok: boolean }> {
-  return hermesApi<{ ok: boolean }>({
+  return iskraApi<{ ok: boolean }>({
     ...profileOwnerScoped(scope),
     path: `/api/profiles/${encodeURIComponent(name)}/soul`,
     method: 'PUT',
@@ -103,7 +103,7 @@ export function updateProfileSoul(name: string, content: string, scope?: Profile
 }
 
 export function getProfileSetupCommand(name: string): Promise<ProfileSetupCommand> {
-  return hermesApi<ProfileSetupCommand>({
+  return iskraApi<ProfileSetupCommand>({
     path: `/api/profiles/${encodeURIComponent(name)}/setup-command`
   })
 }
@@ -115,7 +115,7 @@ export function exportProfileArchive(
   name: string,
   opts: { extraFiles?: Record<string, string>; output?: string } = {}
 ): Promise<{ archive: string; ok: boolean }> {
-  return hermesApi<{ archive: string; ok: boolean }>({
+  return iskraApi<{ archive: string; ok: boolean }>({
     path: `/api/profiles/${encodeURIComponent(name)}/export`,
     method: 'POST',
     body: { extra_files: opts.extraFiles ?? {}, output: opts.output ?? '' },
@@ -130,7 +130,7 @@ export function importProfileArchive(
   archive: string,
   name?: string
 ): Promise<{ desktop: null | ProfileDesktopOverlay; name: string; ok: boolean; path: string }> {
-  return hermesApi<{ desktop: null | ProfileDesktopOverlay; name: string; ok: boolean; path: string }>({
+  return iskraApi<{ desktop: null | ProfileDesktopOverlay; name: string; ok: boolean; path: string }>({
     path: '/api/profiles/import',
     method: 'POST',
     body: { archive, name: name || null },

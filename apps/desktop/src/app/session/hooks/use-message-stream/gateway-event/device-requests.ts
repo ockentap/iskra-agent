@@ -1,4 +1,4 @@
-import { DEVICE_NOT_THIS, DEVICE_REFUSED, type UserDeviceAnswer } from '@hermes/shared'
+import { DEVICE_NOT_THIS, DEVICE_REFUSED, type UserDeviceAnswer } from '@iskra/shared'
 
 import type { ScopedServerRequest } from '@/store/gateway'
 import { forgetServerRequest, hasOpenServerRequest, rememberServerRequest } from '@/store/server-requests'
@@ -28,7 +28,7 @@ async function bridgeFor(request: ScopedServerRequest): Promise<Bridge | null> {
   const bridge = userDeviceBridge()
 
   if (!bridge) {
-    request.fail(DEVICE_REFUSED, 'Execution on this computer is only available in the Hermes Desktop app.')
+    request.fail(DEVICE_REFUSED, 'Execution on this computer is only available in the Iskra Desktop app.')
 
     return null
   }

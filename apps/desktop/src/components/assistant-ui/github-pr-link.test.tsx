@@ -27,7 +27,7 @@ function preview(number: number, state: string, extra: Record<string, unknown> =
     merged: state === 'merged',
     number,
     owner: 'NousResearch',
-    repo: 'hermes-agent',
+    repo: 'iskra-agent',
     state,
     title: `PR ${number} title`,
     updatedAt: '2026-12-05T08:00:44Z',
@@ -50,7 +50,7 @@ function installApi(handler?: (path: string) => unknown) {
 
     return preview(number, STATES[number] ?? 'open')
   })
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'iskraDesktop', {
     configurable: true,
     value: { api, openExternal: vi.fn().mockResolvedValue(undefined) },
     writable: true
@@ -147,7 +147,7 @@ afterEach(() => {
   cleanup()
   vi.useRealTimers()
   globalThis.IntersectionObserver = realIntersectionObserver
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: undefined, writable: true })
+  Object.defineProperty(window, 'iskraDesktop', { configurable: true, value: undefined, writable: true })
 })
 
 describe('GitHub PR inline links', () => {
@@ -220,7 +220,7 @@ describe('GitHub PR inline links', () => {
 
     // ⌘/Ctrl-click still hands the PR to the system browser (ExternalLink behavior is untouched).
     fireEvent.click(anchor, { ctrlKey: true, metaKey: true })
-    expect(window.hermesDesktop?.openExternal).toHaveBeenCalledWith(URL_164443)
+    expect(window.iskraDesktop?.openExternal).toHaveBeenCalledWith(URL_164443)
   })
 
   it('leaves non-PR GitHub links alone', async () => {
@@ -364,8 +364,8 @@ describe('GitHub PR hover card', () => {
     const prevInnerWidth = window.innerWidth
     const prevInnerHeight = window.innerHeight
     const zoomListeners = new Set<(state: { level: number; percent: number }) => void>()
-    const prevDesktop = window.hermesDesktop
-    window.hermesDesktop = {
+    const prevDesktop = window.iskraDesktop
+    window.iskraDesktop = {
       ...prevDesktop,
       zoom: {
         factor: () => Number(window.document.documentElement.style.getPropertyValue('--browser-ui-scale')) || 1,
@@ -377,7 +377,7 @@ describe('GitHub PR hover card', () => {
         },
         setPercent: () => {}
       }
-    } as Window['hermesDesktop']
+    } as Window['iskraDesktop']
 
     try {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1200 })
@@ -419,7 +419,7 @@ describe('GitHub PR hover card', () => {
       window.document.documentElement.style.removeProperty('--browser-ui-scale')
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: prevInnerWidth })
       Object.defineProperty(window, 'innerHeight', { configurable: true, value: prevInnerHeight })
-      window.hermesDesktop = prevDesktop
+      window.iskraDesktop = prevDesktop
     }
   })
 })

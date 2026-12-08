@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@/hermes', () => ({ getLatestSessionMessages: vi.fn() }))
+vi.mock('@/iskra', () => ({ getLatestSessionMessages: vi.fn() }))
 
-const { getLatestSessionMessages } = await import('@/hermes')
+const { getLatestSessionMessages } = await import('@/iskra')
 const { coldTranscriptPrefetch, startHoistedTranscriptPrefetch } = await import('./resume-prefetch')
 
 const scope = { connectionId: 'remote-a', profile: 'work' }

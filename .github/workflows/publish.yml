@@ -1,4 +1,4 @@
-name: hermes-image
+name: iskra-image
 
 # Builds the container image and pushes it to GHCR.
 # Private repo: runs draw from the plan's included Actions minutes.

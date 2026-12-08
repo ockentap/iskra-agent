@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { EnvVarInfo, ToolsetInfo } from '@/types/hermes'
+import type { EnvVarInfo, ToolsetInfo } from '@/types/iskra'
 
 import { enabledToolsetSummary, toolsetKeyGroup } from './toolsets-data'
 

@@ -27,7 +27,7 @@ describe('MarkdownLink authored labels', () => {
   it('prefers the authored inline-code label over a fetched page title', async () => {
     const fetchLinkTitle = vi.fn().mockResolvedValue('Releases · example')
 
-    ;(window as unknown as { hermesDesktop: object }).hermesDesktop = {
+    ;(window as unknown as { iskraDesktop: object }).iskraDesktop = {
       fetchLinkTitle,
       openExternal: vi.fn().mockResolvedValue(undefined)
     }
@@ -40,7 +40,7 @@ describe('MarkdownLink authored labels', () => {
       await screen.findByText('v1.0.1')
       expect(fetchLinkTitle).not.toHaveBeenCalled()
     } finally {
-      delete (window as unknown as { hermesDesktop?: object }).hermesDesktop
+      delete (window as unknown as { iskraDesktop?: object }).iskraDesktop
     }
   })
 
@@ -93,7 +93,7 @@ describe('MarkdownLink authored labels', () => {
     render(
       <MarkdownTextContent
         isRunning={false}
-        text="[`the link preview ticket`](https://linear.app/hermes/issue/HADESK-455/link-previews#comment-1)"
+        text="[`the link preview ticket`](https://linear.app/iskra/issue/HADESK-455/link-previews#comment-1)"
       />
     )
 
@@ -101,12 +101,12 @@ describe('MarkdownLink authored labels', () => {
 
     expect(anchor.textContent).toBe('the link preview ticket')
     expect(anchor.querySelector('code')?.textContent).toBe('the link preview ticket')
-    expect(anchor.getAttribute('href')).toBe('https://linear.app/hermes/issue/HADESK-455/link-previews#comment-1')
+    expect(anchor.getAttribute('href')).toBe('https://linear.app/iskra/issue/HADESK-455/link-previews#comment-1')
   })
 
   it('shortens a bare Linear issue URL to its identifier', () => {
     render(
-      <MarkdownTextContent isRunning={false} text="See https://linear.app/hermes/issue/HADESK-455/link-previews" />
+      <MarkdownTextContent isRunning={false} text="See https://linear.app/iskra/issue/HADESK-455/link-previews" />
     )
 
     expect(screen.getByRole('link').textContent).toBe('HADESK-455')

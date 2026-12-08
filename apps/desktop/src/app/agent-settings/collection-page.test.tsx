@@ -246,7 +246,7 @@ describe('PluginsCollection', () => {
         name: 'Accent Picker',
         status: 'loaded'
       },
-      'hermes-bots': { id: 'hermes-bots', kind: 'bundled', name: 'Bot Mode', status: 'disabled' },
+      'iskra-bots': { id: 'iskra-bots', kind: 'bundled', name: 'Bot Mode', status: 'disabled' },
       kanban: { id: 'kanban', kind: 'bundled', name: 'Kanban', status: 'loaded' }
     })
 

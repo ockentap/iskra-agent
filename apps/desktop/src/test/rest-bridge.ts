@@ -1,12 +1,12 @@
 import { vi } from 'vitest'
 
-import type { HermesApiRequest } from '@/global'
+import type { IskraApiRequest } from '@/global'
 
-/** Install a fake `window.hermesDesktop.api`, the preload bridge every REST helper sends through. */
-export function installRestBridge(answer: (request: HermesApiRequest) => object) {
-  const api = vi.fn(async (request: HermesApiRequest) => answer(request))
+/** Install a fake `window.iskraDesktop.api`, the preload bridge every REST helper sends through. */
+export function installRestBridge(answer: (request: IskraApiRequest) => object) {
+  const api = vi.fn(async (request: IskraApiRequest) => answer(request))
 
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { api }, writable: true })
+  Object.defineProperty(window, 'iskraDesktop', { configurable: true, value: { api }, writable: true })
 
   return api
 }

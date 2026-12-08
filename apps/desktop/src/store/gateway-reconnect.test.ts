@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { HermesGateway } from '@/hermes'
+import type { IskraGateway } from '@/iskra'
 
 import {
   reconnectGateway,
@@ -65,8 +65,8 @@ describe('gateway reconnect controller', () => {
   })
 
   it('registers and disposes primary gateway recovery per gateway instance', async () => {
-    const gatewayA = {} as HermesGateway
-    const gatewayB = {} as HermesGateway
+    const gatewayA = {} as IskraGateway
+    const gatewayB = {} as IskraGateway
     const stale = vi.fn(async () => ({ gateway: null, reauthError: null }))
     const current = vi.fn(async () => ({ gateway: gatewayA, reauthError: null }))
 

@@ -1,8 +1,8 @@
 {
-  "client_id": "https://nousresearch.github.io/hermes-agent/docs/oauth/client-metadata.json",
-  "client_name": "Hermes",
-  "client_uri": "https://ockentap.github.io/hermes-agent",
-  "logo_uri": "https://nousresearch.github.io/hermes-agent/docs/img/logo.png",
+  "client_id": "https://nousresearch.github.io/iskra-agent/docs/oauth/client-metadata.json",
+  "client_name": "Iskra",
+  "client_uri": "https://ockentap.github.io/iskra-agent",
+  "logo_uri": "https://nousresearch.github.io/iskra-agent/docs/img/logo.png",
   "application_type": "native",
   "grant_types": ["authorization_code", "refresh_token"],
   "response_types": ["code"],

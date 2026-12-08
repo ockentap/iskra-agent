@@ -1,5 +1,5 @@
-import type { ModelOptionProvider } from '@hermes/shared'
-import { DEFAULT_REASONING_EFFORT, REASONING_EFFORT_VALUES } from '@hermes/shared'
+import type { ModelOptionProvider } from '@iskra/shared'
+import { DEFAULT_REASONING_EFFORT, REASONING_EFFORT_VALUES } from '@iskra/shared'
 import { useStore } from '@nanostores/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -19,11 +19,11 @@ import {
   getMoaModels,
   getRecommendedDefaultModel,
   profileScopeKey,
-  saveHermesConfig,
+  saveIskraConfig,
   saveMoaModels,
   setEnvVar,
   setModelAssignment
-} from '@/hermes'
+} from '@/iskra'
 import type {
   AuxiliaryModelsResponse,
   AuxiliaryTaskAssignment,
@@ -32,7 +32,7 @@ import type {
   ModelAssignmentRequest,
   ProfileScope,
   StaleAuxAssignment
-} from '@/hermes'
+} from '@/iskra'
 import { useI18n } from '@/i18n'
 import { isCodeSkewRestartRequired } from '@/lib/code-skew-error'
 import { AlertTriangle, ChevronDown, Cpu, Loader2 } from '@/lib/icons'
@@ -45,11 +45,11 @@ import { setMainModelAssignment } from '@/store/model-assignment'
 import { notify, notifyError, readableError } from '@/store/notifications'
 import { startManualLocalEndpoint, startManualOnboarding, startManualProviderOAuth } from '@/store/onboarding'
 import { usePortalShell } from '@/store/shell-variant'
-import type { HermesConfigRecord } from '@/types/hermes'
+import type { IskraConfigRecord } from '@/types/iskra'
 
 import { useAgentSettingsLayoutCopy } from '../agent-settings/settings-layout-copy'
 import { agentSettingsSearch } from '../agent-settings/settings-routes'
-import { hermesConfigCacheWriter, invalidateHermesConfig, useHermesConfigRecord } from '../hooks/use-config-record'
+import { iskraConfigCacheWriter, invalidateIskraConfig, useIskraConfigRecord } from '../hooks/use-config-record'
 import { useOnProfileSwitch } from '../hooks/use-on-profile-switch'
 import { PanelEmpty } from '../overlays/panel'
 import { PageSectionHeader } from '../redesign/page-section'
@@ -112,7 +112,7 @@ export function ModelSettingsSkeleton({ subpage }: Pick<ModelSettingsProps, 'sub
 type SpeedTier = 'fast' | 'normal' | 'ultrafast'
 
 // A provider row is "ready" to pick a model from when it reports models. The
-// backend now surfaces the full `hermes model` universe (every canonical
+// backend now surfaces the full `iskra model` universe (every canonical
 // provider), so unconfigured providers come back with `authenticated:false`
 // and an empty `models` list — those need a setup step before a model exists.
 function isProviderReady(p?: ModelOptionProvider): boolean {
@@ -431,7 +431,7 @@ interface ModelSettingsProps {
 }
 
 interface MainModelDefaultsProps {
-  config: HermesConfigRecord
+  config: IskraConfigRecord
   mainModel: { model: string; provider: string }
   onChange: (key: string, value: boolean | string) => Promise<void>
   providers: readonly ModelOptionProvider[]
@@ -566,8 +566,8 @@ export function ModelSettings({
   const [newMoaPresetName, setNewMoaPresetName] = useState('')
   // agent.* defaults round-trip through the shared config cache (read → write
   // back the whole record), so a save here shows in the MCP/model surfaces.
-  const { data: config, writeScope } = useHermesConfigRecord(scopeProfile)
-  const setConfig = useMemo(() => hermesConfigCacheWriter(scopeProfile), [scopeProfile])
+  const { data: config, writeScope } = useIskraConfigRecord(scopeProfile)
+  const setConfig = useMemo(() => iskraConfigCacheWriter(scopeProfile), [scopeProfile])
   const [applying, setApplying] = useState(false)
   const [editingAuxTask, setEditingAuxTask] = useState<null | string>(null)
 
@@ -678,7 +678,7 @@ export function ModelSettings({
 
         // The config record loads via its own shared query; a model switch can
         // change it server-side (aux slots), so nudge that cache to refetch.
-        void invalidateHermesConfig(scopeProfile)
+        void invalidateIskraConfig(scopeProfile)
       } catch (err) {
         if (profileEpoch.current === epoch) {
           setCaughtError(err, m.loadFailed)
@@ -772,7 +772,7 @@ export function ModelSettings({
   // setState updater) and hand it straight to the debounced autosave.
   const moaRef = useRef<MoaConfigResponse | null>(null)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line iskra-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     moaRef.current = moa
   }, [moa])
@@ -949,7 +949,7 @@ export function ModelSettings({
       setConfig(next)
 
       try {
-        await saveHermesConfig(setNested({}, key, value), writeScope ?? scopeProfile)
+        await saveIskraConfig(setNested({}, key, value), writeScope ?? scopeProfile)
       } catch (err) {
         setConfig(prev)
         notifyError(err, m.defaultsFailed)
@@ -978,7 +978,7 @@ export function ModelSettings({
       setApiKeyDraft('')
 
       // Pick a sensible default for the freshly-activated provider (mirrors
-      // `hermes model` curation). Best-effort — fall through to the refreshed
+      // `iskra model` curation). Best-effort — fall through to the refreshed
       // model list if it fails.
       let nextModel = ''
 
@@ -1197,7 +1197,7 @@ export function ModelSettings({
     setSkewRestart(false)
 
     try {
-      await window.hermesDesktop?.recycleBackend?.(
+      await window.iskraDesktop?.recycleBackend?.(
         typeof scopeProfile === 'object' ? (scopeProfile?.profile ?? undefined) : scopeProfile
       )
       await refresh({ replaceSelection: true })
@@ -1343,7 +1343,7 @@ export function ModelSettings({
               <p className="mt-2 text-xs text-muted-foreground">
                 {selectedProviderRow?.auth_type === 'api_key'
                   ? `${selectedProviderRow?.name} needs an API key — set it up to choose a model.`
-                  : `${selectedProviderRow?.name} signs in through your browser — Hermes runs the flow for you.`}
+                  : `${selectedProviderRow?.name} signs in through your browser — Iskra runs the flow for you.`}
               </p>
             )}
             {!agentLayout && mainDefaults}

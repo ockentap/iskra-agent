@@ -9,7 +9,7 @@
 // hits, and then drives the real search modal in a headless browser.
 //
 // Usage: node website/scripts/check-live-search.mjs [--no-browser]
-//   DOCS_URL       site to probe (default https://ockentap.github.io/hermes-agent/docs)
+//   DOCS_URL       site to probe (default https://ockentap.github.io/iskra-agent/docs)
 //   PLAYWRIGHT_DIR directory holding node_modules/playwright (browser check)
 // Exit 0 = search works; exit 1 = broken. Reasons go to stderr and, in
 // Actions, to the step summary and `::error::` annotations (alert receivers
@@ -19,7 +19,7 @@ import { appendFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
-const DOCS_URL = (process.env.DOCS_URL || 'https://ockentap.github.io/hermes-agent/docs').replace(/\/$/, '');
+const DOCS_URL = (process.env.DOCS_URL || 'https://ockentap.github.io/iskra-agent/docs').replace(/\/$/, '');
 const ORIGIN = new URL(DOCS_URL).origin;
 // Terms that must always match many pages; one per major area of the docs.
 const QUERIES = ['telegram', 'install', 'skills'];
@@ -29,7 +29,7 @@ const MIN_HITS = 5;
 // instead of running into the job's timeout.
 const REQUEST_TIMEOUT_MS = 20_000;
 const PROBE_DEADLINE_MS = 240_000;
-const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 hermes-docs-search-monitor';
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 iskra-docs-search-monitor';
 // Vercel keeps one cache entry per exact Accept-Encoding string, so a request
 // without Chrome's value reads a different copy of the page than visitors do
 // (after a deploy it got a 404 for a bundle every browser still loaded).

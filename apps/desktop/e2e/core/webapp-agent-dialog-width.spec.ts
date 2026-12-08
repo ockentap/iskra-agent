@@ -81,11 +81,11 @@ test('New agent and Edit agent keep their width when Advanced opens', async () =
   test.setTimeout(240_000)
 
   await withWebapp('webapp-agent-dialog-width', async (sandbox, provider, browser) => {
-    writeProviderHome(path.join(sandbox.hermesHome, 'profiles', 'analyst'), provider.url)
-    seedUiPreferences(sandbox.hermesHome, {
-      'hermes.desktop.agentShell.v1': 'true',
-      'hermes.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
-      'hermes.desktop.interfaceMode.v1': 'advanced'
+    writeProviderHome(path.join(sandbox.iskraHome, 'profiles', 'analyst'), provider.url)
+    seedUiPreferences(sandbox.iskraHome, {
+      'iskra.desktop.agentShell.v1': 'true',
+      'iskra.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
+      'iskra.desktop.interfaceMode.v1': 'advanced'
     })
 
     const context = await browser.newContext({ viewport: { height: 900, width: 1600 } })

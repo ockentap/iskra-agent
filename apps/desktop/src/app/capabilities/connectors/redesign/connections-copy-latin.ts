@@ -108,7 +108,7 @@ export const fr: ConnectionsCopy = {
   },
   page: {
     appsTab: 'Applis',
-    subtitle: 'Les applis et outils que Hermes peut utiliser pour vous.',
+    subtitle: 'Les applis et outils que Iskra peut utiliser pour vous.',
     title: 'Connexions'
   },
   removeAccount: {
@@ -159,7 +159,7 @@ export const fr: ConnectionsCopy = {
     reopenSignIn: 'Rouvrir la page de connexion',
     reviewAll: count => `Vérifier les ${count}`,
     reviewTools: 'Voir tous les outils',
-    signInBody: app => `Ouvre ${app} dans votre navigateur. Hermes ne voit jamais votre mot de passe.`,
+    signInBody: app => `Ouvre ${app} dans votre navigateur. Iskra ne voit jamais votre mot de passe.`,
     signInWith: app => `Se connecter avec ${app}`,
     startsOff: 'Désactivé au départ',
     startsOn: 'Activé au départ',
@@ -352,7 +352,7 @@ export const de: ConnectionsCopy = {
   },
   page: {
     appsTab: 'Apps',
-    subtitle: 'Apps und Werkzeuge, die Hermes für dich nutzen kann.',
+    subtitle: 'Apps und Werkzeuge, die Iskra für dich nutzen kann.',
     title: 'Verbindungen'
   },
   removeAccount: {
@@ -405,7 +405,7 @@ export const de: ConnectionsCopy = {
     reopenSignIn: 'Anmeldeseite erneut öffnen',
     reviewAll: count => `Alle ${count} prüfen`,
     reviewTools: 'Alle Werkzeuge prüfen',
-    signInBody: app => `Öffnet ${app} in deinem Browser. Hermes sieht dein Passwort nie.`,
+    signInBody: app => `Öffnet ${app} in deinem Browser. Iskra sieht dein Passwort nie.`,
     signInWith: app => `Mit ${app} anmelden`,
     startsOff: 'Startet aus',
     startsOn: 'Startet an',
@@ -598,7 +598,7 @@ export const es: ConnectionsCopy = {
   },
   page: {
     appsTab: 'Apps',
-    subtitle: 'Las apps y herramientas que Hermes puede usar por ti.',
+    subtitle: 'Las apps y herramientas que Iskra puede usar por ti.',
     title: 'Conexiones'
   },
   removeAccount: {
@@ -651,7 +651,7 @@ export const es: ConnectionsCopy = {
     reopenSignIn: 'Reabrir la página de inicio de sesión',
     reviewAll: count => `Revisar las ${count}`,
     reviewTools: 'Revisar todas las herramientas',
-    signInBody: app => `Abre ${app} en tu navegador. Hermes nunca ve tu contraseña.`,
+    signInBody: app => `Abre ${app} en tu navegador. Iskra nunca ve tu contraseña.`,
     signInWith: app => `Iniciar sesión con ${app}`,
     startsOff: 'Empieza desactivada',
     startsOn: 'Empieza activada',

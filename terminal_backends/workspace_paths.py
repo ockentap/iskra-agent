@@ -35,7 +35,7 @@ def _expand_tilde(path: str, task_id: str = "default") -> str:
     """Expand ``~`` using the effective profile home (``get_subprocess_home``) so
     gateway/cron runs, whose process HOME may differ, agree with interactive CLI sessions.
 
-    This mirrors ``hermes_constants.get_subprocess_home()`` so that ``~`` resolves consistently regardless
+    This mirrors ``iskra_constants.get_subprocess_home()`` so that ``~`` resolves consistently regardless
     of whether the tool runs interactively or inside a gateway-driven cron job (#48552).
     """
     if not path or "~" not in path:
@@ -44,7 +44,7 @@ def _expand_tilde(path: str, task_id: str = "default") -> str:
     if hosted_scope() is not None:
         return _expand_sandbox_tilde(path, task_id)
     try:
-        from hermes_constants import get_subprocess_home
+        from iskra_constants import get_subprocess_home
 
         home = get_subprocess_home()
     except Exception:
@@ -109,7 +109,7 @@ def _terminal_env_type_for_task(task_id: str = "default") -> str:
         if env is not None:
             name = env.__class__.__name__.lower()
             hint = next((h for h in _ENV_CLASS_NAME_HINTS if h in name), None)
-            stamped = getattr(env, "_hermes_backend_name", None)
+            stamped = getattr(env, "_iskra_backend_name", None)
             if hint:
                 return hint
             if isinstance(stamped, str) and stamped:
@@ -205,23 +205,23 @@ def _authoritative_workspace_root(task_id: str = "default") -> str | None:
 
 
 def _expand_agent_env(text: str) -> str:
-    """Expand ``$HERMES_HOME``/``${HERMES_HOME}`` and other env vars in a host path.
+    """Expand ``$ISKRA_HOME``/``${ISKRA_HOME}`` and other env vars in a host path.
 
-    In a multiplexed gateway ``HERMES_HOME`` on the process env is the data ROOT while a
+    In a multiplexed gateway ``ISKRA_HOME`` on the process env is the data ROOT while a
     turn runs under a per-profile override; the override is what a session's shell sees
-    as ``HERMES_HOME``, so use it here too. Unset vars are left untouched, as the shell
+    as ``ISKRA_HOME``, so use it here too. Unset vars are left untouched, as the shell
     would; container paths are expanded remotely and never reach this function.
     """
     if "$" not in text:
         return text
     try:
-        from hermes_constants import get_hermes_home_override
+        from iskra_constants import get_iskra_home_override
 
-        override = get_hermes_home_override()
+        override = get_iskra_home_override()
     except Exception:
         override = None
     if override:
-        text = re.sub(r"\$\{?HERMES_HOME\}?", str(override), text)
+        text = re.sub(r"\$\{?ISKRA_HOME\}?", str(override), text)
     return os.path.expandvars(text)
 
 
@@ -256,7 +256,7 @@ def _anchor(text: str, base, container_paths: bool) -> Path | PurePosixPath:
 
 def _ssh_remote_anchor(task_id: str) -> str:
     """Working directory on the SSH target, read RAW: ``_authoritative_workspace_root``
-    expands ``~`` on the Hermes host, which names a directory the remote does not have.
+    expands ``~`` on the Iskra host, which names a directory the remote does not have.
 
     Same precedence (session record, registered override, ``$TERMINAL_CWD``); a
     value that is neither ``~``-prefixed nor POSIX-absolute (a Windows or relative
@@ -315,7 +315,7 @@ def _ssh_remote_home(task_id: str) -> str | None:
 
 
 def _resolve_ssh_path(filepath: str, task_id: str) -> PurePosixPath:
-    """Resolve *filepath* in the SSH target's namespace, never via the Hermes host
+    """Resolve *filepath* in the SSH target's namespace, never via the Iskra host
     (``Path.resolve()`` and ``get_subprocess_home()`` both name host directories).
 
     ``~`` becomes the remote home once the live environment has detected it, so the

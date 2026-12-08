@@ -121,7 +121,7 @@ def autofile_user(**kwargs):
         if not todo_store.load_config().get("autofile", True):
             return None
         # A cron run's "user message" is its own job prompt — already scheduled.
-        if todo_store._session_env("HERMES_CRON_SESSION") == "1":
+        if todo_store._session_env("ISKRA_CRON_SESSION") == "1":
             return None
         written = _file(detect.detect_user(kwargs.get("user_message") or ""), "auto:user",
                         _target_list(kwargs.get("user_message") or ""))

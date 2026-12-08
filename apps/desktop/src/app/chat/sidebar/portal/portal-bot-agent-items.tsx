@@ -20,19 +20,19 @@ import {
   DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
 import { Monitor } from '@/lib/icons'
-import { ensureBotMetadata, ensureBotProfile } from '@/plugins/hermes-bots/canonical-chat'
-import { $botMeta, saveBotMeta } from '@/plugins/hermes-bots/data'
-import { openGroupChat } from '@/plugins/hermes-bots/group-chat-view'
-import { botGroups } from '@/plugins/hermes-bots/group-membership'
-import { isBotPinned } from '@/plugins/hermes-bots/hidden-bots'
-import { useBots } from '@/plugins/hermes-bots/i18n'
-import { displayName } from '@/plugins/hermes-bots/labels'
-import { botRecentSession, openBotRecentSession } from '@/plugins/hermes-bots/recent-session'
-import { $activityToasts, openRosterBot, setActivityToasts } from '@/plugins/hermes-bots/roster-actions'
-import { botRosterMeta } from '@/plugins/hermes-bots/routing'
-import { toggleBotScreenAutoOpen } from '@/plugins/hermes-bots/screen-open'
-import type { RosterRow } from '@/plugins/hermes-bots/types'
-import { $botSections, botSectionId, createBotSection, moveBotsToSection } from '@/plugins/hermes-bots/user-sections'
+import { ensureBotMetadata, ensureBotProfile } from '@/plugins/iskra-bots/canonical-chat'
+import { $botMeta, saveBotMeta } from '@/plugins/iskra-bots/data'
+import { openGroupChat } from '@/plugins/iskra-bots/group-chat-view'
+import { botGroups } from '@/plugins/iskra-bots/group-membership'
+import { isBotPinned } from '@/plugins/iskra-bots/hidden-bots'
+import { useBots } from '@/plugins/iskra-bots/i18n'
+import { displayName } from '@/plugins/iskra-bots/labels'
+import { botRecentSession, openBotRecentSession } from '@/plugins/iskra-bots/recent-session'
+import { $activityToasts, openRosterBot, setActivityToasts } from '@/plugins/iskra-bots/roster-actions'
+import { botRosterMeta } from '@/plugins/iskra-bots/routing'
+import { toggleBotScreenAutoOpen } from '@/plugins/iskra-bots/screen-open'
+import type { RosterRow } from '@/plugins/iskra-bots/types'
+import { $botSections, botSectionId, createBotSection, moveBotsToSection } from '@/plugins/iskra-bots/user-sections'
 import { refreshFleetRoster } from '@/store/fleet-roster'
 import { notify, notifyError } from '@/store/notifications'
 import { refreshProfiles } from '@/store/profile'
@@ -43,13 +43,13 @@ import { agentOwner, type SimplifiedAgent } from '../use-simplified-agents'
 import { openAgentScreen, useScreenBot } from './portal-agent-screen'
 
 const LazyEditProfileDialog = lazy(async () => ({
-  default: (await import('@/plugins/hermes-bots/edit-profile-dialog')).EditProfileDialog
+  default: (await import('@/plugins/iskra-bots/edit-profile-dialog')).EditProfileDialog
 }))
 const LazyGroupDialog = lazy(async () => ({
-  default: (await import('@/plugins/hermes-bots/create-dialog')).GroupDialog
+  default: (await import('@/plugins/iskra-bots/create-dialog')).GroupDialog
 }))
 const LazySectionNameDialog = lazy(async () => ({
-  default: (await import('@/plugins/hermes-bots/user-sections-ui')).SectionNameDialog
+  default: (await import('@/plugins/iskra-bots/user-sections-ui')).SectionNameDialog
 }))
 
 const $portalEditBot = atom<RosterRow | null>(null)
@@ -137,7 +137,7 @@ export function AgentSectionSubmenu({
 }
 
 /** Bot Mode actions inside the Redesign agent kebab & right-click menu. Mounted only while the
- *  hermes-bots plugin is loaded; keeps every verb functional and styled in the design system. */
+ *  iskra-bots plugin is loaded; keeps every verb functional and styled in the design system. */
 export function PortalBotAgentItems({ agent, kit }: { agent: SimplifiedAgent; kit: AgentMenuKit }) {
   const b = useBots()
   const meta = useStore($botMeta)

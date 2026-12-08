@@ -6,7 +6,7 @@ import { useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { EmptyState } from '@/components/ui/empty-state'
-import type { CronJob, SessionInfo } from '@/hermes'
+import type { CronJob, SessionInfo } from '@/iskra'
 import { useI18n } from '@/i18n'
 
 import { useJobFocus } from '../cron/use-job-focus'

@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { cloudSignInIpcSentinel, unwrapCloudSignInIpc } from '@hermes/shared'
+import { cloudSignInIpcSentinel, unwrapCloudSignInIpc } from '@iskra/shared'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { setApiRequestConnection, setApiRequestProfile } from '@/api/client'
-import type { HermesApiRequest } from '@/global'
+import type { IskraApiRequest } from '@/global'
 import { $notifications, clearNotifications, notifyError } from '@/store/notifications'
 import { $desktopOnboarding, closeManualOnboarding } from '@/store/onboarding'
 
@@ -102,8 +102,8 @@ it('waits out a sleeping Cloud machine’s cold start past the socket’s 15 s b
 it('turns the relay’s refused Nous login into a sign-in on the serving gateway, whichever connection is shown', async () => {
   const { relays } = relaysAnswering(() => Promise.resolve(refused()))
 
-  const api = vi.fn(async (_request: HermesApiRequest) => ({ providers: [] }))
-  vi.stubGlobal('hermesDesktop', { api })
+  const api = vi.fn(async (_request: IskraApiRequest) => ({ providers: [] }))
+  vi.stubGlobal('iskraDesktop', { api })
   setApiRequestConnection('box')
   setApiRequestProfile('coder')
 
@@ -169,7 +169,7 @@ it('stops the open on this page’s own expired sign-in instead of dialing on', 
     Promise.resolve(new Response(JSON.stringify({ error: 'session_expired', login_url: '/login' }), { status: 401 }))
   )
 
-  window.addEventListener('hermes:browser-reauth-required', event => event.preventDefault(), { once: true })
+  window.addEventListener('iskra:browser-reauth-required', event => event.preventDefault(), { once: true })
   await relays.gateways()
   await expect(reachCloudMachine(relays, 'owl')).rejects.toBeInstanceOf(BrowserReauthRequiredError)
 })
@@ -243,7 +243,7 @@ it('never reads marker text from a remote answer as a Cloud sign-in refusal', as
 
   const body = refusalBody()
   expect(cloudSignInRefusalOf(new Error(body))).toBeNull()
-  expect(cloudSignInRefusalOf(new Error(`Error invoking remote method 'hermes:api': Error: 409: ${body}`))).toBeNull()
+  expect(cloudSignInRefusalOf(new Error(`Error invoking remote method 'iskra:api': Error: 409: ${body}`))).toBeNull()
   expect(cloudSignInRefusalOf(desktopRefusal())).toMatchObject({ connectionId: 'owl' })
 })
 

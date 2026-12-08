@@ -1,6 +1,6 @@
 import { useStore } from '@nanostores/react'
 
-import type { CronJob } from '@/hermes'
+import type { CronJob } from '@/iskra'
 import { agentSidebarKey } from '@/store/agent-sidebar-preferences'
 import { $cronJobs, getCronJobsSnapshotScope } from '@/store/cron'
 

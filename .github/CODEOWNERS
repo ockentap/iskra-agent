@@ -1,4 +1,4 @@
-# Paths that need a hermes-agent-core approval before merge. This replaces the
+# Paths that need a iskra-agent-core approval before merge. This replaces the
 # ``ci-reviewed`` label gate: GitHub requests the review and enforces it
 # (ruleset: "Require review from Code Owners"), so CI no longer needs to
 # classify these paths, check a label, or rerun jobs when one is added.
@@ -16,7 +16,7 @@
 /scripts/code_health/           @NousResearch/hermes-agent-core
 
 # The committed system prompt + tools[] render every session sends (scripts/ci/prompt_surface.py).
-# The prompt-surface-review ruleset requires one hermes-agent-core approval here; this line requests it.
+# The prompt-surface-review ruleset requires one iskra-agent-core approval here; this line requests it.
 /tests/fixtures/prompt_surface/ @NousResearch/hermes-agent-core
 
 # oxlint configs and JS plugins execute arbitrary code at lint time.

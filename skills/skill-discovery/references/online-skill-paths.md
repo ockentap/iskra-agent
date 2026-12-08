@@ -6,24 +6,24 @@ Path dump for the skill-discovery skill. These are the URLs we check, in priorit
 
 ```bash
 # Active user skills
-ls ~/.hermes/skills/
+ls ~/.iskra/skills/
 
-# Hermes-Agent bundled built-ins
-ls ~/.hermes/hermes-agent/skills/
+# Iskra-Agent bundled built-ins
+ls ~/.iskra/iskra-agent/skills/
 
 # Optional add-ons (disabled by default)
-ls ~/.hermes/hermes-agent/optional-skills/
+ls ~/.iskra/iskra-agent/optional-skills/
 ```
 
 ```bash
 # Find by name
-search_files(pattern="KEYWORD", target="files", path="~/.hermes")
+search_files(pattern="KEYWORD", target="files", path="~/.iskra")
 
 # Find by content inside SKILL.md
-search_files(pattern="KEYWORD", target="content", path="~/.hermes", file_glob="SKILL.md")
+search_files(pattern="KEYWORD", target="content", path="~/.iskra", file_glob="SKILL.md")
 ```
 
-## 2. Hermes-Agent upstream (NousResearch)
+## 2. Iskra-Agent upstream (NousResearch)
 
 | Purpose | URL |
 |---|---|
@@ -36,7 +36,7 @@ API note: unauthed tree endpoint returns up to ~100k entries truncated; if `trun
 
 Headers required for GitHub API:
 ```
-User-Agent: hermes-agent
+User-Agent: iskra-agent
 Accept: application/vnd.github+json
 ```
 
@@ -84,8 +84,8 @@ Pattern: `<a class="result__a" href="...">title</a>` — extract with regex.
 
 | Source | Auth required? | Rate limit? |
 |---|---|---|
-| Hermes-Agent GitHub API | No | 60/hr unauthed |
-| Hermes-Agent raw.githubusercontent | No | Generous |
+| Iskra-Agent GitHub API | No | 60/hr unauthed |
+| Iskra-Agent raw.githubusercontent | No | Generous |
 | OpenClaw clawhub repo | No | 60/hr unauthed |
 | OpenClaw clawhub.ai API | No | Unclear (often 404) |
 | VoltAgent awesome-openclaw-skills | No | Generous |
@@ -97,4 +97,4 @@ Pattern: `<a class="result__a" href="...">title</a>` — extract with regex.
 
 ## Last verified
 
-2026-09-10 by Hermes Agent for Hermes. All endpoints above confirmed live and returning expected responses for the autobiography search (which returned 0 hits across all 6 layers).
+2026-09-10 by Iskra Agent for Iskra. All endpoints above confirmed live and returning expected responses for the autobiography search (which returned 0 hits across all 6 layers).

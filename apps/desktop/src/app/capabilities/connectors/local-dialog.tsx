@@ -1,7 +1,7 @@
-import { compactNumber } from '@hermes/shared'
+import { compactNumber } from '@iskra/shared'
 import { useLocation, useNavigate } from 'react-router'
 
-import type { ProfileScope } from '@/hermes'
+import type { ProfileScope } from '@/iskra'
 
 import type { McpServersController } from '../mcp/use-mcp-servers'
 

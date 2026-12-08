@@ -141,7 +141,7 @@ class _OpenWakeWordEngine(_Engine):
 
 
 # sherpa-onnx open-vocabulary KWS model: small streaming zipformer transducer (English,
-# GigaSpeech), downloaded once under HERMES_HOME. Keywords are tokenized at RUNTIME.
+# GigaSpeech), downloaded once under ISKRA_HOME. Keywords are tokenized at RUNTIME.
 _SHERPA_KWS_MODEL_URL = (
     "https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/"
     "sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2"
@@ -150,8 +150,8 @@ _SHERPA_KWS_MODEL_DIR = "sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01"
 
 
 def _sherpa_model_root() -> Path:
-    from hermes_constants import get_hermes_home
-    return get_hermes_home() / "cache" / "wakewords"
+    from iskra_constants import get_iskra_home
+    return get_iskra_home() / "cache" / "wakewords"
 
 
 def _ensure_sherpa_model(root: Optional[Path] = None) -> Path:
@@ -192,7 +192,7 @@ class _SherpaKwsEngine(_Engine):
 
         # Phrase set: this profile's phrase plus — with profile routing on — every other
         # wake-enabled profile's phrase, so ONE listener can wake any profile.
-        phrase = str(ww._get(cfg, "phrase") or "hey hermes").strip()
+        phrase = str(ww._get(cfg, "phrase") or "hey iskra").strip()
         phrase_map: dict[str, str] = {phrase: ww._active_profile_name()}
         if bool(cfg.get("profile_routing", True)):
             for prof, p in ww.enrolled_profile_phrases().items():
@@ -203,7 +203,7 @@ class _SherpaKwsEngine(_Engine):
         # sherpa keyword entries reject spaces in the @display-name; underscore them and
         # map display → profile for match routing.
         self._display_to_profile: dict[str, str] = {}
-        kw = tempfile.NamedTemporaryFile(mode="w", suffix=".txt", prefix="hermes-kws-", delete=False,
+        kw = tempfile.NamedTemporaryFile(mode="w", suffix=".txt", prefix="iskra-kws-", delete=False,
                                          encoding="utf-8")
         for p, toks in zip(phrases, tokens):
             display = p.upper().replace(" ", "_")

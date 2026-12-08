@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { getGlobalModelOptions } from '@/hermes'
+import { getGlobalModelOptions } from '@/iskra'
 import { queryClient } from '@/lib/query-client'
 
 import {
@@ -13,9 +13,9 @@ import {
   requestModelOptions
 } from './model-options'
 
-const globalOptions = { model: 'hermes-4', provider: 'nous', providers: [] }
+const globalOptions = { model: 'iskra-4', provider: 'nous', providers: [] }
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/iskra', () => ({
   getGlobalModelOptions: vi.fn(() => Promise.resolve(globalOptions))
 }))
 
@@ -42,12 +42,12 @@ describe('requestModelOptions', () => {
   })
 
   it('recovers an empty gateway catalog through profile-scoped REST without replacing the session selection', async () => {
-    const gatewayPayload = { model: 'hermes-local', provider: 'hermes-local' }
+    const gatewayPayload = { model: 'iskra-local', provider: 'iskra-local' }
 
     const restPayload = {
       model: 'profile-default',
       provider: 'openai-codex',
-      providers: [{ models: ['hermes-local'], name: 'Hermes Local vLLM', slug: 'hermes-local' }]
+      providers: [{ models: ['iskra-local'], name: 'Iskra Local vLLM', slug: 'iskra-local' }]
     }
 
     const gateway = {
@@ -58,8 +58,8 @@ describe('requestModelOptions', () => {
 
     await expect(requestModelOptions({ gateway: gateway as never, sessionId: 'session-1' })).resolves.toEqual({
       ...restPayload,
-      model: 'hermes-local',
-      provider: 'hermes-local'
+      model: 'iskra-local',
+      provider: 'iskra-local'
     })
 
     expect(getGlobalModelOptions).toHaveBeenCalledWith({ explicitOnly: true })
@@ -67,9 +67,9 @@ describe('requestModelOptions', () => {
 
   it('recovers through profile-scoped REST when the gateway catalog request fails', async () => {
     const restPayload = {
-      model: 'hermes-local',
-      provider: 'hermes-local',
-      providers: [{ models: ['hermes-local'], name: 'Hermes Local vLLM', slug: 'hermes-local' }]
+      model: 'iskra-local',
+      provider: 'iskra-local',
+      providers: [{ models: ['iskra-local'], name: 'Iskra Local vLLM', slug: 'iskra-local' }]
     }
 
     const gateway = {
@@ -97,7 +97,7 @@ describe('requestModelOptions', () => {
   })
 
   it('keeps the gateway result when both catalog paths have no selectable models', async () => {
-    const gatewayPayload = { model: 'hermes-local', provider: 'hermes-local', providers: [] }
+    const gatewayPayload = { model: 'iskra-local', provider: 'iskra-local', providers: [] }
 
     const gateway = {
       request: vi.fn(() => Promise.resolve(gatewayPayload))
@@ -181,7 +181,7 @@ describe('requestModelOptions', () => {
   })
 
   it('keeps an empty owner-routed catalog instead of replacing it from ambient REST', async () => {
-    const ownerPayload = { model: 'berry-local', provider: 'hermes-local', providers: [] }
+    const ownerPayload = { model: 'berry-local', provider: 'iskra-local', providers: [] }
 
     const request = vi.fn(() => Promise.resolve(ownerPayload)) as unknown as <T>(
       method: string,

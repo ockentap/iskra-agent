@@ -43,14 +43,14 @@ describe('ComposerWorkspaceControls', () => {
     setActiveProject.mockClear()
     refreshProjectTree.mockClear()
     scanAndRecordRepos.mockClear()
-    $currentCwd.set('/home/user/hermes-desktop')
+    $currentCwd.set('/home/user/iskra-desktop')
     $gatewayState.set('open')
     $approvalModes.set({ default: 'smart' })
     $projectTree.set([
       {
         id: 'proj-1',
-        label: 'Hermes Desktop',
-        path: '/home/user/hermes-desktop',
+        label: 'Iskra Desktop',
+        path: '/home/user/iskra-desktop',
         repos: [],
         sessionCount: 3
       },
@@ -78,7 +78,7 @@ describe('ComposerWorkspaceControls', () => {
     render(
       <ComposerWorkspaceControls
         busy={false}
-        cwd="/home/user/hermes-desktop"
+        cwd="/home/user/iskra-desktop"
         disabled={false}
         onChangeCwd={onChangeCwd}
         profile="default"
@@ -87,7 +87,7 @@ describe('ComposerWorkspaceControls', () => {
     )
 
     const trigger = screen.getByTestId('composer-project-pill')
-    expect(trigger.textContent).toContain('Hermes Desktop')
+    expect(trigger.textContent).toContain('Iskra Desktop')
 
     fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false })
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Docs Site' }))
@@ -97,7 +97,7 @@ describe('ComposerWorkspaceControls', () => {
 
   it('shows current approval mode and changes it for the active profile', async () => {
     $approvalModes.set({ ops: 'manual' })
-    render(<ComposerWorkspaceControls busy={false} cwd="/home/user/hermes-desktop" disabled={false} profile="ops" />)
+    render(<ComposerWorkspaceControls busy={false} cwd="/home/user/iskra-desktop" disabled={false} profile="ops" />)
 
     const trigger = screen.getByTestId('composer-approval-pill')
     expect(trigger.textContent).toContain('Manual')
@@ -110,20 +110,20 @@ describe('ComposerWorkspaceControls', () => {
   })
 
   it('offers Rename and Add folder for the active explicit project', async () => {
-    render(<ComposerWorkspaceControls busy={false} cwd="/home/user/hermes-desktop" disabled={false} />)
+    render(<ComposerWorkspaceControls busy={false} cwd="/home/user/iskra-desktop" disabled={false} />)
 
     fireEvent.pointerDown(screen.getByTestId('composer-project-pill'), { button: 0, ctrlKey: false })
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Rename…' }))
-    expect(openProjectRename).toHaveBeenCalledWith({ id: 'proj-1', name: 'Hermes Desktop' })
+    expect(openProjectRename).toHaveBeenCalledWith({ id: 'proj-1', name: 'Iskra Desktop' })
 
     fireEvent.pointerDown(screen.getByTestId('composer-project-pill'), { button: 0, ctrlKey: false })
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Add folder' }))
-    expect(openProjectAddFolder).toHaveBeenCalledWith({ id: 'proj-1', name: 'Hermes Desktop' })
+    expect(openProjectAddFolder).toHaveBeenCalledWith({ id: 'proj-1', name: 'Iskra Desktop' })
   })
 
   it('lazily refreshes the project tree and triggers repo discovery on open when empty', async () => {
     $projectTree.set([])
-    render(<ComposerWorkspaceControls busy={false} cwd="/home/user/hermes-desktop" disabled={false} />)
+    render(<ComposerWorkspaceControls busy={false} cwd="/home/user/iskra-desktop" disabled={false} />)
 
     fireEvent.pointerDown(screen.getByTestId('composer-project-pill'), { button: 0, ctrlKey: false })
     expect(refreshProjectTree).toHaveBeenCalledTimes(1)
@@ -154,7 +154,7 @@ describe('ComposerWorkspaceControls', () => {
   })
 
   it('offers Home from a folder chat and requests a detached Home session', async () => {
-    render(<ComposerWorkspaceControls busy={false} cwd="/home/user/hermes-desktop" disabled={false} />)
+    render(<ComposerWorkspaceControls busy={false} cwd="/home/user/iskra-desktop" disabled={false} />)
 
     fireEvent.pointerDown(screen.getByTestId('composer-project-pill'), { button: 0, ctrlKey: false })
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Home' }))
@@ -166,17 +166,17 @@ describe('ComposerWorkspaceControls', () => {
     $projectTree.set([
       {
         id: 'proj-1',
-        label: 'Hermes Desktop',
-        path: '/home/user/hermes-desktop',
+        label: 'Iskra Desktop',
+        path: '/home/user/iskra-desktop',
         repos: [
           {
             groups: [
-              { id: 'main', isMain: true, label: 'main', path: '/home/user/hermes-desktop', sessions: [] },
-              { id: 'retry', label: 'retry', path: '/home/user/hermes-desktop-retry', sessions: [] }
+              { id: 'main', isMain: true, label: 'main', path: '/home/user/iskra-desktop', sessions: [] },
+              { id: 'retry', label: 'retry', path: '/home/user/iskra-desktop-retry', sessions: [] }
             ],
-            id: '/home/user/hermes-desktop',
-            label: 'hermes-desktop',
-            path: '/home/user/hermes-desktop',
+            id: '/home/user/iskra-desktop',
+            label: 'iskra-desktop',
+            path: '/home/user/iskra-desktop',
             sessionCount: 0
           }
         ],
@@ -188,7 +188,7 @@ describe('ComposerWorkspaceControls', () => {
     const { rerender } = render(
       <ComposerWorkspaceControls
         busy={false}
-        cwd="/home/user/hermes-desktop-retry"
+        cwd="/home/user/iskra-desktop-retry"
         disabled={false}
         onChangeCwd={onChangeCwd}
         sessionId="sess-1"
@@ -196,20 +196,20 @@ describe('ComposerWorkspaceControls', () => {
     )
 
     fireEvent.pointerDown(screen.getByTestId('composer-project-pill'), { button: 0, ctrlKey: false })
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Hermes Desktop' }))
-    await waitFor(() => expect(onChangeCwd).toHaveBeenCalledWith('/home/user/hermes-desktop', 'sess-1'))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Iskra Desktop' }))
+    await waitFor(() => expect(onChangeCwd).toHaveBeenCalledWith('/home/user/iskra-desktop', 'sess-1'))
 
     rerender(
       <ComposerWorkspaceControls
         busy={false}
-        cwd="/home/user/hermes-desktop/"
+        cwd="/home/user/iskra-desktop/"
         disabled={false}
         onChangeCwd={onChangeCwd}
         sessionId="sess-1"
       />
     )
     fireEvent.pointerDown(screen.getByTestId('composer-project-pill'), { button: 0, ctrlKey: false })
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Hermes Desktop' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Iskra Desktop' }))
     expect(onChangeCwd).toHaveBeenCalledTimes(1)
   })
 })

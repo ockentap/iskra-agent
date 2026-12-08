@@ -72,7 +72,7 @@ def selection_projection(data: bytes | None) -> bytes | None:
 
 def _project(data: bytes) -> bytes:
     """:func:`selection_projection` of *data*, parsed."""
-    from hermes_yaml import safe_load
+    from iskra_yaml import safe_load
     from ruamel.yaml.error import YAMLError
 
     try:
@@ -112,7 +112,7 @@ def validate_manifest(source: Path) -> dict:
 
 def _admitted(source: Path, *, new: bool) -> bool:
     """Refuse a change that newly enables or stages a plugin which does not fit; one enabled
-    before it whose ``hermes-agent`` requirement misses this Hermes sits out (False), as the
+    before it whose ``iskra-agent`` requirement misses this Iskra sits out (False), as the
     build leaves it out, rather than refusing every other plugin's change."""
     from pm.plugin_declarations import read_python_declaration, manifest_version_error
     from pm.workspace import core_requirement_error
@@ -132,7 +132,7 @@ class PluginSelection:
         self.selection = selection
         self.home = Path(selection["home"]).resolve()
         if not self.home.is_relative_to(dependency_home_root().resolve()):
-            raise ValueError("config path is outside Hermes state")
+            raise ValueError("config path is outside Iskra state")
         self.path = self.home / "config.yaml"
         self.previous = read_bytes_or_none(self.path)  # config-reader: ok — pm publication: byte-level compare-and-swap rewrite of the local file
         expected = selection.get("expected_config")
@@ -145,7 +145,7 @@ class PluginSelection:
 
     def _render(self, previous: bytes | None) -> bytes:
         """*previous* with this selection written into its ``plugins`` section, every other key as it is."""
-        from hermes_yaml import roundtrip_yaml
+        from iskra_yaml import roundtrip_yaml
         from pm.plugin_eviction import settle_record
 
         yaml = roundtrip_yaml()
@@ -182,12 +182,12 @@ class PluginSelection:
 
 def _warn_acl_not_inherited(target: Path) -> None:
     """Best effort stays best effort, but not silent: the plugin keeps the staging folder's DACL,
-    which a non-elevated Hermes may be unable to read. The worker's stderr reaches the user."""
+    which a non-elevated Iskra may be unable to read. The worker's stderr reaches the user."""
     import sys
 
     from pm import receipt
 
-    message = (f"Could not give {target} the Windows permissions of {target.parent}; a Hermes running "
+    message = (f"Could not give {target} the Windows permissions of {target.parent}; a Iskra running "
                f"without elevation may be unable to read this plugin. To repair, from an elevated prompt "
                f'run: icacls "{target}" /reset /t')
     print(f"⚠ {message}", file=sys.stderr, flush=True)
@@ -236,7 +236,7 @@ class StagedPlugin:
     def publish(self, project: Path) -> None:
         import os
         import uuid
-        from hermes_cli.auth import _file_lock
+        from iskra_cli.auth import _file_lock
         from pm.store import tree_digest
 
         if selection_snapshot() != self.configs:

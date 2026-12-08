@@ -46,12 +46,12 @@ _METRICS_SDK = (
 )
 # Every gauge the runtime snapshot can emit MUST be listed here or it is silently dropped.
 _OBSERVABLE_METRIC_NAMES = (
-    "hermes.gateway.up", "hermes.gateway.state", "hermes.gateway.active_agents", "hermes.gateway.busy",
-    "hermes.gateway.drainable", "hermes.gateway.restart_requested", "hermes.gateway.background_work",
-    "hermes.gateway.background_delegations", "hermes.platform.up", "hermes.platform.degraded",
-    "hermes.cron.scheduler.heartbeat_age_seconds", "hermes.cron.scheduler.last_success_age_seconds",
-    "hermes.cron.scheduler.catch_up_occurrences", "hermes.cron.jobs.enabled", "hermes.cron.jobs.running",
-    "hermes.cron.jobs.overdue", "hermes.cron.store.writable", "hermes.cron.store.skipped_runs",
+    "iskra.gateway.up", "iskra.gateway.state", "iskra.gateway.active_agents", "iskra.gateway.busy",
+    "iskra.gateway.drainable", "iskra.gateway.restart_requested", "iskra.gateway.background_work",
+    "iskra.gateway.background_delegations", "iskra.platform.up", "iskra.platform.degraded",
+    "iskra.cron.scheduler.heartbeat_age_seconds", "iskra.cron.scheduler.last_success_age_seconds",
+    "iskra.cron.scheduler.catch_up_occurrences", "iskra.cron.jobs.enabled", "iskra.cron.jobs.running",
+    "iskra.cron.jobs.overdue", "iskra.cron.store.writable", "iskra.cron.store.skipped_runs",
     PREVIOUS_EXIT_METRIC, MEMORY_PRESSURE_METRIC,
 )
 
@@ -179,8 +179,8 @@ def _read_runtime_snapshot(config: dict[str, Any], *, events_only: bool = False)
     base = dict(gateway_snapshot.metrics[0].attributes) if gateway_snapshot.metrics else {}
     try:
         for name, read in (
-            ("hermes.gateway.background_work", _read_background_work_count),
-            ("hermes.gateway.background_delegations", _read_background_delegations_count),
+            ("iskra.gateway.background_work", _read_background_work_count),
+            ("iskra.gateway.background_delegations", _read_background_delegations_count),
         ):
             gateway_snapshot.metrics.append(GatewayMetric(name=name, value=read(), attributes=base))
     except Exception as exc:
@@ -219,7 +219,7 @@ def _start_metric_provider(config: dict[str, Any], sdk: dict[str, Any]) -> Any:
     reader = sdk["PeriodicExportingMetricReader"](exporter, export_interval_millis=interval_ms)
     resource = sdk["Resource"].create(_runtime_resource_attributes(config, telemetry_scope="gateway_health"))
     provider = sdk["MeterProvider"](metric_readers=[reader], resource=resource)
-    meter = provider.get_meter("hermes.gateway.health")
+    meter = provider.get_meter("iskra.gateway.health")
     Observation = sdk["Observation"]
 
     def callback(name: str):
@@ -252,7 +252,7 @@ class GatewayDiagnosticLogStreamer(EmitterStreamer):
         self._provider = sdk["LoggerProvider"](resource=resource)
         self._processor = sdk["BatchLogRecordProcessor"](sdk["OTLPLogExporter"](**_exporter_kwargs(config, "logs")))
         self._provider.add_log_record_processor(self._processor)
-        self._logger = self._provider.get_logger("hermes.gateway.diagnostics")
+        self._logger = self._provider.get_logger("iskra.gateway.diagnostics")
         self._sdk = sdk
         self.exported = 0
 
@@ -298,7 +298,7 @@ def start_gateway_health_export(config: dict[str, Any]) -> GatewayHealthExportRu
         try:
             sdk = otlp_exporter._require_sdk(_METRICS_SDK, auto_install=True)
         except Exception:
-            logger.warning("monitoring.gateway_health_export.enabled but OTLP SDK is unavailable; install 'hermes-agent[otlp]'", exc_info=True)
+            logger.warning("monitoring.gateway_health_export.enabled but OTLP SDK is unavailable; install 'iskra-agent[otlp]'", exc_info=True)
             return GatewayHealthExportRuntime(enabled=False, reason="otlp_unavailable")
     if metrics_on and sdk is not None:
         try:

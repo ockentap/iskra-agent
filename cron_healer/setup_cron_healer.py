@@ -27,8 +27,8 @@ def main() -> int:
     ap.add_argument("--cooldown", type=int, default=30, help="minutes between attempts on one incident")
     args = ap.parse_args()
 
-    from hermes_constants import get_hermes_home
-    home = Path(get_hermes_home())
+    from iskra_constants import get_iskra_home
+    home = Path(get_iskra_home())
     scripts = home / "scripts"
     scripts.mkdir(parents=True, exist_ok=True)
     for name in ("heal_state.py", "heal_monitor.py"):

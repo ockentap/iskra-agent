@@ -4,7 +4,7 @@ import { displayPath, displayProfilePath, normalizeDisplayPath, pathLeaf } from 
 
 describe('displayPath', () => {
   it('collapses a macOS home prefix to ~', () => {
-    expect(displayPath('/Users/brooklyn/www/hermes-agent')).toBe('~/www/hermes-agent')
+    expect(displayPath('/Users/brooklyn/www/iskra-agent')).toBe('~/www/iskra-agent')
     expect(displayPath('/Users/brooklyn')).toBe('~')
   })
 
@@ -40,24 +40,24 @@ describe('displayPath', () => {
 
 describe('pathLeaf', () => {
   it('returns the last segment', () => {
-    expect(pathLeaf('/Users/me/www/hermes-agent')).toBe('hermes-agent')
-    expect(pathLeaf('~/www/hermes-agent')).toBe('hermes-agent')
+    expect(pathLeaf('/Users/me/www/iskra-agent')).toBe('iskra-agent')
+    expect(pathLeaf('~/www/iskra-agent')).toBe('iskra-agent')
     expect(pathLeaf('/')).toBe('/')
   })
 })
 
 describe('displayProfilePath', () => {
   it('collapses the home the profile folder lives under, wherever that is', () => {
-    expect(displayProfilePath('/srv/sandbox/home/.hermes')).toBe('~/.hermes')
-    expect(displayProfilePath('/srv/sandbox/home/.hermes/profiles/ops')).toBe('~/.hermes/profiles/ops')
-    expect(displayProfilePath('C:\\Users\\me\\.hermes')).toBe('~/.hermes')
+    expect(displayProfilePath('/srv/sandbox/home/.iskra')).toBe('~/.iskra')
+    expect(displayProfilePath('/srv/sandbox/home/.iskra/profiles/ops')).toBe('~/.iskra/profiles/ops')
+    expect(displayProfilePath('C:\\Users\\me\\.iskra')).toBe('~/.iskra')
   })
 
   it('keeps every character of a dotted path', () => {
-    expect(displayProfilePath('/home/me/.cache/x/.hermes-custom')).toBe('~/.cache/x/.hermes-custom')
+    expect(displayProfilePath('/home/me/.cache/x/.iskra-custom')).toBe('~/.cache/x/.iskra-custom')
   })
 
-  it('leaves a custom HERMES_HOME outside a home untouched', () => {
+  it('leaves a custom ISKRA_HOME outside a home untouched', () => {
     expect(displayProfilePath('/opt/hermes')).toBe('/opt/hermes')
   })
 })

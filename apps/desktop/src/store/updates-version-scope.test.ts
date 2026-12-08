@@ -56,7 +56,7 @@ vi.mock('@/store/connections', () => ({
   refreshConnectionsRegistry: () => Promise.resolve($mockConnectionsRegistry.get())
 }))
 
-vi.mock('@/hermes', () => ({ checkHermesUpdate: vi.fn(), updateHermes: vi.fn(), getActionStatus: vi.fn() }))
+vi.mock('@/iskra', () => ({ checkIskraUpdate: vi.fn(), updateIskra: vi.fn(), getActionStatus: vi.fn() }))
 vi.mock('@/store/gateway-reconnect', () => ({ reconnectGateway: vi.fn() }))
 
 const { refreshDesktopVersion, $desktopVersion, startUpdatePoller, stopUpdatePoller } = await import('./updates')
@@ -79,7 +79,7 @@ describe('desktop version follows the request scope', () => {
   let getVersion: ReturnType<typeof vi.fn>
 
   const info = (appVersion: string): DesktopVersionInfo =>
-    ({ appVersion, electronVersion: '40', nodeVersion: '26', platform: 'linux', hermesRoot: '' }) as DesktopVersionInfo
+    ({ appVersion, electronVersion: '40', nodeVersion: '26', platform: 'linux', iskraRoot: '' }) as DesktopVersionInfo
 
   beforeEach(() => {
     setRemote(false)
@@ -87,7 +87,7 @@ describe('desktop version follows the request scope', () => {
     setApiRequestProfile(null)
     $desktopVersion.set(null)
     getVersion = vi.fn().mockResolvedValue(info('1.0.0'))
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'iskraDesktop', {
       configurable: true,
       value: {
         getVersion,

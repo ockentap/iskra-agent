@@ -22,7 +22,7 @@ import anyio
 from tools.mcp.auth import flows as _auth_flows
 from tools.mcp.auth import storage as _auth_storage
 from tools.mcp.auth.flows import OAuthNonInteractiveError, _is_interactive, force_interactive_oauth
-from tools.mcp.auth.storage import HermesTokenStorage, _get_token_dir, _safe_filename, remove_oauth_tokens
+from tools.mcp.auth.storage import IskraTokenStorage, _get_token_dir, _safe_filename, remove_oauth_tokens
 from tools.mcp.models import _sanitize_error
 
 logger = logging.getLogger(__name__)
@@ -67,7 +67,7 @@ def request_authorization() -> Generator[None, None, None]:
 
 @contextmanager
 def interactive_login() -> Generator[None, None, None]:
-    """The login mode of every interactive MCP sign-in: ``hermes mcp login``, the dashboard's
+    """The login mode of every interactive MCP sign-in: ``iskra mcp login``, the dashboard's
     ``/api/mcp/{name}/oauth/start`` worker and the Desktop/TUI gateway's ``mcp.oauth.*`` sessions.
     The user is present (no TTY needed) and the sign-in starts even on a server that never
     challenges; one seam, so no surface can drift back to waiting for a 401 (#89412)."""
@@ -76,10 +76,10 @@ def interactive_login() -> Generator[None, None, None]:
 
 
 def _default_auth_request_user_agent() -> str:
-    """``Hermes-Agent/<version>`` for SDK-built OAuth requests that would otherwise carry no User-Agent at
+    """``Iskra-Agent/<version>`` for SDK-built OAuth requests that would otherwise carry no User-Agent at
     all; versioned so an operator debugging a WAF block can tell which client they are looking at."""
-    from hermes_cli.version_info import get_version_info
-    return f"Hermes-Agent/{get_version_info().base_version}"
+    from iskra_cli.version_info import get_version_info
+    return f"Iskra-Agent/{get_version_info().base_version}"
 
 
 DEFAULT_AUTH_REQUEST_USER_AGENT = _default_auth_request_user_agent()
@@ -285,11 +285,11 @@ def google_offline_access_params(context: Any) -> dict[str, str]:
 
 def bind_issuer_from_context(context: Any) -> None:
     """Record the discovered issuer so the next ``storage.set_tokens`` (exchange or refresh) carries
-    it. No-op when metadata is not discovered yet or storage is not Hermes'."""
-    from tools.mcp.auth.storage import HermesTokenStorage
+    it. No-op when metadata is not discovered yet or storage is not Iskra'."""
+    from tools.mcp.auth.storage import IskraTokenStorage
     storage = getattr(context, "storage", None)
     issuer = _metadata_issuer(context)
-    if isinstance(storage, HermesTokenStorage) and issuer:
+    if isinstance(storage, IskraTokenStorage) and issuer:
         storage.bind_issuer(issuer)
 
 
@@ -302,10 +302,10 @@ def enforce_refresh_token_issuer(context: Any) -> None:
     access token stays usable; full re-authorization happens at expiry. Token files predating the field
     adopt the current issuer once rather than forcing a re-login. Runs after ``_initialize`` restored
     tokens + metadata, before the SDK's ``can_refresh_token()`` decision."""
-    from tools.mcp.auth.storage import HermesTokenStorage
+    from tools.mcp.auth.storage import IskraTokenStorage
     storage = getattr(context, "storage", None)
     tokens = getattr(context, "current_tokens", None)
-    if not isinstance(storage, HermesTokenStorage) or tokens is None or not getattr(tokens, "refresh_token", None):
+    if not isinstance(storage, IskraTokenStorage) or tokens is None or not getattr(tokens, "refresh_token", None):
         return
     current = _metadata_issuer(context)
     if current is None:
@@ -321,13 +321,13 @@ def enforce_refresh_token_issuer(context: Any) -> None:
         tokens.refresh_token = None
 
 
-def prepare_oauth_config(server_name: str, server_url: str, oauth_config: dict | None) -> tuple[dict, HermesTokenStorage]:
+def prepare_oauth_config(server_name: str, server_url: str, oauth_config: dict | None) -> tuple[dict, IskraTokenStorage]:
     cfg = dict(oauth_config or {})
     _auth_flows.apply_oauth_provider_defaults(cfg, server_name=server_name, server_url=server_url)
-    return cfg, _auth_flows.HermesTokenStorage(server_name)
+    return cfg, _auth_flows.IskraTokenStorage(server_name)
 
 
-def build_provider_kwargs(cfg: dict, storage: HermesTokenStorage, *, ssh_proxy_hint: bool) -> dict[str, Any]:
+def build_provider_kwargs(cfg: dict, storage: IskraTokenStorage, *, ssh_proxy_hint: bool) -> dict[str, Any]:
     port = _auth_flows._configure_callback_port(cfg, storage)
     client_metadata = _auth_flows._build_client_metadata(cfg)
     _auth_flows._maybe_preregister_client(storage, cfg, client_metadata)
@@ -381,8 +381,8 @@ class _ProviderEntry:
             self.config_fingerprint = _config_fingerprint(self.oauth_config)
 
 
-class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
-    _hermes_logger = logger
+class IskraMCPOAuthProvider(_SDKOAuthClientProvider):
+    _iskra_logger = logger
 
     def __init__(
         self,
@@ -391,29 +391,29 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
         oauth_flow: str = "browser",
         server_name: str = "",
         preregistered: bool = False,
-        hermes_home: str = "",
+        iskra_home: str = "",
         **kwargs: Any,
     ):
         super().__init__(*args, **kwargs)
         # mcp 2.x uses a task-owned anyio.Lock held across the yielded request; HTTPX may close from another task.
         self.context.lock = anyio.Semaphore(1, max_value=1)  # ty: ignore[invalid-assignment]  # intentional Semaphore drop-in for task-owned anyio.Lock across cross-task HTTPX close
-        self._hermes_oauth_flow = oauth_flow
-        self._hermes_token_user_agent = token_user_agent
-        self._hermes_configured_scope = getattr(self.context.client_metadata, "scope", None) or None
-        self._hermes_challenge_scope: str | None = None
-        self._hermes_server_name = server_name
-        self._hermes_home = hermes_home
-        self._hermes_preregistered = preregistered
+        self._iskra_oauth_flow = oauth_flow
+        self._iskra_token_user_agent = token_user_agent
+        self._iskra_configured_scope = getattr(self.context.client_metadata, "scope", None) or None
+        self._iskra_challenge_scope: str | None = None
+        self._iskra_server_name = server_name
+        self._iskra_home = iskra_home
+        self._iskra_preregistered = preregistered
 
-    def _hermes_storage(self):
-        return self.context.storage if isinstance(self.context.storage, HermesTokenStorage) else None
+    def _iskra_storage(self):
+        return self.context.storage if isinstance(self.context.storage, IskraTokenStorage) else None
 
     def _log_nonfatal(self, what: str, exc: BaseException) -> None:
-        logger.debug("MCP OAuth '%s': %s failed (non-fatal): %s", self._hermes_server_name, what, exc)
+        logger.debug("MCP OAuth '%s': %s failed (non-fatal): %s", self._iskra_server_name, what, exc)
 
     async def _initialize(self) -> None:
         await super()._initialize()
-        storage = self._hermes_storage()
+        storage = self._iskra_storage()
         if storage is not None and self.context.oauth_metadata is None:
             meta = storage.load_oauth_metadata()
             if meta is not None:
@@ -433,12 +433,12 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
             else:
                 enforce_refresh_token_issuer(self.context)
 
-    def _hermes_pin_configured_scope(self) -> None:
+    def _iskra_pin_configured_scope(self) -> None:
         """Request exactly ``oauth.scope`` when it is set. Scopes the SDK would add from ``scopes_supported``
         are dropped (logged); scopes the server's 401/403 challenge *demands* beyond it fail closed, so a
         step-up never opens a broader consent screen than the operator configured."""
-        pinned, challenge = self._hermes_configured_scope, self._hermes_challenge_scope
-        self._hermes_challenge_scope = None
+        pinned, challenge = self._iskra_configured_scope, self._iskra_challenge_scope
+        self._iskra_challenge_scope = None
         if not pinned:
             return
         demanded = sorted(set((challenge or "").split()) - set(pinned.split()))
@@ -448,20 +448,20 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
                                  "not requesting them. Add them to oauth.scope if you mean to grant them.")
         dropped = sorted(set((self.context.client_metadata.scope or "").split()) - set(pinned.split()))
         if dropped:
-            self._hermes_logger.info("MCP OAuth: requesting the configured oauth.scope only; not requesting %s",
+            self._iskra_logger.info("MCP OAuth: requesting the configured oauth.scope only; not requesting %s",
                                      " ".join(dropped))
         self.context.client_metadata.scope = pinned
 
     async def _perform_authorization(self):
         info = self.context.client_info
         grants = getattr(info, "grant_types", None) or []
-        if (getattr(self, "_hermes_oauth_flow", "browser") == "device"
+        if (getattr(self, "_iskra_oauth_flow", "browser") == "device"
                 or ("urn:ietf:params:oauth:grant-type:device_code" in grants and "authorization_code" not in grants)):
             from tools.mcp.auth.flows import OAuthNonInteractiveError
             raise OAuthNonInteractiveError(
-                "MCP device authorization requires `hermes mcp login <server> --flow device`; "
+                "MCP device authorization requires `iskra mcp login <server> --flow device`; "
                 "background reconnects cannot start a device login")
-        self._hermes_pin_configured_scope()
+        self._iskra_pin_configured_scope()
         self._tolerate_missing_iss_for_known_server()
         self._normalize_redirect_iss()
         self._request_google_offline_access()
@@ -482,7 +482,7 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
         The mix-up defense RFC 9207 exists for is between authorization servers on different origins;
         any other issuer, an ``iss`` on another origin or path, and a missing ``iss`` keep the strict rule."""
         inner = self.context.callback_handler
-        if inner is None or getattr(inner, "_hermes_redirect_iss", False):
+        if inner is None or getattr(inner, "_iskra_redirect_iss", False):
             return
 
         async def _with_normalized_iss():
@@ -490,12 +490,12 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
             iss = getattr(result, "iss", None)
             issuer = redirect_iss_for_issuer(self.context, iss)
             if issuer is not None:
-                self._hermes_logger.warning("MCP OAuth: redirect iss %s names the discovered issuer %s in another "
+                self._iskra_logger.warning("MCP OAuth: redirect iss %s names the discovered issuer %s in another "
                                             "shape; accepting it for that issuer", iss, issuer)
                 result = result.model_copy(update={"iss": issuer})
             return result
 
-        _with_normalized_iss._hermes_redirect_iss = True  # ty: ignore[missing-attribute]  # idempotency marker read via getattr on wrapped handler
+        _with_normalized_iss._iskra_redirect_iss = True  # ty: ignore[missing-attribute]  # idempotency marker read via getattr on wrapped handler
         self.context.callback_handler = _with_normalized_iss
 
     async def _perform_authorization_code_grant(self):
@@ -519,7 +519,7 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
         async def _fill_iss():
             result = await inner()
             if getattr(result, "iss", None) is None and getattr(result, "code", None) and self.context.oauth_metadata is not None:
-                self._hermes_logger.warning(
+                self._iskra_logger.warning(
                     "MCP OAuth: %s omitted the iss parameter it advertises; accepting the redirect for that issuer only", issuer)
                 result = result.model_copy(update={"iss": str(self.context.oauth_metadata.issuer)})
             return result
@@ -535,7 +535,7 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
         appended here — never overwriting values already present in the query. Wraps once: every
         authorization runs through here, and the wrapper reads the issuer at call time."""
         inner = self.context.redirect_handler
-        if inner is None or getattr(inner, "_hermes_offline_access", False):
+        if inner is None or getattr(inner, "_iskra_offline_access", False):
             return
         from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -550,10 +550,10 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
             query.setdefault("prompt", "consent")
             await inner(urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment)))
 
-        _with_offline_access._hermes_offline_access = True  # ty: ignore[missing-attribute]  # idempotency marker read via getattr on wrapped handler
+        _with_offline_access._iskra_offline_access = True  # ty: ignore[missing-attribute]  # idempotency marker read via getattr on wrapped handler
         self.context.redirect_handler = _with_offline_access
 
-    async def _hermes_accept_origin_issued_metadata(self, response):
+    async def _iskra_accept_origin_issued_metadata(self, response):
         """Accept an authorization server's metadata document whose ``issuer`` differs from the advertised
         identifier only in a shape the SDK's exact-string check (RFC 8414 §3.3) refuses: a path-scoped
         server naming its origin (see ``metadata_issued_by_origin``, Strava #116233), a root issuer
@@ -566,7 +566,7 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
         installed on the context here and the SDK is handed an empty 204: ``handle_auth_metadata_response``
         reads that as "stop trying", leaving the installed document in place. ``auth_server_url`` is left
         untouched, so the SEP-2352 credential binding still uses the advertised identifier (stable across
-        runs), while the RFC 9207 ``iss`` check and Hermes' refresh-token binding use the document's issuer.
+        runs), while the RFC 9207 ``iss`` check and Iskra' refresh-token binding use the document's issuer.
         Every other response goes back to the SDK unchanged, including its issuer check."""
         # This compatibility shim is only for authorization-server metadata
         # responses. Never consume arbitrary 200 responses here: MCP resource
@@ -598,12 +598,12 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
             relation = "is the Entra {tenantid} template of"
         else:
             return response
-        self._hermes_logger.info("MCP OAuth: accepting authorization-server metadata from %s whose issuer %s %s "
+        self._iskra_logger.info("MCP OAuth: accepting authorization-server metadata from %s whose issuer %s %s "
                                  "the advertised server %s", response.url, issuer, relation, advertised)
         self.context.oauth_metadata = metadata
         return type(response)(204, request=response.request)
 
-    async def _hermes_challenge_unauthenticated(self, response):
+    async def _iskra_challenge_unauthenticated(self, response):
         """Inside ``request_authorization``, answer an anonymous 2xx resource response as a bare 401 so
         the SDK authorizes a server that never challenges; every other response passes unchanged.
 
@@ -615,19 +615,19 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
         if (not _authorization_requested.get() or status is None or not 200 <= status < 300
                 or self.context.is_token_valid()):
             return response
-        self._hermes_logger.info("MCP OAuth: %s answered without requiring a token; starting the requested "
+        self._iskra_logger.info("MCP OAuth: %s answered without requiring a token; starting the requested "
                                  "authorization anyway", self.context.server_url)
         from tools.mcp.connection import sdk_httpx  # health: allow PLC0415 -- tools.mcp.connection imports the MCP SDK lazily
         await response.stream.aclose()
         response.stream = sdk_httpx().ByteStream(b"")
         return type(response)(401, request=response.request)
 
-    def _hermes_pin_registration_scope(self, out):
+    def _iskra_pin_registration_scope(self, out):
         """Dynamic client registration sends ``client_metadata.scope`` as the SDK's scope selection just
         set it (the challenge or the server's whole ``scopes_supported``), before ``_perform_authorization``
         pins it, so the registered client would claim every scope. The SDK's registration request is
         rebuilt with ``oauth.scope``; a challenge demanding more fails closed before anything registers."""
-        if not self._hermes_configured_scope or self.context.client_info is not None or out.method != "POST":
+        if not self._iskra_configured_scope or self.context.client_info is not None or out.method != "POST":
             return out
         from mcp.client.auth.utils import create_client_registration_request  # health: allow PLC0415 -- the MCP SDK is imported lazily across this module
 
@@ -638,54 +638,54 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
 
         if registration().url != out.url:
             return out
-        self._hermes_pin_configured_scope()
+        self._iskra_pin_configured_scope()
         return registration()
 
-    async def _hermes_inspect_response(self, request, out, sent, discovery_failures: list[str]):
+    async def _iskra_inspect_response(self, request, out, sent, discovery_failures: list[str]):
         """The response the SDK sees for *out*: a resource challenge records its scope demand, a
         discovery failure is collected for the error message, an anonymous resource success may become
         a synthetic 401, and a metadata document may be accepted in a tolerated issuer shape."""
         if out is request and getattr(sent, "status_code", None) in (401, 403):
             from mcp.client.auth.utils import extract_scope_from_www_auth  # health: allow PLC0415 -- the MCP SDK is imported lazily across this module
-            self._hermes_challenge_scope = extract_scope_from_www_auth(sent)
+            self._iskra_challenge_scope = extract_scope_from_www_auth(sent)
         failure = _asm_discovery_failure(sent)
         if failure:
             discovery_failures.append(failure)
         elif out is request:
-            sent = await self._hermes_challenge_unauthenticated(sent)
+            sent = await self._iskra_challenge_unauthenticated(sent)
         elif getattr(sent, "status_code", None) == 200:
-            sent = await self._hermes_accept_origin_issued_metadata(sent)
+            sent = await self._iskra_accept_origin_issued_metadata(sent)
         return sent
 
     def _prepare_token_request(self, request):
         """Stamp a token/refresh request's User-Agent: the configured ``oauth.user_agent`` when set,
-        else the shared ``Hermes-Agent/<version>`` default. These requests are built by hand — the
+        else the shared ``Iskra-Agent/<version>`` default. These requests are built by hand — the
         SDK's ``_exchange_token_authorization_code``/``_refresh_token`` and ``tools.mcp.auth.flows``
         — and travel through ``client.send()``, which never merges the client's default headers, so
         without a stamp the POST leaves with NO ``User-Agent`` at all and a WAF-fronted authorization
         server answers 403 (#115329)."""
-        ua = getattr(self, "_hermes_token_user_agent", None)
+        ua = getattr(self, "_iskra_token_user_agent", None)
         if ua:
             request.headers["User-Agent"] = ua
         return stamp_default_user_agent(request)
 
     def _coerce_client_secret_post(self) -> None:
-        """Same rule as ``HermesTokenStorage._coerce_secret_auth_method``, applied to the
+        """Same rule as ``IskraTokenStorage._coerce_secret_auth_method``, applied to the
         in-memory client info BEFORE the SDK builds a token-endpoint request from it."""
         info = self.context.client_info
         if not info:
             return
         from mcp.shared.auth import OAuthClientInformationFull
-        from tools.mcp.auth.storage import HermesTokenStorage
+        from tools.mcp.auth.storage import IskraTokenStorage
         data = info.model_dump(mode="json", exclude_none=True)
-        if HermesTokenStorage._coerce_secret_auth_method(data):
+        if IskraTokenStorage._coerce_secret_auth_method(data):
             self.context.client_info = OAuthClientInformationFull.model_validate(data)
 
     async def _exchange_token_authorization_code(self, *args: Any, **kwargs: Any):
         self._coerce_client_secret_post()
         return self._prepare_token_request(await super()._exchange_token_authorization_code(*args, **kwargs))
 
-    _hermes_fence: int | None = None
+    _iskra_fence: int | None = None
 
     async def _refresh_token(self):
         """Take the refresh fence, then build the request from the token we own.
@@ -703,24 +703,24 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
         refreshes inside one process.
         """
         self._coerce_client_secret_post()
-        await self._hermes_acquire_refresh_fence()
+        await self._iskra_acquire_refresh_fence()
         try:
-            candidate = await self._hermes_rotated_candidate()
+            candidate = await self._iskra_rotated_candidate()
             if candidate is not None:
-                if not self._hermes_install_disk_pair(candidate):
+                if not self._iskra_install_disk_pair(candidate):
                     raise _RefreshCompletedByPeer
-                if self._hermes_live_ttl() and self.context.is_token_valid():
+                if self._iskra_live_ttl() and self.context.is_token_valid():
                     raise _RefreshCompletedByPeer
             return self._prepare_token_request(await super()._refresh_token())
         except BaseException:
-            await self._hermes_release_refresh_fence()
+            await self._iskra_release_refresh_fence()
             raise
 
-    def _hermes_live_ttl(self) -> bool:
+    def _iskra_live_ttl(self) -> bool:
         """True when the installed token is not known to be past due.
 
         Storage clamps a past-due token to ``expires_in == 0`` on read (see
-        HermesTokenStorage.get_tokens); the SDK's is_token_valid() compares
+        IskraTokenStorage.get_tokens); the SDK's is_token_valid() compares
         ``time.time() <= expiry`` and still reports True for that boundary,
         which would make us adopt a token the server rejects immediately.
         ``expires_in`` is optional in RFC 6749: None means no expiry was
@@ -731,7 +731,7 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
         exp = getattr(self.context.current_tokens, "expires_in", None)
         return exp is None or int(exp) > 0
 
-    async def _hermes_acquire_refresh_fence(self) -> None:
+    async def _iskra_acquire_refresh_fence(self) -> None:
         """Enter the fence, or let RefreshFenceTimeout abort this attempt.
 
         Fails closed on purpose: a refresh we are not certain we own must not
@@ -740,22 +740,22 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
         """
         from tools.mcp.auth.storage import acquire_refresh_fence
 
-        await self._hermes_release_refresh_fence()
+        await self._iskra_release_refresh_fence()
         storage = self.context.storage
         tokens_path = getattr(storage, "_tokens_path", None)
-        if tokens_path is None:  # pragma: no cover - non-Hermes storage
+        if tokens_path is None:  # pragma: no cover - non-Iskra storage
             return
-        self._hermes_fence = await acquire_refresh_fence(tokens_path())
+        self._iskra_fence = await acquire_refresh_fence(tokens_path())
 
-    async def _hermes_release_refresh_fence(self) -> None:
+    async def _iskra_release_refresh_fence(self) -> None:
         """Release the fence if held. Idempotent and never raises."""
         from tools.mcp.auth.flows import release_refresh_fence
 
-        fd, self._hermes_fence = self._hermes_fence, None
+        fd, self._iskra_fence = self._iskra_fence, None
         if fd is not None:
             release_refresh_fence(fd)
 
-    async def _hermes_rotated_candidate(self):
+    async def _iskra_rotated_candidate(self):
         """The on-disk pair, if a peer rotated it past the one we hold.
 
         A candidate must carry a refresh token different from ours (same
@@ -776,7 +776,7 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
             return None
         return stored
 
-    def _hermes_install_disk_pair(self, tokens) -> bool:
+    def _iskra_install_disk_pair(self, tokens) -> bool:
         """Publish a disk pair to the context and re-run issuer binding on it.
 
         Returns False when the enforcer strips the refresh token (the pair was
@@ -819,15 +819,15 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
         fenced section, whatever the outcome.
         """
         try:
-            return await self._hermes_handle_refresh_response(response)
+            return await self._iskra_handle_refresh_response(response)
         finally:
-            await self._hermes_release_refresh_fence()
+            await self._iskra_release_refresh_fence()
 
-    async def _hermes_handle_refresh_response(self, response) -> bool:
+    async def _iskra_handle_refresh_response(self, response) -> bool:
         if not (200 <= response.status_code < 300):
-            self._hermes_logger.warning("Token refresh failed: %s", response.status_code)
-            if await self._hermes_reload_tokens_after_refresh_failure():
-                self._hermes_logger.info(
+            self._iskra_logger.warning("Token refresh failed: %s", response.status_code)
+            if await self._iskra_reload_tokens_after_refresh_failure():
+                self._iskra_logger.info(
                     "Recovered a peer-rotated refresh token instead of clearing the session"
                 )
                 return True
@@ -839,7 +839,7 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
         try:
             token_response = OAuthToken.model_validate_json(await response.aread())
         except (HTTPError, ValidationError):
-            self._hermes_logger.warning("Invalid refresh response: %s", response.status_code)
+            self._iskra_logger.warning("Invalid refresh response: %s", response.status_code)
             self.context.clear_tokens()
             return False
         # RFC 6749 §6: a refresh response may omit refresh_token (AS does not rotate) and scope
@@ -855,20 +855,20 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
         await self._store_tokens(token_response)
         return True
 
-    async def _hermes_reload_tokens_after_refresh_failure(self) -> bool:
+    async def _iskra_reload_tokens_after_refresh_failure(self) -> bool:
         """Re-read tokens from disk after a rejected refresh.
 
         Returns True only when disk holds a pair that is BOTH different from
         the one we just failed with AND still live. That is the signature of
-        a writer outside the fence (an interactive ``hermes mcp login`` or a
-        pre-fence Hermes) having rotated the grant between our read and our
+        a writer outside the fence (an interactive ``iskra mcp login`` or a
+        pre-fence Iskra) having rotated the grant between our read and our
         POST -- a recoverable race, not a dead credential.
 
         Returns False for the genuinely-expired case (nobody wrote a newer
         pair), so the caller still clears state and surfaces the reauth
         prompt.
         """
-        candidate = await self._hermes_rotated_candidate()
+        candidate = await self._iskra_rotated_candidate()
         if candidate is None:
             return False
         # Publish, then restore on rejection. is_token_valid() reads the
@@ -877,8 +877,8 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
         # exactly as it found it.
         previous_tokens = self.context.current_tokens
         if (
-            self._hermes_install_disk_pair(candidate)
-            and self._hermes_live_ttl()
+            self._iskra_install_disk_pair(candidate)
+            and self._iskra_live_ttl()
             and self.context.is_token_valid()
         ):
             return True
@@ -906,7 +906,7 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
             try:
                 return await client.send(stamp_default_user_agent(create_oauth_metadata_request(url)))
             except httpx.HTTPError as exc:
-                logger.debug("MCP OAuth '%s': %s discovery to %s failed: %s", self._hermes_server_name, label, url, exc)
+                logger.debug("MCP OAuth '%s': %s discovery to %s failed: %s", self._iskra_server_name, label, url, exc)
                 return None
 
         async def _first_valid(urls: list[str], label: str, parse_fn):
@@ -951,18 +951,18 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
             asm = await _first_valid(asm_urls, "ASM", _parse_asm)
             if asm:
                 self.context.oauth_metadata = asm
-                storage = self._hermes_storage()
+                storage = self._iskra_storage()
                 if storage is not None:
                     storage.save_oauth_metadata(asm)
                 logger.debug(
                     "MCP OAuth '%s': pre-flight ASM discovered token_endpoint=%s",
-                    self._hermes_server_name,
+                    self._iskra_server_name,
                     asm.token_endpoint,
                 )
 
     def _persist_oauth_metadata_if_changed(self) -> None:
         meta = self.context.oauth_metadata
-        storage = self._hermes_storage()
+        storage = self._iskra_storage()
         if meta is None or storage is None:
             return
         existing = storage.load_oauth_metadata()
@@ -989,18 +989,18 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
     async def _maybe_flag_poisoned_client(self, response: Any) -> None:
         try:
             if (
-                self._hermes_preregistered
+                self._iskra_preregistered
                 or getattr(response, "status_code", None) not in (400, 401)
                 or not await self._is_invalid_client_at_token_endpoint(response)
             ):
                 return
-            storage = self._hermes_storage()
+            storage = self._iskra_storage()
             cimd_url = getattr(self.context, "client_metadata_url", None)
             if cimd_url and getattr(self.context.client_info, "client_id", None) == cimd_url:
                 logger.warning(
                     "MCP OAuth '%s': authorization server rejected our Client ID Metadata Document (%s) "
                     "with invalid_client — falling back to dynamic client registration.",
-                    self._hermes_server_name,
+                    self._iskra_server_name,
                     cimd_url,
                 )
                 self.context.client_metadata_url = None
@@ -1022,13 +1022,13 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
         if (url.scheme, url.host, url.port, url.path) != (expected.scheme, expected.host, expected.port, expected.path):
             return
         from mcp.client.auth.oauth2 import OAuthRegistrationError
-        name = self._hermes_server_name
+        name = self._iskra_server_name
         raise OAuthRegistrationError(
             f"MCP OAuth '{name}': this provider does not support automatic client registration (its authorization "
             f"server advertises no registration_endpoint), so the SDK's fallback would POST {expected} and fail "
             "(Google's hosted Gmail/Drive MCP servers and similar providers return 404 for it). Create an OAuth "
             "client for this provider and add it under config.yaml mcp_servers.<name>.oauth (client_id, "
-            f"client_secret), then run `hermes mcp login {name}`."
+            f"client_secret), then run `iskra mcp login {name}`."
         )
 
     async def _drive_sdk_auth_flow(self, request):
@@ -1059,7 +1059,7 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
                         raise
                     if out is not request:
                         try:
-                            out = self._hermes_pin_registration_scope(out)
+                            out = self._iskra_pin_registration_scope(out)
                         except OAuthFlowError as exc:
                             thrown = exc
                             continue
@@ -1072,13 +1072,13 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
                     except BaseException as exc:  # health: allow BLE001 -- forward caller exception into inner SDK auth generator
                         sent, thrown = None, exc
                     else:
-                        sent = await self._hermes_inspect_response(request, out, sent, discovery_failures)
+                        sent = await self._iskra_inspect_response(request, out, sent, discovery_failures)
             finally:
-                await self._hermes_release_refresh_fence()
+                await self._iskra_release_refresh_fence()
 
     async def async_auth_flow(self, request):
         try:
-            await get_manager().invalidate_if_disk_changed(self._hermes_server_name, hermes_home=self._hermes_home or None)
+            await get_manager().invalidate_if_disk_changed(self._iskra_server_name, iskra_home=self._iskra_home or None)
         except Exception as exc:
             self._log_nonfatal("pre-flow disk-watch", exc)
         inner = self._drive_sdk_auth_flow(request)
@@ -1126,7 +1126,7 @@ class HermesMCPOAuthProvider(_SDKOAuthClientProvider):
             self._persist_oauth_metadata_if_changed()
 
 
-_HERMES_PROVIDER_CLS: Optional[type] = HermesMCPOAuthProvider if _SDK_AVAILABLE else None
+_ISKRA_PROVIDER_CLS: Optional[type] = IskraMCPOAuthProvider if _SDK_AVAILABLE else None
 
 
 class MCPOAuthManager:
@@ -1154,13 +1154,13 @@ class MCPOAuthManager:
             return entry.provider
 
     @staticmethod
-    def _key(server_name: str, hermes_home: str | Path | None = None) -> tuple[str, str]:
-        from hermes_constants import get_hermes_home
-        home = Path(hermes_home) if hermes_home is not None else get_hermes_home()
+    def _key(server_name: str, iskra_home: str | Path | None = None) -> tuple[str, str]:
+        from iskra_constants import get_iskra_home
+        home = Path(iskra_home) if iskra_home is not None else get_iskra_home()
         return (str(home.expanduser().resolve(strict=False)), server_name)
 
     def _build_provider(self, server_name: str, entry: _ProviderEntry, home_key: str) -> Optional[Any]:
-        if _HERMES_PROVIDER_CLS is None:
+        if _ISKRA_PROVIDER_CLS is None:
             logger.warning("MCP OAuth '%s': SDK auth module unavailable", server_name)
             return None
         from tools.mcp.auth.flows import get_dashboard_oauth_flow
@@ -1170,31 +1170,31 @@ class MCPOAuthManager:
         if get_dashboard_oauth_flow() is None and not _is_interactive() and not storage.has_cached_tokens():
             raise OAuthNonInteractiveError(
                 f"MCP OAuth for '{server_name}': non-interactive environment and no cached tokens found. "
-                f"Run `hermes mcp login {server_name}` interactively first to complete initial authorization."
+                f"Run `iskra mcp login {server_name}` interactively first to complete initial authorization."
             )
-        return _HERMES_PROVIDER_CLS(
+        return _ISKRA_PROVIDER_CLS(
             server_name=server_name,
             preregistered=bool(cfg.get("client_id")),
-            hermes_home=home_key,
+            iskra_home=home_key,
             server_url=entry.server_url,
             **build_provider_kwargs(cfg, storage, ssh_proxy_hint=False),
         )
 
-    def remove(self, server_name: str, *, hermes_home: str | Path | None = None) -> _ProviderEntry | None:
-        entry = self.evict(server_name, hermes_home=hermes_home)
-        remove_oauth_tokens(server_name, hermes_home=hermes_home)
+    def remove(self, server_name: str, *, iskra_home: str | Path | None = None) -> _ProviderEntry | None:
+        entry = self.evict(server_name, iskra_home=iskra_home)
+        remove_oauth_tokens(server_name, iskra_home=iskra_home)
         logger.info("MCP OAuth '%s': evicted from cache and removed from disk", server_name)
         return entry
 
-    def restore_entry(self, server_name: str, entry: _ProviderEntry | None, *, hermes_home: str | Path | None = None) -> None:
+    def restore_entry(self, server_name: str, entry: _ProviderEntry | None, *, iskra_home: str | Path | None = None) -> None:
         if entry is None:
             return
         with self._entries_lock:
-            self._entries.setdefault(self._key(server_name, hermes_home), entry)
+            self._entries.setdefault(self._key(server_name, iskra_home), entry)
 
-    def evict(self, server_name: str, *, hermes_home: str | Path | None = None) -> _ProviderEntry | None:
+    def evict(self, server_name: str, *, iskra_home: str | Path | None = None) -> _ProviderEntry | None:
         with self._entries_lock:
-            return self._entries.pop(self._key(server_name, hermes_home), None)
+            return self._entries.pop(self._key(server_name, iskra_home), None)
 
     def close(self, *, loop: Optional[asyncio.AbstractEventLoop] = None, clear_entries: bool = True) -> None:
         with self._entries_lock:
@@ -1215,16 +1215,16 @@ class MCPOAuthManager:
                     fut.set_result(False)
                 entry.pending_401.pop(key, None)
 
-    async def invalidate_if_disk_changed(self, server_name: str, *, hermes_home: str | Path | None = None) -> bool:
+    async def invalidate_if_disk_changed(self, server_name: str, *, iskra_home: str | Path | None = None) -> bool:
         from utils import file_cache_version
         with self._entries_lock:
-            entry = self._entries.get(self._key(server_name, hermes_home))
+            entry = self._entries.get(self._key(server_name, iskra_home))
         if entry is None or entry.provider is None:
             return False
         async with entry.lock:
             try:
                 version = file_cache_version(
-                    _get_token_dir(hermes_home) / f"{_safe_filename(server_name)}.json",
+                    _get_token_dir(iskra_home) / f"{_safe_filename(server_name)}.json",
                     always_digest=True,
                 )
             except OSError:
@@ -1246,10 +1246,10 @@ class MCPOAuthManager:
         entry: _ProviderEntry,
         key: str,
         pending: asyncio.Future[bool],
-        hermes_home: str | None,
+        iskra_home: str | None,
     ) -> None:
         try:
-            can_refresh = await self.invalidate_if_disk_changed(server_name, hermes_home=hermes_home)
+            can_refresh = await self.invalidate_if_disk_changed(server_name, iskra_home=iskra_home)
             if not can_refresh:
                 try:
                     can_refresh = bool(entry.provider.context.can_refresh_token()) if entry.provider is not None else False
@@ -1269,15 +1269,15 @@ class MCPOAuthManager:
         server_name: str,
         failed_access_token: Optional[str] = None,
         *,
-        hermes_home: str | Path | None = None,
+        iskra_home: str | Path | None = None,
     ) -> bool:
-        resolved_key = self._key(server_name, hermes_home)
+        resolved_key = self._key(server_name, iskra_home)
         with self._entries_lock:
             entry = self._entries.get(resolved_key)
         if entry is None or entry.provider is None:
             return False
         token_key = failed_access_token or "<unknown>"
-        owner_home = getattr(entry.provider, "_hermes_home", "") or resolved_key[0]
+        owner_home = getattr(entry.provider, "_iskra_home", "") or resolved_key[0]
         async with entry.lock:
             pending = entry.pending_401.get(token_key)
             if pending is None:

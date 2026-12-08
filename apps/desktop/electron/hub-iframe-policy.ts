@@ -2,7 +2,7 @@
  * Capability carve-outs for the embedded Skills Hub iframe ONLY.
  *
  * The Skills Hub picker (Bot Mode) embeds the public docs site
- * (`https://ockentap.github.io/hermes-agent/docs/skills?embed=picker`, or the
+ * (`https://ockentap.github.io/iskra-agent/docs/skills?embed=picker`, or the
  * GitHub Pages mirror when Vercel refuses the network). Three default denials
  * make that embed nearly unusable — window.open is killed by the CVE-2026-70608
  * handler, clipboard writes by the session permission handlers, and the frame
@@ -12,11 +12,11 @@
  */
 
 /** The docs site served from Vercel. */
-export const HERMES_HUB_ORIGIN = 'https://ockentap.github.io/hermes-agent'
+export const ISKRA_HUB_ORIGIN = 'https://ockentap.github.io/iskra-agent'
 /** The equivalent GitHub Pages deployment of the same site. */
-export const HERMES_HUB_FALLBACK_ORIGIN = 'https://nousresearch.github.io'
+export const ISKRA_HUB_FALLBACK_ORIGIN = 'https://nousresearch.github.io'
 
-const HUB_ORIGINS = new Set([HERMES_HUB_ORIGIN, HERMES_HUB_FALLBACK_ORIGIN])
+const HUB_ORIGINS = new Set([ISKRA_HUB_ORIGIN, ISKRA_HUB_FALLBACK_ORIGIN])
 
 /**
  * Exact-origin membership — `origin` comes from the frame's own `origin`
@@ -24,7 +24,7 @@ const HUB_ORIGINS = new Set([HERMES_HUB_ORIGIN, HERMES_HUB_FALLBACK_ORIGIN])
  * is `null` for sandboxed frames and unique for `data:` URLs, so those can
  * never alias the hub.
  */
-export function isHermesHubOrigin(origin: string | null | undefined): boolean {
+export function isIskraHubOrigin(origin: string | null | undefined): boolean {
   return typeof origin === 'string' && HUB_ORIGINS.has(origin)
 }
 
@@ -37,7 +37,7 @@ const HUB_EXTERNAL_SCHEMES = new Set(['http:', 'https:', 'mailto:'])
  * external-open.ts enforces; anything else (file:, javascript:, custom
  * schemes) stays denied with no side effect.
  */
-export function isHermesHubExternalUrl(url: string): boolean {
+export function isIskraHubExternalUrl(url: string): boolean {
   try {
     return HUB_EXTERNAL_SCHEMES.has(new URL(url).protocol)
   } catch {
@@ -50,6 +50,6 @@ export function isHermesHubExternalUrl(url: string): boolean {
  * permission? Only the exact hub origins, and ONLY the write direction —
  * clipboard reads from embedded web content stay denied everywhere.
  */
-export function isHermesHubClipboardWrite(origin: string | null | undefined): boolean {
-  return isHermesHubOrigin(origin)
+export function isIskraHubClipboardWrite(origin: string | null | undefined): boolean {
+  return isIskraHubOrigin(origin)
 }

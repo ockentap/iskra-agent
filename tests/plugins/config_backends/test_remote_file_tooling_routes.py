@@ -1,4 +1,4 @@
-"""Backup, restore and transfer copy config.yaml; a Remote Config agent has none (a Hermes Cloud
+"""Backup, restore and transfer copy config.yaml; a Remote Config agent has none (a Iskra Cloud
 agent). The dashboard API says so on ``/api/status`` (``config_file_tooling``) and refuses those
 routes up front with a 409, instead of spawning a command that dies mid-run with the same message.
 """
@@ -24,7 +24,7 @@ from .stub_plane import StubPlane, remote_env
 def plane(tmp_path, monkeypatch):
     home = Path(tmp_path) / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ISKRA_HOME", str(home))
     with StubPlane() as p:
         for k, v in remote_env(p).items():
             monkeypatch.setenv(k, v)
@@ -39,8 +39,8 @@ def plane(tmp_path, monkeypatch):
 
 @pytest.fixture
 def client(monkeypatch):
-    from hermes_cli import web_server
-    from hermes_cli.web_routers import ops
+    from iskra_cli import web_server
+    from iskra_cli.web_routers import ops
 
     spawned: list[list[str]] = []
 
@@ -69,7 +69,7 @@ def test_remote_config_agent_advertises_no_config_file_and_refuses_backup(plane,
 
 
 def test_file_backend_keeps_backup(tmp_path, monkeypatch, client):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     assert client.get("/api/status").json()["config_file_tooling"] is True
 
     assert client.post("/api/ops/backup", json={}).status_code == 200
@@ -97,7 +97,7 @@ def test_refused_restore_upload_is_never_parsed(plane, client, monkeypatch):
 
 
 def test_file_backend_keeps_restore_upload(tmp_path, monkeypatch, client):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ISKRA_HOME", str(tmp_path))
     archive = io.BytesIO()
     with zipfile.ZipFile(archive, "w") as zf:
         zf.writestr("manifest.json", "{}")

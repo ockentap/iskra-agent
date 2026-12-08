@@ -320,13 +320,13 @@ describe('JsonRpcGatewayClient folded post-upgrade handshake', () => {
 
   it('adopts every capability the hello answer carries and still announces the client once', async () => {
     const client = makeClient()
-    client.identity = { name: 'hermes-webapp', kind: 'webapp' }
+    client.identity = { name: 'iskra-webapp', kind: 'webapp' }
     const socket = await reconnectWithWatermarks(client)
     socket.serverFrame(readyFrame(true))
     await vi.waitFor(() => expect(socket.requestFor('client.hello')).toBeTruthy())
 
     // The label follows the hello in a call of its own, exactly as it follows the capabilities probe.
-    await vi.waitFor(() => expect(socket.requestFor('client.capabilities')?.params).toEqual({ client: { name: 'hermes-webapp', kind: 'webapp' } }))
+    await vi.waitFor(() => expect(socket.requestFor('client.capabilities')?.params).toEqual({ client: { name: 'iskra-webapp', kind: 'webapp' } }))
     expect(socket.requests().filter(r => r.method === 'client.capabilities')).toHaveLength(1)
 
     let settled = false
@@ -358,7 +358,7 @@ describe('JsonRpcGatewayClient folded post-upgrade handshake', () => {
 
   it('keeps the client label and the capability flags on the -32601 fallback', async () => {
     const client = makeClient()
-    client.identity = { name: 'hermes-desktop', kind: 'desktop' }
+    client.identity = { name: 'iskra-desktop', kind: 'desktop' }
     const socket = await reconnectWithWatermarks(client)
     socket.serverFrame(readyFrame(true))
     await vi.waitFor(() => expect(socket.requestFor('client.hello')).toBeTruthy())
@@ -366,7 +366,7 @@ describe('JsonRpcGatewayClient folded post-upgrade handshake', () => {
 
     await vi.waitFor(() =>
       expect(socket.requests().filter(r => r.method === 'client.capabilities').map(r => r.params)).toEqual(
-        expect.arrayContaining([{ client: { name: 'hermes-desktop', kind: 'desktop' } }, { server_requests: true }])
+        expect.arrayContaining([{ client: { name: 'iskra-desktop', kind: 'desktop' } }, { server_requests: true }])
       )
     )
     const probe = socket.requests().find(r => r.method === 'client.capabilities' && r.params.server_requests === true)!

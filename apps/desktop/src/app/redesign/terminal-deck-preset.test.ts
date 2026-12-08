@@ -14,8 +14,8 @@ afterEach(() => {
 })
 
 async function bootHarness(portal: boolean) {
-  window.localStorage.setItem('hermes.desktop.agentShell.v1', portal ? 'true' : 'false')
-  window.localStorage.setItem('hermes.desktop.interfaceMode.v1', 'advanced')
+  window.localStorage.setItem('iskra.desktop.agentShell.v1', portal ? 'true' : 'false')
+  window.localStorage.setItem('iskra.desktop.interfaceMode.v1', 'advanced')
 
   const model = await import('@/components/pane-shell/tree/model')
   const tree = await import('@/components/pane-shell/tree/store')

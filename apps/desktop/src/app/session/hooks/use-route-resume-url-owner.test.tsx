@@ -50,7 +50,7 @@ function RouteResumeUrlHarness({ sessionResumeRequest = null, ...props }: Harnes
 describe('useRouteResume URL owner routing', () => {
   afterEach(() => {
     cleanup()
-    delete window.document.documentElement.dataset.hermesDesktopHost
+    delete window.document.documentElement.dataset.iskraDesktopHost
     window.history.replaceState(null, '', '/#/')
     vi.restoreAllMocks()
   })
@@ -61,8 +61,8 @@ describe('useRouteResume URL owner routing', () => {
     const activeSessionIdRef: MutableRefObject<null | string> = { current: null }
     const creatingSessionRef = { current: false }
     const selectedStoredSessionIdRef: MutableRefObject<null | string> = { current: null }
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
-    window.history.replaceState(null, '', '/?profile=hermes-contributor#/remote-1?connection=dados-fly&profile=default')
+    window.document.documentElement.dataset.iskraDesktopHost = 'browser'
+    window.history.replaceState(null, '', '/?profile=iskra-contributor#/remote-1?connection=dados-fly&profile=default')
 
     render(
       <RouteResumeUrlHarness
@@ -176,7 +176,7 @@ describe('useRouteResume URL owner routing', () => {
     const runtimeMap = new Map([['shared-id', 'runtime-work']])
     const workOwner: SessionProfileRoute = { connectionId: 'local', profile: 'work' }
     const handledRequest = { ownerRoute: workOwner, sequence: 1, sessionId: 'shared-id' }
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.iskraDesktopHost = 'browser'
     window.history.replaceState(null, '', '/?profile=work#/shared-id?profile=work')
 
     const { rerender } = render(

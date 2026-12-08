@@ -13,12 +13,12 @@ import pytest
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    hermes_home = tmp_path / ".hermes"
-    hermes_home.mkdir()
+    iskra_home = tmp_path / ".iskra"
+    iskra_home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("ISKRA_HOME", str(iskra_home))
     monkeypatch.setenv("ALIAS_HOST_KEY", "sk-alias-env-secret")
-    (hermes_home / "config.yaml").write_text(
+    (iskra_home / "config.yaml").write_text(
         "model:\n  provider: custom\n  base_url: http://127.0.0.1:1/v1\n  default: model-main\n"
         "providers:\n  named-host:\n    base_url: http://127.0.0.1:2/v1\n    model: model-named\n"
         "model_aliases:\n"
@@ -26,12 +26,12 @@ def home(tmp_path, monkeypatch):
         "  alias-env: {model: model-alias-env, provider: custom, base_url: http://127.0.0.1:3/v1, key_env: ALIAS_HOST_KEY}\n",
         encoding="utf-8")
     from gateway import run as gateway_run
-    from hermes_cli import model_switch
+    from iskra_cli import model_switch
     # gateway.run freezes the launch home at first import: a file earlier in the same process
-    # imported it under that file's HERMES_HOME, so pin it to this test's home.
-    monkeypatch.setattr(gateway_run, "_hermes_home", hermes_home)
+    # imported it under that file's ISKRA_HOME, so pin it to this test's home.
+    monkeypatch.setattr(gateway_run, "_iskra_home", iskra_home)
     model_switch.DIRECT_ALIASES.clear()
-    return hermes_home
+    return iskra_home
 
 
 def _config():

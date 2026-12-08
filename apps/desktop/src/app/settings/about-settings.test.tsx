@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { DesktopUpdatePrestagePreference, DesktopUpdateStatus, DesktopVersionInfo, HermesConnection } from '@/global'
+import type { DesktopUpdatePrestagePreference, DesktopUpdateStatus, DesktopVersionInfo, IskraConnection } from '@/global'
 import { en } from '@/i18n/en'
 import { $confirmRequest, settleConfirm } from '@/store/confirm'
 import { notifyError } from '@/store/notifications'
@@ -36,7 +36,7 @@ vi.mock('@/store/session', async (importOriginal): Promise<Record<string, unknow
   const actual = await importOriginal<typeof SessionStore>()
   const { atom } = await import('nanostores')
 
-  return { ...actual, $connection: atom<HermesConnection | null>(null) }
+  return { ...actual, $connection: atom<IskraConnection | null>(null) }
 })
 
 vi.mock('@/store/updates', async (): Promise<Record<string, unknown>> => {
@@ -75,7 +75,7 @@ vi.mock('@/store/updates', async (): Promise<Record<string, unknown>> => {
   }
 })
 
-function connection(mode: 'local' | 'remote'): HermesConnection {
+function connection(mode: 'local' | 'remote'): IskraConnection {
   return {
     baseUrl: 'http://gateway:9119',
     isFullscreen: false,
@@ -99,7 +99,7 @@ describe('AboutSettings', (): void => {
       electronVersion: '40',
       nodeVersion: '26',
       platform: 'linux',
-      hermesRoot: '/test/hermes',
+      iskraRoot: '/test/iskra',
       installId: 'test-install'
     })
     $updateStatus.set({ supported: true, behind: 0 })
@@ -135,7 +135,7 @@ describe('AboutSettings', (): void => {
     expect(checkBackendUpdates).toHaveBeenCalledTimes(2)
   })
 
-  it('hides the Hermes Cloud backend update card and never checks it', (): void => {
+  it('hides the Iskra Cloud backend update card and never checks it', (): void => {
     $connection.set({ ...connection('remote'), baseUrl: 'https://lab.agents.nousresearch.com', remoteKind: 'cloud' })
     render(<AboutSettings />)
 
@@ -359,7 +359,7 @@ describe('AboutSettings', (): void => {
       expect(within(details).queryByText(en.updates.versionDetailsBackend)).toBeNull()
     })
 
-    it('names this computer’s Hermes agent when it runs a different build from the app', (): void => {
+    it('names this computer’s Iskra agent when it runs a different build from the app', (): void => {
       $desktopVersion.set({ ...$desktopVersion.get()!, appVersion: '0.22.0', backendVersion: '0.25.0' })
       render(<AboutSettings />)
 
@@ -404,7 +404,7 @@ describe('AboutSettings', (): void => {
         electronVersion: '40',
         nodeVersion: '26',
         platform: 'linux',
-        hermesRoot: '/test/hermes'
+        iskraRoot: '/test/iskra'
       }
       $desktopVersion.set(bare)
       const { rerender } = render(<AboutSettings />)

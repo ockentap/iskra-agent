@@ -16,7 +16,7 @@ const SENSITIVE_URL_PARAM_NAMES = new Set([
   'authtoken',
   'clientsecret',
   'code',
-  'hermessession',
+  'iskrasession',
   'idtoken',
   'jwt',
   'key',
@@ -45,7 +45,7 @@ const SENSITIVE_HEADER_PATTERN = [
   'proxy-authorization',
   'set-cookie',
   'cookie',
-  'x-hermes-session-token',
+  'x-iskra-session-token',
   'x-api-key',
   'x-auth-token',
   'x-access-token',
@@ -55,8 +55,8 @@ const SENSITIVE_HEADER_PATTERN = [
 ].join('|')
 
 const SENSITIVE_ASSIGNMENT_KEYS = [
-  'hermes_dashboard_session_token',
-  'hermes-session',
+  'iskra_dashboard_session_token',
+  'iskra-session',
   'api_?key',
   'access_?token',
   'refresh_?token',
@@ -82,8 +82,8 @@ const SENSITIVE_OBJECT_KEY_NAMES = new Set([
   'authtoken',
   'clientsecret',
   'cookie',
-  'hermesdashboardsessiontoken',
-  'hermessession',
+  'iskradashboardsessiontoken',
+  'iskrasession',
   'idtoken',
   'passphrase',
   'passwd',
@@ -102,7 +102,7 @@ const SENSITIVE_OBJECT_KEY_NAMES = new Set([
   'xapikey',
   'xauthtoken',
   'xgoogapikey',
-  'xhermessessiontoken'
+  'xiskrasessiontoken'
 ])
 
 const URL_USERINFO_RE = /((?:https?|wss?|ftp):\/\/[^/\s:@"'<>]+:)([^/\s@"'<>]+)(@)/gi

@@ -425,7 +425,7 @@ describe('quickComposerReducer', () => {
     const timeoutEvent = quickEntryResultEvent(timeout, 7)
 
     expect(timeoutEvent).toEqual({
-      message: 'Hermes has not confirmed the prompt yet — it may still be delivered.',
+      message: 'Iskra has not confirmed the prompt yet — it may still be delivered.',
       submitId: 7,
       type: 'submit-unknown'
     })
@@ -462,17 +462,17 @@ describe('quickComposerReducer', () => {
 })
 
 describe('Quick Entry settings bridge', () => {
-  const desktopWindow = window as unknown as { hermesDesktop?: Window['hermesDesktop'] }
-  const initialHermesDesktop = desktopWindow.hermesDesktop
+  const desktopWindow = window as unknown as { iskraDesktop?: Window['iskraDesktop'] }
+  const initialIskraDesktop = desktopWindow.iskraDesktop
   const initialState = $quickEntry.get()
 
   const status = (shortcut: string): QuickEntryStatus => ({ enabled: true, error: null, registered: true, shortcut })
 
   afterEach(() => {
-    if (initialHermesDesktop) {
-      desktopWindow.hermesDesktop = initialHermesDesktop
+    if (initialIskraDesktop) {
+      desktopWindow.iskraDesktop = initialIskraDesktop
     } else {
-      delete desktopWindow.hermesDesktop
+      delete desktopWindow.iskraDesktop
     }
 
     $quickEntry.set(initialState)
@@ -486,7 +486,7 @@ describe('Quick Entry settings bridge', () => {
       .mockResolvedValueOnce({ ...status('Alt+K'), error: 'taken', registered: false })
       .mockRejectedValueOnce(new Error('ipc closed'))
 
-    desktopWindow.hermesDesktop = { quickEntry: { getSettings, setSettings } } as unknown as Window['hermesDesktop']
+    desktopWindow.iskraDesktop = { quickEntry: { getSettings, setSettings } } as unknown as Window['iskraDesktop']
 
     expect(canUseQuickEntry()).toBe(true)
     await loadQuickEntrySettings()
@@ -500,7 +500,7 @@ describe('Quick Entry settings bridge', () => {
   })
 
   it('changes nothing where the shell has no Quick Entry bridge', async () => {
-    delete desktopWindow.hermesDesktop
+    delete desktopWindow.iskraDesktop
     const before = $quickEntry.get()
 
     expect(canUseQuickEntry()).toBe(false)

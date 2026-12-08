@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import type { CronJob, CronOwnerScope } from '@/hermes'
+import type { CronJob, CronOwnerScope } from '@/iskra'
 import { useI18n } from '@/i18n'
 import { $cronJobs, getCronJobsSnapshotScope, invalidateCronJobsRequests } from '@/store/cron'
 import { activeGatewayConnectionId } from '@/store/gateway'

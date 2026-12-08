@@ -1,4 +1,4 @@
-import { randomUuid } from '@hermes/shared'
+import { randomUuid } from '@iskra/shared'
 
 import { isBrowserHostedDesktop } from '@/lib/platform'
 import type { InterfaceMode } from '@/store/interface-mode'

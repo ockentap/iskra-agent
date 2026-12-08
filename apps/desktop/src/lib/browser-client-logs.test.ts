@@ -66,9 +66,9 @@ describe('redactBrowserLogText', () => {
       `Proxy-Authorization: Basic ${secrets[1]}`,
       `X-Hermes-Session-Token: ${secrets[2]}`,
       `{"x-api-key": "${secrets[3]}"}`,
-      `Cookie: hermes_session=${secrets[4]}; theme=dark`,
-      `Set-Cookie: hermes_session=${secrets[5]}; Path=/; HttpOnly`,
-      `GET https://host.invalid/hermes/api/files/stream?ticket=${secrets[6]}&path=/home/${secrets[7]}`,
+      `Cookie: iskra_session=${secrets[4]}; theme=dark`,
+      `Set-Cookie: iskra_session=${secrets[5]}; Path=/; HttpOnly`,
+      `GET https://host.invalid/iskra/api/files/stream?ticket=${secrets[6]}&path=/home/${secrets[7]}`,
       `open https://host.invalid/webapp/launch#ticket=${secrets[8]}`,
       `ws://host.invalid/other?ws_ticket=${secrets[9]}&ok=1`,
       `https://outer.invalid/?next=%2Fx%3Ftoken%3D${secrets[10]}`,
@@ -87,7 +87,7 @@ describe('redactBrowserLogText', () => {
     }
 
     // Preserves route names, benign query params outside /api/, and systemd units.
-    expect(redacted).toContain('/hermes/api/files/stream?[REDACTED]')
+    expect(redacted).toContain('/iskra/api/files/stream?[REDACTED]')
     expect(redacted).toContain('&ok=1')
     expect(redacted).toContain('user@1000.service')
     // Redaction must be idempotent.

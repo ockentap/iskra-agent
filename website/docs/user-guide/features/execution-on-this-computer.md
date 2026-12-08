@@ -1,13 +1,13 @@
 ---
 title: Execution on This Computer
 sidebar_position: 17
-description: "Let a remote or Hermes Cloud agent run commands and read and edit files on the computer where the Hermes Desktop app is open."
+description: "Let a remote or Iskra Cloud agent run commands and read and edit files on the computer where the Iskra Desktop app is open."
 ---
 
 # Execution on This Computer
 
-When the Hermes Desktop app is connected to an agent on **another machine** (a remote gateway, an
-SSH connection or Hermes Cloud; see [Desktop connections](../multi-connection-desktop.md)), that agent's tools normally act on the machine it runs on. With
+When the Iskra Desktop app is connected to an agent on **another machine** (a remote gateway, an
+SSH connection or Iskra Cloud; see [Desktop connections](../multi-connection-desktop.md)), that agent's tools normally act on the machine it runs on. With
 **Execution on this computer** turned on, the agent can also act on the computer you are chatting
 from: run commands, read, write, edit and search files, all in the same chat.
 
@@ -22,7 +22,7 @@ In the Desktop app open **Settings → Your computer** and set **Execution on th
 |---|---|
 | **Off** (default) | The agent cannot touch this computer. |
 | **Ask every time** | Each action shows a card in the chat (*Run on your computer?*) with the full command or file change: **Allow once**, **Allow for this chat** or **Deny**. |
-| **Always allow** | Actions run without a card. Hermes's own [command approvals](../security.md) still apply to dangerous commands. |
+| **Always allow** | Actions run without a card. Iskra's own [command approvals](../security.md) still apply to dangerous commands. |
 
 The setting is for this computer and applies to every remote connection the app has open. It only
 appears in the Desktop app (never in the web dashboard) and only matters for a connection to another
@@ -83,7 +83,7 @@ process tree on a timeout or when the agent's turn is interrupted.
   (the web dashboard, a second window) never receives them and cannot answer them.
 - If the Desktop app is closed or disconnected, the agent's calls with `device="user"` fail with a
   clear "not connected" error; nothing falls back to running on the agent's machine.
-- Hermes's dangerous-command approvals are judged on the command text before it is sent, exactly as
+- Iskra's dangerous-command approvals are judged on the command text before it is sent, exactly as
   for the agent's own machine.
 
 ## Computer use on your computer
@@ -93,7 +93,7 @@ same `device` parameter: `computer_use(action="capture", device="user")` takes a
 screen, and clicks, typing and scrolling land there. Each `computer_use` call is one action under
 your setting (one card with **Ask every time**).
 
-- The driver runs on your computer as you: Hermes starts a private `cua-driver serve` daemon there on
+- The driver runs on your computer as you: Iskra starts a private `cua-driver serve` daemon there on
   the first call (a socket in your temp folder) and stops it when the chat's computer-use session ends.
   It always runs in cua-driver's standard permission mode, even when the agent's approvals are
   bypassed (`/yolo`), and the `bounded` mode (a capability manifest on the agent's machine) is refused.
@@ -110,6 +110,6 @@ The wire contract is `client.capabilities {device}` (`UserDeviceDescriptor`), an
 `device.cancel` and `device.release` (`tui_gateway/contracts/`). The gateway keeps one sticky device per
 session (`gateway/user_device_bridge.py`); the tool side is `tools/user_device/` and the `device`
 terminal backend (`terminal_backends/device.py`), which runs each command as one `device.exec`.
-A connection to a backend with no session authority (a standalone `hermes dashboard`) runs its agent on
+A connection to a backend with no session authority (a standalone `iskra dashboard`) runs its agent on
 the legacy sidecar; it uses the same routes and tools, with the requests sent through the sidecar's own
 server-request registry (`tui_gateway/user_device_sidecar.py`).

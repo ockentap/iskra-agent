@@ -18,26 +18,26 @@ import {
 import { UpdatesOverlay } from './updates-overlay'
 
 const openSessionMock = vi.fn()
-const updateHermesMock = vi.fn()
+const updateIskraMock = vi.fn()
 const getActionStatusMock = vi.fn()
 const getUpdateActiveWorkMock = vi.fn()
-const cancelHermesUpdateMock = vi.fn()
-const checkHermesUpdateMock = vi.fn()
+const cancelIskraUpdateMock = vi.fn()
+const checkIskraUpdateMock = vi.fn()
 
 vi.mock('@/app/open-session', () => ({
   openSession: (...args: unknown[]) => openSessionMock(...args)
 }))
 
-vi.mock('@/hermes', async importOriginal => {
+vi.mock('@/iskra', async importOriginal => {
   const actual = await importOriginal<Record<string, unknown>>()
 
   return {
     ...actual,
-    cancelHermesUpdate: (...args: unknown[]) => cancelHermesUpdateMock(...args),
-    checkHermesUpdate: (...args: unknown[]) => checkHermesUpdateMock(...args),
+    cancelIskraUpdate: (...args: unknown[]) => cancelIskraUpdateMock(...args),
+    checkIskraUpdate: (...args: unknown[]) => checkIskraUpdateMock(...args),
     getActionStatus: (...args: unknown[]) => getActionStatusMock(...args),
     getUpdateActiveWork: (...args: unknown[]) => getUpdateActiveWorkMock(...args),
-    updateHermes: (...args: unknown[]) => updateHermesMock(...args)
+    updateIskra: (...args: unknown[]) => updateIskraMock(...args)
   }
 })
 
@@ -103,7 +103,7 @@ describe('UpdatesOverlay backend active-work wait UX (HADESK-425)', () => {
             current_tool: 'process_manage',
             elapsed_s: 1500,
             kind: 'chat',
-            profile: 'hermes-contributor',
+            profile: 'iskra-contributor',
             session_id: 'local-abc',
             title: 'Long PR verification',
             waiting_for_user: true
@@ -272,15 +272,15 @@ describe('UpdatesOverlay backend active-work wait UX (HADESK-425)', () => {
       supported: true,
       updateAvailable: true
     })
-    const prevDesktop = window.hermesDesktop
-    window.hermesDesktop = {
+    const prevDesktop = window.iskraDesktop
+    window.iskraDesktop = {
       ...prevDesktop,
       updates: {
         ...prevDesktop?.updates,
         apply: applyClientMock,
         check: checkClientMock
       }
-    } as typeof window.hermesDesktop
+    } as typeof window.iskraDesktop
 
     const { $updateStatus, requestActiveUpdate } = await import('@/store/updates')
     $connection.set({ connectionId: 'remote-1', mode: 'remote' } as never)
@@ -310,14 +310,14 @@ describe('UpdatesOverlay backend active-work wait UX (HADESK-425)', () => {
       requestActiveUpdate()
 
       await vi.waitFor(() => expect(applyClientMock).toHaveBeenCalledTimes(1))
-      expect(updateHermesMock).not.toHaveBeenCalled()
+      expect(updateIskraMock).not.toHaveBeenCalled()
     } finally {
-      window.hermesDesktop = prevDesktop
+      window.iskraDesktop = prevDesktop
     }
   })
 
   it('shows busy confirmation independently when remote status has behind: null and waits for user confirmation', async () => {
-    const prevDesktop = window.hermesDesktop
+    const prevDesktop = window.iskraDesktop
     const { $updateEverything, $updateStatus, requestActiveUpdate } = await import('@/store/updates')
 
     $connection.set({ connectionId: 'remote-1', mode: 'remote' } as never)
@@ -343,7 +343,7 @@ describe('UpdatesOverlay backend active-work wait UX (HADESK-425)', () => {
       count: 1
     })
 
-    updateHermesMock.mockResolvedValueOnce({
+    updateIskraMock.mockResolvedValueOnce({
       message: 'Backend unavailable',
       ok: false
     })
@@ -354,14 +354,14 @@ describe('UpdatesOverlay backend active-work wait UX (HADESK-425)', () => {
 
       // Busy confirmation renders even when the version check errored — NO update POST until confirmed!
       expect(await screen.findByText('Unknown backend task')).toBeTruthy()
-      expect(updateHermesMock).not.toHaveBeenCalled()
+      expect(updateIskraMock).not.toHaveBeenCalled()
 
       // Clicking "Update when idle" confirms and starts the backend leg (plus remaining everything-flow legs).
       fireEvent.click(screen.getByRole('button', { name: 'Update when idle' }))
-      await vi.waitFor(() => expect(updateHermesMock).toHaveBeenCalledTimes(1))
+      await vi.waitFor(() => expect(updateIskraMock).toHaveBeenCalledTimes(1))
       await vi.waitFor(() => expect($updateEverything.get().running).toBe(false))
     } finally {
-      window.hermesDesktop = prevDesktop
+      window.iskraDesktop = prevDesktop
     }
   })
 

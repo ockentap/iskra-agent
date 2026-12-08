@@ -6,8 +6,8 @@ import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { $apiRequestScope } from '@/api/client'
-import type * as HermesApi from '@/hermes'
-import type { AutomationBlueprint, CronJob, ProfileInfo } from '@/hermes'
+import type * as IskraApi from '@/iskra'
+import type { AutomationBlueprint, CronJob, ProfileInfo } from '@/iskra'
 import { en } from '@/i18n/en'
 import { queryClient } from '@/lib/query-client'
 import { agentSidebarKey } from '@/store/agent-sidebar-preferences'
@@ -46,7 +46,7 @@ const api = vi.hoisted(() => ({
   updateCronJob: vi.fn()
 }))
 
-vi.mock('@/hermes', async importOriginal => ({ ...(await importOriginal<typeof HermesApi>()), ...api }))
+vi.mock('@/iskra', async importOriginal => ({ ...(await importOriginal<typeof IskraApi>()), ...api }))
 vi.mock('@/store/notifications', () => ({ notify: vi.fn(), notifyError: vi.fn() }))
 vi.mock('@/lib/model-options', () => ({ requestModelOptions: vi.fn(async () => ({ providers: [] })) }))
 
