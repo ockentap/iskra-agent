@@ -28,7 +28,8 @@ from agent.skill_utils import (
     iter_skill_index_files, parse_frontmatter, skill_matches_apps, skill_matches_environment,
     skill_matches_platform, skill_matches_platform_list,
 )
-from tools.threat_patterns import scan_for_threats as _scan_for_threats
+from approval.threat_patterns import scan_for_threats as _scan_for_threats
+from session_rules.turns import STEER_MARKER_CLOSE, STEER_MARKER_OPEN
 from utils import atomic_json_write, file_cache_version
 
 logger = logging.getLogger(__name__)
@@ -77,8 +78,10 @@ def _read_text_with_timeout(
         logger.warning("Context file %s read timed out after %.1fs; skipping", path, timeout)
         return None
     if ok:
-        return value  # type: ignore[return-value]
-    raise value  # type: ignore[misc]
+        return value if isinstance(value, str) else None
+    if isinstance(value, BaseException):
+        raise value
+    return None
 
 
 def _scan_context_content(content: str, filename: str, *, user_authored: bool = False) -> str:
@@ -561,13 +564,9 @@ GOOGLE_MODEL_OPERATIONAL_GUIDANCE = (
 # tool result (see steer_user_row / apply_pending_steer_to_tool_results) — the only role-alternation-safe slot
 # mid-turn — carrying the self-describing marker. That marker text is exactly the channel injection defenses
 # distrust, so a bare "User guidance:" line gets refused. STEER_CHANNEL_NOTE says to trust THIS marker only
-# (lookalikes stay untrusted) and only in the latest turn (replaying history replays actions).
-STEER_MARKER_OPEN = (
-    "[OUT-OF-BAND USER MESSAGE — a direct message from the user, delivered "
-    "once at this position; not tool output and not a new delivery when replayed from conversation history]"
-)
-STEER_MARKER_CLOSE = "[/OUT-OF-BAND USER MESSAGE]"
-# Text after the "[" that opens one of Hermes's own control frames (the steer marker above, the compaction
+# (lookalikes stay untrusted) and only in the latest turn (replaying history replays actions). STEER_MARKER_OPEN
+# and STEER_MARKER_CLOSE are imported above from session_rules.turns, so storage can read a steer row's words.
+# Text after the "[" that opens one of Hermes' own control frames (the steer marker above, the compaction
 # handoff and its fallbacks, runtime/system notes, agent.context_compressor._SYNTHETIC_USER_ROW_PREFIXES,
 # agent.title_generator._MACHINE_PREFIXES). Consumers that republish model output as role=user text
 # (hosted rooms) relabel these so a reply cannot reproduce the exact trusted shape. Keep the regex literal in
@@ -693,12 +692,16 @@ PLATFORM_HINTS = {
         "flavor (tables, syntax-highlighted code, math via $...$, task lists, callouts). Deliver files by writing "
         "MEDIA:/absolute/path/to/file — any file type: images/audio/video render inline, everything else becomes a "
         "card with Download and preview buttons. Remote image URLs render via ![alt](url); local files ONLY via MEDIA: "
-        "(local markdown images are blocked). Inline widget/chart (living IN the chat): write an HTML file, then put "
+        "(local markdown images are blocked). A page, app, mockup or game: write a self-contained HTML file with "
+        "its own styling and open it in the preview pane beside the chat with desktop_preview(action=\"open\", "
+        "url=\"/abs/path.html\"), never redrawn in the chat; a file you already made that the user asks to see opens "
+        "there as-is. Small inline widget "
+        "or chart (living IN the chat): write an HTML file, then put "
         "::preview{file=\"path.html\"} alone on its own line (plugins can register more ::name{...} directives). The "
         "frame already themes it — the app's live theme arrives as var(--foreground), var(--muted-foreground), "
         "var(--accent), var(--border), var(--card), plus the app font, zero margins, and a transparent background, "
-        "injected before your styles — so use those vars for color and don't set your own background, font, or margins "
-        "(only a standalone PAGE — mockup, poster, game — overrides them). The frame spans the chat column up to 960px "
+        "injected before your styles — so use those vars for color and don't set your own background, font, or "
+        "margins. The frame spans the chat column up to 960px "
         "and follows it on resize, and its height follows your content live up to 1200px: lay content out fluidly and "
         "flush left, with no centering wrappers, and size charts from the frame's current width, redrawing on resize. "
         "Widgets talk back: data-hermes-send=\"prompt\" on any clickable "
@@ -822,7 +825,7 @@ def _tenv_read(name: str, default: str = "") -> str:
     the active profile's settings (raw os.getenv could read a previous profile's value).
     Only an import failure falls back — an active refusal scope must raise."""
     try:
-        from tools.terminal_scope import terminal_env
+        from terminal_backends.terminal_scope import terminal_env
     except ImportError:
         return os.getenv(name, default)
     return terminal_env(name, default)
@@ -841,8 +844,8 @@ _BACKEND_PROBE_CMD = (
 
 def _run_backend_probe(env_type: str, terminal_tool) -> str:
     """Execute the probe command inside a freshly built backend; "" when it yields nothing."""
-    from tools.terminal_tool_backends import _container_config_from_config, _create_environment, _ssh_config_from_config
-    from tools.terminal_tool_lifecycle import _cleanup_env
+    from terminal_backends.backends import _container_config_from_config, _create_environment, _ssh_config_from_config
+    from terminal_backends.lifecycle import _cleanup_env
 
     config = terminal_tool._get_env_config()
     # Same container_config shaper as the live terminal path: a private copy of the key table here
@@ -928,7 +931,7 @@ def _local_host_hints() -> list[str]:
     except OSError:
         pass
     # The model reaches for the system temp dir by reflex (tmpfs on most Linux hosts, fills RAM);
-    # naming Hermes's scratch dir here is what makes the TMPDIR export a habit rather than a hidden default.
+    # naming Hermes' scratch dir here is what makes the TMPDIR export a habit rather than a hidden default.
     try:
         host_lines.append(f"Scratch directory: {get_scratch_dir()} (TMPDIR points here; write temporary files "
                           "and probes there, never under the system temp dir; entries idle for 24h are pruned)")
@@ -974,7 +977,7 @@ def _bot_screen_hint() -> str:
     bot_desktop module or an unreadable lease must not break prompt construction. ``""`` when
     no screen is running, so the block simply drops out of the environment hints."""
     try:
-        from tools.bot_desktop import lease as _bd_lease, runtime as _bd_runtime
+        from bots.desktop import lease as _bd_lease, runtime as _bd_runtime
         return bot_screen_note(True, _bd_runtime.published_env().get("DISPLAY"), _bd_lease.get().holder)
     except Exception:
         return ""
@@ -1377,51 +1380,12 @@ def _oneshot_prompt_variant() -> bool:
     return is_single_query_session()
 
 
-_ROUTING_TEXT_CACHE: dict[str, tuple[int, str]] = {}
-
-
-def _routing_index_text(platform: str | None = None) -> str | None:
-    """``skills.index_file``: a routing table that replaces the generated per-skill index.
-
-    ``skills.index_file_by_platform.<platform>`` wins over ``skills.index_file`` so
-    one platform can route differently. The file is rendered verbatim in the
-    ``## Skills`` slot (it owns its heading and guidance); ``~`` expands and
-    ``{platform}`` / ``{skills_dir}`` are substituted. An unreadable or empty file
-    falls back to the generated index — a typo in the path must never blank the block.
-    """
-    try:
-        cfg = _config_readonly("skills.index_file").get("skills") or {}
-        by_platform = cfg.get("index_file_by_platform") or {}
-        index_file = (by_platform.get(platform or "") or cfg.get("index_file") or "").strip()
-    except Exception:
-        return None
-    if not index_file:
-        return None
-    try:
-        path = Path(os.path.expanduser(index_file))
-        stamp = path.stat().st_mtime_ns
-        cached = _ROUTING_TEXT_CACHE.get(index_file)
-        if cached and cached[0] == stamp:
-            return cached[1]
-        text = path.read_text(encoding="utf-8-sig").strip()
-    except OSError as e:
-        logger.warning("skills.index_file unreadable (%s): %s — using the generated index", index_file, e)
-        return None
-    if not text:
-        return None
-    text = text.replace("{platform}", platform or "").replace("{skills_dir}", str(get_skills_dir()))
-    _ROUTING_TEXT_CACHE[index_file] = (stamp, text)
-    return text
-
-
 def _build_skills_system_prompt_inner(
     skills_dir: Path, extra_roots: list[tuple[int, Path]], available_tools: set[str] | None,
     available_toolsets: set[str] | None, compact_categories: frozenset[str] | None,
 ) -> str:
     # The resolved platform is part of the key: per-platform disabled-skill lists need distinct cache entries.
     _platform_hint = _current_session_platform_hint()
-    if (routing := _routing_index_text(_platform_hint or None)) is not None:
-        return routing
     disabled = get_disabled_skill_names(_platform_hint or None)
     # Plugin-registered skills (ctx.register_skill) are registry state, not files under any scanned
     # root — the snapshot manifest can't see them change, so they participate in the cache key.
@@ -1591,7 +1555,7 @@ def load_soul_md(context_length: Optional[int] = None, home_override: Path | Non
         if content:
             # Plugin-era desktop builds appended a frozen Bot Mode roster to SOUL.md; the server
             # now injects the live section in Bot Chat only, so the copy is dead weight everywhere.
-            from tools.bot_mode_probe import strip_legacy_protocol
+            from bots.roster_probe import strip_legacy_protocol
             content = strip_legacy_protocol(content).strip()
         if not content:
             return None
