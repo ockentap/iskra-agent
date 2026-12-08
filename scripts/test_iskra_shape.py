@@ -20,7 +20,7 @@ import iskra_shape as shape
 
 
 def git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(repo), *args], text=True, encoding="utf-8",
+    return subprocess.run(["git", "-C", str(repo), *args], text=True, encoding="utf-8", timeout=120,
                           capture_output=True, check=check)
 
 
