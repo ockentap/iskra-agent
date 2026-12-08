@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import subprocess
 import re
 import sys
 from dataclasses import dataclass
@@ -217,15 +218,26 @@ def swap_tokens_in_tree(*, to_fork: bool, apply: bool) -> tuple[int, list[str]]:
     return changed, []
 
 
+def _stash_root() -> Path:
+    """The stash lives in the git dir: in a linked worktree ROOT/.git is a file."""
+    proc = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--absolute-git-dir"],
+                          capture_output=True, text=True)
+    base = Path(proc.stdout.strip()) if proc.returncode == 0 and proc.stdout.strip() else ROOT / ".git"
+    return base / "shape-stash"
+
+
 def rename_paths(*, to_fork: bool, apply: bool) -> tuple[int, list[str]]:
     """Layer 3: move every path whose components carry a brand token.
 
-    A destination that already exists means the tree carries both spellings
-    (the fork's shims next to the renamed modules, `iskra` next to `hermes`).
-    Both are kept: the fork-only one then merges as a clean addition.
+    A destination that already exists means the tree carries both spellings:
+    the fork's compatibility shim (`hermes_constants.py`) next to the renamed
+    real module (`iskra_constants.py`). Set the shim aside in ``.git/shape-stash``
+    so the real module lands on upstream's path and receives upstream's edits,
+    then put the shim back on the way out.
     """
     moved = 0
     kept: list[str] = []
+    stash_root = _stash_root()
     # Deepest first so a directory rename never invalidates a pending child path.
     paths = sorted(walk_files(), key=lambda p: len(p.parts), reverse=True)
     for path in paths:
@@ -237,12 +249,40 @@ def rename_paths(*, to_fork: bool, apply: bool) -> tuple[int, list[str]]:
             continue
         target = ROOT / new_rel
         if target.exists():
-            kept.append(f"{rel} -> {new_rel} (both spellings kept)")
-            continue
+            if to_fork:
+                kept.append(f"{rel} -> {new_rel} (both spellings kept)")
+                continue
+            # Going to upstream: the squatter is the fork-only shim.
+            stash = stash_root / rel
+            kept.append(f"{rel} set aside (upstream owns {new_rel})")
+            if apply:
+                stash.parent.mkdir(parents=True, exist_ok=True)
+                target.rename(stash)
+            else:
+                continue
         moved += 1
         if apply:
             target.parent.mkdir(parents=True, exist_ok=True)
             path.rename(target)
+
+    if to_fork and stash_root.exists():
+        for stashed in sorted(stash_root.rglob("*")):
+            if stashed.is_dir():
+                continue
+            rel = stashed.relative_to(stash_root)
+            dest = ROOT / rel
+            if dest.exists():
+                kept.append(f"{rel} not restored (path already present)")
+                continue
+            kept.append(f"{rel} restored from the stash")
+            moved += 1
+            if apply:
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                stashed.rename(dest)
+        if apply:
+            for d in sorted(stash_root.rglob("*"), key=lambda p: len(p.parts), reverse=True):
+                if d.is_dir() and not any(d.iterdir()):
+                    d.rmdir()
     return moved, kept
 
 
