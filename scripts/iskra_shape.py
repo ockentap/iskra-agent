@@ -163,6 +163,10 @@ def walk_files() -> list[Path]:
     for dirpath, dirnames, filenames in os.walk(ROOT):
         dirnames[:] = [d for d in dirnames if d not in SKIP_PARTS or dirpath == str(ROOT)]
         for name in filenames:
+            # In a linked worktree .git is a FILE holding the admin-dir path;
+            # rewriting it detaches the worktree from its repository.
+            if name == ".git":
+                continue
             out.append(Path(dirpath) / name)
     return out
 
