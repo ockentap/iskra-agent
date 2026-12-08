@@ -34,6 +34,24 @@ ROOT = Path(__file__).resolve().parent.parent
 SHAPE = ROOT / "scripts" / "iskra_shape.py"
 REBRAND = ROOT / "scripts" / "iskra_rebrand.py"
 
+# Surfaces the fork owns outright. A conflict here is resolved by keeping our
+# copy — these are the prose the fork deliberately rewrote (site, docs, desktop
+# app, packaging). Everything else must merge by hand.
+KEEP_OURS = (
+    "website/",
+    "apps/",
+    "skills/",
+    ".github/",
+    "docker/",
+    "plugin-catalog/",
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "README.md",
+    "LICENSE",
+    "LICENSING.md",
+    "FORK.md",
+)
+
 
 def _set_root(path: str | None) -> None:
     global ROOT, SHAPE, REBRAND
@@ -84,6 +102,19 @@ def merge_in(worktree: Path, upstream_ref: str) -> tuple[int, list[str]]:
         raise SystemExit(f"merge did not run: {merge.stderr.strip()}")
     conflicted = [p for p in run(["git", "-C", str(worktree), "diff", "--name-only",
                                   "--diff-filter=U"]).stdout.split() if p]
+
+    # Surfaces the fork owns outright: our copy wins, upstream's edit is dropped
+    # on purpose. They are prose the fork rewrote (site, docs, apps, packaging)
+    # and dropping upstream's wording there is the documented policy.
+    ours = [p for p in conflicted if p.startswith(KEEP_OURS)]
+    if ours:
+        run(["git", "-C", str(worktree), "checkout", "--ours", "--", *ours])
+        run(["git", "-C", str(worktree), "add", "--", *ours])
+        print(f"kept our copy of {len(ours)} fork-owned path(s):")
+        for path in ours:
+            print("  = " + path)
+    conflicted = [p for p in conflicted if p not in ours]
+
     if conflicted:
         return len(conflicted), conflicted
 
