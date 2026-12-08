@@ -70,15 +70,20 @@ _PROTECTED_BASE = (
 
 _ALL_TOKENS = tuple(dict.fromkeys(t for pair in TOKENS for t in pair))
 _TOKEN_RE = re.compile("|".join(re.escape(t) for t in _ALL_TOKENS))
-_TOKEN_TABLE = {a: b for a, b in TOKENS}
-_TOKEN_TABLE.update({b: a for a, b in TOKENS})
+
+# Two directional tables: the swap is one-way per invocation.  A blind
+# both-ways swap collides on a tree that carries both spellings at once
+# (hermes_constants.py *and* iskra_constants.py).
+_TO_FORK_TABLE = {a: b for a, b in TOKENS}         # hermes -> iskra
+_TO_UPSTREAM_TABLE = {b: a for a, b in TOKENS}     # iskra -> hermes
 
 
-def _raw_swap(text: str) -> str:
-    return _TOKEN_RE.sub(lambda m: _TOKEN_TABLE[m.group(0)], text)
+def _raw_swap(text: str, table: dict[str, str]) -> str:
+    return _TOKEN_RE.sub(lambda m: table.get(m.group(0), m.group(0)), text)
 
 
-FROZEN = tuple(sorted({p for p in _PROTECTED_BASE} | {_raw_swap(p) for p in _PROTECTED_BASE},
+FROZEN = tuple(sorted({p for p in _PROTECTED_BASE}
+                      | {_raw_swap(p, _TO_FORK_TABLE) for p in _PROTECTED_BASE},
                       key=len, reverse=True))
 _FROZEN_SET = frozenset(FROZEN)
 
@@ -97,14 +102,15 @@ SELF_FILES = {
 }
 
 def _swap_tokens(text: str) -> str:
-    """Raw hermes<->iskra swap, used to translate rule patterns."""
-    return _TOKEN_RE.sub(lambda m: _TOKEN_TABLE[m.group(0)], text)
+    """hermes->iskra swap used to translate rule patterns into fork shape."""
+    return _raw_swap(text, _TO_FORK_TABLE)
 
 
-def swap_text(text: str) -> str:
-    """Brand swap that leaves the frozen names alone and is its own inverse."""
+def swap_text(text: str, *, to_fork: bool) -> str:
+    """One-way brand swap that leaves the frozen names alone."""
+    table = _TO_FORK_TABLE if to_fork else _TO_UPSTREAM_TABLE
     return _SWAP_RE.sub(
-        lambda m: m.group(0) if m.group(0) in _FROZEN_SET else _TOKEN_TABLE[m.group(0)],
+        lambda m: m.group(0) if m.group(0) in _FROZEN_SET else table.get(m.group(0), m.group(0)),
         text,
     )
 
@@ -188,7 +194,7 @@ def only_rules(*, to_fork: bool, apply: bool) -> tuple[int, list[str]]:
     return changed, failures
 
 
-def swap_tokens_in_tree(*, apply: bool) -> tuple[int, list[str]]:
+def swap_tokens_in_tree(*, to_fork: bool, apply: bool) -> tuple[int, list[str]]:
     """Layer 2: swap the brand tokens in every text file."""
     changed = 0
     for path in walk_files():
@@ -198,7 +204,7 @@ def swap_tokens_in_tree(*, apply: bool) -> tuple[int, list[str]]:
             text = path.read_text(encoding="utf-8")
         except (UnicodeDecodeError, OSError):
             continue          # binary or unreadable — leave it alone
-        new_text = swap_text(text)
+        new_text = swap_text(text, to_fork=to_fork)
         if new_text == text:
             continue
         changed += 1
@@ -207,51 +213,53 @@ def swap_tokens_in_tree(*, apply: bool) -> tuple[int, list[str]]:
     return changed, []
 
 
-def _rename_component(name: str) -> str:
-    return swap_text(name)
+def rename_paths(*, to_fork: bool, apply: bool) -> tuple[int, list[str]]:
+    """Layer 3: move every path whose components carry a brand token.
 
-
-def rename_paths(*, apply: bool) -> tuple[int, list[str]]:
-    """Layer 3: move every path whose components carry a brand token."""
+    A destination that already exists means the tree carries both spellings
+    (the fork's shims next to the renamed modules, `iskra` next to `hermes`).
+    Both are kept: the fork-only one then merges as a clean addition.
+    """
     moved = 0
-    failures: list[str] = []
+    kept: list[str] = []
     # Deepest first so a directory rename never invalidates a pending child path.
     paths = sorted(walk_files(), key=lambda p: len(p.parts), reverse=True)
     for path in paths:
         rel = path.relative_to(ROOT)
         if str(rel) in SELF_FILES:
             continue
-        new_rel = Path(*[_rename_component(part) for part in rel.parts])
+        new_rel = Path(*[swap_text(part, to_fork=to_fork) for part in rel.parts])
         if str(new_rel) == str(rel):
             continue
         target = ROOT / new_rel
-        if target.exists() and target != path:
-            failures.append(f"{rel} -> {new_rel} (destination exists)")
+        if target.exists():
+            kept.append(f"{rel} -> {new_rel} (both spellings kept)")
             continue
         moved += 1
         if apply:
             target.parent.mkdir(parents=True, exist_ok=True)
             path.rename(target)
-    return moved, failures
+    return moved, kept
 
 
 def transform(*, to_fork: bool, apply: bool) -> tuple[dict[str, int], list[str]]:
     counts: dict[str, int] = {}
     failures: list[str] = []
     if to_fork:
-        counts["paths"], fails = rename_paths(apply=apply)
-        failures += fails
-        counts["tokens"], fails = swap_tokens_in_tree(apply=apply)
+        counts["paths"], notes = rename_paths(to_fork=True, apply=apply)
+        counts["tokens"], fails = swap_tokens_in_tree(to_fork=True, apply=apply)
         failures += fails
         counts["rules"], fails = only_rules(to_fork=True, apply=apply)
         failures += fails
     else:
         counts["rules"], fails = only_rules(to_fork=False, apply=apply)
         failures += fails
-        counts["tokens"], fails = swap_tokens_in_tree(apply=apply)
+        counts["tokens"], fails = swap_tokens_in_tree(to_fork=False, apply=apply)
         failures += fails
-        counts["paths"], fails = rename_paths(apply=apply)
-        failures += fails
+        counts["paths"], notes = rename_paths(to_fork=False, apply=apply)
+    counts["kept"] = len(notes)
+    for line in notes[:10]:
+        print("  · " + line)
     return counts, failures
 
 
@@ -291,13 +299,13 @@ def verify() -> int:
             text = path.read_text(encoding="utf-8")
         except (UnicodeDecodeError, OSError):
             continue
-        if swap_text(swap_text(text)) != text:
+        if swap_text(swap_text(text, to_fork=True), to_fork=False) != text:
             token_bad.append(str(path.relative_to(ROOT)))
-    print(f"tokens: round-trip over the whole tree, {len(token_bad)} failure(s)")
+    print(f"tokens: fork->upstream->fork over the whole tree, {len(token_bad)} failure(s)")
     bad += token_bad[:40]
 
     path_bad = [str(p.relative_to(ROOT)) for p in walk_files()
-                if any(_rename_component(_rename_component(c)) != c
+                if any(swap_text(swap_text(c, to_fork=True), to_fork=False) != c
                        for c in p.relative_to(ROOT).parts)]
     print(f"paths: round-trip, {len(path_bad)} failure(s)")
     bad += path_bad[:40]
