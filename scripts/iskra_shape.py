@@ -293,19 +293,25 @@ def verify() -> int:
             bad.append(f"{path.relative_to(ROOT)} (reverse)")
     print(f"rules: checked {len(files)} file(s)")
 
+    # The map must not change the eventual fork-shaped result: going out to the
+    # upstream shape and back has to land on exactly what a direct --to-fork
+    # would have produced. (Strict identity is wrong here: the tree still holds
+    # residual Hermes spellings that --to-fork is meant to convert.)
     token_bad: list[str] = []
     for path in walk_files():
         try:
             text = path.read_text(encoding="utf-8")
         except (UnicodeDecodeError, OSError):
             continue
-        if swap_text(swap_text(text, to_fork=True), to_fork=False) != text:
+        direct = swap_text(text, to_fork=True)
+        if swap_text(swap_text(text, to_fork=False), to_fork=True) != direct:
             token_bad.append(str(path.relative_to(ROOT)))
-    print(f"tokens: fork->upstream->fork over the whole tree, {len(token_bad)} failure(s)")
+    print(f"tokens: fork shape is stable through upstream, {len(token_bad)} failure(s)")
     bad += token_bad[:40]
 
     path_bad = [str(p.relative_to(ROOT)) for p in walk_files()
-                if any(swap_text(swap_text(c, to_fork=True), to_fork=False) != c
+                if any(swap_text(swap_text(c, to_fork=False), to_fork=True)
+                       != swap_text(c, to_fork=True)
                        for c in p.relative_to(ROOT).parts)]
     print(f"paths: round-trip, {len(path_bad)} failure(s)")
     bad += path_bad[:40]
