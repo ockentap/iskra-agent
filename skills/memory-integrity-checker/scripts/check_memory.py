@@ -82,7 +82,7 @@ def check_index_line(lineno: int, line: str) -> tuple[list, list, str | None]:
     kw_part, target = parts
 
     # Strip a leading qualifier (! / !!) before validating keywords.
-    qual, kw_part = strip_qualifier(kw_part)
+    _qual, kw_part = strip_qualifier(kw_part)
 
     # --- target validation ---
     if not target:
@@ -335,7 +335,7 @@ def memory_char_limit() -> int:
     """
     cfg = ISKRA_HOME / "config.yaml"
     try:
-        m = re.search(r"^\s*memory_char_limit:\s*(\d+)", cfg.read_text(), re.M)
+        m = re.search(r"^\s*memory_char_limit:\s*(\d+)", cfg.read_text(), re.MULTILINE)
         if m:
             return int(m.group(1))
     except OSError:

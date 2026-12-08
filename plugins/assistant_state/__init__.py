@@ -34,7 +34,7 @@ def _load() -> dict:
     p = _store_path()
     if p.exists():
         try:
-            d = json.loads(p.read_text())
+            d = json.loads(p.read_text(encoding="utf-8-sig"))
             if isinstance(d, dict):
                 for b in _BUCKET.values():
                     d.setdefault(b, [])
@@ -47,7 +47,7 @@ def _load() -> dict:
 def _save(d: dict) -> None:
     p = _store_path()
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(d, indent=2, ensure_ascii=False))
+    p.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 def _clip(text: str) -> str:
@@ -212,7 +212,7 @@ def _schedule_reminder_cron(entry: dict) -> Optional[str]:
         scripts_dir.mkdir(parents=True, exist_ok=True)
         fname = f"assistant_reminder_{entry.get('id', uuid.uuid4().hex[:6])}.sh"
         spath = scripts_dir / fname
-        spath.write_text("#!/bin/sh\nprintf '%s\\n' " + shlex.quote(message) + "\n")
+        spath.write_text("#!/bin/sh\nprintf '%s\\n' " + shlex.quote(message) + "\n", encoding="utf-8")
         spath.chmod(0o755)
         job = create_job(
             prompt=None, schedule=due, name=("Reminder: " + entry.get("text", ""))[:50],

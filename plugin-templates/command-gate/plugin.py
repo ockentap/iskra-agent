@@ -367,7 +367,7 @@ _SPAWN_RE = re.compile(
 )
 _HEREDOC_RE = re.compile(
     r"<<-?\s*(?P<q>['\"]?)(?P<tag>[A-Za-z_][A-Za-z0-9_]*)(?P=q)[^\n]*\n(?P<body>.*?)(?:\n(?P=tag)\b)",
-    re.S,
+    re.DOTALL,
 )
 
 

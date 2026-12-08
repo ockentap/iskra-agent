@@ -62,7 +62,7 @@ def _set_root(path: str | None) -> None:
 
 
 def git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(ROOT), *args], text=True, capture_output=True, check=check)
+    return subprocess.run(["git", "-C", str(ROOT), *args], text=True, encoding="utf-8", capture_output=True, check=check)
 
 
 def out(*args: str) -> str:
@@ -70,7 +70,7 @@ def out(*args: str) -> str:
 
 
 def run(cmd: list[str], *, cwd: Path | None = None, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, cwd=str(cwd or ROOT), text=True, capture_output=True, check=check)
+    return subprocess.run(cmd, cwd=str(cwd or ROOT), text=True, encoding="utf-8", capture_output=True, check=check)
 
 
 def preflight() -> int:

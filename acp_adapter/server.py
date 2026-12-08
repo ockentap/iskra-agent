@@ -1166,4 +1166,4 @@ class IskraACPAgent(SlashCommandsMixin, acp.Agent):
         return SetSessionConfigOptionResponse(config_options=[])
 
 # Backwards-compatible alias for external ACP clients.
-IskraACPAgent = IskraACPAgent
+HermesACPAgent = IskraACPAgent

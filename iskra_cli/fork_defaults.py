@@ -52,7 +52,7 @@ def names() -> list[str]:
     """Plugin names listed in ``plugin-catalog/fork-defaults.txt`` (comments/blank lines skipped)."""
     path = catalog_dir() / DEFAULTS_FILE
     try:
-        raw = path.read_text(encoding="utf-8")
+        raw = path.read_text(encoding="utf-8-sig")
     except OSError:
         return []
     out: list[str] = []
@@ -69,7 +69,7 @@ def _marker_path(home: Path) -> Path:
 
 def settled(home: Path) -> dict:
     try:
-        data = json.loads(_marker_path(home).read_text(encoding="utf-8"))
+        data = json.loads(_marker_path(home).read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return {}
     return data if isinstance(data, dict) else {}
@@ -138,8 +138,8 @@ def _apply_entry_settings(home: Path, name: str, runner) -> None:
 def _plugins_lists(home: Path) -> tuple[set[str], set[str]]:
     """(enabled, disabled) plugin names from the home's config.yaml; empty on any read error."""
     try:
-        from ruamel.yaml import YAML
-        cfg = YAML(typ="safe").load((home / "config.yaml").read_text(encoding="utf-8")) or {}
+        from iskra_cli.config_backend import read_config_doc
+        cfg = read_config_doc(home / "config.yaml") or {}
         plugins = cfg.get("plugins") or {}
         enabled = {n for n in (plugins.get("enabled") or []) if isinstance(n, str)}
         disabled = {n for n in (plugins.get("disabled") or []) if isinstance(n, str)}
@@ -235,7 +235,7 @@ def _settle_memory(home: Path, done: dict, say: Callable[[str], None]) -> None:
                 # time so a fresh home has a usable path even before the dynmem
                 # plugin's first-run repair. The plugin rewrites the same line
                 # if the profile later moves.
-                text = source.read_text(encoding="utf-8")
+                text = source.read_text(encoding="utf-8-sig")
                 target.write_text(
                     text.replace("<MEMORIES_DIR>", str(target.parent.resolve())),
                     encoding="utf-8",
@@ -255,7 +255,7 @@ def template_cron_jobs() -> list[dict]:
     from iskra_cli._startup_fast import project_root_str
     path = Path(project_root_str()) / TEMPLATE_CRON_FILE
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return []
     if not isinstance(data, list):
@@ -265,7 +265,7 @@ def template_cron_jobs() -> list[dict]:
 
 def _cron_job_names(home: Path) -> set[str]:
     try:
-        data = json.loads((home / "cron" / "jobs.json").read_text(encoding="utf-8"))
+        data = json.loads((home / "cron" / "jobs.json").read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return set()
     jobs = data if isinstance(data, list) else data.get("jobs") or []

@@ -24,8 +24,8 @@ def check_routing_index() -> str:
     home = pathlib.Path(tempfile.mkdtemp(prefix="iskra-verify-"))
     skills = home / "skills"
     skills.mkdir()
-    (home / "routes.md").write_text("# ROUTES {platform} {skills_dir}\n- a -> b\n")
-    (home / "routes-tg.md").write_text("# TG ROUTES {platform}\n")
+    (home / "routes.md").write_text("# ROUTES {platform} {skills_dir}\n- a -> b\n", encoding="utf-8")
+    (home / "routes-tg.md").write_text("# TG ROUTES {platform}\n", encoding="utf-8")
     (home / "config.yaml").write_text(
         "skills:\n"
         f"  index_file: {home}/routes.md\n"
@@ -76,7 +76,7 @@ def main() -> int:
     for check in checks:
         try:
             print(f"OK   {check()}")
-        except Exception as e:  # noqa: BLE001 - a verifier reports, never raises
+        except Exception as e:
             failed += 1
             print(f"FAIL {check.__name__}: {type(e).__name__}: {e}")
     print(f"\n{len(checks) - failed}/{len(checks)} divergences present")

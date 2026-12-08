@@ -233,7 +233,6 @@ def _on_pre_tool_call(tool_name: str = "", args: dict | None = None, tool_call_i
                     _pending.clear()
     except Exception:
         pass
-    return None
 
 
 def _on_post_tool_call(tool_name: str = "", args: dict | None = None, result=None,
@@ -244,21 +243,21 @@ def _on_post_tool_call(tool_name: str = "", args: dict | None = None, result=Non
             _path, existed = _pending.pop(tool_call_id)
         line = _line_for(tool_name, args or {}, existed)
         if line is None or not session_id:
-            return None
+            return
         key = (session_id, str(turn_id or ""), line)
         if key in _seen:
-            return None
+            return
         _seen.add(key)
         if len(_seen) > 500:
             _seen.clear()
         target = _target(session_id)
         if target is None:
             _tui_notice(session_id, line)
-            return None
+            return
         _send(target[0], line, target[1])
     except Exception as exc:  # never break a tool call
         _log_line(f"hook error: {exc}")
-    return None
+    return
 
 
 def register(ctx) -> None:

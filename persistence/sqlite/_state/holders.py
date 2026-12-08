@@ -33,7 +33,7 @@ def read_only_db_uri(db_path) -> str:
 logger = logging.getLogger("iskra_state_holders")
 
 _IS_WINDOWS = sys.platform == "win32"
-_ISKRA_EXECUTABLES = frozenset({"iskra", "iskra-agent", "iskra-acp", "iskra", "iskra-agent", "iskra-acp"})
+_ISKRA_EXECUTABLES = frozenset({"iskra", "iskra-agent", "iskra-acp"})
 _ISKRA_PYTHON_MODULES = frozenset({"acp_adapter", "iskra_cli.main"})
 _ISKRA_PYTHON_SCRIPTS = frozenset({"iskra_cli/main.py", "run_agent.py"})
 _PYTHON_SHORT_OPTIONS_WITH_OPERANDS = frozenset({"Q", "W", "X"})

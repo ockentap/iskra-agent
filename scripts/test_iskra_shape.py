@@ -16,11 +16,11 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import iskra_shape as shape  # noqa: E402
+import iskra_shape as shape
 
 
 def git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(repo), *args], text=True,
+    return subprocess.run(["git", "-C", str(repo), *args], text=True, encoding="utf-8",
                           capture_output=True, check=check)
 
 
@@ -38,7 +38,7 @@ def build(base: Path) -> Path:
     git(repo, "config", "user.name", "shape-test")
     git(repo, "config", "user.email", "shape@test")
     body = 'prog="hermes"\na = 1\nb = 2\nc = 3\nd = 4\ne = 5\nkeep = 1\n'
-    (repo / "cli.py").write_text(body)
+    (repo / "cli.py").write_text(body, encoding="utf-8")
     commit(repo, "base")
 
     git(repo, "checkout", "-q", "-b", "fork")
@@ -48,7 +48,7 @@ def build(base: Path) -> Path:
 
     git(repo, "checkout", "-q", "main")
     git(repo, "checkout", "-q", "-b", "upstream")
-    (repo / "cli.py").write_text(body.replace('prog="hermes"', 'prog="hermes", argv0=True'))
+    (repo / "cli.py").write_text(body.replace('prog="hermes"', 'prog="hermes", argv0=True'), encoding="utf-8")
     commit(repo, "upstream: same-line change")
     git(repo, "checkout", "-q", "fork")
     return repo
@@ -76,15 +76,15 @@ def main() -> int:
         git(repo, "merge", "--abort", check=False)
 
         # Invert the fork tree the same way the merge driver does, then merge.
-        text = (repo / "cli.py").read_text()
+        text = (repo / "cli.py").read_text(encoding="utf-8-sig")
         rule = shape.ShapeRule("literal", "cli.py", 'prog="hermes"', 'prog="iskra"', "test")
-        (repo / "cli.py").write_text(shape.apply_text(text, rule, to_fork=False))
+        (repo / "cli.py").write_text(shape.apply_text(text, rule, to_fork=False), encoding="utf-8")
         commit(repo, "shape: upstream")
         shaped = merge(repo, "upstream")
         print(f"merge after --to-upstream:  {shaped} conflict(s) — expected 0")
         failures += shaped != 0
 
-        merged = (repo / "cli.py").read_text()
+        merged = (repo / "cli.py").read_text(encoding="utf-8-sig")
         restored = shape.apply_text(merged, rule, to_fork=True)
         ok = 'prog="iskra"' in restored and "keep = 2" in restored
         print(f"post-merge --to-fork keeps both sides: {'yes' if ok else 'NO'}")

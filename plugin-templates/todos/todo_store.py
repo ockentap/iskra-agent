@@ -19,7 +19,7 @@ import shlex
 import tempfile
 import time
 from contextlib import contextmanager
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, UTC
 from pathlib import Path
 
 VERSION = 1
@@ -63,7 +63,7 @@ def config_path() -> Path:
 
 
 def now_iso() -> str:
-    return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+    return datetime.now(UTC).astimezone().isoformat(timespec="seconds")
 
 
 def _parse_iso(value: str | None) -> float:
@@ -118,7 +118,7 @@ _EU_DATE_RE = re.compile(r"\b(\d{1,2})\.(\d{1,2})\.(20\d{2})\b")
 
 
 def _local_now() -> datetime:
-    return datetime.now(timezone.utc).astimezone()
+    return datetime.now(UTC).astimezone()
 
 
 def parse_when(text: str, now: datetime | None = None) -> tuple[datetime | None, str]:
@@ -834,7 +834,7 @@ def run(args: str = "", scope: str | None = None, scope_label_override: str | No
             when_expr = " ".join(t for t in rest if not _norm_id(t))
             if not ids or not when_expr:
                 return f"usage: /todo {verb} <id> <when>"
-            when, phrase = parse_when(when_expr)
+            when, _phrase = parse_when(when_expr)
             if not when:
                 return f"could not parse a date in: {when_expr}"
             changed = []

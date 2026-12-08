@@ -37,10 +37,10 @@ NODE_SYSTEM = (
     "{\"files\":[\"<name>.md\", ...]} listing at most {n} children whose keywords "
     "best match the question. No prose."
 )
-EDGE = re.compile(r"^[-*]\s+when\s+(?P<cond>.+?)\s+(?:\u2192|->)\s+(?P<target>[A-Za-z0-9_.\-]+\.md)\s*$", re.M)
+EDGE = re.compile(r"^[-*]\s+when\s+(?P<cond>.+?)\s+(?:\u2192|->)\s+(?P<target>[A-Za-z0-9_.\-]+\.md)\s*$", re.MULTILINE)
 TRIVIAL = re.compile(r"^(yes|no|ok|okay|sure|thanks|thank you|y|n|yep|nope|yeah|nah|hi|hey|"
                      r"hello|yo|continue|go ahead|do it|proceed|got it|cool|nice|great|done|next|lgtm|k)"
-                     r"[\s!?.:;,\"'\u2014\u2013\u2026]*$", re.I)
+                     r"[\s!?.:;,\"'\u2014\u2013\u2026]*$", re.IGNORECASE)
 
 _cache: dict[str, str] = {}
 _lock = threading.Lock()
@@ -92,7 +92,7 @@ def _call(system: str, user: str, max_tokens: int = 1200) -> str:
 
 
 def _files(text: str) -> list[str]:
-    m = re.search(r"\{.*\}", text, re.S)
+    m = re.search(r"\{.*\}", text, re.DOTALL)
     if not m:
         return []
     try:
@@ -119,7 +119,7 @@ def index_text(store: Path) -> str:
     return "\n".join(lines)
 
 
-ROUTE = re.compile(r"^(?P<kw>.+?)\s*(?:\u2192|->)\s*(?P<t>[A-Za-z0-9_.\-]+\.md)\s*$", re.M)
+ROUTE = re.compile(r"^(?P<kw>.+?)\s*(?:\u2192|->)\s*(?P<t>[A-Za-z0-9_.\-]+\.md)\s*$", re.MULTILINE)
 
 
 def children(store: Path, name: str) -> list[str]:

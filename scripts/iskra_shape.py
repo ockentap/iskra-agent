@@ -40,7 +40,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 
-from iskra_rebrand import (  # noqa: E402
+from iskra_rebrand import (
     LITERAL_RULES, REGEX_RULES, SKIP_PARTS, _read, _write,
 )
 
@@ -221,7 +221,7 @@ def swap_tokens_in_tree(*, to_fork: bool, apply: bool) -> tuple[int, list[str]]:
         if str(path.relative_to(ROOT)) in SELF_FILES:
             continue
         try:
-            text = path.read_text(encoding="utf-8")
+            text = path.read_text(encoding="utf-8-sig")
         except (UnicodeDecodeError, OSError):
             continue          # binary or unreadable — leave it alone
         new_text = swap_text(text, to_fork=to_fork)
@@ -236,7 +236,7 @@ def swap_tokens_in_tree(*, to_fork: bool, apply: bool) -> tuple[int, list[str]]:
 def _stash_root() -> Path:
     """The stash lives in the git dir: in a linked worktree ROOT/.git is a file."""
     proc = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--absolute-git-dir"],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", check=False)
     base = Path(proc.stdout.strip()) if proc.returncode == 0 and proc.stdout.strip() else ROOT / ".git"
     return base / "shape-stash"
 
@@ -362,7 +362,7 @@ def verify() -> int:
     token_bad: list[str] = []
     for path in walk_files():
         try:
-            text = path.read_text(encoding="utf-8")
+            text = path.read_text(encoding="utf-8-sig")
         except (UnicodeDecodeError, OSError):
             continue
         direct = swap_text(text, to_fork=True)

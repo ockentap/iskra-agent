@@ -459,7 +459,7 @@ SKIP_PARTS = {".git", ".venv", "node_modules", "site-packages", "__pycache__",
 
 
 def _read(path: Path) -> str:
-    return path.read_text(encoding="utf-8")
+    return path.read_text(encoding="utf-8-sig")
 
 
 def _write(path: Path, text: str) -> None:

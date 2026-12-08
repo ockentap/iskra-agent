@@ -61,7 +61,7 @@ import re
 import shutil
 import sqlite3
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, UTC
 from pathlib import Path
 
 GRACE_DAYS = int(os.environ.get("WATCHDOG_GRACE_DAYS", "14"))
@@ -96,7 +96,7 @@ class Paths:
 
 
 def utcnow():
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def iso(dt=None):
@@ -105,7 +105,7 @@ def iso(dt=None):
 
 def parse_iso(s):
     try:
-        return datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        return datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
     except (ValueError, TypeError):
         return None
 
@@ -154,7 +154,7 @@ def prune_buckets(files, keep_days=BUCKET_KEEP_DAYS, now=None):
 def log_line(paths, msg):
     try:
         paths.log.parent.mkdir(parents=True, exist_ok=True)
-        with open(paths.log, "a") as f:
+        with open(paths.log, "a", encoding="utf-8") as f:
             f.write(f"{iso()} {msg}\n")
     except OSError:
         pass
@@ -162,7 +162,7 @@ def log_line(paths, msg):
 
 def atomic_write(path: Path, text: str):
     tmp = path.parent / (path.name + ".wd-tmp")
-    with open(tmp, "w") as f:
+    with open(tmp, "w", encoding="utf-8") as f:
         f.write(text)
     os.replace(tmp, path)
 
@@ -273,14 +273,13 @@ def scan_access(paths, last_rowid, known):
                 name = m.group(1) + ".md"
                 if name in known:
                     mentioned.add(name)
-        dt = datetime.fromtimestamp(float(ts or 0), tz=timezone.utc)
+        dt = datetime.fromtimestamp(float(ts or 0), tz=UTC)
         stamp = iso(dt)
         day = day_key(dt)
         for name in mentioned:
             e = hits.setdefault(name, {"reads": 0, "last": "", "days": {}})
             e["reads"] += 1
-            if stamp > e["last"]:
-                e["last"] = stamp
+            e["last"] = max(e["last"], stamp)
             e["days"][day] = e["days"].get(day, 0) + 1
     return hits, max_id
 
@@ -359,7 +358,7 @@ def backfill_buckets(paths, known, upto_rowid, days=WINDOW_DAYS):
                     mentioned.add(name)
         if not mentioned:
             continue
-        day = day_key(datetime.fromtimestamp(float(ts or 0), tz=timezone.utc))
+        day = day_key(datetime.fromtimestamp(float(ts or 0), tz=UTC))
         for name in mentioned:
             hits.setdefault(name, {}).setdefault(day, 0)
             hits[name][day] += 1
@@ -465,7 +464,7 @@ def unique_arch_name(paths, target):
     """Collision-safe name inside the archive dir: X.md, X-2.md, X-3.md..."""
     if not (paths.arch_dir / target).exists():
         return target
-    stem, dot, ext = target.rpartition(".md")
+    stem, _dot, _ext = target.rpartition(".md")
     n = 2
     while (paths.arch_dir / f"{stem}-{n}.md").exists():
         n += 1
@@ -494,7 +493,7 @@ def archive_step(paths, lines, body_start, entries, files, cap, dry=False):
         if not src.exists():
             continue                          # broken pointer: integrity job
         try:
-            mtime = datetime.fromtimestamp(src.stat().st_mtime, tz=timezone.utc)
+            mtime = datetime.fromtimestamp(src.stat().st_mtime, tz=UTC)
         except OSError:
             continue
         if mtime > cutoff:

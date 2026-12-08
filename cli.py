@@ -1828,4 +1828,4 @@ if __name__ == "__main__":
     fire.Fire(main)
 
 # Backwards-compatible alias: external wrappers import the class by its old name.
-IskraCLI = IskraCLI
+HermesCLI = IskraCLI
