@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
 """Translate the tree between two shapes so upstream merges stay conflict-free.
 
-The fork renames a lot of user-facing text. A plain ``git merge`` sees every
-renamed line as a local edit and conflicts with upstream's own changes to the
-same lines. This script removes that problem:
+The fork renames a lot of user-facing text and, since the identifier pass, a
+large share of the *paths* and *identifiers* (``hermes_cli/`` -> ``iskra_cli/``,
+``HERMES_*`` -> ``ISKRA_*``). A plain ``git merge`` sees every one of those as a
+local edit against a file upstream also edits, so the tree is converted back to
+upstream's shape before merging and back to the fork's shape after.
 
-    --to-upstream   rewrite the tree into Hermes' own words (pre-merge shape)
-    --to-fork       rewrite it back into Iskra's words (post-merge shape)
+    --to-upstream   rewrite the tree into Hermes' words and paths (pre-merge)
+    --to-fork       rewrite it back into Iskra's (post-merge)
     --verify        prove the two are exact inverses on the current tree
 
-The map is derived from ``iskra_rebrand.py`` itself — one source of truth, so
-a rule added there is automatically reversible here. Nothing is guessed: a
-rule that cannot be inverted is reported, and ``--verify`` fails.
+Three layers, applied in this order inbound (rules -> tokens -> paths) and in
+the reverse order outbound (paths -> tokens -> rules), because a composed
+transform is inverted by running its parts backwards:
 
-Merge flow (see ``iskra_merge.py``):
-
-    --to-upstream  ->  git merge upstream/main  ->  --to-fork
+  1. rules   the per-file literals and regexes recorded in ``iskra_rebrand.py``
+  2. tokens  the global identifier swap (iskra<->hermes, case-preserving), with
+             the wire and data names the fork keeps Hermes held aside
+  3. paths   the same token swap applied to every path component
 
 Usage:
     python scripts/iskra_shape.py --verify
@@ -26,6 +29,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from dataclasses import dataclass
@@ -36,15 +40,56 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 
 from iskra_rebrand import (  # noqa: E402
-    LITERAL_RULES, REGEX_RULES, SKIP_PARTS, Rule, RegexRule, _read, _write,
+    LITERAL_RULES, REGEX_RULES, SKIP_PARTS, _read, _write,
 )
 
 # Token pairs, longest first so "hermes-agent" wins over "hermes".
+# The map is symmetric: the same table swaps in both directions.
 TOKENS = (
     ("hermes", "iskra"),
     ("Hermes", "Iskra"),
     ("HERMES", "ISKRA"),
 )
+
+# Names that stay Hermes on purpose even in the fork: wire headers, the state
+# database, the container OS user and its home, unit names, the xAI tool alias,
+# the wake word, and third-party plugin repositories.  They must survive
+# --to-fork untouched, or the fork stops talking to its own data.
+PROTECTED = (
+    "X-Hermes-",
+    "hermes_state.db",
+    "hermes-tools",
+    "hermes_tool_search",
+    "hey_hermes",
+    "/opt/hermes",
+    "hermes-gateway",
+    "hermes-official-plugins",
+    "hermes-labs-plugins",
+)
+
+# The shape machinery itself: swapping these would rename the tool mid-run and
+# rewrite its own token table.  Never rewritten, never renamed.
+SELF_FILES = {
+    "scripts/iskra_shape.py",
+    "scripts/iskra_rebrand.py",
+    "scripts/iskra_merge.py",
+    "scripts/test_iskra_shape.py",
+    "scripts/verify_iskra_divergences.py",
+}
+
+_SENTINEL = "\x01P{}\x01"
+
+
+def _protect(text: str) -> str:
+    for i, word in enumerate(PROTECTED):
+        text = text.replace(word, _SENTINEL.format(i))
+    return text
+
+
+def _restore(text: str) -> str:
+    for i, word in enumerate(PROTECTED):
+        text = text.replace(_SENTINEL.format(i), word)
+    return text
 
 
 def _swap_tokens(text: str) -> str:
@@ -53,6 +98,11 @@ def _swap_tokens(text: str) -> str:
     table = {a: b for a, b in TOKENS}
     table.update({b: a for a, b in TOKENS})
     return pattern.sub(lambda m: table[m.group(0)], text)
+
+
+def swap_text(text: str) -> str:
+    """Brand swap with the deliberately-Hermes names held aside."""
+    return _restore(_swap_tokens(_protect(text)))
 
 
 @dataclass
@@ -80,7 +130,7 @@ def build_rules() -> list[ShapeRule]:
 def _scope_files(scope: str) -> list[Path]:
     if any(ch in scope for ch in "*?["):
         return sorted(p for p in ROOT.glob(scope)
-                      if not SKIP_PARTS & set(p.relative_to(ROOT).parts))
+                      if p.is_file() and not SKIP_PARTS & set(p.relative_to(ROOT).parts))
     path = ROOT / scope
     return [path] if path.exists() else []
 
@@ -98,20 +148,17 @@ def apply_text(text: str, rule: ShapeRule, *, to_fork: bool) -> str:
         return text
 
 
-def _rules_for(path: Path) -> list[ShapeRule]:
-    """Every rule whose scope covers this file, in list order."""
-    rel = str(path.relative_to(ROOT))
-    out = []
-    for rule in build_rules():
-        if any(ch in rule.scope for ch in "*?["):
-            if path.match(rule.scope) or Path(rel).match(rule.scope):
-                out.append(rule)
-        elif rule.scope == rel:
-            out.append(rule)
+def walk_files() -> list[Path]:
+    out: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [d for d in dirnames if d not in SKIP_PARTS or dirpath == str(ROOT)]
+        for name in filenames:
+            out.append(Path(dirpath) / name)
     return out
 
 
-def transform(*, to_fork: bool, apply: bool) -> tuple[int, list[str]]:
+def only_rules(*, to_fork: bool, apply: bool) -> tuple[int, list[str]]:
+    """Layer 1: the recorded per-file rules."""
     rules = build_rules()
     changed = 0
     failures: list[str] = []
@@ -135,6 +182,73 @@ def transform(*, to_fork: bool, apply: bool) -> tuple[int, list[str]]:
             if apply:
                 _write(path, new_text)
     return changed, failures
+
+
+def swap_tokens_in_tree(*, apply: bool) -> tuple[int, list[str]]:
+    """Layer 2: swap the brand tokens in every text file."""
+    changed = 0
+    for path in walk_files():
+        if str(path.relative_to(ROOT)) in SELF_FILES:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue          # binary or unreadable — leave it alone
+        new_text = swap_text(text)
+        if new_text == text:
+            continue
+        changed += 1
+        if apply:
+            path.write_text(new_text, encoding="utf-8")
+    return changed, []
+
+
+def _rename_component(name: str) -> str:
+    return _restore(_swap_tokens(_protect(name)))
+
+
+def rename_paths(*, apply: bool) -> tuple[int, list[str]]:
+    """Layer 3: move every path whose components carry a brand token."""
+    moved = 0
+    failures: list[str] = []
+    # Deepest first so a directory rename never invalidates a pending child path.
+    paths = sorted(walk_files(), key=lambda p: len(p.parts), reverse=True)
+    for path in paths:
+        rel = path.relative_to(ROOT)
+        if str(rel) in SELF_FILES:
+            continue
+        new_rel = Path(*[_rename_component(part) for part in rel.parts])
+        if str(new_rel) == str(rel):
+            continue
+        target = ROOT / new_rel
+        if target.exists() and target != path:
+            failures.append(f"{rel} -> {new_rel} (destination exists)")
+            continue
+        moved += 1
+        if apply:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            path.rename(target)
+    return moved, failures
+
+
+def transform(*, to_fork: bool, apply: bool) -> tuple[dict[str, int], list[str]]:
+    counts: dict[str, int] = {}
+    failures: list[str] = []
+    if to_fork:
+        counts["paths"], fails = rename_paths(apply=apply)
+        failures += fails
+        counts["tokens"], fails = swap_tokens_in_tree(apply=apply)
+        failures += fails
+        counts["rules"], fails = only_rules(to_fork=True, apply=apply)
+        failures += fails
+    else:
+        counts["rules"], fails = only_rules(to_fork=False, apply=apply)
+        failures += fails
+        counts["tokens"], fails = swap_tokens_in_tree(apply=apply)
+        failures += fails
+        counts["paths"], fails = rename_paths(apply=apply)
+        failures += fails
+    return counts, failures
 
 
 def verify() -> int:
@@ -165,9 +279,27 @@ def verify() -> int:
             again = apply_text(again, rule, to_fork=False)
         if again != upstream:
             bad.append(f"{path.relative_to(ROOT)} (reverse)")
-    print(f"checked {len(files)} file(s)")
+    print(f"rules: checked {len(files)} file(s)")
+
+    token_bad: list[str] = []
+    for path in walk_files():
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        if swap_text(swap_text(text)) != text:
+            token_bad.append(str(path.relative_to(ROOT)))
+    print(f"tokens: round-trip over the whole tree, {len(token_bad)} failure(s)")
+    bad += token_bad[:40]
+
+    path_bad = [str(p.relative_to(ROOT)) for p in walk_files()
+                if any(_rename_component(_rename_component(c)) != c
+                       for c in p.relative_to(ROOT).parts)]
+    print(f"paths: round-trip, {len(path_bad)} failure(s)")
+    bad += path_bad[:40]
+
     if bad:
-        print(f"\n{len(bad)} file(s) do not round-trip:")
+        print(f"\n{len(bad)} check(s) failed:")
         for line in bad[:40]:
             print("  - " + line)
         if len(bad) > 40:
@@ -182,7 +314,7 @@ def main(argv: list[str] | None = None) -> int:
     group = ap.add_mutually_exclusive_group(required=True)
     group.add_argument("--to-upstream", action="store_true", help="rewrite into upstream wording (pre-merge)")
     group.add_argument("--to-fork", action="store_true", help="rewrite into fork wording (post-merge)")
-    group.add_argument("--verify", action="store_true", help="prove the rules are reversible")
+    group.add_argument("--verify", action="store_true", help="prove the map is reversible")
     ap.add_argument("--dry-run", action="store_true", help="report, change nothing")
     args = ap.parse_args(argv)
 
@@ -190,10 +322,11 @@ def main(argv: list[str] | None = None) -> int:
         return verify()
 
     to_fork = args.to_fork
-    changed, failures = transform(to_fork=to_fork, apply=not args.dry_run)
+    counts, failures = transform(to_fork=to_fork, apply=not args.dry_run)
     verb = "to fork" if to_fork else "to upstream"
-    print(f"{changed} file(s) rewritten {verb}" + (" (dry run)" if args.dry_run else ""))
-    for line in failures:
+    detail = ", ".join(f"{k} {v}" for k, v in counts.items())
+    print(f"{verb}: {detail} file(s) touched" + (" (dry run)" if args.dry_run else ""))
+    for line in failures[:40]:
         print("  ! " + line)
     return 0 if not failures else 1
 
