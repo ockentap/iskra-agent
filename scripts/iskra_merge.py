@@ -109,7 +109,10 @@ def merge_in(worktree: Path, upstream_ref: str) -> tuple[int, list[str]]:
     ours = [p for p in conflicted if p.startswith(KEEP_OURS)]
     if ours:
         run(["git", "-C", str(worktree), "checkout", "--ours", "--", *ours])
-        run(["git", "-C", str(worktree), "add", "--", *ours])
+        # -f: a fork-owned path can still be caught by our own .gitignore
+        # (website/src/data is ignored in the fork), and an explicit
+        # conflict resolution must win over the ignore rules.
+        run(["git", "-C", str(worktree), "add", "-f", "--", *ours])
         print(f"kept our copy of {len(ours)} fork-owned path(s):")
         for path in ours:
             print("  = " + path)
