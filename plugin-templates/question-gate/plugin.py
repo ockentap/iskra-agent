@@ -12,7 +12,10 @@ Contract
    refused for that turn.
 
 Fail-open everywhere: no recorded turn, missing ids, a disabled config, an
-unreadable config, or any exception means the tool call proceeds.
+unreadable config, or any exception means the tool call proceeds. State is
+current-turn only: a record is valid only for the exact ``turn_id`` that
+recorded it, and every new message clears this session's previous record
+(including a message with no text, e.g. an image-only turn).
 
 Config: ``<profile>/question-gate.json`` (created on first save).
 Hooks:  pre_llm_call, pre_tool_call. Command: ``/qgate``.
@@ -146,42 +149,75 @@ def _keys(turn_id: str, session_id: str) -> list[str]:
     return keys
 
 
+def _prune_locked(now: float, ttl: int) -> None:
+    for key, item in list(_STATE.items()):
+        if now - float(item.get("ts") or 0) > ttl:
+            _STATE.pop(key, None)
+    # Bounded even for a long-lived gateway with many chats: drop oldest turns.
+    if len(_STATE) > 256:
+        for key, _item in sorted(_STATE.items(), key=lambda kv: float(kv[1].get("ts") or 0))[:len(_STATE) - 256]:
+            _STATE.pop(key, None)
+
+
+def _clear_session(session_id: str) -> None:
+    """Drop this session's previous turn before recording the new message.
+
+    Called on every ``pre_llm_call``, so a "?" turn cannot survive into the
+    next message even if that message has no text to classify.
+    """
+    if not session_id:
+        return
+    with _STATE_LOCK:
+        for key, item in list(_STATE.items()):
+            if key == "sess:" + session_id or item.get("s") == session_id:
+                _STATE.pop(key, None)
+
+
+def _reset_state() -> None:
+    """Start a plugin load with no turns from a previous registration."""
+    with _STATE_LOCK:
+        _STATE.clear()
+
+
 def _record_turn(turn_id: str, session_id: str, is_question: bool, ttl: int) -> None:
     now = time.time()
     with _STATE_LOCK:
         for key in _keys(turn_id, session_id):
-            _STATE[key] = {"q": is_question, "ts": now}
-        if len(_STATE) > 256:
-            for key, item in list(_STATE.items()):
-                if now - float(item.get("ts") or 0) > ttl:
-                    _STATE.pop(key, None)
+            _STATE[key] = {"q": is_question, "ts": now, "s": session_id}
+        _prune_locked(now, ttl)
 
 
 def _question_turn(turn_id: str, session_id: str, ttl: int) -> bool:
-    """Turn key first; the session key is only a fallback when no turn was recorded."""
+    """Whether *this exact turn* was recorded as a question turn.
+
+    A turn id this process never recorded is a different turn; never fall back
+    to a session-wide flag, or a stale "?" record blocks later turns for the
+    rest of the TTL. The session key is only consulted when the caller passes
+    no turn id at all.
+    """
     now = time.time()
     with _STATE_LOCK:
-        candidates = []
         if turn_id:
-            candidates.append("turn:" + turn_id)
-        if session_id:
-            candidates.append("sess:" + session_id)
-        for key in candidates:
-            item = _STATE.get(key)
-            if not item:
-                continue
-            if now - float(item.get("ts") or 0) > ttl:
-                _STATE.pop(key, None)
-                return False
-            return bool(item.get("q"))
-    return False
+            key = "turn:" + turn_id
+        elif session_id:
+            key = "sess:" + session_id
+        else:
+            return False
+        item = _STATE.get(key)
+        if not item:
+            return False
+        if now - float(item.get("ts") or 0) > ttl:
+            _STATE.pop(key, None)
+            return False
+        return bool(item.get("q"))
 
 
 def _active_question_turns(ttl: int) -> int:
     now = time.time()
     with _STATE_LOCK:
-        return sum(1 for item in _STATE.values()
-                   if item.get("q") and now - float(item.get("ts") or 0) <= ttl) // 2
+        return sum(1 for key, item in _STATE.items()
+                   if key.startswith("sess:") and item.get("q")
+                   and now - float(item.get("ts") or 0) <= ttl)
 
 
 # --- logging ------------------------------------------------------------------
@@ -225,13 +261,15 @@ def handle_pre_llm_call(**kwargs):
         if not cfg["enabled"]:
             return None
         message = _text_of(kwargs.get("user_message"))
-        if not message.strip():
-            return None
         turn_id = str(kwargs.get("turn_id") or "")
         session_id = str(kwargs.get("session_id") or "")
         is_question = message.rstrip().endswith("?")
-        _record_turn(turn_id, session_id, is_question, cfg["turn_ttl"])
-        if not is_question:
+        # A new turn starts here. Clear the session's previous record first,
+        # including for an empty/image-only message: that message must not
+        # inherit a "?" flag from the turn before it.
+        _clear_session(session_id)
+        _record_turn(turn_id, session_id, is_question and bool(message.strip()), cfg["turn_ttl"])
+        if not is_question or not message.strip():
             return None
         _log_line(f"question turn session={session_id or '-'} turn={turn_id or '-'}")
         return {"context": cfg["context"]}
@@ -303,6 +341,7 @@ def qgate_command(raw_args: str = "") -> str:
 
 
 def register(ctx):
+    _reset_state()
     ctx.register_hook("pre_llm_call", handle_pre_llm_call)
     ctx.register_hook("pre_tool_call", handle_pre_tool_call)
     ctx.register_command(

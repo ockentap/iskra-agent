@@ -267,8 +267,11 @@ def rename_paths(*, to_fork: bool, apply: bool) -> tuple[int, list[str]]:
             if to_fork:
                 kept.append(f"{rel} -> {new_rel} (both spellings kept)")
                 continue
-            # Going to upstream: the squatter is the fork-only shim.
-            stash = stash_root / rel
+            # Going to upstream: the squatter is the fork-only shim. Store it
+            # under the path it has to come back to (the target), not under the
+            # source path: on the way back the source path is the real module,
+            # and a stash keyed by it can never be restored.
+            stash = stash_root / new_rel
             kept.append(f"{rel} set aside (upstream owns {new_rel})")
             if apply:
                 stash.parent.mkdir(parents=True, exist_ok=True)

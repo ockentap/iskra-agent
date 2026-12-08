@@ -65,9 +65,60 @@ def merge(repo: Path, branch: str) -> int:
     return conflicts(repo)
 
 
+def collision_round_trip(base: Path) -> int:
+    """A fork-only shim on upstream's path must survive to-upstream -> to-fork.
+
+    This is the 2026-12-08 regression: the stash keyed the squatter by its
+    *source* path, so on the way back the real module occupied that path, the
+    restore was skipped, and the shim was silently dropped from the tree.
+    """
+    repo = base / "collision"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "main")
+    (repo / "iskra_constants.py").write_text("real module\n", encoding="utf-8")
+    (repo / "hermes_constants.py").write_text("fork-only shim\n", encoding="utf-8")
+    commit(repo, "fork shape")
+
+    original_root = shape.ROOT
+    shape.ROOT = repo
+
+    def read(name: str) -> str:
+        path = repo / name
+        return path.read_text(encoding="utf-8") if path.exists() else ""
+
+    try:
+        shape.rename_paths(to_fork=False, apply=True)
+        after_upstream = {
+            "hermes_constants.py": read("hermes_constants.py"),
+            "iskra_constants.py": (repo / "iskra_constants.py").exists(),
+        }
+        shape.rename_paths(to_fork=True, apply=True)
+        after_fork = {
+            "real": read("iskra_constants.py"),
+            "shim": read("hermes_constants.py"),
+        }
+    finally:
+        shape.ROOT = original_root
+
+    problems = []
+    if after_upstream["hermes_constants.py"] != "real module\n":
+        problems.append("to-upstream did not put the real module on upstream's path")
+    if after_upstream["iskra_constants.py"]:
+        problems.append("to-upstream left the fork path behind")
+    if after_fork["real"] != "real module\n":
+        problems.append("to-fork did not restore the real module")
+    if after_fork["shim"] != "fork-only shim\n":
+        problems.append("to-fork dropped the fork-only shim")
+    print(f"collision round-trip keeps both files: {'yes' if not problems else 'NO'}")
+    for problem in problems:
+        print(f"  - {problem}")
+    return 0 if not problems else 1
+
+
 def main() -> int:
     failures = 0
     with tempfile.TemporaryDirectory() as tmp:
+        failures += collision_round_trip(Path(tmp))
         repo = build(Path(tmp))
         naive = merge(repo, "upstream")
         print(f"merge without shape pass: {naive} conflict(s) — expected 1")

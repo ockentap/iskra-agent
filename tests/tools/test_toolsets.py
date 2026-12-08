@@ -4,6 +4,8 @@ import tools.toolsets as toolsets_mod
 from tools.registry import ToolRegistry
 from tools.toolsets import (
     TOOLSETS,
+    _get_platform_tools,
+    _select_tool_names,
     get_toolset,
     resolve_toolset,
     get_all_toolsets,
@@ -90,6 +92,31 @@ class TestResolveToolset:
         monkeypatch.setattr("tools.registry.registry", reg)
 
         assert resolve_toolset("plugin_example") == ["plugin_a", "plugin_b"]
+
+class TestLegacyToolsetAliases:
+    """Pre-rename ``hermes-*`` bundle names still resolve to the ``iskra-*`` bundle.
+
+    Regression: the fork merge renamed the bundles but left saved profiles with
+    the old spelling. ``resolve_toolset`` returned [], so a Telegram/CLI session
+    silently lost terminal/file/web/code and kept only separately-listed
+    plugin toolsets.
+    """
+
+    def test_pre_rename_platform_bundle_keeps_core_tools(self):
+        config = {"platform_toolsets": {"telegram": ["hermes-telegram", "memory", "todo"]}}
+        enabled = _get_platform_tools(config, "telegram", include_default_mcp_servers=False)
+        names = _select_tool_names(enabled, None, quiet_mode=True)
+        assert {"terminal", "read_file", "web_extract", "execute_code"} <= names
+
+    def test_pre_rename_cli_bundle_validates_and_resolves(self):
+        assert validate_toolset("hermes-cli") is True
+        assert "terminal" in resolve_toolset("hermes-cli")
+        assert "read_file" in resolve_toolset("hermes-cli")
+
+    def test_gateway_bundle_keeps_its_own_name(self):
+        assert validate_toolset("hermes-gateway") is True
+        assert "terminal" in resolve_toolset("hermes-gateway")
+
 
 class TestValidateToolset:
 

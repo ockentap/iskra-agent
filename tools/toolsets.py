@@ -421,6 +421,14 @@ def resolve_toolset(name: str, visited: set[str] | None = None, *, include_regis
                 return list(cached)
         visited = set()
 
+    aliases = _LEGACY_TOOLSET_ALIASES.get(name)
+    if aliases:
+        merged: set[str] = set()
+        for target in aliases:
+            merged.update(resolve_toolset(target, set(visited) if visited else None,
+                                          include_registry=include_registry))
+        return sorted(merged)
+
     # "all"/"*" span every toolset so new toolsets are included automatically, except the ones a
     # session platform gates: a profile gets those only when its config names them.
     if name in {"all", "*"}:
@@ -553,6 +561,7 @@ def agent_tool_surface(agent: Any, tools: list[dict[str, Any]]) -> list[dict[str
 
 def validate_toolset(name: str) -> bool:
     return (name in {"all", "*"} or name in TOOLSETS or name in RETIRED_CORE_BUNDLES
+            or name in _LEGACY_TOOLSET_ALIASES
             or name in _get_plugin_toolset_names() or name in _get_registry_toolset_aliases()
             or (name.startswith("iskra-") and get_toolset(name) is not None))
 
@@ -600,6 +609,22 @@ def _is_dispatcher_owned_worker() -> bool:
         return True
 
 
+# Old platform-bundle spellings. The fork merge renamed ``hermes-*`` bundles to
+# ``iskra-*`` but profiles saved by older builds still name the old spelling;
+# without this expansion ``resolve_toolset`` returns [] and the session silently
+# loses every core tool (only separately-listed plugin toolsets survive).
+_LEGACY_TOOLSET_ALIASES: dict[str, tuple[str, ...]] = {
+    "iskra": ("iskra-cli", "iskra-api-server"),
+    **{f"hermes-{suffix}": (f"iskra-{suffix}",) for suffix in (
+        "acp", "api-server", "cli", "cron", "telegram", "discord", "whatsapp",
+        "slack", "signal", "bluebubbles", "email", "mattermost", "matrix", "sms",
+        "webhook", "qqbot", "weixin", "yuanbao", "teams",
+    )},
+    "hermes-google_chat": ("iskra-google_chat",),
+    "hermes-google-chat": ("iskra-google_chat",),
+}
+
+
 # Legacy toolset names (old _tools-suffixed names -> tool name lists)
 _LEGACY_TOOLSET_MAP = {
     "web_tools": ["web_search", "web_extract"],
@@ -617,6 +642,11 @@ def _apply_toolset_selection(tools: set, names: list[str], quiet_mode: bool, *, 
     """Add (or subtract) every toolset in *names* to/from *tools*, printing the selection unless quiet."""
     verb, icon = ("Disabled", "🚫") if disable else ("Enabled", "✅")
     for name in names:
+        aliases = _LEGACY_TOOLSET_ALIASES.get(name)
+        if aliases:
+            for target in aliases:
+                _apply_toolset_selection(tools, [target], quiet_mode, disable=disable)
+            continue
         if validate_toolset(name):
             label = f"{verb} toolset"
             if disable and (name.startswith("iskra-") or (get_toolset(name) or {}).get("posture")):
@@ -990,14 +1020,9 @@ def _get_platform_tools(config: dict, platform: str, *, include_default_mcp_serv
 
     # Expand legacy toolset aliases.  Older Iskra versions and clients used
     # bare ``"iskra"`` as a composite toolset covering both the CLI and the
-    # API-server surface.  Modern code expects ``"iskra-cli"`` (and
-    # ``"iskra-api-server"`` for the HTTP endpoint), so configs persisted
-    # by those older versions still carry the legacy name; without expansion
-    # ``resolve_toolset("iskra")`` returns ``[]`` — all tools silently
-    # disappear.
-    _LEGACY_TOOLSET_ALIASES: dict = {
-        "iskra": ("iskra-cli", "iskra-api-server"),
-    }
+    # API-server surface, and pre-rename configs name ``hermes-<platform>``
+    # bundles.  Without expansion ``resolve_toolset`` returns ``[]`` — all
+    # tools silently disappear.
     expanded: list = []
     for name in toolset_names:
         aliases = _LEGACY_TOOLSET_ALIASES.get(name)
