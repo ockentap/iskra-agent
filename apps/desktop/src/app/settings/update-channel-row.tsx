@@ -23,9 +23,9 @@ import { type PackagedUpdateChannel, packagedUpdateChannel } from '@/store/updat
 
 import { ListRow, Pill } from './primitives'
 
-export const CANARY_DOWNLOADS_URL = 'https://iskra-assets.nousresearch.com/releases/canary/index.html'
-export const CANARY_DOCS_URL = 'https://iskraagent.com/docs/getting-started/updating#canary-nightly-builds'
-export const STABLE_DOWNLOADS_URL = 'https://iskraagent.com/'
+export const CANARY_DOWNLOADS_URL = 'https://github.com/ockentap/iskra-agent/releases'
+export const CANARY_DOCS_URL = 'https://ockentap.github.io/iskra-agent/docs/getting-started/updating#canary-nightly-builds'
+export const STABLE_DOWNLOADS_URL = 'https://github.com/ockentap/iskra-agent/releases'
 
 function SourceUpdateChannelRow({ saved }: { saved: SourceUpdateChannel }): ReactElement {
   const { t } = useI18n()

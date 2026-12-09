@@ -40,7 +40,7 @@ const STATUS_POLL_MS = 10_000
 // While a Start builds and registers, the status names its step: read it often enough to follow.
 const START_PROGRESS_POLL_MS = 1000
 // Iskra has one owner: why a sign-in that admits several accounts warrants a warning, and what to do instead.
-const ONE_OWNER_DOCS_URL = 'https://iskra-agent.nousresearch.com/docs/user-guide/features/web-dashboard#one-owner-per-iskra'
+const ONE_OWNER_DOCS_URL = 'https://ockentap.github.io/iskra-agent/docs/user-guide/features/web-dashboard'
 
 /**
  * The config says what the gateway serves from its next start; the gateway says what it serves now.
