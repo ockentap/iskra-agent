@@ -84,7 +84,7 @@ def collision_round_trip(base: Path) -> int:
 
     def read(name: str) -> str:
         path = repo / name
-        return path.read_text(encoding="utf-8") if path.exists() else ""
+        return path.read_text(encoding="utf-8-sig") if path.exists() else ""
 
     try:
         shape.rename_paths(to_fork=False, apply=True)

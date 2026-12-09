@@ -15,7 +15,7 @@ without touching this file.
 """
 
 import iskra_constants as _iskra_constants
-from iskra_constants import *  # noqa: F403
+from iskra_constants import *
 
 __all__ = list(getattr(_iskra_constants, "__all__", []))
 
