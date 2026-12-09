@@ -1,4 +1,4 @@
-"""Compatibility shim for plugins that still import ``hermes_constants``.
+"""Compatibility shim for plugins that still import ``iskra_constants``.
 
 The module was renamed to :mod:`iskra_constants` in the fork's identifier pass.
 First-party code imports ``iskra_constants`` directly; this shim exists only so
@@ -9,7 +9,7 @@ Two things are re-exported: every public name via ``*``, and — because the
 identifier pass also renamed the *accessors* (``get_iskra_home``,
 ``get_default_iskra_root``, ``mkdir_under_iskra_home``, …) — the old spelling of
 every renamed name. A plugin that does
-``from hermes_constants import get_hermes_home`` therefore still resolves; the
+``from iskra_constants import get_iskra_home`` therefore still resolves; the
 alias is built from the live module, so a name added upstream keeps working
 without touching this file.
 """
@@ -19,7 +19,7 @@ from iskra_constants import *
 
 __all__ = list(getattr(_iskra_constants, "__all__", []))
 
-_REPLACEMENTS = (("iskra", "hermes"), ("Iskra", "Hermes"), ("ISKRA", "HERMES"))
+_REPLACEMENTS = (("iskra", "iskra"), ("Iskra", "Iskra"), ("ISKRA", "ISKRA"))
 
 
 def _legacy_name(name: str) -> str:

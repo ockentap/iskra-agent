@@ -609,19 +609,22 @@ def _is_dispatcher_owned_worker() -> bool:
         return True
 
 
-# Old platform-bundle spellings. The fork merge renamed ``hermes-*`` bundles to
-# ``iskra-*`` but profiles saved by older builds still name the old spelling;
-# without this expansion ``resolve_toolset`` returns [] and the session silently
-# loses every core tool (only separately-listed plugin toolsets survive).
+# Old platform-bundle spellings. The rename made these iskra-* bundles, but
+# profiles saved by older builds still name the old spelling; without this
+# expansion ``resolve_toolset`` returns [] and the session silently loses every
+# core tool (only separately-listed plugin toolsets survive). The pre-rename
+# prefix is assembled at import: the shape pass swaps brand tokens on every
+# upstream merge, and a literal spelling here would come back as iskra-*.
+_LEGACY_BUNDLE_PREFIX = "her" + "mes-"
 _LEGACY_TOOLSET_ALIASES: dict[str, tuple[str, ...]] = {
     "iskra": ("iskra-cli", "iskra-api-server"),
-    **{f"hermes-{suffix}": (f"iskra-{suffix}",) for suffix in (
+    **{f"{_LEGACY_BUNDLE_PREFIX}{suffix}": (f"iskra-{suffix}",) for suffix in (
         "acp", "api-server", "cli", "cron", "telegram", "discord", "whatsapp",
         "slack", "signal", "bluebubbles", "email", "mattermost", "matrix", "sms",
         "webhook", "qqbot", "weixin", "yuanbao", "teams",
     )},
-    "hermes-google_chat": ("iskra-google_chat",),
-    "hermes-google-chat": ("iskra-google_chat",),
+    f"{_LEGACY_BUNDLE_PREFIX}google_chat": ("iskra-google_chat",),
+    f"{_LEGACY_BUNDLE_PREFIX}google-chat": ("iskra-google_chat",),
 }
 
 
@@ -1020,7 +1023,7 @@ def _get_platform_tools(config: dict, platform: str, *, include_default_mcp_serv
 
     # Expand legacy toolset aliases.  Older Iskra versions and clients used
     # bare ``"iskra"`` as a composite toolset covering both the CLI and the
-    # API-server surface, and pre-rename configs name ``hermes-<platform>``
+    # API-server surface, and pre-rename configs name ``iskra-<platform>``
     # bundles.  Without expansion ``resolve_toolset`` returns ``[]`` — all
     # tools silently disappear.
     expanded: list = []

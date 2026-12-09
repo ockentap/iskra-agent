@@ -606,12 +606,13 @@ contextBridge.exposeInMainWorld('iskraDesktop', {
   },
   userDevice: {
     state: () => ipcRenderer.invoke('iskra:user-device:state'),
-    setMode: mode => ipcRenderer.invoke('iskra:user-device:set-mode', mode),
-    authorize: params => ipcRenderer.invoke('iskra:user-device:authorize', params),
-    grant: (sessionId, scope) => ipcRenderer.invoke('iskra:user-device:grant', sessionId, scope),
-    exec: params => ipcRenderer.invoke('iskra:user-device:exec', params),
-    cancel: params => ipcRenderer.invoke('iskra:user-device:cancel', params),
-    release: params => ipcRenderer.invoke('iskra:user-device:release', params),
+    setMode: (agent, mode) => ipcRenderer.invoke('iskra:user-device:set-mode', agent, mode),
+    forgetAgent: (agent, renamedTo) => ipcRenderer.invoke('iskra:user-device:forget-agent', agent, renamedTo),
+    authorize: (params, agent) => ipcRenderer.invoke('iskra:user-device:authorize', params, agent),
+    grant: (agent, sessionId, scope) => ipcRenderer.invoke('iskra:user-device:grant', agent, sessionId, scope),
+    exec: (params, agent) => ipcRenderer.invoke('iskra:user-device:exec', params, agent),
+    cancel: (params, agent) => ipcRenderer.invoke('iskra:user-device:cancel', params, agent),
+    release: (params, agent) => ipcRenderer.invoke('iskra:user-device:release', params, agent),
     onChanged: callback => {
       const listener = (_event, payload) => callback(payload)
       ipcRenderer.on('iskra:user-device:changed', listener)

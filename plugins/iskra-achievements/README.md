@@ -2,7 +2,7 @@
 
 > **Bundled with Iskra Agent.** Originally authored by [@PCinkusz](https://github.com/PCinkusz) at https://github.com/PCinkusz/iskra-achievements — vendored into `plugins/iskra-achievements/` so it ships with the dashboard out-of-the-box and stays in lockstep with Iskra feature changes. Upstream repo remains the staging ground for new badges and UI iteration.
 >
-> When Iskra is installed via the install script or cloned from source, this plugin auto-registers as a dashboard tab on first `iskra dashboard` launch. No separate install step. See [Built-in Plugins → iskra-achievements](../../website/docs/user-guide/features/built-in-plugins.md) in the main docs.
+> When Iskra is installed via the install script or cloned from source, this plugin auto-registers as a dashboard tab on first `iskra dashboard` launch. No separate install step. See [Built-in Plugins → iskra-achievements](../../apps/docs/content/en/user-guide/features/built-in-plugins.md) in the main docs.
 
 Achievement system for the Iskra Dashboard: collectible, tiered badges generated from real local Iskra session history.
 

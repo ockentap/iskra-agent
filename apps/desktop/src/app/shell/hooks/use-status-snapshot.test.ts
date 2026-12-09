@@ -5,6 +5,7 @@ import { createElement, type ReactElement, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { NotificationStack } from '@/components/notifications'
+import type * as Iskra from '@/iskra'
 import { getStatus } from '@/iskra'
 import { I18nProvider, type Locale, resolveTranslations, TRANSLATIONS } from '@/i18n'
 import { $freeTierStatus } from '@/store/free-tier'
@@ -18,7 +19,8 @@ import { deferred } from '../../../test/deferred'
 
 import { useStatusSnapshot } from './use-status-snapshot'
 
-vi.mock('@/iskra', () => ({
+vi.mock('@/iskra', async importOriginal => ({
+  ...(await importOriginal<typeof Iskra>()),
   getStatus: vi.fn()
 }))
 

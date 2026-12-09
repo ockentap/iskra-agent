@@ -48,6 +48,7 @@ const SHARED_KEYS: ReadonlySet<string> = new Set([
   'iskra.desktop.sidebarCardRows',
   'iskra.desktop.sidebarGrouping',
   'iskra.desktop.sidebarGrouping.allProfiles',
+  'iskra.desktop.sidebarHideMessaging',
   'iskra.desktop.sidebarRowMeta',
   'iskra.desktop.sidebarShowAllSessions',
   'iskra.desktop.sidebarShowArchived',

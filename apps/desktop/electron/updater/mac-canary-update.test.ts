@@ -95,7 +95,7 @@ let servedFeedYaml: string
 let activeUpdaters: CanaryAwareMacUpdater[]
 
 function feedYaml(version: string): string {
-  const filename = `IskraBundled-${version}-mac-arm64.zip`
+  const filename = `IskraBundled-${version.replace(/\+/g, '_')}-mac-arm64.zip`
 
   return [
     `version: ${version}`,

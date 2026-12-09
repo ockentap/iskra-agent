@@ -64,7 +64,7 @@ export const enGatewayHost: GatewayHostTranslations = {
     section: 'Your computer',
     title: 'Execution on this computer',
     description:
-      'Let agents running elsewhere, such as on Iskra Cloud, run commands, read and edit files, and use apps on this computer. Iskra’s command approvals still apply.',
+      'Let this agent, which runs on another computer, run commands, read and edit files, and use apps on this computer. Each agent has its own setting. Iskra’s command approvals still apply.',
     modes: { off: 'Off', ask: 'Ask every time', always: 'Always allow' },
     status: (os, shell) => `${os} · ${shell}`,
     noGitBash:

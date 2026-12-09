@@ -1,3 +1,4 @@
+import { forgetUserDeviceAgent } from '@/store/user-device'
 import type {
   ProfileCreatePayload,
   ProfileDesktopOverlay,
@@ -6,7 +7,7 @@ import type {
   ProfilesResponse
 } from '@/types/iskra'
 
-import { capabilityScoped, iskraApi, type ProfileScope, STARTUP_REQUEST_TIMEOUT_MS } from './client'
+import { $apiRequestScope, capabilityScoped, iskraApi, type ProfileScope, STARTUP_REQUEST_TIMEOUT_MS } from './client'
 
 export function getProfiles(scope?: ProfileScope): Promise<ProfilesResponse> {
   return iskraApi<ProfilesResponse>({
@@ -54,36 +55,52 @@ function profileOwnerScoped(scope?: ProfileScope): { connectionId?: string; prof
   return capabilityScoped(scope)
 }
 
-export function renameProfile(
+/** The agent *name* on the machine *scope* reaches, as "Execution on this computer" keys it. */
+function deviceAgent(name: string, scope?: ProfileScope) {
+  return {
+    connectionId: profileOwnerScoped(scope).connectionId ?? $apiRequestScope.get().connectionId,
+    profile: name
+  }
+}
+
+export async function renameProfile(
   name: string,
   newName: string,
   scope?: ProfileScope
 ): Promise<{ name: string; ok: boolean; path: string }> {
-  return iskraApi<{ name: string; ok: boolean; path: string }>({
+  const renamed = await iskraApi<{ name: string; ok: boolean; path: string }>({
     ...profileOwnerScoped(scope),
     path: `/api/profiles/${encodeURIComponent(name)}`,
     method: 'PATCH',
     body: { new_name: newName }
   })
+
+  await forgetUserDeviceAgent(deviceAgent(name, scope), renamed.name || newName)
+
+  return renamed
 }
 
-export function deleteProfile(name: string, scope?: ProfileScope): Promise<{ ok: boolean; path: string }> {
+export async function deleteProfile(name: string, scope?: ProfileScope): Promise<{ ok: boolean; path: string }> {
   const normalized = name.trim()
   const scopedProfile = scope && typeof scope === 'object' ? scope.profile?.trim() : undefined
 
   if (!normalized) {
-    return Promise.reject(new Error('Profile name required'))
+    throw new Error('Profile name required')
   }
 
   if (normalized.toLowerCase() === 'default' || scopedProfile?.toLowerCase() === 'default') {
-    return Promise.reject(new Error('The default profile cannot be deleted.'))
+    throw new Error('The default profile cannot be deleted.')
   }
 
-  return iskraApi<{ ok: boolean; path: string }>({
+  const deleted = await iskraApi<{ ok: boolean; path: string }>({
     ...profileOwnerScoped(scope),
     path: `/api/profiles/${encodeURIComponent(normalized)}`,
     method: 'DELETE'
   })
+
+  await forgetUserDeviceAgent(deviceAgent(normalized, scope))
+
+  return deleted
 }
 
 export function getProfileSoul(name: string, scope?: ProfileScope): Promise<ProfileSoul> {

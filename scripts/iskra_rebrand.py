@@ -266,8 +266,8 @@ LITERAL_RULES: list[Rule] = [
 
     # --- installer -------------------------------------------------------
     Rule("scripts/install.sh",
-         'REPO_URL="${ISKRA_REPO_URL:-https://github.com/NousResearch/hermes-agent.git}"',
-         'REPO_URL="${ISKRA_REPO_URL:-https://github.com/ockentap/iskra-agent.git}"',
+         'https://github.com/NousResearch/hermes-agent.git',
+         'https://github.com/ockentap/iskra-agent.git',
          name="installer: repo url"),
     Rule("scripts/install.sh", 'ISKRA_HOME="${ISKRA_HOME:-$HOME/.hermes}"',
          'ISKRA_HOME="${ISKRA_HOME:-$HOME/.iskra}"',
