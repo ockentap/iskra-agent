@@ -352,31 +352,31 @@ REGEX_RULES: list[RegexRule] = [
     RegexRule("tests/**/*.py", r"""(["'])hermes(?=\s)""", r"\1iskra",
               name="tests: bare commands"),
     # Root-level modules (hermes_state_*.py, run_agent.py, …) carry copy too.
-    RegexRule("*.py", r"`hermes(?=[ `\-])", "`iskra",
+    RegexRule("*.py", r"(?<!`)`hermes(?=[ `\-])", "`iskra",
               name="root: command hints"),
     RegexRule("*.py", r"""(["'])hermes(?=\s)""", r"\1iskra",
               name="root: bare commands"),
     # Copy that tells the user which command to run. Only backticked command
     # forms are touched: `hermes <sub>`, `iskra`, `hermes-agent`. Module
     # references such as `iskra_cli` keep their underscore and never match.
-    RegexRule("agent/**/*.py", r"`hermes(?=[ `\-])", "`iskra",
+    RegexRule("agent/**/*.py", r"(?<!`)`hermes(?=[ `\-])", "`iskra",
               name="copy: agent command hints"),
-    RegexRule("iskra_cli/**/*.py", r"`hermes(?=[ `\-])", "`iskra",
+    RegexRule("iskra_cli/**/*.py", r"(?<!`)`hermes(?=[ `\-])", "`iskra",
               name="copy: cli command hints"),
-    RegexRule("gateway/**/*.py", r"`hermes(?=[ `\-])", "`iskra",
+    RegexRule("gateway/**/*.py", r"(?<!`)`hermes(?=[ `\-])", "`iskra",
               name="copy: gateway command hints"),
-    RegexRule("tools/**/*.py", r"`hermes(?=[ `\-])", "`iskra",
+    RegexRule("tools/**/*.py", r"(?<!`)`hermes(?=[ `\-])", "`iskra",
               name="copy: tools command hints"),
-    RegexRule("cron/**/*.py", r"`hermes(?=[ `\-])", "`iskra",
+    RegexRule("cron/**/*.py", r"(?<!`)`hermes(?=[ `\-])", "`iskra",
               name="copy: cron command hints"),
-    RegexRule("tui_gateway/**/*.py", r"`hermes(?=[ `\-])", "`iskra",
+    RegexRule("tui_gateway/**/*.py", r"(?<!`)`hermes(?=[ `\-])", "`iskra",
               name="copy: tui command hints"),
-    RegexRule("acp_adapter/**/*.py", r"`hermes(?=[ `\-])", "`iskra",
+    RegexRule("acp_adapter/**/*.py", r"(?<!`)`hermes(?=[ `\-])", "`iskra",
               name="copy: acp command hints"),
-    RegexRule("plugins/**/*.py", r"`hermes(?=[ `\-])", "`iskra",
+    RegexRule("plugins/**/*.py", r"(?<!`)`hermes(?=[ `\-])", "`iskra",
               name="copy: plugin command hints"),
     # Tests assert on the copy the code emits, so they follow the same rename.
-    RegexRule("tests/**/*.py", r"`hermes(?=[ `\-])", "`iskra",
+    RegexRule("tests/**/*.py", r"(?<!`)`hermes(?=[ `\-])", "`iskra",
               name="tests: command hints"),
     # Localised copy: user-visible strings live in YAML values, never in keys.
     # Only the product name, backticked commands and the data-directory path
@@ -424,11 +424,11 @@ REGEX_RULES: list[RegexRule] = [
               name="prose: webapp listener"),
     RegexRule("ui-tui/src/i18n/en/**/*.ts", r"\bHermes\b(?!-)(?! Agent page)", "Iskra",
               name="tui: english copy"),
-    RegexRule("ui-tui/src/**/*.ts", r"`hermes(?=[ `\-])", "`iskra",
+    RegexRule("ui-tui/src/**/*.ts", r"(?<!`)`hermes(?=[ `\-])", "`iskra",
               name="tui: command hints"),
     RegexRule("ui-tui/src/**/*.ts", r"""(["'`])hermes(?=\s)""", r"\1iskra",
               name="tui: bare commands"),
-    RegexRule("ui-tui/src/**/*.tsx", r"`hermes(?=[ `\-])", "`iskra",
+    RegexRule("ui-tui/src/**/*.tsx", r"(?<!`)`hermes(?=[ `\-])", "`iskra",
               name="tui: command hints (tsx)"),
 ]
 
@@ -437,7 +437,7 @@ def _copy_rules(*trees: str) -> list[RegexRule]:
     """Command-hint copy for a package tree (upstream keeps adding top-level dirs)."""
     out: list[RegexRule] = []
     for tree in trees:
-        out.append(RegexRule(f"{tree}/**/*.py", r"`hermes(?=[ `\-])", "`iskra",
+        out.append(RegexRule(f"{tree}/**/*.py", r"(?<!`)`hermes(?=[ `\-])", "`iskra",
                              name=f"{tree}: command hints"))
         out.append(RegexRule(f"{tree}/**/*.py", r"""(["'])hermes(?=\s)""", r"\1iskra",
                              name=f"{tree}: bare commands"))
