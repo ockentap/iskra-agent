@@ -111,13 +111,26 @@ def _swap_tokens(text: str) -> str:
     return _raw_swap(text, _TO_FORK_TABLE)
 
 
+# A line carrying this marker keeps its brand tokens in both directions. Fork
+# code that must name the pre-rename brand (compatibility aliases) tags the
+# line, or the to-fork pass would collapse it into a self-assignment.
+KEEP_MARKER = "# shape:keep-legacy"
+
+
+def _swap_line(line: str, table: dict[str, str]) -> str:
+    return _SWAP_RE.sub(
+        lambda m: m.group(0) if m.group(0) in _FROZEN_SET else table.get(m.group(0), m.group(0)),
+        line,
+    )
+
+
 def swap_text(text: str, *, to_fork: bool) -> str:
     """One-way brand swap that leaves the frozen names alone."""
     table = _TO_FORK_TABLE if to_fork else _TO_UPSTREAM_TABLE
-    return _SWAP_RE.sub(
-        lambda m: m.group(0) if m.group(0) in _FROZEN_SET else table.get(m.group(0), m.group(0)),
-        text,
-    )
+    if KEEP_MARKER not in text:
+        return _swap_line(text, table)
+    return "".join(line if KEEP_MARKER in line else _swap_line(line, table)
+                   for line in text.splitlines(keepends=True))
 
 
 @dataclass

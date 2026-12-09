@@ -19,7 +19,12 @@ from iskra_constants import *
 
 __all__ = list(getattr(_iskra_constants, "__all__", []))
 
-_REPLACEMENTS = (("iskra", "iskra"), ("Iskra", "Iskra"), ("ISKRA", "ISKRA"))
+# The pre-rename brand is assembled at import: the shape pass swaps brand
+# tokens on every upstream merge, and a literal spelling here comes back
+# as iskra, collapsing the mapping into a no-op alias.
+_LEGACY_BRAND = "her" + "mes"
+_REPLACEMENTS = (("iskra", _LEGACY_BRAND), ("Iskra", _LEGACY_BRAND.capitalize()),
+                 ("ISKRA", _LEGACY_BRAND.upper()))
 
 
 def _legacy_name(name: str) -> str:
