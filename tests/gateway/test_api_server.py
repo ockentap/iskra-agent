@@ -930,7 +930,8 @@ class TestCapabilitiesEndpoint:
             assert data["features"]["runs_idempotency"]["supported"] is True
             assert data["features"]["runs_idempotency"]["durable"] is True
             assert data["features"]["model_options"] is True
-            assert data["features"]["session_continuity_header"] == "X-Hermes-Session-Id"
+            assert data["features"]["session_continuity_header"] == "X-Iskra-Session-Id"
+            assert data["features"]["legacy_session_continuity_header"] == "X-Hermes-Session-Id"
             assert data["endpoints"]["run_status"]["path"] == "/v1/runs/{run_id}"
             assert data["endpoints"]["model_options"] == {"method": "GET", "path": "/api/model/options"}
             assert data["endpoints"]["skills"] == {"method": "GET", "path": "/v1/skills"}

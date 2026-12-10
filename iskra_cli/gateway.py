@@ -23,9 +23,6 @@ from iskra_cli import _startup_fast, gateway_service_owner, setup_platforms
 from iskra_service_names import (
     GLOBS as GATEWAY_UNIT_GLOBS,
     LEGACY_SERVICE_BASE,
-    SERVICE_BASE as ISKRA_SERVICE_BASE,
-    is_gateway_unit as is_gateway_service_name,
-    legacy_service_name as legacy_gateway_service_name,
 )
 
 # UV's bundled Python ships a minimal PATH; ensure launchctl/systemctl are discoverable.
