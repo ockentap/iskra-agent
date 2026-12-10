@@ -2041,7 +2041,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
             "export_interval_seconds": 60,
             "logs_export_interval_seconds": 5,
             "resource_attributes": {
-                "service.name": "hermes-gateway", "deployment.environment.name": "production"
+                "service.name": "hermes-gateway", "deployment.environment.name": "production"  # shape:keep-legacy
             },
         },
         # OTLP destination. headers_env maps header names to ENVIRONMENT VARIABLE NAMES (never

@@ -37,7 +37,7 @@ else:
     import fcntl
 
 cli_launcher_names = resolve_cli_launcher_names()
-_GATEWAY_KIND = "iskra-gateway"
+_GATEWAY_KIND = "hermes-gateway"  # shape:keep-legacy -- PID identity is read by the other version during an update
 _RUNTIME_STATUS_FILE = "gateway_state.json"
 _LOCKS_DIRNAME = "gateway-locks"
 _IS_WINDOWS = sys.platform == "win32"
@@ -642,7 +642,7 @@ def _looks_like_gateway_process(pid: int) -> bool:
 def _record_looks_like_gateway(record: dict[str, Any]) -> bool:
     """Validate gateway identity from PID-file metadata when cmdline is unavailable."""
     argv = record.get("argv")
-    if record.get("kind") not in (_GATEWAY_KIND, "hermes-gateway") or not isinstance(argv, list) or not argv:  # shape:keep-legacy
+    if record.get("kind") not in (_GATEWAY_KIND, "iskra-gateway") or not isinstance(argv, list) or not argv:  # shape:keep-legacy
         return False
     return looks_like_gateway_runtime_command_line(" ".join(str(part) for part in argv))
 
