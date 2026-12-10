@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { parse } from 'parse5';
-import { DOCS_BASE_PATH, SITE_URL, canonicalUrl, publicHref } from '../src/lib/urls.ts';
+import { DOCS_BASE_PATH, SITE_URL, canonicalUrl, docsPathname, publicHref } from '../src/lib/urls.ts';
 import { htmlPath } from './postbuild.mjs';
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -158,14 +158,15 @@ export function checkExportLinks(appDir, fail, ctx) {
         continue;
       }
       if (url.origin !== SITE_ORIGIN) continue; // remote hosts, mailto:, custom protocols
-      if (url.pathname !== DOCS_BASE_PATH && !url.pathname.startsWith(`${DOCS_BASE_PATH}/`)) {
+      const pathname = docsPathname(url.pathname);
+      if (pathname !== DOCS_BASE_PATH && !pathname.startsWith(`${DOCS_BASE_PATH}/`)) {
         // Full-URL forms deliberately point at other products on this origin;
         // hand-written paths leaving /docs are authoring escapes.
         if (OUTSIDE_PATH.test(href)) continue;
         report(route, `link "${href}" escapes the ${DOCS_BASE_PATH} base path (resolves to ${url.pathname})`);
         continue;
       }
-      const target = resolveTarget(outDir, url.pathname);
+      const target = resolveTarget(outDir, pathname);
       if (target?.error) {
         report(route, `link "${href}" has ${target.error} in its path`);
         continue;

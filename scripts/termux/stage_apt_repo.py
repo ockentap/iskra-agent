@@ -538,10 +538,10 @@ def main(argv: list | None = None) -> int:
     ap = argparse.ArgumentParser(description="Stage a static APT repo layout.")
     ap.add_argument("--pool", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
-    # iskra-nightly is the suite actually published today
-    # (https://iskra-assets.nousresearch.com/releases/termux/nightly/,
-    # verified 2026-09-06); iskra-stable/iskra-canary are what CI stages
-    # for the stable/canary channels.
+    # iskra-nightly is the suite the release workflow stages under
+    # https://ockentap.github.io/iskra-agent/releases/termux/nightly/;
+    # iskra-stable/iskra-canary are what CI stages for the stable/canary
+    # channels.
     ap.add_argument(
         "--suite", required=True,
         choices=["iskra-stable", "iskra-canary", "iskra-nightly"],

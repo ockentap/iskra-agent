@@ -31,7 +31,7 @@ COMMIT = "0123456" + "a" * 33
 COMMIT_TAG = "commit.20261026T180000Z-v0.33.0"
 # What a pre-claim tree's tagless --commit Termux build stamps (build_deb.sh).
 LEGACY_DEB_VERSION = f"0.33.0+commit{COMMIT[:12]}"
-PUBLIC_BASE = "https://iskra-assets.nousresearch.com"
+PUBLIC_BASE = "https://ockentap.github.io/iskra-agent"
 
 
 def _load_render_module():

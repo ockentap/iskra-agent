@@ -6,7 +6,7 @@ description: "Complete guide to migrating your OpenClaw / Clawdbot setup to Iskr
 
 # Migrate from OpenClaw
 
-`iskra import-agent openclaw` imports your OpenClaw (or legacy Clawdbot/Moldbot) setup into Iskra. This guide covers exactly what gets migrated, the config key mappings, and what to verify after migration. Deciding between the two first? [Iskra vs OpenClaw](https://iskra-agent.nousresearch.com/compare/openclaw) compares licensing, models and hosting with sources.
+`iskra import-agent openclaw` imports your OpenClaw (or legacy Clawdbot/Moldbot) setup into Iskra. This guide covers exactly what gets migrated, the config key mappings, and what to verify after migration.
 
 The command comes from the official **`agent-importers` plugin** in the [plugin catalog](../user-guide/features/plugins.md), which also imports Claude Code, Codex CLI and Cursor setups ([Import from Other Agents](../user-guide/import-from-other-agents.md)). The older spelling `iskra claw migrate` still works once the plugin is installed and runs the same import.
 
@@ -230,7 +230,7 @@ The migration resolves all three formats. For env templates and SecretRef object
 
 4. **Verify API keys** — run `iskra status` to check provider authentication.
 
-5. **Test messaging** — if you migrated platform tokens, restart the gateway: `systemctl --user restart hermes-gateway`
+5. **Test messaging** — if you migrated platform tokens, restart the gateway: `systemctl --user restart iskra-gateway`
 
 6. **Check session archives** — review archived advanced settings; idle and daily reset timers are intentionally not imported.
 

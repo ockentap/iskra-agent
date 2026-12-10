@@ -58,19 +58,28 @@ TOKENS = (
 # into. Freezing both is what keeps the swap an involution — a word that maps
 # INTO a protected name would otherwise never come back on the return pass.
 _PROTECTED_BASE = (
-    "X-Hermes-",
-    "hermes_state.db",
+    "x-hermes-",
+    "hermes-gateway-v1",
+    "hermes-gateway-ticket",
+    "hermes-gateway-status-report",
     "hermes-tools",
     "hermes_tool_search",
     "hey_hermes",
-    "/opt/hermes",
-    "hermes-gateway",
     "hermes-official-plugins",
     "hermes-labs-plugins",
     # Upstream's own repository identity: the rebrand rules point our updater,
     # installer and release links at the fork; a blind token swap would invent
     # "NousResearch/iskra-agent", which does not exist.
     "NousResearch/hermes-agent",
+    # Upstream's public hosts.  The swap used to mint `iskraagent.com`,
+    # `iskra-agent.nousresearch.com` and `iskra-assets.nousresearch.com` from
+    # these; none of them resolve, so the real names are frozen and the
+    # rebrand's dead-host check reports any that survive.  The asset host stays
+    # only for its content-addressed `/upstream/sha256/` mirror of third-party
+    # downloads, which is the same bytes for either project.
+    "hermesagent.com",
+    "hermes-agent.nousresearch.com",
+    "hermes-assets.nousresearch.com",
 )
 
 _ALL_TOKENS = tuple(dict.fromkeys(t for pair in TOKENS for t in pair))

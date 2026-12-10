@@ -141,7 +141,7 @@ test('accepts encoded artifact segments and same-origin absolute URLs', (t) => {
   const { appDir, routes } = buildExport(t, {
     pageBodies: {
       '/': PAGE('<a href="/docs/img/logo%402x.png">encoded</a>'
-        + '<a href="https://iskraagent.com/docs/llms.txt">absolute</a>'),
+        + '<a href="https://ockentap.github.io/iskra-agent/docs/llms.txt">absolute</a>'),
       '/getting-started/quickstart': PAGE('<h1 id="x">x</h1>'),
       '/zh-Hans/getting-started/quickstart': PAGE('<h1 id="x">x</h1>'),
     },
@@ -218,8 +218,8 @@ test('returns without diagnostics when ctx.routes is absent', (t) => {
 test('rejects same-origin absolute links to missing pages and anchors', (t) => {
   const { appDir, routes } = buildExport(t, {
     pageBodies: {
-      '/': PAGE('<a href="https://iskraagent.com/docs/user-guide/gone-page/">gone</a>'
-        + '<a href="https://iskraagent.com/docs/getting-started/quickstart#nope">anchor</a>'),
+      '/': PAGE('<a href="https://ockentap.github.io/iskra-agent/docs/user-guide/gone-page/">gone</a>'
+        + '<a href="https://ockentap.github.io/iskra-agent/docs/getting-started/quickstart#nope">anchor</a>'),
       '/getting-started/quickstart': PAGE('<h1 id="install">Install</h1>'),
       '/zh-Hans/getting-started/quickstart': PAGE('<h1 id="x">x</h1>'),
     },
@@ -235,8 +235,8 @@ test('rejects same-origin absolute links to missing pages and anchors', (t) => {
 test('checks protocol-relative same-origin links and still skips other origins', (t) => {
   const { appDir, routes } = buildExport(t, {
     pageBodies: {
-      '/': PAGE('<a href="//iskraagent.com/docs/getting-started/quickstart#install">good</a>'
-        + '<a href="//iskraagent.com/docs/user-guide/gone-page/">gone</a>'
+      '/': PAGE('<a href="//ockentap.github.io/iskra-agent/docs/getting-started/quickstart#install">good</a>'
+        + '<a href="//ockentap.github.io/iskra-agent/docs/user-guide/gone-page/">gone</a>'
         + '<a href="//example.com/docs/user-guide/gone-page/">cross</a>'),
       '/getting-started/quickstart': PAGE('<h2 id="install">Install</h2>'),
       '/zh-Hans/getting-started/quickstart': PAGE('<h1 id="x">x</h1>'),
@@ -279,9 +279,9 @@ test('reports a null byte in a link path instead of crashing', (t) => {
 test('allows same-origin full-URL links to product paths outside the docs base', (t) => {
   const { appDir, routes } = buildExport(t, {
     pageBodies: {
-      '/': PAGE('<a href="https://iskraagent.com/">home</a>'
-        + '<a href="https://iskraagent.com/desktop">desktop</a>'
-        + '<a href="//iskraagent.com/desktop">relative-scheme</a>'),
+      '/': PAGE('<a href="https://ockentap.github.io/iskra-agent/">home</a>'
+        + '<a href="https://ockentap.github.io/iskra-agent/desktop">desktop</a>'
+        + '<a href="//ockentap.github.io/iskra-agent/desktop">relative-scheme</a>'),
       '/getting-started/quickstart': PAGE('<h1 id="x">x</h1>'),
       '/zh-Hans/getting-started/quickstart': PAGE('<h1 id="x">x</h1>'),
     },
@@ -292,8 +292,8 @@ test('allows same-origin full-URL links to product paths outside the docs base',
 test('resolves same-origin links to the docs root and to a legacy alias page', (t) => {
   const { appDir, routes, outDir } = buildExport(t, {
     pageBodies: {
-      '/': PAGE('<a href="https://iskraagent.com/docs">root</a>'
-        + '<a href="https://iskraagent.com/docs/quickstart">alias</a>'),
+      '/': PAGE('<a href="https://ockentap.github.io/iskra-agent/docs">root</a>'
+        + '<a href="https://ockentap.github.io/iskra-agent/docs/quickstart">alias</a>'),
       '/getting-started/quickstart': PAGE('<h1 id="x">x</h1>'),
       '/zh-Hans/getting-started/quickstart': PAGE('<h1 id="x">x</h1>'),
     },
@@ -306,7 +306,7 @@ test('resolves same-origin links to the docs root and to a legacy alias page', (
 test('rejects a same-origin link to a missing legacy alias page', (t) => {
   const { appDir, routes } = buildExport(t, {
     pageBodies: {
-      '/': PAGE('<a href="https://iskraagent.com/docs/quickstart/">alias</a>'),
+      '/': PAGE('<a href="https://ockentap.github.io/iskra-agent/docs/quickstart/">alias</a>'),
       '/getting-started/quickstart': PAGE('<h1 id="x">x</h1>'),
       '/zh-Hans/getting-started/quickstart': PAGE('<h1 id="x">x</h1>'),
     },

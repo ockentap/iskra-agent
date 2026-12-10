@@ -1,7 +1,7 @@
 // Shared modal/page search helpers. Preserve both legacy tag groups: catalog
 // landing pages use `default`, while document records carry the version tag.
 
-import { DOCS_BASE_PATH, LEGACY_SITE_URL, SITE_URL } from './urls.ts';
+import { DOCS_BASE_PATH, SITE_ORIGIN, docsPathname } from './urls.ts';
 
 export interface SearchConfig {
   appId: string;
@@ -122,9 +122,10 @@ export async function algoliaSearch(
 export function transformResultUrl(url: string): string | null {
   try {
     const parsed = new URL(url);
-    if ((parsed.origin !== SITE_URL && parsed.origin !== LEGACY_SITE_URL)
-      || (parsed.pathname !== DOCS_BASE_PATH && !parsed.pathname.startsWith(`${DOCS_BASE_PATH}/`))) return null;
-    return parsed.pathname + parsed.search + parsed.hash;
+    const pathname = docsPathname(parsed.pathname);
+    if (parsed.origin !== SITE_ORIGIN
+      || (pathname !== DOCS_BASE_PATH && !pathname.startsWith(`${DOCS_BASE_PATH}/`))) return null;
+    return pathname + parsed.search + parsed.hash;
   } catch {
     return null;
   }

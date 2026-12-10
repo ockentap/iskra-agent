@@ -9,7 +9,7 @@ import { parseArgs } from 'node:util';
 import { parse } from 'parse5';
 import { parse as parseYaml } from 'yaml';
 import { exportedRoutes, htmlPath, rscPath, redirectEntries, sitemapXml, redirectHtml, redirectScriptAsset } from './postbuild.mjs';
-import { LOCALES, SITE_URL, DOCS_BASE_PATH, canonicalUrl, localizedHref, publicHref, splitLocalePath } from '../src/lib/urls.ts';
+import { LOCALES, SITE_URL, DOCS_BASE_PATH, canonicalUrl, docsPathname, localizedHref, publicHref, splitLocalePath } from '../src/lib/urls.ts';
 import { openSearchXml } from './opensearch.mjs';
 import { checkExportLinks } from './check-export-links.mjs';
 import { readDocumentMetadata, documentSlugs } from '../src/lib/content.mjs';
@@ -323,7 +323,7 @@ function checkHtmlAssets(appDir, fail, ctx) {
       try {
         const url = new URL(ref, `${SITE_ORIGIN}${pageBase}`);
         if (url.origin !== SITE_ORIGIN) continue;
-        const pathname = url.pathname;
+        const pathname = docsPathname(url.pathname);
         if (pathname !== DOCS_BASE_PATH && !pathname.startsWith(`${DOCS_BASE_PATH}/`)) {
           fail(`local asset ${ref} on page ${route} is not under the ${DOCS_BASE_PATH} base path`);
           continue;

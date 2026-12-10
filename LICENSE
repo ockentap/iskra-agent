@@ -7,8 +7,8 @@ requires a commercial license from Ockentap. See LICENSING.md.
 
 Commercial licensing: https://github.com/ockentap/iskra-agent/issues
 
-Iskra is derived from the Iskra Agent project, which is licensed under the MIT
-License. That upstream copyright and permission notice is retained verbatim in
+Iskra is derived from the Hermes Agent project by Nous Research, which is licensed
+under the MIT License. That upstream copyright and permission notice is retained verbatim in
 LICENSE-MIT and continues to apply to the upstream portions of this software.
 
 Required Notice: Copyright (c) 2026 Ockentap (https://github.com/ockentap)

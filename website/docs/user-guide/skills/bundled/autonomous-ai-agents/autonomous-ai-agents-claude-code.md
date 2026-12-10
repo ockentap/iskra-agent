@@ -10,8 +10,6 @@ description: "Delegate coding to Claude Code CLI (features, PRs)"
 
 Delegate coding to Claude Code CLI (features, PRs).
 
-Want the full side-by-side? Read [Iskra vs Claude Code](https://iskra-agent.nousresearch.com/compare/claude-code).
-
 ## Skill metadata
 
 | | |

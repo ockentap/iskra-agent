@@ -20,11 +20,19 @@ Each rule is one of two shapes:
 When neither the upstream text nor the rebranded text is present, the rule is
 reported as DRIFT: upstream changed that line and a human has to decide what
 the rebranded version should say.  ``--apply`` never guesses.
+
+Hostnames sit outside that model: the fork owns one public origin
+(``https://ockentap.github.io/iskra-agent/``), and the old token swap's
+spellings of real upstream hosts — ``iskraagent.com``,
+``iskra-*.nousresearch.com`` — resolve nowhere.  ``FORBIDDEN_PATTERNS`` fails
+the run when one of them appears anywhere in the tree; the matching freeze
+entries in ``iskra_shape.py`` stop the token pass from minting them again.
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from dataclasses import dataclass, field
@@ -276,6 +284,58 @@ LITERAL_RULES: list[Rule] = [
          'INSTALL_DIR="${INSTALL_DIR:-$ISKRA_HOME/iskra-agent}"',
          name="installer: install dir"),
 
+    # --- public hosts ----------------------------------------------------
+    # Dead hosts the token swap used to mint do not exist: Iskra owns no
+    # `nousresearch.com` subdomain and no `.com` lookalike.  Every user-facing
+    # link points at the fork's GitHub Pages site.  The one upstream host that
+    # stays is the content-addressed mirror of third-party downloads
+    # (`hermes-assets.nousresearch.com/upstream/sha256/`), which serves the
+    # same bytes to either project and is pinned by its own digest.
+    Rule("iskra_cli/update_cmd_git.py",
+         "https://hermes-agent.nousresearch.com/install.ps1",
+         "https://ockentap.github.io/iskra-agent/install.ps1", count=0,
+         name="repair: install.ps1 url"),
+    Rule("iskra_cli/update_cmd_git.py",
+         "https://hermes-agent.nousresearch.com/install.sh",
+         "https://ockentap.github.io/iskra-agent/install.sh", count=0,
+         name="repair: install.sh url"),
+    Rule("iskra_cli/update_channel.py",
+         '_DESKTOP_CANARY_DOWNLOADS_URL = "https://hermes-assets.nousresearch.com/releases/canary/index.html"',
+         '_DESKTOP_CANARY_DOWNLOADS_URL = "https://ockentap.github.io/iskra-agent/releases/canary/index.html"',
+         name="channel: canary downloads url"),
+    Rule("iskra_cli/update_channel.py",
+         '_DESKTOP_STORE_CANARY_DOCS_URL = "https://hermesagent.com/docs/getting-started/updating#canary-nightly-builds"',
+         '_DESKTOP_STORE_CANARY_DOCS_URL = "https://ockentap.github.io/iskra-agent/docs/getting-started/updating#canary-nightly-builds"',
+         name="channel: canary docs url"),
+    Rule("iskra_cli/update_channel.py",
+         '_DESKTOP_STABLE_DOWNLOADS_URL = "https://hermesagent.com/"',
+         '_DESKTOP_STABLE_DOWNLOADS_URL = "https://ockentap.github.io/iskra-agent/"',
+         name="channel: stable downloads url"),
+    Rule("iskra_cli/source_releases.py",
+         '_PUBLIC_BASE = "https://hermes-assets.nousresearch.com"',
+         '_PUBLIC_BASE = "https://ockentap.github.io/iskra-agent"',
+         name="releases: public base"),
+    Rule("scripts/releases/r2.py",
+         'DEFAULT_PUBLIC_URL = "https://hermes-assets.nousresearch.com"',
+         'DEFAULT_PUBLIC_URL = "https://ockentap.github.io/iskra-agent"',
+         name="releases: object store public origin"),
+    Rule("iskra_cli/dashboard_auth/single_owner.py",
+         'DOCS_URL = "https://hermes-agent.nousresearch.com/docs/user-guide/features/web-dashboard#one-owner-per-iskra"',
+         'DOCS_URL = "https://ockentap.github.io/iskra-agent/docs/user-guide/features/web-dashboard#one-owner-per-iskra"',
+         name="dashboard auth: single-owner docs url"),
+    Rule("tools/mcp/auth/flows.py",
+         '  See: https://hermes-agent.nousresearch.com/docs/guides/oauth-over-ssh\\n',
+         '  See: https://ockentap.github.io/iskra-agent/docs/guides/oauth-over-ssh\\n',
+         name="mcp: oauth-over-ssh docs url"),
+    Rule("apps/docs/src/lib/urls.ts",
+         "export const SITE_URL = 'https://hermesagent.com';",
+         "export const SITE_URL = 'https://ockentap.github.io/iskra-agent';",
+         name="docs site: canonical origin"),
+    Rule("iskra_cli/plugin_catalog.py",
+         '_LIVE_CATALOG_HOSTS = frozenset({"ockentap.github.io", "hermes-agent.nousresearch.com", "nousresearch.github.io"})',
+         '_LIVE_CATALOG_HOSTS = frozenset({"ockentap.github.io", "nousresearch.github.io"})',
+         name="catalog: live-catalog redirect hosts"),
+
     # --- container layer -------------------------------------------------
     # The image still names its UNIX user `iskra`; only the *binary* it
     # drops to changes, because the fork installs `iskra` entry points.
@@ -284,8 +344,58 @@ LITERAL_RULES: list[Rule] = [
     Rule("docker/main-wrapper.sh", 'drop hermes "$@"', 'drop iskra "$@"',
          name="docker: passthrough command"),
     Rule("docker/iskra-exec-shim.sh", "REAL=/opt/hermes/.venv/bin/hermes",
-         "REAL=/opt/hermes/.venv/bin/iskra",
+         "REAL=/opt/iskra/.venv/bin/iskra",
          name="docker: exec shim binary"),
+
+    # --- Iskra-first wire/data surfaces with Hermes compatibility ----------
+    # The rename is observable on these four surfaces; each keeps its old
+    # spelling as a dual-send/alias/migration so peers and existing installs
+    # keep working.  The rules record the new-name half for an upstream merge.
+    Rule("iskra_cli/gateway.py", '_SERVICE_BASE = "hermes-gateway"',
+         '_SERVICE_BASE = "iskra-gateway"',
+         name="unit: systemd gateway prefix"),
+    Rule("gateway/platforms/api_server.py",
+         '    "session_continuity_header": "X-Hermes-Session-Id",\n'
+         '    "session_key_header": "X-Hermes-Session-Key"}',
+         '    "session_continuity_header": "X-Iskra-Session-Id",\n'
+         '    "session_key_header": "X-Iskra-Session-Key",\n'
+         '    "legacy_session_continuity_header": "X-Hermes-Session-Id",  # shape:keep-legacy\n'
+         '    "legacy_session_key_header": "X-Hermes-Session-Key"}  # shape:keep-legacy',
+         name="headers: capability advertisement"),
+    Rule("iskra_cli/web_server.py", '_SESSION_HEADER_NAME = "X-Hermes-Session-Token"',
+         '_SESSION_HEADER_NAME = "X-Iskra-Session-Token"',
+         name="headers: dashboard session token"),
+    Rule("iskra_cli/gateway_connections_reach.py",
+         'SESSION_TOKEN_HEADER = "X-Hermes-Session-Token"',
+         'SESSION_TOKEN_HEADER = "X-Iskra-Session-Token"',
+         name="headers: saved-connection token"),
+    Rule("iskra_cli/gateway_command_errors.py",
+         '_JOURNAL_HINT = \'journalctl --user -u hermes-gateway --since "5 min ago"\'',
+         '_JOURNAL_HINT = \'journalctl --user -u iskra-gateway -u hermes-gateway --since "5 min ago"\'  # shape:keep-legacy',
+         name="journal: hint names both unit prefixes"),
+    Rule("iskra_cli/gateway.py",
+         '    return str(PROJECT_ROOT) == "/opt/hermes" and (PROJECT_ROOT / "docker" / "entrypoint.sh").is_file()',
+         '    root = str(PROJECT_ROOT)\n'
+         '    return root in ("/opt/iskra", "/opt/hermes") and (PROJECT_ROOT / "docker" / "entrypoint.sh").is_file()  # shape:keep-legacy',
+         name="docker: official checkout detection"),
+    Rule("docker/entrypoint-dispatch.sh", "exec /init /opt/hermes/docker/main-wrapper.sh",
+         "exec /init /opt/iskra/docker/main-wrapper.sh",
+         name="docker: dispatcher init path"),
+    Rule("docker/entrypoint.sh", "exec /opt/hermes/docker/stage2-hook.sh",
+         "exec /opt/iskra/docker/stage2-hook.sh",
+         name="docker: entrypoint stage2 path"),
+    Rule("docker/main-wrapper.sh", "# /opt/hermes/docker/main-wrapper.sh",
+         "# /opt/iskra/docker/main-wrapper.sh",
+         name="docker: wrapper path comment"),
+    Rule("docker/build_agent.py", 'assemble_image(Path("/opt/hermes"))',
+         'assemble_image(Path("/opt/iskra"))',
+         name="docker: image assembler root"),
+    Rule("docker-compose.yml", "/opt/hermes/docker/main-wrapper.sh",
+         "/opt/iskra/docker/main-wrapper.sh",
+         name="compose: entrypoint comment"),
+    Rule(".github/workflows/docker.yml", 'json.load(open("/opt/hermes/install-stamp.json"))',
+         'json.load(open("/opt/iskra/install-stamp.json"))',
+         name="ci: docker install-stamp read"),
 
     # --- tests -----------------------------------------------------------
     Rule("tests/test_iskra_constants.py", '"""When HERMES_HOME is not set, returns ~/.hermes."""',
@@ -328,6 +438,8 @@ LITERAL_RULES: list[Rule] = [
 ]
 
 REGEX_RULES: list[RegexRule] = [
+    RegexRule("Dockerfile", r"/opt/hermes", "/opt/iskra",
+              name="docker: install root paths"),
     RegexRule("iskra_cli/**/*.py", r'prog="hermes(?=[ "]?)', 'prog="iskra',
               name="cli: argparse prog names"),
     # Command strings that are not wrapped in backticks, e.g. f"hermes -p {p} auth add …".
@@ -457,6 +569,65 @@ REGEX_RULES += _copy_rules(
 SKIP_PARTS = {".git", ".venv", "node_modules", "site-packages", "__pycache__",
               "build", "dist", ".pytest_cache", ".ruff_cache", ".mypy_cache"}
 
+# The old token swap rewrote real upstream hosts into Iskra spellings
+# (`hermesagent.com` -> `iskraagent.com`, `hermes-agent.nousresearch.com` ->
+# `iskra-agent.nousresearch.com`, `hermes-assets.nousresearch.com` ->
+# `iskra-assets.nousresearch.com`).  Iskra owns no `nousresearch.com` subdomain
+# and no `.com` lookalike, so every one of those names is a dead link.  The
+# shape pass now freezes the upstream spellings; this check is the backstop for
+# text a merge or a hand-edit brings in already mangled.  `--apply` cannot fix
+# them: the correct target is a judgement call (fork site, GitHub release, or
+# the upstream mirror), so the run fails and names the place instead.
+FORBIDDEN_PATTERNS: list[tuple[str, str]] = [
+    (r"(?<![\w-])iskra[-_.]?agent\.com(?![\w.-])",
+     "dead host — point it at https://ockentap.github.io/iskra-agent"),
+    (r"(?<![\w-])iskra[-_.a-z0-9]*\.nousresearch\.com(?![\w.-])",
+     "Iskra owns no nousresearch.com subdomain — point it at the fork site"),
+]
+
+# The guard walks the whole tree, so it reads the tracked plugin bundles that
+# SKIP_PARTS keeps the rewrite rules out of; only build output and caches are
+# skipped.
+_GUARD_SKIP_PARTS = {".git", ".venv", "node_modules", "site-packages", "__pycache__",
+                     ".build", ".pytest_cache", ".ruff_cache", ".mypy_cache"}
+# The guard's own patterns are the only place the old spellings are allowed.
+# The guard's own patterns and its regression test are the only places the old
+# spellings are allowed: the test has to name them to prove they are caught.
+_GUARD_SELF = {"scripts/iskra_rebrand.py", "scripts/iskra_shape.py",
+               "tests/scripts/test_rebrand_hosts.py"}
+# Cheap byte probe: every forbidden name contains one of these.
+_GUARD_MARKERS = (b"agent.com", b"nousresearch.com")
+
+
+def _forbidden_hits() -> list[tuple[str, int, str]]:
+    """Every dead-host reference in the tree, as (path, line, hint)."""
+    patterns = [(re.compile(p), hint) for p, hint in FORBIDDEN_PATTERNS]
+    hits: list[tuple[str, int, str]] = []
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = sorted(d for d in dirnames if d not in _GUARD_SKIP_PARTS)
+        for name in sorted(filenames):
+            path = Path(dirpath) / name
+            rel = path.relative_to(ROOT)
+            if str(rel) in _GUARD_SELF:
+                continue
+            try:
+                raw = path.read_bytes()
+            except OSError:
+                continue
+            # Both shapes end in one of these, so a byte probe skips the decode
+            # and the regex for the 97% of the tree (sources, locales, docs)
+            # that cannot carry one.
+            if not any(marker in raw for marker in _GUARD_MARKERS):
+                continue
+            try:
+                text = raw.decode("utf-8-sig")
+            except UnicodeDecodeError:
+                continue      # binary
+            for pattern, hint in patterns:
+                for match in pattern.finditer(text):
+                    hits.append((str(rel), text.count("\n", 0, match.start()) + 1, hint))
+    return hits
+
 
 def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8-sig")
@@ -576,10 +747,20 @@ def run(apply: bool) -> int:
     print()
     print(f"{applied} rule(s) {'applied' if apply else 'need applying'}, "
           f"{len(report) - applied - len(drift)} already correct, {len(drift)} drift")
+
+    dead = _forbidden_hits()
+    if dead:
+        print(f"\n{len(dead)} dead-host reference(s) — the token swap used to mint these:")
+        for rel, line, hint in dead[:60]:
+            print(f"  - {rel}:{line}: {hint}")
+        if len(dead) > 60:
+            print(f"  … +{len(dead) - 60} more")
     if drift:
         print("\nDRIFT — upstream changed these; rebrand by hand:")
         for label in drift:
             print(f"  - {label}")
+        return 1
+    if dead:
         return 1
     if not apply and applied:
         print("\nRe-run with --apply to rewrite them.")

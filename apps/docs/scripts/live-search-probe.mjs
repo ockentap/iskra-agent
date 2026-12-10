@@ -11,7 +11,7 @@
 // src/components/doc-search.tsx — and everything else is a defect in the
 // index, not something to paper over.
 
-import { DOCS_BASE_PATH, LEGACY_SITE_URL, SITE_URL } from '../src/lib/urls.ts';
+import { DOCS_BASE_PATH, SITE_URL, SITE_ORIGIN, docsPathname } from '../src/lib/urls.ts';
 
 // Terms that must always match many pages; one per major area of the docs.
 export const QUERIES = ['telegram', 'install', 'skills'];
@@ -118,13 +118,15 @@ export function hitProbeUrl(hitUrl, docsUrl) {
     return { rejected: 'is not a valid URL' };
   }
   // Records crawled before the host cutover still carry the old host, which redirects here.
-  if (url.origin !== SITE_URL && url.origin !== LEGACY_SITE_URL) {
+  if (url.origin !== SITE_ORIGIN) {
     return { rejected: `points off-site (${url.origin}); index records must use ${SITE_URL}` };
   }
-  if (url.pathname !== DOCS_BASE_PATH && !url.pathname.startsWith(`${DOCS_BASE_PATH}/`)) {
+  const pathname = docsPathname(url.pathname);
+  if (pathname !== DOCS_BASE_PATH && !pathname.startsWith(`${DOCS_BASE_PATH}/`)) {
     return { rejected: `is outside the docs base path (${url.pathname})` };
   }
-  return { probeUrl: new URL(url.pathname + url.search + url.hash, docsUrl).href };
+  const rest = pathname.slice(DOCS_BASE_PATH.length);
+  return { probeUrl: new URL(docsUrl.replace(/\/+$/, '') + rest + url.search + url.hash).href };
 }
 
 // Query Algolia with the credentials the site is serving. Every hit must be a

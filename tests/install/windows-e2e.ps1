@@ -109,7 +109,7 @@ param(
 
     [string]$WorkRoot = $(if ($env:ISKRA_E2E_WORKROOT) { $env:ISKRA_E2E_WORKROOT } else { Join-Path $env:TEMP "iskra-desktop-gui-e2e" }),
 
-    [string]$SetupExeUrl = "https://iskra-assets.nousresearch.com/Iskra-Setup.exe",
+    [string]$SetupExeUrl = "https://ockentap.github.io/iskra-agent/Iskra-Setup.exe",
 
     # Driver dependencies come from the current checkout lockfile.
     [string]$DriverNode = $env:ISKRA_E2E_NODE

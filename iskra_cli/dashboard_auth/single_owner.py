@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from iskra_cli.dashboard_auth.registry import list_session_providers
 
-DOCS_URL = "https://iskra-agent.nousresearch.com/docs/user-guide/features/web-dashboard#one-owner-per-iskra"
+DOCS_URL = "https://ockentap.github.io/iskra-agent/docs/user-guide/features/web-dashboard#one-owner-per-iskra"
 
 
 def multi_account_providers() -> list[str]:

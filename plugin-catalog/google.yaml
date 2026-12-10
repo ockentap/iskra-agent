@@ -10,7 +10,7 @@ default: ">=1.0.0"
 version: "1.0.2"
 category: models
 requires_iskra: ">=0.23.6"
-docs_url: https://iskra-agent.nousresearch.com/docs/guides/google-gemini
+docs_url: https://ockentap.github.io/iskra-agent/docs/guides/google-gemini
 image: https://raw.githubusercontent.com/NousResearch/hermes-official-plugins/006253fa6fd766b05461b44b28aa613111be701b/assets/google.jpg
 platforms: []
 capabilities:

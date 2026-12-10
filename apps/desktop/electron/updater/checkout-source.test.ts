@@ -170,7 +170,7 @@ function buildManifest(
       windowsVersion: `0.0.${sequence}.0`,
       identity,
       bundleEnv: {},
-      publicBase: 'https://iskra-assets.nousresearch.com'
+      publicBase: 'https://ockentap.github.io/iskra-agent'
     },
     packages: [
       {
@@ -299,7 +299,7 @@ def install():
     passthrough = original_build().open
     def local(request, *args, **kwargs):
         parsed = urlsplit(request.full_url if isinstance(request, urllib.request.Request) else request)
-        assert parsed.hostname in ('iskra-assets.nousresearch.com', 'api.github.com')
+        assert parsed.hostname in ('ockentap.github.io', 'api.github.com')
         url = 'http://127.0.0.1:${address.port}' + parsed.path + ('?' + parsed.query if parsed.query else '')
         # ChannelReader compares response.geturl() against the ORIGINAL request url:
         # wrap so the redirect detector still sees the un-rewritten authority.

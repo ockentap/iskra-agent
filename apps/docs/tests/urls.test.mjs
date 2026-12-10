@@ -13,12 +13,12 @@ test('public files and canonical URLs carry exactly one docs mount', () => {
   assert.equal(publicHref('/api/model-catalog.json'), '/docs/api/model-catalog.json');
   assert.equal(publicHref('/docs/api/model-catalog.json'), '/docs/api/model-catalog.json');
   assert.equal(publicHref('/'), '/docs/');
-  assert.equal(canonicalUrl('/zh-Hans/user-guide/cli'), 'https://iskraagent.com/docs/zh-Hans/user-guide/cli');
-  assert.equal(canonicalUrl('/docs/zh-Hans/user-guide/cli/'), 'https://iskraagent.com/docs/zh-Hans/user-guide/cli');
+  assert.equal(canonicalUrl('/zh-Hans/user-guide/cli'), 'https://ockentap.github.io/iskra-agent/docs/zh-Hans/user-guide/cli');
+  assert.equal(canonicalUrl('/docs/zh-Hans/user-guide/cli/'), 'https://ockentap.github.io/iskra-agent/docs/zh-Hans/user-guide/cli');
   // Production serves the slashless form; /x/ answers 308 -> /x at the edge.
-  assert.equal(canonicalUrl('/'), 'https://iskraagent.com/docs');
-  assert.equal(canonicalUrl('/zh-Hans'), 'https://iskraagent.com/docs/zh-Hans');
-  assert.equal(canonicalUrl('/plugins?view=all#install'), 'https://iskraagent.com/docs/plugins?view=all#install');
+  assert.equal(canonicalUrl('/'), 'https://ockentap.github.io/iskra-agent/docs');
+  assert.equal(canonicalUrl('/zh-Hans'), 'https://ockentap.github.io/iskra-agent/docs/zh-Hans');
+  assert.equal(canonicalUrl('/plugins?view=all#install'), 'https://ockentap.github.io/iskra-agent/docs/plugins?view=all#install');
 });
 
 test('outside URLs and document-local fragments are not localized', () => {
@@ -36,6 +36,6 @@ test('locale parsing respects path segments, queries and the base path', () => {
 
 test('the skills and plugins catalogs live on the marketplace, not under /docs', () => {
   // Production 308s /docs/skills and /docs/plugins to these URLs at the edge.
-  assert.equal(MARKETPLACE_URL.skills, 'https://iskraagent.com/marketplace?kind=skills');
-  assert.equal(MARKETPLACE_URL.plugins, 'https://iskraagent.com/marketplace?kind=plugins');
+  assert.equal(MARKETPLACE_URL.skills, 'https://ockentap.github.io/iskra-agent/marketplace?kind=skills');
+  assert.equal(MARKETPLACE_URL.plugins, 'https://ockentap.github.io/iskra-agent/marketplace?kind=plugins');
 });

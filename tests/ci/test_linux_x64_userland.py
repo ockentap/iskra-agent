@@ -81,7 +81,7 @@ def test_build_forwards_r2_public_url_without_leaking_r2_secrets(tmp_path):
             "PATH": f"{tmp_path}:/usr/bin:/bin",
             "X64_BUILDER_IMAGE": "builder-img",
             "X64_BOOTSTRAP_PYTHON": str(bootstrap_py),
-            "CLOUDFLARE_R2_PUBLIC_URL": "https://iskra-assets.nousresearch.com/",
+            "CLOUDFLARE_R2_PUBLIC_URL": "https://ockentap.github.io/iskra-agent/",
             "CLOUDFLARE_R2_ACCOUNT_ID": "acct-secret",
             "CLOUDFLARE_R2_ACCESS_KEY_ID": "key-secret",
             "CLOUDFLARE_R2_SECRET_ACCESS_KEY": "super-secret",

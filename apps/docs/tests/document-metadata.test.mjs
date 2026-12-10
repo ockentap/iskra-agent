@@ -23,8 +23,8 @@ test('the official home-page SEO title survives the content schema and overrides
   assert.deepEqual(metadata.title, { absolute: officialTitle });
   assert.equal(metadata.openGraph.title, officialTitle);
   assert.equal(data.title, 'Iskra Agent Documentation', 'SEO must not change the visible/sidebar title');
-  assert.equal(metadata.alternates.canonical, 'https://iskraagent.com/docs');
-  assert.equal(metadata.alternates.languages['x-default'], 'https://iskraagent.com/docs');
+  assert.equal(metadata.alternates.canonical, 'https://ockentap.github.io/iskra-agent/docs');
+  assert.equal(metadata.alternates.languages['x-default'], 'https://ockentap.github.io/iskra-agent/docs');
 });
 
 test('description fallback reaches the actual content schema and page metadata', (t) => {
@@ -48,7 +48,7 @@ test('ordinary documents retain their templated title and locale URL', () => {
   assert.equal(metadata.title, 'CLI');
   assert.equal(metadata.openGraph.title, 'CLI');
   assert.equal(metadata.description, 'CLI reference');
-  assert.equal(metadata.alternates.canonical, 'https://iskraagent.com/docs/zh-Hans/user-guide/cli');
+  assert.equal(metadata.alternates.canonical, 'https://ockentap.github.io/iskra-agent/docs/zh-Hans/user-guide/cli');
   assert.equal(metadata.alternates.languages['x-default'], metadata.alternates.languages.en);
 });
 
@@ -57,8 +57,8 @@ test('the default-language alternate follows the English page without inventing 
   const chinese = { url: '/zh-Hans/guide', data: { title: '指南' } };
   for (const page of [english, chinese]) {
     const metadata = documentPageMetadata(page, { en: english, 'zh-Hans': chinese });
-    assert.equal(metadata.alternates.languages['x-default'], 'https://iskraagent.com/docs/guide');
-    assert.equal(metadata.alternates.languages['zh-Hans'], 'https://iskraagent.com/docs/zh-Hans/guide');
+    assert.equal(metadata.alternates.languages['x-default'], 'https://ockentap.github.io/iskra-agent/docs/guide');
+    assert.equal(metadata.alternates.languages['zh-Hans'], 'https://ockentap.github.io/iskra-agent/docs/zh-Hans/guide');
   }
   const localeOnly = documentPageMetadata(chinese, { 'zh-Hans': chinese });
   assert.equal(localeOnly.alternates.languages['x-default'], localeOnly.alternates.canonical);
@@ -76,7 +76,7 @@ test('page-level OpenGraph keeps the site card and name the root layout set', ()
   assert.deepEqual(metadata.openGraph.images, [{ url: publicHref('/img/og/docs.png'), width: 1200, height: 630 }]);
   assert.deepEqual(metadata.openGraph.videos, root.openGraph.videos);
   assert.equal(metadata.openGraph.title, '指南');
-  assert.equal(metadata.openGraph.url, 'https://iskraagent.com/docs/zh-Hans/guide');
+  assert.equal(metadata.openGraph.url, 'https://ockentap.github.io/iskra-agent/docs/zh-Hans/guide');
 });
 
 test('an English page points og:image at its own card; the docs home keeps the site card', () => {
@@ -97,7 +97,7 @@ test('the site root declares the large Twitter card and share card the pages inh
   assert.equal(root.openGraph.siteName, 'Iskra Agent');
   assert.deepEqual(root.openGraph.images, [{ url: publicHref('/img/og/docs.png'), width: 1200, height: 630 }]);
   // Next prints og:video as given (no metadataBase), and crawlers need an absolute URL.
-  assert.equal(root.openGraph.videos[0].url, 'https://iskraagent.com/docs/img/og/docs.mp4');
+  assert.equal(root.openGraph.videos[0].url, 'https://ockentap.github.io/iskra-agent/docs/img/og/docs.mp4');
   assert.equal(root.other['docsearch:language'], 'en');
 });
 
@@ -111,5 +111,5 @@ test("the installation page's SEO title comes from seo_title, not a raw head blo
   assert.equal(metadata.openGraph.title, officialTitle);
   assert.equal(data.title, 'Installation', 'the visible H1/sidebar title stays authored');
   assert.equal(data.hasH1, true);
-  assert.equal(metadata.alternates.canonical, 'https://iskraagent.com/docs/getting-started/installation');
+  assert.equal(metadata.alternates.canonical, 'https://ockentap.github.io/iskra-agent/docs/getting-started/installation');
 });

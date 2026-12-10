@@ -28,7 +28,7 @@ Iskra 的 Termux 软件包适用于 aarch64（arm64-v8a）设备，目前处于�
    ```bash
    mkdir -p "$PREFIX/etc/apt/keyrings"
    curl -fsSL \
-     https://iskra-assets.nousresearch.com/releases/termux/canary/key.asc \
+     https://ockentap.github.io/iskra-agent/releases/termux/canary/key.asc \
      -o "$PREFIX/etc/apt/keyrings/iskra-agent.asc"
    ```
 
@@ -50,7 +50,7 @@ Iskra 的 Termux 软件包适用于 aarch64（arm64-v8a）设备，目前处于�
 
    ```bash
    printf '%s\n' \
-     "deb [signed-by=$PREFIX/etc/apt/keyrings/iskra-agent.asc] https://iskra-assets.nousresearch.com/releases/termux/canary iskra-canary main" \
+     "deb [signed-by=$PREFIX/etc/apt/keyrings/iskra-agent.asc] https://ockentap.github.io/iskra-agent/releases/termux/canary iskra-canary main" \
      > "$PREFIX/etc/apt/sources.list.d/iskra-agent.list"
    ```
 

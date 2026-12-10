@@ -10,8 +10,6 @@ description: "Delegate coding to OpenCode CLI (features, PR review)"
 
 Delegate coding to OpenCode CLI (features, PR review).
 
-Want the full side-by-side? Read [Iskra vs OpenCode](https://iskra-agent.nousresearch.com/compare/opencode).
-
 ## Skill metadata
 
 | | |

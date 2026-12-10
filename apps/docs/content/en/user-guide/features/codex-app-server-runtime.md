@@ -7,7 +7,7 @@ sidebar_label: Codex App-Server Runtime
 
 Iskra can optionally hand `openai/*`, `openai-codex/*` and [named custom provider](#named-custom-providers) turns to the [Codex CLI app-server](https://github.com/openai/codex) instead of running its own tool loop. When enabled, terminal commands, file edits, sandboxing, and MCP tool calls all execute inside Codex's runtime — Iskra becomes the shell around it (sessions DB, slash commands, gateway, memory and skill review).
 
-This is **opt-in only**. Default Iskra behavior is unchanged unless you flip the flag. Iskra never auto-routes you onto this runtime. Weighing the two? [Iskra vs Codex](https://iskra-agent.nousresearch.com/compare/codex) compares model choice, platforms and pricing with sources.
+This is **opt-in only**. Default Iskra behavior is unchanged unless you flip the flag. Iskra never auto-routes you onto this runtime.
 
 :::tip
 Not using OpenAI Codex? `iskra setup --portal` configures a non-Codex backend with Claude/Gemini/etc. in one step. See [Nous Portal](../../integrations/nous-portal.md).

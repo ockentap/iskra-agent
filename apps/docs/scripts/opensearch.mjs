@@ -5,7 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LOCALES, SITE_URL, canonicalUrl, localizedHref, publicHref } from '../src/lib/urls.ts';
+import { LOCALES, absoluteHref, canonicalUrl, localizedHref } from '../src/lib/urls.ts';
 
 const SHORT_NAME = 'Iskra Agent';
 const DESCRIPTION = 'Search Iskra Agent';
@@ -20,9 +20,9 @@ function searchForm(locale) {
 }
 
 export function openSearchXml(locale = 'en') {
-  const favicon = new URL(publicHref('/img/favicon.ico'), SITE_URL).href;
+  const favicon = absoluteHref('/img/favicon.ico');
   const searchPage = canonicalUrl(localizedHref('/search', locale));
-  const descriptor = new URL(publicHref(localizedHref('/opensearch.xml', locale)), SITE_URL).href;
+  const descriptor = absoluteHref(localizedHref('/opensearch.xml', locale));
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/"',

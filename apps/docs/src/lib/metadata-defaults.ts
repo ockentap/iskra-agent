@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { SITE_CARD, SITE_VIDEO } from './og-card.ts';
-import { publicHref, SITE_URL, type Locale } from './urls.ts';
+import { absoluteHref, publicHref, SITE_URL, type Locale } from './urls.ts';
 
 // Next replaces OpenGraph per route segment rather than merging its fields.
 const SITE_OPEN_GRAPH = {
   siteName: 'Iskra Agent',
   images: [{ url: publicHref(SITE_CARD), width: 1200, height: 630 }],
   // Next resolves image URLs against metadataBase but prints video URLs as given.
-  videos: [{ url: `${SITE_URL}${publicHref(SITE_VIDEO)}`, width: 1200, height: 630, type: 'video/mp4' }],
+  videos: [{ url: absoluteHref(SITE_VIDEO), width: 1200, height: 630, type: 'video/mp4' }],
 };
 
 // Omit twitter:image so a page-specific og:image stays authoritative.
@@ -26,7 +26,7 @@ export function siteMetadata(locale: Locale): Metadata {
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: 'Iskra Agent Documentation', template: '%s | Iskra Agent' },
-    description: 'The self-improving AI agent built by Nous Research.',
+    description: 'The self-improving AI agent built by Ockentap.',
     icons: { icon: publicHref('/img/favicon.ico'), apple: publicHref('/img/apple-touch-icon.png') },
     openGraph: SITE_OPEN_GRAPH,
     twitter: SITE_TWITTER,

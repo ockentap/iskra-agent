@@ -15,42 +15,67 @@ changes):
   `iskra-acp`), data directory `~/.iskra`, modules (`iskra_cli/`,
   `iskra_constants.py`, `iskra_state_*`) and public classes (`IskraCLI`,
   `IskraPlugin`, …), and `ISKRA_*` environment variables. Every renamed
-  identifier keeps a compatibility alias (`IskraCLI = IskraCLI`, `ISKRA_*` →
+  identifier keeps a compatibility alias (`HermesCLI = IskraCLI`, `HERMES_*` →
   `ISKRA_*` fallback) so existing skills,
   plugins and scripts keep working.
-- **Untouched on purpose** — anything with a wire or data contract: `X-Hermes-*`
-  headers, the `hermes_state.db` filename, the container OS user `iskra` and
-  `/opt/hermes`, the systemd/Windows task prefix `hermes-gateway*`, third-party
-  plugin ids, and the upstream MIT notices.
+- **Wire-compatible, Iskra-first** — the gateway emits both `X-Iskra-*` and the
+  pre-rename `X-Hermes-*` headers, reads either (Iskra wins on conflict), opens
+  `iskra_state.db` after migrating a legacy `hermes_state.db`, installs under
+  `/opt/iskra` while keeping `/opt/hermes` as an image symlink, and installs
+  `iskra-gateway*` units with `hermes-gateway*` aliases. The
+  `hermes-gateway-v1` WebSocket protocol and third-party plugin ids are untouched
+  because they are peer-version contracts.
+- **Untouched on purpose** — anything with a wire contract that a peer must
+  speak verbatim: the `hermes-gateway-v1` protocol (and ticket subprotocol),
+  third-party plugin ids, and the upstream MIT notices.
 
 | Area | Change |
 |------|--------|
 | Distribution | `pyproject.toml`: `name = "iskra-agent"`, extras self-references updated |
-| CLI entry points | `iskra`, `iskra-agent`, `iskra-acp` (was `iskra`, `iskra-agent`, `iskra-acp`) |
+| CLI entry points | `iskra`, `iskra-agent`, `iskra-acp` (was `hermes`, `hermes-agent`, `hermes-acp`) |
 | Launcher | `./iskra` at repo root |
 | Agent identity | `agent/prompt_builder.py`: "You are Iskra." |
 | Version banner | `iskra_cli/banner.py`, `agent/legacy_cli.py`, `iskra_cli/status.py` |
-| Data directory | default `~/.iskra` (was `~/.iskra`), `iskra_constants.py` |
+| Data directory | default `~/.iskra` (was `~/.hermes`), `iskra_constants.py` |
 | Gateway header | WhatsApp default reply prefix → `☤ *Iskra*` |
-| Copy | Backticked and bare `iskra <cmd>` hints → `iskra`, across code, root modules and tests (~3,900) |
-| Locales | `locales/*.yaml`: product name → Iskra, `~/.iskra` → `~/.iskra`, 33 files / ~6,200 strings |
+| HTTP headers | `X-Iskra-*` canonical, `X-Hermes-*` dual-sent; readers prefer Iskra |
+| State database | `iskra_state.db` compatibility name; legacy `hermes_state.db` migrated atomically at startup |
+| Container root | `/opt/iskra`, with `/opt/hermes` kept as an image symlink |
+| Service units | `iskra-gateway*`, with `hermes-gateway*` alias units installed |
+| Copy | Backticked and bare `hermes <cmd>` hints → `iskra`, across code, root modules and tests (~3,900) |
+| Locales | `locales/*.yaml`: product name → Iskra, `~/.hermes` → `~/.iskra`, 33 files / ~6,200 strings |
 | Updater | `OFFICIAL_REPOSITORY` / `OFFICIAL_REPO_URL(S)` → `ockentap/iskra-agent`; no-release 404 stays quiet |
 | Installer | `scripts/install.sh`: repo URL and install dir defaults |
 | Docs links | every upstream documentation URL → `ockentap.github.io/iskra-agent` |
 | Website | Docusaurus rebrand + spark art + animated landing, published to GitHub Pages |
+
+Upstream hostnames are never token-swapped. The fork's own site and release origin is
+`https://ockentap.github.io/iskra-agent/` (the object-store public base unless
+`CLOUDFLARE_R2_PUBLIC_URL` overrides it); `hermes-assets.nousresearch.com/upstream/sha256/`
+stays on upstream because it is a content-addressed mirror of third-party downloads, not
+fork content. `scripts/iskra_rebrand.py --check` fails if a mangled `iskra*` hostname under
+`nousresearch.com`, or the bare-domain lookalike, ever appears again.
 
 `_UPSTREAM_ADD_CMD` is intentionally left pointing at the original upstream repository:
 `origin` is this project, `upstream` stays the original for merges.
 
 ## Compatibility notes
 
-- `ISKRA_HOME` still overrides the data directory. Set `ISKRA_HOME=~/.iskra`
-  to share an existing installation's config, sessions and skills.
-- The systemd unit and Windows task names remain `hermes-gateway*`. Renaming them
-  means touching the update-pause, journal and health-check paths that match on
-  that prefix; deferred on purpose so an Iskra gateway can coexist with an upstream
-  one during migration.
-- `ISKRA_*` environment variables are still honoured as a fallback for `ISKRA_*`.
+- `ISKRA_HOME` still overrides the data directory. Set `ISKRA_HOME=~/.hermes`
+  to share an existing Hermes installation's config, sessions and skills.
+- A pre-rename profile's `hermes_state.db` (with its `-wal`/`-shm`/`-journal`
+  sidecars) is renamed to `iskra_state.db` on first open; a live holder defers
+  the move, and an interrupted migration finishes from its journal. The neutral
+  `state.db` store wins whenever it already exists.
+- `X-Iskra-*` is the canonical header spelling; every response also carries the
+  pre-rename `X-Hermes-*` spelling, and requests may use either.
+- The image installs under `/opt/iskra` and creates `/opt/hermes -> /opt/iskra`
+  so old volume declarations and operator scripts keep resolving. A bind mount
+  that owns `/opt/hermes` shadows the alias.
+- `iskra-gateway*` is the installed unit name; a `hermes-gateway*` symlink
+  alias is installed beside it, and update-pause, journal hints, health checks
+  and fleet restarts match either prefix.
+- `HERMES_*` environment variables are still honoured as a fallback for `ISKRA_*`.
 
 ## Website / GitHub Pages
 
@@ -65,7 +90,7 @@ deployed by `.github/workflows/pages.yml` on pushes to `iskra-agent`).
 - New spark brand art in `website/static/img/` (logo, favicon, OG banner, apple icon)
   and an animated landing page at `website/src/pages/index.tsx`.
 - Installers are hosted on Pages: `/install.sh` and `/install.ps1`.
-- Every `iskra-agent.nousresearch.com` documentation link across the repo now points
+- Every `hermes-agent.nousresearch.com` documentation link across the repo now points
   at the Iskra site (docs, installers, model catalog, llms.txt).
 
 ## Divergence carried over from the upstream install

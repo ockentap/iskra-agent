@@ -7,7 +7,9 @@ import pytest
 
 from scripts.releases import cdn77
 
-BASE = "https://iskra-assets.nousresearch.com"
+# An origin-only base keeps the path assertions about the mechanism itself; the
+# fork's real origin carries a project path, covered separately below.
+BASE = "https://cdn.example"
 FEED = "releases/darwin/stable/latest-mac.yml"
 HEAD = "releases/stable/index.html"
 CANARY_DMG = "releases/darwin/canary/IskraBundled-mac-arm64.dmg"
@@ -37,6 +39,8 @@ def test_paths_are_the_encoded_public_url_path():
         "/releases/termux/canary/pool/main/h/iskra/iskra_1.0%2Bcanary.1_all.deb",
     ]
     assert cdn77.url_paths(["a b/*.yml"], BASE + "/mirror") == ["/mirror/a%20b/%2A.yml"]
+    # The fork publishes under a project path, so its purge paths carry it.
+    assert cdn77.url_paths([HEAD], BASE + "/iskra-agent") == ["/iskra-agent/" + HEAD]
 
 
 def test_batches_respect_the_per_request_path_limit():

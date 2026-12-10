@@ -1,7 +1,18 @@
-export const SITE_URL = 'https://iskraagent.com';
-/** The pre-cutover host, which 301s to SITE_URL. The search index still holds its URLs until the next crawl. */
-export const LEGACY_SITE_URL = 'https://iskra-agent.nousresearch.com';
+export const SITE_URL = 'https://ockentap.github.io/iskra-agent';
+/** No pre-cutover host: the fork site has only ever had one origin, so the search
+ * index has nothing older to redirect. Kept as a separate export because the index
+ * accepts either origin. */
+export const LEGACY_SITE_URL = SITE_URL;
 export const DOCS_BASE_PATH = '/docs';
+/** GitHub Pages serves the fork as a project page: absolute URLs carry the
+ * project prefix, while framework hrefs stay rooted at DOCS_BASE_PATH. */
+export const SITE_ORIGIN = new URL(SITE_URL).origin;
+export const SITE_PATH = new URL(SITE_URL).pathname.replace(/\/$/, '');
+
+/** Map an absolute URL's pathname onto the framework's docs-rooted form. */
+export function docsPathname(pathname: string): string {
+  return hasPrefix(pathname, SITE_PATH) ? pathname.slice(SITE_PATH.length) || '/' : pathname;
+}
 export const LOCALES = ['en', 'zh-Hans'] as const;
 
 /** The skills and plugins catalogs moved off /docs; the edge 308s the old hubs here. */
@@ -47,8 +58,13 @@ export function publicHref(href: string): string {
 /** The public URL for a page: slashless, like every link the site renders
  * (trailingSlash is off). The production edge answers `/docs/x/` with a 308
  * to `/docs/x` and serves `/docs/x` from the export's `x/index.html`. */
+/** Absolute URL for a framework href, carrying the deployment prefix. */
+export function absoluteHref(href: string): string {
+  return new URL(`${SITE_PATH}${publicHref(href)}`, SITE_URL).href;
+}
+
 export function canonicalUrl(href: string): string {
-  const url = new URL(publicHref(href), SITE_URL);
+  const url = new URL(absoluteHref(href));
   url.pathname = url.pathname.replace(/\/+$/, '');
   return url.href;
 }

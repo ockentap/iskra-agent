@@ -48,9 +48,9 @@ CHANNEL_MAIN = "main"
 CHANNEL_STABLE = "stable"
 CHANNEL_CANARY = "canary"
 
-_DESKTOP_CANARY_DOWNLOADS_URL = "https://iskra-assets.nousresearch.com/releases/canary/index.html"
-_DESKTOP_STORE_CANARY_DOCS_URL = "https://iskraagent.com/docs/getting-started/updating#canary-nightly-builds"
-_DESKTOP_STABLE_DOWNLOADS_URL = "https://iskraagent.com/"
+_DESKTOP_CANARY_DOWNLOADS_URL = "https://ockentap.github.io/iskra-agent/releases/canary/index.html"
+_DESKTOP_STORE_CANARY_DOCS_URL = "https://ockentap.github.io/iskra-agent/docs/getting-started/updating#canary-nightly-builds"
+_DESKTOP_STABLE_DOWNLOADS_URL = "https://ockentap.github.io/iskra-agent/"
 # Tuple (not set) so malformed non-hashable JSON stamp fields return False instead of TypeError.
 _DESKTOP_PACKAGE_MECHANISMS = ("electron-updater", "app-installer", "microsoft-store")
 _STEWARD_DESKTOP = "desktop-app"

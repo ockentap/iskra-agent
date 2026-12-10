@@ -13,29 +13,29 @@ test('the English descriptor points at the English search page and itself', () =
   assert.ok(xml.includes('<ShortName>Iskra Agent</ShortName>'));
   assert.ok(xml.includes('<InputEncoding>UTF-8</InputEncoding>'));
   assert.ok(xml.includes(
-    '<Url type="text/html" method="get" template="https://iskraagent.com/docs/search?q={searchTerms}"/>',
+    '<Url type="text/html" method="get" template="https://ockentap.github.io/iskra-agent/docs/search?q={searchTerms}"/>',
   ));
   assert.ok(xml.includes(
-    '<Url type="application/opensearchdescription+xml" rel="self" template="https://iskraagent.com/docs/opensearch.xml" />',
+    '<Url type="application/opensearchdescription+xml" rel="self" template="https://ockentap.github.io/iskra-agent/docs/opensearch.xml" />',
   ));
   assert.ok(xml.includes(
-    '<Image width="16" height="16" type="image/x-icon">https://iskraagent.com/docs/img/favicon.ico</Image>',
+    '<Image width="16" height="16" type="image/x-icon">https://ockentap.github.io/iskra-agent/docs/img/favicon.ico</Image>',
   ));
-  assert.ok(xml.includes('<moz:SearchForm>https://iskraagent.com/docs</moz:SearchForm>'));
+  assert.ok(xml.includes('<moz:SearchForm>https://ockentap.github.io/iskra-agent/docs</moz:SearchForm>'));
 });
 
 test('the Chinese descriptor localizes search while sharing the canonical icon', () => {
   const xml = openSearchXml('zh-Hans');
   assert.ok(xml.includes(
-    '<Url type="text/html" method="get" template="https://iskraagent.com/docs/zh-Hans/search?q={searchTerms}"/>',
+    '<Url type="text/html" method="get" template="https://ockentap.github.io/iskra-agent/docs/zh-Hans/search?q={searchTerms}"/>',
   ));
   assert.ok(xml.includes(
-    '<Url type="application/opensearchdescription+xml" rel="self" template="https://iskraagent.com/docs/zh-Hans/opensearch.xml" />',
+    '<Url type="application/opensearchdescription+xml" rel="self" template="https://ockentap.github.io/iskra-agent/docs/zh-Hans/opensearch.xml" />',
   ));
   assert.ok(xml.includes(
-    '<Image width="16" height="16" type="image/x-icon">https://iskraagent.com/docs/img/favicon.ico</Image>',
+    '<Image width="16" height="16" type="image/x-icon">https://ockentap.github.io/iskra-agent/docs/img/favicon.ico</Image>',
   ));
-  assert.ok(xml.includes('<moz:SearchForm>https://iskraagent.com/docs/zh-Hans</moz:SearchForm>'));
+  assert.ok(xml.includes('<moz:SearchForm>https://ockentap.github.io/iskra-agent/docs/zh-Hans</moz:SearchForm>'));
 });
 
 test('writeOpenSearch publishes both descriptors and reports the files it wrote', (t) => {

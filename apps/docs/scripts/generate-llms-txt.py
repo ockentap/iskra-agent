@@ -22,8 +22,8 @@ use, web search, and 22 messaging platforms were absent from the index every
 LLM reads to learn what Iskra does.
 
 Both publish at:
-  https://iskraagent.com/docs/llms.txt
-  https://iskraagent.com/docs/llms-full.txt
+  https://ockentap.github.io/iskra-agent/docs/llms.txt
+  https://ockentap.github.io/iskra-agent/docs/llms-full.txt
 
 The `/docs/` prefix is not a mistake — the Next app is exported with
 `basePath: '/docs'`, so everything in `apps/docs/public/` is served under the
@@ -46,7 +46,7 @@ DOCS_APP = SCRIPT_DIR.parent
 DOCS = DOCS_APP / "content" / "en"
 STATIC = DOCS_APP / "public"
 
-SITE_BASE = "https://iskraagent.com/docs"
+SITE_BASE = "https://ockentap.github.io/iskra-agent/docs"
 
 # The product story: which pages lead, and in what order. Everything not named
 # here is still indexed — ABSORB decides where it lands — so this list is safe
@@ -687,8 +687,8 @@ def emit_llms_full() -> str:
             "Started, Using Iskra, Features, Messaging, Integrations, Guides, "
             "Developer Guide, Reference, then everything else.\n"
         ),
-        "Canonical site: https://iskraagent.com/docs\n",
-        "Short index: https://iskraagent.com/docs/llms.txt\n",
+        "Canonical site: https://ockentap.github.io/iskra-agent/docs\n",
+        "Short index: https://ockentap.github.io/iskra-agent/docs/llms.txt\n",
         "\n---\n\n",
     ]
 

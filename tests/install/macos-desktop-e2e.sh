@@ -49,7 +49,7 @@ PHASE="all"
 UPDATE_METHOD=""
 INSTALL_REF=""
 UPDATE_REF=""
-DMG_URL="https://iskra-assets.nousresearch.com/Iskra-Setup.dmg"
+DMG_URL="https://ockentap.github.io/iskra-agent/Iskra-Setup.dmg"
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --phase)

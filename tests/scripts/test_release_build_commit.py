@@ -113,7 +113,7 @@ def test_commit_build_cli_claims_only_the_resolved_remote_commit(fixture_repo):
         result, calls = invoke('--build-commit', revision)
         assert result.returncode == 0, result.stderr
         assert tip in result.stdout
-        assert 'https://iskra-assets.nousresearch.com/releases/tag/commit.' in result.stdout
+        assert 'https://ockentap.github.io/iskra-agent/releases/tag/commit.' in result.stdout
         assert 'Dry run: no tag was created' in result.stdout
         assert not any(call[1:3] == ['workflow', 'run'] for call in calls)
     assert git(repo, 'show-ref', '--heads', '--tags') == before and claims(upstream) == []
@@ -130,7 +130,7 @@ def test_commit_build_cli_claims_only_the_resolved_remote_commit(fixture_repo):
     dispatches = [call for call in calls if call[1:3] == ['workflow', 'run']]
     assert dispatches == [['gh', 'workflow', 'run', 'stable-release.yml', '--ref', 'main',
                            '--repo', 'fixture-owner/fixture-repo', '-f', f'tag={tag}']]
-    assert f'https://iskra-assets.nousresearch.com/releases/tag/{tag}/index.html' in result.stdout
+    assert f'https://ockentap.github.io/iskra-agent/releases/tag/{tag}/index.html' in result.stdout
     assert git(upstream, 'rev-parse', 'refs/heads/main') == tip
 
 
@@ -173,7 +173,7 @@ def test_commit_build_on_another_default_branch_builds_tagless_without_a_claim(f
                            '--repo', 'fixture-owner/fixture-repo', '-f', f'build_commit={tip}', '-f', 'tag=',
                            '-f', 'upload_release=false', '-f', 'termux_upgrade_from_tag=',
                            '-f', 'bundle_env={"ISKRA_DATA_DIR_SUFFIX": "x"}']]
-    assert f'https://iskra-assets.nousresearch.com/releases/commit/{tip}/index.html' in result.stdout
+    assert f'https://ockentap.github.io/iskra-agent/releases/commit/{tip}/index.html' in result.stdout
     # A lane choice needs Stable Release; it is refused before anything is dispatched.
     result, calls = invoke('--build-commit', tip, '--publish', '--with', 'termux', extra=trunk)
     assert result.returncode != 0 and 'Traceback' not in result.stderr

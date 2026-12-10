@@ -82,8 +82,8 @@ class TestPackagedChannelRefusalHints:
         assert "Iskra Agent Canary" in message
         assert "iskra-canary" in message
         assert "nightly preview builds" in message
-        assert "https://iskra-assets.nousresearch.com/releases/canary/index.html" in message
-        assert "iskraagent.com/docs/getting-started/updating#canary-nightly-builds" not in message
+        assert "https://ockentap.github.io/iskra-agent/releases/canary/index.html" in message
+        assert "ockentap.github.io/iskra-agent/docs/getting-started/updating#canary-nightly-builds" not in message
         assert cfg.read_bytes() == before
 
     @pytest.mark.parametrize(
@@ -123,8 +123,8 @@ class TestPackagedChannelRefusalHints:
         assert message.startswith(f"channels don't apply here; updates are owned by {expected_owner}\n")
         assert "Microsoft Store" in message
         assert "side by side" in message
-        assert "https://iskraagent.com/docs/getting-started/updating#canary-nightly-builds" in message
-        assert "iskra-assets.nousresearch.com" not in message
+        assert "https://ockentap.github.io/iskra-agent/docs/getting-started/updating#canary-nightly-builds" in message
+        assert "releases/canary" not in message
         assert cfg.read_bytes() == before
 
     @pytest.mark.parametrize("mechanism", ["electron-updater", "app-installer", "external"])
@@ -158,8 +158,8 @@ class TestPackagedChannelRefusalHints:
         assert "iskra-canary" in message
         assert "macOS/Windows" in message
         assert "Linux" in message
-        assert "https://iskraagent.com/" in message
-        assert "iskra-assets.nousresearch.com" not in message
+        assert "https://ockentap.github.io/iskra-agent/" in message
+        assert "releases/canary" not in message
         assert cfg.read_bytes() == before
 
     def test_packaged_custom_channel_bundle_refuses_with_stable_hint(self, tmp_path, monkeypatch):
@@ -199,8 +199,8 @@ class TestPackagedChannelRefusalHints:
         assert message.startswith("channels don't apply here; updates are owned by desktop-app\n")
         assert "r2-preview" in message
         assert "side by side" in message
-        assert "https://iskraagent.com/" in message
-        assert "iskra-assets.nousresearch.com" not in message
+        assert "https://ockentap.github.io/iskra-agent/" in message
+        assert "releases/canary" not in message
         assert cfg.read_bytes() == before
 
     def test_packaged_stable_branded_custom_channel_does_not_promise_side_by_side_stable(
@@ -244,8 +244,8 @@ class TestPackagedChannelRefusalHints:
         assert "shares the Stable" in message
         assert "side-by-side" not in message
         assert "side by side" not in message
-        assert "https://iskraagent.com/" in message
-        assert "iskra-assets.nousresearch.com" not in message
+        assert "https://ockentap.github.io/iskra-agent/" in message
+        assert "releases/canary" not in message
         assert cfg.read_bytes() == before
 
     def test_packaged_custom_channel_without_identity_avoids_side_by_side_claim(
@@ -276,7 +276,7 @@ class TestPackagedChannelRefusalHints:
         assert "r2-minimal" in message
         assert "side-by-side" not in message
         assert "side by side" not in message
-        assert "https://iskraagent.com/" in message
+        assert "https://ockentap.github.io/iskra-agent/" in message
         assert cfg.read_bytes() == before
 
     def test_malformed_channel_build_bundle_falls_back_to_plain_refusal(self, tmp_path, monkeypatch):
@@ -631,8 +631,8 @@ class TestPackagedChannelRefusalCLI:
                     "tag": "v1.0.0",
                 },
                 "canary",
-                "https://iskra-assets.nousresearch.com/releases/canary/index.html",
-                "iskraagent.com/docs/getting-started/updating#canary-nightly-builds",
+                "https://ockentap.github.io/iskra-agent/releases/canary/index.html",
+                "ockentap.github.io/iskra-agent/docs/getting-started/updating#canary-nightly-builds",
             ),
             (
                 {
@@ -643,8 +643,8 @@ class TestPackagedChannelRefusalCLI:
                     "tag": "v1.0.0",
                 },
                 "canary",
-                "https://iskraagent.com/docs/getting-started/updating#canary-nightly-builds",
-                "iskra-assets.nousresearch.com",
+                "https://ockentap.github.io/iskra-agent/docs/getting-started/updating#canary-nightly-builds",
+                "ockentap.github.io/iskra-agent/releases",
             ),
             (
                 {
@@ -655,8 +655,8 @@ class TestPackagedChannelRefusalCLI:
                     "tag": "canary.20261208T064730Z-v1.0.0",
                 },
                 "stable",
-                "https://iskraagent.com/",
-                "iskra-assets.nousresearch.com",
+                "https://ockentap.github.io/iskra-agent/",
+                "ockentap.github.io/iskra-agent/releases/canary/index.html",
             ),
             (
                 {
