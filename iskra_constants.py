@@ -340,7 +340,7 @@ def get_default_iskra_root(*, home: str | Path | None = None) -> Path:
 # Tombstone lives beside the profile dir (not inside) so a stale mkdir or rmtree cannot erase it.
 _DELETED_PROFILES_DIR = ".deleted"
 # Files marking a real Iskra home; arbitrary dirs with a ``profiles`` segment lack them.
-_ISKRA_HOME_MARKERS = ("config.yaml", ".env", "state.db")
+_ISKRA_HOME_MARKERS = ("config.yaml", ".env", "state.db", "iskra_state.db")
 
 
 def _is_iskra_profiles_root(profiles_dir: Path) -> bool:
@@ -424,7 +424,7 @@ def named_profile_is_deleted(profile_home: str | Path) -> bool:
 # Runtime side-effects (cron heartbeats, log rotation, caches) create dirs that carry
 # none of these; a pre-tombstone ghost shell or a stray infrastructure dir must never be
 # listed, served, ticked, or seeded with the default install's credentials.
-_PROFILE_IDENTITY_MARKERS = ("config.yaml", ".env", "SOUL.md", "profile.yaml", "auth.json", "state.db")
+_PROFILE_IDENTITY_MARKERS = ("config.yaml", ".env", "SOUL.md", "profile.yaml", "auth.json", "state.db", "iskra_state.db")
 # Canonical named-profile id grammar; every profile-directory gate imports this one object.
 PROFILE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 

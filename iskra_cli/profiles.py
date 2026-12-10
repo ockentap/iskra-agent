@@ -241,7 +241,8 @@ _DEFAULT_EXPORT_EXCLUDE_ROOT = DEFAULT_EXPORT_EXCLUDE_ROOT = frozenset({
     "node",                 # legacy pre-split managed Node tree
     # Databases & runtime state
     "state.db", "state.db-shm", "state.db-wal",
-    "hermes_state.db",
+    "iskra_state.db", "iskra_state.db-shm", "iskra_state.db-wal",
+    "hermes_state.db",  # shape:keep-legacy
     "response_store.db", "response_store.db-shm", "response_store.db-wal",
     "gateway.pid", "gateway_state.json", "processes.json",
     "auth.json",            # API keys, OAuth tokens, credential pools
@@ -1507,7 +1508,7 @@ def backfill_profile_envs(quiet: bool = False) -> list[str]:
 
 
 _BACKEND_TOKENS = frozenset({"serve", "dashboard", "gateway"})
-_ISKRA_ARGV_MARKERS = ("iskra_cli.main", "hermes-gateway", "tui_gateway")
+_ISKRA_ARGV_MARKERS = ("iskra_cli.main", "iskra-gateway", "hermes-gateway", "tui_gateway")  # shape:keep-legacy
 # python / python3 / python3.12 / pythonw(.exe): the interpreter basenames a
 # `#!/…/python3` console-script shim is exec'd through when something (e.g. Electron's
 # `findOnPath('iskra')`) spawns the shim by handing the interpreter its path — then the

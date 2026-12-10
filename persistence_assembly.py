@@ -197,7 +197,10 @@ def _assemble(provider: str, stores: Mapping[str, Path], *, read_only: bool = Fa
 
 
 def _state_db(scope: ProfileScope) -> Path:
-    return Path(scope.iskra_home_key) / "state.db"
+    from iskra_state_db_migration import resolve_state_db_path
+
+    home = Path(scope.iskra_home_key)
+    return resolve_state_db_path(home) if home.is_dir() else home / "state.db"
 
 
 def _bind_shared(scope: ProfileScope, entry: list[Any]) -> Any:
