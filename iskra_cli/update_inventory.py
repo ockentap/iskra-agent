@@ -392,13 +392,14 @@ def _gateway_service_matches_profile(profile: str, service: object) -> bool:
     Never substring-match: ``foo`` must not claim ``iskra-gateway-foobar.service``.
     Launchd labels are ``ai.iskra.gateway`` / ``ai.iskra.gateway-<profile>`` — they do
     not contain the substring ``iskra-gateway``, so a successful macOS kickstart must
-    still credit the planned default gateway. A scope prefix (``user/hermes-gateway``,
+    still credit the planned default gateway. A scope prefix (``user/iskra-gateway``,
     ``gui/501/ai.iskra.gateway``) is stripped the same way serve units are.
     """
     name = str(service).removesuffix(".service").rsplit("/", 1)[-1]
     if profile == "default":
-        return name in {"hermes-gateway", "ai.iskra.gateway", "gateway", "gateway-default"}
-    return name in {f"hermes-gateway-{profile}", f"ai.iskra.gateway-{profile}", f"gateway-{profile}"}
+        return name in {"iskra-gateway", "hermes-gateway", "ai.iskra.gateway", "gateway", "gateway-default"}
+    return name in {f"iskra-gateway-{profile}", f"hermes-gateway-{profile}",
+                    f"ai.iskra.gateway-{profile}", f"gateway-{profile}"}
 
 
 def _gateway_named_in(r: RuntimeRecord, names: set) -> bool:

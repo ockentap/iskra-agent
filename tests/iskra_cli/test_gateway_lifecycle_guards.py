@@ -60,7 +60,7 @@ def test_scratch_home_does_not_resolve_the_accounts_bare_gateway_unit(tmp_path, 
     monkeypatch.setattr(os, "geteuid", lambda: 1000)
 
     assert gw.get_iskra_home() == scratch / ".iskra"
-    assert gw.get_service_name() != "hermes-gateway"
+    assert gw.get_service_name() != "iskra-gateway"
     assert gw.get_systemd_unit_path() != real_unit
     assert not gw.get_systemd_unit_path().exists()
 
@@ -78,7 +78,7 @@ def test_lifecycle_verb_refuses_a_user_unit_pinning_another_home(tmp_path, monke
     monkeypatch.setenv("XDG_CONFIG_HOME", str(account / ".config"))
     monkeypatch.setattr(os, "geteuid", lambda: 1000)
     unit = gw.get_systemd_unit_path()
-    assert unit.name == "hermes-gateway-coder.service"
+    assert unit.name == "iskra-gateway-coder.service"
     _unit(unit, account / ".iskra" / "profiles" / "coder")
 
     if verb == "uninstall":

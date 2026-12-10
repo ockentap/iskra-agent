@@ -20,6 +20,7 @@ from pathlib import Path
 from iskra_cli.update_cmd_common import _best_effort
 from iskra_cli.update_host_obligation import PROFILE_MARKER_NAME
 from iskra_cli.update_inventory import _gateway_service_matches_profile
+from iskra_service_names import is_gateway_unit as _is_gateway_service_name
 
 # Log-record parity with the origin module.
 logger = logging.getLogger("iskra_cli.update_cmd")
@@ -34,9 +35,9 @@ _FRESH_RESTART_SUPERVISORS = frozenset({"systemd", "launchd", "service", "s6"})
 
 _SYSTEMD_SCOPES = (("user", ["systemctl", "--user"]), ("system", ["systemctl"]))
 _LIST_GATEWAY_UNITS = [
-    "list-units", "hermes-gateway*", "iskra-serve*", "iskra-dashboard*",
+    "list-units", "iskra-gateway*", "hermes-gateway*", "iskra-serve*", "iskra-dashboard*",
     "--plain", "--no-legend", "--no-pager",
-]
+]  # shape:keep-legacy
 
 
 def _write_gateway_update_exit_code(ok: bool) -> None:
@@ -764,8 +765,7 @@ def _is_iskra_gateway_unit(unit: str) -> bool:
     return (
         # list-units is already pattern-filtered, but keep the name gate so a stray non-gateway/serve line
         # cannot enter the restart path. See #83595.
-        unit == "hermes-gateway.service"
-        or unit.startswith("hermes-gateway-")
+        _is_gateway_service_name(unit)
         or _is_serve_or_dashboard_unit(unit)
     )
 
@@ -802,7 +802,7 @@ def _service_unit_supports_graceful_sigusr1_restart(svc_name: str) -> bool:
 
     See #83438.
     """
-    return svc_name == "hermes-gateway" or svc_name.startswith("hermes-gateway-")
+    return _is_gateway_service_name(svc_name)
 
 
 def _warn_incomplete_gateway_fleet_restart(failed_units: list, left_running: Collection[str] = ()) -> None:
@@ -1241,7 +1241,7 @@ def _resolve_manage_cmd(cache: dict, scope_: str, scope_cmd_: list, svc_name_: s
     Manage-units verbs on a *system* service trigger a polkit prompt for non-root
     users, which flashes and dies inside our captured 10-15s subprocess. Root → plain
     systemctl; else ``sudo -n`` blanket probe, then a targeted ``reset-failed`` probe
-    so a least-privilege sudoers entry scoped to hermes-gateway* qualifies (idempotent
+    so a least-privilege sudoers entry scoped to iskra-gateway*/hermes-gateway* qualifies (idempotent
     no-op we run before every privileged restart anyway). On None the caller must SKIP
     the restart (without draining first!). ``--no-ask-password`` prevents polkit hangs.
     """

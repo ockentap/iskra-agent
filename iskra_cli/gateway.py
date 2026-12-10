@@ -20,6 +20,13 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 from iskra_cli import _startup_fast, gateway_service_owner, setup_platforms
+from iskra_service_names import (
+    GLOBS as GATEWAY_UNIT_GLOBS,
+    LEGACY_SERVICE_BASE,
+    SERVICE_BASE as ISKRA_SERVICE_BASE,
+    is_gateway_unit as is_gateway_service_name,
+    legacy_service_name as legacy_gateway_service_name,
+)
 
 # UV's bundled Python ships a minimal PATH; ensure launchctl/systemctl are discoverable.
 if os.name == "posix":
@@ -142,7 +149,7 @@ def _get_service_pids(all_profiles: bool = False) -> set:
 
     # --- systemd (Linux): user and system scopes ---
     if supports_systemd_services():
-        pattern = "hermes-gateway*" if all_profiles else get_service_name()
+        pattern = GATEWAY_UNIT_GLOBS if all_profiles else (get_installed_gateway_unit_name(),)
         for scope_args in [["systemctl", "--user"], ["systemctl"]]:
             try:
                 # Belt-and-suspenders for the EXCLUDE use case (#74075): a bare ``launchctl list`` prefix
@@ -150,30 +157,31 @@ def _get_service_pids(all_profiles: bool = False) -> set:
                 # profiles, other installs sharing this user). Over-inclusion is safe here — these PIDs are
                 # only ever protected from the kill sweep, never targeted. Restart paths use the
                 # label-derived set only.
-                result = subprocess.run(
-                    scope_args
-                    + ["list-units", pattern, "--plain", "--no-legend", "--no-pager"],
-                    timeout=5,
-                    **_CAPTURE_TEXT,
-                    check=False,
-                )
-                for line in result.stdout.strip().splitlines():
-                    parts = line.split()
-                    if not parts or not parts[0].endswith(".service"):
-                        continue
-                    svc = parts[0]
-                    try:
-                        show = subprocess.run(
-                            scope_args + ["show", svc, "--property=MainPID", "--value"],
-                            timeout=5,
-                            **_CAPTURE_TEXT,
-                            check=False,
-                        )
-                        pid = int(show.stdout.strip())
-                        if pid > 0:
-                            pids.add(pid)
-                    except (ValueError, subprocess.TimeoutExpired):
-                        pass
+                for unit_pattern in pattern:
+                    result = subprocess.run(
+                        scope_args
+                        + ["list-units", unit_pattern, "--plain", "--no-legend", "--no-pager"],
+                        timeout=5,
+                        **_CAPTURE_TEXT,
+                        check=False,
+                    )
+                    for line in result.stdout.strip().splitlines():
+                        parts = line.split()
+                        if not parts or not parts[0].endswith(".service"):
+                            continue
+                        svc = parts[0]
+                        try:
+                            show = subprocess.run(
+                                scope_args + ["show", svc, "--property=MainPID", "--value"],
+                                timeout=5,
+                                **_CAPTURE_TEXT,
+                                check=False,
+                            )
+                            pid = int(show.stdout.strip())
+                            if pid > 0:
+                                pids.add(pid)
+                        except (ValueError, subprocess.TimeoutExpired):
+                            pass
             except (FileNotFoundError, subprocess.TimeoutExpired):
                 pass
 
@@ -1059,10 +1067,10 @@ def _spawn_gateway_restart_watcher(old_pid: int, run_argv: list[str], *, host: b
 
 def _systemd_unit_is_active(system: bool) -> bool:
     """``systemctl is-active`` == "active" for the installed unit in ``system`` scope, else False."""
-    if not get_systemd_unit_path(system=system).exists():
+    if not _gateway_unit_installed(system=system):
         return False
     try:
-        result = _run_systemctl(["is-active", get_service_name()], system=system, timeout=10, **_CAPTURE_TEXT)
+        result = _run_systemctl(["is-active", get_installed_gateway_unit_name()], system=system, timeout=10, **_CAPTURE_TEXT)
     except (RuntimeError, subprocess.TimeoutExpired):
         return False
     return result.stdout.strip() == "active"
@@ -1116,7 +1124,17 @@ def _iskra_home_pinned_by_unit(unit_path: Path) -> str | None:
 
 def _iskra_home_from_systemd_unit_file(system: bool = False) -> str | None:
     """``ISKRA_HOME`` from the on-disk unit file - what refresh/compare already read, and reliable under ``sudo``."""
-    return _iskra_home_pinned_by_unit(get_systemd_unit_path(system=system))
+    candidates = [get_systemd_unit_path(system=system),
+                  legacy_systemd_unit_path(system=system)]
+    # A bare unit written before the name gained a profile/hash suffix still owns
+    # the service for this host; read it when the computed name has no file.
+    unit_dir = _SYSTEM_UNIT_DIR if system else user_systemd_unit_dir()
+    candidates += [unit_dir / f"{_SERVICE_BASE}.service", unit_dir / f"{LEGACY_SERVICE_BASE}.service"]
+    for unit_path in candidates:
+        pinned = _iskra_home_pinned_by_unit(unit_path)
+        if pinned is not None:
+            return pinned
+    return None
 
 
 def _sync_iskra_home_from_systemd_unit(system: bool) -> None:
@@ -2060,7 +2078,7 @@ def _windows_gateway_breakaway_state() -> bool | None:
 # Service Configuration
 # =============================================================================
 
-_SERVICE_BASE = "hermes-gateway"
+_SERVICE_BASE = "iskra-gateway"
 SERVICE_DESCRIPTION = "Iskra Agent Gateway - Messaging Platform Integration"
 
 _SYSTEM_UNIT_DIR = Path("/etc/systemd/system")
@@ -2114,6 +2132,8 @@ def _bare_unit_pinned_home() -> Path | None:
         return None
     unit_dir = _SYSTEM_UNIT_DIR if os.geteuid() == 0 else user_systemd_unit_dir()  # windows-footgun: ok — behind is_linux()
     pinned = _iskra_home_pinned_by_unit(unit_dir / f"{_SERVICE_BASE}.service")
+    if not pinned:
+        pinned = _iskra_home_pinned_by_unit(unit_dir / f"{LEGACY_SERVICE_BASE}.service")
     if not pinned:
         return None
     try:
@@ -2182,6 +2202,28 @@ def get_service_name() -> str:
     return f"{_SERVICE_BASE}-{suffix}" if suffix else _SERVICE_BASE
 
 
+def get_legacy_service_name() -> str:
+    """The pre-rename counterpart of :func:`get_service_name` (installed as an alias)."""
+    suffix = _profile_suffix()
+    return f"{LEGACY_SERVICE_BASE}-{suffix if suffix else ''}".rstrip("-")
+
+
+def get_installed_gateway_unit_name() -> str:
+    """The gateway unit name that exists: the current name, else the legacy alias.
+
+    A host migrated from a pre-rename install may have only the legacy unit
+    file until the next ``gateway install``/``start`` refreshes it; every
+    lifecycle command must act on the unit that is actually installed.
+    """
+    primary = get_service_name()
+    if get_systemd_unit_path().exists() or get_systemd_unit_path(system=True).exists():
+        return primary
+    legacy = get_legacy_service_name()
+    if legacy_systemd_unit_path().exists() or legacy_systemd_unit_path(system=True).exists():
+        return legacy
+    return primary
+
+
 def user_systemd_unit_dir() -> Path:
     """``$XDG_CONFIG_HOME/systemd/user`` (``~/.config`` only as the spec's default), ``~`` being the
     ACCOUNT home, not the process HOME.
@@ -2205,6 +2247,73 @@ def get_systemd_unit_path(system: bool = False) -> Path:
     if system:
         return _SYSTEM_UNIT_DIR / f"{name}.service"
     return user_systemd_unit_dir() / f"{name}.service"
+
+
+def legacy_systemd_unit_path(system: bool = False) -> Path:
+    """The pre-rename unit path for this profile (an alias on a fresh install)."""
+    name = get_legacy_service_name()
+    if system:
+        return _SYSTEM_UNIT_DIR / f"{name}.service"
+    return user_systemd_unit_dir() / f"{name}.service"
+
+
+def _install_legacy_service_alias(system: bool = False) -> Path | None:
+    """Point the pre-rename unit name at the current unit.
+
+    systemd treats a symlinked unit file as an alias, so ``systemctl start
+    hermes-gateway`` reaches the same job as ``iskra-gateway``.  A real legacy
+    unit that runs another ISKRA_HOME is left alone (it is that install's).
+    """
+    primary = get_systemd_unit_path(system=system)
+    legacy = legacy_systemd_unit_path(system=system)
+    if not primary.exists():
+        return None
+    if legacy.is_symlink():
+        if os.readlink(legacy) == primary.name:
+            return legacy
+        legacy.unlink()
+    elif legacy.exists():
+        pinned = _iskra_home_pinned_by_unit(legacy)
+        if pinned and Path(pinned).expanduser().resolve() != get_iskra_home().resolve():
+            return None
+        legacy.unlink()
+    try:
+        os.symlink(primary.name, legacy)
+    except OSError as exc:
+        print_warning(f"could not install the legacy gateway unit alias at {legacy}: {exc}")
+        return None
+    return legacy
+
+
+def _ensure_current_unit_from_legacy(system: bool = False) -> bool:
+    """Adopt a pre-rename unit under the current name before a lifecycle command.
+
+    Returns True when a unit file exists under the current name afterwards.
+    """
+    primary = get_systemd_unit_path(system=system)
+    legacy = legacy_systemd_unit_path(system=system)
+    if primary.exists() or not legacy.exists():
+        return primary.exists()
+    if legacy.is_symlink():
+        target = Path(os.path.realpath(legacy))
+        if target.exists():
+            return False  # points elsewhere; not this profile's unit
+    pinned = _iskra_home_pinned_by_unit(legacy)
+    if pinned and Path(pinned).expanduser().resolve() != get_iskra_home().resolve():
+        return False  # another install's gateway: never adopt its unit
+    try:
+        legacy.rename(primary)
+        os.symlink(primary.name, legacy)
+        _run_systemctl(["daemon-reload"], system=system, check=False, timeout=30)
+    except OSError as exc:
+        print_warning(f"could not migrate gateway unit {legacy.name} -> {primary.name}: {exc}")
+        return False
+    print_info(f"✓ Migrated gateway unit {legacy.name} to {primary.name}")
+    return True
+
+
+def _gateway_unit_installed(system: bool = False) -> bool:
+    return get_systemd_unit_path(system=system).exists() or legacy_systemd_unit_path(system=system).exists()
 
 
 class UserSystemdUnavailableError(RuntimeError):
@@ -2410,10 +2519,11 @@ def get_installed_systemd_scopes() -> list[str]:
     scopes: list[str] = []
     seen_paths: set[Path] = set()
     for system, label in ((False, "user"), (True, "system")):
-        unit_path = get_systemd_unit_path(system=system)
-        if unit_path not in seen_paths and unit_path.exists():
-            scopes.append(label)
-            seen_paths.add(unit_path)
+        for unit_path in (get_systemd_unit_path(system=system), legacy_systemd_unit_path(system=system)):
+            if unit_path not in seen_paths and unit_path.exists():
+                scopes.append(label)
+                seen_paths.add(unit_path)
+                break
     return scopes
 
 
@@ -2472,7 +2582,7 @@ def print_legacy_unit_warning() -> None:
     print_warning("Legacy Iskra gateway unit(s) detected from an older install:")
     for name, path, is_system in legacy:
         print_info(f"    {path}  ({_service_scope_label(is_system)} scope)")
-    print_info("  These run alongside the current hermes-gateway service and")
+    print_info("  These run alongside the current iskra-gateway service and")
     print_info("  cause SIGTERM flap loops — both try to use the same bot token.")
     print_info("  Remove them with:")
     print_info("    iskra gateway migrate-legacy")
@@ -3229,6 +3339,7 @@ def refresh_systemd_unit_if_needed(system: bool = False) -> bool:
 
     _prepare_service_launcher(system=system, run_as_user=expected_user)
     unit_path.write_text(new_unit, encoding="utf-8")
+    _install_legacy_service_alias(system)
     _run_systemctl(["daemon-reload"], system=system, check=True, timeout=30)
     print(f"↻ Updated gateway {_service_scope_label(system)} service definition to match the current Iskra install")
     return True
@@ -3437,6 +3548,7 @@ def systemd_install(
         else:
             print(f"Service already installed at: {unit_path}")
             print("Use --force to reinstall")
+            _install_legacy_service_alias(system)
             # An existing, current unit may still be DISABLED (a host whose unit predates
             # enable-on-install, or a migration whose uninstall took the wrong unit's wants
             # symlink). Honour enable_on_startup for this branch too — it used to return without
@@ -3462,6 +3574,7 @@ def systemd_install(
     print(f"Installing {scope_label} systemd service to: {unit_path}")
     _prepare_service_launcher(system=system, run_as_user=run_as_user)
     unit_path.write_text(new_unit, encoding="utf-8")
+    _install_legacy_service_alias(system)
 
     _run_systemctl(["daemon-reload"], system=system, check=True, timeout=30)
     if enable_on_startup:
@@ -3499,6 +3612,7 @@ def _systemd_scope_preamble(
     elif preflight_user:
         # Fail fast with guidance when the user D-Bus session is unreachable (raises UserSystemdUnavailableError).
         _preflight_user_systemd()
+    _ensure_current_unit_from_legacy(system)
     if require_installed:
         _require_service_installed(action, system=system)
     return system
@@ -3529,13 +3643,16 @@ def systemd_uninstall(system: bool = False):
     system = _systemd_scope_preamble("uninstall", system, require_installed=False)
     if not _systemd_unit_belongs_to_current_home(system):
         return
-    _run_systemctl(["stop", get_service_name()], system=system, check=False, timeout=90)
-    _run_systemctl(["disable", get_service_name()], system=system, check=False, timeout=30)
+    installed = get_service_name()
+    _run_systemctl(["stop", installed], system=system, check=False, timeout=90)
+    _run_systemctl(["disable", installed], system=system, check=False, timeout=30)
 
-    unit_path = get_systemd_unit_path(system=system)
-    if unit_path.exists():
-        unit_path.unlink()
-        print(f"✓ Removed {unit_path}")
+    for unit_path in (get_systemd_unit_path(system=system), legacy_systemd_unit_path(system=system)):
+        if not unit_path.exists():
+            continue
+        if unit_path.is_symlink() or unit_path == get_systemd_unit_path(system=system):
+            unit_path.unlink()
+            print(f"✓ Removed {unit_path}")
 
     _run_systemctl(["daemon-reload"], system=system, check=True, timeout=30)
     print(f"✓ {_service_scope_label(system).capitalize()} service uninstalled")
@@ -3548,7 +3665,7 @@ def _print_service_not_installed(system: bool) -> None:
 
 
 def _require_service_installed(action: str, system: bool = False) -> None:
-    if not get_systemd_unit_path(system=system).exists():
+    if not _gateway_unit_installed(system=system):
         _print_service_not_installed(system)
         sys.exit(1)
 
@@ -3905,7 +4022,8 @@ def _truthy_env(value: str | None) -> bool:
 
 
 def _is_official_docker_checkout() -> bool:
-    return str(PROJECT_ROOT) == "/opt/hermes" and (PROJECT_ROOT / "docker" / "entrypoint.sh").is_file()
+    root = str(PROJECT_ROOT)
+    return root in ("/opt/iskra", "/opt/hermes") and (PROJECT_ROOT / "docker" / "entrypoint.sh").is_file()  # shape:keep-legacy
 
 
 def _running_under_gateway_supervisor() -> bool:
@@ -4271,7 +4389,7 @@ def _guard_official_docker_root_gateway() -> None:
     print(
         "  The image entrypoint normally drops privileges to the 'iskra' user. "
         "If you override entrypoint in Docker Compose, include "
-        "/opt/hermes/docker/entrypoint.sh before the Iskra command."
+        "/opt/iskra/docker/entrypoint.sh (/opt/hermes on a pre-rename image) before the Iskra command."  # shape:keep-legacy
     )
     print(
         "  Running the gateway as root can leave root-owned files in "
@@ -4623,7 +4741,7 @@ def _systemd_unit_installed() -> bool:
     operating the other install's service."""
     if not supports_systemd_services():
         return False
-    return any(get_systemd_unit_path(system=s).exists() and gateway_service_owner.foreign_systemd_unit_home(s) is None
+    return any(_gateway_unit_installed(system=s) and gateway_service_owner.foreign_systemd_unit_home(s) is None
                for s in (False, True))
 
 

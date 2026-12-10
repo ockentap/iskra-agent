@@ -20,7 +20,9 @@ set -eu
 # Legacy installs set ISKRA_HOME; honour it as the pre-rename name.
 ISKRA_HOME="${ISKRA_HOME:-${ISKRA_HOME:-/opt/data}}"
 export ISKRA_HOME
-INSTALL_DIR="/opt/hermes"
+INSTALL_DIR="/opt/iskra"
+# A pre-rename image tree can be mounted at the old path; keep it usable.
+if [ ! -d "$INSTALL_DIR" ] && [ -d /opt/hermes ]; then INSTALL_DIR="/opt/hermes"; fi  # shape:keep-legacy
 
 # Drop to iskra via s6-setuidgid, but skip it when already non-root.
 as_iskra() { [ "$(id -u)" = 0 ] || { "$@"; return; }; s6-setuidgid iskra "$@"; }
@@ -32,7 +34,7 @@ as_iskra() { [ "$(id -u)" = 0 ] || { "$@"; return; }; s6-setuidgid iskra "$@"; }
 #
 # Under s6-overlay this no longer works: the bootstrap (UID remap, data-volume
 # ownership, config seeding) requires root, and it is skipped when the container
-# starts non-root. The baked install tree under /opt/hermes is intentionally
+# starts non-root. The baked install tree under /opt/iskra is intentionally
 # root-owned and non-writable; mutable runtime state must live under
 # $ISKRA_HOME. An arbitrary `--user` UID therefore cannot repair or populate
 # the data volume, and startup fails with EACCES. See #34837 for the
@@ -55,7 +57,7 @@ if [ "$cur_uid" != 0 ] && [ "$cur_uid" != "$(id -u iskra)" ]; then
 
 This is not supported under the s6-overlay image. The container bootstrap
 (UID remap, data-volume ownership, config seeding) needs to start as root,
-and the baked /opt/hermes install tree is intentionally root-owned and
+and the baked /opt/iskra install tree is intentionally root-owned and
 non-writable, so a pinned --user UID cannot repair startup state — startup
 will fail.
 
@@ -334,7 +336,7 @@ fi
 # Do not chown runtime code or dependency trees under $INSTALL_DIR back to the
 # iskra user. Hosted/container instances keep mutable state under
 # $ISKRA_HOME (/opt/data) and run with PYTHONDONTWRITEBYTECODE. Keeping
-# /opt/hermes root-owned and non-writable prevents an agent session from
+# /opt/iskra root-owned and non-writable prevents an agent session from
 # self-modifying the installed source, venv, TUI bundle, or node_modules and
 # bricking the gateway. On-demand dependency installs go to PM generations
 # under $ISKRA_HOME/installs, never into this tree.
@@ -392,6 +394,7 @@ for f in \
     auth.json auth.lock .env \
     state.db state.db-shm state.db-wal \
     iskra_state.db \
+    hermes_state.db \
     response_store.db response_store.db-shm response_store.db-wal \
     gateway.pid gateway.lock gateway_state.json processes.json \
     active_profile; do
@@ -466,7 +469,7 @@ fi
 
 # --- Install-method stamp ---
 # The 'docker' stamp is baked into the immutable install tree at
-# /opt/hermes/.install_method (see Dockerfile), NOT written here into
+# /opt/iskra/.install_method (see Dockerfile), NOT written here into
 # $ISKRA_HOME. detect_install_method() reads the code-scoped stamp first.
 #
 # Why we no longer stamp $ISKRA_HOME: it is a shared DATA volume, commonly
@@ -476,7 +479,7 @@ fi
 # 'iskra update'. To heal homes already poisoned by older images, remove a
 # stale 'docker' stamp from $ISKRA_HOME if one is present (the host install's
 # own installer re-creates its code-scoped stamp; a genuine container relies on
-# the baked /opt/hermes stamp, so deleting the data-dir copy is safe).
+# the baked /opt/iskra stamp, so deleting the data-dir copy is safe).
 if [ -f "$ISKRA_HOME/.install_method" ]; then
     stamped="$(tr -d '[:space:]' < "$ISKRA_HOME/.install_method" 2>/dev/null || true)"
     if [ "$stamped" = "docker" ]; then
@@ -515,7 +518,7 @@ seed_one "SOUL.md" "docker/SOUL.md"
 # dashboard's port, so this listener is never publicly reachable.
 #
 # CREATE .env when it is missing rather than requiring it to exist (OOF-285):
-# the first-boot seed above depends on /opt/hermes/.env.example being present
+# the first-boot seed above depends on /opt/iskra/.env.example being present
 # in the image, and when it isn't (the .dockerignore excluded it for a long
 # stretch of releases) seed_one is a silent no-op, no .env ever exists, this
 # keygen never ran, the api_server never started, and every scheduled cron
@@ -870,7 +873,7 @@ fi
 
 # --- Check the pinned Chromium binary ---
 # The image's Dockerfile pm-provisions pinned full Chromium into
-# $ISKRA_RUNTIME_DIR (/opt/hermes/tools) at BUILD time and bakes the
+# $ISKRA_RUNTIME_DIR (/opt/iskra/tools) at BUILD time and bakes the
 # resolved binary path into /etc/iskra/chromium-executable-path (the layout
 # differs per arch, so it is resolved at build time, not hard-coded). Iskra
 # reads that file itself (iskra_cli/browser_runtime.py) when pm's facts are

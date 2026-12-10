@@ -33,5 +33,5 @@ chown iskra:iskra "$GATEWAY_SCANDIR"
 chmod 0755 "$GATEWAY_SCANDIR"
 
 # Skip the drop when already non-root.
-[ "$(id -u)" = 0 ] || exec /opt/hermes/.venv/bin/python -m iskra_cli.container_boot
-exec s6-setuidgid iskra /opt/hermes/.venv/bin/python -m iskra_cli.container_boot
+[ "$(id -u)" = 0 ] || exec /opt/iskra/.venv/bin/python -m iskra_cli.container_boot
+exec s6-setuidgid iskra /opt/iskra/.venv/bin/python -m iskra_cli.container_boot

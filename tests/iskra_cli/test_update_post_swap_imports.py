@@ -151,7 +151,7 @@ print("RESULT " + json.dumps({"found": found, "outcome": outcome}))
 # A restart path also has to reach its supervisor (the fakes append their argv to supervisor.log).
 _SUPERVISOR_CALLS = {
     "lost_completion": "bare-replay",
-    "systemd_resume": "start hermes-gateway",
+    "systemd_resume": "start iskra-gateway",
     "launchd_resume": "bootstrap gui/0",
     "windows_resume": "restart watcher",
 }

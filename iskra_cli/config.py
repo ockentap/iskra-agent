@@ -268,7 +268,7 @@ def detect_install_method(project_root: Optional[Path] = None) -> str:
     Source installers clone a git checkout and publish ``install-stamp.json``;
     the ``.git`` fallback identifies it as a source install. Older installations
     may carry ``.install_method``, which remains authoritative for compatibility.
-    The published image bakes a ``docker`` marker into ``/opt/hermes``. A manual
+    The published image bakes a ``docker`` marker into ``/opt/iskra``. A manual
     clone in a container still resolves via ``.git``, not container presence alone.
     See issue #34397.
     """

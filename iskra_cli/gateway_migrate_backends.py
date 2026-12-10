@@ -344,7 +344,7 @@ def _finish(item: BackendItem, own_home: str) -> BackendItem:
             # The backend a plugin runs for a profile can be a process of this machine, found like any other.
             item.notes.append(elsewhere.backend_note())
     if item.supervisor in ("systemd", "nix-systemd") and item.unit and not _is_serve_or_dashboard_unit(item.unit):
-        item.notes.append("`iskra update`'s systemd unit pass matches only hermes-gateway*/iskra-serve*/"
+        item.notes.append("`iskra update`'s systemd unit pass matches only iskra-gateway*/hermes-gateway*/iskra-serve*/"
                           f"iskra-dashboard* names, so it does not list {item.unit}.")
     if item.state == "disabled":
         item.notes.append("The unit is disabled: it does not start at boot.")

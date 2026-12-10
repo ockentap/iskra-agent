@@ -13,6 +13,7 @@ import time as _time
 from contextlib import suppress
 
 from iskra_cli.update_cmd_common import _best_effort
+from iskra_service_names import is_gateway_unit as _is_gateway_unit_name
 
 # Log-record parity with the origin module.
 logger = logging.getLogger("iskra_cli.update_cmd")
@@ -24,7 +25,7 @@ _FLEET_PROBE_SETTLE_TIMEOUT_SECONDS = 120.0
 
 
 def _print_legacy_units_warning() -> None:
-    """Legacy iskra.service fights hermes-gateway.service over the bot token; warn on
+    """Legacy iskra.service fights iskra-gateway.service over the bot token; warn on
     every update until migrated."""
     from iskra_cli.gateway import (has_legacy_iskra_units, _find_legacy_iskra_units, supports_systemd_services)
     if not (supports_systemd_services() and has_legacy_iskra_units()):
@@ -36,7 +37,7 @@ def _print_legacy_units_warning() -> None:
         print(f"    {path}  ({scope} scope)")
     print()
     print("  These pre-rename units (iskra.service) fight the current")
-    print("  hermes-gateway.service for the bot token and cause SIGTERM")
+    print("  iskra-gateway.service for the bot token and cause SIGTERM")
     print("  flap loops. Remove them with:")
     print()
     print("    iskra gateway migrate-legacy")
@@ -170,7 +171,7 @@ def _gateway_unit_runs_one_of(unit: str, pids: set) -> bool:
     in the other scope that is not proven keeps the failure. Anything unreadable proves nothing.
     """
     from iskra_cli import update_cmd_fleet as fleet
-    if not pids or not (unit == "hermes-gateway" or unit.startswith("hermes-gateway-")):
+    if not pids or not _is_gateway_unit_name(unit):
         return False
     loaded = False
     for _scope, scope_cmd in fleet._SYSTEMD_SCOPES:

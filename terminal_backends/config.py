@@ -218,7 +218,7 @@ def _launch_dirs(home: str, native_home: str) -> frozenset[str]:
 def _is_container_launch_dir(path: str) -> bool:
     """True when *path* (absolute) IS a directory Iskra starts in inside a container: the Iskra home, the
     Iskra root (``/opt/data`` in the official image, which is also the image user's HOME), ``home/`` under
-    each, or the install root (``/opt/hermes``, as its real path). Those exist only in the container, never on
+    each, or the install root (``/opt/iskra``, as its real path). Those exist only in the container, never on
     an SSH target. The candidate is compared lexically: a symlink on this machine says nothing about the target.
     On a host they are left alone, since an SSH target may share the layout (``~/.iskra`` on an NFS home)."""
     from iskra_constants import _get_platform_default_iskra_home, get_iskra_home, is_container

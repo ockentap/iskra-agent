@@ -1,6 +1,6 @@
 #!/bin/sh
 # shellcheck shell=sh
-# /opt/hermes/bin/iskra — `docker exec` privilege-drop shim.
+# /opt/iskra/bin/iskra — `docker exec` privilege-drop shim.
 #
 # Background
 # ----------
@@ -19,7 +19,7 @@
 #
 # Fix
 # ---
-# This shim sits at /opt/hermes/bin/iskra and is placed earliest on PATH.
+# This shim sits at /opt/iskra/bin/iskra and is placed earliest on PATH.
 # When invoked as root, it drops to the iskra user (via s6-setuidgid)
 # before exec'ing the real venv binary, so anything that writes under
 # $ISKRA_HOME is uid-aligned with the supervised processes. When invoked
@@ -30,7 +30,7 @@
 # other path.
 #
 # Recursion safety: the shim exec's the venv binary by *absolute path*
-# (/opt/hermes/.venv/bin/iskra), so the second hop cannot re-enter this
+# (/opt/iskra/.venv/bin/iskra), so the second hop cannot re-enter this
 # shim regardless of PATH state. No sentinel env var needed.
 #
 # Opt-out: set ISKRA_DOCKER_EXEC_AS_ROOT=1 (1/true/yes, case-insensitive)
@@ -40,7 +40,8 @@
 
 set -e
 
-REAL=/opt/hermes/.venv/bin/iskra
+REAL=/opt/iskra/.venv/bin/iskra
+if [ ! -x "$REAL" ] && [ -x /opt/hermes/.venv/bin/iskra ]; then REAL=/opt/hermes/.venv/bin/iskra; fi  # shape:keep-legacy
 
 # Defensive: if the venv binary is missing (corrupted image, partial
 # install), fail loudly rather than silently masking it.

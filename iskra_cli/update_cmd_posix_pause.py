@@ -144,6 +144,7 @@ def _inside(cgroup: str | None, unit_cgroup: str | None) -> bool:
 def _discover_systemd() -> list[dict]:
     """Active ``iskra-gateway*`` units of this install, one per live MainPID."""
     from iskra_cli.gateway import _ensure_user_systemd_env, supports_systemd_services
+    from iskra_service_names import is_gateway_unit as _is_gateway_service_name
     from iskra_cli.update_cmd_fleet import (
         _for_each_systemd_gateway_unit, _systemd_gateway_unit_listings, _systemd_unit_owned_by_update,
         _unit_main_pid,
@@ -159,7 +160,7 @@ def _discover_systemd() -> list[dict]:
         _for_each_systemd_gateway_unit(listing.stdout, process_unit=names.append,
                                        on_unit_timeout=lambda name, exc: None)
         for name in names:
-            if not name.startswith("hermes-gateway"):
+            if not _is_gateway_service_name(name):
                 continue  # serve/dashboard units are not gateways: the post-commit restart owns them
             pid = _unit_main_pid(scope_cmd, name)
             if pid <= 0 or pid in seen_pids or not _systemd_unit_owned_by_update(scope_cmd, name):
@@ -337,11 +338,12 @@ def _left_running(units: list[dict], jobs: list[dict]) -> tuple[list[dict], list
 
 def _manage_cmd(scope: str) -> list | None:
     from iskra_cli.update_cmd_fleet import _needs_sudo, _sudo_noninteractive_ok
+    from iskra_cli.gateway import get_service_name
     cmd = ["systemctl", "--user"] if scope == "user" else ["systemctl"]
     cmd = cmd + ["--no-ask-password"]
     if scope == "system" and _needs_sudo(scope):
         sudo = ["sudo", "-n", *cmd]
-        return sudo if _sudo_noninteractive_ok(cmd + ["show", "-p", "Id", "hermes-gateway"]) else None
+        return sudo if _sudo_noninteractive_ok(cmd + ["show", "-p", "Id", get_service_name()]) else None
     return cmd
 
 

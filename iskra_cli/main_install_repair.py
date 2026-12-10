@@ -111,7 +111,8 @@ def _iskra_exe_shims(scripts_dir: Path) -> list[Path]:
     names = set(_load_console_script_names()) or {"iskra", "iskra-agent", "iskra-acp"}
     # Not a [project.scripts] entry point, but older update/install paths still
     # rewrite and quarantine it.
-    names.add("hermes-gateway")
+    names.add("iskra-gateway")
+    names.add("hermes-gateway")  # shape:keep-legacy
     return [scripts_dir / f"{name}.exe" for name in sorted(names)]
 
 

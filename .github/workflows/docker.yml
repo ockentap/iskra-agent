@@ -299,7 +299,7 @@ jobs:
           RELEASE_VERSION: ${{ inputs.version }}
         run: |
           actual="$(docker run --rm --entrypoint python "${IMAGE_NAME}:test" -c \
-            'import json; print(json.load(open("/opt/hermes/install-stamp.json"))["baseVersion"])')"
+            'import json; print(json.load(open("/opt/iskra/install-stamp.json"))["baseVersion"])')"
           # baseVersion is the stable core; a canary carries +canary.<stamp> only in displayVersion.
           test "$actual" = "${RELEASE_VERSION%%+*}"
 

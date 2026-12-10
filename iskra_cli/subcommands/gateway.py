@@ -255,7 +255,8 @@ def build_gateway_parser(
         "migrate-legacy", help="Remove legacy iskra.service units from pre-rename installs",
         description="Stop, disable, and remove legacy Iskra gateway unit files "
             "(e.g. iskra.service) left over from older installs. Profile "
-            "units (hermes-gateway-<profile>.service) and unrelated "
+            "units (iskra-gateway-<profile>.service, or the pre-rename "
+            "hermes-gateway-<profile>.service alias) and unrelated "
             "third-party services are never touched.")
     _flag(gateway_migrate_legacy, "--dry-run", dest="dry_run",
         help="List what would be removed without doing it")

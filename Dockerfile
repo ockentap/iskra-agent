@@ -47,19 +47,19 @@ RUN apt-get -o Acquire::Retries=3 update && \
 FROM debian:trixie-20261020@sha256:4c25275446ca371766b8b093c696782eabce06263fccacb8d5d813b3dc44b308 AS runtime_base
 
 # Disable Python stdout buffering to ensure logs are printed immediately.
-# Do not write .pyc files at runtime: /opt/hermes is immutable in the
+# Do not write .pyc files at runtime: /opt/iskra is immutable in the
 # published container and writable state belongs under /opt/data.
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 
 # The pm-pinned full Chromium lives in the managed tool store at
-# /opt/hermes/tools — outside the /opt/data volume mount, so the
+# /opt/iskra/tools — outside the /opt/data volume mount, so the
 # build-time install survives the volume overlay at runtime. pm's
 # chromium package fact exports the same value (PLAYWRIGHT_BROWSERS_PATH
 # at the store root); the image ENV names the same directory so
 # Playwright and the browser tool resolve the pinned build even before pm
 # composes tool env.
-ENV PLAYWRIGHT_BROWSERS_PATH=/opt/hermes/tools
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/iskra/tools
 
 # Install system dependencies in one layer, clear APT cache.
 # tini was previously PID 1 to reap orphaned zombie processes (MCP stdio
@@ -182,7 +182,13 @@ RUN useradd -u 10000 -m -d /opt/data iskra && \
     mkdir -p /etc/iskra && id -u iskra > /etc/iskra/build-uid
 
 
-WORKDIR /opt/hermes
+WORKDIR /opt/iskra
+
+# Keep the pre-rename install root resolvable for existing volume declarations
+# and operator scripts.  The alias is a symlink, so a bind mount that owns
+# the old path simply shadows it and keeps working as before.
+COPY --chmod=0755 docker/legacy-install-symlink.sh /opt/iskra/docker/legacy-install-symlink.sh
+RUN /opt/iskra/docker/legacy-install-symlink.sh
 
 # ---------- Pinned toolchain from pm/lock.json (single authority) ----------
 # The image used to assemble uv from a second authority — an astral image
@@ -193,7 +199,7 @@ WORKDIR /opt/hermes
 # stages the pinned uv + full Chromium (sha256-verified at
 # download — the same code path pm.sh/pm.ps1 and the desktop payload use)
 # into the image's own runtime dir, a self-contained store baked under
-# /opt/hermes, outside the /opt/data volume so it survives the overlay.
+# /opt/iskra, outside the /opt/data volume so it survives the overlay.
 # PM alone resolves the pinned uv for dependency preparation; build consumers
 # receive Python environments, never an installer executable.
 #
@@ -206,7 +212,7 @@ WORKDIR /opt/hermes
 # arm64), so it is resolved at build time and never hunted at boot.
 # iskra_cli/browser_runtime.py reads it when a volume over the runtime dir
 # hides pm's facts; stage2-hook.sh checks it still names a binary.
-ENV ISKRA_RUNTIME_DIR=/opt/hermes/tools
+ENV ISKRA_RUNTIME_DIR=/opt/iskra/tools
 COPY pm/ pm/
 # pm's lazy imports resolve get_default_iskra_root()/project_venv_dir()
 # from iskra_constants (stdlib-only) at install time — a sealed-stage
@@ -230,7 +236,7 @@ RUN set -eu; \
 
 # PM is resident too: never borrow application libraries or create its worker
 # environment under /root (unreachable to the runtime UID).
-RUN python3 -c 'from pathlib import Path; from pm import stage_manager_runtime; from scripts.bundles.payload import seal_pm_runtime; root = Path("/opt/hermes"); python = Path("/usr/local/bin/python3").resolve(); stage_manager_runtime(python=python, destination=root / "pm-runtime", project=root / "pm"); seal_pm_runtime(root, python)'
+RUN python3 -c 'from pathlib import Path; from pm import stage_manager_runtime; from scripts.bundles.payload import seal_pm_runtime; root = Path("/opt/iskra"); python = Path("/usr/local/bin/python3").resolve(); stage_manager_runtime(python=python, destination=root / "pm-runtime", project=root / "pm"); seal_pm_runtime(root, python)'
 
 # JS build helpers use the prepared interpreter without an installer parent.
 ENV ISKRA_PYTHON=/usr/local/bin/python3
@@ -299,14 +305,14 @@ FROM runtime_base AS python_deps
 # recorded selection's stamp hashes the packaging files, and must match the full tree copied below.
 COPY pyproject.toml setup.py uv.lock ./
 RUN touch ./README.md
-# --cache puts uv's cache at /opt/hermes/uv-cache, the seed path that
+# --cache puts uv's cache at /opt/iskra/uv-cache, the seed path that
 # pm.packages.uv_cache_dir() merges into $ISKRA_HOME/cache/uv on first use.
 # Do not leave the cache at its default: ISKRA_HOME is not set yet in this
 # stage, so the default is /root/.iskra/cache/uv, which nothing reads. A plugin
 # install then runs with an empty cache and builds python-olm from source.
-RUN python3 -m pm.build_env --source /opt/hermes --python /usr/local/bin/python3 \
-    --cache /opt/hermes/uv-cache \
-    --out /opt/hermes/.venv --no-install-project --sealed --record-selection \
+RUN python3 -m pm.build_env --source /opt/iskra --python /usr/local/bin/python3 \
+    --cache /opt/iskra/uv-cache \
+    --out /opt/iskra/.venv --no-install-project --sealed --record-selection \
     --extra all --extra messaging --extra otlp --extra anthropic --extra bedrock \
     --extra azure-identity --extra matrix --extra matrix-e2ee --extra google-chat \
     --extra fal --extra documents
@@ -317,7 +323,7 @@ RUN python3 -m pm.build_env --source /opt/hermes --python /usr/local/bin/python3
 FROM python_deps AS icons
 COPY scripts/generate_icons.py scripts/
 COPY assets/ assets/
-RUN /opt/hermes/.venv/bin/python -I scripts/generate_icons.py --source /opt/hermes --out /tmp/iskra-icons
+RUN /opt/iskra/.venv/bin/python -I scripts/generate_icons.py --source /opt/iskra --out /tmp/iskra-icons
 
 # Frontend dependencies never enter the runtime layers.
 FROM runtime_base AS frontend_build
@@ -333,7 +339,7 @@ COPY apps/shared/ apps/shared/
 COPY scripts/build/node-deps*.mjs scripts/build/electron-runtime.mjs scripts/build/pnpm-lock.mjs scripts/build/
 # Root node_modules/typescript is a link into pnpm's virtual store, which never
 # reaches the runtime image: stage a dereferenced copy for it.
-RUN node scripts/build/node-deps.mjs --source /opt/hermes --workspace ui-tui --workspace web && \
+RUN node scripts/build/node-deps.mjs --source /opt/iskra --workspace ui-tui --workspace web && \
     mkdir -p /opt/products && \
     cp -RL node_modules/typescript /opt/products/typescript
 
@@ -344,8 +350,8 @@ COPY scripts/build/*.mjs scripts/build/
 COPY scripts/generate-icons.mjs scripts/generate_icons.py scripts/
 COPY assets/ assets/
 COPY --from=icons /tmp/iskra-icons /tmp/iskra-icons
-RUN node scripts/build/tui.mjs --source /opt/hermes --out /opt/products/tui && \
-    node scripts/build/web.mjs --source /opt/hermes --icons /tmp/iskra-icons --out /opt/products/web
+RUN node scripts/build/tui.mjs --source /opt/iskra --out /opt/products/tui && \
+    node scripts/build/web.mjs --source /opt/iskra --icons /tmp/iskra-icons --out /opt/products/web
 
 # The Webapp (the browser-hosted Desktop) builds through its source recipe,
 # which installs Desktop's dependencies in a private workspace. A stage of its
@@ -366,9 +372,9 @@ RUN node apps/desktop/scripts/build-webapp.mjs
 
 FROM python_deps AS runtime
 # Standalone TypeScript linting is a runtime feature; Vite/esbuild are not.
-COPY --from=frontend_build /opt/products/typescript /opt/hermes/node_modules/typescript
-RUN mkdir -p /opt/hermes/node_modules/.bin && \
-    ln -s ../typescript/bin/tsc /opt/hermes/node_modules/.bin/tsc
+COPY --from=frontend_build /opt/products/typescript /opt/iskra/node_modules/typescript
+RUN mkdir -p /opt/iskra/node_modules/.bin && \
+    ln -s ../typescript/bin/tsc /opt/iskra/node_modules/.bin/tsc
 
 # ---------- Photon iMessage sidecar deps (baked, NS-606) ----------
 # The photon plugin's Node sidecar needs its own node_modules
@@ -387,9 +393,9 @@ RUN cd plugins/platforms/photon/sidecar && \
     npm cache clean --force
 
 # Shared product outputs are independent of application dependency assembly.
-COPY --from=frontend_build /opt/products/tui /opt/hermes/ui-tui
-COPY --from=frontend_build /opt/products/web /opt/hermes/iskra_cli/web_dist
-COPY --from=webapp_build /opt/hermes/apps/desktop/dist-webapp /opt/hermes/apps/desktop/dist-webapp
+COPY --from=frontend_build /opt/products/tui /opt/iskra/ui-tui
+COPY --from=frontend_build /opt/products/web /opt/iskra/iskra_cli/web_dist
+COPY --from=webapp_build /opt/iskra/apps/desktop/dist-webapp /opt/iskra/apps/desktop/dist-webapp
 # ---------- Bot Screen X socket directory ----------
 # Xvnc would create this itself (/tmp is 1777); pre-creating it keeps ownership
 # deterministic when ISKRA_UID is remapped between boots.
@@ -410,17 +416,17 @@ RUN mkdir -p /tmp/iskra-runtime && chmod 0700 /tmp/iskra-runtime
 COPY --link --chmod=a+rX,go-w . .
 
 # The shared assembler binds the prepared environment and frontend products.
-RUN /opt/hermes/.venv/bin/python -m docker.build_agent
+RUN /opt/iskra/.venv/bin/python -m docker.build_agent
 
-# Wire the exec shim and install-method stamp.  Files under /opt/hermes are
+# Wire the exec shim and install-method stamp.  Files under /opt/iskra are
 # already root-owned (COPY, dep assembly, npm install all run as root) and
 # read-only for the iskra user (go-w from the --chmod above).
 
 USER root
-RUN mkdir -p /opt/hermes/bin && \
-    cp /opt/hermes/docker/iskra-exec-shim.sh /opt/hermes/bin/iskra && \
-    chmod 0755 /opt/hermes /opt/hermes/bin/iskra && \
-    printf 'docker\n' > /opt/hermes/.install_method
+RUN mkdir -p /opt/iskra/bin && \
+    cp /opt/iskra/docker/iskra-exec-shim.sh /opt/iskra/bin/iskra && \
+    chmod 0755 /opt/iskra /opt/iskra/bin/iskra && \
+    printf 'docker\n' > /opt/iskra/.install_method
 # The ``.install_method`` stamp is baked next to the running code (the install
 # tree), NOT into $ISKRA_HOME. $ISKRA_HOME (/opt/data) is a shared data
 # volume that is commonly bind-mounted from the host and even shared with a
@@ -435,7 +441,7 @@ RUN mkdir -p /opt/hermes/bin && \
 # ---------- Image provenance + install stamp ----------
 # CI (.github/workflows/docker.yml) runs scripts/write_install_stamp.py
 # before `docker build`, so the bulk `COPY . .` above already placed a
-# full-provenance /opt/hermes/install-stamp.json next to the code.
+# full-provenance /opt/iskra/install-stamp.json next to the code.
 # .dockerignore excludes .git, so the stamp is the only commit channel the
 # image carries: iskra_cli/version_info.py reads it at runtime (stamp
 # first, live git second, unknown third), and both `iskra dump` and
@@ -448,18 +454,18 @@ RUN mkdir -p /opt/hermes/bin && \
 #
 # The versioned, non-secret provenance marker is the authoritative runtime
 # signal that this filesystem came from an immutable image.  It deliberately
-# lives outside both /opt/hermes (which operators sometimes bind-mount as a
+# lives outside both /opt/iskra (which operators sometimes bind-mount as a
 # checkout) and /opt/data (the mutable ISKRA_HOME volume).  Its `revision`
 # is read from the install stamp; the fallback stamp's all-zero commit maps
 # to null.
 RUN set -eu; \
-    if [ ! -f /opt/hermes/install-stamp.json ]; then \
+    if [ ! -f /opt/iskra/install-stamp.json ]; then \
         printf '{"schemaVersion":2,"commit":"0000000000000000000000000000000000000000","distribution":"docker","source":"fallback","updateMechanism":"external"}\n' \
-            > /opt/hermes/install-stamp.json; \
+            > /opt/iskra/install-stamp.json; \
     fi; \
-    python3 -c 'import json; from pathlib import Path; path = Path("/opt/hermes/install-stamp.json"); stamp = json.loads(path.read_text()); stamp["pmRuntime"] = "/opt/hermes/pm-runtime"; path.write_text(json.dumps(stamp) + "\n")'; \
+    python3 -c 'import json; from pathlib import Path; path = Path("/opt/iskra/install-stamp.json"); stamp = json.loads(path.read_text()); stamp["pmRuntime"] = "/opt/iskra/pm-runtime"; path.write_text(json.dumps(stamp) + "\n")'; \
     mkdir -p /etc/iskra; \
-    python3 -c 'import json, pathlib, tomllib; project = tomllib.loads(pathlib.Path("/opt/hermes/pyproject.toml").read_text(encoding="utf-8"))["project"]; stamp = json.loads(pathlib.Path("/opt/hermes/install-stamp.json").read_text(encoding="utf-8")); commit = stamp.get("commit"); revision = commit if commit and set(commit) != {"0"} else None; marker = pathlib.Path("/etc/iskra/image-provenance.json"); marker.write_text(json.dumps({"schema": 1, "deployment_kind": "image", "manager": "docker", "image": "nousresearch/iskra-agent", "version": project["version"], "revision": revision}, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8"); marker.chmod(0o444)'
+    python3 -c 'import json, pathlib, tomllib; project = tomllib.loads(pathlib.Path("/opt/iskra/pyproject.toml").read_text(encoding="utf-8"))["project"]; stamp = json.loads(pathlib.Path("/opt/iskra/install-stamp.json").read_text(encoding="utf-8")); commit = stamp.get("commit"); revision = commit if commit and set(commit) != {"0"} else None; marker = pathlib.Path("/etc/iskra/image-provenance.json"); marker.write_text(json.dumps({"schema": 1, "deployment_kind": "image", "manager": "docker", "image": "nousresearch/iskra-agent", "version": project["version"], "revision": revision}, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8"); marker.chmod(0o444)'
 
 # ---------- s6-overlay service wiring ----------
 # Static services declared at build time: main-iskra, dashboard and
@@ -480,18 +486,18 @@ COPY docker/s6-rc.d/ /etc/s6-overlay/s6-rc.d/
 # slots from $ISKRA_HOME/profiles/<name>/ after a container restart
 # (the /run/iskra-service/ scandir is tmpfs and wiped on restart). Phase 4.
 RUN mkdir -p /etc/cont-init.d && \
-    printf '#!/command/with-contenv sh\nexec /opt/hermes/docker/stage2-hook.sh\n' \
+    printf '#!/command/with-contenv sh\nexec /opt/iskra/docker/stage2-hook.sh\n' \
         > /etc/cont-init.d/01-iskra-setup && \
     chmod +x /etc/cont-init.d/01-iskra-setup
 COPY --chmod=0755 docker/cont-init.d/015-supervise-perms /etc/cont-init.d/015-supervise-perms
 COPY --chmod=0755 docker/cont-init.d/02-reconcile-profiles /etc/cont-init.d/02-reconcile-profiles
 
 # ---------- Runtime ----------
-ENV ISKRA_WEB_DIST=/opt/hermes/iskra_cli/web_dist
+ENV ISKRA_WEB_DIST=/opt/iskra/iskra_cli/web_dist
 # Point the TUI launcher at the prebuilt bundle baked at build time (the
 # frontend_build stage's scripts/build/tui.mjs product). This makes
 # _make_tui_argv take the prebuilt-bundle fast path
-# (`node --expose-gc /opt/hermes/ui-tui/dist/entry.js`) and skip source
+# (`node --expose-gc /opt/iskra/ui-tui/dist/entry.js`) and skip source
 # dependency preparation (scripts/build/node-deps.mjs, a pnpm install)
 # entirely — exactly the nix/packaged-release path the launcher was designed for.
 #
@@ -503,11 +509,11 @@ ENV ISKRA_WEB_DIST=/opt/hermes/iskra_cli/web_dist
 # ENOTEMPTY → the chat tab dies with a 502 / "[session ended]". Pointing at the
 # prebuilt bundle sidesteps the whole check. (A separate launcher hardening is
 # tracked independently.)
-ENV ISKRA_TUI_DIR=/opt/hermes/ui-tui
+ENV ISKRA_TUI_DIR=/opt/iskra/ui-tui
 ENV ISKRA_HOME=/opt/data
 ENV ISKRA_WRITE_SAFE_ROOT=/opt/data
 # Opt-in backend SDKs install on first use into PM dependency generations under
-# /opt/data/installs (the sealed /opt/hermes/.venv is never written); stage2
+# /opt/data/installs (the sealed /opt/iskra/.venv is never written); stage2
 # re-resolves them against each new image. security.allow_lazy_installs: false
 # turns this off.
 
@@ -521,15 +527,15 @@ ENV XDG_RUNTIME_DIR=/tmp/iskra-runtime
 # `docker exec <c> iskra ...` they default to root, and any file the
 # command writes under $ISKRA_HOME (auth.json, .env, config.yaml) ends
 # up root-owned and unreadable to the supervised gateway (UID 10000).
-# The shim lives at /opt/hermes/bin/iskra, sits earliest on PATH, and
+# The shim lives at /opt/iskra/bin/iskra, sits earliest on PATH, and
 # transparently re-exec's the real venv binary via `s6-setuidgid iskra`
 # when invoked as root. Non-root callers (supervised processes,
 # `--user iskra`, etc.) hit the short-circuit path with no overhead.
 # Recursion is impossible because the shim exec's the venv binary by
-# absolute path (/opt/hermes/.venv/bin/iskra). See the shim source for
+# absolute path (/opt/iskra/.venv/bin/iskra). See the shim source for
 # the opt-out env var (ISKRA_DOCKER_EXEC_AS_ROOT=1).
-COPY --chmod=0755 docker/iskra-exec-shim.sh /opt/hermes/bin/iskra
-COPY --chmod=0755 docker/entrypoint-dispatch.sh /opt/hermes/docker/entrypoint-dispatch.sh
+COPY --chmod=0755 docker/iskra-exec-shim.sh /opt/iskra/bin/iskra
+COPY --chmod=0755 docker/entrypoint-dispatch.sh /opt/iskra/docker/entrypoint-dispatch.sh
 
 # Pre-s6 entrypoint.sh did `source .venv/bin/activate` which exported
 # the venv bin onto PATH; Architecture B's main-wrapper.sh does the
@@ -538,11 +544,11 @@ COPY --chmod=0755 docker/entrypoint-dispatch.sh /opt/hermes/docker/entrypoint-di
 # bin globally so `docker exec <container> iskra ...` and any
 # subprocess that doesn't activate the venv first still find iskra.
 #
-# /opt/hermes/bin is prepended ahead of the venv so the privilege-drop
+# /opt/iskra/bin is prepended ahead of the venv so the privilege-drop
 # shim wins PATH resolution. The shim's last act is to exec the venv
 # binary by absolute path, so this PATH ordering is transparent to
 # every other consumer.
-ENV PATH="/opt/hermes/bin:/opt/hermes/.venv/bin:/opt/data/.local/bin:${PATH}"
+ENV PATH="/opt/iskra/bin:/opt/iskra/.venv/bin:/opt/data/.local/bin:${PATH}"
 # Login shells re-read /etc/profile, which resets PATH; this re-adds the dirs above.
 COPY --chmod=0644 docker/profile-iskra-path.sh /etc/profile.d/iskra.sh
 # PM's atomic writer creates private facts for source installs. In the
@@ -553,11 +559,11 @@ COPY --chmod=0644 docker/profile-iskra-path.sh /etc/profile.d/iskra.sh
 # per wheel/sdist entry), and the seed copy into $ISKRA_HOME/cache/uv keeps
 # modes. Drop the world bit instead of deleting by name: "*.lock" also matches
 # files inside unpacked wheels (setuptools/_vendor/.lock).
-RUN mkdir -p /opt/data && chmod 0644 /opt/hermes/tools/facts.json && \
-    rm -f /opt/hermes/.venv/.lock /opt/hermes/pm-runtime/.lock && \
-    find /opt/hermes/uv-cache ! -type l -perm -0002 -exec chmod o-w {} +
+RUN mkdir -p /opt/data && chmod 0644 /opt/iskra/tools/facts.json && \
+    rm -f /opt/iskra/.venv/.lock /opt/iskra/pm-runtime/.lock && \
+    find /opt/iskra/uv-cache ! -type l -perm -0002 -exec chmod o-w {} +
 # Build helpers use system Python above; TUI gateway children need the sealed runtime.
-ENV ISKRA_PYTHON=/opt/hermes/.venv/bin/python
+ENV ISKRA_PYTHON=/opt/iskra/.venv/bin/python
 VOLUME [ "/opt/data" ]
 
 # The image ENTRYPOINT is a tiny dispatcher rather than `/init` directly.
@@ -592,5 +598,5 @@ VOLUME [ "/opt/data" ]
 # supervised PID-1 path and the non-PID-1 fallback path. Without the
 # wrapper-as-ENTRYPOINT, leading-dash args like `--version` would be
 # intercepted by /init's POSIX shell.
-ENTRYPOINT [ "/opt/hermes/docker/entrypoint-dispatch.sh" ]
+ENTRYPOINT [ "/opt/iskra/docker/entrypoint-dispatch.sh" ]
 CMD [ ]

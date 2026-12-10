@@ -57,9 +57,12 @@ def _candidate_homes(system: bool = False) -> list[Path]:
     from iskra_cli import gateway as gw, gateway_service_owner
 
     homes = [gw.get_iskra_home()]
+    unit_path = gw.get_systemd_unit_path(system=True)
+    if not unit_path.exists():
+        unit_path = gw.legacy_systemd_unit_path(system=True)
     if (gw.supports_systemd_services() and gw._select_systemd_scope(system)
             and gateway_service_owner.foreign_systemd_unit_home(True) is None
-            and (unit_home := gateway_service_owner.service_home_for_unit(gw.get_systemd_unit_path(system=True), True))
+            and (unit_home := gateway_service_owner.service_home_for_unit(unit_path, True))
             not in homes):
         homes.insert(0, unit_home)
     owner = gw._host_multiplexer_for_all_verb()

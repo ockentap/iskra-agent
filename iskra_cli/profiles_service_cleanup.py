@@ -29,13 +29,17 @@ def owned_by_profile(definition: Path, profile_dir: Path) -> bool:
 
 
 def remove_system_systemd_unit(profile_dir: Path) -> bool:
-    """Remove ``/etc/systemd/system/hermes-gateway-<profile>.service`` when root; otherwise
-    name the leftover and the exact command, because the profile dir the ``gateway uninstall
-    --system`` verb would need to resolve the name from is about to vanish."""
+    """Remove ``/etc/systemd/system/iskra-gateway-<profile>.service`` (and the pre-rename
+    alias) when root; otherwise name the leftover and the exact command, because the profile
+    dir the ``gateway uninstall --system`` verb would need to resolve the name from is about
+    to vanish."""
     from iskra_cli import gateway
     svc_name = gateway.get_service_name()
     unit = gateway._SYSTEM_UNIT_DIR / f"{svc_name}.service"
-    if not unit.exists() or not owned_by_profile(unit, profile_dir):
+    legacy_unit = gateway.legacy_systemd_unit_path(system=True)
+    owned = [candidate for candidate in (unit, legacy_unit)
+             if candidate.exists() and owned_by_profile(candidate, profile_dir)]
+    if not owned:
         return False
     if os.geteuid() != 0:  # windows-footgun: ok — called only from the Linux arm of profiles._cleanup_gateway_service
         print(f"⚠ System service {svc_name} remains at {unit}; it will restart the removed profile at boot.")
@@ -43,7 +47,8 @@ def remove_system_systemd_unit(profile_dir: Path) -> bool:
         return False
     subprocess.run(["systemctl", "disable", svc_name], capture_output=True, check=False, timeout=30)
     stopped = subprocess.run(["systemctl", "stop", svc_name], capture_output=True, check=False, timeout=30)
-    unit.unlink(missing_ok=True)
+    for candidate in owned:
+        candidate.unlink(missing_ok=True)
     subprocess.run(["systemctl", "daemon-reload"], capture_output=True, check=False, timeout=30)
     if getattr(stopped, "returncode", 0) != 0:
         # The unit file is gone (it must not resurrect the removed profile at boot), but the

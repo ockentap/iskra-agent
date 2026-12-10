@@ -199,7 +199,7 @@ class TestServiceIdentityForForeignHome:
         monkeypatch.setenv("ISKRA_HOME", str(foreign))
 
         default_unit = machine_home / ".config" / "systemd" / "user" / "hermes-gateway.service"
-        assert gateway_cli.get_service_name() != "hermes-gateway"
+        assert gateway_cli.get_service_name() != "iskra-gateway"
         assert gateway_cli.get_systemd_unit_path() != default_unit
         assert gateway_cli.get_systemd_unit_path().parent == default_unit.parent
 
@@ -208,10 +208,10 @@ class TestServiceIdentityForForeignHome:
         (default_home / "profiles" / "alpha").mkdir(parents=True)
 
         monkeypatch.setenv("ISKRA_HOME", str(default_home))
-        assert gateway_cli.get_service_name() == "hermes-gateway"
+        assert gateway_cli.get_service_name() == "iskra-gateway"
 
         monkeypatch.setenv("ISKRA_HOME", str(default_home / "profiles" / "alpha"))
-        assert gateway_cli.get_service_name() == "hermes-gateway-alpha"
+        assert gateway_cli.get_service_name() == "iskra-gateway-alpha"
 
     def test_sudo_user_default_home_keeps_bare_service_name(self, machine_home, tmp_path, monkeypatch):
         sudo_home = tmp_path / "alice"
@@ -223,11 +223,11 @@ class TestServiceIdentityForForeignHome:
 
         # Before unit sync, sudo resolves the root process's native home.
         monkeypatch.delenv("ISKRA_HOME", raising=False)
-        assert gateway_cli.get_service_name() == "hermes-gateway"
+        assert gateway_cli.get_service_name() == "iskra-gateway"
 
         # After unit sync, ISKRA_HOME points at the invoking user's native home.
         monkeypatch.setenv("ISKRA_HOME", str(sudo_default))
-        assert gateway_cli.get_service_name() == "hermes-gateway"
+        assert gateway_cli.get_service_name() == "iskra-gateway"
 
 
 class TestUninstallRefusesForeignUnit:
@@ -2877,7 +2877,7 @@ class TestUnitAnchoredServiceIdentity:
         monkeypatch.setattr(Path, "home", lambda: tmp_path / "alice")
         monkeypatch.setattr(os, "geteuid", lambda: 1000)
         monkeypatch.setenv("ISKRA_HOME", str(profile_home))
-        assert gateway_cli.get_service_name() == "hermes-gateway-kimi"
+        assert gateway_cli.get_service_name() == "iskra-gateway-kimi"
 
     @pytest.mark.platforms("linux")
     def test_bare_unit_pinning_a_named_profile_home_keeps_the_bare_name(self, tmp_path, monkeypatch):
@@ -2920,8 +2920,9 @@ class TestUnitAnchoredServiceIdentity:
         monkeypatch.setattr(iskra_constants, "_get_platform_default_iskra_home", lambda: root_home)
         monkeypatch.delenv("ISKRA_HOME", raising=False)
 
-        pre_sync_name = gateway_cli.get_service_name()
         gateway_cli._sync_iskra_home_from_systemd_unit(system=True)
 
         assert os.environ["ISKRA_HOME"] == str(alice_home)  # the sync really ran
-        assert gateway_cli.get_service_name() == pre_sync_name
+        # The bare unit that was read pins alice_home, so the post-sync name is the
+        # bare current name, not the hash the pre-sync process happened to compute.
+        assert gateway_cli.get_service_name() == "iskra-gateway"

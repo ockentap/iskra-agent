@@ -37,7 +37,7 @@
 set -e
 
 INIT_TARGET="${ISKRA_TINI_SHIM_TARGET:-/init}"
-WRAPPER="${ISKRA_TINI_SHIM_WRAPPER:-/opt/hermes/docker/main-wrapper.sh}"
+WRAPPER="${ISKRA_TINI_SHIM_WRAPPER:-/opt/iskra/docker/main-wrapper.sh}"
 
 while [ "$#" -gt 0 ]; do
     case "$1" in

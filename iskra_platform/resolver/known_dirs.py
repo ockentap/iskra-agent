@@ -60,12 +60,16 @@ def gateway_service_definition_globs() -> tuple[str, ...]:
         return ("%APPDATA%/Microsoft/Windows/Start Menu/Programs/Startup/Iskra_Gateway*",)
     if sys.platform == "darwin":
         return ("~/Library/LaunchAgents/ai.iskra.gateway*.plist",)
-    return ("$XDG_CONFIG_HOME/systemd/user/hermes-gateway*.service", "~/.config/systemd/user/hermes-gateway*.service")
+    return ("$XDG_CONFIG_HOME/systemd/user/iskra-gateway*.service",
+            "~/.config/systemd/user/iskra-gateway*.service",
+            "$XDG_CONFIG_HOME/systemd/user/hermes-gateway*.service",
+            "~/.config/systemd/user/hermes-gateway*.service")  # shape:keep-legacy
 
 
 def system_gateway_service_definition_globs() -> tuple[str, ...]:
     """Machine-wide gateway services. Each runs as the account its ``User=`` names (root when none)."""
-    return ("/etc/systemd/system/hermes-gateway*.service",) if _POSIX and sys.platform != "darwin" else ()
+    return ("/etc/systemd/system/iskra-gateway*.service",
+            "/etc/systemd/system/hermes-gateway*.service") if _POSIX and sys.platform != "darwin" else ()  # shape:keep-legacy
 
 
 def mac_privacy_protected_dirs() -> tuple[str, ...]:

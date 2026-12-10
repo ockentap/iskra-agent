@@ -46,13 +46,14 @@ def test_bare_user_unit_pinning_this_custom_home_is_adopted_by_lifecycle_command
         f'[Service]\nEnvironment="ISKRA_HOME={tmp_path / "other"}"\nExecStart=/usr/bin/iskra gateway run\n',
         encoding="utf-8",
     )
-    assert gateway.get_service_name() != "hermes-gateway"
+    assert gateway.get_service_name() != "iskra-gateway"
     assert not gateway._systemd_unit_installed()
 
     legacy_unit.write_text(
         f'[Service]\nEnvironment="ISKRA_HOME={custom_root}"\nRestart=always\nExecStart=/usr/bin/iskra gateway run\n',
         encoding="utf-8",
     )
-    assert gateway.get_service_name() == "hermes-gateway"
-    assert gateway.get_systemd_unit_path(system=False) == legacy_unit
+    assert gateway.get_service_name() == "iskra-gateway"
+    assert gateway.get_systemd_unit_path(system=False).name == "iskra-gateway.service"
+    assert gateway.legacy_systemd_unit_path(system=False) == legacy_unit
     assert gateway._systemd_unit_installed()

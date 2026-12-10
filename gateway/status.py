@@ -37,7 +37,7 @@ else:
     import fcntl
 
 cli_launcher_names = resolve_cli_launcher_names()
-_GATEWAY_KIND = "hermes-gateway"
+_GATEWAY_KIND = "iskra-gateway"
 _RUNTIME_STATUS_FILE = "gateway_state.json"
 _LOCKS_DIRNAME = "gateway-locks"
 _IS_WINDOWS = sys.platform == "win32"
@@ -572,7 +572,7 @@ def _gateway_command_subcommand(command: str | None) -> str | None:
     # (e.g. the Discord bot-token lock). See #22418.
     if any(b == "desktop-gateway.py" for b in basenames):
         return "run"
-    if any(b in ("hermes-gateway", "hermes-gateway.exe") for b in basenames):
+    if any(b in ("iskra-gateway", "iskra-gateway.exe", "hermes-gateway", "hermes-gateway.exe") for b in basenames):  # shape:keep-legacy
         return "run"
     joined = " ".join(tokens)
     if "iskra_cli.main" not in joined and "iskra_cli/main.py" not in joined and cli_launcher_names().isdisjoint(basenames):
@@ -642,7 +642,7 @@ def _looks_like_gateway_process(pid: int) -> bool:
 def _record_looks_like_gateway(record: dict[str, Any]) -> bool:
     """Validate gateway identity from PID-file metadata when cmdline is unavailable."""
     argv = record.get("argv")
-    if record.get("kind") != _GATEWAY_KIND or not isinstance(argv, list) or not argv:
+    if record.get("kind") not in (_GATEWAY_KIND, "hermes-gateway") or not isinstance(argv, list) or not argv:  # shape:keep-legacy
         return False
     return looks_like_gateway_runtime_command_line(" ".join(str(part) for part in argv))
 

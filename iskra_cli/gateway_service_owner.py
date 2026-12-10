@@ -118,6 +118,8 @@ def foreign_systemd_unit_home(system: bool) -> str | None:
     from iskra_cli import gateway as gw
     unit_home = gw._iskra_home_pinned_by_unit(gw.get_systemd_unit_path(system=system))
     if not unit_home:
+        unit_home = gw._iskra_home_pinned_by_unit(gw.legacy_systemd_unit_path(system=system))
+    if not unit_home:
         return None
     try:
         unit = Path(unit_home).expanduser().resolve()

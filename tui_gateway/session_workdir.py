@@ -308,7 +308,7 @@ def _host_cwd_is_terminal_cwd(profile_home) -> bool:
 def _is_iskra_owned_cwd(cwd: str, profile_home) -> bool:
     """Whether ``cwd`` is inside Iskra's own host tree: the Iskra root (``/opt/data`` and its ``/opt/data/home``
     subprocess home in the Docker image, which also holds every named profile) or the install tree
-    (``/opt/hermes``). A ``~`` path is the remote's home, never this host's."""
+    (``/opt/iskra``, or ``/opt/hermes`` through the image's compatibility alias). A ``~`` path is the remote's home, never this host's."""
     from agent.runtime_cwd import _is_install_tree
     from iskra_constants import get_default_iskra_root
 

@@ -154,8 +154,8 @@ def _run_profile_restart(profile: str, *, run: Callable[..., Any]) -> bool:
 def _systemd_unit_candidates(profile: str) -> tuple[str, ...]:
     """Unit names the existing systemd gateway lifecycle produces per profile."""
     if profile == "default":
-        return ("hermes-gateway.service", "gateway.service", "gateway-default.service")
-    return (f"hermes-gateway-{profile}.service", f"gateway-{profile}.service")
+        return ("iskra-gateway.service", "hermes-gateway.service", "gateway.service", "gateway-default.service")
+    return (f"iskra-gateway-{profile}.service", f"hermes-gateway-{profile}.service", f"gateway-{profile}.service")
 
 
 def _systemd_verified_active(profile: str, *, run: Callable[..., Any]) -> bool:

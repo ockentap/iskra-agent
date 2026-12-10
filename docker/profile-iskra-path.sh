@@ -4,7 +4,7 @@
 # tool's background `bash -lic`), dropping the image's ENV PATH dirs, so bare
 # `iskra` exits 127 there. Put them back in the ENV PATH order; dirs a login
 # PATH already lists keep their position.
-for __iskra_p in /opt/data/.local/bin /opt/hermes/.venv/bin /opt/hermes/bin; do
+for __iskra_p in /opt/data/.local/bin /opt/iskra/.venv/bin /opt/iskra/bin /opt/hermes/.venv/bin /opt/hermes/bin; do  # shape:keep-legacy
     case ":$PATH:" in
         *":$__iskra_p:"*) ;;
         *) PATH="$__iskra_p:$PATH" ;;

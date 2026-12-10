@@ -115,14 +115,17 @@ def _systemd(home: Path, deadline: float) -> ExistingService | None:
     if _s6_running():
         raise RuntimeStartError("external_supervisor")
     suffix = service_suffix(home)
-    unit = f"hermes-gateway{'-' + suffix if suffix else ''}.service"
+    unit = f"iskra-gateway{'-' + suffix if suffix else ''}.service"
+    legacy_unit = f"hermes-gateway{'-' + suffix if suffix else ''}.service"  # shape:keep-legacy
     paths = (Path.home() / ".config/systemd/user" / unit, Path("/etc/systemd/system") / unit)
+    legacy_paths = (Path.home() / ".config/systemd/user" / legacy_unit, Path("/etc/systemd/system") / legacy_unit)
     # On non-systemd hosts there is no manager to own transient units. Installed
     # definitions still count: a broken manager is not permission to bypass one.
     # Every Iskra entrypoint ensures the gateway, so a host with no installed unit must not
     # touch the service manager at all (a headless runner has no user bus to answer it).
     # With a unit installed anywhere, both scopes are asked: two claiming the name is a conflict.
-    installed = (*paths, Path("/usr/lib/systemd/system") / unit, Path("/lib/systemd/system") / unit)
+    installed = (*paths, Path("/usr/lib/systemd/system") / unit, Path("/lib/systemd/system") / unit,
+                 *legacy_paths, Path("/usr/lib/systemd/system") / legacy_unit, Path("/lib/systemd/system") / legacy_unit)
     if not any(_exists(p) for p in installed):
         return None
     found = []
