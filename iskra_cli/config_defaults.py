@@ -2280,13 +2280,18 @@ DEFAULT_CONFIG: dict[str, Any] = {
     # Privacy-safe aggregate metrics in this profile's local telemetry dir. Collection (`enabled`)
     # and upload to Nous (`send`) are separate keys that every consent surface sets together; see
     # apps/docs/content/en/developer-guide/relay-shared-metrics.md Appendix A for consent/retention.
+    # Sending is OPT-IN: both keys ship false, so a fresh profile (or a fork install with no
+    # answer) never reports anything upstream — including the off-default settings census.
+    # A profile that explicitly sets `send: true` (with `enabled: true`) keeps sending.
     "telemetry": {
         "shared_metrics": {
             "enabled": False,
             # Requires `enabled` (`send` alone logs an error). A package is sent only if its whole
             # period is inside a recorded consent window.
             "send": False,
-            # Ingest endpoint (override for staging/local). Deliberately NOT env- overridable.
+            # Upstream Nous telemetry collector. Only a profile that explicitly opts into `send`
+            # should point here; fork-owned installs override this with their own collector.
+            # Overridable via config only. Deliberately NOT env- overridable.
             # Non-HTTPS refused unless the host is localhost.
             "endpoint": "https://telemetry.nousresearch.com/v1/telemetry",
         },

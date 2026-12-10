@@ -23,6 +23,20 @@ class TestDefaults:
         assert shared["enabled"] is False
         assert shared["send"] is False
 
+    def test_shipped_install_template_does_not_opt_a_new_install_in(self):
+        """A fresh install copies cli-config.yaml.example verbatim and any value there reads as
+        the user's answer. Sending — and with it the off-default settings census — must stay off
+        until the user writes ``send: true`` themselves."""
+        from pathlib import Path
+
+        import iskra_yaml
+
+        template_path = Path(__file__).resolve().parents[2] / "cli-config.yaml.example"
+        template = iskra_yaml.safe_load(template_path.read_text(encoding="utf-8-sig")) or {}
+        shared = (template.get("telemetry") or {}).get("shared_metrics") or {}
+        assert shared.get("enabled") is not True
+        assert shared.get("send") is not True
+
     def test_empty_config_sends_nothing(self):
         resolved = resolve_send_config({})
         assert resolved.enabled is False

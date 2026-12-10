@@ -2255,6 +2255,10 @@ display:
 #
 # Nothing is uploaded unless you also set `send: true`. That is a separate
 # opt-in and requires `enabled`; it never turns collection on by itself.
+# Sending ships OFF, so a new or unconfigured install never reports the
+# off-default settings census (or anything else) upstream. The default
+# endpoint below is Nous's upstream collector: leave `send: false` unless you
+# intend to report there, or override `endpoint` with your own collector.
 # When sending is on:
 #   * only packages whose entire collection period falls within one
 #     continuous recorded consent window are ever sent. Consent windows open
@@ -2275,7 +2279,7 @@ display:
 #   shared_metrics:
 #     enabled: false
 #     send: false
-#     # endpoint: https://telemetry.nousresearch.com/v1/telemetry
+#     # endpoint: https://telemetry.nousresearch.com/v1/telemetry  # upstream Nous only; set your own collector instead
 
 
 # =============================================================================

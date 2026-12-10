@@ -8,9 +8,14 @@ from urllib.parse import urlparse
 
 logger = logging.getLogger(__name__)
 
-#: Production ingest endpoint. Overridable through config only — deliberately NOT by an
-#: environment variable: AGENTS.md reserves ISKRA_* for secrets, and an inherited variable
-#: could silently redirect consented metrics to any host with nothing visible in config.
+#: Upstream Nous telemetry collector (fork packages ship sending OFF; see
+#: ``DEFAULT_CONFIG["telemetry"]["shared_metrics"]["send"]``). This constant is only the
+#: fallback destination for a profile that EXPLICITLY sets ``send: true``; it is documented
+#: as upstream-telemetry-only, and a fork-owned install points
+#: ``telemetry.shared_metrics.endpoint`` at its own collector instead.
+#: Overridable through config only — deliberately NOT by an environment variable: AGENTS.md
+#: reserves ISKRA_* for secrets, and an inherited variable could silently redirect consented
+#: metrics to any host with nothing visible in config.
 #: Tests and the staging E2E write this key into a throwaway profile instead.
 DEFAULT_ENDPOINT = "https://telemetry.nousresearch.com/v1/telemetry"
 
