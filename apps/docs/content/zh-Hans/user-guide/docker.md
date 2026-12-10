@@ -23,7 +23,7 @@ Docker 与 Iskra 的交集有两种截然不同的方式：
 
 镜像流程构建并测试 amd64 和 arm64。稳定发布复用已测试归档，不重新构建。
 主分支推送只更新 `main`，不会提升 `stable` 或 `latest`。
-应用代码位于 `/opt/hermes`，持久数据位于挂载的 `/opt/data`，两者分别管理。
+应用代码位于 `/opt/iskra`，持久数据位于挂载的 `/opt/data`，两者分别管理。
 
 ## 快速开始
 
@@ -135,7 +135,7 @@ docker run -it --rm \
 或者，如果你已通过 Docker Desktop 等方式在运行中的容器内打开了终端，直接运行：
 
 ```sh
-/opt/hermes/.venv/bin/iskra
+/opt/iskra/.venv/bin/iskra
 ```
 
 ## 持久化卷
@@ -158,9 +158,9 @@ docker run -it --rm \
 
 ### 不可变安装树
 
-在托管/发布的 Docker 镜像中，`/opt/hermes` 是安装好的应用树。它由 root 拥有，并且对运行时的 `iskra` 用户只读，因此 agent 回合、gateway 会话、dashboard 操作以及普通的 `docker exec iskra iskra ...` 命令都不能原地修改核心源码、打包的 `.venv`、`node_modules` 或 TUI bundle。
+在托管/发布的 Docker 镜像中，`/opt/iskra` 是安装好的应用树。它由 root 拥有，并且对运行时的 `iskra` 用户只读，因此 agent 回合、gateway 会话、dashboard 操作以及普通的 `docker exec iskra iskra ...` 命令都不能原地修改核心源码、打包的 `.venv`、`node_modules` 或 TUI bundle。
 
-所有可变的 Iskra 状态都应位于 `/opt/data` 下：配置、`.env`、智能体、skills、memories、sessions、logs、dashboard 上传、plugins 以及其他用户管理的文件。官方镜像还会阻止在运行时向不可变的 `/opt/hermes` 树写入 `.pyc` 或执行 Iskra 的懒安装依赖流程。
+所有可变的 Iskra 状态都应位于 `/opt/data` 下：配置、`.env`、智能体、skills、memories、sessions、logs、dashboard 上传、plugins 以及其他用户管理的文件。官方镜像还会阻止在运行时向不可变的 `/opt/iskra` 树写入 `.pyc` 或执行 Iskra 的懒安装依赖流程。
 
 如果运维人员确实需要修复或检查 `/opt/data` 之外的文件，请有意识地使用 root shell。`iskra` shim 默认会把 `docker exec iskra iskra ...` 降回运行时用户；只有在你明确需要 root 语义时，才临时设置 `ISKRA_DOCKER_EXEC_AS_ROOT=1`。
 
@@ -278,13 +278,13 @@ docker run -d \
 - 按提交的 `uv.lock` 同步的 Python 3.14 环境，然后无依赖地安装 Iskra 源码。
 - 选定的 extras：`all`、`messaging`、`otlp`、`anthropic`、`bedrock`、`azure-identity` 和 `matrix`，不是 `--all-extras`。
 - 从摘要固定的 Node 镜像提供的 Node.js 26 和 npm。
-- PM 固定版本的 uv、完整 Chromium、FFmpeg 和 ripgrep，位于 `/opt/hermes/tools`。
+- PM 固定版本的 uv、完整 Chromium、FFmpeg 和 ripgrep，位于 `/opt/iskra/tools`。
 - 系统 Git、OpenSSH、Docker CLI 和 Chromium 所需共享库。
 - 预构建的 TUI/dashboard 和 Photon sidecar 依赖，以及 s6-overlay。
 
 Chromium 由 PM 准备，不使用 `npx playwright install`。
 实际可执行路径记录在 `/etc/iskra/chromium-executable-path`，Iskra 启动浏览器时读取该文件。
-`PLAYWRIGHT_BROWSERS_PATH` 指向 `/opt/hermes/tools`，不在数据卷内。
+`PLAYWRIGHT_BROWSERS_PATH` 指向 `/opt/iskra/tools`，不在数据卷内。
 
 所有镜像（包括不带 `-desktop` 后缀的标签）都携带完整 Chromium，而不是 Playwright
 更轻量的 headless shell：同一个固定且校验过的浏览器同时服务无头浏览和有界面的
@@ -292,12 +292,12 @@ Chromium 由 PM 准备，不使用 `npx playwright install`。
 
 可选后端 SDK（Edge TTS、Firecrawl、Exa、平台适配器、插件依赖）在首次使用时安装到
 `/opt/data/installs` 下的 PM 依赖代，容器重建和镜像更新后仍然保留；镜像自带的
-`/opt/hermes/.venv` 永不修改。每次启动时，容器在服务启动前按新镜像的锁文件重新解析
+`/opt/iskra/.venv` 永不修改。每次启动时，容器在服务启动前按新镜像的锁文件重新解析
 已记录的选择；若失败（例如离线），则使用镜像自带环境启动，并保留已记录的 extras，
 留待下次启动或安装时重建。设置 `security.allow_lazy_installs: false` 可拒绝按需安装。
 旧 `lazy-packages` overlay 不再使用。
 
-构建来源记录在 `/etc/iskra/image-provenance.json`，构建戳记位于 `/opt/hermes/install-stamp.json`。
+构建来源记录在 `/etc/iskra/image-provenance.json`，构建戳记位于 `/opt/iskra/install-stamp.json`。
 没有戳记的本地构建报告未知版本，不猜测提交。`iskra update` 不修改镜像所有的代码，应用更新需替换镜像。
 
 入口点是 `docker/entrypoint-dispatch.sh`。正常 Docker/Podman 中它占有 PID 1，转交给 s6 的 `/init`。

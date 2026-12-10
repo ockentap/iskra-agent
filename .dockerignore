@@ -48,7 +48,7 @@ ui-tui/packages/iskra-ink/dist/
 .env
 .env.*
 # ...but keep the template: docker/stage2-hook.sh seeds $ISKRA_HOME/.env from
-# /opt/hermes/.env.example on first boot (OOF-285 — excluding it silently broke
+# /opt/iskra/.env.example on first boot (OOF-285 — excluding it silently broke
 # first-boot .env seeding and the API_SERVER_KEY generation that depends on it).
 !.env.example
 

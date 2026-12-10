@@ -3,10 +3,13 @@
 
 The fork's identifier rename is merge-safe through ``iskra_shape.py``: this
 script is the record of every wording change, and the shape pass reverses it
-before a merge. Only names with a wire or data contract (``X-Hermes-*``
-headers, the ``hermes_state.db`` filename, the container OS user, third-party
-plugin ids) deliberately keep the old spelling.  That surface lives in a small, known set
-of files, and this script is the single source of truth for it.
+before a merge.  The four compatibility surfaces (``X-Iskra-*``/``X-Hermes-*``
+headers, the ``iskra_state.db``/``hermes_state.db`` filenames, the
+``/opt/iskra``/``/opt/hermes`` container roots, and the
+``iskra-gateway*``/``hermes-gateway*`` unit prefixes) are renamed Iskra-first
+with dual-send, migration or alias shims; the legacy spellings live in a small,
+known set of lines tagged ``shape:keep-legacy``.  This script is the single
+source of truth for the new-name half of each surface.
 
     python scripts/iskra_rebrand.py --check    # report only, exit 1 on drift
     python scripts/iskra_rebrand.py --apply    # rewrite what needs rewriting

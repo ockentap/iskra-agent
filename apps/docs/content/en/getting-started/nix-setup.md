@@ -376,7 +376,7 @@ Quick reference for the most common things Nix users want to customize:
 | Make extra tools available to the agent | `extraPackages` | `[ pkgs.pandoc pkgs.imagemagick ]` |
 | Use a custom base image | `container.image` | `"ubuntu:24.04"` |
 | Override the iskra package | `package` | `inputs.iskra-agent.packages.${system}.default.override { ... }` |
-| Change state directory | `stateDir` | `"/opt/hermes"` |
+| Change state directory | `stateDir` | `"/opt/iskra"` |
 | Set the agent's working directory | `workingDirectory` | `"/home/user/projects"` |
 
 ---

@@ -239,7 +239,7 @@ admission, generation selection, and transaction state. Both paths use
 |---|---|---|
 | Desktop bundled/Store | Icons, TUI, web, Webapp, agent, desktop UI | Products: `apps/desktop/build/products/`. Agent: `apps/desktop/build/agent-payload/`. UI: `apps/desktop/dist/`. Packages: `apps/desktop/release/` |
 | Desktop light | Icons and desktop UI | `apps/desktop/dist/` and `apps/desktop/release/`, without an agent payload |
-| Docker | Icons, TUI, web, agent | Agent at `/opt/hermes`, dependencies at `.venv`, PM at `pm-runtime`, generated commands at `libexec` |
+| Docker | Icons, TUI, web, agent | Agent at `/opt/iskra`, dependencies at `.venv`, PM at `pm-runtime`, generated commands at `libexec` |
 | Nix TUI | TUI | `$out/lib/iskra-tui/{dist/entry.js,package.json}` |
 | Nix web | Web | `$out/index.html` and assets |
 | Nix agent | Agent with TUI/web references | `$out/bin`, `$out/share/iskra-agent`, `$out/ui-tui`, `manifest.json`, and `command-map.json` |
@@ -259,8 +259,8 @@ desktop payload by ~200 MiB per architecture (~420 MiB on the Windows universal
 `.msixbundle`) and keeps the macOS update ZIP below Squirrel.Mac's pre-Electron
 44.7 1 GiB limit (v0.22.0 ships Electron 40).
 
-Docker keeps its existing TUI product at `/opt/hermes/ui-tui` and web output
-at `/opt/hermes/iskra_cli/web_dist`. The assembler also plants its shared TUI
+Docker keeps its existing TUI product at `/opt/iskra/ui-tui` and web output
+at `/opt/iskra/iskra_cli/web_dist`. The assembler also plants its shared TUI
 asset layout beneath `iskra_cli/tui_dist`. Venv command symlinks preserve the
 paths used by s6 and the privilege-drop shim.
 

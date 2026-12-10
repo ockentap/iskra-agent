@@ -116,7 +116,7 @@ directory; a failed step prints its last lines and the log path. CI (`CI` or
 | POSIX source script | `~/.iskra/iskra-agent/` | `~/.local/bin/iskra` wrapper | `~/.iskra/` |
 | Windows source script | `%LOCALAPPDATA%\iskra\iskra-agent\` | `%LOCALAPPDATA%\iskra\bin\` | `%LOCALAPPDATA%\iskra\` |
 | Desktop bundle | Inside the installed app package | Packaged launchers; Windows execution aliases | Platform default Iskra data directory |
-| Docker | `/opt/hermes/` | Image entrypoint and `iskra` shim | Mounted `/opt/data/` |
+| Docker | `/opt/iskra/` | Image entrypoint and `iskra` shim | Mounted `/opt/data/` |
 | Termux APT | `$PREFIX/lib/iskra-agent/` | Symlinks in `$PREFIX/bin/` | `~/.iskra/` |
 
 `ISKRA_HOME` selects user data. The POSIX script's `--dir` selects its source

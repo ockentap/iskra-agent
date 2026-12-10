@@ -155,7 +155,7 @@ iskra gateway stop
 iskra gateway status
 
 # View live logs
-journalctl --user -u hermes-gateway -f
+journalctl --user -u iskra-gateway -f
 
 # Keep running after SSH logout
 sudo loginctl enable-linger $USER
@@ -163,7 +163,7 @@ sudo loginctl enable-linger $USER
 # Linux servers — explicit system-service commands
 sudo iskra gateway start --system
 sudo iskra gateway status --system
-journalctl -u hermes-gateway -f
+journalctl -u iskra-gateway -f
 ```
 
 ```bash
@@ -397,7 +397,7 @@ This way, even if someone asks the bot to run something destructive, your host s
 iskra gateway status
 
 # Watch live logs (Linux)
-journalctl --user -u hermes-gateway -f
+journalctl --user -u iskra-gateway -f
 
 # Watch live logs (macOS)
 tail -f ~/.iskra/logs/gateway.log
@@ -416,7 +416,7 @@ iskra gateway stop && iskra gateway start
 
 | What | Location |
 |------|----------|
-| Gateway logs | `journalctl --user -u hermes-gateway` (Linux) or `~/.iskra/logs/gateway.log` (macOS) |
+| Gateway logs | `journalctl --user -u iskra-gateway` (Linux) or `~/.iskra/logs/gateway.log` (macOS) |
 | Cron job output | `~/.iskra/cron/output/{job_id}/{timestamp}.md` |
 | Cron job definitions | `~/.iskra/cron/jobs.json` |
 | Pairing data | `~/.iskra/pairing/` |

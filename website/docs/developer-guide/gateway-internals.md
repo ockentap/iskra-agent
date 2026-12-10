@@ -520,7 +520,7 @@ are public: `identify` (read-only), `resolve-profile` and the public form of `se
 Every other verb, the `session-ticket` parameters `subject` and `scope`, and purposes other than
 `interactive` are internal to Iskra (Desktop, the dashboard, the updater) and may change.
 Starting or recovering a gateway stays `iskra gateway attach --start` / `--recover`
-([below](#hermes-gateway-attach)).
+([below](#iskra-gateway-attach)).
 
 **Envelope.** One connection carries one request: one UTF-8 JSON object plus `\n` (at most
 64 KiB), then one reply line (at most 512 KiB), then the server closes. A request is
@@ -586,7 +586,7 @@ canonicalized like Python's `Path.resolve`:
   gateway started by **launchd** has its own `$TMPDIR` (`/var/folders/…/T/`), and the pointer is
   the authority. No node, or a refused connection (a crashed gateway's leftover), means try the
   next candidate. Any other failed check is a refusal: stop, do not try the next candidate.
-- **Windows:** the pipe `\\.\pipe\hermes-gateway-<sha256 of the normcased canonical home, 16 hex>`.
+- **Windows:** the pipe `\\.\pipe\iskra-gateway-<sha256 of the normcased canonical home, 16 hex>`.
   A client must verify that the pipe server runs as your SID before trusting its answer; a client
   that cannot (Node) uses `iskra gateway attach --json` on every connect.
 

@@ -105,9 +105,9 @@ Platform toolsets define the complete tool configuration for a deployment target
 | `iskra-sms` | Same as `iskra-cli`. |
 | `iskra-bluebubbles` | Same as `iskra-cli`. |
 | `iskra-webhook` | Restricted safe subset — only `web_search`, `web_extract`, `vision_analyze`, and `clarify`. Webhook-triggered runs get no terminal, file, or browser access. |
-| `hermes-gateway` | Internal gateway orchestrator toolset — union of every `iskra-<platform>` toolset; used when the gateway needs to accept any message source. |
+| `iskra-gateway` | Internal gateway orchestrator toolset — union of every `iskra-<platform>` toolset; used when the gateway needs to accept any message source. |
 
-Platforms provided by plugins get an implicit `iskra-<platform>` bundle that is not part of `hermes-gateway`. For example, `iskra-homeassistant`, `iskra-yuanbao`, `iskra-dingtalk`, `iskra-feishu`, `iskra-wecom` / `iskra-wecom-callback`, `iskra-weixin` and `iskra-qqbot` still resolve once the `homeassistant` / `yuanbao` / `dingtalk` / `feishu` / `wecom` / `weixin` / `qqbot` catalog plugin is installed (`weixin` is installed by default), but they are no longer built-in toolsets.
+Platforms provided by plugins get an implicit `iskra-<platform>` bundle that is not part of `iskra-gateway`. For example, `iskra-homeassistant`, `iskra-yuanbao`, `iskra-dingtalk`, `iskra-feishu`, `iskra-wecom` / `iskra-wecom-callback`, `iskra-weixin` and `iskra-qqbot` still resolve once the `homeassistant` / `yuanbao` / `dingtalk` / `feishu` / `wecom` / `weixin` / `qqbot` catalog plugin is installed (`weixin` is installed by default), but they are no longer built-in toolsets.
 
 ## Dynamic Toolsets
 

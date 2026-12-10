@@ -142,7 +142,7 @@ authentication; manage sign-in from the registered connection controls.
        process group, so a hung probe's grandchildren may linger on the remote
        (bash/sh remotes reap them).
      - **Iskra path (optional)** — full path to the `iskra` executable on
-       the remote (for example `/opt/hermes/bin/iskra`). Leave blank to
+       the remote (for example `/opt/iskra/bin/iskra`). Leave blank to
        auto-detect. Set it when the remote's non-interactive shell does not
        have `iskra` on its `PATH` and **Test** reports *"Iskra is not
        installed on the remote host"*; clearing the field restores

@@ -247,7 +247,7 @@ rm -rf ~/.iskra            # 可选 — 如计划重新安装则保留
 如果你将 gateway 安装为系统服务，请先停止并禁用它：
 ```bash
 iskra gateway stop
-# Linux: systemctl --user disable hermes-gateway
+# Linux: systemctl --user disable iskra-gateway
 # macOS: launchctl remove ai.iskra.gateway
 ```
 :::

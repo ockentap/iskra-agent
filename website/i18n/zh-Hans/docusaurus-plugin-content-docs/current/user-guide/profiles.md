@@ -190,8 +190,8 @@ nano ~/.iskra/profiles/assistant/.env
 ### 持久化服务
 
 ```bash
-coder gateway install         # 创建 hermes-gateway-coder systemd/launchd 服务
-assistant gateway install     # 创建 hermes-gateway-assistant 服务
+coder gateway install         # 创建 iskra-gateway-coder systemd/launchd 服务
+assistant gateway install     # 创建 iskra-gateway-assistant 服务
 ```
 
 每个 profile 拥有独立的服务名称，各自独立运行。

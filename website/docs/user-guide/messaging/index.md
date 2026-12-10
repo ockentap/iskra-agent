@@ -704,7 +704,7 @@ iskra gateway install               # Install as user service
 iskra gateway start                 # Start the service
 iskra gateway stop                  # Stop the service
 iskra gateway status                # Check status
-journalctl --user -u hermes-gateway -f  # View logs
+journalctl --user -u iskra-gateway -f  # View logs
 
 # Enable lingering (keeps running after logout)
 sudo loginctl enable-linger $USER
@@ -713,13 +713,13 @@ sudo loginctl enable-linger $USER
 sudo iskra gateway install --system
 sudo iskra gateway start --system
 sudo iskra gateway status --system
-journalctl -u hermes-gateway -f
+journalctl -u iskra-gateway -f
 ```
 
 Use the user service on laptops and dev boxes. Use the system service on VPS or headless hosts that should come back at boot without relying on systemd linger.
 
 :::danger Don't add a custom `ExecStopPost` kill drop-in
-The unit Iskra installs already shuts the gateway down cleanly with `KillMode=mixed` + `KillSignal=SIGTERM`, and uses `Restart=always` with `RestartForceExitStatus` so updates and `/restart` respawn correctly. Do **not** add a systemd drop-in such as `ExecStopPost=/bin/kill -9 $MAINPID` — `ExecStopPost` fires on *every* stop, including clean restarts, so it `SIGKILL`s the freshly spawned instance before it stabilizes and `Restart=always` immediately respawns it. The result is an infinite restart loop (and, on Telegram, a flood of restart messages). If you've added such a drop-in, remove it: `systemctl --user edit hermes-gateway` (or `sudo systemctl edit hermes-gateway` for a system service) and delete the `ExecStopPost` line, then `systemctl --user daemon-reload`.
+The unit Iskra installs already shuts the gateway down cleanly with `KillMode=mixed` + `KillSignal=SIGTERM`, and uses `Restart=always` with `RestartForceExitStatus` so updates and `/restart` respawn correctly. Do **not** add a systemd drop-in such as `ExecStopPost=/bin/kill -9 $MAINPID` — `ExecStopPost` fires on *every* stop, including clean restarts, so it `SIGKILL`s the freshly spawned instance before it stabilizes and `Restart=always` immediately respawns it. The result is an infinite restart loop (and, on Telegram, a flood of restart messages). If you've added such a drop-in, remove it: `systemctl --user edit iskra-gateway` (or `sudo systemctl edit iskra-gateway` for a system service) and delete the `ExecStopPost` line, then `systemctl --user daemon-reload`.
 :::
 
 ### Direct `systemctl restart` / `stop` exits cleanly
@@ -727,15 +727,15 @@ The unit Iskra installs already shuts the gateway down cleanly with `KillMode=mi
 The installed unit declares `ExecStop=` to record a planned-stop marker for `$MAINPID` before `SIGTERM` is delivered, so stopping or restarting the service directly is classified as intentional: the gateway drains, persists `gateway_state=stopped`, and exits `0` — the journal shows a clean stop/start with no `Failed with result exit-code` line.
 
 ```bash
-systemctl --user restart hermes-gateway   # or: sudo systemctl restart hermes-gateway
+systemctl --user restart iskra-gateway   # or: sudo systemctl restart iskra-gateway
 ```
 
 Prefer `iskra gateway restart` when in-flight agent turns matter: it asks the gateway to drain first (`SIGUSR1`, honoring the restart wait budget) and waits for the replacement, while a raw `systemctl restart` stops the current process on systemd's schedule. After updating Iskra, run `iskra gateway restart` once so the running service picks up the regenerated unit that contains the `ExecStop=` line (`iskra gateway status` warns while the installed unit is outdated).
 
-The installed unit also maps `systemctl reload hermes-gateway` to `SIGUSR1`. For Iskra, `reload` therefore means a graceful drain, process exit, and supervisor relaunch; it is **not** an in-process configuration reload. Use `iskra gateway restart` when you want the CLI to wait for and verify the replacement process.
+The installed unit also maps `systemctl reload iskra-gateway` to `SIGUSR1`. For Iskra, `reload` therefore means a graceful drain, process exit, and supervisor relaunch; it is **not** an in-process configuration reload. Use `iskra gateway restart` when you want the CLI to wait for and verify the replacement process.
 
 :::tip Headless VMs: user service + linger avoids root prompts
-A system service needs root for every restart — including the automatic gateway restart at the end of `iskra update`. When `iskra update` runs as a non-root user, it tries passwordless `sudo systemctl`; if that's unavailable, it skips the restart and prints the manual `sudo systemctl restart hermes-gateway` command (it never blocks on an interactive password prompt). The exception is this home's own system unit when its installed `ExecStart` no longer matches what this install generates: restarting it could start the previous Python against the new dependencies, so the update leaves it running and prints the root command that rewrites the unit first (`sudo env ISKRA_HOME=<home> iskra gateway restart --system`). With passwordless `sudo` the update's pre-update pause stops and restarts the unit itself, and that restart does not make this check.
+A system service needs root for every restart — including the automatic gateway restart at the end of `iskra update`. When `iskra update` runs as a non-root user, it tries passwordless `sudo systemctl`; if that's unavailable, it skips the restart and prints the manual `sudo systemctl restart iskra-gateway` command (it never blocks on an interactive password prompt). The exception is this home's own system unit when its installed `ExecStart` no longer matches what this install generates: restarting it could start the previous Python against the new dependencies, so the update leaves it running and prints the root command that rewrites the unit first (`sudo env ISKRA_HOME=<home> iskra gateway restart --system`). With passwordless `sudo` the update's pre-update pause stops and restarts the unit itself, and that restart does not make this check.
 
 For a headless VM you never log into, a **user** service with lingering enabled gives you the same start-at-boot behavior with zero root involvement:
 
@@ -744,10 +744,10 @@ iskra gateway install          # user service
 sudo loginctl enable-linger $USER   # one-time: start at boot, survive logout
 ```
 
-After that, `iskra update` can restart the gateway without any privileges. If you prefer to keep the system service, either run updates with `sudo iskra update`, or grant the service account passwordless sudo for systemctl, e.g. in `sudo visudo -f /etc/sudoers.d/hermes-gateway`:
+After that, `iskra update` can restart the gateway without any privileges. If you prefer to keep the system service, either run updates with `sudo iskra update`, or grant the service account passwordless sudo for systemctl, e.g. in `sudo visudo -f /etc/sudoers.d/iskra-gateway`:
 
 ```
-iskra ALL=(root) NOPASSWD: /usr/bin/systemctl --no-ask-password reset-failed hermes-gateway*, /usr/bin/systemctl --no-ask-password start hermes-gateway*, /usr/bin/systemctl --no-ask-password restart hermes-gateway*
+iskra ALL=(root) NOPASSWD: /usr/bin/systemctl --no-ask-password reset-failed iskra-gateway*, /usr/bin/systemctl --no-ask-password start iskra-gateway*, /usr/bin/systemctl --no-ask-password restart iskra-gateway*
 ```
 :::
 
@@ -760,7 +760,7 @@ An installed unit (or launchd plist) belongs to the `ISKRA_HOME` it pins. A gate
 :::
 
 :::info Multiple installations
-If you run multiple Iskra installations on the same machine (with different `ISKRA_HOME` directories), each gets its own systemd service name. The default `~/.iskra` uses `hermes-gateway`; other installations use `hermes-gateway-<hash>`. The `iskra gateway` commands automatically target the correct service for your current `ISKRA_HOME`.
+If you run multiple Iskra installations on the same machine (with different `ISKRA_HOME` directories), each gets its own systemd service name. The default `~/.iskra` uses `iskra-gateway`; other installations use `iskra-gateway-<hash>`. The `iskra gateway` commands automatically target the correct service for your current `ISKRA_HOME`.
 :::
 
 ### macOS (launchd)

@@ -352,7 +352,7 @@ docker run -it --rm \
 Or if you have already opened a terminal in your running container (via Docker Desktop for instance), just run:
 
 ```sh
-/opt/hermes/.venv/bin/iskra
+/opt/iskra/.venv/bin/iskra
 ```
 
 ## Persistent volumes
@@ -388,11 +388,11 @@ Detection reads `/proc/self/mountinfo` inside the container, so it works regardl
 
 ### Immutable install tree
 
-In hosted and published Docker images, `/opt/hermes` is the installed application tree. It is root-owned and read-only to the runtime `iskra` user, so agent turns, gateway sessions, dashboard actions, and normal `docker exec iskra iskra ...` commands cannot edit the core source, bundled `.venv`, `node_modules`, or TUI bundle in place.
+In hosted and published Docker images, `/opt/iskra` is the installed application tree. It is root-owned and read-only to the runtime `iskra` user, so agent turns, gateway sessions, dashboard actions, and normal `docker exec iskra iskra ...` commands cannot edit the core source, bundled `.venv`, `node_modules`, or TUI bundle in place.
 
-All mutable Iskra state belongs under `/opt/data`: config, `.env`, agents, skills, memories, sessions, logs, dashboard uploads, plugins, and other user-managed files. The image also disables runtime `.pyc` writes and Iskra lazy dependency installs into `/opt/hermes`; optional platform dependencies needed by the published image should be baked into the image or installed through a new image build.
+All mutable Iskra state belongs under `/opt/data`: config, `.env`, agents, skills, memories, sessions, logs, dashboard uploads, plugins, and other user-managed files. The image also disables runtime `.pyc` writes and Iskra lazy dependency installs into `/opt/iskra`; optional platform dependencies needed by the published image should be baked into the image or installed through a new image build.
 
-On hosted/published images, agent self-improvement is scoped to skills, memory, plugins, and config under `/opt/data`. The installed core source under `/opt/hermes` is immutable; core changes are made via PRs to the repo and shipped by updating the image, not by live-editing the running install.
+On hosted/published images, agent self-improvement is scoped to skills, memory, plugins, and config under `/opt/data`. The installed core source under `/opt/iskra` is immutable; core changes are made via PRs to the repo and shipped by updating the image, not by live-editing the running install.
 
 If an operator needs to repair or inspect files outside `/opt/data`, use a root shell intentionally. The `iskra` shim normally drops `docker exec iskra iskra ...` back to the runtime user; set `ISKRA_DOCKER_EXEC_AS_ROOT=1` for a one-off root invocation when you explicitly need root semantics.
 
@@ -655,7 +655,7 @@ docker compose up -d --build
 To verify what PortAudio sees inside the container:
 
 ```sh
-docker exec iskra /opt/hermes/.venv/bin/python -c "import sounddevice as sd; print(sd.query_devices())"
+docker exec iskra /opt/iskra/.venv/bin/python -c "import sounddevice as sd; print(sd.query_devices())"
 ```
 
 ## Resource limits
@@ -691,7 +691,7 @@ The image uses Debian 13.4 and includes:
 - The curated extras `all`, `messaging`, `otlp`, `anthropic`, `bedrock`,
   `azure-identity`, and `matrix`. This is not `--all-extras`.
 - Node.js 26 and npm from the digest-pinned Node source image.
-- PM-pinned uv, full Chromium, FFmpeg, and ripgrep in `/opt/hermes/tools`.
+- PM-pinned uv, full Chromium, FFmpeg, and ripgrep in `/opt/iskra/tools`.
 - System Git, OpenSSH, Docker CLI, and Chromium shared libraries.
 - Prebuilt TUI/dashboard assets and baked Photon sidecar dependencies.
 - s6-overlay for supervision and zombie-process cleanup.
@@ -699,7 +699,7 @@ The image uses Debian 13.4 and includes:
 Chromium is staged through PM, not `npx playwright install`. The build records
 its resolved executable in `/etc/iskra/chromium-executable-path`, which Iskra
 reads when it launches the browser.
-`PLAYWRIGHT_BROWSERS_PATH` names `/opt/hermes/tools`, outside the data mount.
+`PLAYWRIGHT_BROWSERS_PATH` names `/opt/iskra/tools`, outside the data mount.
 
 Every image, including the unsuffixed (non-`-desktop`) tags, carries the full
 Chromium build rather than Playwright's lighter headless shell: one pinned,
@@ -710,7 +710,7 @@ shell earlier images shipped.
 Opt-in backend SDKs (Edge TTS, Firecrawl, Exa, platform adapters, plugin
 dependencies) install on first use into PM dependency generations under
 `/opt/data/installs`, so they survive container recreation and image updates.
-The image's own `/opt/hermes/.venv` is never modified. On each boot the
+The image's own `/opt/iskra/.venv` is never modified. On each boot the
 container re-resolves the recorded selection against the new image's lock
 before services start. A selection the image already ships boots the image's
 own environment, and its copy on the volume is collected once it is a day old. Otherwise it
@@ -735,7 +735,7 @@ plugin lands, without a restart. The outcome of every install is in
 `security.allow_lazy_installs: false` fetches none of them.
 
 Image provenance lives at `/etc/iskra/image-provenance.json`, outside both the
-source and data mounts. The build stamp lives at `/opt/hermes/install-stamp.json`.
+source and data mounts. The build stamp lives at `/opt/iskra/install-stamp.json`.
 A local build without a supplied stamp reports an unknown revision rather than
 inventing a commit. `iskra update` refuses image-owned code changes; replace
 the image to update the application.
@@ -746,7 +746,7 @@ On the PID-1 path, `/init`:
 1. Runs `/etc/cont-init.d/01-iskra-setup` (= `docker/stage2-hook.sh`) as root: optional UID/GID remap, fixes volume ownership, seeds `.env` / `config.yaml` / `SOUL.md` on first boot, runs non-interactive config-schema migrations unless `ISKRA_SKIP_CONFIG_MIGRATION=1`, syncs bundled skills.
 2. Runs `/etc/cont-init.d/02-reconcile-profiles` (= `iskra_cli.container_boot`): walks `$ISKRA_HOME/profiles/<name>/`, recreates the per-agent gateway s6 service slot under `/run/iskra-service/gateway-<profile>/`, and auto-starts only those whose recorded run intent is `running` (see [Per-agent gateway supervision](#per-profile-gateway-supervision)).
 3. Starts the static `main-iskra` and `dashboard` s6-rc services.
-4. Exec's the container's CMD as the main program (`/opt/hermes/docker/main-wrapper.sh`), which routes the arguments the user passed to `docker run`:
+4. Exec's the container's CMD as the main program (`/opt/iskra/docker/main-wrapper.sh`), which routes the arguments the user passed to `docker run`:
    - no args → `iskra` (the default)
    - first arg is an executable on PATH (e.g. `sleep`, `bash`) → exec it directly
    - anything else → `iskra <args>` (subcommand passthrough)
@@ -770,7 +770,7 @@ services:
   iskra-dashboard:
     image: nousresearch/iskra-agent:latest
     init: true                                      # docker-init becomes PID 1 and reaps orphans
-    entrypoint: ["/opt/hermes/.venv/bin/iskra"]
+    entrypoint: ["/opt/iskra/.venv/bin/iskra"]
     command: ["dashboard", "--host", "0.0.0.0", "--port", "9119", "--no-open", "--skip-build"]
 ```
 
@@ -779,7 +779,7 @@ services:
 
 ### `docker exec` automatically drops to the `iskra` user
 
-`docker exec iskra <cmd>` defaults to running as root inside the container, but the image ships a thin shim at `/opt/hermes/bin/iskra` (earliest on PATH) that detects root callers and transparently re-execs through `s6-setuidgid iskra`. So `docker exec iskra iskra login`, `docker exec iskra iskra profile create …`, `docker exec iskra iskra setup`, etc. all write files owned by UID 10000 — i.e. readable by the supervised gateway — with no extra `--user` flag needed. Non-root callers (the supervised processes themselves, `docker exec --user iskra`, kanban subagents inside the container) hit a short-circuit that exec's the venv binary directly, so there's no overhead on the hot paths.
+`docker exec iskra <cmd>` defaults to running as root inside the container, but the image ships a thin shim at `/opt/iskra/bin/iskra` (earliest on PATH) that detects root callers and transparently re-execs through `s6-setuidgid iskra`. So `docker exec iskra iskra login`, `docker exec iskra iskra profile create …`, `docker exec iskra iskra setup`, etc. all write files owned by UID 10000 — i.e. readable by the supervised gateway — with no extra `--user` flag needed. Non-root callers (the supervised processes themselves, `docker exec --user iskra`, kanban subagents inside the container) hit a short-circuit that exec's the venv binary directly, so there's no overhead on the hot paths.
 
 If you specifically need a `docker exec` that retains root semantics (diagnostic sessions, inspecting root-only state, files outside `/opt/data` that root happens to own), opt out per invocation:
 
@@ -1088,12 +1088,12 @@ Outside a container Iskra locks `ISKRA_HOME` (and its `cron/`, `sessions/`, `log
 
 ### "Permission denied" on every `docker exec` (install dir locked to 0700)
 
-Images built before late August 2026 had a bug where writing a credential file directly under `/opt/hermes` restricted that directory to `0700`, locking the `iskra` user (UID 10000) out of the install tree. Every new `docker exec` then fails with `Permission denied`.
+Images built before late August 2026 had a bug where writing a credential file directly under `/opt/iskra` restricted that directory to `0700`, locking the `iskra` user (UID 10000) out of the install tree. Every new `docker exec` then fails with `Permission denied`.
 
 Pulling a newer image and recreating the container fixes it permanently (the install dir ships as `0755` and current releases no longer restrict it). If you need to recover a running container in place without recreating it:
 
 ```sh
-docker exec -u root iskra chmod 0755 /opt/hermes
+docker exec -u root iskra chmod 0755 /opt/iskra
 ```
 
 ### Zombie (`<defunct>`) processes piling up under PID 1

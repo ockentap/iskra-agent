@@ -337,7 +337,7 @@ Nix 用户最常见自定义需求的快速参考：
 | 为 Agent 提供额外工具 | `extraPackages` | `[ pkgs.pandoc pkgs.imagemagick ]` |
 | 使用自定义基础镜像 | `container.image` | `"ubuntu:24.04"` |
 | 覆盖 iskra 包 | `package` | `inputs.iskra-agent.packages.${system}.default.override { ... }` |
-| 更改状态目录 | `stateDir` | `"/opt/hermes"` |
+| 更改状态目录 | `stateDir` | `"/opt/iskra"` |
 | 设置 Agent 的工作目录 | `workingDirectory` | `"/home/user/projects"` |
 
 ---

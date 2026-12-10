@@ -59,7 +59,7 @@ Dashboard 终端使用 `pywinpty`/ConPTY，不再是尚未实现的 POSIX-only �
 | POSIX 源码脚本 | `~/.iskra/iskra-agent/` | `~/.local/bin/iskra` 包装器 | `~/.iskra/` |
 | Windows 源码脚本 | `%LOCALAPPDATA%\iskra\iskra-agent\` | `%LOCALAPPDATA%\iskra\bin\` | `%LOCALAPPDATA%\iskra\` |
 | 桌面软件包 | 应用包内部 | 包内启动器；Windows 执行别名 | 平台默认数据目录 |
-| Docker | `/opt/hermes/` | 镜像入口和 `iskra` | 挂载的 `/opt/data/` |
+| Docker | `/opt/iskra/` | 镜像入口和 `iskra` | 挂载的 `/opt/data/` |
 | Termux APT | `$PREFIX/lib/iskra-agent/` | `$PREFIX/bin/` 符号链接 | `~/.iskra/` |
 
 `ISKRA_HOME` 选择数据目录。POSIX 的 `--dir` 单独选择源码目录。

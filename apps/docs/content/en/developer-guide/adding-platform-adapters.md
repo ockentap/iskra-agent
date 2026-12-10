@@ -867,7 +867,7 @@ Six touchpoints:
 ### 8. Toolsets
 
 1. **`toolsets.py`** — Add `"iskra-newplat"` toolset definition with `_ISKRA_CORE_TOOLS`
-2. **`toolsets.py`** — Add `"iskra-newplat"` to the `"hermes-gateway"` includes list
+2. **`toolsets.py`** — Add `"iskra-newplat"` to the `"iskra-gateway"` includes list
 
 ### 9. Optional: Platform Hints
 

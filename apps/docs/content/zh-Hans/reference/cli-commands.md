@@ -230,7 +230,7 @@ iskra gateway <subcommand>
 | `--no-supervise` | 在 `run` 时：在 s6-overlay Docker 镜像内部，跳过 s6 自动监管，退回到 pre-s6 前台语义——gateway 作为容器主进程运行，无自动重启。在 s6 镜像之外为空操作。等同于设置 `ISKRA_GATEWAY_NO_SUPERVISE=1`。 |
 
 :::tip[WSL 用户]
-使用 `iskra gateway run` 而非 `iskra gateway start`——WSL 的 systemd 支持不稳定。用 tmux 包裹以保持持久运行：`tmux new -s iskra 'iskra gateway run'`。详见 [WSL FAQ](./faq.md#wsl网关持续断开连接或-hermes-gateway-start-失败)。
+使用 `iskra gateway run` 而非 `iskra gateway start`——WSL 的 systemd 支持不稳定。用 tmux 包裹以保持持久运行：`tmux new -s iskra 'iskra gateway run'`。详见 [WSL FAQ](./faq.md#wsl网关持续断开连接或-iskra-gateway-start-失败)。
 :::
 
 ## `iskra lsp`
@@ -1254,7 +1254,7 @@ iskra update [--check] [--backup] [--restart-gateway]
 附加行为：
 
 - **配对数据快照。** 即使 `--backup` 关闭，`iskra update` 也会在 `git pull` 前对 `~/.iskra/pairing/` 和 Feishu 评论规则进行轻量快照。如果拉取覆盖了你正在编辑的文件，可以用 `iskra backup restore --state pre-update` 回滚。
-- **旧版 `iskra.service` 警告。** 如果 Iskra 检测到预重命名的 `iskra.service` systemd 单元（而非当前的 `hermes-gateway.service`），会打印一次性迁移提示，帮助你避免循环重启问题。
+- **旧版 `iskra.service` 警告。** 如果 Iskra 检测到预重命名的 `iskra.service` systemd 单元（而非当前的 `iskra-gateway.service`），会打印一次性迁移提示，帮助你避免循环重启问题。
 - **退出码。** 成功时为 `0`，拉取/安装/安装后错误时为 `1`，阻止 `git pull` 的意外工作树变更时为 `2`。
 
 ## 维护命令

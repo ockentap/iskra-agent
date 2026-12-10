@@ -202,7 +202,7 @@ For an admitted source checkout, `iskra update` runs these phases:
 
 On Linux and macOS, `iskra update` stops every gateway running from this install right before it first changes the checkout, and starts exactly that set again on the new code once the dependencies are prepared (before the web UI, TUI and Desktop builds, which can take minutes). Your bots are offline for that window: typically the git update plus the dependency sync. Before this, a gateway kept running old code while git rewrote the files under it, and any module it imported lazily in that window came from the new code.
 
-- The update prints one line naming what it paused (`⏸ Paused for the update: hermes-gateway.service`) and one when it is back (`▶ Restarted paused gateway(s): …`).
+- The update prints one line naming what it paused (`⏸ Paused for the update: iskra-gateway.service`) and one when it is back (`▶ Restarted paused gateway(s): …`).
 - systemd units and launchd agents are stopped and started through systemd/launchd, so the service manager cannot restart them on old code mid-update. A gateway you started by hand (`iskra gateway run`) is drained and then started again in the background from the same command line and Iskra home; its output goes to `logs/gateway-update-resume.log` in that home instead of your terminal.
 - `/update` from chat survives the pause: when the update runs inside the gateway's own systemd unit, it first moves itself into a scope of its own. A prompt asked while the gateways are paused takes its default immediately, because no gateway can relay it.
 - The paused set is recorded in the Iskra home before the first stop. If the update is killed, the next `iskra` command (or `iskra update`) starts exactly those gateways again. A failed update that never changed the checkout restarts them on the old code. If the dependency sync fails after the checkout moved, they restart on the new code with the previous dependencies (the ones a `iskra` command runs on while its sync keeps failing), and the update says so before restarting them. They stay on those dependencies until they restart, even after a later `iskra update` finishes the sync: run `iskra update` again, then `iskra gateway restart`.
@@ -269,7 +269,7 @@ Sessions and messages created after the update are not in that snapshot.
 The restart happens when the gateway is idle: the running gateway keeps serving normally (new turns, background-process notices and background-subagent completions all still run) and exits at the first moment no work is in flight (chat turns, cron jobs, API runs, background subagents, notify-watched background processes). Live work is never interrupted on a timer: every `agent.restart_after_turn_timeout` seconds (30 minutes by default) the gateway logs a warning naming what it is still waiting on and keeps waiting; only a forced restart stops it. While that wait is in progress the updater prints, every 30 seconds, what the gateway is still holding for — for example:
 
 ```
-  → hermes-gateway: draining (up to 1875s)...
+  → iskra-gateway: draining (up to 1875s)...
   ⏳ still waiting for idle — 1560s left of this wait (live work is never interrupted; past it the gateway keeps its restart pending)
      waiting on 1 active work unit(s):
        • cron job 6ba19dab68df (nightly-scout) in external worker pid 573597, running 6m40s
@@ -741,7 +741,7 @@ rm -rf ~/.iskra            # Optional — keep if you plan to reinstall
 If you installed the gateway as a system service, stop and disable it first:
 ```bash
 iskra gateway stop
-# Linux: systemctl --user disable hermes-gateway
+# Linux: systemctl --user disable iskra-gateway
 # macOS: launchctl remove ai.iskra.gateway
 ```
 :::

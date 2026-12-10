@@ -375,7 +375,7 @@ iskra gateway install               # 安装为用户服务
 iskra gateway start                 # 启动服务
 iskra gateway stop                  # 停止服务
 iskra gateway status                # 检查状态
-journalctl --user -u hermes-gateway -f  # 查看日志
+journalctl --user -u iskra-gateway -f  # 查看日志
 
 # 启用 lingering（注销后保持运行）
 sudo loginctl enable-linger $USER
@@ -384,7 +384,7 @@ sudo loginctl enable-linger $USER
 sudo iskra gateway install --system
 sudo iskra gateway start --system
 sudo iskra gateway status --system
-journalctl -u hermes-gateway -f
+journalctl -u iskra-gateway -f
 ```
 
 笔记本和开发机使用用户服务。VPS 或无头主机（需要开机自动启动而不依赖 systemd linger）使用系统服务。
@@ -392,7 +392,7 @@ journalctl -u hermes-gateway -f
 除非你确实有此需要，否则避免同时安装用户和系统网关单元。Iskra 检测到两者同时存在时会发出警告，因为 start/stop/status 行为会变得不明确。
 
 :::info[多个安装]
-如果你在同一台机器上运行多个 Iskra 安装（使用不同的 `ISKRA_HOME` 目录），每个安装都有自己的 systemd 服务名称。默认的 `~/.iskra` 使用 `hermes-gateway`；其他安装使用 `hermes-gateway-<hash>`。`iskra gateway` 命令会自动针对当前 `ISKRA_HOME` 对应的正确服务。
+如果你在同一台机器上运行多个 Iskra 安装（使用不同的 `ISKRA_HOME` 目录），每个安装都有自己的 systemd 服务名称。默认的 `~/.iskra` 使用 `iskra-gateway`；其他安装使用 `iskra-gateway-<hash>`。`iskra gateway` 命令会自动针对当前 `ISKRA_HOME` 对应的正确服务。
 :::
 
 ### macOS（launchd）

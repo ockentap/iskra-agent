@@ -28,7 +28,7 @@ be online at the same time. Common reasons:
 
 Every profile already gets its own per-platform supervisor entry: a LaunchAgent
 (`ai.iskra.gateway-<name>.plist`), a systemd user service
-(`hermes-gateway-<name>.service`), a systemd **system** service when installed with
+(`iskra-gateway-<name>.service`), a systemd **system** service when installed with
 `sudo iskra gateway install --system` (runs as the invoking user via `User=`), a
 Windows Scheduled Task, or an s6/Docker service — and the Desktop app spawns its own
 per-profile `iskra serve` backend. This guide adds the patterns for managing them
@@ -85,7 +85,7 @@ stop or restart just their own bots without stopping the host:
   profile's standalone gateway (an unmigrated per-profile fleet) it never serves
   this profile, so `--replace` starts beside it exactly as a plain `run` does,
   instead of refusing and respawn-storming under the supervisor. An older Iskra
-  wrote a systemd drop-in (`hermes-gateway.service.d/20-replace.conf`) that
+  wrote a systemd drop-in (`iskra-gateway.service.d/20-replace.conf`) that
   forced `--replace` onto the unit; `iskra update` / `iskra gateway restart`
   now remove that file. `iskra gateway run --force` starts a separate gateway
   without asking the host process at all (the escape hatch when it is wedged or
@@ -997,7 +997,7 @@ own message, the turn's topic or thread is used.
 
 The CLI ships with single-profile lifecycle commands. To act across every
 profile, wrap them in a shell loop. Put the snippet below in
-`~/.local/bin/hermes-gateways` and `chmod +x` it:
+`~/.local/bin/iskra-gateways` and `chmod +x` it:
 
 ```sh
 #!/bin/sh
@@ -1007,7 +1007,7 @@ set -eu
 profiles="default coder personal-bot research"
 
 usage() {
-  echo "Usage: hermes-gateways {start|stop|restart|status|list}"
+  echo "Usage: iskra-gateways {start|stop|restart|status|list}"
 }
 
 run_for_profile() {
@@ -1041,11 +1041,11 @@ esac
 Then:
 
 ```bash
-hermes-gateways start      # start every configured profile
-hermes-gateways stop       # stop every configured profile
-hermes-gateways restart    # restart all
-hermes-gateways status     # status across all
-hermes-gateways list       # delegates to `iskra gateway list`
+iskra-gateways start      # start every configured profile
+iskra-gateways stop       # stop every configured profile
+iskra-gateways restart    # restart all
+iskra-gateways status     # status across all
+iskra-gateways list       # delegates to `iskra gateway list`
 ```
 
 :::tip
@@ -1079,10 +1079,10 @@ never clash:
 | Platform | Path                                                              |
 | -------- | ----------------------------------------------------------------- |
 | macOS    | `~/Library/LaunchAgents/ai.iskra.gateway-<profile>.plist`        |
-| Linux    | `~/.config/systemd/user/hermes-gateway-<profile>.service`         |
+| Linux    | `~/.config/systemd/user/iskra-gateway-<profile>.service`         |
 
 The default profile keeps the historical names: `ai.iskra.gateway.plist` /
-`hermes-gateway.service`.
+`iskra-gateway.service`.
 
 ## Viewing logs
 
@@ -1116,9 +1116,9 @@ iskra logs --help              # filters, levels, JSON output
 
 ```bash
 iskra profile list             # profiles + model + gateway state
-hermes-gateways status          # full status across every profile
+iskra-gateways status          # full status across every profile
 launchctl list | grep iskra    # macOS — PIDs and labels
-systemctl --user list-units 'hermes-gateway-*'   # Linux — units
+systemctl --user list-units 'iskra-gateway-*'   # Linux — units
 ```
 
 ## Editing configuration
@@ -1146,7 +1146,7 @@ After editing `.env` or `config.yaml`, restart the affected gateway:
 ```bash
 coder gateway restart
 # or, for everything:
-hermes-gateways restart
+iskra-gateways restart
 ```
 
 ## Keeping the host awake
@@ -1200,7 +1200,7 @@ sudo loginctl enable-linger "$USER"
 ```
 
 After enabling lingering, your systemd user units (including
-`hermes-gateway-<profile>.service`) continue running across SSH disconnects
+`iskra-gateway-<profile>.service`) continue running across SSH disconnects
 and reboots.
 
 ## Token-conflict safety
@@ -1284,7 +1284,7 @@ A standalone secondary behind any of these boundaries stops the automatic path:
 | different service manager or scope | default on user systemd, a secondary on **system** systemd (or launchd), or the default detached with a service-managed secondary |
 | more than one installed unit on a profile | a user **and** a system unit for the same profile (the explicit command removes both) |
 | different UNIX user | a system unit with its own `User=`, or a live gateway owned by another uid; a system unit whose `User=` this host cannot resolve — on the secondary **or** on the default — counts as unknown, never as "same user" |
-| `ISKRA_HOME` outside `<default home>/profiles/` | a unit pinning `ISKRA_HOME=/opt/hermes/profiles/emma` |
+| `ISKRA_HOME` outside `<default home>/profiles/` | a unit pinning `ISKRA_HOME=/opt/iskra/profiles/emma` |
 
 In that case `iskra update` prints the boundary it found plus
 `iskra gateway migrate --multiplex`, and changes nothing — no unit is removed
@@ -1415,7 +1415,7 @@ every profile:
 
 ```bash
 iskra update
-hermes-gateways restart
+iskra-gateways restart
 ```
 
 Running gateways are restarted by the update itself; on an install that still
@@ -1457,7 +1457,7 @@ launchctl unload ~/Library/LaunchAgents/ai.iskra.gateway-<profile>.plist
 launchctl load   ~/Library/LaunchAgents/ai.iskra.gateway-<profile>.plist
 
 # Linux
-systemctl --user restart hermes-gateway-<profile>.service
+systemctl --user restart iskra-gateway-<profile>.service
 ```
 
 ### Health check

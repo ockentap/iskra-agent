@@ -41,13 +41,13 @@ it guards. `plan → snapshot → apply → restart-per-kind → verify → repo
   rebuild decision also trusts the build stamp under ISKRA_HOME, so an install that already lost
   its artifacts in an earlier update is rebuilt instead of "forgotten" (#90495).
 - **Restart-per-kind**: systemd and launchd restarts are FLEET-WIDE within the updating install (every
-  `hermes-gateway*` unit / `ai.iskra.gateway*` LaunchAgent whose home is the updating root or one of its
+  `iskra-gateway*` unit / `ai.iskra.gateway*` LaunchAgent whose home is the updating root or one of its
   `profiles/<name>`), drain-first (SIGUSR1), with per-unit/per-label failure isolation. Restarting only the
   invoking agent's service leaves siblings on stale `sys.modules` until they crash — the largest dupe-PR
   cluster in the repo's history came from that bug. The fleet is bounded by HOME, not by namespace:
   `iskra_cli/update_fleet_scope.py` judges every unit/label/process by the home it actually runs on
   (live environ, unit `Environment=`, plist `ISKRA_HOME`), and a runtime of another `ISKRA_HOME` on the
-  same account — a sibling install, the real `hermes-gateway.service` seen from a scratch home — is named and
+  same account — a sibling install, the real `iskra-gateway.service` seen from a scratch home — is named and
   left alone, never restarted (#93349).
 - **Verify**: gateways stamp `code_sha`/`code_version` into `gateway_state.json` on every
   runtime-status write (`gateway/status.py`); the updater compares each live gateway against the

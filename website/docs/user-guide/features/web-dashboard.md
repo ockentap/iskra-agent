@@ -625,7 +625,7 @@ backend:
 
 - **A legacy `iskra.service`** (a user unit from a pre-rename install that serves this home) is replaced by
   the gateway service. Its own `Environment=` and `EnvironmentFile=` lines are kept in a mode-600
-  `hermes-gateway.service.d/iskra-legacy-environment.conf` drop-in (without the ones the gateway unit sets
+  `iskra-gateway.service.d/iskra-legacy-environment.conf` drop-in (without the ones the gateway unit sets
   itself: `HOME`, `PATH`, `ISKRA_HOME`, ...), and a private copy of its unit file is kept in
   `backend_migration/`. Bot tokens and pairings live in the home, so no messaging platform signs in again. A
   rollback or `--restore` removes the drop-in and puts the unit back, enabled and running as it was.

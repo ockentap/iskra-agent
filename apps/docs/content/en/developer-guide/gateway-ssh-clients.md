@@ -11,7 +11,7 @@ would. Two commands on the host give it everything it needs:
 
 | Command | Gives the client |
 |---------|------------------|
-| [`iskra gateway attach --json`](./gateway-internals.md#hermes-gateway-attach) | The gateway's loopback endpoint and one single-use WebSocket ticket. With `--start` it starts a gateway when none is running. |
+| [`iskra gateway attach --json`](./gateway-internals.md#iskra-gateway-attach) | The gateway's loopback endpoint and one single-use WebSocket ticket. With `--start` it starts a gateway when none is running. |
 | `iskra gateway tickets --probe --json` | Whether this host has the `tickets` command, which ticket purposes it mints, and whether this login is a Windows service session. |
 | `iskra gateway tickets --serve --json` | Single-use tickets over one long-lived SSH channel: one per HTTP request, and (on a host that lists `interactive`) the WebSocket's ticket for every agent. |
 
@@ -183,7 +183,7 @@ a client must not log them either.
    this way exits after about 10 idle minutes. Allow a long first timeout: a first run after an
    update can take most of a minute.
 4. **Forward the returned loopback port** over SSH and dial the WebSocket, as in
-   [`iskra gateway attach`](./gateway-internals.md#hermes-gateway-attach). When the probe's
+   [`iskra gateway attach`](./gateway-internals.md#iskra-gateway-attach). When the probe's
    `purposes` list `interactive`, dial with an `interactive` ticket from your `--serve` channel
    ([The WebSocket ticket](#the-websocket-ticket)), so the one socket serves every agent;
    otherwise dial with the ticket `attach` returned, which serves the agent `attach` ran in.
