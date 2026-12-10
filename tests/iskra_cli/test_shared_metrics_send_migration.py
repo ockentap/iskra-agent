@@ -14,6 +14,9 @@ import sqlite3
 import pytest
 
 from iskra_cli.observability.shared_metrics import SharedMetricsStore
+from iskra_cli.observability.shared_metrics_fields import compression_fields
+
+RESOURCE = {"architecture": "x86_64", "iskra_version": "test", "install_method": "git", "os_family": "linux"}
 
 SEND_COLUMNS = {
     "sent_at",
@@ -112,7 +115,7 @@ class TestUpgradeFromPreSendDatabase:
                 CREATE TABLE counter_aggregates (
                     period_start TEXT NOT NULL,
                     metric_name TEXT NOT NULL,
-                    iskra_version TEXT NOT NULL,
+                    hermes_version TEXT NOT NULL,
                     os_family TEXT NOT NULL,
                     architecture TEXT NOT NULL,
                     install_method TEXT NOT NULL,
@@ -120,7 +123,7 @@ class TestUpgradeFromPreSendDatabase:
                     value INTEGER NOT NULL,
                     packaged_value INTEGER NOT NULL,
                     PRIMARY KEY (
-                        period_start, metric_name, iskra_version, os_family,
+                        period_start, metric_name, hermes_version, os_family,
                         architecture, install_method, dimensions_json
                     )
                 )
@@ -179,6 +182,27 @@ class TestUpgradeFromPreSendDatabase:
             database_path=legacy_db, outbox_directory=tmp_path / "outbox"
         )
         assert _schema_version(legacy_db) == "2"
+
+    def test_legacy_version_column_is_renamed(self, legacy_db, tmp_path):
+        """Pre-rename DBs name the column hermes_version; the store rewrites it."""
+        store = SharedMetricsStore(
+            database_path=legacy_db, outbox_directory=tmp_path / "outbox"
+        )
+        # The store must be able to write counters against the migrated schema.
+        store.record_counter(
+            "iskra.compression.count",
+            compression_fields(
+                trigger="auto", outcome="success", tokens_before=80_000,
+                context_length=100_000, failure_class="summary_generation_failed",
+            ),
+            RESOURCE,
+        )
+        connection = sqlite3.connect(legacy_db)
+        try:
+            columns = [r[1] for r in connection.execute("PRAGMA table_info(counter_aggregates)")]
+            assert "iskra_version" in columns and "hermes_version" not in columns
+        finally:
+            connection.close()
 
     def test_migration_is_idempotent(self, legacy_db, tmp_path):
         for _ in range(3):

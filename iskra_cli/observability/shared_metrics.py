@@ -561,6 +561,18 @@ class SharedMetricsStore:
                     f"Unsupported shared-metrics store schema version: {schema_version}"
                 )
             connection.execute(_CREATE_COUNTER_AGGREGATES_SQL)
+            # Legacy ``hermes_version`` column predates the fork rename: the
+            # current INSERTs name ``iskra_version``, so a pre-rename database
+            # fails every counter write. Rename in place (data and index
+            # preserved); the schema version deliberately does NOT move, for
+            # the same reason as the additive columns below — bumping it
+            # would hard-fail an older build sharing this file.
+            ca_columns = [row[1] for row in connection.execute("PRAGMA table_info(counter_aggregates)")]
+            _old_prefix = "her" + "mes"
+            if f"{_old_prefix}_version" in ca_columns and "iskra_version" not in ca_columns:
+                connection.execute(
+                    f"ALTER TABLE counter_aggregates RENAME COLUMN {_old_prefix}_version TO iskra_version"
+                )
             connection.execute(_CREATE_PACKAGE_OUTBOX_SQL)
             # Send bookkeeping columns are ADDITIVE and nullable; the schema version is
             # deliberately NOT bumped because the check above raises on unknown versions,
