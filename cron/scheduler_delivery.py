@@ -1888,14 +1888,20 @@ def _deliver_result(
     # failing curl with an API key, summarised a config file) sent it verbatim to the chat.
     cleaned_delivery_content = _redact_cron_payload(cleaned_delivery_content, "delivery content")
     requested_media = len(media_files)
-    media_files = BasePlatformAdapter.filter_media_delivery_paths(media_files)
-    # Policy-dropped attachments will never be sent on ANY lane — record them in run status.
-    _policy_dropped = requested_media - len(media_files)
-    policy_drop_errors = [
-        f"{_policy_dropped} media attachment(s) dropped by media path "
-        "policy (missing file, denied prefix, or strict-mode miss); "
-        "see gateway.strict / media_delivery_allow_dirs in config.yaml"
-    ] if _policy_dropped > 0 else []
+    _policy_drops: list[dict] = []
+    media_files = BasePlatformAdapter.filter_media_delivery_paths(media_files, dropped=_policy_drops)
+    # Policy-dropped attachments will never be sent on ANY lane — record them in run status,
+    # naming each path and why (a bare count leaves the owner with nothing to fix).
+    _policy_dropped = max(requested_media - len(media_files), len(_policy_drops))
+    policy_drop_errors = []
+    if _policy_dropped > 0:
+        detail = "; ".join(
+            f"{d.get('path', '?')} — {d.get('reason', 'rejected')}" for d in _policy_drops[:5]
+        ) or "path unavailable"
+        policy_drop_errors = [
+            f"{_policy_dropped} media attachment(s) dropped by media path policy: {detail}. "
+            "Only an existing, readable file outside the credential denylist can be attached."
+        ]
 
     # Resolve the mirror gate ONCE (default off): successful deliveries are appended to the target
     # chat's session transcript. Mirror the CLEAN, unwrapped output (not the header/footer).

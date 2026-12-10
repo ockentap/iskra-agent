@@ -1063,6 +1063,20 @@ def validate_media_delivery_path(path: str, session_key: str = "") -> Optional[s
     return None
 
 
+def describe_media_delivery_drop(path: str, session_key: str = "") -> Optional[str]:
+    """Why ``path`` will not go out as a native attachment, or None when it will.
+
+    Kept next to the validator so a rejection reason has one source of truth: callers that
+    report drops must not guess from a count.
+    """
+    if validate_media_delivery_path(path, session_key=session_key):
+        return None
+    if not _existing_regular_file(path):
+        closest = _closest_same_name_file(path)
+        return "not found on this host" + (f" (closest: {_log_safe_path(closest)})" if closest else "")
+    return "denied by the delivery policy"
+
+
 def _validated_delivery_path(raw_path, session_key: str, label: str,
                              dropped: Optional[list[dict]] = None) -> Optional[str]:
     """``validate_media_delivery_path`` plus the shared "Skipping unsafe ..." warning. A path the
@@ -1076,8 +1090,9 @@ def _validated_delivery_path(raw_path, session_key: str, label: str,
         safe_path = fetch_remote_media(raw)
     if not safe_path:
         # Say WHY: a path that does not exist on the host is the common case (a model hallucinated or
-        # a sandbox path failed to translate) and is not a security rejection.
-        reason = "not found on this host" if not _existing_regular_file(raw) else "denied by the delivery policy"
+        # a sandbox path failed to translate) and is not a security rejection. The reason names the
+        # single same-named file found nearby, if any, so a typo'd directory is diagnosable.
+        reason = describe_media_delivery_drop(raw, session_key=session_key) or "denied by the delivery policy"
         logger.warning("Skipping %s (%s): %s", label, reason, _log_safe_path(raw))
         if dropped is not None:
             dropped.append({"path": raw, "reason": reason})
@@ -1089,6 +1104,43 @@ def _existing_regular_file(raw: str) -> bool:
         return Path(os.path.expanduser(raw)).is_file()
     except (OSError, RuntimeError, ValueError):
         return False
+
+
+def _closest_same_name_file(raw: str, max_depth: int = 3,
+                            max_entries: int = 20000) -> Optional[str]:
+    """Advisory hint for a MEDIA path whose directory component is wrong: the single regular
+    file with the same basename under the nearest existing ancestor (depth-bounded). Reported
+    in the drop reason only — never delivered, because a guess must not ship a document."""
+    try:
+        candidate = Path(os.path.expanduser(raw))
+    except (OSError, RuntimeError, ValueError):
+        return None
+    if not candidate.is_absolute():
+        return None
+    base = next((d for d in (candidate, *candidate.parents) if d.is_dir()), None)
+    if base is None:
+        return None
+    hits: list[Path] = []
+    scanned = 0
+    stack: list[tuple[Path, int]] = [(base, 0)]
+    while stack and scanned < max_entries:
+        directory, depth = stack.pop()
+        try:
+            entries = list(directory.iterdir())
+        except OSError:
+            continue
+        scanned += len(entries)
+        for entry in entries:
+            try:
+                if entry.is_symlink():
+                    continue
+                if entry.name == candidate.name and entry.is_file():
+                    hits.append(entry)
+                elif depth < max_depth and entry.is_dir():
+                    stack.append((entry, depth + 1))
+            except OSError:
+                continue
+    return str(hits[0]) if len(hits) == 1 else None
 
 
 SUPPORTED_DOCUMENT_TYPES = {

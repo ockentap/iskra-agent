@@ -1540,6 +1540,34 @@ class TestMediaDeliveryDiagnosability:
         ])
         assert out == [(str(good.resolve()), False)]
 
+    def test_drop_is_reported_with_reason_and_closest_match(self, tmp_path):
+        """A typo'd directory component must name the real file, not just "missing"."""
+        real = tmp_path / "packs" / "run-1" / "letter.pdf"
+        real.parent.mkdir(parents=True)
+        real.write_bytes(b"%PDF-1.4")
+        typo = tmp_path / "pack" / "run-1" / "letter.pdf"
+        drops: list = []
+        with patch.dict(os.environ, {"ISKRA_MEDIA_DELIVERY_STRICT": "0"}):
+            kept = BasePlatformAdapter.filter_media_delivery_paths(
+                [(str(typo), False)], dropped=drops)
+        assert kept == []
+        assert len(drops) == 1
+        assert drops[0]["path"] == str(typo)
+        assert "not found on this host" in drops[0]["reason"]
+        assert f"closest: {real.resolve()}" in drops[0]["reason"]
+
+    def test_drop_reason_omits_closest_when_basename_is_ambiguous(self, tmp_path):
+        """Two same-named candidates under the ancestor: no guess is reported."""
+        for sub in ("a", "b"):
+            p = tmp_path / sub / "same.pdf"
+            p.parent.mkdir()
+            p.write_bytes(b"%PDF-1.4")
+        drops: list = []
+        with patch.dict(os.environ, {"ISKRA_MEDIA_DELIVERY_STRICT": "0"}):
+            BasePlatformAdapter.filter_media_delivery_paths(
+                [(str(tmp_path / "c" / "same.pdf"), False)], dropped=drops)
+        assert drops and "closest:" not in drops[0]["reason"]
+
 
 # ---------------------------------------------------------------------------
 # Media-send fallback must not leak host filesystem paths into chat
