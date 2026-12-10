@@ -25,6 +25,7 @@ from urllib import error as urlerror
 from urllib import request as urlrequest
 
 from agent.deadline import poll_until
+from iskra_headers import dual
 from agent.shell_hooks import (
     _TOOL_EVENTS as _TOOL_SCOPED_EVENTS,
     _ToolMatcherMixin,
@@ -259,13 +260,13 @@ def _serialize_payload(event: str, kwargs: dict[str, Any], delivery_id: str) -> 
 
 
 def _build_delivery(event: str, target: WebhookTarget, body: bytes, delivery_id: str) -> dict[str, Any]:
-    headers = {
+    headers = dual({
+        "X-Iskra-Event": event, "X-Iskra-Delivery": delivery_id,
         "Content-Type": "application/json", "User-Agent": "Iskra-Agent-Outbound-Webhook",
-        "X-Hermes-Event": event, "X-Hermes-Delivery": delivery_id,
-    }
+    })
     if target.secret:
         digest = hmac.new(target.secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
-        headers["X-Hermes-Signature-256"] = f"sha256={digest}"
+        headers.update(dual({"X-Iskra-Signature-256": f"sha256={digest}"}))
     return {"url": target.url, "label": target.label, "event": event, "body": body, "headers": headers, "timeout": target.timeout}
 
 

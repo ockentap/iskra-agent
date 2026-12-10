@@ -33,6 +33,7 @@ from gateway.platforms import api_server_drain
 from gateway.platforms.api_server_room_grants import _json_error, _room_grant_error_response, room_run_claims
 from gateway.turn_executor import _UnboundedThreadExecutor
 from gateway.platforms.api_server_run_idempotency import TERMINAL_STATUSES
+from iskra_headers import dual
 from persistence import AuthorityRefusal
 
 
@@ -588,9 +589,9 @@ def _accepted_response(run_id: str, status: str, gateway_session_key, *, replaye
     """202 admission response; replays are flagged via ``Idempotency-Replayed``."""
     headers = {"Idempotency-Replayed": "true"} if replayed else {}
     if gateway_session_key:
-        headers["X-Hermes-Session-Key"] = gateway_session_key
+        headers["X-Iskra-Session-Key"] = gateway_session_key
     return web.json_response(
-        {"run_id": run_id, "status": status, "replayed": replayed}, status=202, headers=headers)
+        {"run_id": run_id, "status": status, "replayed": replayed}, status=202, headers=dual(headers))
 
 
 def _replay_or_conflict(self, request, outcome, record, gateway_session_key, _openai_error) -> web.Response:

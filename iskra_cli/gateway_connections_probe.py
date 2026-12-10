@@ -18,6 +18,7 @@ from starlette.concurrency import run_in_threadpool
 from iskra_cli import gateway_connections as store
 from iskra_cli import gateway_connections_reach as reach
 from iskra_cli.cloud_agents import sync
+from iskra_headers import dual
 
 _TIMEOUT_S = 8.0
 
@@ -31,7 +32,7 @@ def _credential_headers(connection_id: str) -> tuple[str, dict[str, str]]:
             raise store.ConnectionStoreError("This connection is not signed in. Sign in to it first.")
         headers["Authorization"] = f"Bearer {snap['tokens']['accessToken']}"
     elif snap["token"]:
-        headers["X-Hermes-Session-Token"] = snap["token"]
+        headers.update(dual({"X-Iskra-Session-Token": snap["token"]}))
     else:
         raise store.ConnectionStoreError(
             "This connection has no saved session token. Edit the connection and paste one.")

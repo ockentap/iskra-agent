@@ -40,6 +40,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from iskra_constants import WEBAPP_ATTACHMENT_MAX_BYTES
 from iskra_cli.config import load_config
 from iskra_cli.version_info import get_version_info
+from iskra_headers import get as header_get, mirror as mirror_headers
 
 try:
     from fastapi import FastAPI, HTTPException, Request
@@ -231,7 +232,7 @@ app.include_router(_memory_oauth_router)
 # web_server_session_token sibling; it dies with the process and is injected
 # into the SPA HTML so only the web UI can use it.
 _SESSION_TOKEN = resolve_session_token()
-_SESSION_HEADER_NAME = "X-Hermes-Session-Token"
+_SESSION_HEADER_NAME = "X-Iskra-Session-Token"
 _SSH_OWNER_NONCE: Optional[str] = None
 _SSH_RUNTIME_PURELIB: Optional[tuple[str, int, int]] = None
 _SSH_RUNTIME_MARKER: Optional[str] = None
@@ -310,7 +311,7 @@ def _has_valid_session_token(request: Request) -> bool:
     ``Authorization`` (Caddy ``basic_auth``); the legacy Bearer path stays for
     older dashboard bundles.
     """
-    session_header = request.headers.get(_SESSION_HEADER_NAME, "")
+    session_header = header_get(request.headers, _SESSION_HEADER_NAME, "")
     if session_header and hmac.compare_digest(session_header.encode(), _SESSION_TOKEN.encode()):
         return True
     auth = request.headers.get("authorization", "")
@@ -577,6 +578,14 @@ async def _dashboard_health_middleware(request: Request, call_next):
     from iskra_cli.dashboard_auth.peer_pass import is_peer_path
     if response.status_code >= 500 and not is_peer_path(request.url.path):
         DASHBOARD_HEALTH.record_error(f"http_{response.status_code}", request.url.path)
+    return response
+
+
+@app.middleware("http")
+async def _iskra_headers_middleware(request: Request, call_next):
+    """Emit both ``X-Iskra-*`` and ``X-Hermes-*`` spellings on dashboard responses."""
+    response = await call_next(request)
+    mirror_headers(response.headers)
     return response
 
 

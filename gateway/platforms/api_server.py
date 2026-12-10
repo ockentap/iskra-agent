@@ -54,8 +54,10 @@ _STATIC_FEATURE_FLAGS = {
     "reasoning_streaming": True,
     "admin_config_rw": False, "jobs_admin": False, "memory_write_api": False,
     "skills_api": True, "audio_api": False, "realtime_voice": False,
-    "session_continuity_header": "X-Hermes-Session-Id",
-    "session_key_header": "X-Hermes-Session-Key"}
+    "session_continuity_header": "X-Iskra-Session-Id",
+    "session_key_header": "X-Iskra-Session-Key",
+    "legacy_session_continuity_header": "X-Hermes-Session-Id",  # shape:keep-legacy
+    "legacy_session_key_header": "X-Hermes-Session-Key"}  # shape:keep-legacy
 # /v1/capabilities "endpoints" table: name -> (method, path[, feature]). An entry naming a
 # feature is advertised only while that "features" flag is truthy on this listener.
 _CAPABILITY_ENDPOINTS = (
@@ -111,6 +113,7 @@ except ImportError:
 
 from gateway.config import Platform, PlatformConfig
 from gateway.display_config import resolve_display_setting
+from iskra_headers import dual, get as header_get, mirror as mirror_headers
 from gateway.platforms import (
     api_server_room_dispatch as _room_dispatch, api_server_room_grants as _room_grants, api_server_runs as _api_runs)
 from gateway.platforms import api_server_drain as _api_drain
@@ -627,7 +630,8 @@ def check_api_server_requirements() -> bool:
 
 _CORS_HEADERS = {
     "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-    "Access-Control-Allow-Headers": "Authorization, Content-Type, Idempotency-Key, X-Hermes-Session-Id"}
+    "Access-Control-Allow-Headers": "Authorization, Content-Type, Idempotency-Key, "
+                                    "X-Iskra-Session-Id, X-Hermes-Session-Id"}  # shape:keep-legacy
 _SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
@@ -682,8 +686,21 @@ if AIOHTTP_AVAILABLE:
         for k, v in _SECURITY_HEADERS.items():
             response.headers.setdefault(k, v)
         return response
+
+    @web.middleware
+    async def compat_headers_middleware(request, handler):
+        """Emit both ``X-Iskra-*`` and ``X-Hermes-*`` spellings on every response.
+
+        The route handlers name the canonical Iskra spelling (via
+        :mod:`iskra_headers`); this middleware is the backstop that keeps a
+        pre-rename client working for any header an upstream merge introduces
+        without the helper.
+        """
+        response = await handler(request)
+        mirror_headers(response.headers)
+        return response
 else:
-    cors_middleware = body_limit_middleware = security_headers_middleware = None  # type: ignore
+    cors_middleware = body_limit_middleware = security_headers_middleware = compat_headers_middleware = None  # type: ignore
 
 _MEDIA_MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
                ".webp": "image/webp", ".bmp": "image/bmp"}
@@ -1368,7 +1385,7 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
             "path": self._clean_log_value(request.path_qs, max_len=500),
             "user_agent": self._clean_log_value(request.headers.get("User-Agent", ""), max_len=300),
             # The Portal user a peer pass holder signed in as; set by the dashboard's /api/peer route.
-            "peer_principal": self._clean_log_value(request.headers.get("X-Hermes-Peer-Principal", ""), max_len=128)}
+            "peer_principal": self._clean_log_value(header_get(request.headers, "Peer-Principal", ""), max_len=128)}
 
     def _request_audit_log_suffix(self, request: web.Request) -> str:
         ctx = self._request_audit_context(request)
@@ -1654,7 +1671,7 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
         self, request: web.Request) -> tuple[Optional[str], Optional[web.Response]]:
         """Validate ``X-Hermes-Session-Key`` (per-channel memory scope) -> ``(key_or_None, None)``
         or ``(None, error)``. Requires API-key auth so a client can't guess another scope."""
-        raw = request.headers.get("X-Hermes-Session-Key", "").strip()
+        raw = header_get(request.headers, "Session-Key", "").strip()
         if not raw:
             return None, None
         if not self._api_key:
@@ -2840,11 +2857,11 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
 
     @staticmethod
     def _session_headers(session_id: str, gateway_session_key: Optional[str]) -> dict[str, str]:
-        """``X-Hermes-Session-Id`` (+ ``X-Hermes-Session-Key`` when declared) response headers."""
-        headers = {"X-Hermes-Session-Id": session_id}
+        """``X-Iskra-Session-Id`` (+ ``X-Iskra-Session-Key`` when declared), dual-sent as ``X-Hermes-*``."""
+        headers = {"X-Iskra-Session-Id": session_id}
         if gateway_session_key:
-            headers["X-Hermes-Session-Key"] = gateway_session_key
-        return headers
+            headers["X-Iskra-Session-Key"] = gateway_session_key
+        return dual(headers)
 
     def _effective_turn_runtime(self, runtime_request: dict[str, Any], result: Any, usage: Any) -> dict[str, Any]:
         """Sanitized runtime metadata for a finished session-chat turn."""
@@ -3899,7 +3916,7 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
             from gateway.platforms.api_server_config_guard import config_unavailable_middleware
             mws = [mw for mw in (  # the config guard outermost: entering a profile scope reads config
                 config_unavailable_middleware, self._make_profile_prefix_middleware(), cors_middleware,
-                body_limit_middleware, security_headers_middleware) if mw is not None]
+                body_limit_middleware, security_headers_middleware, compat_headers_middleware) if mw is not None]
             self._app = web.Application(middlewares=mws, client_max_size=MAX_REQUEST_BYTES)
             assert self._app is not None
             # Native routes + multiplex /p/<profile>/ mirrors (the prefix middleware validates and

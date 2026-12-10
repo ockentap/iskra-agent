@@ -16,6 +16,7 @@ from typing import Any, Dict, Optional
 
 from .credentials import plane_token
 from .destination import checked_url, display_url, open_credentialed
+from iskra_headers import dual
 
 DEFAULT_URL = "https://config-config.nousresearch.com"
 URL_ENV = "ISKRA_CONFIG_REMOTE_URL"
@@ -90,11 +91,11 @@ def request(method: str, home: Path, profile: str, *, etag: Optional[str] = None
     redirect (:mod:`.destination`): raises its :class:`CredentialDestinationError` instead."""
     plane = checked_url(base_url(), env_name=URL_ENV)
     url = f"{plane}/v1/config/self?{urllib.parse.urlencode({'profile': profile})}"
-    headers = {
+    headers = dual({
         "Authorization": f"Bearer {token or plane_token(home)}",
-        "X-Hermes-Instance-Id": instance_id(),
+        "X-Iskra-Instance-Id": instance_id(),
         "Accept": "application/json",
-    }
+    })
     data = None
     if body is not None:
         data = json.dumps(body, separators=(",", ":"), ensure_ascii=False).encode("utf-8")

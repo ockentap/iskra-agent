@@ -399,10 +399,10 @@ export function createLocalGatewayDials() {
       const headers = { ...details.requestHeaders }
 
       for (const key of Object.keys(headers)) {
-        if (['origin', 'x-hermes-gateway-ticket'].includes(key.toLowerCase())) {delete headers[key]}
+        if (['origin', 'x-hermes-gateway-ticket', 'x-iskra-gateway-ticket'].includes(key.toLowerCase())) {delete headers[key]}
       }
 
-      return grant.header ? { ...headers, 'X-Hermes-Gateway-Ticket': grant.ticket } : headers
+      return grant.header ? { ...headers, 'X-Iskra-Gateway-Ticket': grant.ticket, 'X-Hermes-Gateway-Ticket': grant.ticket } : headers
     }
   }
 }
@@ -616,7 +616,8 @@ export async function remoteGatewayHttpHeaders(descriptor: RemoteGatewayDescript
 
   const purpose = nativeGrantPurpose(url, method)
 
-  return { 'X-Hermes-Gateway-Ticket': await remoteTicketsOf(descriptor).mint(purpose, remoteTicketProfile(nativeGrantRoute(url, body, method), method)) }
+  const ticket = await remoteTicketsOf(descriptor).mint(purpose, remoteTicketProfile(nativeGrantRoute(url, body, method), method))
+  return { 'X-Iskra-Gateway-Ticket': ticket, 'X-Hermes-Gateway-Ticket': ticket }
 }
 
 export async function nativeGatewayHttpHeaders(descriptor: { gatewayEndpoint: GatewayEndpoint; baseUrl: string }, url: string, launchHome = descriptor.gatewayEndpoint.profile_id, method = 'GET', body?: unknown) {
@@ -632,7 +633,8 @@ export async function nativeGatewayHttpHeaders(descriptor: { gatewayEndpoint: Ga
 
   const purpose = nativeGrantPurpose(url, method)
 
-  return { 'X-Hermes-Gateway-Ticket': await mintLocalGatewayTicket(await routedTicketEndpoint(descriptor.gatewayEndpoint, nativeGrantRoute(url, body, method), launchHome, method), purpose) }
+  const ticket = await mintLocalGatewayTicket(await routedTicketEndpoint(descriptor.gatewayEndpoint, nativeGrantRoute(url, body, method), launchHome, method), purpose)
+  return { 'X-Iskra-Gateway-Ticket': ticket, 'X-Hermes-Gateway-Ticket': ticket }
 }
 
 // The installed runtime's own ticket client: every Windows mint (SID-validated pipe), and a POSIX

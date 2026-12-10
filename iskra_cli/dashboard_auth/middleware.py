@@ -23,6 +23,7 @@ from starlette.concurrency import run_in_threadpool
 
 from iskra_cli import webapp_sign_in
 from iskra_cli.dashboard_auth import list_interactive_providers, list_session_providers
+from iskra_headers import get as header_get
 from iskra_cli.dashboard_auth.audit import AuditEvent, audit_log
 from iskra_cli.dashboard_auth.base import ProviderError
 from iskra_cli.dashboard_auth.cookies import (
@@ -203,13 +204,14 @@ _SESSION_TOKEN_PROVIDER = "session-token"
 
 
 def _session_token_header_session(request: Request):
-    """The Session for the deployment session token in ``X-Hermes-Session-Token``, or ``None``.
+    """The Session for the deployment session token in ``X-Iskra-Session-Token`` (or its
+    pre-rename ``X-Hermes-Session-Token`` spelling), or ``None``.
 
     The gate consults it only when no bearer was sent (a bearer wins). Only the registered
     session-token provider verifies the value (constant time), so no other provider's token opens
     anything through this header; on the gateway's Webapp it works only where that token would
     work alone as a bearer. ``None`` leaves the request to the cookie path exactly as before."""
-    token = request.headers.get(_SESSION_TOKEN_HEADER, "")
+    token = header_get(request.headers, _SESSION_TOKEN_HEADER)
     if not token:
         return None
     provider = next(

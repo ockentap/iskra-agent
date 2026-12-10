@@ -19,6 +19,7 @@ from contextlib import suppress
 from typing import Any, Dict, List, Optional
 
 from agent.i18n import t
+from iskra_headers import dual, get as header_get, is_compat_header
 
 try:
     from aiohttp import web
@@ -679,7 +680,7 @@ class _ResponsesStream:
             # Only the publisher recorded the deltas; a replay observer winning the
             # INSERT OR IGNORE would leave every later replay without them. Built here, on the
             # loop, so the worker never reads headers or events the loop may still append to.
-            headers = {k: v for k, v in self.response.headers.items() if k.startswith('X-Hermes-')}
+            headers = {k: v for k, v in self.response.headers.items() if is_compat_header(k)}
             terminal_event = {'type': 'response.' + status, 'response': env, 'sequence_number': self.sequence_number}
             record = {'fingerprint': self.durable_key[1], 'response': env, 'headers': headers,
                       'events': [*self.recorded_events, ('response.' + status, terminal_event)]}
@@ -893,18 +894,19 @@ class OpenAICompatRoutesMixin:
         if not _content_has_visible_payload(user_message):
             return _invalid_request("No user message found in messages")
 
-        # X-Hermes-Session-Key scopes long-term memory per channel; independent of
-        # X-Hermes-Session-Id (the key persists across transcripts, the id rotates on /new).
+        # X-Iskra-Session-Key scopes long-term memory per channel; independent of
+        # X-Iskra-Session-Id (the key persists across transcripts, the id rotates on /new).
         gateway_session_key, key_err = self._parse_session_key_header(request)
         if key_err is not None:
             return key_err
-        # X-Hermes-Session-Id continues an existing session (history from state.db, not the body);
-        # requires a configured API key or any client could read history by guessing ids.
-        provided_session_id = request.headers.get("X-Hermes-Session-Id", "").strip()
+        # X-Iskra-Session-Id continues an existing session (history from state.db, not the body);
+        # X-Hermes-Session-Id is the pre-rename spelling and is honoured too.
+        # Requires a configured API key or any client could read history by guessing ids.
+        provided_session_id = header_get(request.headers, "Session-Id", "").strip()
         if provided_session_id:
             if not self._api_key:
                 logger.warning(
-                    "Session continuation via X-Hermes-Session-Id rejected: "
+                    "Session continuation via X-Iskra-Session-Id rejected: "
                     "no API key configured.  Set API_SERVER_KEY to enable "
                     "session continuity.")
                 return _error_response("Session continuation requires API key authentication. "
@@ -1028,9 +1030,9 @@ class OpenAICompatRoutesMixin:
         # Same #13437 identity contract as the SSE path: an explicit-header client is echoed
         # the stable id it sent; a fingerprint-derived (header-less) turn keeps reporting the
         # id the agent actually resolved, so headerless clients still learn where the turn went.
-        response_headers = {"X-Hermes-Session-Id": (provided_session_id or result.get("session_id", session_id))}
+        response_headers = {"X-Iskra-Session-Id": (provided_session_id or result.get("session_id", session_id))}
         if gateway_session_key:
-            response_headers["X-Hermes-Session-Key"] = gateway_session_key
+            response_headers["X-Iskra-Session-Key"] = gateway_session_key
         # Hard fail (no usable text AND a real failure) -> 502 OpenAI error envelope so SDK
         # clients raise instead of rendering the failure string as message.content.
         if not final_response and (is_failed or is_partial):
@@ -1039,9 +1041,9 @@ class OpenAICompatRoutesMixin:
                 code="agent_incomplete")
             err_body["error"]["iskra"] = {
                 "completed": completed, "partial": is_partial, "failed": is_failed}
-            response_headers["X-Hermes-Completed"] = "false"
-            response_headers["X-Hermes-Partial"] = "true" if is_partial else "false"
-            return web.json_response(err_body, status=502, headers=response_headers)
+            response_headers["X-Iskra-Completed"] = "false"
+            response_headers["X-Iskra-Partial"] = "true" if is_partial else "false"
+            return web.json_response(err_body, status=502, headers=dual(response_headers))
         # Soft partial (some text, run incomplete): 200 + finish_reason="length"/Iskra extras.
         response_data = {
             "id": completion_id, "object": "chat.completion", "created": created,
@@ -1057,11 +1059,11 @@ class OpenAICompatRoutesMixin:
             response_data["iskra"] = _iskra_extras(
                 completed, is_partial, is_failed, "" if presentation_muted else err_msg, finish_reason,
                 budget_exhausted=budget_exhausted)
-            response_headers["X-Hermes-Completed"] = "false"
-            response_headers["X-Hermes-Partial"] = "true" if is_partial else "false"
+            response_headers["X-Iskra-Completed"] = "false"
+            response_headers["X-Iskra-Partial"] = "true" if is_partial else "false"
             if err_msg and not presentation_muted:
-                response_headers["X-Hermes-Error"] = _redact_api_error_text(err_msg, limit=200)
-        return web.json_response(response_data, headers=response_headers)
+                response_headers["X-Iskra-Error"] = _redact_api_error_text(err_msg, limit=200)
+        return web.json_response(response_data, headers=dual(response_headers))
 
     def _chat_request_id(self, request: web.Request) -> Optional[str]:
         """Durable admission identity of a Chat Completions Idempotency-Key. It carries the
@@ -1147,10 +1149,10 @@ class OpenAICompatRoutesMixin:
         can't inject headers after ``prepare()`` flushes them, so they are resolved here)."""
         sse_headers = self._sse_headers(request)
         if session_id:
-            sse_headers["X-Hermes-Session-Id"] = session_id
+            sse_headers["X-Iskra-Session-Id"] = session_id
         if gateway_session_key:
-            sse_headers["X-Hermes-Session-Key"] = gateway_session_key
-        response = web.StreamResponse(status=200, headers=sse_headers)
+            sse_headers["X-Iskra-Session-Key"] = gateway_session_key
+        response = web.StreamResponse(status=200, headers=dual(sse_headers))
         await response.prepare(request)
         return response
 
@@ -1318,7 +1320,7 @@ class OpenAICompatRoutesMixin:
         from gateway.platforms.api_server import _sse_frame
         headers = replay.get('headers') or {}
         response = await self._prepare_sse_response(
-            request, headers.get('X-Hermes-Session-Id'), headers.get('X-Hermes-Session-Key'))
+            request, header_get(headers, 'Session-Id'), header_get(headers, 'Session-Key'))
         events = replay.get('events')
         if not events:
             env = replay['response']
@@ -1497,9 +1499,10 @@ class OpenAICompatRoutesMixin:
                 result.get('error') or 'The admitted turn failed.')}
         snapshot = (response_id, {"response": response_data, "conversation_history": full_history,
                     "instructions": instructions, "session_id": _effective_session_id}) if store else None
-        response_headers = {"X-Hermes-Session-Id": _effective_session_id}
+        response_headers = {"X-Iskra-Session-Id": _effective_session_id}
         if gateway_session_key:
-            response_headers["X-Hermes-Session-Key"] = gateway_session_key
+            response_headers["X-Iskra-Session-Key"] = gateway_session_key
+        response_headers = dual(response_headers)
         replay_record = (durable_key[0], {'fingerprint': durable_key[1], 'response': response_data,
                          'headers': response_headers}) if durable_key is not None else None
         if snapshot is not None or replay_record is not None:

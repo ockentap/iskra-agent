@@ -39,6 +39,7 @@ from iskra_cli.gateway_connections_ssh_transport import (
     pick_local_port,
     resolve_ssh_binary,
 )
+from iskra_headers import dual
 
 __all__ = ["SshReachError", "SshTarget", "close_all", "disconnect", "ensure_tunnel", "tunnel_status"]
 
@@ -93,7 +94,7 @@ def ownership_id(root: Path, connection_id: str) -> str:
 def _http_get(url: str, token: str = ""):
     import httpx
 
-    headers = {"X-Hermes-Session-Token": token} if token else {}
+    headers = dual({"X-Iskra-Session-Token": token}) if token else {}
     return httpx.get(url, headers=headers, timeout=_HTTP_TIMEOUT_S, trust_env=False)
 
 

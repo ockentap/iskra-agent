@@ -20,6 +20,7 @@ import httpx
 
 from iskra_cli import gateway_connections as store
 from iskra_cli import gateway_connections_oauth as oauth
+from iskra_headers import get as header_get
 from iskra_cli import gateway_connections_reach as reach
 from iskra_cli.cloud_agents.passes import MachineAsleep, PassRefused
 from iskra_cli.cloud_agents.state import SIGN_IN_REFUSAL_CODES as _SIGN_IN_CODES
@@ -90,7 +91,8 @@ def _resolve(connection_id: str, rejected_token: str, background: bool) -> Optio
         raise Unreachable(str(exc)) from exc
     except _REACH_ERRORS as exc:
         raise Unreachable(str(exc)) from exc
-    if not any(k in headers for k in ("Authorization", reach.SESSION_TOKEN_HEADER)):
+    if not any(k in headers for k in ("Authorization", reach.SESSION_TOKEN_HEADER)) \
+            and header_get(headers, reach.SESSION_TOKEN_HEADER) is None:
         raise Unreachable(f"{entry['label']} has no saved credential. Edit it in Settings → Gateways.")
     return Target(connection_id=connection_id, label=entry["label"], base_url=base_url, headers=headers)
 
@@ -139,7 +141,7 @@ def _socket_credential(target: Target, path: str) -> tuple[str, str]:
         raise Unreachable(str(exc)) from exc
     if ticket:
         return "ticket", ticket
-    return "token", target.headers.get(reach.SESSION_TOKEN_HEADER, "")
+    return "token", header_get(target.headers, reach.SESSION_TOKEN_HEADER, "")
 
 
 def _plugin_socket_credential(target: Target, plugin_name: str, profile: Optional[str] = None) -> tuple[str, str]:

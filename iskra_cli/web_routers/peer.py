@@ -29,6 +29,7 @@ from gateway.platforms.api_server_profile_prefix import DEFAULT_PROFILE_HANDLE, 
 from iskra_cli.dashboard_auth.audit import AuditEvent, audit_log
 from iskra_cli.dashboard_auth.peer_pass import PEER_PREFIX
 from iskra_cli.dashboard_auth.request_utils import client_ip
+from iskra_headers import dual
 
 _log = logging.getLogger(__name__)
 router = APIRouter()
@@ -82,15 +83,18 @@ _HOP_BY_HOP = frozenset({"connection", "keep-alive", "proxy-authenticate", "prox
 #: cookies, browser origin). The agent's key and the verified pass holder replace them.
 _DROP_REQUEST = _HOP_BY_HOP | frozenset({
     "host", "cookie", "authorization", "origin", "referer", "forwarded", "x-real-ip",
-    "x-iskra-session-token", "x-hermes-gateway-ticket", "x-iskra-window-ticket"})
+    "x-iskra-session-token", "x-hermes-session-token", "x-hermes-gateway-ticket",
+    "x-iskra-gateway-ticket", "x-iskra-window-ticket", "x-hermes-window-ticket"})  # shape:keep-legacy
 #: The api_server's memory scope, which it keeps for key holders: only a control pass, which has
 #: key-holder parity, may set it or see it.
-_CONTROL_ONLY = frozenset({"x-iskra-session-key"})
+_CONTROL_ONLY = frozenset({"x-iskra-session-key", "x-hermes-session-key"})  # shape:keep-legacy
 #: Response headers that come back: what describes the body, plus the api_server's own signals
 #: (session, replayed admission, partial or failed turn); the memory scope only to a control pass.
 _KEEP_RESPONSE = frozenset({"content-type", "content-length", "content-encoding", "cache-control",
                             "x-accel-buffering", "retry-after", "x-iskra-session-id", "x-iskra-session-key",
-                            "idempotency-replayed", "x-iskra-completed", "x-iskra-partial", "x-iskra-error"})
+                            "x-hermes-session-id", "x-hermes-session-key",
+                            "idempotency-replayed", "x-iskra-completed", "x-iskra-partial", "x-iskra-error",
+                            "x-hermes-completed", "x-hermes-partial", "x-hermes-error"})  # shape:keep-legacy
 #: Request headers replaced when this route sends a body it read.
 _BODY_HEADERS = frozenset({"content-length", "content-type", "content-encoding"})
 #: Failures before the request reached the gateway (asleep, restarting, off): safe to retry.
@@ -324,10 +328,11 @@ async def peer_forward(request: Request, path: str):
     target = "/" + "/".join(urllib.parse.quote(segment, safe="") for segment in segments)
     headers = {name: value for name, value in request.headers.items()
                if name.lower() not in _DROP_REQUEST
-               and not name.lower().startswith(("x-forwarded-", "x-iskra-peer-"))
+               and not name.lower().startswith(("x-forwarded-", "x-iskra-peer-", "x-hermes-peer-"))
                and (name.lower() not in _CONTROL_ONLY or control)
                and (body is None or name.lower() not in _BODY_HEADERS)}
-    headers.update({"Authorization": f"Bearer {key}", "X-Hermes-Peer-Principal": principal.principal})
+    headers.update({"Authorization": f"Bearer {key}", **dual({"X-Iskra-Peer-Principal": principal.principal})})
+    headers = dual(headers)
     if client_ip(request):
         headers["X-Forwarded-For"] = client_ip(request)
     if body is not None:
@@ -355,7 +360,7 @@ async def peer_forward(request: Request, path: str):
     if response is None:
         return _refusal("peer_gateway_dropped",
                         "This agent's API server dropped the request before answering; it may have run.", 502)
-    out = {name: value for name, value in response.headers.items() if name.lower() in _KEEP_RESPONSE
-           and (name.lower() not in _CONTROL_ONLY or control)}
+    out = dual({name: value for name, value in response.headers.items() if name.lower() in _KEEP_RESPONSE
+                and (name.lower() not in _CONTROL_ONLY or control)})
     return StreamingResponse(response.aiter_raw(), status_code=response.status_code, headers=out,
                              background=BackgroundTask(response.aclose))

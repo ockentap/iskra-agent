@@ -607,7 +607,8 @@ async function fetchGatewaySessions(
  * across the active gateway and every saved remote gateway so remote-only
  * profile cards populate at rest while "This device" is primary.
  *
- * Secondary reads always carry `passive: true` (`X-Hermes-Background: 1`) so
+ * Secondary reads always carry `passive: true` (`X-Iskra-Background: 1`, dual-sent as
+ * `X-Hermes-Background: 1` for a pre-rename relay) so
  * sleeping Cloud machines return 409 without waking, and unreachable gateways
  * degrade into `uncovered_connections` rather than failing the sidebar load.
  */

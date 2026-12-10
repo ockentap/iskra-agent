@@ -20,6 +20,7 @@ from gateway.platforms._shared import (
 )
 from gateway.platforms.send_targets import StandaloneSendPolicy, regex_stripped_parser
 from iskra_cli._subprocess_compat import windows_detach_flags
+from iskra_headers import dual
 from iskra_cli.process_identity import release_process_group_once_empty, spawn_owned
 from iskra_constants import (ensure_private_store, find_node_executable, get_iskra_dir, with_iskra_node_path)
 
@@ -512,7 +513,7 @@ async def _authenticated_bridge_health(session, base_url: str, token: str, timeo
 
     import aiohttp
     challenge = secrets.token_urlsafe(24)
-    async with session.get(f"{base_url}/auth-proof", headers={"X-Hermes-Bridge-Challenge": challenge}, timeout=timeout) as resp:
+    async with session.get(f"{base_url}/auth-proof", headers=dual({"X-Iskra-Bridge-Challenge": challenge}), timeout=timeout) as resp:
         if resp.status != 200:
             return False, None
         try:

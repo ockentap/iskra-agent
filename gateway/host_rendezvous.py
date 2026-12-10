@@ -45,6 +45,7 @@ from datetime import datetime, timezone, UTC
 from pathlib import Path
 from typing import Any, Optional, Sequence
 from iskra_dir_acl import make_user_dir
+from iskra_headers import dual
 
 from utils import atomic_json_write
 
@@ -402,7 +403,7 @@ def probe_owner(record: HostRecord, *, timeout: float = PROBE_TIMEOUT_S) -> Opti
     import urllib.request
 
     token = read_token(record.role)
-    headers = {"X-Hermes-Token": token, "Authorization": f"Bearer {token}"} if token else {}
+    headers = dual({"X-Iskra-Token": token, "Authorization": f"Bearer {token}"}) if token else {}
     request = urllib.request.Request(
         f"http://{host}:{record.port}{HOST_IDENTITY_PATH}", headers=headers)
     try:

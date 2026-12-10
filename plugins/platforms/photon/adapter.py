@@ -46,6 +46,7 @@ from gateway.platforms.helpers import compile_mention_patterns, spoken_mention_c
 from gateway.platforms.helpers import bypasses_chat_order, chat_ordered_work, voice_mention_gate_enabled
 from gateway.platforms.helpers import MessageDeduplicator, bounded_put, cancel_task
 from gateway.platforms.send_targets import regex_stripped_parser
+from iskra_headers import dual
 from utils import atomic_json_write
 
 from .auth import load_project_credentials
@@ -758,7 +759,7 @@ class PhotonAdapter(BasePlatformAdapter):
         return f"http://{self._sidecar_bind}:{self._sidecar_port}{path}"
 
     def _sidecar_headers(self) -> dict[str, str]:
-        return {"X-Hermes-Sidecar-Token": self._sidecar_token}
+        return dual({"X-Iskra-Sidecar-Token": self._sidecar_token})
 
     # -- Connection lifecycle ------------------------------------------------------
 
@@ -1778,7 +1779,7 @@ async def _standalone_send(
         if not token:
             return send_error(error)
     base = f"http://{_DEFAULT_SIDECAR_BIND}:{port}"
-    headers = {"X-Hermes-Sidecar-Token": token}
+    headers = dual({"X-Iskra-Sidecar-Token": token})
     last_message_id: Optional[str] = None
     try:
         async with httpx.AsyncClient(timeout=30.0, trust_env=False) as client:

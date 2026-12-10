@@ -31,8 +31,9 @@ import httpx
 from iskra_cli import gateway_connections as store
 from iskra_cli import gateway_connections_oauth as oauth
 from iskra_cli.cloud_agents import passes
+from iskra_headers import dual
 
-SESSION_TOKEN_HEADER = "X-Hermes-Session-Token"
+SESSION_TOKEN_HEADER = "X-Iskra-Session-Token"
 _TICKET_TIMEOUT_S = 8.0
 
 
@@ -60,7 +61,7 @@ def _remote_target(entry: dict, rejected_token: str, background: bool) -> tuple[
         raise store.ConnectionStoreError(f'"{entry.get("label")}" changed while connecting; try again.')
     headers = dict(snap["headers"])
     if snap["token"]:
-        headers[SESSION_TOKEN_HEADER] = snap["token"]
+        headers.update(dual({SESSION_TOKEN_HEADER: snap["token"]}))
     return snap["url"], headers
 
 
@@ -68,7 +69,7 @@ def _ssh_target(entry: dict, _rejected_token: str, _background: bool) -> tuple[s
     from iskra_cli import gateway_connections_ssh as ssh
 
     tunnel = ssh.ensure_tunnel(entry)
-    return tunnel.base_url, {SESSION_TOKEN_HEADER: tunnel.token}
+    return tunnel.base_url, dual({SESSION_TOKEN_HEADER: tunnel.token})
 
 
 _BY_KIND = {"remote": _remote_target, "cloud": _remote_target, "ssh": _ssh_target}

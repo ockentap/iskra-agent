@@ -97,12 +97,13 @@ def session_token_of(request: Request) -> str | None:
     """The browser session token *request* was admitted with on the loopback gate, or None when it
     came with any other credential (a sign-in, a native client's grant, a service token)."""
     from iskra_cli.web_server import _SESSION_HEADER_NAME
+    from iskra_headers import get as header_get
 
     if (getattr(request.app.state, "auth_required", False)
             or getattr(request.state, "native_http_principal", None)
             or getattr(request.state, "token_authenticated", False)):
         return None
-    return (request.headers.get(_SESSION_HEADER_NAME)
+    return (header_get(request.headers, _SESSION_HEADER_NAME)
             or request.headers.get("authorization", "").removeprefix("Bearer ") or None)
 
 

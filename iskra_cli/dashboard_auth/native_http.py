@@ -12,7 +12,19 @@ from pathlib import Path
 from fastapi import HTTPException
 from starlette.responses import JSONResponse
 
-HEADER = 'x-hermes-gateway-ticket'
+HEADER = 'x-iskra-gateway-ticket'
+LEGACY_HEADER = 'x-hermes-gateway-ticket'  # shape:keep-legacy
+
+
+def _native_tickets(headers) -> list:
+    """Native gateway tickets under either brand spelling (Iskra first)."""
+    getall = getattr(headers, "getall", None)
+    if getall is not None:
+        return [*getall(HEADER), *getall(LEGACY_HEADER)]
+    getlist = getattr(headers, "getlist", None)
+    if getlist is not None:
+        return [*getlist(HEADER), *getlist(LEGACY_HEADER)]
+    return [value for value in (headers.get(HEADER), headers.get(LEGACY_HEADER)) if value]
 
 
 def native_profile_scope(request):
@@ -228,7 +240,7 @@ def redeem_native_ws(conn):
     ``PluginApiWebSocketGate`` ahead of routing, so the grant's profile decides consent and scope
     before any route dependency or plugin code runs.
     """
-    tickets = conn.headers.getlist(HEADER)
+    tickets = _native_tickets(conn.headers)
     gate = _native_store(conn, tickets) if conn.url.path.startswith('/api/plugins/') else None
     if gate is None:
         return None
@@ -287,7 +299,7 @@ def authenticate_native_ws(ws):
 
 async def authenticate_native_http(request):
     """Return a rejection or stamp a one-request principal; absent header is inert."""
-    tickets = request.headers.getlist(HEADER)
+    tickets = _native_tickets(request.headers)
     if not tickets:
         return None
     from gateway.session_authorities import authority_for_profile_id

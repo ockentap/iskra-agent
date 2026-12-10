@@ -46,8 +46,11 @@ _HOP_BY_HOP = frozenset({"connection", "keep-alive", "proxy-authenticate", "prox
 #: Request headers that never cross to the other gateway: this one's credentials and the browser's
 #: provenance. The saved connection's credential replaces them.
 _DROP_REQUEST = _HOP_BY_HOP | frozenset({
-    "host", "cookie", "authorization", "origin", "referer", "x-iskra-session-token", "forwarded",
-    "x-real-ip", "x-hermes-gateway-ticket", "x-iskra-window-ticket", "x-iskra-background"})
+    "host", "cookie", "authorization", "origin", "referer", "x-iskra-session-token",
+    "x-hermes-session-token",  # shape:keep-legacy
+    "forwarded",
+    "x-real-ip", "x-hermes-gateway-ticket", "x-iskra-gateway-ticket", "x-iskra-window-ticket",
+    "x-hermes-window-ticket", "x-iskra-background", "x-hermes-background"})  # shape:keep-legacy
 #: Response headers that cross back from the gateway: what describes the body. Anything else would
 #: let the gateway act on this one's origin (cookies, CORS, HSTS, service workers, site-data
 #: clearing, refreshes, its own content policy, or caching that outlives the grant).
@@ -102,7 +105,8 @@ BACKGROUND_HEADER = "x-iskra-background"
 
 
 def _background(request: Request) -> bool:
-    return request.headers.get(BACKGROUND_HEADER) == "1"
+    from iskra_headers import get as header_get
+    return header_get(request.headers, BACKGROUND_HEADER) == "1"
 
 
 async def _resolve(state, connection_id: str, rejected: Optional[reach.Target] = None,
@@ -198,7 +202,7 @@ async def _send(request: Request, row: reach.Target, method: str, target: str, h
 #: Names THIS relay's own refusal (its ``error`` code) on the answer. A relayed machine's response keeps
 #: only ``_KEEP_RESPONSE`` headers, so a machine can send the same 409 body but never this mark: the
 #: browser trusts a refusal (``cloud_signin_required`` and the sign-in prompt) only when it is set.
-RELAY_REFUSAL_HEADER = "X-Hermes-Relay-Refusal"
+RELAY_REFUSAL_HEADER = "X-Iskra-Relay-Refusal"
 
 
 def _refusal(error: str, connection_id: str, detail: str, status: int, **extra: str) -> JSONResponse:

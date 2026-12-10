@@ -15,7 +15,8 @@ export interface BrowserBootstrap {
   token: string
 }
 
-const SESSION_HEADER = 'X-Hermes-Session-Token'
+const SESSION_HEADER = 'X-Iskra-Session-Token'
+const LEGACY_SESSION_HEADER = 'X-Hermes-Session-Token'  // shape:keep-legacy
 const DEFAULT_TIMEOUT_MS = 30_000
 // Exceeds Cloud's 15s webappWakeBudget so waking instances are not aborted early.
 export const GATEWAY_TICKET_MINT_TIMEOUT_MS = 20_000
@@ -62,6 +63,7 @@ const CLOUD_SIGNIN_REQUIRED = 'cloud_signin_required'
 /** Set by the serving gateway's relay on ITS OWN refusals only, never on a machine's forwarded
  *  answer (the relay keeps a fixed allow-list of upstream headers; webapp_relay_proxy.RELAY_REFUSAL_HEADER). */
 const RELAY_REFUSAL_HEADER = 'x-iskra-relay-refusal'
+const LEGACY_RELAY_REFUSAL_HEADER = 'x-hermes-relay-refusal'  // shape:keep-legacy
 
 /** The refusal a `cloud_signin_required` body names, or null for any other body. */
 function refusalFromBody(text: string): CloudSignInRequiredError | null {
@@ -83,7 +85,7 @@ function refusalFromBody(text: string): CloudSignInRequiredError | null {
 /** The typed refusal of a relay answer, or null; a user's request (*announce*) offers the prompt.
  *  Only the relay's own 409 counts: a machine's 409 with the same body is its content. */
 function cloudSignInRefusal(response: Response, text: string, announce: boolean): CloudSignInRequiredError | null {
-  const own = response.status === 409 && response.headers.get(RELAY_REFUSAL_HEADER) === CLOUD_SIGNIN_REQUIRED
+  const own = response.status === 409 && (response.headers.get(RELAY_REFUSAL_HEADER) ?? response.headers.get(LEGACY_RELAY_REFUSAL_HEADER)) === CLOUD_SIGNIN_REQUIRED
   const refusal = own ? refusalFromBody(text) : null
 
   if (refusal && announce) {
@@ -391,6 +393,7 @@ async function performAuthenticatedFetch(
 
   if (bootstrap.token) {
     headers.set(SESSION_HEADER, bootstrap.token)
+    headers.set(LEGACY_SESSION_HEADER, bootstrap.token)
   }
 
   try {
@@ -502,7 +505,8 @@ export class CloudMachineAsleepError extends Error {
 }
 
 /** Marks a background read; the relay answers `machine_asleep` instead of waking a sleeping machine. */
-export const BACKGROUND_HEADER = 'X-Hermes-Background'
+export const BACKGROUND_HEADER = 'X-Iskra-Background'
+export const LEGACY_BACKGROUND_HEADER = 'X-Hermes-Background'  // shape:keep-legacy
 
 /** The relay's answer to a background read of a sleeping Iskra Cloud machine (nothing was sent). */
 export function isMachineAsleep(error: unknown): boolean {
@@ -549,6 +553,7 @@ export async function browserApi<T>(
     }
 
     headers.set(BACKGROUND_HEADER, '1')
+    headers.set(LEGACY_BACKGROUND_HEADER, '1')
   }
 
   const { response, text } = await browserFetch(bootstrap, {

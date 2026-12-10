@@ -17,6 +17,7 @@ from fastapi import APIRouter, HTTPException, Request, WebSocket
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from iskra_cli.dashboard_auth.request_utils import _http_origin
+from iskra_headers import get as header_get
 from iskra_cli.web_server_surface import policy, private_launch
 from iskra_cli.web_session_sockets import (
     GATEWAY_SOCKET, HOST_TERMINAL_SOCKET, RELAY_SOCKET, SPEAK_STREAM_SOCKET, TRANSCRIBE_STREAM_SOCKET)
@@ -172,7 +173,8 @@ def _ticket_principal(request: Request) -> tuple[dict, str | None]:
                 "issuer": getattr(session, "issuer", "") or ""}, None
     if not getattr(request.app.state, "auth_required", False):
         from iskra_cli.web_server import _SESSION_HEADER_NAME, _has_valid_session_token
-        presented = (request.headers.get(_SESSION_HEADER_NAME)
+        from iskra_headers import get as header_get
+        presented = (header_get(request.headers, _SESSION_HEADER_NAME)
                      or request.headers.get("authorization", "").removeprefix("Bearer "))
         if _has_valid_session_token(request):
             return dict(SESSION_TOKEN_OWNER), presented
@@ -269,7 +271,7 @@ async def redeem_window_ticket(request: Request):
         raise HTTPException(403, "Webapp window handoff requires a same-origin request")
     # Keep the unauthenticated exchange body-free; never parse an arbitrary
     # JSON/multipart payload just to extract a fixed-size capability.
-    ticket = request.headers.get("X-Hermes-Window-Ticket", "")
+    ticket = header_get(request.headers, "Window-Ticket", "")
     with _ticket_lock:
         tickets = getattr(request.app.state, "webapp_window_tickets", {})
         entry = tickets.get(ticket)
@@ -298,7 +300,7 @@ if (!/^[A-Za-z0-9_-]{43}$/.test(ticket)) {
   fail();
 } else {
   fetch(`${basePath}/webapp/window-session`, {
-    method: 'POST', credentials: 'same-origin', headers: {'X-Hermes-Window-Ticket': ticket}
+    method: 'POST', credentials: 'same-origin', headers: {'X-Iskra-Window-Ticket': ticket, 'X-Hermes-Window-Ticket': ticket}  // shape:keep-legacy
   }).then(response => response.ok ? response.json() : Promise.reject()).then(({token}) => {
     if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(token)) throw new Error();
     try {
@@ -378,7 +380,7 @@ if (!/^[a-f0-9-]{36}$/.test(id)) {
     try {
       const response = await fetch(`${basePath}/webapp/window-session`, {
         method: 'POST', credentials: 'same-origin',
-        headers: {'X-Hermes-Window-Ticket': ticket}, signal: controller.signal
+        headers: {'X-Iskra-Window-Ticket': ticket, 'X-Hermes-Window-Ticket': ticket}, signal: controller.signal  // shape:keep-legacy
       });
       if (!response.ok) throw new Error('Window authorization expired. Open a new window from the original tab.');
       const {token} = await response.json();

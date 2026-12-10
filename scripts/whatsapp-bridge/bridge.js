@@ -980,7 +980,7 @@ app.use((req, res, next) => {
 // Registered BEFORE the bearer gate so the adapter never discloses the secret to an impostor
 // that bound the port first (it could otherwise replay a reflected bearer as its own proof).
 app.get('/auth-proof', (req, res) => {
-  const challenge = req.headers['x-iskra-bridge-challenge'];
+  const challenge = req.headers['x-iskra-bridge-challenge'] || req.headers['x-hermes-bridge-challenge'];
   if (typeof challenge !== 'string' || !challenge) {
     return res.status(400).json({ error: 'Missing bridge challenge' });
   }

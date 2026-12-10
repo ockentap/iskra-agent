@@ -59,6 +59,7 @@ _SENSITIVE_HEADER_NAMES = (
     "cookie",
     "set-cookie",
     "x-iskra-session-token",
+    "x-hermes-session-token",  # shape:keep-legacy
     *SECRET_HEADER_NAME_LIST,
 )
 _HEADER_NAME_PATTERN = "|".join(re.escape(name) for name in _SENSITIVE_HEADER_NAMES)

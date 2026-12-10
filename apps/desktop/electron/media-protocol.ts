@@ -256,6 +256,7 @@ export function createMediaProtocolHandler(dependencies: MediaProtocolDependenci
       }
 
       headers.set('x-iskra-session-token', connection.token)
+      headers.set('x-hermes-session-token', connection.token)
 
       return await dependencies.fetchRemote(endpoint, headers, method)
     } catch (error) {

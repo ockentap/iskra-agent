@@ -18,7 +18,7 @@
  *     this via the public `/api/status` field `auth_required: true`.
  */
 
-import { type IskraIpcResult, ipcOk } from '../../shared/src/cloud-signin-ipc'
+import { ipcOk, type IskraIpcResult } from '../../shared/src/cloud-signin-ipc'
 import { PROFILE_ID_ARG_RE } from '../../shared/src/profile-id'
 
 // Bare + prefixed variants of the session cookies the gateway may set,
@@ -369,7 +369,8 @@ const FORBIDDEN_REMOTE_HEADER_NAMES = new Set([
   'trailer',
   'transfer-encoding',
   'upgrade',
-  'x-iskra-session-token'
+  'x-iskra-session-token',
+  'x-hermes-session-token'  // shape:keep-legacy
 ])
 
 /**

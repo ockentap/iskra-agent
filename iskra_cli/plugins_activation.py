@@ -18,6 +18,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.error import HTTPError
 
+from iskra_headers import dual
+
 logger = logging.getLogger(__name__)
 
 _GO_LIVE_LOCK = threading.Lock()
@@ -302,7 +304,7 @@ def notify_serve_backend(name: str, home: Path) -> Optional[dict[str, Any]]:
             f"http://{format_url_host(hr.dial_host(record))}:{record.port}"
             "/api/dashboard/agent-plugins/activate",
             data=json.dumps({"name": name, "home": str(home)}).encode("utf-8"), method="POST",
-            headers={"Content-Type": "application/json", "X-Hermes-Session-Token": token})
+            headers=dual({"Content-Type": "application/json", "X-Iskra-Session-Token": token}))
         with urllib.request.urlopen(request, timeout=60) as response:
             result = json.loads(response.read().decode("utf-8"))
             if not isinstance(result, dict):

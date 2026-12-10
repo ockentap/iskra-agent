@@ -121,11 +121,15 @@ declare global {
     __ISKRA_AUTH_REQUIRED__?: boolean;
   }
 }
-const SESSION_HEADER = "X-Hermes-Session-Token";
+const SESSION_HEADER = "X-Iskra-Session-Token";
+const LEGACY_SESSION_HEADER = "X-Hermes-Session-Token";  // shape:keep-legacy
 
 function setSessionHeader(headers: Headers, token: string): void {
   if (!headers.has(SESSION_HEADER)) {
     headers.set(SESSION_HEADER, token);
+  }
+  if (!headers.has(LEGACY_SESSION_HEADER)) {
+    headers.set(LEGACY_SESSION_HEADER, token);
   }
 }
 
@@ -341,7 +345,8 @@ export async function buildWsAuthParam(): Promise<[string, string]> {
  * the caller can read ``.blob()`` / ``.formData()`` / stream it.
  *
  * Auth, in both modes, exactly as ``fetchJSON`` does it:
- *  - loopback / ``--insecure``: attach the ``X-Hermes-Session-Token`` header.
+ *  - loopback / ``--insecure``: attach the ``X-Iskra-Session-Token`` header
+ *    (plus its pre-rename ``X-Hermes-Session-Token`` spelling).
  *  - gated OAuth: no token header (it's absent by design); the
  *    ``iskra_session_at`` cookie rides along via ``credentials: 'include'``.
  *

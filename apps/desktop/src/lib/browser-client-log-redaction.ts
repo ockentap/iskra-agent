@@ -46,6 +46,7 @@ const SENSITIVE_HEADER_PATTERN = [
   'set-cookie',
   'cookie',
   'x-iskra-session-token',
+  'x-hermes-session-token',
   'x-api-key',
   'x-auth-token',
   'x-access-token',

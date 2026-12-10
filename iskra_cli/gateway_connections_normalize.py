@@ -22,6 +22,7 @@ _HEADER_NAME_RE = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
 _FORBIDDEN_HEADERS = {
     "authorization", "connection", "content-length", "content-type", "cookie", "host", "origin",
     "referer", "te", "trailer", "transfer-encoding", "upgrade", "x-iskra-session-token",
+    "x-hermes-session-token",  # shape:keep-legacy
 }
 
 

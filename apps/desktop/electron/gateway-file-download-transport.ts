@@ -61,7 +61,7 @@ export function downloadViaTokenToFile(
           ...options.remoteHeaders,
           ...(options.bearer
             ? { Authorization: `Bearer ${options.bearer}` }
-            : { 'X-Hermes-Session-Token': token ?? '' })
+            : { 'X-Iskra-Session-Token': token ?? '', 'X-Hermes-Session-Token': token ?? '' })
         }
       },
       (response: http.IncomingMessage): void => {
