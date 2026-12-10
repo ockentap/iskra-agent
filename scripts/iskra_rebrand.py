@@ -399,6 +399,20 @@ LITERAL_RULES: list[Rule] = [
     Rule(".github/workflows/docker.yml", 'json.load(open("/opt/hermes/install-stamp.json"))',
          'json.load(open("/opt/iskra/install-stamp.json"))',
          name="ci: docker install-stamp read"),
+    Rule("iskra_constants.py", '_ISKRA_HOME_MARKERS = ("config.yaml", ".env", "state.db")',
+         '_ISKRA_HOME_MARKERS = ("config.yaml", ".env", "state.db", "iskra_state.db")',
+         name="state db: home marker"),
+    Rule("iskra_constants.py",
+         '_PROFILE_IDENTITY_MARKERS = ("config.yaml", ".env", "SOUL.md", "profile.yaml", "auth.json", "state.db")',
+         '_PROFILE_IDENTITY_MARKERS = ("config.yaml", ".env", "SOUL.md", "profile.yaml", "auth.json", "state.db", "iskra_state.db")',
+         name="state db: profile marker"),
+    Rule("persistence_assembly.py",
+         'def _state_db(scope: ProfileScope) -> Path:\n    return Path(scope.iskra_home_key) / "state.db"',
+         'def _state_db(scope: ProfileScope) -> Path:\n'
+         '    from iskra_state_db_migration import resolve_state_db_path\n\n'
+         '    home = Path(scope.iskra_home_key)\n'
+         '    return resolve_state_db_path(home) if home.is_dir() else home / "state.db"',
+         name="state db: resolver migrates the legacy filename"),
 
     # --- tests -----------------------------------------------------------
     Rule("tests/test_iskra_constants.py", '"""When HERMES_HOME is not set, returns ~/.hermes."""',
