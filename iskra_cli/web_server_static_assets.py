@@ -21,7 +21,9 @@ STATIC_ASSET_PREFIXES: tuple[str, ...] = ("assets/", "ds-assets/", "fonts/", "fo
 STATIC_ASSET_FILES: frozenset[str] = frozenset({"apple-touch-icon.png", "favicon.ico", "notification-worker.js"})
 # Root files that must never sit behind a proxy/HTTP cache across updates (e.g. the notification
 # service worker, which the browser refetches on update checks without cookies).
-NO_STORE_STATIC_FILES: frozenset[str] = frozenset({"notification-worker.js"})
+# NOTE: the Android app's chat page (m.html) lives here too — it is redeployed by
+# copying the file, and the WebView must always fetch the current copy, not a cached one.
+NO_STORE_STATIC_FILES: frozenset[str] = frozenset({"notification-worker.js", "m.html"})
 _PUBLIC_FONT_DIRS: tuple[str, ...] = ("fonts", "fonts-terminal")
 _WEB_PUBLIC = Path(project_root_str()) / "web" / "public"
 
