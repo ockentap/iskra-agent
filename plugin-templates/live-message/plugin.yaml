@@ -1,0 +1,12 @@
+---
+name: live-message
+version: 0.1.0
+description: "Live-updating messages: post one message and keep editing it in place from a shell command on a tick (install progress, builds, transfers, counters — anything dynamic). Tool live_message (create/update/finish/cancel/list); /live lists or stops them."
+author: ockentap
+requires_iskra: ">=0.23.0"
+provides_tools:
+  - live_message
+commands:
+  - name: live
+    description: "List active live-updating messages or stop one"
+    args_hint: "[list | stop <id>]"

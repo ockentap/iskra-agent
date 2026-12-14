@@ -1,0 +1,237 @@
+"""The live-message template plugin: one message edited in place on a tick."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+import types
+from pathlib import Path
+
+import pytest
+
+PLUGIN_DIR = Path(__file__).resolve().parents[2] / "plugin-templates" / "live-message"
+
+
+def _load_package():
+    name = "live_message_template_test"
+    spec = importlib.util.spec_from_file_location(
+        name, PLUGIN_DIR / "__init__.py", submodule_search_locations=[str(PLUGIN_DIR)]
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    sys.modules.pop(name + ".plugin", None)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture()
+def env(tmp_path, monkeypatch):
+    monkeypatch.setenv("LIVE_MESSAGE_PROFILE_DIR", str(tmp_path))
+    monkeypatch.setenv("LIVE_MESSAGE_STORE", str(tmp_path / "live-messages" / "messages.json"))
+    monkeypatch.setenv("ISKRA_SESSION_PLATFORM", "telegram")
+    monkeypatch.setenv("ISKRA_SESSION_CHAT_ID", "-100123")
+    monkeypatch.setenv("ISKRA_SESSION_THREAD_ID", "77")
+    monkeypatch.setenv("ISKRA_SESSION_KEY", "agent:main~:telegram:group:-100123:77")
+    _load_package()
+    plugin = sys.modules["live_message_template_test.plugin"]
+    return types.SimpleNamespace(plugin=plugin, store=plugin.store, tmp=tmp_path)
+
+
+class FakeHandle:
+    def __init__(self, ok=True, message_id="500", error=None):
+        self.ok = ok
+        self.message_id = message_id
+        self.error = error
+
+
+class FakeCtx:
+    def __init__(self, handle=None):
+        self.handle = handle or FakeHandle()
+        self.posted = []
+
+    def post_message(self, text):
+        self.posted.append(text)
+        return self.handle
+
+    def session_cwd(self):
+        return "/tmp"
+
+
+def test_parse_every_and_render(env):
+    store = env.store
+    assert store.parse_every(None) == 10.0
+    assert store.parse_every("15s") == 15.0
+    assert store.parse_every(4) == 4.0
+    assert store.parse_every("2m") == 120.0
+    assert store.parse_every("every 30s") == 30.0
+    assert store.parse_every(0.1) == store.MIN_EVERY
+    with pytest.raises(ValueError):
+        store.parse_every("soon")
+    assert store.render("Installing… {output}", "13%") == "Installing… 13%"
+    assert store.render("Installing…", "13%") == "13%"
+    assert store.render("Installing…", "") == "Installing…"
+    assert store.initial_text("Installing… {output}") == "Installing…"
+    assert store.initial_text("{output}") == "..."
+
+
+def test_create_posts_and_records(env):
+    plugin, store = env.plugin, env.store
+    ctx = FakeCtx()
+    out = json.loads(plugin.handle_tool(ctx, {
+        "action": "create", "text": "Installing… {output}", "command": "echo 13%",
+        "every": "3s", "stop_when": "test -f /tmp/nope", "final_text": "Installed ✓",
+    }))
+    assert out["ok"] is True and out["id"].startswith("lv_")
+    assert ctx.posted == ["Installing…"]
+    rec = store.get(out["id"])
+    assert rec["state"] == "active"
+    assert rec["message_id"] == "500"
+    assert rec["platform"] == "telegram" and rec["chat_id"] == "-100123"
+    assert rec["thread_id"] == "77"
+    assert rec["session_key"] == "agent:main~:telegram:group:-100123:77"
+    assert rec["every"] == 3.0
+    assert rec["last_text"] == "Installing…"
+    assert rec["next_run_at"] > rec["created_at"]
+
+
+def test_create_refuses_without_a_conversation(env):
+    plugin = env.plugin
+    ctx = FakeCtx(handle=FakeHandle(ok=False, message_id=None, error="no_conversation"))
+    out = json.loads(plugin.handle_tool(ctx, {"action": "create", "text": "x"}))
+    assert out["ok"] is False and "could not post" in out["error"]
+    assert env.store.active() == []
+
+
+def test_tick_runs_command_edits_only_on_change_and_stops(env):
+    plugin, store = env.plugin, env.store
+    cfg = env.tmp / "progress.txt"
+    cfg.write_text("13%", encoding="utf-8")
+    flag = env.tmp / "done.flag"
+    ctx = FakeCtx()
+    out = json.loads(plugin.handle_tool(ctx, {
+        "action": "create", "text": "Installing… {output}",
+        "command": f"cat {cfg}", "stop_when": f"test -f {flag}", "final_text": "Installed ✓",
+        "every": "2s",
+    }))
+    rid = out["id"]
+    rec = store.get(rid)
+    edits = []
+    fake_edit = lambda r, text: (edits.append(text) or {"ok": True, "message_id": "500"})
+
+    assert store.tick(rec, fake_edit) == "edited"
+    assert edits == ["Installing… 13%"]
+    rec = store.get(rid)
+    assert rec["last_text"] == "Installing… 13%" and rec["ticks"] == 1
+
+    # Same output: no edit, still ticks.
+    assert store.tick(rec, fake_edit) == "idle"
+    assert edits == ["Installing… 13%"]
+
+    # New output: edited.
+    cfg.write_text("57%", encoding="utf-8")
+    rec = store.get(rid)
+    assert store.tick(rec, fake_edit) == "edited"
+    assert edits[-1] == "Installing… 57%"
+
+    # stop_when fires: final edit, state done, no more ticks.
+    flag.write_text("", encoding="utf-8")
+    rec = store.get(rid)
+    assert store.tick(rec, fake_edit) == "done"
+    assert edits[-1] == "Installed ✓"
+    rec = store.get(rid)
+    assert rec["state"] == "done" and rec["finish_reason"] == "stop_when"
+    assert store.active() == []
+
+
+def test_tick_counts_errors_and_gives_up(env):
+    plugin, store = env.plugin, env.store
+    ctx = FakeCtx()
+    out = json.loads(plugin.handle_tool(ctx, {
+        "action": "create", "text": "x {output}", "command": "echo boom >&2; exit 3",
+        "every": "2s",
+    }))
+    rid = out["id"]
+    edits = []
+    fake_edit = lambda r, text: (edits.append(text) or {"ok": True, "message_id": "500"})
+    for i in range(store.MAX_ERROR_STREAK - 1):
+        assert store.tick(store.get(rid), fake_edit) == "error"
+    rec = store.get(rid)
+    assert rec["ticks"] == store.MAX_ERROR_STREAK - 1 and rec["error_streak"] == store.MAX_ERROR_STREAK - 1
+    assert "boom" in rec["last_error"]
+    assert store.tick(rec, fake_edit) == "done"
+    rec = store.get(rid)
+    assert rec["state"] == "done" and rec["finish_reason"] == "error"
+    assert edits and "live update stopped" in edits[-1]
+
+
+def test_max_ticks_finishes(env):
+    plugin, store = env.plugin, env.store
+    ctx = FakeCtx()
+    out = json.loads(plugin.handle_tool(ctx, {
+        "action": "create", "text": "{output}", "command": "echo hi", "every": "2s", "max_ticks": 2,
+    }))
+    rid = out["id"]
+    fake_edit = lambda r, text: {"ok": True, "message_id": "500"}
+    assert store.tick(store.get(rid), fake_edit) == "edited"
+    assert store.tick(store.get(rid), fake_edit) == "done"
+    rec = store.get(rid)
+    assert rec["state"] == "done" and rec["finish_reason"] == "max_ticks"
+
+
+def test_update_finish_cancel_list(env, monkeypatch):
+    plugin, store = env.plugin, env.store
+
+    ctx = FakeCtx()
+    created = json.loads(plugin.handle_tool(ctx, {"action": "create", "text": "starting"}))
+    rid = created["id"]
+
+    calls = []
+
+    def fake_edit(home, rec, text):
+        calls.append((rec["id"], text))
+        return {"ok": True, "message_id": rec.get("message_id"), "edited": True}
+
+    monkeypatch.setattr(plugin, "_edit_message", fake_edit)
+
+    listed = json.loads(plugin.handle_tool(ctx, {"action": "list"}))
+    assert listed["count"] == 1 and listed["messages"][0]["id"] == rid
+
+    updated = json.loads(plugin.handle_tool(ctx, {"action": "update", "text": "half way"}))
+    assert updated["ok"] is True and calls[-1] == (rid, "half way")
+    assert store.get(rid)["last_text"] == "half way"
+
+    finished = json.loads(plugin.handle_tool(ctx, {"action": "finish", "text": "done!"}))
+    assert finished["ok"] is True and calls[-1] == (rid, "done!")
+    rec = store.get(rid)
+    assert rec["state"] == "done" and rec["finish_reason"] == "manual"
+    assert store.active() == []
+
+    created2 = json.loads(plugin.handle_tool(ctx, {"action": "create", "text": "second"}))
+    cancelled = json.loads(plugin.handle_tool(ctx, {"action": "cancel", "id": created2["id"]}))
+    assert cancelled["ok"] is True and store.get(created2["id"])["state"] == "cancelled"
+
+
+def test_live_command_lists_and_stops(env):
+    plugin = env.plugin
+    ctx = FakeCtx()
+    out = json.loads(plugin.handle_tool(ctx, {"action": "create", "text": "watch {output}",
+                                               "command": "echo 1"}))
+    rid = out["id"]
+    listed = plugin.live_command("")
+    assert rid in listed
+    stopped = plugin.live_command(f"stop {rid}")
+    assert "stopped" in stopped
+    assert plugin.live_command("") == "no live messages"
+
+
+def test_ticker_lease_is_exclusive(env):
+    plugin = env.plugin
+    first = plugin._acquire_tick_lease()
+    assert first is not None
+    assert plugin._acquire_tick_lease() is None
+    plugin._release_tick_lease(first)
+    again = plugin._acquire_tick_lease()
+    assert again is not None
+    plugin._release_tick_lease(again)
