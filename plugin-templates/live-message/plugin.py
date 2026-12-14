@@ -34,7 +34,7 @@ import time
 from pathlib import Path
 from typing import Any, Optional
 
-from . import store
+from . import rules, store
 
 PLUGIN_ID = "live-message"
 _log = logging.getLogger("plugins.live_message")
@@ -299,14 +299,17 @@ def _ticker_loop(home: Path, stop_event: threading.Event) -> None:
 
 
 def _here_matches(rec: dict) -> bool:
+    """Is this record one of *this* conversation's? Session key wins; otherwise the chat +
+    thread address (two topics in one Telegram group are different conversations)."""
     session_key = _session_env("ISKRA_SESSION_KEY")
-    if session_key and rec.get("session_key") and rec.get("session_key") == session_key:
-        return True
+    if session_key and rec.get("session_key"):
+        return rec.get("session_key") == session_key
     chat_id = _session_env("ISKRA_SESSION_CHAT_ID")
     platform = _session_env("ISKRA_SESSION_PLATFORM")
+    thread_id = _session_env("ISKRA_SESSION_THREAD_ID")
     return bool(chat_id) and str(rec.get("chat_id") or "") == str(chat_id) and (
         not platform or str(rec.get("platform") or "") == platform
-    )
+    ) and str(rec.get("thread_id") or "") == str(thread_id or "")
 
 
 def _pick(args: dict) -> Optional[dict]:
@@ -536,6 +539,106 @@ def live_command(raw_args: str = "") -> str:
     return "usage: /live [list | stop <id>]"
 
 
+# --- watchdog hooks (layer 3) ----------------------------------------------------
+#
+# pre_tool_call      — a recognisably long-running terminal command is blocked ONCE per
+#                      session (TTL grant) with instructions to create a live_message.
+# transform_tool_result — a result that shows progress symbols (%, x/y, bars) or ran long
+#                      gets a one-line live_message hint appended.
+
+_GATE_GRANT_TTL = 900.0
+_NUDGE_INTERVAL = 120.0
+_LONG_DURATION_MS = 20_000
+
+_gate_grants: dict[str, float] = {}
+_last_nudge: dict[str, float] = {}
+
+
+def _is_messaging() -> bool:
+    platform = _session_env("ISKRA_SESSION_PLATFORM").strip().lower()
+    return bool(platform) and platform != "local"
+
+
+def _has_active_live() -> bool:
+    try:
+        return any(_here_matches(rec) for rec in store.active())
+    except Exception:
+        return False
+
+
+def _hook_session(**kwargs: Any) -> str:
+    return str(_session_env("ISKRA_SESSION_KEY") or kwargs.get("session_id") or
+               kwargs.get("conversation_id") or "")
+
+
+def make_long_command_gate(ctx: Any):
+    def gate(tool_name: str = "", args: Optional[dict] = None, session_id: str = "", **_kw: Any):
+        try:
+            if not ctx.get_config("gate", True):
+                return None
+            name = str(tool_name or "").rsplit(".", 1)[-1]
+            if name not in ("terminal", "execute_code"):
+                return None
+            if not _is_messaging():
+                return None
+            args = args if isinstance(args, dict) else {}
+            command = str(args.get("command") if name == "terminal" else args.get("code") or "")
+            if not command:
+                return None
+            reason = rules.long_command_reason(command)
+            if not reason or _has_active_live():
+                return None
+            sid = _hook_session(session_id=session_id)
+            now = time.time()
+            if _gate_grants.get(sid, 0.0) > now:
+                return None  # the one retry after the block (and its burst) passes
+            _gate_grants[sid] = now + _GATE_GRANT_TTL
+            if len(_gate_grants) > 200:
+                _gate_grants.clear()
+                _gate_grants[sid] = now + _GATE_GRANT_TTL
+            _log.info("live_message gate: blocked %s (%s) session=%s", name, reason, sid[:60])
+            return {"action": "block", "message": rules.gate_message(reason, command)}
+        except Exception:
+            _log.warning("live_message gate error", exc_info=True)
+            return None
+
+    return gate
+
+
+def make_progress_nudge(ctx: Any):
+    def nudge(tool_name: str = "", args: Optional[dict] = None, result: Any = None,
+              duration_ms: Any = 0, session_id: str = "", **_kw: Any):
+        try:
+            if not ctx.get_config("nudge", True):
+                return None
+            name = str(tool_name or "").rsplit(".", 1)[-1]
+            if name not in ("terminal", "execute_code"):
+                return None
+            if not _is_messaging():
+                return None
+            text = result if isinstance(result, str) else ("" if result is None else str(result))
+            symbol = rules.progress_symbol(text)
+            try:
+                duration = int(duration_ms or 0)
+            except (TypeError, ValueError):
+                duration = 0
+            if not symbol and duration < _LONG_DURATION_MS:
+                return None
+            if _has_active_live():
+                return None
+            sid = _hook_session(session_id=session_id)
+            now = time.time()
+            if now - _last_nudge.get(sid, 0.0) < _NUDGE_INTERVAL:
+                return None
+            _last_nudge[sid] = now
+            return text + rules.nudge_message(symbol, duration)
+        except Exception:
+            _log.warning("live_message nudge error", exc_info=True)
+            return None
+
+    return nudge
+
+
 # --- registration ----------------------------------------------------------------
 
 
@@ -556,3 +659,5 @@ def register(ctx) -> None:
     )
     ctx.on_unload(_stop_ticker)
     _ensure_ticker(_profile_home())
+    ctx.register_hook("pre_tool_call", make_long_command_gate(ctx))
+    ctx.register_hook("transform_tool_result", make_progress_nudge(ctx))

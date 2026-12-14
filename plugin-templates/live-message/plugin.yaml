@@ -1,12 +1,27 @@
 ---
 name: live-message
-version: 0.1.0
-description: "Live-updating messages: post one message and keep editing it in place from a shell command on a tick (install progress, builds, transfers, counters — anything dynamic). Tool live_message (create/update/finish/cancel/list); /live lists or stops them."
+version: 0.2.0
+description: "Live-updating messages: post one message and keep editing it in place from a shell command on a tick (install progress, builds, transfers, counters — anything dynamic). Tool live_message (create/update/finish/cancel/list); /live lists or stops them. A watchdog blocks recognisably long-running terminal commands once and nudges on progress-shaped output."
 author: ockentap
 requires_iskra: ">=0.23.0"
+hooks:
+  - pre_tool_call
+  - transform_tool_result
+provides_hooks:
+  - pre_tool_call
+  - transform_tool_result
 provides_tools:
   - live_message
 commands:
   - name: live
     description: "List active live-updating messages or stop one"
     args_hint: "[list | stop <id>]"
+config_schema:
+  gate:
+    type: bool
+    default: true
+    description: "Block a recognisably long-running terminal command once per session (TTL grant) and tell the agent to create a live_message first."
+  nudge:
+    type: bool
+    default: true
+    description: "Append a live_message hint to terminal results that show progress symbols (%, x/y, bars) or ran long."

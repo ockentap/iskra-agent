@@ -58,6 +58,9 @@ class FakeCtx:
     def session_cwd(self):
         return "/tmp"
 
+    def get_config(self, key, default=None):
+        return default
+
 
 def test_parse_every_and_render(env):
     store = env.store
@@ -235,3 +238,65 @@ def test_ticker_lease_is_exclusive(env):
     again = plugin._acquire_tick_lease()
     assert again is not None
     plugin._release_tick_lease(again)
+
+
+def test_long_command_detection(env):
+    rules = env.plugin.rules
+    for cmd in (
+        "apt-get install -y jq",
+        "sudo apt install -y nginx",
+        "pip3 install requests",
+        "python3 -m pip install --upgrade pip",
+        "npm ci",
+        "docker build -t x .",
+        "make -j8",
+        "curl -L -o file.zip https://example.com/f.zip",
+        "git clone https://example.com/repo",
+        "ffmpeg -i in.mp4 out.mp4",
+        "bash -c 'pip install x'",
+        "timeout 600 rsync -a a b",
+    ):
+        assert rules.long_command_reason(cmd), cmd
+    for cmd in ("ls -la", "echo apt-get install", "cat /etc/os-release",
+                "python3 -c \"print(1)\"", "make --version", ""):
+        assert rules.long_command_reason(cmd) is None, cmd
+
+
+def test_progress_symbol_detection(env):
+    rules = env.plugin.rules
+    assert rules.progress_symbol("Reading package lists... 13% done") == "13%"
+    assert rules.progress_symbol("Downloading 5/10 files") == "5/10"
+    assert rules.progress_symbol("[####>    ]") == "[####>    ]"
+    assert rules.progress_symbol("all good, no numbers") is None
+    assert rules.progress_symbol("1/2 cup sugar") is None
+
+
+def test_gate_blocks_once_then_grants(env, monkeypatch):
+    monkeypatch.setenv("ISKRA_SESSION_KEY", "")
+    gate = env.plugin.make_long_command_gate(FakeCtx())
+    block = gate(tool_name="terminal", args={"command": "apt-get install -y jq"}, session_id="s1")
+    assert isinstance(block, dict) and block["action"] == "block"
+    assert "live_message" in block["message"]
+    # the retry in the same session passes (grant), and a different command is never checked
+    assert gate(tool_name="terminal", args={"command": "apt-get install -y jq"}, session_id="s1") is None
+    assert gate(tool_name="terminal", args={"command": "ls -la"}, session_id="s2") is None
+    assert gate(tool_name="read_file", args={"path": "x"}, session_id="s3") is None
+    # another session is blocked too
+    block2 = gate(tool_name="terminal", args={"command": "pip install x"}, session_id="s9")
+    assert isinstance(block2, dict) and block2["action"] == "block"
+
+
+def test_progress_nudge_appends_hint(env, monkeypatch):
+    monkeypatch.setenv("ISKRA_SESSION_KEY", "")
+    nudge = env.plugin.make_progress_nudge(FakeCtx())
+    out = nudge(tool_name="terminal", result="Step 5/10: 13% done", duration_ms=1000, session_id="n1")
+    assert out and out.startswith("Step 5/10: 13% done") and "[live-message hint]" in out
+    # throttled in the same session
+    assert nudge(tool_name="terminal", result="50%", duration_ms=1000, session_id="n1") is None
+    # plain output is left alone
+    assert nudge(tool_name="terminal", result="hello", duration_ms=1000, session_id="n2") is None
+    # a long call alone also nudges
+    out2 = nudge(tool_name="terminal", result="done", duration_ms=25000, session_id="n3")
+    assert out2 and "[live-message hint]" in out2
+    # non-terminal tools are never touched
+    assert nudge(tool_name="read_file", result="13%", duration_ms=1, session_id="n4") is None
