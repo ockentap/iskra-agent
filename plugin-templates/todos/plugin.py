@@ -29,7 +29,10 @@ MAX_AUTOFILE_PER_TURN = 2
 TODO_RULE = (
     "rule: file commitments the moment they appear with todo_add(text, due, list) — "
     "a vague \"that should be fixed\" counts, and work goes in the list it belongs to, "
-    "never one dumping ground; mark done the same turn it finishes."
+    "never one dumping ground; mark done the same turn it finishes. "
+    "`due` only for a date someone else fixed (deadline, appointment, signing, document "
+    "return, payment), set a few days ahead so there is time to act — never on the deadline "
+    "day; open-ended backlog (\"register X\", \"look into Y\") is filed undated."
 )
 
 
@@ -98,7 +101,7 @@ def _file(hits, source: str, list_slug: str | None = None):
 
 
 def _target_list(text: str) -> str | None:
-    """Route a message to a list whose name it mentions ('aKlima app' -> aklima)."""
+    """Route a message to a list whose name it mentions ('the greenhouse project' -> garden)."""
     try:
         return todo_store.find_list_by_mention(todo_store.read_store(), text)
     except Exception:
@@ -156,11 +159,13 @@ ADD_SCHEMA = {
     "description": ("File a persistent todo/reminder that survives this session. Use it the moment a "
                     "commitment appears — a suggestion ('that should be fixed'), a date, or unfinished "
                     "work — not at the end of the turn. Lists are named buckets: pick or create the "
-                    "one the work belongs to (e.g. 'aklima', 'personal'), never dump everything in one."),
+                    "one the work belongs to (e.g. 'work', 'home'), never dump everything in one."),
     "parameters": {"type": "object", "properties": {
         "text": {"type": "string", "description": "What must happen, phrased as an action"},
-        "due": {"type": "string", "description": "Optional natural-language time: tomorrow 9am, in 2h, Fri 15:00"},
-        "list": {"type": "string", "description": "Target list name (e.g. aklima, personal). Omit for this topic's current list."},
+        "due": {"type": "string", "description": (
+            "Only for a date fixed by someone else — a deadline, appointment, signing or "
+            "document return — and set a few days ahead of it. Omit for open-ended tasks.")},
+        "list": {"type": "string", "description": "Target list name (e.g. work, home). Omit for this topic's current list."},
     }, "required": ["text"]},
 }
 
@@ -176,7 +181,13 @@ UPDATE_SCHEMA = {
 }
 
 
-def _todo_add(text: str = "", due: str = "", list: str = "", **_kw) -> str:
+def _todo_add(args: dict | None = None, text: str = "", due: str = "", list: str = "", **_kw) -> str:
+    """Tool contract: the registry dispatches ``handler(args_dict)`` positionally, so the
+    schema args arrive as one dict; the keyword form stays for direct callers."""
+    if isinstance(args, dict):
+        text = str(args.get("text") or text or "")
+        due = str(args.get("due") or due or "")
+        list = str(args.get("list") or list or "")
     due_at = None
     if due:
         parsed, _phrase = todo_store.parse_when(due)
@@ -191,7 +202,15 @@ def _todo_add(text: str = "", due: str = "", list: str = "", **_kw) -> str:
                                   + (todo_store.fmt_due(due_at) if due_at else "")})
 
 
-def _todo_update(id: int = 0, action: str = "", when: str = "", **_kw) -> str:
+def _todo_update(args: dict | None = None, id: int = 0, action: str = "", when: str = "", **_kw) -> str:
+    """Tool contract: dispatch passes the args dict positionally (see _todo_add)."""
+    if isinstance(args, dict):
+        try:
+            id = int(args.get("id") or id or 0)
+        except (TypeError, ValueError):
+            id = 0
+        action = str(args.get("action") or action or "")
+        when = str(args.get("when") or when or "")
     return json.dumps({"ok": True, "result": todo_store.update_item(int(id), action, when or None)})
 
 

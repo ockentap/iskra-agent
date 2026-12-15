@@ -338,13 +338,25 @@ def read_store(path: Path | None = None) -> dict:
 
 
 def _session_env(name: str, default: str = "") -> str:
-    """Session var by legacy name. The gateway binds these as ContextVars, not env vars,
-    so os.environ alone reads empty inside a live turn."""
+    """Session var by name. The gateway binds these as ContextVars, not env vars,
+    so os.environ alone reads empty inside a live turn.
+
+    ``name`` uses the fork's ``ISKRA_*`` spelling; the legacy ``HERMES_*`` spelling
+    is accepted as a fallback for code that predates the rename.
+    """
+    legacy = name.replace("ISKRA_", "HERMES_", 1) if name.startswith("ISKRA_") else name
     try:
         from gateway.session_context import get_session_env
-        return get_session_env(name, default) or default
+        value = get_session_env(name, "") or get_session_env(legacy, "")
+        if value:
+            return value
     except Exception:
-        return os.environ.get(name, default) or default
+        pass
+    for candidate in (name, legacy):
+        value = os.environ.get(candidate)
+        if value:
+            return value
+    return default
 
 
 def current_scope() -> tuple[str, str]:
@@ -452,7 +464,7 @@ def list_rows(data: dict) -> list[tuple[str, str, int, int, str]]:
 
 
 def find_list_by_mention(data: dict, text: str) -> str | None:
-    """List whose title or slug appears verbatim in a message ('aKlima app' -> aklima)."""
+    """List whose title or slug appears verbatim in a message ('the greenhouse project' -> garden)."""
     low = (text or "").lower()
     best = None
     for slug, entry in (data.get("lists") or {}).items():

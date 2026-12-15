@@ -48,6 +48,18 @@ DEFERRAL_RE = re.compile(
     r"\b(later|afterwards|after that|next time|soon|eventually|at some point|someday|"
     r"poslije|kasnije|senare|senare i|imorgon)\b", re.IGNORECASE)
 
+# Policy talk, not a task: "i need a reminder if i have a fixed date…" states a rule.
+POLICY_RE = re.compile(
+    r"\bremind(?:er|ers)\b[^.!?]{0,25}\bif\b"
+    r"|\b(?:these|those|your)\s+[\"']?reminders?\b"
+    r"|\breminders?\s+(?:are|is|should|shouldn'?t|must)\b"
+    r"|\btodo (?:list|store|item|rule)\b", re.IGNORECASE)
+
+# Telegram reply context carried into the user message: the quoted text is not
+# something the user just said, so it must never be mined for commitments.
+_REPLY_CONTEXT_RE = re.compile(r'\[Replying to:.*?\]\s*', re.DOTALL)
+_CRON_HEADER_RE = re.compile(r'^\s*\[Cron delivery:[^\]]*\]\s*', re.MULTILINE)
+
 IMMEDIATE_RE = re.compile(
     r"\b(now|right away|immediately|straight away|next|already|sada|odmah|nu)\b", re.IGNORECASE)
 
@@ -79,6 +91,7 @@ _INTERNAL_MARKERS = (
     "[System note",
     "--- RESULT ---",
     "Role: cron_run",
+    "[Cron delivery:",
 )
 
 # Machine status lines inside such a block, even when a marker slipped through.
@@ -101,6 +114,45 @@ def _strip_meta(text: str) -> str:
     return "\n".join(ln for ln in (text or "").splitlines() if not _META_LINE_RE.match(ln))
 
 
+def _strip_context(text: str) -> str:
+    """Remove quoted reply context and delivery headers from a message.
+
+    A Telegram reply carries the quoted message inline; those words were not
+    just said by the user and must not be mined for commitments (that produced
+    a todo whose text was the reminder it was replying to).
+    """
+    text = _REPLY_CONTEXT_RE.sub(" ", text or "")
+    return _CRON_HEADER_RE.sub(" ", text)
+
+
+def _phrase_index(sentence: str, phrase: str) -> int:
+    """Position of a parsed time phrase in the sentence, or -1."""
+    low, low_phrase = sentence.lower(), (phrase or "").lower()
+    if low_phrase and low_phrase in low:
+        return low.find(low_phrase)
+    for token in low_phrase.split():
+        if len(token) > 2 and token.strip(".,") and token not in ("the", "and", "for"):
+            idx = low.find(token)
+            if idx >= 0:
+                return idx
+    return -1
+
+
+def _due_near_cue(sentence: str, cue_start: int, phrase: str, explicit: bool) -> bool:
+    """A clock phrase becomes a due time only when it sits next to the cue.
+
+    "remind me to test it tomorrow" carries a reminder. A passing "it could
+    happen next week or next year" inside a longer remark does not — that is
+    how an open-ended task got an invented deadline.
+    """
+    if not explicit:
+        return False                      # only an explicit reminder verb carries a clock
+    idx = _phrase_index(sentence, phrase)
+    if idx < 0:
+        return len(sentence) <= 120
+    return abs(idx - cue_start) <= 60
+
+
 def _clean(sentence: str) -> str:
     text = sentence.strip(" \t-•*_\"'")
     text = re.sub(r"^(?:and|also|btw|oh|ok|okay|so)\b[,\s]*", "", text, flags=re.IGNORECASE)
@@ -112,22 +164,30 @@ def _clean(sentence: str) -> str:
 
 
 def detect_user(message: str) -> list[tuple[str, str | None]]:
-    """[(text, due_iso|None)] for work worth tracking, found in a user message."""
+    """[(text, due_iso|None)] for work worth tracking, found in a user message.
+
+    A due time is set only for an explicit reminder ("remind me to X tomorrow")
+    and only when the clock phrase sits next to that verb. Everything else is
+    captured undated: a date mentioned in passing is not a deadline.
+    """
     if not message or len(message.strip()) < 8:
         return []
-    if is_internal(message):
+    message = _strip_context(message)
+    if not message.strip() or is_internal(message):
         return []
     message = _strip_meta(message)
     out: list[tuple[str, str | None]] = []
     for sentence in _sentences(message):
         reminder = REMINDER_RE.search(sentence)
-        when, _phrase = parse_when(sentence)
+        when, phrase = parse_when(sentence)
         deferred = DEFERRAL_RE.search(sentence)
         necessity = NECESSITY_RE.search(sentence)
         suggest = SUGGEST_RE.search(sentence)
         intent = INTENT_RE.search(sentence)
         if not (reminder or necessity or suggest or (intent and (when or deferred))):
             continue
+        if POLICY_RE.search(sentence):
+            continue          # "i need a reminder if…" states a rule, not a task
         if not reminder and sentence.rstrip().endswith("?"):
             continue          # "should I…?" is a question, not a commitment
         if NOISE_RE.search(sentence):
@@ -135,7 +195,10 @@ def detect_user(message: str) -> list[tuple[str, str | None]]:
         text = _clean(sentence)
         if len(text) < 8:
             continue
-        due = when.isoformat(timespec="seconds") if when else None
+        cue = reminder or necessity or suggest or intent
+        due = None
+        if when and cue and _due_near_cue(sentence, cue.start(), phrase, bool(reminder)):
+            due = when.isoformat(timespec="seconds")
         out.append((text, due))
     return out
 
@@ -146,6 +209,8 @@ def detect_assistant(response: str) -> list[tuple[str, str | None]]:
     Needs a deferral cue (a parsed date, "later", "at some point") and either
     first-person intent or a system-subject obligation with a concrete act.
     Explanatory prose ("after expiry nothing needs reconfiguring") is skipped.
+    The second tuple element is always None: my own aside never schedules a
+    reminder — that is a deliberate todo_add.
     """
     if not response or len(response.strip()) < 12:
         return []
@@ -168,8 +233,12 @@ def detect_assistant(response: str) -> list[tuple[str, str | None]]:
             continue
         if not when and IMMEDIATE_RE.search(sentence):
             continue
+        if POLICY_RE.search(sentence):
+            continue          # talk about how reminders work, not a task
         text = _clean(sentence)
         if len(text) < 12:
             continue
-        out.append((text, when.isoformat(timespec="seconds") if when else None))
+        # Auto-filing never sets a clock: a deferred aside is captured undated.
+        # Reminders are created deliberately (todo_add with a real deadline).
+        out.append((text, None))
     return out

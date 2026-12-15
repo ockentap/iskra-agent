@@ -1,0 +1,7 @@
+name: docker-guard
+version: 1.0.0
+description: "Fail-closed block on broad Docker prune commands (image, builder, system, container, volume, network) and mass image removal."
+author: ockentap
+requires_iskra: ">=0.23.0"
+provides_hooks:
+  - pre_tool_call

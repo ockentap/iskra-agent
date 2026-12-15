@@ -22,7 +22,7 @@ BASE = os.environ.get("MEMLOOK_BASE_URL", "https://opencode.ai/zen/go/v1")
 MODEL = os.environ.get("MEMLOOK_MODEL", "deepseek-v4.1-flash")
 MAX_TIER = 5          # index -> 3 neurons -> engram
 MAX_FILES = 3         # per hop
-CONTEXT_BUDGET = 12000  # characters injected into the first turn
+CONTEXT_BUDGET = None  # no cap: every picked engram is injected in full
 TIMEOUT = 25          # seconds; the hook budget is 30
 
 INDEX_SYSTEM = (
@@ -43,11 +43,23 @@ TRIVIAL = re.compile(r"^(yes|no|ok|okay|sure|thanks|thank you|y|n|yep|nope|yeah|
                      r"[\s!?.:;,\"'\u2014\u2013\u2026]*$", re.IGNORECASE)
 
 _cache: dict[str, str] = {}
+_read: dict[str, set[str]] = {}   # session_id -> engrams already in that session's context
+_current_session = ""
 _lock = threading.Lock()
 
 
 def _home() -> Path:
-    return Path(os.environ.get("ISKRA_HOME") or (Path.home() / ".iskra"))
+    """The ACTIVE profile home, not the launch profile or the pre-rename ~/.iskra.
+
+    A multiplexed gateway keeps ``ISKRA_HOME`` at the launch profile while the
+    session runs under a context-local profile scope; ``get_iskra_home()`` is
+    the scoped answer.
+    """
+    try:
+        from iskra_constants import get_iskra_home
+        return Path(get_iskra_home())
+    except Exception:
+        return Path(os.environ.get("ISKRA_HOME") or (Path.home() / ".iskra"))
 
 
 def _store() -> Path:
@@ -206,7 +218,7 @@ def body_search(store: Path, question: str, limit: int = 2) -> list[str]:
     return [name for _, name in scored[:limit]]
 
 
-def walk(question: str, start: list[str] | None = None) -> dict:
+def walk(question: str, start: list[str] | None = None, already: set[str] | None = None) -> dict:
     store = _store()
     stats = {"calls": 0, "tokens": 0}
     hops = []
@@ -224,7 +236,8 @@ def walk(question: str, start: list[str] | None = None) -> dict:
         name, tier = queue.pop(0)
         kids = children(store, name)
         if not kids or tier >= MAX_TIER:
-            engrams.append(name)
+            if not already or name not in already:
+                engrams.append(name)
             continue
         try:
             card = (store / name).read_text(encoding="utf-8", errors="replace")
@@ -239,19 +252,20 @@ def walk(question: str, start: list[str] | None = None) -> dict:
     return {"files": engrams, "hops": hops, "calls": stats["calls"]}
 
 
-def context_for(files: list[str], budget: int = CONTEXT_BUDGET) -> str:
+def context_for(files: list[str], budget: int | None = CONTEXT_BUDGET) -> str:
     store = _store()
-    parts, used = [], 0
+    parts = []
+    used = 0
     for name in files:
         try:
             text = (store / name).read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
-        if used + len(text) > budget:
+        if budget is not None and used + len(text) > budget:
             text = text[: max(0, budget - used)] + "\n[... truncated; read the file for the rest]"
         parts.append(f"### memory: {name}\n{text}")
         used += len(text)
-        if used >= budget:
+        if budget is not None and used >= budget:
             break
     return "\n\n".join(parts)
 
@@ -292,7 +306,10 @@ def _hook(session_id: str = "", user_message: str = "", is_first_turn: bool = Fa
     if not text:
         return None
     block = f"## Memory lookup (automatic, tier walk)\nfiles: {', '.join(res['files'])}\n\n{text}"
+    global _current_session
     with _lock:
+        _current_session = key
+        _read.setdefault(key, set()).update(res["files"])
         _cache[key] = block
     return {"context": block}
 
@@ -309,13 +326,28 @@ SCHEMA = {
 }
 
 
-def _tool(question: str = "", start: str = "", **_kw) -> str:
+def _tool(args: dict | None = None, question: str = "", start: str = "", **_kw) -> str:
+    """Tool contract: the registry dispatches ``handler(args_dict)`` positionally."""
+    if isinstance(args, dict):
+        question = str(args.get("question") or question or "")
+        start = str(args.get("start") or start or "")
     if not (question or "").strip():
         return json.dumps({"error": "question is required"})
     start_list = [s.strip() for s in re.split(r"[,\s]+", start) if s.strip()] or None
-    res = walk(question, start_list)
-    return json.dumps({"files": res["files"], "hops": res["hops"], "calls": res["calls"],
-                       "context": context_for(res["files"])})
+    key = _kw.get("session_id") or _current_session or "default"
+    with _lock:
+        already = set(_read.get(key, set()))
+    res = walk(question, start_list, already=already)
+    fresh = [f for f in res["files"] if f not in already]
+    with _lock:
+        _read.setdefault(key, set()).update(fresh)
+    out = {"files": fresh, "hops": res["hops"], "calls": res["calls"],
+           "context": context_for(fresh)}
+    if already:
+        out["already_read"] = sorted(already)
+        out["note"] = ("Files under 'files' are new; those under 'already_read' are already in "
+                       "this session's context - do not read them again.")
+    return json.dumps(out)
 
 
 def register(ctx) -> None:

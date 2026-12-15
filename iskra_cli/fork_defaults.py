@@ -34,13 +34,26 @@ MEMORY_SEED_DIR = "memory-seed"
 TEMPLATE_CRON_FILE = "template-cron/jobs.json"
 
 # Settings each fork default starts with, applied right after its install. Keys are catalog
-# entry names; values are (config key, value) pairs handed to `iskra config set`.
+# entry names (memory-shaper) or shipped template names; values are (config key, value)
+# pairs handed to `iskra config set`.
 ENTRY_SETTINGS: dict[str, tuple[tuple[str, str], ...]] = {
     "memory-shaper": (
         ("plugins.entries.dynmem.settings.profile", "tokens"),
         ("plugins.entries.dynmem.settings.memcheck.enabled", "true"),
     ),
+    "memnotify": (
+        ("plugins.entries.memnotify.allow_platform_actions", "true"),
+    ),
+    "live-message": (
+        ("plugins.entries.live-message.allow_tool_override", "false"),
+    ),
 }
+
+# Bundled (in-tree, under `plugins/`) plugins every fresh home turns on. They are not copied
+# by the template pass — the code ships with the package — only added to plugins.enabled.
+BUNDLED_DEFAULTS: tuple[str, ...] = (
+    "cron-hardening",
+)
 
 
 def catalog_dir() -> Path:
@@ -324,7 +337,7 @@ def _settle_templates(home: Path, done: dict, runner, say: Callable[[str], None]
         say(f"[fork-defaults] {name}: copying shipped plugin template into {home}")
         try:
             dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copytree(source, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+            shutil.copytree(source, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.bak*"))
         except OSError as exc:
             say(f"[fork-defaults] {name}: copy failed: {exc}")
             pending += 1
@@ -333,11 +346,22 @@ def _settle_templates(home: Path, done: dict, runner, say: Callable[[str], None]
     for name, dest in copied:
         if _run_iskra(home, ["plugins", "enable", name, "--no-allow-tool-override"], runner, timeout=120):
             _record(home, name, "template", "copied")
+            _apply_entry_settings(home, name, runner)
             say(f"[fork-defaults] {name}: copied and enabled in {home}")
         else:
             shutil.rmtree(dest, ignore_errors=True)
             pending += 1
     return pending
+
+
+def _settle_bundled(home: Path, runner, say: Callable[[str], None]) -> None:
+    """Enable the bundled plugins a fresh home is expected to run (once; a user choice sticks)."""
+    enabled, disabled = _plugins_lists(home)
+    for name in BUNDLED_DEFAULTS:
+        if name in enabled or name in disabled:
+            continue
+        if _run_iskra(home, ["plugins", "enable", name, "--no-allow-tool-override"], runner, timeout=120):
+            say(f"[fork-defaults] {name}: enabled (bundled default)")
 
 
 def _installer_command(entry) -> list[str]:
@@ -408,6 +432,7 @@ def ensure(homes: Optional[Iterable[Path]] = None, *, runner=None, say: Callable
             else:
                 pending += 1
         pending += _settle_templates(home, done, runner, say)
+        _settle_bundled(home, runner, say)
         _settle_scripts(home, done, runner, say)
         pending += _settle_cron(home, done, runner, say)
         _settle_memory(home, done, say)

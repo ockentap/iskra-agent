@@ -149,7 +149,17 @@ def _target(session_id: str) -> tuple[str, str | None] | None:
     return None
 
 
-def _telegram_adapter():
+def _telegram_adapter(chat_id: str | None = None, thread_id: str | None = None):
+    """Live Telegram adapter for the CURRENT turn's profile, plus the gateway loop.
+
+    Resolved through ``gateway.outbound.senders._live_adapter`` — the same path
+    core uses for plugin platform sends — because ``runner.adapters`` holds only
+    the DEFAULT profile's bots: under multiplex a ``main``-profile turn lives in
+    ``_profile_adapters['main']``, so a bare ``runner.adapters`` hit is None and
+    every status line logged ``skip (no adapter/loop)``. The old code also
+    imported ``iskra_cli`` (this fork is ``iskra_cli``), so the profile-aware
+    resolve raised ImportError and only the empty fallback was ever tried.
+    """
     try:
         from gateway.run import _gateway_runner_ref
 
@@ -162,24 +172,17 @@ def _telegram_adapter():
     adapter = None
     try:
         from gateway.config import Platform
+        from gateway.outbound.senders import _live_adapter
 
-        resolve = getattr(runner, "_authorization_adapter", None)
-        if callable(resolve):
-            try:
-                from iskra_cli.profiles import get_active_profile_name
-
-                adapter = resolve(Platform.TELEGRAM, get_active_profile_name())
-            except Exception:
-                adapter = None
-        if adapter is None:
-            adapter = getattr(runner, "adapters", {}).get(Platform.TELEGRAM)
-    except Exception:
+        _runner, adapter = _live_adapter(Platform.TELEGRAM, chat_id, thread_id)
+    except Exception as exc:
+        _log_line(f"adapter resolve failed: {exc}")
         adapter = None
     return adapter, loop
 
 
 def _send(chat_id: str, text: str, thread_id: str | None) -> None:
-    adapter, loop = _telegram_adapter()
+    adapter, loop = _telegram_adapter(chat_id, thread_id)
     if adapter is None or loop is None or not loop.is_running():
         _log_line(f"skip (no adapter/loop): {text}")
         return
@@ -187,7 +190,8 @@ def _send(chat_id: str, text: str, thread_id: str | None) -> None:
     if thread_id:
         metadata["thread_id"] = thread_id
     try:
-        fut = asyncio.run_coroutine_threadsafe(adapter.send(chat_id, text, metadata=metadata), loop)
+        fut = asyncio.run_coroutine_threadsafe(
+            adapter.send(chat_id=chat_id, content=text, metadata=metadata), loop)
         result = fut.result(timeout=10)
         ok = getattr(result, "success", None)
         err = getattr(result, "error", None)

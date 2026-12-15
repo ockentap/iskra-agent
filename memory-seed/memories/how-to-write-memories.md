@@ -43,6 +43,26 @@ sibling in the neuron, keywords unique in that table; never `-part1`/`-part2`.
 Small topics (300–1500 chars) stay whole. No `keywords:` header, no
 `## Related memories` block, no arrow lines inside an engram.
 
+## Event dates — required
+
+Every engram entry that describes an event, incident, decision, or state
+change MUST carry its **event date** — the date it happened, taken from the
+chat/message timestamp (`Dec 12 22:34`, session date headers), NOT the date
+the memory was written or recalled.
+
+- Format: `YYYY-MM-DD:` prefixing the entry, e.g.
+  `2026-09-12: LAN router died after power cut; replaced with X.`
+- Use the event date when the fact is learned in the same message that
+  reports it; recover it from the chat timestamp when restating older facts.
+- Ongoing/stable facts (preferences, standing rules, how a system is wired)
+  need no date — but if such a fact was established/changed on a known date,
+  date it, and date the change when it changes again.
+- Unknown date: say so honestly (`date unknown`, `before 2026-12-12:`) —
+  never invent a date, and never silently use today's date.
+- Superseded entries keep their original date as history; the newer entry
+  carries its own, newer date. On recall, an old-dated entry must read as
+  old — never present a months-old event as if it happened yesterday.
+
 ## Editing an existing file
 
 Read it first; never blind-overwrite. If the edit adds a concept, add its

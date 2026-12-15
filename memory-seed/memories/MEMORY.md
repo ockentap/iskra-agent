@@ -17,3 +17,5 @@ memory-consolidation-cron.md — the monthly index-clean job. Read before the mo
 memory-benchmark-methodology.md — how the memory benchmark is run and scored.
 # Template line: structural parser anchor — real entries use spaces between keywords, never commas.
 keyword,keyword,keyword → file.md
+# Standing rule (dynmem `!!!`): injected into every session.
+!!!memory discipline neuron engram same-turn chained batching triage → memory-write-discipline.md

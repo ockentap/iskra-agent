@@ -1,8 +1,9 @@
 name: memnotify
-version: 0.1.0
-description: "Puts a 🧠 reaction on the user's own message whenever the agent reads or writes dynmem memory in that turn — one reaction per turn, never a chat message."
+version: 0.2.0
+description: "Posts a short 🧠 status line in chat ('memory-x.md read', 'Updating memory-y.md', 'memory-z.md created') whenever the agent touches dynmem memory in a turn, so the user watches memory being consulted instead of trusting a claim. Resolves the live adapter through gateway.outbound.senders._live_adapter, so a multiplex model profile (main) posts through its own bot, not the default profile's."
 author: ockentap
 provides_hooks:
+  - pre_tool_call
   - post_tool_call
 capabilities:
   - gateway.platform_actions

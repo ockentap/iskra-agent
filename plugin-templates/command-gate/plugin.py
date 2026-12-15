@@ -502,8 +502,44 @@ def _block_message(rules: list[str], command: str) -> str:
         "Do not retry it in this turn, and do not work around the gate (no alternate command "
         "shape, no execute_code, no background job, no wrapper script).\n"
         "Ask the user in ONE short line what you want to run and why, then stop. "
-        "When he replies \"go\", retry the command once — the grant is valid for a few minutes."
+        "When he replies \"go\" in THIS chat, retry the command once — the grant is "
+        "session-bound and valid for a few minutes."
     )
+
+
+def _prune_grants(raw, now: float) -> dict:
+    """Session-bound grants: {session_id: {rule: expiry}}. Legacy flat entries are dropped."""
+    out: dict = {}
+    if isinstance(raw, dict):
+        for sid, rules in raw.items():
+            if not isinstance(rules, dict):
+                continue
+            keep = {}
+            for rule, exp in rules.items():
+                try:
+                    if float(exp) > now:
+                        keep[str(rule)] = float(exp)
+                except (TypeError, ValueError):
+                    continue
+            if keep:
+                out[str(sid)] = keep
+    return out
+
+
+def _prune_pending(raw, now: float, ttl: float) -> dict:
+    """Session-bound pending requests: {session_id: {rule: info}}. Legacy flat entries are dropped."""
+    out: dict = {}
+    if isinstance(raw, dict):
+        for sid, rules in raw.items():
+            if not isinstance(rules, dict):
+                continue
+            keep = {}
+            for rule, info in rules.items():
+                if isinstance(info, dict) and now - float(info.get("ts") or 0) <= ttl:
+                    keep[str(rule)] = info
+            if keep:
+                out[str(sid)] = keep
+    return out
 
 
 def handle_pre_tool_call(
@@ -532,18 +568,23 @@ def handle_pre_tool_call(
     if not hits:
         return None
 
+    sid = str(session_id or "")
     now = time.time()
     with _Locked() as locked:
         state = locked.state
-        grants = {r: exp for r, exp in (state.get("grants") or {}).items() if exp > now}
+        grants = _prune_grants(state.get("grants"), now)
         state["grants"] = grants
-        missing = [r for r in hits if r not in grants]
+        mine = grants.get(sid) or {}
+        missing = [r for r in hits if r not in mine]
         if not missing:
-            _log_line(f"allowed by active grant: {', '.join(hits)} | {command[:160]!r}")
+            _log_line(f"allowed by active grant (session={sid}): {', '.join(hits)} | {command[:160]!r}")
             return None
+        pending = _prune_pending(state.get("pending"), now, cfg["pending_ttl"])
+        pending.setdefault(sid, {})
         for rule in missing:
-            state["pending"][rule] = {"command": command[:800], "ts": now, "tool": name}
-        _log_line(f"BLOCKED {name}: {', '.join(missing)} | {command[:200]!r}")
+            pending[sid][rule] = {"command": command[:800], "ts": now, "tool": name}
+        state["pending"] = pending
+        _log_line(f"BLOCKED {name} (session={sid}): {', '.join(missing)} | {command[:200]!r}")
     return {"action": "block", "message": _block_message(missing, command)}
 
 
@@ -590,26 +631,27 @@ def handle_pre_llm_call(**kwargs):
     if not message:
         return None
 
+    sid = str(kwargs.get("session_id") or "")
     now = time.time()
     with _Locked() as locked:
         state = locked.state
-        pending = {
-            rule: info for rule, info in (state.get("pending") or {}).items()
-            if isinstance(info, dict) and now - float(info.get("ts") or 0) <= cfg["pending_ttl"]
-        }
-        if not pending:
-            if state.get("pending"):
-                state["pending"] = {}
-            return None
+        pending = _prune_pending(state.get("pending"), now, cfg["pending_ttl"])
+        state["pending"] = pending
+        mine = pending.get(sid) or {}
+        if not mine:
+            return None                       # nothing pending in THIS session: "go" approves nothing
         if not _is_approval(message, cfg["approval_words"]):
             return None
-        granted = sorted(pending)
-        state["pending"] = {}
+        granted = sorted(mine)
+        pending.pop(sid, None)
+        grants = _prune_grants(state.get("grants"), now)
+        g = grants.setdefault(sid, {})
         for rule in granted:
-            state["grants"][rule] = now + cfg["grant_ttl"]
-        _log_line(f"the user approved: {', '.join(granted)} | reply={message.strip()[:80]!r}")
+            g[rule] = now + cfg["grant_ttl"]
+        state["grants"] = grants
+        _log_line(f"the user approved (session={sid}): {', '.join(granted)} | reply={message.strip()[:80]!r}")
     return {"context": (
-        f"[command-gate] the user approved: {', '.join(granted)}. "
+        f"[command-gate] the user approved (this session only): {', '.join(granted)}. "
         "The blocked command is allowed now — retry it exactly as it was."
     )}
 
@@ -655,17 +697,17 @@ def gate_command(raw_args: str = "") -> str:
     now = time.time()
     with _Locked() as locked:
         state = locked.state
-        pending = {r: v for r, v in (state.get("pending") or {}).items()
-                   if isinstance(v, dict) and now - float(v.get("ts") or 0) <= cfg["pending_ttl"]}
-        grants = {r: exp for r, exp in (state.get("grants") or {}).items() if exp > now}
+        pending = _prune_pending(state.get("pending"), now, cfg["pending_ttl"])
+        grants = _prune_grants(state.get("grants"), now)
 
     lines = [f"command-gate: {'ON' if cfg.get('enabled', True) else 'OFF'}",
              f"rules: {', '.join(cfg['rules']) or '(none)'}"]
-    if pending:
+    for sid, rules in sorted(pending.items()):
         lines.append("pending: " + ", ".join(
-            f"{r} ({_fmt_ts(float(v.get('ts') or 0))})" for r, v in sorted(pending.items())))
-    if grants:
-        lines.append("grants: " + ", ".join(f"{r} until {_fmt_ts(exp)}" for r, exp in sorted(grants.items())))
+            f"{r} ({_fmt_ts(float(v.get('ts') or 0))}) @ {sid}" for r, v in sorted(rules.items())))
+    for sid, rules in sorted(grants.items()):
+        lines.append("grants: " + ", ".join(
+            f"{r} until {_fmt_ts(exp)} @ {sid}" for r, exp in sorted(rules.items())))
     if not pending and not grants:
         lines.append("nothing pending")
     lines.append("usage: /gate on|off | /gate add <cmd> | /gate rm <cmd> | /gate clear")

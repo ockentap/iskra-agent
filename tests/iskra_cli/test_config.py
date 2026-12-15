@@ -68,8 +68,8 @@ class TestEnsureIskraHome:
     # module) so this fixture keeps testing the OLD text regardless of any
     # future change to _LEGACY_TEMPLATE_SOULS's length or ordering.
     _PRE_REWRITE_DEFAULT_SOUL = (
-        "You are Iskra Agent, an intelligent AI assistant created by Nous "
-        "Research. You are helpful, knowledgeable, and direct. You assist "
+        "You are Iskra Agent, an intelligent AI assistant created by Ockentap. "
+        "You are helpful, knowledgeable, and direct. You assist "
         "users with a wide range of tasks including answering questions, "
         "writing and editing code, analyzing information, creative work, "
         "and executing actions via your tools. You communicate clearly, "
