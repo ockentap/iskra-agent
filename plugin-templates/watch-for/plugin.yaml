@@ -1,0 +1,20 @@
+name: watch-for
+version: 0.1.0
+description: "Watchers that wake a conversation itself when a hand-off to the user is done: the agent arms a shell check (exit 0 = done) instead of ending a turn with 'tell me when it's done'; a per-profile ticker polls the check and injects an auto-wake turn into the SAME session when it fires. Tool watch_for (set/list/cancel); /watch lists or cancels one."
+author: ockentap
+requires_iskra: ">=0.23.0"
+hooks:
+  - pre_llm_call
+provides_hooks:
+  - pre_llm_call
+provides_tools:
+  - watch_for
+commands:
+  - name: watch
+    description: "User-handoff watchers: list armed ones or cancel one"
+    args_hint: "[list | cancel <id>]"
+config_schema:
+  rule:
+    type: bool
+    default: true
+    description: "Inject the one-line standing rule (arm watch_for when waiting on the user for something observable) each turn."
