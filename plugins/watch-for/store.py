@@ -49,10 +49,24 @@ ERROR_MAX = 300
 # --- paths ---------------------------------------------------------------------
 
 
+# The profile this plugin instance serves. A bundled plugin (in-tree plugins/watch-for/)
+# cannot derive the profile from __file__ (that is the repo, not the profile), so
+# register(ctx) binds it from the plugin manager's home; user-dir copies fall back to
+# parents[2].
+_PROFILE_DIR: Optional[Path] = None
+
+
+def set_profile_dir(path: Any) -> None:
+    global _PROFILE_DIR
+    _PROFILE_DIR = Path(path).expanduser() if path else None
+
+
 def profile_dir() -> Path:
     env = os.environ.get("WATCH_FOR_PROFILE_DIR")
     if env:
         return Path(env)
+    if _PROFILE_DIR is not None:
+        return _PROFILE_DIR
     return Path(__file__).resolve().parents[2]
 
 

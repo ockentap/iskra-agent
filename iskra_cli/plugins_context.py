@@ -517,7 +517,11 @@ class PluginContext(PluginCapabilityCtxMixin, PluginIdleTaskCtxMixin):
 
     def _gateway_injection_allowed(self) -> bool:
         """Return whether this plugin may trigger gateway session turns (read from the plugin's
-        own profile config, never the calling thread's ambient home)."""
+        own profile config, never the calling thread's ambient home). Bundled (in-tree) plugins
+        are trusted, as they are for ``tools.override``; any other plugin needs
+        ``plugins.entries.<id>.allow_gateway_injection: true``."""
+        if self.manifest.source == "bundled":
+            return True
         try:
             with _facade()._plugin_home_scope(self._manager.owner_home):
                 cfg = _facade().load_config_readonly() or {}

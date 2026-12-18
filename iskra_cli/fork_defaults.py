@@ -47,15 +47,13 @@ ENTRY_SETTINGS: dict[str, tuple[tuple[str, str], ...]] = {
     "live-message": (
         ("plugins.entries.live-message.allow_tool_override", "false"),
     ),
-    "watch-for": (
-        ("plugins.entries.watch-for.allow_gateway_injection", "true"),
-    ),
 }
 
 # Bundled (in-tree, under `plugins/`) plugins every fresh home turns on. They are not copied
 # by the template pass — the code ships with the package — only added to plugins.enabled.
 BUNDLED_DEFAULTS: tuple[str, ...] = (
     "cron-hardening",
+    "watch-for",
 )
 
 

@@ -1,4 +1,4 @@
-"""The watch-for template plugin: arm a shell check, wake the conversation when it passes."""
+"""The watch-for bundled plugin: arm a shell check, wake the conversation when it passes."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-PLUGIN_DIR = Path(__file__).resolve().parents[2] / "plugin-templates" / "watch-for"
+PLUGIN_DIR = Path(__file__).resolve().parents[2] / "plugins" / "watch-for"
 
 
 def _load_package():
@@ -200,6 +200,23 @@ def test_tick_retries_wake_when_inject_refused(env, monkeypatch):
     assert rec["state"] == "armed" and rec["wake_attempts"] == 1 and rec["wake_ok"] is False
     assert store.tick(rec, wake) == "fired"
     assert store.get(wid)["state"] == "fired" and store.get(wid)["wake_attempts"] == 2
+
+
+def test_profile_dir_binding_for_bundled_copy(env, tmp_path, monkeypatch):
+    plugin, store = env.plugin, env.store
+    monkeypatch.delenv("WATCH_FOR_PROFILE_DIR", raising=False)
+    monkeypatch.delenv("WATCH_FOR_STORE", raising=False)
+    home = tmp_path / "profiles" / "someone"
+
+    class _Mgr:
+        home_path = home
+
+    class _Ctx:
+        _manager = _Mgr()
+
+    plugin._bind_profile_dir(_Ctx())
+    assert store.profile_dir() == home
+    assert store.store_path() == home / "watch-for" / "waiters.json"
 
 
 def test_wake_text_names_watcher_and_next(env):

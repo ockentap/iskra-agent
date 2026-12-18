@@ -110,6 +110,19 @@ def test_gateway_injection_requires_explicit_permission(tmp_path, monkeypatch):
     injector.assert_not_called()
 
 
+def test_bundled_plugin_may_inject_without_config(tmp_path, monkeypatch):
+    """Bundled (in-tree) plugins are trusted for gateway injection, as they are for tools.override."""
+    _write_plugin_config(tmp_path, monkeypatch, {})
+    manager = PluginManager()
+    manifest = PluginManifest(name="bundled-plugin", key="bundled-plugin", source="bundled")
+    context = PluginContext(manifest, manager)
+    injector = MagicMock(return_value=True)
+    manager.set_gateway_message_injector(object(), injector)
+
+    assert context.inject_message("wake up", session_key="agent:main:telegram:dm:42") is True
+    injector.assert_called_once()
+
+
 def test_gateway_injection_does_not_treat_string_as_permission(tmp_path, monkeypatch):
     _write_plugin_config(
         tmp_path,

@@ -62,8 +62,23 @@ The repo ships these bundled plugins under `plugins/`. All are opt-in — enable
 | `image_gen/xai` | image backend | xAI `grok-2-image` backend |
 | `iskra-achievements` | dashboard tab | Steam-style collectible badges generated from your real Iskra session history |
 | `kanban/dashboard` | dashboard tab | Kanban board UI for the multi-agent dispatcher — tasks, comments, fan-out, board switching. See [Kanban Multi-Agent](./kanban.md). |
+| `watch-for` | tool + hook + slash command | Wake the conversation itself when a hand-off to the user is done — the agent arms a shell check and a ticker wakes the same session when it passes |
 
 Memory providers (`plugins/memory/*`) and context engines (`plugins/context_engine/*`) are listed separately on [Memory Providers](./memory-providers.md) — they're managed through `iskra memory` and `iskra plugins` respectively. The full per-plugin detail for the two long-running hooks-based plugins follows.
+
+### watch-for
+
+Wakes the conversation itself when the user's side of a hand-off is done — the agent never has to end a turn with "tell me when it's done".
+
+**How it works:**
+
+- `watch_for(what=..., check='<shell, exit 0 = done>', next=..., every='15s', timeout='2h')` arms a watcher: `check` is a shell probe, exit 0 means done (anything else = not yet). A per-profile ticker runs it every `every` seconds (default 15 s, min 5 s).
+- The moment it exits 0, the plugin injects an auto-wake turn into the **same conversation** (`PluginContext.inject_message`, the session key first, the chat origin as fallback) carrying `what`, the check output and `next`. At `timeout` (default 2h; `0` = never) it fires a "still not done" wake instead.
+- `watch_for(action='list')`, `watch_for(action='cancel', id=...)` and `/watch [list | cancel <id>]` manage armed watchers. A `pre_llm_call` hook injects the armed list and a one-line rule telling the agent to arm a watcher instead of asking the user to report back (`plugins.entries.watch-for.settings.rule` toggles the rule).
+- State lives at `$ISKRA_HOME/watch-for/waiters.json` (ticker lease `ticker.lock`). Check commands run as `bash -c` in the gateway's environment.
+- Bundled plugins are trusted for gateway injection; a third-party plugin needs `plugins.entries.<id>.allow_gateway_injection: true`.
+
+**Enabling:** `iskra plugins enable watch-for` (a fork default — enabled on fresh homes).
 
 ### disk-cleanup
 

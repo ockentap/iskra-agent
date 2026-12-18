@@ -91,6 +91,21 @@ def _profile_home() -> Path:
     return store.profile_dir()
 
 
+def _bind_profile_dir(ctx: Any) -> None:
+    """Point the store at this plugin instance's profile home.
+
+    Bundled plugins live in the repo (plugins/watch-for/), so store.profile_dir()'s
+    parents[2] fallback would be the repo, not the profile. The manager's home_path is
+    the profile this instance was loaded for (each profile gets its own module).
+    """
+    try:
+        home = getattr(getattr(ctx, "_manager", None), "home_path", None)
+        if home:
+            store.set_profile_dir(home)
+    except Exception:
+        _log.warning("watch_for: could not bind the profile home", exc_info=True)
+
+
 def _session_cwd(ctx: Any) -> Optional[str]:
     try:
         cwd = ctx.session_cwd()
@@ -469,6 +484,7 @@ def register(ctx: Any) -> None:
         description="User-hand-off watchers: list armed ones or cancel one",
         args_hint="[list | cancel <id>]",
     )
+    _bind_profile_dir(ctx)
     ctx.on_unload(_stop_ticker)
     _ensure_ticker(ctx, _profile_home())
     ctx.register_hook("pre_llm_call", make_rule_hook(ctx))
