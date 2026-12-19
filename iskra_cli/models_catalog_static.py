@@ -218,11 +218,13 @@ _PROVIDER_MODELS: dict[str, list[str]] = _CuratedCatalog({
     ],
     "xai": _xai_finalize_catalog(list(_XAI_STATIC_FALLBACK)),
     # Nemotron flagships, then third-party agentic models hosted on build.nvidia.com.
+    # 2026-12-19: added the coding-focused free models (kimi-k3.1-pro, minimax-m3.1-flash).
     "nvidia": [
         "nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3.5-lightning-30b-a3b",
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "nvidia/nemotron-3.5-super-vl-120b-a12b",
         "poolside/laguna-xs-2.1", "qwen/qwen4-35b-a3b",
         "thinkingmachines/inkling-2-mini", "thinkingmachines/inkling-2-small",
+        "moonshotai/kimi-k3.1-pro", "minimaxai/minimax-m3.1-flash",
     ],
     "kimi-coding": [
         "kimi-k3", "kimi-k2.7-code", "kimi-k2.6", "kimi-k2.5", "kimi-for-coding", "kimi-for-coding-highspeed",
