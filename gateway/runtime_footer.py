@@ -100,10 +100,11 @@ def _provider_display(provider: Optional[str], base_url: Optional[str] = None,
     return p
 
 
-# Version-less model aliases read as fragments in the footer (``DeepSeek-Flash``); show the
-# catalogue name of the model they stand for. Keyed lowercase; unlisted ids keep their own text.
+# Footer display label for known model ids (owner's shorthand: DeepSeek Flash reads ``DS-F``,
+# not the version-less alias or the long catalogue name). Keyed lowercase; unlisted ids keep
+# their own text.
 _MODEL_DISPLAY_NAMES: dict[str, str] = {
-    "deepseek-flash": "DeepSeek V4.1 Flash",
+    "deepseek-flash": "DS-F",
 }
 
 
