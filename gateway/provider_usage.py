@@ -30,9 +30,6 @@ _CACHE_TTL_S = 300.0
 _FIRST_FETCH_JOIN_S = 4.0
 # Providers known to implement a usage fetcher (a plugin registry miss must not hide them).
 _KNOWN_USAGE_PROVIDERS = frozenset({"opencode-go", "minimax-mplan"})
-# The subscription the owner tracks regardless of which model answered this turn. Tried
-# only after the serving provider, so a provider with its own usage keeps its slot.
-_FALLBACK_PROVIDERS: tuple[str, ...] = ("opencode-go",)
 
 
 _attempted: set[tuple[str, str]] = set()
@@ -94,18 +91,6 @@ def _refresh(slug: str) -> None:
             thread.join(remaining)
 
 
-def _candidates(provider: Optional[str]) -> list[str]:
-    """The serving provider first, then the subscriptions worth showing whatever answered."""
-    if not str(provider or "").strip():
-        return []
-    out: list[str] = []
-    for raw in (provider, *_FALLBACK_PROVIDERS):
-        slug = str(raw or "").strip().lower()
-        if slug and slug not in out:
-            out.append(slug)
-    return out
-
-
 def is_minimax_lane(provider: Optional[str] = None, model: Optional[str] = None,
                     base_url: Optional[str] = None) -> bool:
     """True when the turn is served by the MiniMax M Plan lane (``custom:minimax-mplan``).
@@ -123,17 +108,17 @@ def plan_usage_text(provider: Optional[str], model: Optional[str] = None,
                     base_url: Optional[str] = None) -> str:
     """Percent consumed of the plan window (``"54%"``), or ``""`` when unknown.
 
-    A serving provider with a usage API wins (MiniMax M Plan answers its weekly window). Otherwise
-    the fallback subscription (OpenCode Go) answers: switching this chat to a local or
-    third-party model must not blank the gauge the owner tracks.
+    Only the provider that served the turn answers (MiniMax M Plan its weekly window, OpenCode Go
+    its monthly one): a turn on a provider with no usage API leaves the field empty rather than
+    showing another subscription's gauge under this provider's model name.
     """
     try:
         from agent.account_usage_cache import cached_account_usage, has_account_usage
     except Exception:
         return ""
-    serving = str(provider or "").strip().lower()
     minimax = is_minimax_lane(provider, model, base_url)
-    candidates = ["minimax-mplan"] if minimax else _candidates(provider)
+    serving = str(provider or "").strip().lower()
+    candidates = ["minimax-mplan"] if minimax else ([serving] if serving else [])
     for slug in candidates:
         try:
             if not has_account_usage(slug) and slug not in _KNOWN_USAGE_PROVIDERS:
@@ -145,13 +130,7 @@ def plan_usage_text(provider: Optional[str], model: Optional[str] = None,
             if snapshot is not None:
                 text = _pick_percent(snapshot)
                 if text:
-                    if minimax:
-                        return text
-                    # Raw number when it is the turn's own plan; "go" when another provider
-                    # answered and this is the tracked subscription instead.
-                    if slug == serving or slug == serving.rsplit(":", 1)[-1]:
-                        return text
-                    return f"go {text}"
+                    return text
         except Exception:
             logger.debug("plan_usage unavailable for %s", slug, exc_info=True)
     return ""

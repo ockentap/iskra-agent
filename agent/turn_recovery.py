@@ -1477,15 +1477,17 @@ def compute_error_backoff(
     is_zai_coding_overload: bool, base_url: Any, model: Any,
 ) -> float:
     """Pick the wait before the next API retry and announce it. Retry-After wins for
-    rate limits and any other retryable error (capped at ``RETRY_AFTER_CAP_S``); otherwise
+    rate limits and any other retryable error (capped at ``RETRY_AFTER_CAP_S``); a rate limit
+    whose text names a short reset ("Please retry in 34s", no Retry-After header) waits that out
+    instead of a jittered 2-12 s backoff that retries inside the closed window; otherwise
     jittered backoff, replaced by the adaptive policy for 429s / Z.AI overloads. Retries are
     buffered (replayed only if every retry fails); a long Z.AI Coding wait or a non-rate-limit
     ``Retry-After`` over ``LIVE_RETRY_WAIT_CAP_S`` is announced when it starts."""
     # Imported lazily so tests that patch ``agent.retry_utils.jittered_backoff`` /
     # ``adaptive_rate_limit_backoff`` (incl. the run_agent conftest fast-backoff fixture) intercept.
     from agent.retry_utils import (
-        LIVE_RETRY_WAIT_CAP_S, RETRY_AFTER_CAP_S, adaptive_rate_limit_backoff, jittered_backoff,
-        provider_retry_after_seconds,
+        LIVE_RETRY_WAIT_CAP_S, RESET_HINT_WAIT_CAP_S, RETRY_AFTER_CAP_S, adaptive_rate_limit_backoff,
+        jittered_backoff, provider_retry_after_seconds, reset_delay_from_message,
     )
     from iskra_cli.anon_auth import on_free_model
 
@@ -1494,6 +1496,13 @@ def compute_error_backoff(
     # ``retry_after`` problem-detail body field; ignoring either turns an origin
     # outage into a retry storm.
     _retry_after = provider_retry_after_seconds(api_error)
+    if _retry_after is None and is_rate_limited:
+        # A 429 whose text names its own short reset ("Please retry in 34s" — Gemini's RPM throttle
+        # travels in the error message, not a Retry-After header) is waited out like one: a jittered
+        # 2-12 s backoff retries inside the same closed bucket and only burns the retry budget.
+        _hint = reset_delay_from_message(str(api_error))
+        if _hint is not None and 0 < _hint <= RESET_HINT_WAIT_CAP_S:
+            _retry_after = _hint
     if _retry_after is not None:
         _retry_after = min(_retry_after, RETRY_AFTER_CAP_S)
     wait_time = _retry_after if _retry_after is not None else jittered_backoff(retry_count, base_delay=2.0, max_delay=60.0)

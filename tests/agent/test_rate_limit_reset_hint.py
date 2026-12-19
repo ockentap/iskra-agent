@@ -135,3 +135,78 @@ def test_unified_reset_headers_feed_reset_at_only_when_the_account_is_blocked():
     # Retry-After outranks the unified pair, same as it outranks every other header.
     with_retry_after = _account_429({**_unified_headers("blocked", 600), "retry-after": "30"})
     assert abs(extract_api_error_context(with_retry_after)["reset_at"] - (time.time() + 30)) < 5
+
+
+# ---------------------------------------------------------------------------
+# A 429 whose text names its own short reset ("Please retry in 34s") — Gemini's RPM throttle
+# travels in the message, not a Retry-After header: the retry waits that out; a long plan
+# window (> RESET_HINT_WAIT_CAP_S) still keeps the short jittered probes.
+# ---------------------------------------------------------------------------
+
+def _gemini_429(message: str):
+    err = Exception(message)
+    err.status_code = 429
+    return err
+
+
+def _backoff_agent():
+    agent = MagicMock()
+    from agent.status_output import StatusOutputMixin
+    for name in ("_emit_diagnostic_wait", "_buffer_diagnostic_status"):
+        setattr(agent, name, getattr(StatusOutputMixin, name).__get__(agent))
+    agent._client_log_context.return_value = ""
+    return agent
+
+
+def test_rate_limit_text_retry_hint_is_waited_out():
+    agent = _backoff_agent()
+    err = _gemini_429(
+        "Gemini HTTP 429 (RESOURCE_EXHAUSTED): You exceeded your current quota, please check your "
+        "plan and billing details. * Quota exceeded for metric: "
+        "generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, "
+        "model: gemini-helium\nPlease retry in 34.095s."
+    )
+    wait = compute_error_backoff(
+        agent, err, retry_count=1, max_retries=3, is_rate_limited=True, is_zai_coding_overload=False,
+        base_url="https://generativelanguage.googleapis.com/v1beta", model="gemini-helium",
+    )
+    assert wait == pytest.approx(34.095)
+    assert "34" in agent._emit_wait_notice.call_args.args[0]
+
+
+def test_long_plan_window_in_text_is_not_waited_out():
+    """A daily/monthly cap ("Please retry in 20h") keeps the short probes — never a 20h sleep."""
+    agent = _backoff_agent()
+    err = _gemini_429("Gemini HTTP 429 (RESOURCE_EXHAUSTED): Quota exceeded. Please retry in 20h.")
+    wait = compute_error_backoff(
+        agent, err, retry_count=1, max_retries=3, is_rate_limited=True, is_zai_coding_overload=False,
+        base_url="https://generativelanguage.googleapis.com/v1beta", model="gemini-helium",
+    )
+    assert wait == 0.0  # the jittered backoff, zeroed by the tests/agent cheap-backoff fixture
+
+
+def test_wrapper_retry_after_attribute_feeds_the_wait():
+    """A provider wrapper that decoded a structured hint (Google RetryInfo) into ``error.retry_after``
+    is read by the retry-wait reader."""
+    from agent.retry_utils import provider_retry_after_seconds
+
+    err = _gemini_429("Gemini HTTP 429 (RESOURCE_EXHAUSTED): Quota exceeded.")
+    err.retry_after = 35.0
+    assert provider_retry_after_seconds(err) == 35.0
+    assert provider_retry_after_seconds(_gemini_429("Gemini HTTP 429 (RESOURCE_EXHAUSTED): Quota exceeded.")) is None
+
+
+def test_gemini_message_retry_hint_feeds_the_classifier_reset():
+    """The google plugin appends Google's structured RetryInfo wait in the "Please retry in Ns"
+    text grammar; the classifier parses that into reset_at (the deferred-fallback check reads it)."""
+    from agent.error_classifier import classify_api_error
+
+    err = _gemini_429(
+        "Gemini HTTP 429 (RESOURCE_EXHAUSTED): You exceeded your current quota. Please retry in 35s."
+    )
+    verdict = classify_api_error(
+        err, provider="gemini", model="gemini-helium",
+        base_url="https://generativelanguage.googleapis.com/v1beta",
+    )
+    assert verdict.reason.value == "rate_limit" and verdict.retryable is True
+    assert abs(verdict.error_context["reset_at"] - (time.time() + 35)) < 5

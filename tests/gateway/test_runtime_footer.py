@@ -388,7 +388,7 @@ def test_plan_usage_renders_stale_value_while_refreshing(monkeypatch):
 
 
 def test_plan_usage_empty_for_unknown_provider(monkeypatch):
-    """No key for anything: unknown provider falls through to Go, Go answers nothing."""
+    """No usage API on the serving provider: the field stays blank, nothing else is fetched."""
     from gateway import provider_usage as pu
 
     calls = []
@@ -397,20 +397,23 @@ def test_plan_usage_empty_for_unknown_provider(monkeypatch):
     monkeypatch.setattr("agent.account_usage_cache.refresh_account_usage_async",
                         lambda providers: calls.append(tuple(providers)) or [])
     assert pu.plan_usage_text("some-random-provider") == ""
-    assert calls == [("opencode-go",)]
-    # No serving provider at all: nothing to fall back from.
     assert pu.plan_usage_text(None) == ""
-    assert calls == [("opencode-go",)]
+    assert calls == []
 
 
-def test_plan_usage_falls_back_to_go_when_serving_provider_has_no_window(monkeypatch):
-    """A turn on a free/third-party model keeps the Go gauge the owner tracks."""
+def test_plan_usage_stays_blank_for_provider_without_usage_window(monkeypatch):
+    """A turn on a provider with no usage API must not show the OpenCode Go gauge ("go 54%")."""
     from gateway import provider_usage as pu
 
+    calls = []
     monkeypatch.setattr("agent.account_usage_cache.has_account_usage", lambda p: p == "opencode-go")
     monkeypatch.setattr("agent.account_usage_cache.cached_account_usage",
                         lambda p, **kw: _snapshot(monthly=54) if p == "opencode-go" else None)
-    assert pu.plan_usage_text("custom:amd-tokenlab") == "go 54%"
+    monkeypatch.setattr("agent.account_usage_cache.refresh_account_usage_async",
+                        lambda providers: calls.append(tuple(providers)) or [])
+    assert pu.plan_usage_text("custom:amd-tokenlab") == ""
+    assert pu.plan_usage_text("gemini", model="gemini-helium") == ""
+    assert calls == []
 
 
 def test_plan_usage_serving_provider_window_wins_over_go(monkeypatch):
