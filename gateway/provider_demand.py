@@ -30,7 +30,6 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Optional
 
 _MON_FRI: tuple[int, ...] = (0, 1, 2, 3, 4)
-_DAY_NAMES = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 logger = logging.getLogger(__name__)
 
@@ -151,12 +150,10 @@ def _peak_intervals(schedule: _Schedule, now: datetime) -> list[tuple[datetime, 
     return out
 
 
-def _format_boundary(now: datetime, when: datetime) -> str:
-    """``10:00Z`` inside a day, ``Mon 01:00Z`` when the boundary is further out."""
-    clock = f"{when.hour:02d}:{when.minute:02d}Z"
-    if when - now < timedelta(hours=24):
-        return clock
-    return f"{_DAY_NAMES[when.weekday()]} {clock}"
+def _hours_left(now: datetime, when: datetime) -> int:
+    """Whole hours to the boundary, rounded to nearest, never below 1 while time remains."""
+    minutes = (when - now).total_seconds() / 60.0
+    return max(1, int(minutes / 60.0 + 0.5))
 
 
 def demand_state(provider: Optional[str], model: Optional[str] = None,
@@ -180,7 +177,7 @@ def demand_state(provider: Optional[str], model: Optional[str] = None,
 def demand_text(provider: Optional[str], model: Optional[str] = None,
                 base_url: Optional[str] = None,
                 now: Optional[datetime] = None) -> str:
-    """``low demand until Mon 01:00Z`` / ``high demand until 10:00Z``, or ``\"\"``."""
+    """``LD(39H)`` / ``HD(2H)`` — low/high demand and hours left in the window, or ``\"\"``."""
     if now is None:
         now = datetime.now(UTC)
     elif now.tzinfo is None:
@@ -190,7 +187,7 @@ def demand_text(provider: Optional[str], model: Optional[str] = None,
     if state is None:
         return ""
     is_peak, boundary = state
-    label = "high demand" if is_peak else "low demand"
+    label = "HD" if is_peak else "LD"
     if boundary is None:
         return label
-    return f"{label} until {_format_boundary(now, boundary)}"
+    return f"{label}({_hours_left(now, boundary)}H)"

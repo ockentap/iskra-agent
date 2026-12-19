@@ -4,8 +4,8 @@ minimal. Config: ``display.runtime_footer: {enabled: bool, fields: [model, conte
 toggled by ``/footer on|off``. Fields: ``model`` (vendor prefix dropped), ``context_pct`` (last-call
 occupancy), ``plan_usage`` (opt-in: the serving provider's subscription window in percent consumed,
 right after ``context_pct`` behind a ``" | "`` separator; skipped for a provider with no usage API),
-``demand`` (opt-in: the serving lane's published peak/off-peak clock — ``low demand until
-Mon 01:00Z`` / ``high demand until 10:00Z``; skipped for a lane with no published window),
+``demand`` (opt-in: the serving lane's published peak/off-peak clock — ``LD(39H)`` /
+``HD(2H)``, low/high demand + hours left in the window; skipped for a lane with no published window),
 ``latency`` (turn wall-clock, opt-in — NOT in the default set so an unset ``fields``
 renders exactly as before), ``served_model`` (opt-in, ``alias → served``: the deployment a routing
 proxy reported via ``x-litellm-model-id`` / ``x-litellm-model-api-base``, or Iskra' own fallback

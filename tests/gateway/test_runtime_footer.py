@@ -440,11 +440,11 @@ def test_plan_usage_never_raises_on_cache_error(monkeypatch):
 def test_demand_renders_after_plan_usage(monkeypatch):
     monkeypatch.setattr("gateway.provider_usage.plan_usage_text", lambda provider: "1%")
     monkeypatch.setattr("gateway.provider_demand.demand_text",
-                        lambda provider, model=None, base_url=None: "low demand until Mon 01:00Z")
+                        lambda provider, model=None, base_url=None: "LD(39H)")
     out = format_runtime_footer(
         model="DeepSeek-Flash", context_tokens=30000, context_length=1000000,
         provider="custom:minimax-mplan", fields=("model", "context_pct", "plan_usage", "demand"))
-    assert out == "minimax-mplan|DeepSeek-Flash | 3%|1% · low demand until Mon 01:00Z"
+    assert out == "minimax-mplan|DeepSeek-Flash | 3%|1% · LD(39H)"
 
 
 def test_demand_skipped_without_published_window(monkeypatch):
