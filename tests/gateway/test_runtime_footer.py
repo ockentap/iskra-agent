@@ -444,7 +444,7 @@ def test_demand_renders_after_plan_usage(monkeypatch):
     out = format_runtime_footer(
         model="DeepSeek-Flash", context_tokens=30000, context_length=1000000,
         provider="custom:minimax-mplan", fields=("model", "context_pct", "plan_usage", "demand"))
-    assert out == "minimax-mplan|DeepSeek-Flash | 3%|1% · LD(39H)"
+    assert out == "minimax-mplan|DeepSeek V4.1 Flash | 3% | 1% · LD(39H)"
 
 
 def test_demand_skipped_without_published_window(monkeypatch):

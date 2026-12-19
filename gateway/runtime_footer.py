@@ -100,9 +100,17 @@ def _provider_display(provider: Optional[str], base_url: Optional[str] = None,
     return p
 
 
+# Version-less model aliases read as fragments in the footer (``DeepSeek-Flash``); show the
+# catalogue name of the model they stand for. Keyed lowercase; unlisted ids keep their own text.
+_MODEL_DISPLAY_NAMES: dict[str, str] = {
+    "deepseek-flash": "DeepSeek V4.1 Flash",
+}
+
+
 def _model_section(model: Optional[str], provider: Optional[str], base_url: Optional[str]) -> str:
     """``provider|model`` — changes with whichever provider/model served the turn."""
     m = _model_short(model)
+    m = _MODEL_DISPLAY_NAMES.get(m.strip().lower(), m)
     p = _provider_display(provider, base_url, model)
     if p and m:
         return f"{p}|{m}"
@@ -197,8 +205,8 @@ def format_runtime_footer(*, model: Optional[str], context_tokens: int,
             continue
         previous = parts[index - 1][0]
         if field == "plan_usage" and previous == "context_pct":
-            # MiniMax lane per owner's format: ``provider|model | 12%|1%``.
-            sep = "|" if minimax else " | "
+            # Both gauges sit behind a pipe with spaces on both sides: ``provider|model | 12% | 1%``.
+            sep = " | "
         elif minimax and field == "context_pct" and previous == "model":
             sep = " | "
         else:
