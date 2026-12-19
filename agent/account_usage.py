@@ -629,9 +629,64 @@ def _fetch_openrouter_account_usage(base_url: Optional[str], api_key: Optional[s
     return _snapshot("openrouter", "credits_api", windows, details)
 
 
+def _fetch_minimax_mplan_account_usage(base_url: Optional[str] = None, api_key: Optional[str] = None) -> Optional[AccountUsageSnapshot]:
+    """MiniMax M Plan subscription windows via ``GET /v1/token_plan/remains``.
+
+    The remaining percents are inverted to percent-consumed (the convention of every other
+    usage fetcher). Labels ``Weekly`` / ``5-hour`` let ``gateway.provider_usage`` pick weekly.
+    """
+    from datetime import datetime, timezone
+
+    import httpx
+
+    token = str(api_key or "").strip()
+    if not token:
+        try:
+            from iskra_cli.config import get_env_value_prefer_dotenv
+            token = str(get_env_value_prefer_dotenv("MINIMAX_M_PLAN_API_KEY") or "").strip()
+        except Exception:
+            logger.debug("minimax mplan env lookup failed", exc_info=True)
+            token = ""
+    if not token:
+        return None
+    with httpx.Client(timeout=10.0) as client:
+        response = client.get("https://api.minimax.io/v1/token_plan/remains",
+                              headers={"Authorization": f"Bearer {token}", "Accept": "application/json"})
+        response.raise_for_status()
+    data = response.json() or {}
+    rows = data.get("model_remains") or []
+    row = rows[0] if rows else {}
+
+    def _reset(ms):
+        try:
+            return datetime.fromtimestamp(float(ms) / 1000.0, tz=UTC)
+        except (TypeError, ValueError):
+            return None
+
+    def _used(remaining):
+        try:
+            return max(0.0, min(100.0, 100.0 - float(remaining)))
+        except (TypeError, ValueError):
+            return None
+
+    windows = []
+    weekly = _used(row.get("current_weekly_remaining_percent"))
+    if weekly is not None:
+        windows.append(AccountUsageWindow(label="Weekly", used_percent=weekly,
+                                          reset_at=_reset(row.get("weekly_end_time"))))
+    interval = _used(row.get("current_interval_remaining_percent"))
+    if interval is not None:
+        windows.append(AccountUsageWindow(label="5-hour", used_percent=interval,
+                                          reset_at=_reset(row.get("end_time"))))
+    if not windows:
+        return None
+    return _snapshot("minimax-mplan", "minimax_mplan_usage_api", windows, [])
+
+
 _USAGE_FETCHERS: dict[str, Callable[[Optional[str], Optional[str]], Optional[AccountUsageSnapshot]]] = {
     "openai-codex": _fetch_codex_account_usage, "anthropic": _fetch_anthropic_account_usage,
     "openrouter": _fetch_openrouter_account_usage,
+    "minimax-mplan": _fetch_minimax_mplan_account_usage,
 }
 
 # Picker per-credential variants: same parsers/fetch shape, but a failure is never repaired by

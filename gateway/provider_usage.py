@@ -29,13 +29,13 @@ _CACHE_TTL_S = 300.0
 # First sighting only: long enough for one API round-trip, short enough not to be felt.
 _FIRST_FETCH_JOIN_S = 4.0
 # Providers known to implement a usage fetcher (a plugin registry miss must not hide them).
-_KNOWN_USAGE_PROVIDERS = frozenset({"opencode-go"})
+_KNOWN_USAGE_PROVIDERS = frozenset({"opencode-go", "minimax-mplan"})
 # The subscription the owner tracks regardless of which model answered this turn. Tried
 # only after the serving provider, so a provider with its own usage keeps its slot.
 _FALLBACK_PROVIDERS: tuple[str, ...] = ("opencode-go",)
 
 
-_attempted: set[str] = set()
+_attempted: set[tuple[str, str]] = set()
 
 
 def _fresh(snapshot) -> bool:
@@ -74,11 +74,17 @@ def _fmt(value) -> str:
 
 
 def _refresh(slug: str) -> None:
+    from iskra_constants import iskra_home_key
     from agent.account_usage_cache import refresh_account_usage_async
 
     threads = refresh_account_usage_async([slug])
-    if slug not in _attempted:
-        _attempted.add(slug)
+    # Snapshots are per profile home (see account_usage_cache._key), so the "first
+    # sighting waits briefly" rule must be too. A process-wide set keyed by slug alone
+    # let the first profile served by a multiplex gateway consume the join budget and
+    # left every other profile's first reply without the gauge.
+    sighting = (iskra_home_key(), slug)
+    if sighting not in _attempted:
+        _attempted.add(sighting)
         # First sighting in this process: wait out one bounded fetch so the reply carries data.
         deadline = time.monotonic() + _FIRST_FETCH_JOIN_S
         for thread in threads:
@@ -100,19 +106,35 @@ def _candidates(provider: Optional[str]) -> list[str]:
     return out
 
 
-def plan_usage_text(provider: Optional[str]) -> str:
+def is_minimax_lane(provider: Optional[str] = None, model: Optional[str] = None,
+                    base_url: Optional[str] = None) -> bool:
+    """True when the turn is served by the MiniMax M Plan lane (``custom:minimax-mplan``).
+
+    A custom provider surfaces as provider ``custom`` with its endpoint in ``base_url``, and the
+    model ``DeepSeek-Flash`` exists on that lane only, so any of the three identifies it.
+    """
+    blob = " ".join(str(x or "") for x in (provider, base_url)).lower()
+    if "minimax" in blob:
+        return True
+    return str(model or "").strip().lower() == "deepseek-flash"
+
+
+def plan_usage_text(provider: Optional[str], model: Optional[str] = None,
+                    base_url: Optional[str] = None) -> str:
     """Percent consumed of the plan window (``"54%"``), or ``""`` when unknown.
 
-    A serving provider with a usage API wins. Otherwise the fallback subscription (OpenCode
-    Go) answers: switching this chat to a local or third-party model must not blank the gauge
-    the owner tracks.
+    A serving provider with a usage API wins (MiniMax M Plan answers its weekly window). Otherwise
+    the fallback subscription (OpenCode Go) answers: switching this chat to a local or
+    third-party model must not blank the gauge the owner tracks.
     """
     try:
         from agent.account_usage_cache import cached_account_usage, has_account_usage
     except Exception:
         return ""
     serving = str(provider or "").strip().lower()
-    for slug in _candidates(provider):
+    minimax = is_minimax_lane(provider, model, base_url)
+    candidates = ["minimax-mplan"] if minimax else _candidates(provider)
+    for slug in candidates:
         try:
             if not has_account_usage(slug) and slug not in _KNOWN_USAGE_PROVIDERS:
                 continue
@@ -123,6 +145,8 @@ def plan_usage_text(provider: Optional[str]) -> str:
             if snapshot is not None:
                 text = _pick_percent(snapshot)
                 if text:
+                    if minimax:
+                        return text
                     # Raw number when it is the turn's own plan; "go" when another provider
                     # answered and this is the tracked subscription instead.
                     if slug == serving or slug == serving.rsplit(":", 1)[-1]:

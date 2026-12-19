@@ -4,6 +4,8 @@ minimal. Config: ``display.runtime_footer: {enabled: bool, fields: [model, conte
 toggled by ``/footer on|off``. Fields: ``model`` (vendor prefix dropped), ``context_pct`` (last-call
 occupancy), ``plan_usage`` (opt-in: the serving provider's subscription window in percent consumed,
 right after ``context_pct`` behind a ``" | "`` separator; skipped for a provider with no usage API),
+``demand`` (opt-in: the serving lane's published peak/off-peak clock — ``low demand until
+Mon 01:00Z`` / ``high demand until 10:00Z``; skipped for a lane with no published window),
 ``latency`` (turn wall-clock, opt-in — NOT in the default set so an unset ``fields``
 renders exactly as before), ``served_model`` (opt-in, ``alias → served``: the deployment a routing
 proxy reported via ``x-litellm-model-id`` / ``x-litellm-model-api-base``, or Iskra' own fallback
@@ -20,6 +22,7 @@ photo renders; Telegram: 1024) and only when it fits; otherwise it is sent as be
 from __future__ import annotations
 
 import dataclasses
+import logging
 import os
 from pathlib import Path
 from typing import Any, Iterable, Optional
@@ -27,6 +30,8 @@ from urllib.parse import quote
 
 _DEFAULT_FIELDS: tuple[str, ...] = ("model", "context_pct", "cwd")
 _SEP = " · "
+
+logger = logging.getLogger(__name__)
 
 
 def _home_relative_cwd(cwd: str) -> str:
@@ -73,6 +78,37 @@ def resolve_footer_config(user_config: dict[str, Any] | None, platform_key: str 
     return resolved
 
 
+def _provider_display(provider: Optional[str], base_url: Optional[str] = None,
+                      model: Optional[str] = None) -> str:
+    """Short provider label for the footer's ``provider|model`` first section.
+
+    Custom providers surface as ``custom`` / ``custom:<name>``: the name is restored, and for a
+    bare ``custom`` the endpoint host (or the lane-only model name) identifies MiniMax M Plan.
+    """
+    p = str(provider or "").strip()
+    if not p:
+        return ""
+    low = p.lower()
+    if low.startswith("custom:"):
+        return p.split(":", 1)[1].strip() or p
+    if low == "custom":
+        if "minimax" in str(base_url or "").lower():
+            return "minimax-mplan"
+        if str(model or "").strip().lower() == "deepseek-flash":
+            return "minimax-mplan"
+        return "custom"
+    return p
+
+
+def _model_section(model: Optional[str], provider: Optional[str], base_url: Optional[str]) -> str:
+    """``provider|model`` — changes with whichever provider/model served the turn."""
+    m = _model_short(model)
+    p = _provider_display(provider, base_url, model)
+    if p and m:
+        return f"{p}|{m}"
+    return p or m
+
+
 def _format_latency(seconds: float) -> str:
     """Humanize a turn duration: ``<1s``, ``22s``, ``1m05s``."""
     if seconds < 1:
@@ -88,10 +124,17 @@ def format_runtime_footer(*, model: Optional[str], context_tokens: int,
                           context_length: Optional[int], cwd: Optional[str] = None,
                           turn_seconds: Optional[float] = None,
                           requested_model: Optional[str] = None, served_model: Optional[str] = None,
-                          provider: Optional[str] = None,
+                          provider: Optional[str] = None, base_url: Optional[str] = None,
                           fields: Iterable[str] = _DEFAULT_FIELDS) -> str:
     """Render the footer line, or "" if no fields have data. Fields whose data is missing (and
     unknown field names) are skipped silently — a partial footer beats ``?%`` or empty slots."""
+    try:
+        from gateway.provider_usage import is_minimax_lane
+        minimax = is_minimax_lane(provider, model, base_url)
+    except Exception:
+        logger.debug("is_minimax_lane check failed", exc_info=True)
+        minimax = False
+
     def context_pct() -> str:
         if context_length and context_length > 0 and context_tokens >= 0:
             return f"{max(0, min(100, round((context_tokens / context_length) * 100)))}%"
@@ -100,12 +143,15 @@ def format_runtime_footer(*, model: Optional[str], context_tokens: int,
     def plan_usage() -> str:
         # Cache-first, bounded on the first sighting, and never raises: an unknown or
         # usage-less provider yields "" and the field simply disappears. Keyed off the provider
-        # that actually served the turn, so a fallback route reports its own window.
-        if not provider:
-            return ""
+        # (plus model/base_url, which identify a custom provider route) that actually served the
+        # turn, so a fallback route reports its own window.
         try:
             from gateway.provider_usage import plan_usage_text
-            return plan_usage_text(provider)
+            try:
+                return plan_usage_text(provider, model=model, base_url=base_url)
+            except TypeError:
+                # A monkeypatched/injected one-argument reader (tests, plugins).
+                return plan_usage_text(provider)
         except Exception:
             return ""
 
@@ -116,11 +162,22 @@ def format_runtime_footer(*, model: Optional[str], context_tokens: int,
             return f"{alias} → {served_model}"
         return ""
 
+    def demand() -> str:
+        # Fixed published peak/off-peak clocks: pure UTC arithmetic at render time, no
+        # network and no cache; a lane with no published window yields "" and disappears.
+        try:
+            from gateway.provider_demand import demand_text
+            return demand_text(provider, model=model, base_url=base_url)
+        except Exception:
+            logger.debug("demand footer unavailable", exc_info=True)
+            return ""
+
     renderers = {
-        "model": lambda: _model_short(model),
+        "model": lambda: _model_section(model, provider, base_url),
         "served_model": served,
         "context_pct": context_pct,
         "plan_usage": plan_usage,
+        "demand": demand,
         # Skipped when the caller did not measure (None) or the value is negative.
         "latency": lambda: _format_latency(turn_seconds) if turn_seconds is not None and turn_seconds >= 0 else "",
         "cwd": lambda: _home_relative_cwd(cwd or _env_cwd()),
@@ -139,7 +196,14 @@ def format_runtime_footer(*, model: Optional[str], context_tokens: int,
             out = value
             continue
         previous = parts[index - 1][0]
-        out += (" | " if field == "plan_usage" and previous == "context_pct" else _SEP) + value
+        if field == "plan_usage" and previous == "context_pct":
+            # MiniMax lane per owner's format: ``provider|model | 12%|1%``.
+            sep = "|" if minimax else " | "
+        elif minimax and field == "context_pct" and previous == "model":
+            sep = " | "
+        else:
+            sep = _SEP
+        out += sep + value
     return out
 
 
@@ -147,7 +211,7 @@ def build_footer_line(*, user_config: dict[str, Any] | None, platform_key: str |
                       model: Optional[str], context_tokens: int, context_length: Optional[int],
                       cwd: Optional[str] = None, turn_seconds: Optional[float] = None,
                       requested_model: Optional[str] = None, served_model: Optional[str] = None,
-                      provider: Optional[str] = None) -> str:
+                      provider: Optional[str] = None, base_url: Optional[str] = None) -> str:
     """Entry point for gateway/run.py: footer text, or "" when disabled / no data. Callers append it
     to the final response themselves, preserving a single blank line of separation.
     ``turn_seconds`` is the caller-measured (``time.monotonic()``) run duration; ``None`` skips the
@@ -158,7 +222,7 @@ def build_footer_line(*, user_config: dict[str, Any] | None, platform_key: str |
     return format_runtime_footer(model=model, context_tokens=context_tokens,
                                  context_length=context_length, cwd=cwd, turn_seconds=turn_seconds,
                                  requested_model=requested_model, served_model=served_model,
-                                 provider=provider,
+                                 provider=provider, base_url=base_url,
                                  fields=cfg.get("fields") or _DEFAULT_FIELDS)
 
 

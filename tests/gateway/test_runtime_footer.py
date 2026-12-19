@@ -291,7 +291,7 @@ def test_plan_usage_renders_after_context_pct_with_pipe(monkeypatch):
         model="opencode/opencode-go/deepseek-v4.1-flash", context_tokens=68_000,
         context_length=100_000, cwd="/x", provider="opencode-go",
         fields=("model", "context_pct", "plan_usage"))
-    assert out == "deepseek-v4.1-flash · 68% | 54%"
+    assert out == "opencode-go|deepseek-v4.1-flash · 68% | 54%"
 
 
 def test_plan_usage_without_context_uses_normal_separator(monkeypatch):
@@ -300,7 +300,7 @@ def test_plan_usage_without_context_uses_normal_separator(monkeypatch):
     out = format_runtime_footer(
         model="deepseek-v4.1-flash", context_tokens=0, context_length=None,
         provider="opencode-go", fields=("model", "plan_usage"))
-    assert out == "deepseek-v4.1-flash · 54%"
+    assert out == "opencode-go|deepseek-v4.1-flash · 54%"
 
 
 def test_plan_usage_skipped_without_provider():
@@ -316,7 +316,7 @@ def test_plan_usage_skipped_when_provider_has_no_window(monkeypatch):
     out = format_runtime_footer(
         model="deepseek-v4.1-flash", context_tokens=10, context_length=100, provider="qwen",
         fields=("model", "context_pct", "plan_usage"))
-    assert out == "deepseek-v4.1-flash · 10%"
+    assert out == "qwen|deepseek-v4.1-flash · 10%"
 
 
 def test_build_footer_line_threads_provider(monkeypatch):
@@ -430,3 +430,36 @@ def test_plan_usage_never_raises_on_cache_error(monkeypatch):
 
     monkeypatch.setattr("agent.account_usage_cache.has_account_usage", boom)
     assert pu.plan_usage_text("opencode-go") == ""
+
+
+# ---------------------------------------------------------------------------
+# demand — opt-in fixed peak/off-peak clock for the serving lane
+# ---------------------------------------------------------------------------
+
+
+def test_demand_renders_after_plan_usage(monkeypatch):
+    monkeypatch.setattr("gateway.provider_usage.plan_usage_text", lambda provider: "1%")
+    monkeypatch.setattr("gateway.provider_demand.demand_text",
+                        lambda provider, model=None, base_url=None: "low demand until Mon 01:00Z")
+    out = format_runtime_footer(
+        model="DeepSeek-Flash", context_tokens=30000, context_length=1000000,
+        provider="custom:minimax-mplan", fields=("model", "context_pct", "plan_usage", "demand"))
+    assert out == "minimax-mplan|DeepSeek-Flash | 3%|1% · low demand until Mon 01:00Z"
+
+
+def test_demand_skipped_without_published_window(monkeypatch):
+    monkeypatch.setattr("gateway.provider_demand.demand_text",
+                        lambda provider, model=None, base_url=None: "")
+    out = format_runtime_footer(model="gpt-5.4", context_tokens=10, context_length=100,
+                                fields=("model", "demand"))
+    assert out == "gpt-5.4"
+
+
+def test_demand_never_raises_on_reader_error(monkeypatch):
+    def boom(*a, **kw):
+        raise RuntimeError("clock exploded")
+
+    monkeypatch.setattr("gateway.provider_demand.demand_text", boom)
+    out = format_runtime_footer(model="gpt-5.4", context_tokens=10, context_length=100,
+                                fields=("model", "demand"))
+    assert out == "gpt-5.4"

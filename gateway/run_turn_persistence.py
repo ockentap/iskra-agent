@@ -292,6 +292,7 @@ class GatewayTurnPersistenceMixin:
                 requested_model=agent_result.get("requested_model"),
                 served_model=agent_result.get("served_model"),
                 provider=agent_result.get("provider"),
+                base_url=agent_result.get("base_url"),
             )
         except Exception as _footer_err:
             logger.debug("runtime_footer build failed: %s", _footer_err)

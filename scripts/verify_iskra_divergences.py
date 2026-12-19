@@ -50,7 +50,11 @@ def check_routing_index() -> str:
 def check_plan_usage() -> str:
     import gateway.provider_usage as pu
 
-    pu.plan_usage_text = lambda provider: f"{provider}:31% used" if provider else ""
+    def _stub_plan_usage(provider: str | None, model: str | None = None,
+                         base_url: str | None = None) -> str:
+        return f"{provider}:31% used" if provider else ""
+
+    pu.plan_usage_text = _stub_plan_usage  # ty: ignore[invalid-assignment]  # test stub: swapping the module function
     from gateway.runtime_footer import format_runtime_footer
 
     line = format_runtime_footer(
