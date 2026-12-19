@@ -125,6 +125,18 @@ class TestGenericProviderLiveCuratedMerge:
         assert "x-preview-f-free" not in result
         assert {"kimi-k3", "gpt-5.6-sol", "claude-opus-5"} <= set(result)
 
+    def test_nvidia_picker_catalog_is_curated_set_only(self):
+        """NVIDIA NIM's picker catalog is the curated working set. Its live /v1/models lists ids
+        the account cannot call (404 "not found for account" / >60 s hangs) — the nvidia provider
+        profile's picker_catalog hook keeps them out; models.dev is no longer merged in either."""
+        from iskra_cli.models import _MODELS_DEV_PREFERRED
+        from iskra_cli.models_catalog_static import _PROVIDER_MODELS
+        assert "nvidia" not in _MODELS_DEV_PREFERRED
+        curated = list(_PROVIDER_MODELS["nvidia"])
+        with patch("agent.models_dev.list_agentic_models", return_value=["z-ai/glm-5.2", "nvidia/extra"]):
+            result = provider_model_ids("nvidia")
+        assert result == curated
+
     def test_opencode_zen_offline_catalog_drops_retired_model(self):
         """#115496 without a key: no live fetch, so provider_model_ids serves the curated floor merged
         with models.dev — both still carry the retired x-preview-f-free. The final rows must not."""

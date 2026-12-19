@@ -465,14 +465,24 @@ class GatewayModelCommandsMixin:
                 persist_global=ctx.persist_global and global_error is None)
         return reply + ("\n" + t("gateway.model.local_next_turn") if live is not None else "")
 
-    async def _send_model_picker(self, event: MessageEvent, source, adapter, session_key: str, listing_kwargs: dict, on_model_selected) -> bool:
+    async def _send_model_picker(self, event: MessageEvent, source, adapter, session_key: str, listing_kwargs: dict, on_model_selected, profile_home=None) -> bool:
         """Send the interactive /model picker; False when nothing was sent (text fallback). *source*
         is session-key-normalized so the picker's thread metadata lands where the next turn reads."""
         from iskra_cli.model_switch_providers import list_picker_providers
+
+        def _list_providers():
+            # Slash dispatch is not inside the routed profile's scope on a multiplexed runner;
+            # without it catalog rows read the host's (default) disk cache and credentials.
+            if profile_home is None:
+                return list_picker_providers(include_moa=True, **listing_kwargs)
+            from gateway.run import _profile_runtime_scope
+            with _profile_runtime_scope(profile_home):
+                return list_picker_providers(include_moa=True, **listing_kwargs)
+
         # Uncapped: each adapter bounds its own rendering (Telegram pages, Discord 75, Slack 100) and
         # shows "N more" past it; a shared cap below those hid every model past #50 (#129260).
         try:  # off-loop: listing still reads config/disk cache synchronously (#41289)
-            providers = await asyncio.to_thread(list_picker_providers, include_moa=True, **listing_kwargs)
+            providers = await asyncio.to_thread(_list_providers)
         except Exception:
             providers = []
         if not providers:
@@ -524,7 +534,7 @@ class GatewayModelCommandsMixin:
         display_provider = ctx.current_provider
         if str(ctx.route_provider or "").strip().lower() in ("", "auto"):
             display_provider = await self._resolve_display_provider(profile_home) or display_provider
-        listing_kwargs = dict(
+        listing_kwargs: dict[str, Any] = dict(
             current_provider=display_provider, current_base_url=ctx.current_base_url,
             current_model=ctx.current_model, user_providers=ctx.user_provs,
             custom_providers=ctx.custom_provs, excluded_providers=ctx.excluded_provs,
@@ -549,13 +559,19 @@ class GatewayModelCommandsMixin:
                 with _profile_runtime_scope(profile_home):
                     return await _picker_switch(model_id, provider_slug)
 
-            if await self._send_model_picker(event, ctx.source, adapter, ctx.session_key, listing_kwargs, _on_model_selected):
+            if await self._send_model_picker(event, ctx.source, adapter, ctx.session_key, listing_kwargs, _on_model_selected, profile_home=profile_home):
                 return None  # Picker sent — adapter handles the response
 
         lines = [t("gateway.model.current_label", model=ctx.current_model or t("gateway.shared.unknown_value"),
                    provider=get_label(display_provider)), ""]
         try:  # off-loop: listing still reads config/disk cache synchronously (#41289)
-            providers = await asyncio.to_thread(list_authenticated_providers, max_models=_TEXT_LISTING_MODELS, **listing_kwargs)
+            def _text_list():
+                if profile_home is None:
+                    return list_authenticated_providers(max_models=_TEXT_LISTING_MODELS, **listing_kwargs)
+                from gateway.run import _profile_runtime_scope
+                with _profile_runtime_scope(profile_home):
+                    return list_authenticated_providers(max_models=_TEXT_LISTING_MODELS, **listing_kwargs)
+            providers = await asyncio.to_thread(_text_list)
             lines.extend(_model_provider_listing_lines(providers))
         except Exception:
             pass
