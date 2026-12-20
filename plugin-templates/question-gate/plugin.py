@@ -18,6 +18,12 @@ current-turn only: a record is valid only for the exact ``turn_id`` that
 recorded it, and every new message clears this session's previous record
 (including a message with no text, e.g. an image-only turn).
 
+Only a *feature / change question* ("can we…?", "what if we…?", "would it…?",
+"should we…?", "how hard would it be…?", "is it worth…?", "any new ideas…?")
+opens a question turn; a genuine information question ("how much do we have
+now?", "why did it fail?") passes through as an ordinary turn. Toggle:
+``only_feature_questions`` (default true) / ``/qgate featureonly on|off``.
+
 A question turn is a quick-answer turn: the context tells the model to answer
 now with only the minimum read-only tool calls needed, and a call budget
 (``max_question_tool_calls``, 0 = off) blocks further calls once it is spent.
@@ -67,6 +73,42 @@ _FOLLOWUP_DELAY = 1.0
 # Captured in register(); used by post_llm_call to inject the follow-up turn.
 _PLUGIN_CTX: list = []
 
+# A message ending in "?" is a *feature / change* question (the plan prompt fires) when it
+# matches one of these shapes. Everything else — an ordinary information question — passes
+# through as a normal turn. Deliberately deterministic and free (no classifier model call).
+_FEATURE_QUESTION_RE = re.compile(
+    r"(?:"
+    r"\b(?:can|could|should|shall|would|will|might|may)\s+(?:we|i|you|it|this|that|they|he|she)\b"
+    r"|\b(?:we|i|you|it|this|that|they|he|she)\s+(?:should|can|could|would|might|may|will)\b"
+    r"|\bwhat\s+if\b"
+    r"|\bhow\s+about\b"
+    r"|\bwhy\s+don'?t\s+we\b"
+    r"|\bhow\s+hard\s+(?:would|is|will)\s+it\b"
+    r"|\bwhat\s+would\s+happen\s+if\b"
+    r"|\b(?:is\s+it|would\s+it|will\s+it|are\s+we)\s+(?:be\s+)?"
+    r"(?:possible|worth|worthwhile|better|feasible|make\s+sense|help|work|able)\b"
+    r"|\b(?:is|are)\s+there\s+(?:a|any)\s+(?:way|chance)\s+to\b"
+    r"|\bdo\s+(?:we|you)\s+(?:need|want)\b|\bdo\s+you\s+think\s+(?:we|i)\b"
+    r"|\bany\s+(?:new\s+)?(?:ideas?|bet(?:s)?|features?|suggestions?|plans?|thoughts?)\b"
+    r"|\bworth\s+(?:building|doing|having|trying|the\s+effort)\b"
+    r")",
+    re.IGNORECASE,
+)
+
+# An ordinary diagnostic question that merely contains a modal ("Could it be the DNS?")
+# must not be read as a proposal.
+_GENUINE_QUESTION_RE = re.compile(
+    r"^\s*(?:could|can|might|may|would)\s+it\s+(?:be|just\s+be)\b", re.IGNORECASE
+)
+
+
+def _is_feature_question(message: str) -> bool:
+    """True when a '?' message proposes a change/idea (gate it); False for a genuine question."""
+    text = (message or "").strip()
+    if _GENUINE_QUESTION_RE.match(text):
+        return False
+    return bool(_FEATURE_QUESTION_RE.search(text))
+
 DEFAULTS: dict = {
     "enabled": True,
     # Tools that only read: allowed on a ? turn. Everything else is refused.
@@ -88,6 +130,8 @@ DEFAULTS: dict = {
     "allow_read_only_shell": True,
     # Tool-call budget for a ? turn: answer fast, only what the answer needs (0 = no budget).
     "max_question_tool_calls": 6,
+    # Only a feature/change question opens a question turn; a genuine question passes through.
+    "only_feature_questions": True,
     # A turn should never outlive this; stale flags are ignored, not honoured.
     "turn_ttl": 3600,
     "block_message": (
@@ -144,6 +188,7 @@ def _sanitize(raw: dict | None) -> dict:
     cfg["allow_tools"] = {str(t).strip() for t in allowed if str(t).strip()}
     cfg["enabled"] = bool(cfg.get("enabled", True))
     cfg["allow_read_only_shell"] = bool(cfg.get("allow_read_only_shell", True))
+    cfg["only_feature_questions"] = bool(cfg.get("only_feature_questions", True))
     try:
         cfg["max_question_tool_calls"] = max(0, min(50, int(cfg.get("max_question_tool_calls", 6))))
     except (TypeError, ValueError):
@@ -187,6 +232,7 @@ def save_config(cfg: dict) -> None:
     data = {
         "enabled": bool(cfg["enabled"]),
         "allow_read_only_shell": bool(cfg["allow_read_only_shell"]),
+        "only_feature_questions": bool(cfg["only_feature_questions"]),
         "max_question_tool_calls": int(cfg["max_question_tool_calls"]),
         "allow_tools": sorted(cfg["allow_tools"]),
         "turn_ttl": int(cfg["turn_ttl"]),
@@ -745,6 +791,8 @@ def handle_pre_llm_call(**kwargs):
                 "ct": _session_env("ISKRA_SESSION_CHAT_TYPE"),
             }
         is_question = message.rstrip().endswith("?")
+        if is_question and cfg["only_feature_questions"] and not _is_feature_question(message):
+            is_question = False  # genuine information question: ordinary turn
         # A new turn starts here. Clear the session's previous record first,
         # including for an empty/image-only message: that message must not
         # inherit a "?" flag from the turn before it.
@@ -874,6 +922,17 @@ def qgate_command(raw_args: str = "") -> str:
         save_config(cfg)
         return f"question-gate: {'on' if cfg['enabled'] else 'off'}."
 
+    if action in ("featureonly", "feature-only"):
+        sub = parts[1].lower() if len(parts) > 1 else ""
+        if sub in ("on", "off"):
+            cfg["only_feature_questions"] = sub == "on"
+            save_config(cfg)
+            return f"question-gate: only feature/change questions gate = {cfg['only_feature_questions']}."
+        return (
+            f"question-gate: only feature/change questions gate = {cfg['only_feature_questions']}\n"
+            "/qgate featureonly on | off"
+        )
+
     if action == "budget":
         sub = parts[1].lower() if len(parts) > 1 else ""
         if sub:
@@ -923,9 +982,10 @@ def qgate_command(raw_args: str = "") -> str:
         f"{_active_question_turns(cfg['turn_ttl'])} active question turn(s) · "
         f"{len(cfg['allow_tools'])} allowed tool(s) · read-only shell "
         f"{'allowed' if cfg['allow_read_only_shell'] else 'blocked'} · budget "
-        f"{cfg['max_question_tool_calls'] or 'off'}\n"
-        "/qgate on | off | readonly on|off | budget <n> | allow list | allow add <tool> | "
-        "allow rm <tool> | reset"
+        f"{cfg['max_question_tool_calls'] or 'off'} · feature-only "
+        f"{'on' if cfg['only_feature_questions'] else 'off'}\n"
+        "/qgate on | off | readonly on|off | budget <n> | featureonly on|off | allow list | "
+        "allow add <tool> | allow rm <tool> | reset"
     )
 
 
@@ -939,5 +999,5 @@ def register(ctx):
     ctx.register_command(
         "qgate", qgate_command,
         description="Question-gate: show/toggle blocking of non-read tools on ? turns",
-        args_hint="[on|off|readonly on|off|budget <n>|allow list|allow add <tool>|allow rm <tool>|reset]",
+        args_hint="[on|off|readonly on|off|budget <n>|featureonly on|off|allow list|allow add <tool>|allow rm <tool>|reset]",
     )
