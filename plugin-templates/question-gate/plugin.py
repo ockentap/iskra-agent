@@ -21,13 +21,20 @@ recorded it, and every new message clears this session's previous record
 A question turn is a quick-answer turn: the context tells the model to answer
 now with only the minimum read-only tool calls needed, and a call budget
 (``max_question_tool_calls``, 0 = off) blocks further calls once it is spent.
-At the end of the answer the model asks — through ``clarify`` so Telegram shows
-pressable buttons — whether to plan the feature or plan then execute. When a
-clarify asked on a question turn comes back with a real answer, the answer-only
-guard is lifted for the rest of that turn so "plan then execute" can run.
+
+On a gateway platform (Telegram, ...) the answer is its own turn: the reply must
+be the answer text only. ``post_llm_call`` then injects a short follow-up turn
+into the same session (``PluginContext.inject_message``) that calls ``clarify``
+with the question "Should I just plan it, or plan then execute?" and choices
+["Plan it", "Plan then execute"], so the answer arrives first and the button card
+after it. That follow-up turn is not a question turn, so "Plan then execute" can
+write. On a non-gateway platform (CLI/TUI) the context keeps the inline flow: the
+model calls ``clarify`` at the end of the answer, and a ``post_tool_call`` hook on
+``clarify`` lifts the answer-only guard for the rest of that turn when the tool
+result carries a real answer (outcome=submitted).
 
 Config: ``<profile>/question-gate.json`` (created on first save).
-Hooks:  pre_llm_call, pre_tool_call, post_tool_call. Command: ``/qgate``.
+Hooks:  pre_llm_call, pre_tool_call, post_tool_call, post_llm_call. Command: ``/qgate``.
 """
 
 from __future__ import annotations
@@ -50,6 +57,15 @@ CONFIG_PATH = _PROFILE_DIR / "question-gate.json"
 LOG_PATH = _PROFILE_DIR / "logs" / "question-gate.log"
 
 _LOG = logging.getLogger(PLUGIN_ID)
+
+# Platforms without gateway session injection (no follow-up turn; inline clarify flow).
+_NON_GATEWAY_PLATFORMS = frozenset({
+    "", "local", "cli", "tui", "desktop", "api", "subagent", "cron", "batch", "webhook",
+})
+# Seconds to wait before injecting the follow-up ask, so the answer message is delivered first.
+_FOLLOWUP_DELAY = 1.0
+# Captured in register(); used by post_llm_call to inject the follow-up turn.
+_PLUGIN_CTX: list = []
 
 DEFAULTS: dict = {
     "enabled": True,
@@ -88,14 +104,30 @@ DEFAULTS: dict = {
     ),
     "context": (
         "[question-gate] This message ends with '?': an answer-only, answer-same-turn "
+        "question. Answer NOW as your final reply — concise and direct — and make only the "
+        "minimum read-only tool calls needed for a correct answer (usually none — do not "
+        "explore; write/send/state-changing tools are refused). Do NOT call clarify and do "
+        "NOT ask what to do next in this reply: the follow-up asking whether to plan it or "
+        "plan then execute is sent automatically as buttons after your answer is delivered."
+    ),
+    "context_inline": (
+        "[question-gate] This message ends with '?': an answer-only, answer-same-turn "
         "question. Answer NOW, concise and direct, and make only the minimum read-only "
         "tool calls needed for a correct answer (usually none — do not explore; write/"
         "send/state-changing tools are refused). When the answer is done, end by asking "
         "whether to plan the feature or plan then execute: call clarify with question "
         "\"Should I just plan it, or plan then execute?\" and choices "
-        "[\"Plan it\", \"Plan then execute\"] so the user gets pressable buttons in the "
-        "chat. If they pick 'Plan it', give a concise plan and stop; if 'Plan then execute', "
-        "plan and carry it out — the guard lifts once the clarify answer arrives."
+        "[\"Plan it\", \"Plan then execute\"]. If they pick 'Plan it', give a concise plan "
+        "and stop; if 'Plan then execute', plan and carry it out — the guard lifts once the "
+        "clarify answer arrives."
+    ),
+    "followup_text": (
+        "[question-gate] Your answer to the user's '?' message has been delivered. Now ask "
+        "the follow-up with the clarify tool — ONE call, nothing else: question "
+        "\"Should I just plan it, or plan then execute?\" with choices "
+        "[\"Plan it\", \"Plan then execute\"]. Do not repeat the answer and call no other "
+        "tool. If the user picks 'Plan it', give a concise plan and stop; if 'Plan then "
+        "execute', plan and carry it out."
     ),
 }
 
@@ -120,7 +152,7 @@ def _sanitize(raw: dict | None) -> dict:
         cfg["turn_ttl"] = max(1, int(cfg.get("turn_ttl") or DEFAULTS["turn_ttl"]))
     except (TypeError, ValueError):
         cfg["turn_ttl"] = DEFAULTS["turn_ttl"]
-    for key in ("block_message", "budget_message", "context"):
+    for key in ("block_message", "budget_message", "context", "context_inline", "followup_text"):
         if not isinstance(cfg.get(key), str) or not cfg[key].strip():
             cfg[key] = DEFAULTS[key]
     return cfg
@@ -161,6 +193,8 @@ def save_config(cfg: dict) -> None:
         "block_message": cfg["block_message"],
         "budget_message": cfg["budget_message"],
         "context": cfg["context"],
+        "context_inline": cfg["context_inline"],
+        "followup_text": cfg["followup_text"],
     }
     CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
     tmp = CONFIG_PATH.with_name(CONFIG_PATH.name + ".tmp")
@@ -521,12 +555,39 @@ def _reset_state() -> None:
         _STATE.clear()
 
 
-def _record_turn(turn_id: str, session_id: str, is_question: bool, ttl: int) -> None:
+def _record_turn(turn_id: str, session_id: str, is_question: bool, ttl: int,
+                 meta: dict | None = None) -> None:
     now = time.time()
+    base = {"q": is_question, "ts": now, "s": session_id}
+    if meta:
+        base.update(meta)
     with _STATE_LOCK:
         for key in _keys(turn_id, session_id):
-            _STATE[key] = {"q": is_question, "ts": now, "s": session_id}
+            _STATE[key] = dict(base)
         _prune_locked(now, ttl)
+
+
+def _turn_meta(turn_id: str, session_id: str) -> dict:
+    """A snapshot of the recorded turn's routing metadata (session key, platform, chat)."""
+    key = _entry_key(turn_id, session_id)
+    if not key:
+        return {}
+    with _STATE_LOCK:
+        item = _STATE.get(key)
+        return dict(item) if item else {}
+
+
+def _claim_followup(turn_id: str, session_id: str) -> bool:
+    """True the first time: mark this question turn's follow-up as injected."""
+    key = _entry_key(turn_id, session_id)
+    if not key:
+        return False
+    with _STATE_LOCK:
+        item = _STATE.get(key)
+        if not item or item.get("fu"):
+            return False
+        item["fu"] = True
+        return True
 
 
 def _question_turn(turn_id: str, session_id: str, ttl: int) -> bool:
@@ -605,6 +666,43 @@ def _log_line(line: str) -> None:
         pass
 
 
+def _session_env(name: str, default: str = "") -> str:
+    """Gateway session var (ContextVar-bound) with an os.environ fallback."""
+    try:
+        from gateway.session_context import get_session_env
+        return get_session_env(name, default) or default
+    except (ImportError, LookupError, TypeError, ValueError, AttributeError):
+        return os.environ.get(name, default) or default
+
+
+def _inject_followup(text: str, meta: dict) -> None:
+    """Inject the follow-up ask turn into the same conversation (answer already delivered)."""
+    ctx = _PLUGIN_CTX[0] if _PLUGIN_CTX else None
+    if ctx is None:
+        return
+    key = str(meta.get("sk") or "")
+    try:
+        ok = bool(ctx.inject_message(text, session_key=key)) if key else False
+        if not ok:
+            platform, chat_id = str(meta.get("pf") or ""), str(meta.get("cid") or "")
+            if platform and chat_id:
+                origin = {"platform": platform, "chat_id": chat_id,
+                          "chat_type": str(meta.get("ct") or "dm")}
+                if meta.get("tid"):
+                    origin["thread_id"] = str(meta.get("tid"))
+                ok = bool(ctx.inject_message(text, origin=origin))
+        _log_line(f"followup injected={ok} session={key or '-'}")
+    except (TypeError, ValueError, AttributeError, RuntimeError):
+        _LOG.warning("followup inject failed", exc_info=True)
+
+
+def _schedule_followup(text: str, meta: dict) -> None:
+    """Inject after a short delay so the answer message is delivered before the question."""
+    timer = threading.Timer(max(0.0, float(_FOLLOWUP_DELAY)), _inject_followup, args=(text, meta))
+    timer.daemon = True
+    timer.start()
+
+
 # --- hooks --------------------------------------------------------------------
 
 
@@ -635,16 +733,27 @@ def handle_pre_llm_call(**kwargs):
         message = _text_of(kwargs.get("user_message"))
         turn_id = str(kwargs.get("turn_id") or "")
         session_id = str(kwargs.get("session_id") or "")
+        platform = str(kwargs.get("platform") or "").lower()
+        gateway = platform not in _NON_GATEWAY_PLATFORMS
+        meta = {}
+        if gateway:
+            meta = {
+                "sk": _session_env("ISKRA_SESSION_KEY"),
+                "pf": platform,
+                "cid": _session_env("ISKRA_SESSION_CHAT_ID"),
+                "tid": _session_env("ISKRA_SESSION_THREAD_ID"),
+                "ct": _session_env("ISKRA_SESSION_CHAT_TYPE"),
+            }
         is_question = message.rstrip().endswith("?")
         # A new turn starts here. Clear the session's previous record first,
         # including for an empty/image-only message: that message must not
         # inherit a "?" flag from the turn before it.
         _clear_session(session_id)
-        _record_turn(turn_id, session_id, is_question and bool(message.strip()), cfg["turn_ttl"])
+        _record_turn(turn_id, session_id, is_question and bool(message.strip()), cfg["turn_ttl"], meta)
         if not is_question or not message.strip():
             return None
-        _log_line(f"question turn session={session_id or '-'} turn={turn_id or '-'}")
-        return {"context": cfg["context"]}
+        _log_line(f"question turn session={session_id or '-'} turn={turn_id or '-'} platform={platform or '-'}")
+        return {"context": cfg["context"] if gateway else cfg["context_inline"]}
     except Exception:
         _LOG.warning("pre_llm_call failed; not gating", exc_info=True)
         return None
@@ -729,6 +838,29 @@ def handle_post_tool_call(**kwargs):
         _LOG.warning("post_tool_call failed; leaving the question turn armed", exc_info=True)
 
 
+def handle_post_llm_call(**kwargs):
+    """After a gateway question turn's answer: inject the clarify follow-up turn."""
+    try:
+        cfg = load_config()
+        if not cfg["enabled"]:
+            return
+        platform = str(kwargs.get("platform") or "").lower()
+        if platform in _NON_GATEWAY_PLATFORMS:
+            return
+        turn_id = str(kwargs.get("turn_id") or "")
+        session_id = str(kwargs.get("session_id") or "")
+        if not _question_turn(turn_id, session_id, cfg["turn_ttl"]):
+            return
+        if not str(kwargs.get("assistant_response") or "").strip():
+            return
+        meta = _turn_meta(turn_id, session_id)
+        if not _claim_followup(turn_id, session_id):
+            return
+        _schedule_followup(cfg["followup_text"], meta)
+    except (TypeError, ValueError, AttributeError, KeyError, RecursionError):
+        _LOG.warning("post_llm_call failed; no follow-up question injected", exc_info=True)
+
+
 # --- /qgate command (zero model calls) ----------------------------------------
 
 
@@ -799,9 +931,11 @@ def qgate_command(raw_args: str = "") -> str:
 
 def register(ctx):
     _reset_state()
+    _PLUGIN_CTX[:] = [ctx]
     ctx.register_hook("pre_llm_call", handle_pre_llm_call)
     ctx.register_hook("pre_tool_call", handle_pre_tool_call)
     ctx.register_hook("post_tool_call", handle_post_tool_call)
+    ctx.register_hook("post_llm_call", handle_post_llm_call)
     ctx.register_command(
         "qgate", qgate_command,
         description="Question-gate: show/toggle blocking of non-read tools on ? turns",
