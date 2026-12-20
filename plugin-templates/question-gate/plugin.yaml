@@ -1,6 +1,6 @@
 name: question-gate
-version: 1.1.0
-description: "Answer-only turns: when the user's message ends with '?', block non-read-only tool calls (read tools and read-only terminal/execute_code stay allowed)."
+version: 1.2.0
+description: "Answer-only turns: when the user's message ends with '?', answer fast with only the tool calls it needs (tool budget), block writes, then offer plan / plan+execute buttons via clarify."
 author: ockentap
 requires_iskra: ">=0.23.0"
 provides_hooks:

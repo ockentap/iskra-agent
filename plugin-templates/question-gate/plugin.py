@@ -18,8 +18,16 @@ current-turn only: a record is valid only for the exact ``turn_id`` that
 recorded it, and every new message clears this session's previous record
 (including a message with no text, e.g. an image-only turn).
 
+A question turn is a quick-answer turn: the context tells the model to answer
+now with only the minimum read-only tool calls needed, and a call budget
+(``max_question_tool_calls``, 0 = off) blocks further calls once it is spent.
+At the end of the answer the model asks — through ``clarify`` so Telegram shows
+pressable buttons — whether to plan the feature or plan then execute. When a
+clarify asked on a question turn comes back with a real answer, the answer-only
+guard is lifted for the rest of that turn so "plan then execute" can run.
+
 Config: ``<profile>/question-gate.json`` (created on first save).
-Hooks:  pre_llm_call, pre_tool_call. Command: ``/qgate``.
+Hooks:  pre_llm_call, pre_tool_call, post_tool_call. Command: ``/qgate``.
 """
 
 from __future__ import annotations
@@ -62,6 +70,8 @@ DEFAULTS: dict = {
     ],
     # Read-only shell commands / read-only execute_code are allowed on a ? turn.
     "allow_read_only_shell": True,
+    # Tool-call budget for a ? turn: answer fast, only what the answer needs (0 = no budget).
+    "max_question_tool_calls": 6,
     # A turn should never outlive this; stale flags are ignored, not honoured.
     "turn_ttl": 3600,
     "block_message": (
@@ -71,11 +81,21 @@ DEFAULTS: dict = {
         "execute_code) are allowed. Answer in text with what you have; if the answer "
         "truly needs a state change, say exactly what you would run and ask the user to confirm."
     ),
+    "budget_message": (
+        "Blocked by question-gate: this '?' turn has spent its tool-call budget. "
+        "Stop inspecting and answer now from what you already have, then offer the "
+        "plan choices with clarify (clarify is always allowed)."
+    ),
     "context": (
-        "[question-gate] This message ends with '?': it is an answer-only turn. "
-        "Answer directly and do not call tools that write, send or change state — "
-        "they will be refused. Read-only lookups are allowed, including read-only "
-        "shell commands (terminal) and read-only Python (execute_code)."
+        "[question-gate] This message ends with '?': an answer-only, answer-same-turn "
+        "question. Answer NOW, concise and direct, and make only the minimum read-only "
+        "tool calls needed for a correct answer (usually none — do not explore; write/"
+        "send/state-changing tools are refused). When the answer is done, end by asking "
+        "whether to plan the feature or plan then execute: call clarify with question "
+        "\"Should I just plan it, or plan then execute?\" and choices "
+        "[\"Plan it\", \"Plan then execute\"] so the user gets pressable buttons in the "
+        "chat. If they pick 'Plan it', give a concise plan and stop; if 'Plan then execute', "
+        "plan and carry it out — the guard lifts once the clarify answer arrives."
     ),
 }
 
@@ -93,10 +113,14 @@ def _sanitize(raw: dict | None) -> dict:
     cfg["enabled"] = bool(cfg.get("enabled", True))
     cfg["allow_read_only_shell"] = bool(cfg.get("allow_read_only_shell", True))
     try:
+        cfg["max_question_tool_calls"] = max(0, min(50, int(cfg.get("max_question_tool_calls", 6))))
+    except (TypeError, ValueError):
+        cfg["max_question_tool_calls"] = DEFAULTS["max_question_tool_calls"]
+    try:
         cfg["turn_ttl"] = max(1, int(cfg.get("turn_ttl") or DEFAULTS["turn_ttl"]))
     except (TypeError, ValueError):
         cfg["turn_ttl"] = DEFAULTS["turn_ttl"]
-    for key in ("block_message", "context"):
+    for key in ("block_message", "budget_message", "context"):
         if not isinstance(cfg.get(key), str) or not cfg[key].strip():
             cfg[key] = DEFAULTS[key]
     return cfg
@@ -131,9 +155,11 @@ def save_config(cfg: dict) -> None:
     data = {
         "enabled": bool(cfg["enabled"]),
         "allow_read_only_shell": bool(cfg["allow_read_only_shell"]),
+        "max_question_tool_calls": int(cfg["max_question_tool_calls"]),
         "allow_tools": sorted(cfg["allow_tools"]),
         "turn_ttl": int(cfg["turn_ttl"]),
         "block_message": cfg["block_message"],
+        "budget_message": cfg["budget_message"],
         "context": cfg["context"],
     }
     CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -536,6 +562,36 @@ def _active_question_turns(ttl: int) -> int:
                    and now - float(item.get("ts") or 0) <= ttl)
 
 
+def _entry_key(turn_id: str, session_id: str) -> str:
+    if turn_id:
+        return "turn:" + turn_id
+    if session_id:
+        return "sess:" + session_id
+    return ""
+
+
+def _bump_question_calls(turn_id: str, session_id: str) -> int:
+    """Count one tool call against the question turn's budget; return the running total."""
+    key = _entry_key(turn_id, session_id)
+    if not key:
+        return 0
+    with _STATE_LOCK:
+        item = _STATE.get(key)
+        if not item:
+            return 0
+        item["n"] = int(item.get("n") or 0) + 1
+        return item["n"]
+
+
+def _lift_question_turn(turn_id: str, session_id: str) -> None:
+    """End the answer-only phase of a question turn (a clarify answer chose the next step)."""
+    with _STATE_LOCK:
+        for key in _keys(turn_id, session_id):
+            item = _STATE.get(key)
+            if item:
+                item["q"] = False
+
+
 # --- logging ------------------------------------------------------------------
 
 
@@ -609,17 +665,25 @@ def _is_read_only_call(tool_name: str, args) -> bool:
 
 
 def handle_pre_tool_call(**kwargs):
-    """Refuse non-read-only tools on a recorded question turn."""
+    """Refuse non-read-only tools on a recorded question turn; cap its tool calls."""
     try:
         cfg = load_config()
         if not cfg["enabled"]:
             return None
         tool_name = str(kwargs.get("tool_name") or "")
-        if not tool_name or tool_name in cfg["allow_tools"]:
+        if not tool_name:
             return None
         turn_id = str(kwargs.get("turn_id") or "")
         session_id = str(kwargs.get("session_id") or "")
         if not _question_turn(turn_id, session_id, cfg["turn_ttl"]):
+            return None
+        if tool_name == "clarify":
+            return None  # the button card ends the answer; exempt from the budget
+        budget = int(cfg["max_question_tool_calls"])
+        if budget > 0 and _bump_question_calls(turn_id, session_id) > budget:
+            _log_line(f"budget blocked {tool_name} session={session_id or '-'} turn={turn_id or '-'}")
+            return {"action": "block", "message": cfg["budget_message"]}
+        if tool_name in cfg["allow_tools"]:
             return None
         if cfg["allow_read_only_shell"] and _is_read_only_call(tool_name, kwargs.get("args")):
             _log_line(f"allowed read-only {tool_name} session={session_id or '-'} turn={turn_id or '-'}")
@@ -629,6 +693,40 @@ def handle_pre_tool_call(**kwargs):
     except Exception:
         _LOG.warning("pre_tool_call failed; allowing tool", exc_info=True)
         return None
+
+
+def _clarify_answered(result) -> bool:
+    """True when a clarify tool result carries a real user answer (outcome submitted)."""
+    data = result
+    if isinstance(data, (str, bytes)):
+        try:
+            data = json.loads(data)
+        except (TypeError, ValueError):
+            return False
+    if not isinstance(data, dict) or str(data.get("outcome") or "") != "submitted":
+        return False
+    responses = data.get("responses")
+    if not isinstance(responses, list):
+        return False
+    return any(isinstance(r, dict) and r.get("status") == "answered" for r in responses)
+
+
+def handle_post_tool_call(**kwargs):
+    """Lift the answer-only guard once a clarify on a question turn got an answer."""
+    try:
+        if str(kwargs.get("tool_name") or "") != "clarify":
+            return
+        turn_id = str(kwargs.get("turn_id") or "")
+        session_id = str(kwargs.get("session_id") or "")
+        cfg = load_config()
+        if not _question_turn(turn_id, session_id, cfg["turn_ttl"]):
+            return
+        if not _clarify_answered(kwargs.get("result")):
+            return
+        _lift_question_turn(turn_id, session_id)
+        _log_line(f"lifted after clarify session={session_id or '-'} turn={turn_id or '-'}")
+    except (TypeError, ValueError, AttributeError, KeyError, RecursionError):
+        _LOG.warning("post_tool_call failed; leaving the question turn armed", exc_info=True)
 
 
 # --- /qgate command (zero model calls) ----------------------------------------
@@ -643,6 +741,17 @@ def qgate_command(raw_args: str = "") -> str:
         cfg["enabled"] = action == "on"
         save_config(cfg)
         return f"question-gate: {'on' if cfg['enabled'] else 'off'}."
+
+    if action == "budget":
+        sub = parts[1].lower() if len(parts) > 1 else ""
+        if sub:
+            try:
+                cfg["max_question_tool_calls"] = max(0, min(50, int(sub)))
+            except ValueError:
+                return "usage: /qgate budget <0-50>  (0 = no budget)"
+            save_config(cfg)
+        n = cfg["max_question_tool_calls"]
+        return f"question-gate: question-turn tool budget = {n}{' (off)' if n == 0 else ' calls'}."
 
     if action in ("readonly", "read-only", "ro"):
         sub = parts[1].lower() if len(parts) > 1 else ""
@@ -681,8 +790,10 @@ def qgate_command(raw_args: str = "") -> str:
         f"question-gate: {'on' if cfg['enabled'] else 'off'} · "
         f"{_active_question_turns(cfg['turn_ttl'])} active question turn(s) · "
         f"{len(cfg['allow_tools'])} allowed tool(s) · read-only shell "
-        f"{'allowed' if cfg['allow_read_only_shell'] else 'blocked'}\n"
-        "/qgate on | off | readonly on|off | allow list | allow add <tool> | allow rm <tool> | reset"
+        f"{'allowed' if cfg['allow_read_only_shell'] else 'blocked'} · budget "
+        f"{cfg['max_question_tool_calls'] or 'off'}\n"
+        "/qgate on | off | readonly on|off | budget <n> | allow list | allow add <tool> | "
+        "allow rm <tool> | reset"
     )
 
 
@@ -690,8 +801,9 @@ def register(ctx):
     _reset_state()
     ctx.register_hook("pre_llm_call", handle_pre_llm_call)
     ctx.register_hook("pre_tool_call", handle_pre_tool_call)
+    ctx.register_hook("post_tool_call", handle_post_tool_call)
     ctx.register_command(
         "qgate", qgate_command,
         description="Question-gate: show/toggle blocking of non-read tools on ? turns",
-        args_hint="[on|off|allow list|allow add <tool>|allow rm <tool>|reset]",
+        args_hint="[on|off|readonly on|off|budget <n>|allow list|allow add <tool>|allow rm <tool>|reset]",
     )
