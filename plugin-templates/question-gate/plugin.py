@@ -404,6 +404,41 @@ def _call_command_arg(call: ast.Call):
     return None
 
 
+def _import_allowed(node) -> bool:
+    if isinstance(node, ast.Import):
+        return all(alias.name in _SAFE_MODULES for alias in node.names)
+    if node.level or not node.module:
+        return False
+    if node.module == "iskra_tools":
+        return all(alias.name in _READ_HELPERS and not alias.asname for alias in node.names)
+    return node.module in _SAFE_MODULES
+
+
+def _call_allowed(node: ast.Call) -> bool:
+    f = node.func
+    if isinstance(f, (ast.Subscript, ast.Lambda)):
+        return False
+    if isinstance(f, ast.Name) and f.id == "terminal":
+        arg = _call_command_arg(node)
+        cmd = _const_str(arg) if arg is not None else None
+        return cmd is not None and is_read_only_command(cmd)
+    return True
+
+
+def _node_allowed(node, func_ids: set[int]) -> bool:
+    if isinstance(node, (ast.Import, ast.ImportFrom)):
+        return _import_allowed(node)
+    if isinstance(node, ast.Name):
+        if node.id in _BLOCKED_NAMES:
+            return False
+        return not (node.id in _READ_HELPERS and id(node) not in func_ids)
+    if isinstance(node, ast.Attribute):
+        return not (node.attr.startswith("_") or node.attr in _BLOCKED_ATTRS)
+    if isinstance(node, ast.Call):
+        return _call_allowed(node)
+    return True
+
+
 def is_read_only_code(code: str) -> bool:
     if not isinstance(code, str) or not code.strip():
         return False
@@ -412,38 +447,7 @@ def is_read_only_code(code: str) -> bool:
     except SyntaxError:
         return False
     func_ids = {id(n.func) for n in ast.walk(tree) if isinstance(n, ast.Call)}
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                if alias.name not in _SAFE_MODULES:
-                    return False
-        elif isinstance(node, ast.ImportFrom):
-            if node.level or not node.module:
-                return False
-            if node.module == "iskra_tools":
-                for alias in node.names:
-                    if alias.name not in _READ_HELPERS or alias.asname:
-                        return False
-            elif node.module not in _SAFE_MODULES:
-                return False
-        elif isinstance(node, ast.Name):
-            if node.id in _BLOCKED_NAMES:
-                return False
-            if node.id in _READ_HELPERS and id(node) not in func_ids:
-                return False
-        elif isinstance(node, ast.Attribute):
-            if node.attr.startswith("_") or node.attr in _BLOCKED_ATTRS:
-                return False
-        elif isinstance(node, ast.Call):
-            f = node.func
-            if isinstance(f, ast.Name) and f.id == "terminal":
-                arg = _call_command_arg(node)
-                cmd = _const_str(arg) if arg is not None else None
-                if cmd is None or not is_read_only_command(cmd):
-                    return False
-            if isinstance(f, (ast.Subscript, ast.Lambda)):
-                return False
-    return True
+    return all(_node_allowed(node, func_ids) for node in ast.walk(tree))
 
 
 # --- per-turn state (in-process; a turn never crosses a restart) ---------------
@@ -599,7 +603,7 @@ def _is_read_only_call(tool_name: str, args) -> bool:
             return is_read_only_command(str(args.get("command") or ""))
         if tool_name == "execute_code":
             return is_read_only_code(str(args.get("code") or ""))
-    except Exception:
+    except (TypeError, ValueError, AttributeError, RecursionError):
         return False
     return False
 
