@@ -8,8 +8,9 @@ Contract
    answer-only and does not burn calls on tools that will be refused.
 3. ``pre_tool_call`` looks the turn up and returns ``{"action": "block", ...}``
    for every tool that is not on the read-only allowlist (default: file/web/
-   session/memory reads). Anything that runs, writes, sends or changes state is
-   refused for that turn.
+   session/memory reads). ``terminal`` and ``execute_code`` calls that only
+   read state (a read-only shell command, or Python that only uses read helpers)
+   are allowed too; anything that writes, sends or changes state is refused.
 
 Fail-open everywhere: no recorded turn, missing ids, a disabled config, an
 unreadable config, or any exception means the tool call proceeds. State is
@@ -23,8 +24,12 @@ Hooks:  pre_llm_call, pre_tool_call. Command: ``/qgate``.
 
 from __future__ import annotations
 
+import ast
 import json
 import logging
+import os
+import re
+import shlex
 import threading
 import time
 from pathlib import Path
@@ -55,18 +60,22 @@ DEFAULTS: dict = {
         "tool_describe",
         "clarify",
     ],
+    # Read-only shell commands / read-only execute_code are allowed on a ? turn.
+    "allow_read_only_shell": True,
     # A turn should never outlive this; stale flags are ignored, not honoured.
     "turn_ttl": 3600,
     "block_message": (
         "Blocked by question-gate: your message ends with '?', so this is an "
         "answer-only turn. Running, writing, sending and state-changing tools are "
-        "refused. Answer in text with what you have; if the answer truly needs live "
-        "data, say exactly what you would check and ask the user to confirm."
+        "refused. Read-only lookups (read tools, read-only shell commands, read-only "
+        "execute_code) are allowed. Answer in text with what you have; if the answer "
+        "truly needs a state change, say exactly what you would run and ask the user to confirm."
     ),
     "context": (
         "[question-gate] This message ends with '?': it is an answer-only turn. "
-        "Answer directly and do not call tools that run, write, send or change "
-        "state — they will be refused. Read-only lookups are allowed."
+        "Answer directly and do not call tools that write, send or change state — "
+        "they will be refused. Read-only lookups are allowed, including read-only "
+        "shell commands (terminal) and read-only Python (execute_code)."
     ),
 }
 
@@ -82,6 +91,7 @@ def _sanitize(raw: dict | None) -> dict:
         allowed = DEFAULTS["allow_tools"]
     cfg["allow_tools"] = {str(t).strip() for t in allowed if str(t).strip()}
     cfg["enabled"] = bool(cfg.get("enabled", True))
+    cfg["allow_read_only_shell"] = bool(cfg.get("allow_read_only_shell", True))
     try:
         cfg["turn_ttl"] = max(1, int(cfg.get("turn_ttl") or DEFAULTS["turn_ttl"]))
     except (TypeError, ValueError):
@@ -120,6 +130,7 @@ def load_config() -> dict:
 def save_config(cfg: dict) -> None:
     data = {
         "enabled": bool(cfg["enabled"]),
+        "allow_read_only_shell": bool(cfg["allow_read_only_shell"]),
         "allow_tools": sorted(cfg["allow_tools"]),
         "turn_ttl": int(cfg["turn_ttl"]),
         "block_message": cfg["block_message"],
@@ -132,6 +143,307 @@ def save_config(cfg: dict) -> None:
     with _cfg_lock:
         _cfg_cache["mtime"] = object()
         _cfg_cache["cfg"] = None
+
+
+
+
+# --- read-only call classification ---------------------------------------------
+
+_READ_ONLY_BINARIES = frozenset({
+    "ls", "dir", "cat", "tac", "head", "tail", "wc", "file", "stat", "pwd",
+    "date", "echo", "printf", "grep", "egrep", "fgrep", "rg", "find", "sort",
+    "uniq", "cut", "tr", "paste", "comm", "diff", "cmp", "basename", "dirname",
+    "realpath", "readlink", "md5sum", "sha1sum", "sha256sum", "sha512sum",
+    "cksum", "du", "df", "free", "uptime", "uname", "whoami", "id", "groups",
+    "hostname", "ps", "pgrep", "pidof", "lsblk", "blkid", "findmnt", "lscpu",
+    "lsusb", "lspci", "dmesg", "ss", "netstat", "which", "type", "printenv",
+    "env", "true", "false", "test", "[", "column", "nl", "fold", "fmt", "rev",
+    "seq", "locale", "getent", "dig", "nslookup", "ping", "jq", "base64",
+    "strings", "zcat", "zgrep", "bzcat", "xzcat", "iconv", "lsb_release",
+    "nproc", "vmstat", "journalctl", "systemctl", "docker", "curl", "git", "ssh",
+    "w", "who", "last",
+})
+
+_SYSTEMCTL_READ = frozenset({
+    "status", "is-active", "is-enabled", "is-failed", "show", "cat", "list-units",
+    "list-unit-files", "list-timers", "list-sockets", "list-dependencies",
+    "get-default", "show-environment", "list-jobs", "is-system-running",
+})
+
+_GIT_READ_SUBCOMMANDS = frozenset({
+    "status", "log", "diff", "show", "rev-parse", "ls-files", "ls-remote",
+    "describe", "blame", "grep", "shortlog", "cat-file", "rev-list", "for-each-ref",
+    "name-rev", "merge-base", "check-ignore", "count-objects", "help",
+})
+
+_ASSIGN_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+# Harmless output suppressions: stderr to /dev/null, fd duplication.
+_SAFE_REDIRECT_RE = re.compile(r"[12]?>\s*/dev/null|[12]?>&\d?")
+_SEPARATORS = frozenset({";", "&&", "||", "|"})
+_BAD_TOKENS = frozenset({"&", "|&", "(", ")", "<", ">", ">>", "<<", "<<<", "<>", ">|", "&>", "&>>", ">&"})
+
+
+def _tokens(line: str) -> list[str] | None:
+    try:
+        lexer = shlex.shlex(line, posix=True, punctuation_chars="();<>|&")
+        lexer.whitespace_split = True
+        lexer.commenters = ""
+        return list(lexer)
+    except ValueError:
+        return None
+
+
+def _git_read_only(args: list[str]) -> bool:
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a in ("-C", "-c", "--git-dir", "--work-tree") and i + 1 < len(args):
+            i += 2
+            continue
+        if a in ("--no-pager", "--no-optional-locks", "--bare", "--paginate"):
+            i += 1
+            continue
+        if a.startswith("-C") and len(a) > 2:
+            i += 1
+            continue
+        break
+    if i >= len(args):
+        return True
+    sub, rest = args[i], args[i + 1:]
+    if sub in _GIT_READ_SUBCOMMANDS:
+        return True
+    if sub == "branch":
+        mut = {"-d", "-D", "-m", "-M", "-c", "-C", "-u", "--delete", "--move", "--copy",
+               "--edit-description", "--set-upstream-to", "--unset-upstream"}
+        return not any(a in mut for a in rest) and not any(not a.startswith("-") for a in rest)
+    if sub == "remote":
+        if not rest or (len(rest) == 1 and rest[0] in ("-v", "--verbose")):
+            return True
+        return rest[0] in ("show", "get-url")
+    if sub == "config":
+        return any(a in ("--get", "--get-all", "--get-regexp", "--list", "-l") for a in rest)
+    if sub == "tag":
+        if not rest:
+            return True
+        return any(a in ("-l", "--list", "-v", "--verify") for a in rest)
+    if sub == "reflog":
+        return not rest or rest[0] in ("show", "list")
+    if sub == "stash":
+        return bool(rest) and rest[0] in ("list", "show")
+    return False
+
+
+def _docker_read_only(args: list[str]) -> bool:
+    sub = next((a for a in args if not a.startswith("-")), "")
+    if sub in ("ps", "images", "inspect", "logs", "info", "version", "stats",
+               "top", "port", "history", "diff"):
+        return True
+    if sub == "system":
+        after = args[args.index(sub) + 1:]
+        return any(a == "df" for a in after)
+    if sub in ("image", "container"):
+        after = args[args.index(sub) + 1:]
+        return any(a in ("ls", "inspect", "history", "logs", "top", "port", "diff") for a in after)
+    return False
+
+
+def _curl_read_only(args: list[str]) -> bool:
+    bad_prefixes = ("-d", "-F", "-T", "-o", "-O", "-X", "-c", "-K",
+                    "--data", "--form", "--upload", "--output", "--request",
+                    "--json", "--config", "--cookie-jar", "--remote-name")
+    for a in args:
+        if a in ("--",):
+            continue
+        if a.startswith(bad_prefixes):
+            return False
+    return True
+
+
+_SSH_VALUE_FLAGS = frozenset({
+    "-o", "-p", "-i", "-l", "-F", "-L", "-R", "-D", "-J", "-b", "-c", "-E",
+    "-e", "-m", "-O", "-Q", "-S", "-W", "-w", "-I", "-B",
+})
+
+
+def _ssh_read_only(args: list[str]) -> bool:
+    i = 0
+    while i < len(args) and args[i].startswith("-"):
+        if args[i] in _SSH_VALUE_FLAGS:
+            if i + 1 >= len(args):
+                return False
+            i += 2
+        else:
+            i += 1
+    if i + 1 >= len(args):
+        return False  # no remote command -> interactive shell
+    remote = " ".join(args[i + 1:])
+    return is_read_only_command(remote)
+
+
+def _binary_read_only(base: str, args: list[str]) -> bool:
+    if base == "ssh":
+        return _ssh_read_only(args)
+    if base == "find":
+        return not any(a in ("-delete", "-exec", "-execdir", "-ok", "-okdir",
+                             "-fprint", "-fprintf", "-fls") for a in args)
+    if base == "tail":
+        return not any(a in ("-f", "-F", "--follow") or a.startswith("--follow=") for a in args)
+    if base == "sort":
+        return not any(a in ("-o", "--output") or a.startswith("--output=")
+                       or (a.startswith("-o") and len(a) > 2) for a in args)
+    if base == "uniq":
+        return sum(1 for a in args if not a.startswith("-")) <= 1
+    if base == "date":
+        return not any(a in ("-s", "--set") or a.startswith("--set=") for a in args)
+    if base == "hostname":
+        allowed = {"-f", "--fqdn", "-s", "--short", "-d", "--domain", "-i",
+                   "--ip-address", "-I", "--all-ip-addresses", "-a", "--alias"}
+        return all(a in allowed for a in args)
+    if base == "journalctl":
+        return not any(a in ("-f", "--follow") or a.startswith("--follow=") for a in args)
+    if base == "rg":
+        return not any(a in ("--pre", "--pre-glob") or a.startswith("--pre=") for a in args)
+    if base == "ping":
+        return any(a in ("-c", "-w", "-W", "--count") or a.startswith("-c") for a in args)
+    if base == "env":
+        return all(_ASSIGN_RE.match(a) for a in args)
+    if base == "systemctl":
+        verb = next((a for a in args if not a.startswith("-")), "")
+        return verb == "" or verb in _SYSTEMCTL_READ
+    if base == "docker":
+        return _docker_read_only(args)
+    if base == "curl":
+        return _curl_read_only(args)
+    if base == "git":
+        return _git_read_only(args)
+    return base in _READ_ONLY_BINARIES
+
+
+def _segment_read_only(seg: list[str]) -> bool:
+    while seg and _ASSIGN_RE.match(seg[0]):
+        seg = seg[1:]
+    if not seg:
+        return True
+    if seg[0] == "cd":
+        return len(seg) <= 2
+    base = os.path.basename(seg[0])
+    return _binary_read_only(base, seg[1:])
+
+
+def is_read_only_command(command: str) -> bool:
+    if not isinstance(command, str) or not command.strip():
+        return False
+    if "`" in command or "$(" in command:
+        return False
+    for line in command.splitlines():
+        line = _SAFE_REDIRECT_RE.sub(" ", line)
+        tokens = _tokens(line)
+        if tokens is None:
+            return False
+        if any(t in _BAD_TOKENS or any(ch in t for ch in "<>") for t in tokens):
+            return False
+        segments: list[list[str]] = [[]]
+        for t in tokens:
+            if t in _SEPARATORS:
+                segments.append([])
+            elif t in ("&", "|&"):
+                return False
+            else:
+                segments[-1].append(t)
+        for seg in segments:
+            if seg and not _segment_read_only(seg):
+                return False
+    return True
+
+
+# --- execute_code -----------------------------------------------------------------
+
+_SAFE_MODULES = frozenset({
+    "json", "re", "math", "statistics", "datetime", "time", "hashlib", "base64",
+    "textwrap", "string", "itertools", "functools", "collections", "unicodedata",
+    "difflib", "decimal", "fractions", "random", "typing", "dataclasses", "shlex",
+})
+_READ_HELPERS = frozenset({"read_file", "search_files", "terminal", "web_search", "web_extract"})
+_BLOCKED_NAMES = frozenset({
+    "open", "exec", "eval", "compile", "__import__", "input", "breakpoint",
+    "getattr", "setattr", "delattr", "globals", "locals", "vars", "__builtins__",
+})
+_BLOCKED_ATTRS = frozenset({
+    "write", "write_text", "write_bytes", "writelines", "unlink", "mkdir", "makedirs",
+    "rmdir", "remove", "rename", "replace", "touch", "chmod", "chown", "symlink",
+    "hardlink", "truncate", "system", "popen", "spawn", "spawnv", "send",
+    "sendall", "put", "post", "delete", "request", "urlopen", "socket", "connect",
+    "upload", "dump", "save", "savefig",
+})
+
+
+def _const_str(node) -> str | None:
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if isinstance(node, ast.JoinedStr):
+        parts = []
+        for v in node.values:
+            if isinstance(v, ast.Constant) and isinstance(v.value, str):
+                parts.append(v.value)
+            else:
+                return None
+        return "".join(parts)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        left, right = _const_str(node.left), _const_str(node.right)
+        if left is not None and right is not None:
+            return left + right
+    return None
+
+
+def _call_command_arg(call: ast.Call):
+    if call.args:
+        return call.args[0]
+    for kw in call.keywords:
+        if kw.arg == "command":
+            return kw.value
+    return None
+
+
+def is_read_only_code(code: str) -> bool:
+    if not isinstance(code, str) or not code.strip():
+        return False
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return False
+    func_ids = {id(n.func) for n in ast.walk(tree) if isinstance(n, ast.Call)}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name not in _SAFE_MODULES:
+                    return False
+        elif isinstance(node, ast.ImportFrom):
+            if node.level or not node.module:
+                return False
+            if node.module == "iskra_tools":
+                for alias in node.names:
+                    if alias.name not in _READ_HELPERS or alias.asname:
+                        return False
+            elif node.module not in _SAFE_MODULES:
+                return False
+        elif isinstance(node, ast.Name):
+            if node.id in _BLOCKED_NAMES:
+                return False
+            if node.id in _READ_HELPERS and id(node) not in func_ids:
+                return False
+        elif isinstance(node, ast.Attribute):
+            if node.attr.startswith("_") or node.attr in _BLOCKED_ATTRS:
+                return False
+        elif isinstance(node, ast.Call):
+            f = node.func
+            if isinstance(f, ast.Name) and f.id == "terminal":
+                arg = _call_command_arg(node)
+                cmd = _const_str(arg) if arg is not None else None
+                if cmd is None or not is_read_only_command(cmd):
+                    return False
+            if isinstance(f, (ast.Subscript, ast.Lambda)):
+                return False
+    return True
 
 
 # --- per-turn state (in-process; a turn never crosses a restart) ---------------
@@ -278,6 +590,20 @@ def handle_pre_llm_call(**kwargs):
         return None
 
 
+def _is_read_only_call(tool_name: str, args) -> bool:
+    """True when a terminal / execute_code call only reads state."""
+    if not isinstance(args, dict):
+        return False
+    try:
+        if tool_name == "terminal":
+            return is_read_only_command(str(args.get("command") or ""))
+        if tool_name == "execute_code":
+            return is_read_only_code(str(args.get("code") or ""))
+    except Exception:
+        return False
+    return False
+
+
 def handle_pre_tool_call(**kwargs):
     """Refuse non-read-only tools on a recorded question turn."""
     try:
@@ -290,6 +616,9 @@ def handle_pre_tool_call(**kwargs):
         turn_id = str(kwargs.get("turn_id") or "")
         session_id = str(kwargs.get("session_id") or "")
         if not _question_turn(turn_id, session_id, cfg["turn_ttl"]):
+            return None
+        if cfg["allow_read_only_shell"] and _is_read_only_call(tool_name, kwargs.get("args")):
+            _log_line(f"allowed read-only {tool_name} session={session_id or '-'} turn={turn_id or '-'}")
             return None
         _log_line(f"blocked {tool_name} session={session_id or '-'} turn={turn_id or '-'}")
         return {"action": "block", "message": cfg["block_message"]}
@@ -310,6 +639,18 @@ def qgate_command(raw_args: str = "") -> str:
         cfg["enabled"] = action == "on"
         save_config(cfg)
         return f"question-gate: {'on' if cfg['enabled'] else 'off'}."
+
+    if action in ("readonly", "read-only", "ro"):
+        sub = parts[1].lower() if len(parts) > 1 else ""
+        if sub in ("on", "off"):
+            cfg["allow_read_only_shell"] = sub == "on"
+            save_config(cfg)
+            return f"question-gate: read-only terminal/execute_code {'allowed' if cfg['allow_read_only_shell'] else 'blocked'} on question turns."
+        return (
+            f"question-gate: read-only terminal/execute_code "
+            f"{'allowed' if cfg['allow_read_only_shell'] else 'blocked'} on question turns\n"
+            "/qgate readonly on | off"
+        )
 
     if action == "allow" and len(parts) >= 2:
         sub = parts[1].lower()
@@ -335,8 +676,9 @@ def qgate_command(raw_args: str = "") -> str:
     return (
         f"question-gate: {'on' if cfg['enabled'] else 'off'} · "
         f"{_active_question_turns(cfg['turn_ttl'])} active question turn(s) · "
-        f"{len(cfg['allow_tools'])} allowed tool(s)\n"
-        "/qgate on | off | allow list | allow add <tool> | allow rm <tool> | reset"
+        f"{len(cfg['allow_tools'])} allowed tool(s) · read-only shell "
+        f"{'allowed' if cfg['allow_read_only_shell'] else 'blocked'}\n"
+        "/qgate on | off | readonly on|off | allow list | allow add <tool> | allow rm <tool> | reset"
     )
 
 

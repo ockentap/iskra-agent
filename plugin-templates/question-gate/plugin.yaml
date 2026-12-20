@@ -1,6 +1,6 @@
 name: question-gate
-version: 1.0.0
-description: "Answer-only turns: when the user's message ends with '?', block every non-read-only tool call for that turn (read/lookup tools stay allowed)."
+version: 1.1.0
+description: "Answer-only turns: when the user's message ends with '?', block non-read-only tool calls (read tools and read-only terminal/execute_code stay allowed)."
 author: ockentap
 requires_iskra: ">=0.23.0"
 provides_hooks:
