@@ -35,6 +35,12 @@ _DISK = {
     "dd", "wipefs", "blkdiscard", "duperemove", "restic", "borg", "borgmatic", "fstrim",
     "smartctl", "badblocks", "sfdisk", "gdisk", "parted",
 }
+# Torrent/transfer clients that run until the queue drains.
+_TORRENT = {"transmission-remote", "transmission-cli", "transmission-daemon", "qbittorrent",
+            "deluged", "deluge-console", "rtorrent"}
+
+# A bare `sleep N` long enough to be worth a countdown (seconds). Shorter waits may block.
+SLEEP_GATE_SECONDS = 8.0
 
 _SEG_RE = re.compile(r"(?:&&|\|\||[;|\n])+")
 
@@ -61,6 +67,75 @@ def _words(segment: str) -> list[str]:
 
 def _base(word: str) -> str:
     return word.rsplit("/", 1)[-1].lower()
+
+
+_DUR_ARG_RE = re.compile(
+    r"^(\d+(?:\.\d+)?)(s|sec|secs|seconds?|m|min|mins|minutes?|h|hr|hrs|hours?)?$", re.IGNORECASE
+)
+
+
+def _dur_seconds(text: str) -> Optional[float]:
+    m = _DUR_ARG_RE.match((text or "").strip())
+    if not m:
+        return None
+    unit = (m.group(2) or "s").lower()
+    mult = 60.0 if unit.startswith("m") else (3600.0 if unit.startswith("h") else 1.0)
+    return float(m.group(1)) * mult
+
+
+def fmt_secs(seconds: float) -> str:
+    secs = round(seconds)
+    if secs >= 3600:
+        h, rem = divmod(secs, 3600)
+        return f"{h}h{rem // 60:02d}m" if rem // 60 else f"{h}h"
+    if secs >= 60:
+        m, s = divmod(secs, 60)
+        return f"{m}m{s:02d}s" if s else f"{m}m"
+    return f"{secs}s"
+
+
+def _sleep_total(rest: list[str]) -> Optional[float]:
+    """Seconds a `sleep` command waits (coreutils accepts '90', '1m30s', '1m 30s')."""
+    args = [w for w in rest if not w.startswith("-")]
+    if not args:
+        return None
+    total = 0.0
+    for arg in args:
+        one = _dur_seconds(arg)
+        if one is not None:
+            total += one
+            continue
+        parts = re.findall(r"(\d+(?:\.\d+)?)\s*([smhd]?)", arg.lower())
+        if not parts or "".join(n + u for n, u in parts) != arg.lower().replace(" ", ""):
+            return None
+        for n, u in parts:
+            total += float(n) * (60.0 if u == "m" else 3600.0 if u == "h" else 86400.0 if u == "d" else 1.0)
+    return total
+
+
+_PY_SLEEP_RE = re.compile(r"(?:time|asyncio|trio|anyio)\.sleep\(\s*(\d+(?:\.\d+)?)\s*\)")
+_CODE_LONG_RE = re.compile(
+    r"\b(?:apt-get|apt|pip3?|npm|pnpm|yarn|docker|uv)\s+(?:install|ci|add|build|pull)\b"
+    r"|\bgit\s+(?:clone|pull|fetch)\b|\b(?:ffmpeg|aria2c|yt-dlp|wget|rsync|transmission-remote)\b"
+)
+
+
+def _code_reason(code: str) -> Optional[str]:
+    """Recognise a long-running thing inside a python snippet (execute_code)."""
+    if not code:
+        return None
+    best = 0.0
+    for m in _PY_SLEEP_RE.finditer(code):
+        best = max(best, float(m.group(1)))
+    if best >= SLEEP_GATE_SECONDS:
+        return f"sleep {fmt_secs(best)}"
+    looks_like_code = any(tok in code for tok in ("import ", "subprocess", "os.system", "Popen"))
+    if looks_like_code:
+        flat = re.sub(r"['\"]\s*,\s*['\"]", " ", code)
+        m = _CODE_LONG_RE.search(flat)
+        if m:
+            return m.group(0)
+    return None
 
 
 def _match_head(head: str, rest: list[str]) -> Optional[str]:
@@ -90,8 +165,13 @@ def _match_head(head: str, rest: list[str]) -> Optional[str]:
         return None if any(w in {"--version", "-v", "--help", "-h"} for w in lowered) else head
     if head in {"cargo", "go", "dotnet"} and sub == "build":
         return f"{head} build"
-    if head in _TRANSFER:
+    if head in _TRANSFER or head in _TORRENT:
         return head
+    if head == "sleep":
+        total = _sleep_total(rest)
+        if total is not None and total >= SLEEP_GATE_SECONDS:
+            return f"sleep {fmt_secs(total)}"
+        return None
     if head == "rclone":
         return f"rclone {sub}" if sub in {"copy", "sync", "move", "mount"} else None
     if head == "curl":
@@ -136,6 +216,9 @@ def _command_head(words: list[str]) -> int:
 
 def long_command_reason(command: str) -> Optional[str]:
     """A short family name when *command* is recognisably long-running, else None."""
+    code = _code_reason(command or "")
+    if code:
+        return code
     for segment in _segments(command):
         words = _words(segment)
         if not words:
@@ -167,18 +250,27 @@ _BAR_RE = re.compile(r"\[[#=>\-.]{5,}\s*\]|\b\d{1,3}%\s*[|│]")
 _PROGRESS_WORD_RE = re.compile(
     r"(?i)\b(?:downloading|installing|unpacking|fetching|extracting|building|compiling|"
     r"resolving|collecting|preparing|verifying|upgrading|copying|syncing|uploading|"
-    r"processing|scanning|encoding|transferring|downloaded|installed)\b"
+    r"processing|scanning|encoding|transferring|downloaded|installed|seeding|"
+    r"waiting|polling|retrying|sleeping|queueing|queued|remaining)\b"
 )
+_ETA_RE = re.compile(r"(?i)\beta\s*:?\s*\d{1,2}[hms]?\d{0,2}[hms]?|\beta\s*\d{1,2}:\d{2}")
+_SPEED_RE = re.compile(r"\d+(?:\.\d+)?\s*[KMGT]i?B/s\b")
 
 
 def progress_symbol(text: str) -> Optional[str]:
-    """The progress marker found in *text* ("13%", "5/10", "[###>  ]"), or None."""
+    """The progress marker found in *text* ("13%", "5/10", "[###>  ]", "ETA 20m"), or None."""
     if not text:
         return None
     match = _PERCENT_RE.search(text)
     if match:
         return match.group(0).strip()
     match = _BAR_RE.search(text)
+    if match:
+        return match.group(0)[:24]
+    match = _ETA_RE.search(text)
+    if match:
+        return match.group(0).strip()[:24]
+    match = _SPEED_RE.search(text)
     if match:
         return match.group(0)[:24]
     if _PROGRESS_WORD_RE.search(text):
@@ -195,22 +287,41 @@ def gate_message(reason: str, command: str) -> str:
     shown = " ".join(command.strip().split())
     if len(shown) > 180:
         shown = shown[:177] + "..."
+    if reason.startswith("sleep "):
+        dur = reason.split(" ", 1)[1]
+        return (
+            f"[live-message gate] This is a {reason} wait — it did NOT run. Do not block the turn on a wait.\n"
+            "Post a live countdown and END YOUR TURN; the bar animates in place and this conversation wakes "
+            "itself with a new turn when the wait is over:\n"
+            f'  live_message(action="create", text="Waiting {dur}…", countdown="{dur}", '
+            'on_finish="<what to do next: retry the request, continue the task, …>")\n'
+            "Then stop — no sleep, no polling. (Waits under 10s may just run.) If live_message is not in your "
+            "tools, just run the command."
+        )
     return (
         f"[live-message gate] This command looks long-running ({reason}); it did NOT run.\n"
         f"Command: {shown}\n"
-        "Run it the live way: start the work so its progress can be read (background it with "
-        "output in a log, e.g. `cmd ... > /tmp/job.log 2>&1 &` or terminal(background=true)), "
-        "then post ONE self-updating message:\n"
+        "Run it the live way: start the work in the background so its progress can be read "
+        "(e.g. `cmd ... > /tmp/job.log 2>&1 &` or terminal(background=true)), then post ONE self-updating message:\n"
         '  live_message(action="create", text="<what>… {output}", '
         'command="tail -c 400 /tmp/job.log | tr \'\\r\' \'\\n\' | tail -1", '
         'every="5s", stop_when="<shell test true when the job is done>", '
-        'final_text="<done text>")\n'
-        "Then run this command again — one retry is granted. If live_message is not in your "
+        'final_text="<done text>", on_finish="<what to do when it finishes>")\n'
+        "Then run this command again — one retry is granted — and END YOUR TURN: the live message ticks by "
+        "itself and the on_finish wake brings you back when the job is done. If live_message is not in your "
         "tools, just run it."
     )
 
 
-def nudge_message(symbol: Optional[str], duration_ms: int) -> str:
+def nudge_message(symbol: Optional[str], duration_ms: int, reason: Optional[str] = None) -> str:
+    if reason and reason.startswith("sleep "):
+        dur = reason.split(" ", 1)[1]
+        return (
+            f"\n\n[live-message hint] You blocked the turn on a {reason} wait. Next time post a countdown and "
+            f'end your turn: live_message(action="create", text="Waiting…", countdown="{dur}", '
+            'on_finish="<what to do when it ends>") — the bar animates in place and this conversation wakes '
+            "itself when the wait is over."
+        )
     bits = []
     if symbol:
         bits.append(f'saw "{symbol}"')
@@ -221,6 +332,9 @@ def nudge_message(symbol: Optional[str], duration_ms: int) -> str:
         f"\n\n[live-message hint] This looked like long-running progress work ({detail}). "
         "Use live_message so ONE message refreshes in place instead of progress chatter: "
         'live_message(action="create", text="<what>… {output}", command="<prints current '
-        'progress>", every="5s", stop_when="<true when finished>", final_text="<done text>"). '
-        "If the job is still running, create it now with a command that prints its current progress."
+        'progress>", every="5s", stop_when="<true when finished>", final_text="<done text>", '
+        'on_finish="<what to do when it finishes>"). '
+        "Start the work in the background, then END YOUR TURN — the message keeps itself updated and the "
+        "on_finish wake brings this conversation back. If the job is still running, create it now with a "
+        "command that prints its current progress."
     )

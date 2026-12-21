@@ -1,15 +1,17 @@
 ---
 name: live-message
-version: 0.2.0
-description: "Live-updating messages: post one message and keep editing it in place from a shell command on a tick (install progress, builds, transfers, counters — anything dynamic). Tool live_message (create/update/finish/cancel/list); /live lists or stops them. A watchdog blocks recognisably long-running terminal commands once and nudges on progress-shaped output."
+version: 0.3.0
+description: "Live-updating messages: post one message and keep editing it in place from a shell command on a tick (downloads, installs, builds, waits/countdowns, polls, counters). Tool live_message (create/update/finish/cancel/list) with countdown bars, on_finish auto-wake turns (end your turn; the conversation wakes itself when the work ends) and check_every progress check-ins. A watchdog blocks recognisably long-running terminal commands (incl. sleep >= 8s) once and nudges on progress-shaped output; a per-turn rule keeps it default-on."
 author: ockentap
 requires_iskra: ">=0.23.0"
 hooks:
   - pre_tool_call
   - transform_tool_result
+  - pre_llm_call
 provides_hooks:
   - pre_tool_call
   - transform_tool_result
+  - pre_llm_call
 provides_tools:
   - live_message
 commands:
@@ -24,4 +26,8 @@ config_schema:
   nudge:
     type: bool
     default: true
-    description: "Append a live_message hint to terminal results that show progress symbols (%, x/y, bars) or ran long."
+    description: "Append a live_message hint to terminal results that show progress symbols (%, x/y, bars, ETA, speed) or ran long."
+  rule:
+    type: bool
+    default: true
+    description: "Inject the standing rule (live_message is default-on for anything that changes; end your turn; pass on_finish) each turn with the active live messages here."

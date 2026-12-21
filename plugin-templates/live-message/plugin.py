@@ -42,15 +42,21 @@ _log = logging.getLogger("plugins.live_message")
 SCHEMA = {
     "name": "live_message",
     "description": (
-        "A message that updates itself in place while work runs: install/build progress, transfers, "
-        "queues, countdowns, counters, any value that changes. action=create posts `text` in this "
-        "chat now and starts a refresher that every `every` seconds runs `command` (shell) and edits "
-        "the same message with its stdout; put {output} in `text` for a template (e.g. 'Installing… "
-        "{output}'), otherwise the message text becomes the output. `stop_when` is a shell test (exit "
-        "0 = done) that ends it and edits `final_text` (or the last text); `max_ticks` caps refreshes. "
-        "action=update edits now (id + text; no command needed); finish stops (optional final text); "
-        "cancel stops silently; list shows live messages. Use it instead of sending many progress "
-        "messages — one message, edited every tick."
+        "ONE chat message that updates itself in place while work runs — downloads/torrents, installs, "
+        "builds, encodes, polls, waits/sleeps, queues, counters — instead of progress snapshots as text. "
+        "action=create posts `text` in this chat and starts a BACKGROUND refresher: every `every` seconds it "
+        "runs `command` (shell) and edits the same message with its stdout; put {output} in `text` where "
+        "that goes (otherwise the message text becomes the output). create returns at once and the work keeps "
+        "running without you: AFTER creating, END YOUR TURN — never run the long command or the wait in the "
+        "foreground yourself. Pass `on_finish` (what to do when it ends, e.g. 'check which torrents are dead "
+        "and ask the user whether to move the completed ones or remove the dead ones') and this conversation "
+        "WAKES ITSELF with a new turn when the live message ends (stop_when matched, countdown over, tick cap, "
+        "error). `check_every` ('20m') wakes you periodically while it is still running for a progress "
+        "check-in. For a wait/sleep use `countdown` ('90s', '5m') instead of sleep — the plugin draws the "
+        "progress bar + time left itself and wakes you when it ends. `stop_when` is a shell test (exit 0 = "
+        "done) that ends it and edits `final_text` (or the last text); `max_ticks` caps refreshes. "
+        "action=update edits now (id + text; no command needed); finish stops without a wake (optional final "
+        "text); cancel stops silently; list shows live messages."
     ),
     "parameters": {
         "type": "object",
@@ -66,7 +72,7 @@ SCHEMA = {
             },
             "every": {
                 "type": "string",
-                "description": "Tick interval in seconds ('10', '10s') or minutes ('2m'). Default 10s, min 2s",
+                "description": "Tick interval in seconds ('10', '10s') or minutes ('2m'). Default 10s (countdown 3s), min 2s",
             },
             "stop_when": {
                 "type": "string",
@@ -74,7 +80,28 @@ SCHEMA = {
             },
             "final_text": {
                 "type": "string",
-                "description": "Text edited in when stop_when fires ({output} allowed). Default: last text",
+                "description": "Text edited in when it finishes ({output} allowed). Default: last text",
+            },
+            "on_finish": {
+                "type": "string",
+                "description": (
+                    "What to do when the live message finishes — the auto-wake turn carries this text into "
+                    "this conversation. Set it whenever you end your turn; without it nobody is woken."
+                ),
+            },
+            "countdown": {
+                "type": "string",
+                "description": (
+                    "A wait/sleep duration ('90s', '5m', '1h30m') rendered as a live progress bar with time "
+                    "left. Use this instead of sleep: it ticks in the background and wakes you when done."
+                ),
+            },
+            "check_every": {
+                "type": "string",
+                "description": (
+                    "Optional progress check-in interval ('20m'): while the live message is still running, "
+                    "the conversation wakes itself with a new turn every this long to look at progress."
+                ),
             },
             "max_ticks": {
                 "type": "integer",
@@ -202,11 +229,49 @@ def _edit_fn(home: Path):
 
 
 _state_lock = threading.Lock()
-_state: dict[str, Any] = {"thread": None, "stop": None}
+_state: dict[str, Any] = {"thread": None, "stop": None, "ctx": None}
 
 
-def _ensure_ticker(home: Path) -> None:
+def _wake_fn(ctx: Any):
+    """Wake turn injector: ctx.inject_message into this session (or rebuilt origin), like watch-for.
+
+    Returns ``callback(rec, reason, detail) -> (ok, error)``. Never raises.
+    """
+    def wake(rec: dict, reason: str, detail: str) -> tuple[bool, Optional[str]]:
+        if ctx is None:
+            return False, "no plugin context to wake with"
+        text = store.build_wake_text(rec, reason, detail)
+        key = str(rec.get("session_key") or "")
+        if key:
+            try:
+                if ctx.inject_message(text, session_key=key):
+                    return True, None
+            except Exception as exc:
+                _log.warning("live_message: session inject failed for %s: %s", rec.get("id"), exc)
+        origin: dict[str, Any] = {}
+        if rec.get("platform") and rec.get("chat_id"):
+            origin = {
+                "platform": rec["platform"],
+                "chat_id": str(rec["chat_id"]),
+                "chat_type": rec.get("chat_type") or "dm",
+            }
+            if rec.get("thread_id"):
+                origin["thread_id"] = str(rec["thread_id"])
+        if origin:
+            try:
+                if ctx.inject_message(text, origin=origin):
+                    return True, None
+            except Exception as exc:
+                _log.warning("live_message: origin inject failed for %s: %s", rec.get("id"), exc)
+        return False, "wake not accepted (session key and origin both refused)"
+
+    return wake
+
+
+def _ensure_ticker(ctx: Any, home: Path) -> None:
     with _state_lock:
+        if ctx is not None:
+            _state["ctx"] = ctx
         thread = _state.get("thread")
         if thread is not None and thread.is_alive():
             return
@@ -260,10 +325,41 @@ def _release_tick_lease(handle) -> None:
         handle.close()
 
 
+_inflight: set[str] = set()
+_inflight_lock = threading.Lock()
+
+
+def _spawn_tick(rec: dict, edit, wake, *, wake_retry: bool = False) -> None:
+    """Run one record's tick in its own thread so a slow monitor command never stalls the
+    other live messages (a 20s command used to freeze every countdown on the profile)."""
+    rid = str(rec.get("id") or "")
+    with _inflight_lock:
+        if not rid or rid in _inflight:
+            return
+        _inflight.add(rid)
+
+    def run() -> None:
+        try:
+            if wake_retry:
+                store.retry_wake(rec, wake)
+            else:
+                store.tick(rec, edit, wake)
+        except Exception:
+            _log.warning("live_message: tick failed for %s", rid, exc_info=True)
+        finally:
+            with _inflight_lock:
+                _inflight.discard(rid)
+
+    threading.Thread(target=run, name=f"live-tick-{rid}", daemon=True).start()
+
+
 def _ticker_loop(home: Path, stop_event: threading.Event) -> None:
     """Refresh due live messages; idles until a gateway loop exists and this process owns the
-    ticker lease. Re-checks both, so a surviving process takes over after the owner exits."""
+    ticker lease. Re-checks both, so a surviving process takes over after the owner exits.
+    With an active live message that has `on_finish`, a finish (or `check_every` tick) injects
+    an auto-wake turn into the conversation: the agent ended its turn and resumes on its own."""
     edit = _edit_fn(home)
+    wake = _wake_fn(_state.get("ctx"))
     while not stop_event.is_set():
         if _gateway()[1] is None:  # no live gateway in this process: never hold the lease idly
             stop_event.wait(2.0)
@@ -274,23 +370,21 @@ def _ticker_loop(home: Path, stop_event: threading.Event) -> None:
             continue
         try:
             while not stop_event.is_set() and _gateway()[1] is not None:
-                delay = 2.0
                 try:
                     now = time.time()
                     due = [r for r in store.active() if float(r.get("next_run_at") or 0.0) <= now]
-                    for rec in sorted(due, key=lambda r: float(r.get("next_run_at") or 0.0))[:20]:
+                    due.sort(key=lambda r: float(r.get("next_run_at") or 0.0))
+                    for rec in due[:20]:
                         if stop_event.is_set():
                             break
-                        try:
-                            store.tick(rec, edit)
-                        except Exception:
-                            _log.warning(
-                                "live_message: tick failed for %s", rec.get("id"), exc_info=True
-                            )
-                        delay = 0.25
+                        _spawn_tick(rec, edit, wake)
+                    for rec in store.pending_wakes():
+                        if stop_event.is_set():
+                            break
+                        _spawn_tick(rec, edit, wake, wake_retry=True)
                 except Exception:
                     _log.warning("live_message: ticker loop error", exc_info=True)
-                stop_event.wait(delay)
+                stop_event.wait(1.0)
         finally:
             _release_tick_lease(lease)
 
@@ -350,18 +444,32 @@ def _create(ctx: Any, args: dict) -> str:
     template = str(args.get("text") or "").strip()
     if not template:
         return _err("text is required: the message to post (may contain {output})")
-    try:
-        every = store.parse_every(args.get("every"))
-    except ValueError as exc:
-        return _err(str(exc))
-    timeout = store.parse_timeout(args.get("timeout"))
     command = str(args.get("command") or "").strip()
     stop_when = str(args.get("stop_when") or "").strip()
     final_text = str(args.get("final_text") or "").strip()
-    try:
-        max_ticks = int(args.get("max_ticks") or 0) or store.DEFAULT_MAX_TICKS
-    except (TypeError, ValueError):
-        max_ticks = store.DEFAULT_MAX_TICKS
+    on_finish = str(args.get("on_finish") or "").strip()
+    countdown_total = 0.0
+    if args.get("countdown") not in (None, ""):
+        try:
+            countdown_total = store.parse_duration(args.get("countdown"))
+        except ValueError as exc:
+            return _err(str(exc))
+    check_every = 0.0
+    if args.get("check_every") not in (None, ""):
+        try:
+            check_every = store.parse_duration(args.get("check_every"))
+        except ValueError as exc:
+            return _err(str(exc))
+    if args.get("every") not in (None, ""):
+        try:
+            every = store.parse_every(args.get("every"))
+        except ValueError as exc:
+            return _err(str(exc))
+    else:
+        every = store.parse_every(None)
+        if countdown_total:
+            every = 3.0 if countdown_total >= 15 else 2.0
+    timeout = store.parse_timeout(args.get("timeout"))
 
     initial = store.initial_text(template)
     handle = ctx.post_message(initial)
@@ -373,6 +481,19 @@ def _create(ctx: Any, args: dict) -> str:
                  "in a local CLI session the message cannot be edited later",
         )
     now = time.time()
+    countdown_until = 0.0
+    if countdown_total:
+        countdown_until = now + countdown_total
+        if not final_text:
+            final_text = (initial if initial != "..." else "Done") + " ✓"
+    try:
+        max_ticks = int(args.get("max_ticks") or 0)
+    except (TypeError, ValueError):
+        max_ticks = 0
+    if not max_ticks:
+        max_ticks = store.DEFAULT_MAX_TICKS
+        if countdown_total:
+            max_ticks = int(countdown_total / every) + 6
     record = {
         "id": "",
         "state": "active",
@@ -381,6 +502,7 @@ def _create(ctx: Any, args: dict) -> str:
         "platform": _session_env("ISKRA_SESSION_PLATFORM"),
         "chat_id": _session_env("ISKRA_SESSION_CHAT_ID"),
         "thread_id": _session_env("ISKRA_SESSION_THREAD_ID") or None,
+        "chat_type": _session_env("ISKRA_SESSION_CHAT_TYPE") or None,
         "session_key": _session_env("ISKRA_SESSION_KEY"),
         "message_id": str(handle.message_id or ""),
         "text": template,
@@ -389,11 +511,20 @@ def _create(ctx: Any, args: dict) -> str:
         "timeout": timeout,
         "stop_when": stop_when or None,
         "final_text": final_text or None,
+        "on_finish": on_finish or None,
+        "countdown_until": countdown_until or None,
+        "countdown_total": countdown_total or None,
+        "check_every": check_every or None,
+        "next_check_at": (now + check_every) if check_every else None,
         "max_ticks": max_ticks,
         "ticks": 0,
         "last_text": initial,
         "last_error": None,
         "error_streak": 0,
+        "wake_attempts": 0,
+        "wake_ok": None,
+        "wake_error": None,
+        "next_wake_at": None,
         "next_run_at": now + every,
         "last_run_at": None,
         "cwd": _session_cwd(ctx),
@@ -401,19 +532,31 @@ def _create(ctx: Any, args: dict) -> str:
         "finished_at": None,
     }
     record = store.add(record)
-    _ensure_ticker(_profile_home())
+    _ensure_ticker(ctx, _profile_home())
+    wakes = bool(on_finish) and bool(command or stop_when or countdown_total)
+    if wakes:
+        note = (
+            "END YOUR TURN now: this message keeps updating in the background and the conversation "
+            "wakes itself with a new turn when it finishes (on_finish). Do not wait or poll in the "
+            "foreground."
+        )
+    elif command or countdown_total or stop_when:
+        note = (
+            "END YOUR TURN now: the message keeps updating in the background. No on_finish was given, "
+            "so nobody is woken when it ends — pass on_finish next time if you need to act on the result."
+        )
+    else:
+        note = "no command given: push text with live_message(action='update', id=...)"
     return json.dumps(
         {
             "ok": True,
             "id": record["id"],
             "message_id": record["message_id"],
             "every": every,
-            "refreshing": bool(command),
-            "note": (
-                "same message refreshes every tick; no further messages are sent"
-                if command
-                else "no command given: push text with live_message(action='update', id=...)"
-            ),
+            "refreshing": bool(command or countdown_total),
+            "countdown": countdown_total or None,
+            "wake": wakes,
+            "note": note,
         },
         ensure_ascii=False,
     )
@@ -582,7 +725,9 @@ def make_long_command_gate(ctx: Any):
             if not _is_messaging():
                 return None
             args = args if isinstance(args, dict) else {}
-            command = str(args.get("command") if name == "terminal" else args.get("code") or "")
+            if args.get("background"):
+                return None  # already backgrounded: the tool returns at once, nothing to block
+            command = str((args.get("command") if name == "terminal" else args.get("code")) or "")
             if not command:
                 return None
             reason = rules.long_command_reason(command)
@@ -622,7 +767,11 @@ def make_progress_nudge(ctx: Any):
                 duration = int(duration_ms or 0)
             except (TypeError, ValueError):
                 duration = 0
-            if not symbol and duration < _LONG_DURATION_MS:
+            args = args if isinstance(args, dict) else {}
+            command = str((args.get("command") if name == "terminal" else args.get("code")) or "")
+            reason = rules.long_command_reason(command) if command else None
+            slept = bool(reason and reason.startswith("sleep "))
+            if not symbol and not slept and duration < _LONG_DURATION_MS:
                 return None
             if _has_active_live():
                 return None
@@ -631,12 +780,53 @@ def make_progress_nudge(ctx: Any):
             if now - _last_nudge.get(sid, 0.0) < _NUDGE_INTERVAL:
                 return None
             _last_nudge[sid] = now
-            return text + rules.nudge_message(symbol, duration)
+            return text + rules.nudge_message(symbol, duration, reason)
         except Exception:
             _log.warning("live_message nudge error", exc_info=True)
             return None
 
     return nudge
+
+
+# --- rule injection ----------------------------------------------------------------
+#
+# pre_llm_call — the standing rule (pervasive, not optional) plus the live messages active in
+# THIS conversation, so a woken turn knows what is still ticking.
+
+RULE_TEXT = (
+    "[live-message] RULE: anything that changes while it runs — downloads/torrents, installs, builds, "
+    "encodes, polls, retry waits, sleeps/countdowns (≥10s), queues — gets ONE live_message: never a "
+    "blocking foreground wait, never progress snapshots as text. action=create returns at once: call it, "
+    "END YOUR TURN, and the message keeps itself updated in the background. Always pass on_finish (what "
+    "to do when it ends) so this conversation wakes itself with a new turn; add check_every ('20m') when "
+    "you want a progress check-in while other work continues. For a wait: "
+    "live_message(action='create', text='Waiting …', countdown='90s', on_finish='…') — not sleep 90."
+)
+
+
+def make_rule_hook(ctx: Any):
+    def hook(**_kwargs: Any):
+        try:
+            if _session_env("ISKRA_CRON_SESSION") == "1":
+                return None  # cron runs are one-shot turns, not a conversation to wake
+            lines = []
+            active = [r for r in store.active() if _here_matches(r)]
+            if active:
+                bits = []
+                for rec in active[:4]:
+                    text = " ".join(str(rec.get("last_text") or "").split())[:48]
+                    bits.append(
+                        f"{rec['id']} «{text}» (every {float(rec.get('every') or 0):g}s, "
+                        f"ticks {rec.get('ticks', 0)})"
+                    )
+                lines.append("[live-message] active here: " + " | ".join(bits))
+            if ctx.get_config("rule", True):
+                lines.append(RULE_TEXT)
+            return {"context": "\n".join(lines)} if lines else None
+        except Exception:
+            return None
+
+    return hook
 
 
 # --- registration ----------------------------------------------------------------
@@ -658,6 +848,7 @@ def register(ctx) -> None:
         args_hint="[list | stop <id>]",
     )
     ctx.on_unload(_stop_ticker)
-    _ensure_ticker(_profile_home())
+    _ensure_ticker(ctx, _profile_home())
     ctx.register_hook("pre_tool_call", make_long_command_gate(ctx))
     ctx.register_hook("transform_tool_result", make_progress_nudge(ctx))
+    ctx.register_hook("pre_llm_call", make_rule_hook(ctx))

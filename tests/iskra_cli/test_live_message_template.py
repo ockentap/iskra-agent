@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+import time
 import types
 from pathlib import Path
 
@@ -300,3 +301,147 @@ def test_progress_nudge_appends_hint(env, monkeypatch):
     assert out2 and "[live-message hint]" in out2
     # non-terminal tools are never touched
     assert nudge(tool_name="read_file", result="13%", duration_ms=1, session_id="n4") is None
+
+
+def test_countdown_bar_and_wake(env):
+    plugin, store = env.plugin, env.store
+    ctx = FakeCtx()
+    out = json.loads(plugin.handle_tool(ctx, {
+        "action": "create", "text": "Waiting 2s…", "countdown": "2s",
+        "on_finish": "retry the request",
+    }))
+    assert out["ok"] is True and out["countdown"] == 2.0 and out["wake"] is True
+    assert out["every"] == 2.0
+    rid = out["id"]
+    rec = store.get(rid)
+    assert rec["on_finish"] == "retry the request"
+    assert rec["final_text"] == "Waiting 2s… ✓"
+    assert rec["countdown_until"] > rec["created_at"]
+
+    edits = []
+    wakes = []
+    edit = lambda r, text: (edits.append(text) or {"ok": True, "message_id": "500"})
+    wake = lambda r, reason, detail: (wakes.append((reason, detail)) or (True, None))
+
+    assert store.tick(store.get(rid), edit, wake) == "edited"
+    assert edits and "█" in edits[-1] and "left" in edits[-1]
+    assert wakes == []  # still counting down
+
+    store.update(rid, countdown_until=1.0)  # force the end
+    assert store.tick(store.get(rid), edit, wake) == "done"
+    assert edits[-1] == "Waiting 2s… ✓"
+    rec = store.get(rid)
+    assert rec["state"] == "done" and rec["finish_reason"] == "countdown"
+    assert rec["wake_ok"] is True and rec["wake_attempts"] == 1
+    assert wakes and wakes[0][0] == "countdown"
+    text = store.build_wake_text(rec, "countdown", rec["last_text"])
+    assert "AUTO-WAKE" in text and "Next: retry the request" in text
+
+
+def test_on_finish_wakes_on_stop_when_but_not_manual_finish(env):
+    plugin, store = env.plugin, env.store
+    ctx = FakeCtx()
+    out = json.loads(plugin.handle_tool(ctx, {
+        "action": "create", "text": "job {output}", "command": "echo 50%",
+        "stop_when": "true", "final_text": "done ✓", "on_finish": "tell the user the totals",
+        "every": "2s",
+    }))
+    rid = out["id"]
+    wake = lambda r, reason, detail: (True, None)
+    assert store.tick(store.get(rid), lambda r, t: {"ok": True, "message_id": "500"}, wake) == "done"
+    rec = store.get(rid)
+    assert rec["finish_reason"] == "stop_when" and rec["wake_ok"] is True
+    text = store.build_wake_text(rec, "stop_when", "done ✓")
+    assert "Next: tell the user the totals" in text and "stop_when" in text
+
+    # manual finish / cancel never wake
+    out2 = json.loads(plugin.handle_tool(ctx, {
+        "action": "create", "text": "manual {output}", "command": "echo 1",
+        "on_finish": "should not fire",
+    }))
+    assert json.loads(plugin.handle_tool(ctx, {"action": "finish", "id": out2["id"], "text": "ok"}))["ok"]
+    assert store.get(out2["id"])["wake_ok"] is None
+    out3 = json.loads(plugin.handle_tool(ctx, {
+        "action": "create", "text": "x {output}", "command": "echo 1", "on_finish": "nope",
+    }))
+    json.loads(plugin.handle_tool(ctx, {"action": "cancel", "id": out3["id"]}))
+    assert store.get(out3["id"])["wake_ok"] is None
+    assert store.pending_wakes() == []
+
+
+def test_wake_retry_after_refusal(env):
+    plugin, store = env.plugin, env.store
+    ctx = FakeCtx()
+    out = json.loads(plugin.handle_tool(ctx, {
+        "action": "create", "text": "x {output}", "command": "echo 1",
+        "stop_when": "true", "final_text": "done", "on_finish": "follow up",
+    }))
+    rid = out["id"]
+    refused = lambda r, reason, detail: (False, "session gone")
+    assert store.tick(store.get(rid), lambda r, t: {"ok": True, "message_id": "500"}, refused) == "done"
+    rec = store.get(rid)
+    assert rec["wake_ok"] is False and rec["wake_attempts"] == 1 and "session gone" in rec["wake_error"]
+    store.update(rid, next_wake_at=0.0)
+    assert [r["id"] for r in store.pending_wakes()] == [rid]
+    store.retry_wake(store.get(rid), lambda r, reason, detail: (True, None))
+    rec = store.get(rid)
+    assert rec["wake_ok"] is True and rec["wake_attempts"] == 2
+    assert store.pending_wakes() == []
+
+
+def test_check_every_progress_wake(env):
+    plugin, store = env.plugin, env.store
+    ctx = FakeCtx()
+    out = json.loads(plugin.handle_tool(ctx, {
+        "action": "create", "text": "Downloading {output}", "command": "echo 50%",
+        "check_every": "20m", "every": "2s", "stop_when": "false",
+    }))
+    rid = out["id"]
+    rec = store.get(rid)
+    assert rec["check_every"] == 1200.0 and rec["next_check_at"] > rec["created_at"]
+    wakes = []
+    wake = lambda r, reason, detail: (wakes.append(reason) or (True, None))
+    assert store.tick(rec, lambda r, t: {"ok": True, "message_id": "500"}, wake) == "edited"
+    assert wakes == []  # not due yet
+    store.update(rid, next_check_at=0.0)
+    store.tick(store.get(rid), lambda r, t: {"ok": True, "message_id": "500"}, wake)
+    assert wakes == ["check_in"]
+    assert store.get(rid)["next_check_at"] > time.time() + 1100
+    text = store.build_wake_text(store.get(rid), "check_in", "Downloading 50%")
+    assert "progress check-in" in text and "still running" in text
+
+
+def test_sleep_and_code_detection(env):
+    rules = env.plugin.rules
+    assert rules.long_command_reason("sleep 90") == "sleep 1m30s"
+    assert rules.long_command_reason("sleep 30s") == "sleep 30s"
+    assert rules.long_command_reason("sleep 1m 30s") == "sleep 1m30s"
+    assert rules.long_command_reason("sleep 0.5m") == "sleep 30s"
+    assert rules.long_command_reason("bash -c 'sleep 20'")
+    assert rules.long_command_reason("sleep 5") is None
+    assert rules.long_command_reason("sleep 0.1") is None
+    assert rules.long_command_reason("import time; time.sleep(45)") == "sleep 45s"
+    assert rules.long_command_reason("import time\ntime.sleep(0.2)") is None
+    assert rules.long_command_reason("import subprocess\nsubprocess.run(['pip','install','x'])")
+    assert rules.long_command_reason("echo apt-get install") is None
+    msg = rules.gate_message("sleep 1m30s", "sleep 90")
+    assert "countdown" in msg and 'on_finish' in msg and "END YOUR TURN" in msg
+    assert rules.progress_symbol("ETA 20m54s") == "ETA 20m54s"
+    assert rules.progress_symbol("↓2.44 MB/s") == "2.44 MB/s"
+    assert "countdown" in rules.nudge_message(None, 90000, "sleep 1m30s")
+
+
+def test_gate_skips_background_and_rules_hook(env):
+    rules = env.plugin
+    gate = rules.make_long_command_gate(FakeCtx())
+    assert gate(tool_name="terminal", args={"command": "make -j8", "background": True},
+                session_id="bg") is None
+    hook = rules.make_rule_hook(FakeCtx())
+    out = hook()
+    assert out and "live-message] RULE" in out["context"] and "on_finish" in out["context"]
+    assert "countdown" in out["context"]
+    # an active live message in this conversation is listed
+    ctx = FakeCtx()
+    json.loads(rules.handle_tool(ctx, {"action": "create", "text": "ticking", "command": "echo 1"}))
+    out2 = hook()
+    assert "active here" in out2["context"]

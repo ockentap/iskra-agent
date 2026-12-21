@@ -43,6 +43,10 @@ DEFAULT_MAX_TICKS = 300
 MAX_ERROR_STREAK = 10
 RETAIN_FINISHED = 40
 PLACEHOLDER = "{output}"
+# Automatic finishes that wake the conversation when `on_finish` was given.
+WAKE_REASONS = ("stop_when", "countdown", "max_ticks", "error")
+MAX_WAKE_ATTEMPTS = 5
+WAKE_RETRY_BASE = 15.0  # seconds; retry n is BASE*n after the first failure
 
 
 # --- paths ---------------------------------------------------------------------
@@ -201,6 +205,79 @@ def parse_timeout(value: Any) -> float:
     return max(1.0, min(MAX_TIMEOUT, secs))
 
 
+_DUR_PART_RE = re.compile(
+    r"(\d+(?:\.\d+)?)\s*(h|hr|hrs|hours?|m|min|mins|minutes?|s|sec|secs|seconds?)", re.IGNORECASE
+)
+_DUR_ONE_RE = re.compile(
+    r"^\s*(\d+(?:\.\d+)?)\s*(h|hr|hrs|hours?|m|min|mins|minutes?|s|sec|secs|seconds?)?\s*$", re.IGNORECASE
+)
+
+
+def _unit_seconds(unit: str) -> float:
+    u = (unit or "").lower()
+    if u.startswith("h"):
+        return 3600.0
+    if u.startswith("m"):
+        return 60.0
+    return 1.0
+
+
+def parse_duration(value: Any) -> float:
+    """Seconds from 90, "90", "90s", "5m", "1h30m", "1m 30s". Raises ValueError on junk."""
+    if value in (None, ""):
+        raise ValueError("duration is required")
+    if isinstance(value, bool):
+        raise ValueError(f"invalid duration={value!r}")
+    if isinstance(value, (int, float)):
+        secs = float(value)
+    else:
+        text = str(value).strip().lower()
+        m = _DUR_ONE_RE.match(text)
+        if m:
+            secs = float(m.group(1)) * _unit_seconds(m.group(2) or "s")
+        else:
+            parts = _DUR_PART_RE.findall(text)
+            if not parts:
+                raise ValueError(f"invalid duration={value!r}: use seconds ('90' or '90s'), '5m', '1h30m'")
+            secs = sum(float(n) * _unit_seconds(u) for n, u in parts)
+    if secs <= 0:
+        raise ValueError(f"invalid duration={value!r}: must be positive")
+    return secs
+
+
+def fmt_remaining(seconds: float) -> str:
+    """Human time left: 40s, 1m30s, 2m, 1h05m."""
+    secs = max(0, round(seconds))
+    if secs >= 3600:
+        h, rem = divmod(secs, 3600)
+        m = rem // 60
+        return f"{h}h{m:02d}m" if m else f"{h}h"
+    if secs >= 60:
+        m, s = divmod(secs, 60)
+        return f"{m}m{s:02d}s" if s else f"{m}m"
+    return f"{secs}s"
+
+
+def render_bar(remaining: float, total: float, width: int = 16) -> str:
+    """A progress bar for a countdown: filled = elapsed, with percent and time left."""
+    total = max(float(total or 0), 0.001)
+    frac = max(0.0, min(1.0, 1.0 - float(remaining or 0) / total))
+    filled = round(frac * width)
+    if frac > 0 and filled == 0:
+        filled = 1
+    bar = "\u2588" * filled + "\u2591" * (width - filled)
+    pct = round(frac * 100)
+    return f"{bar} {pct}% \u00b7 {fmt_remaining(remaining)} left"
+
+
+def countdown_view(template: str, bar: str) -> str:
+    """Message text for a countdown tick: {output} takes the bar, else the bar goes on a new line."""
+    template = template or ""
+    if PLACEHOLDER in template:
+        return template.replace(PLACEHOLDER, bar).strip()
+    return (template + "\n" + bar).strip() if template else bar
+
+
 def initial_text(template: str) -> str:
     """What the first post says: the template with the output hole left empty."""
     text = (template or "").replace(PLACEHOLDER, "").strip()
@@ -268,7 +345,19 @@ def _apply_edit(rec: dict, edit: Callable[[dict, str], dict], text: str, fields:
     return False
 
 
-def _finish(rid: str, rec: dict, fields: dict, edit, *, text: Optional[str], reason: str) -> str:
+def deliver_wake(rec: dict, wake, reason: str, detail: str) -> tuple[bool, Optional[str]]:
+    """Call the plugin's wake callback; never raises (a wake failure must not kill the ticker)."""
+    try:
+        ok, err = wake(dict(rec), reason, detail or "")
+        if ok:
+            return True, None
+        return False, str(err or "wake not accepted")[:300]
+    except Exception as exc:
+        return False, f"{type(exc).__name__}: {exc}"[:300]
+
+
+def _finish(rid: str, rec: dict, fields: dict, edit, *, text: Optional[str], reason: str,
+            wake=None) -> str:
     now = time.time()
     fields["state"] = "done"
     fields["finish_reason"] = reason
@@ -276,15 +365,115 @@ def _finish(rid: str, rec: dict, fields: dict, edit, *, text: Optional[str], rea
     fields["updated_at"] = now
     if text is not None and text != rec.get("last_text"):
         _apply_edit(rec, edit, text, fields)
-    update(rid, **fields)
+    updated = update(rid, **fields) or {**rec, **fields}
+    if wake is not None and updated.get("on_finish") and reason in WAKE_REASONS:
+        attempts = int(updated.get("wake_attempts") or 0) + 1
+        ok, err = deliver_wake(updated, wake, reason, str(updated.get("last_text") or ""))
+        update(
+            rid,
+            wake_attempts=attempts,
+            wake_ok=bool(ok),
+            wake_error=err,
+            next_wake_at=(0.0 if ok else now + WAKE_RETRY_BASE * attempts),
+        )
     return "done"
 
 
-def tick(rec: dict, edit: Callable[[dict, str], dict]) -> str:
+def pending_wakes() -> list[dict]:
+    """Finished records whose on_finish wake was not yet accepted (retried by the ticker)."""
+    now = time.time()
+    out = []
+    for rec in list_all():
+        if rec.get("state") == "active" or not rec.get("on_finish"):
+            continue
+        if rec.get("finish_reason") not in WAKE_REASONS or rec.get("wake_ok"):
+            continue
+        if int(rec.get("wake_attempts") or 0) >= MAX_WAKE_ATTEMPTS:
+            continue
+        if float(rec.get("next_wake_at") or 0.0) > now:
+            continue
+        out.append(rec)
+    return out
+
+
+def retry_wake(rec: dict, wake) -> Optional[dict]:
+    """One more wake attempt for a finished record."""
+    rid = str(rec.get("id") or "")
+    if not rid:
+        return None
+    now = time.time()
+    attempts = int(rec.get("wake_attempts") or 0) + 1
+    ok, err = deliver_wake(rec, wake, str(rec.get("finish_reason") or "stop_when"),
+                           str(rec.get("last_text") or ""))
+    fields: dict[str, Any] = {
+        "wake_attempts": attempts,
+        "wake_ok": bool(ok),
+        "wake_error": err,
+        "updated_at": now,
+    }
+    if not ok:
+        fields["next_wake_at"] = now + WAKE_RETRY_BASE * attempts
+    return update(rid, **fields)
+
+
+def build_wake_text(rec: dict, reason: str, detail: str) -> str:
+    """The auto-wake turn injected into the conversation: finish report or progress check-in."""
+    rid = str(rec.get("id") or "?")
+    nxt = str(rec.get("on_finish") or "").strip()
+    last = str(rec.get("last_text") or "").strip()
+    detail = str(detail or "").strip()
+    ticks = int(rec.get("ticks") or 0)
+    if reason == "check_in":
+        lines = [
+            "[live-message] AUTO-WAKE — progress check-in on your own live message; this is not a message from the user.",
+            f"Live message {rid} is still running (every {float(rec.get('every') or 0):g}s, {ticks} ticks so far).",
+        ]
+        if last:
+            lines.append(f"Current text:\n{last[:1200]}")
+        command = str(rec.get("command") or "").strip()
+        if command:
+            lines.append(f"Its monitor command (run it again to look closer): {command[:300]}")
+        if nxt:
+            lines.append(f"Planned when it finishes: {nxt}")
+        lines.append(
+            "Look at the state and act like a person would: if something notable is happening "
+            "(stalled, dead, most done, an error), tell the user concisely and suggest the next step; "
+            "otherwise let it keep running. Do not stop the live message unless it is done or pointless."
+        )
+        return "\n".join(lines)
+
+    why = {
+        "stop_when": "its stop_when test matched",
+        "countdown": "the countdown ended",
+        "max_ticks": "it hit max_ticks",
+        "error": "it stopped after repeated command errors",
+    }.get(reason, reason)
+    lines = ["[live-message] AUTO-WAKE — your own live message finished; this is not a message from the user."]
+    started = float(rec.get("created_at") or 0.0)
+    after = f", after {fmt_remaining(max(0.0, time.time() - started))}" if started else ""
+    lines.append(f"Live message {rid} finished ({why}{after}, {ticks} ticks).")
+    if last:
+        lines.append(f"Final text:\n{last[:1200]}")
+    if detail and detail.strip() != last:
+        lines.append(f"Last output:\n{detail[:1200]}")
+    if reason == "error" and rec.get("last_error"):
+        lines.append(f"Error: {rec.get('last_error')}")
+    if nxt:
+        lines.append(f"Next: {nxt}")
+    lines.append(
+        "Continue now: do the next step above (verify with a check if useful), then reply to the user with "
+        "what you found — the job finishing is already confirmed by the live message."
+    )
+    return "\n".join(lines)
+
+
+def tick(rec: dict, edit: Callable[[dict, str], dict], wake=None) -> str:
     """Advance one active record a single tick.
 
     Returns "edited" (message text changed), "idle" (no change), "error" (this tick
-    failed, will retry) or "done" (state finished: stop_when, max_ticks, or error cap).
+    failed, will retry) or "done" (state finished: stop_when, countdown, max_ticks,
+    or error cap). With *wake* given and `on_finish` set, an automatic finish wakes
+    the conversation (and a `check_every` interval wakes it for a progress check-in).
     """
     rid = str(rec["id"])
     now = time.time()
@@ -306,17 +495,37 @@ def tick(rec: dict, edit: Callable[[dict, str], dict]) -> str:
             fields["last_error"] = _error_line(stderr, rc)
             if streak >= MAX_ERROR_STREAK:
                 stop_text = f"\u26a0\ufe0f live update stopped: {fields['last_error']}"
-                return _finish(rid, rec, fields, edit, text=stop_text, reason="error")
+                return _finish(rid, rec, fields, edit, text=stop_text, reason="error", wake=wake)
             update(rid, **fields)
             return "error"
 
     changed = False
-    if out:
+    countdown_until = float(rec.get("countdown_until") or 0.0)
+    if countdown_until:
+        remaining = countdown_until - now
+        if remaining <= 0:
+            final_template = rec.get("final_text")
+            if final_template:
+                final = render_final(str(final_template), out)
+            else:
+                final = initial_text(str(rec.get("text") or ""))
+            return _finish(
+                rid, rec, fields, edit,
+                text=(final if final and final != rec.get("last_text") else None),
+                reason="countdown", wake=wake,
+            )
+        total = float(rec.get("countdown_total") or 0.0) or max(
+            countdown_until - float(rec.get("created_at") or now), 0.001
+        )
+        text = countdown_view(str(rec.get("text") or ""), render_bar(remaining, total))
+        if text and text != rec.get("last_text"):
+            changed = _apply_edit(rec, edit, text, fields)
+    elif out:
         text = render(str(rec.get("text") or ""), out)
         if text and text != rec.get("last_text"):
             changed = _apply_edit(rec, edit, text, fields)
             if not changed and fields.get("error_streak", 0) >= MAX_ERROR_STREAK:
-                return _finish(rid, rec, fields, edit, text=None, reason="error")
+                return _finish(rid, rec, fields, edit, text=None, reason="error", wake=wake)
 
     if rec.get("stop_when"):
         rc, _, _ = run_command(str(rec["stop_when"]), timeout=timeout, cwd=rec.get("cwd"))
@@ -329,12 +538,18 @@ def tick(rec: dict, edit: Callable[[dict, str], dict]) -> str:
             return _finish(
                 rid, rec, fields, edit,
                 text=(final if final and final != rec.get("last_text") else None),
-                reason="stop_when",
+                reason="stop_when", wake=wake,
             )
 
     max_ticks = int(rec.get("max_ticks") or 0)
     if max_ticks and fields["ticks"] >= max_ticks:
-        return _finish(rid, rec, fields, edit, text=None, reason="max_ticks")
+        return _finish(rid, rec, fields, edit, text=None, reason="max_ticks", wake=wake)
+
+    check_every = float(rec.get("check_every") or 0.0)
+    if check_every and wake is not None and now >= float(rec.get("next_check_at") or 0.0):
+        fields["next_check_at"] = now + check_every
+        current = fields.get("last_text") or rec.get("last_text") or ""
+        deliver_wake({**rec, **fields}, wake, "check_in", current)
 
     update(rid, **fields)
     return "edited" if changed else "idle"
