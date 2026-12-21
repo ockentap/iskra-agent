@@ -722,27 +722,7 @@ def run(args: str = "", scope: str | None = None, scope_label_override: str | No
 
         if verb == "ls" or verb == "list":
             view = target_list if (to_list or global_flag) else cur_slug
-            items = data["items"] if all_flag else visible(data["items"], view)
-            open_items = [i for i in items if i.get("status") in OPEN_STATUSES]
-            if not open_items:
-                if all_flag:
-                    return "no open items anywhere"
-                out = f"no open items in '{list_title(data, view)}'"
-                if not to_list and not global_flag:
-                    others = [(s, its) for s, its in scope_open_items(data, scope, cur_slug) if s != cur_slug]
-                    if others:
-                        out += "\n" + " · ".join(f"{list_title(data, s)} ({len(its)} open)"
-                                                  for s, its in others) + " — /todo all"
-                return out
-            title = None if not all_flag else "📋 Todo — every list"
-            out = render_list(open_items, data, view, title=title, show_scope=all_flag)
-            if not all_flag and not to_list and not global_flag:
-                others = [(s, its) for s, its in scope_open_items(data, scope, cur_slug) if s != cur_slug]
-                if others:
-                    out += ("\n· this topic also has open items in: "
-                            + " · ".join(f"{list_title(data, s)} ({len(its)})" for s, its in others)
-                            + " — /todo all")
-            return out
+            return _ls_view(data, scope, cur_slug, view, all_flag, bool(to_list or global_flag))
 
         if verb in ("done", "d", "start", "s", "undo", "u", "rm", "del", "remove"):
             ids = [i for i in (_norm_id(t) for t in rest) if i]
@@ -951,6 +931,30 @@ def open_items(list_slug: str | None = None, limit: int | None = None) -> list[d
     items = [i for i in visible(data["items"], list_slug) if i.get("status") in OPEN_STATUSES]
     items = _sort(items)
     return items[:limit] if limit else items
+
+
+def _ls_view(data: dict, scope: str, cur_slug: str, view: str, all_flag: bool,
+             explicit_list: bool) -> str:
+    """Render /todo ls: the viewed list plus a hint when this topic has other open lists."""
+    items = data["items"] if all_flag else visible(data["items"], view)
+    open_items = [i for i in items if i.get("status") in OPEN_STATUSES]
+    others = [] if (all_flag or explicit_list) else [
+        (s, its) for s, its in scope_open_items(data, scope, cur_slug) if s != cur_slug]
+    if not open_items:
+        if all_flag:
+            return "no open items anywhere"
+        out = f"no open items in '{list_title(data, view)}'"
+        if others:
+            out += "\n" + " · ".join(f"{list_title(data, s)} ({len(its)} open)" for s, its in others) \
+                + " — /todo all"
+        return out
+    title = None if not all_flag else "📋 Todo — every list"
+    out = render_list(open_items, data, view, title=title, show_scope=all_flag)
+    if others:
+        out += ("\n· this topic also has open items in: "
+                + " · ".join(f"{list_title(data, s)} ({len(its)})" for s, its in others)
+                + " — /todo all")
+    return out
 
 
 def scope_open_items(data: dict, scope: str, cur_slug: str) -> list[tuple[str, list[dict]]]:
