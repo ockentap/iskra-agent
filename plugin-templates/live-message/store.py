@@ -23,6 +23,7 @@ from __future__ import annotations
 import contextlib
 import fcntl
 import json
+import logging
 import os
 import re
 import secrets
@@ -32,6 +33,8 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Callable, Optional
+
+_log = logging.getLogger("plugins.live_message")
 
 VERSION = 1
 DEFAULT_EVERY = 10.0
@@ -352,7 +355,8 @@ def deliver_wake(rec: dict, wake, reason: str, detail: str) -> tuple[bool, Optio
         if ok:
             return True, None
         return False, str(err or "wake not accepted")[:300]
-    except Exception as exc:
+    except Exception as exc:  # health: allow BLE001 -- wake boundary: turn a callback crash into a retryable error string
+        _log.exception("live_message: wake callback failed for %s", rec.get("id"))
         return False, f"{type(exc).__name__}: {exc}"[:300]
 
 

@@ -26,6 +26,7 @@ messages use.
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import json
 import logging
 import os
@@ -246,8 +247,8 @@ def _wake_fn(ctx: Any):
             try:
                 if ctx.inject_message(text, session_key=key):
                     return True, None
-            except Exception as exc:
-                _log.warning("live_message: session inject failed for %s: %s", rec.get("id"), exc)
+            except Exception:  # health: allow BLE001 -- wake boundary: fall through to the origin path, never kill the ticker
+                _log.exception("live_message: session inject failed for %s", rec.get("id"))
         origin: dict[str, Any] = {}
         if rec.get("platform") and rec.get("chat_id"):
             origin = {
@@ -261,8 +262,8 @@ def _wake_fn(ctx: Any):
             try:
                 if ctx.inject_message(text, origin=origin):
                     return True, None
-            except Exception as exc:
-                _log.warning("live_message: origin inject failed for %s: %s", rec.get("id"), exc)
+            except Exception:  # health: allow BLE001 -- wake boundary: report the refusal as a retryable wake error
+                _log.exception("live_message: origin inject failed for %s", rec.get("id"))
         return False, "wake not accepted (session key and origin both refused)"
 
     return wake
@@ -344,13 +345,14 @@ def _spawn_tick(rec: dict, edit, wake, *, wake_retry: bool = False) -> None:
                 store.retry_wake(rec, wake)
             else:
                 store.tick(rec, edit, wake)
-        except Exception:
-            _log.warning("live_message: tick failed for %s", rid, exc_info=True)
+        except Exception:  # health: allow BLE001 -- per-record tick boundary: one bad record must not kill the ticker
+            _log.exception("live_message: tick failed for %s", rid)
         finally:
             with _inflight_lock:
                 _inflight.discard(rid)
 
-    threading.Thread(target=run, name=f"live-tick-{rid}", daemon=True).start()
+    ctx = contextvars.copy_context()
+    threading.Thread(target=ctx.run, args=(run,), name=f"live-tick-{rid}", daemon=True).start()
 
 
 def _ticker_loop(home: Path, stop_event: threading.Event) -> None:
@@ -823,7 +825,8 @@ def make_rule_hook(ctx: Any):
             if ctx.get_config("rule", True):
                 lines.append(RULE_TEXT)
             return {"context": "\n".join(lines)} if lines else None
-        except Exception:
+        except Exception:  # health: allow BLE001 -- hook boundary: a rule-injection fault must never break the turn
+            _log.exception("live_message: rule hook failed")
             return None
 
     return hook

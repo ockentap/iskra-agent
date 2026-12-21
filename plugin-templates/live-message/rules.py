@@ -138,13 +138,8 @@ def _code_reason(code: str) -> Optional[str]:
     return None
 
 
-def _match_head(head: str, rest: list[str]) -> Optional[str]:
-    lowered = [w.lower() for w in rest]
-    sub = next((w for w in lowered if not w.startswith("-") and "=" not in w), "")
-    if head in _PKG:
-        if head == "nix-env":
-            return "nix-env" if any(w in {"-i", "--install"} for w in lowered) else None
-        return f"{head} {sub}" if sub in _PKG_SUB else None
+def _match_lang_tools(head: str, lowered: list[str], sub: str) -> Optional[str]:
+    """Package managers and container builds (pip/uv/npm/docker families)."""
     if head in {"pip", "pip3"} and sub == "install":
         return "pip install"
     if head in {"python", "python3"} and "pip" in lowered and "install" in lowered:
@@ -161,6 +156,19 @@ def _match_head(head: str, rest: list[str]) -> Optional[str]:
             return f"{head} {sub}"
         if sub == "compose" and "build" in lowered:
             return "docker compose build"
+    return None
+
+
+def _match_head(head: str, rest: list[str]) -> Optional[str]:
+    lowered = [w.lower() for w in rest]
+    sub = next((w for w in lowered if not w.startswith("-") and "=" not in w), "")
+    if head in _PKG:
+        if head == "nix-env":
+            return "nix-env" if any(w in {"-i", "--install"} for w in lowered) else None
+        return f"{head} {sub}" if sub in _PKG_SUB else None
+    lang = _match_lang_tools(head, lowered, sub)
+    if lang:
+        return lang
     if head in _BUILD:
         return None if any(w in {"--version", "-v", "--help", "-h"} for w in lowered) else head
     if head in {"cargo", "go", "dotnet"} and sub == "build":
