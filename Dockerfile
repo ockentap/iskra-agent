@@ -104,9 +104,19 @@ RUN if [ "$ISKRA_BOT_DESKTOP" = "1" ]; then \
 # Prefer the fixed SQLite over Debian's vulnerable libsqlite3.so.0. Keep the
 # public library name stable so both the system interpreter and the uv-created
 # venv resolve the replacement without changing Python import paths.
+#
+# The symlink alone is not enough: CPython's _sqlite3 resolves the Debian lib
+# by absolute path (ldconfig lists both copies, and the interpreter picks the
+# system one), so the fixed library must also overwrite the Debian target the
+# loader reports. Verified 2026-12-13: bare-soname CDLL resolves to the fixed
+# build while the interpreter still reports the system one.
 COPY --from=sqlite_build /opt/sqlite-fixed/lib/libsqlite3.so.3.53.4 /usr/local/lib/
 RUN ln -sf libsqlite3.so.3.53.4 /usr/local/lib/libsqlite3.so.0 && \
     ln -sf libsqlite3.so.3.53.4 /usr/local/lib/libsqlite3.so && \
+    if [ -e /lib/x86_64-linux-gnu/libsqlite3.so.0 ]; then \
+        target="$(readlink -f /lib/x86_64-linux-gnu/libsqlite3.so.0)"; \
+        cp -f /usr/local/lib/libsqlite3.so.3.53.4 "$target"; \
+    fi && \
     printf '/usr/local/lib\n' > /etc/ld.so.conf.d/000-sqlite-fixed.conf && \
     ldconfig && \
     python3 -c "import sqlite3, sys; \
@@ -115,7 +125,7 @@ sys.exit(f'linked SQLite {sqlite3.sqlite_version} still has the WAL-reset bug') 
 db = sqlite3.connect(':memory:'); \
 db.execute(\"CREATE VIRTUAL TABLE docs USING fts5(content, tokenize='trigram')\"); \
 db.execute(\"INSERT INTO docs VALUES ('iskra')\"); \
-sys.exit('SQLite FTS5 trigram self-test failed') if db.execute(\"SELECT count(*) FROM docs WHERE docs MATCH 'erm'\").fetchone()[0] != 1 else None; \
+sys.exit('SQLite FTS5 trigram self-test failed') if db.execute(\"SELECT count(*) FROM docs WHERE docs MATCH 'skr'\").fetchone()[0] != 1 else None; \
 db.close()"
 
 # ---------- s6-overlay install ----------
@@ -491,6 +501,11 @@ RUN mkdir -p /etc/cont-init.d && \
     chmod +x /etc/cont-init.d/01-iskra-setup
 COPY --chmod=0755 docker/cont-init.d/015-supervise-perms /etc/cont-init.d/015-supervise-perms
 COPY --chmod=0755 docker/cont-init.d/02-reconcile-profiles /etc/cont-init.d/02-reconcile-profiles
+# Cold-sleep sentinel (deflate idle gateway / inflate on Telegram or cron wake).
+# Armed only when ISKRA_SENTINEL_IDLE is set; slot created at boot in the
+# iskra-owned /run/iskra-service scandir.
+COPY --chmod=0755 docker/cont-init.d/03-sentinel.sh /etc/cont-init.d/03-sentinel.sh
+COPY --chmod=a+rX docker/sentinel/ /opt/iskra/sentinel/
 
 # ---------- Runtime ----------
 ENV ISKRA_WEB_DIST=/opt/iskra/iskra_cli/web_dist
