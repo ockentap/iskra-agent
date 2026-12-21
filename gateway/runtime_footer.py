@@ -97,7 +97,13 @@ def _provider_display(provider: Optional[str], base_url: Optional[str] = None,
         if str(model or "").strip().lower() == "deepseek-flash":
             return "minimax-mplan"
         return "custom"
-    return p
+    return _PROVIDER_DISPLAY_NAMES.get(low, p)
+
+
+# Owner's footer shorthand for long provider slugs (2026-12-21): opencode-go reads ``OC``.
+_PROVIDER_DISPLAY_NAMES: dict[str, str] = {
+    "opencode-go": "OC",
+}
 
 
 # Footer display label for known model ids (owner's shorthand: DeepSeek Flash reads ``DS-F``,
@@ -105,6 +111,7 @@ def _provider_display(provider: Optional[str], base_url: Optional[str] = None,
 # their own text.
 _MODEL_DISPLAY_NAMES: dict[str, str] = {
     "deepseek-flash": "DS-F",
+    "deepseek-v4.1-flash": "DS-F",
 }
 
 

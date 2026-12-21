@@ -58,10 +58,10 @@ def test_ticker_edits_each_changed_minute_and_stops_at_boundary(monkeypatch):
     asyncio.run(scenario())
     texts = [edit[2] for edit in adapter.edits]
     assert texts == [
-        "opencode-go|deepseek-v4.1-flash · 1% · LD(1H 02M)",
-        "opencode-go|deepseek-v4.1-flash · 1% · LD(1H 01M)",
-        "opencode-go|deepseek-v4.1-flash · 1% · LD(1H)",
-        "opencode-go|deepseek-v4.1-flash · 1% · HD(2H)",
+        "OC|DS-F · 1% · LD(1H 02M)",
+        "OC|DS-F · 1% · LD(1H 01M)",
+        "OC|DS-F · 1% · LD(1H)",
+        "OC|DS-F · 1% · HD(2H)",
     ]
     assert all(edit[1] == "77" and edit[3] is True for edit in adapter.edits)
     assert footer_ticker._TASKS == {}
@@ -85,8 +85,8 @@ def test_ticker_skips_unchanged_text(monkeypatch):
 
     asyncio.run(scenario())
     assert [edit[2] for edit in adapter.edits] == [
-        "opencode-go|deepseek-v4.1-flash · 1% · LD(1H)",
-        "opencode-go|deepseek-v4.1-flash · 1% · HD(2H)",
+        "OC|DS-F · 1% · LD(1H)",
+        "OC|DS-F · 1% · HD(2H)",
     ]
 
 

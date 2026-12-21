@@ -291,7 +291,7 @@ def test_plan_usage_renders_after_context_pct_with_pipe(monkeypatch):
         model="opencode/opencode-go/deepseek-v4.1-flash", context_tokens=68_000,
         context_length=100_000, cwd="/x", provider="opencode-go",
         fields=("model", "context_pct", "plan_usage"))
-    assert out == "opencode-go|deepseek-v4.1-flash · 68% | 54%"
+    assert out == "OC|DS-F · 68% | 54%"
 
 
 def test_plan_usage_without_context_uses_normal_separator(monkeypatch):
@@ -300,7 +300,7 @@ def test_plan_usage_without_context_uses_normal_separator(monkeypatch):
     out = format_runtime_footer(
         model="deepseek-v4.1-flash", context_tokens=0, context_length=None,
         provider="opencode-go", fields=("model", "plan_usage"))
-    assert out == "opencode-go|deepseek-v4.1-flash · 54%"
+    assert out == "OC|DS-F · 54%"
 
 
 def test_plan_usage_skipped_without_provider():
@@ -308,7 +308,7 @@ def test_plan_usage_skipped_without_provider():
     out = format_runtime_footer(
         model="deepseek-v4.1-flash", context_tokens=10, context_length=100,
         fields=("model", "context_pct", "plan_usage"))
-    assert out == "deepseek-v4.1-flash · 10%"
+    assert out == "DS-F · 10%"
 
 
 def test_plan_usage_skipped_when_provider_has_no_window(monkeypatch):
@@ -316,7 +316,7 @@ def test_plan_usage_skipped_when_provider_has_no_window(monkeypatch):
     out = format_runtime_footer(
         model="deepseek-v4.1-flash", context_tokens=10, context_length=100, provider="qwen",
         fields=("model", "context_pct", "plan_usage"))
-    assert out == "qwen|deepseek-v4.1-flash · 10%"
+    assert out == "qwen|DS-F · 10%"
 
 
 def test_build_footer_line_threads_provider(monkeypatch):
