@@ -1,7 +1,7 @@
 ---
 name: todos
-version: 1.1.0
-description: "Global + per-topic todo list with reminders. /todo reads and writes <profile>/todos/todos.json with no model call; a pre_llm_call detector files commitments the user states and injects one compact line of open items, transform_llm_output files work the agent deferred, and due dates drive a no_agent reminder dispatcher."
+version: 1.2.0
+description: "Global + per-topic todo list with reminders. /todo reads and writes <profile>/todos/todos.json with no model call; a pre_llm_call hook injects one compact line of open items for every list in this topic (grouped by list) and, only when autofile is enabled, files strict first-person commitments; due dates drive a no_agent reminder dispatcher."
 author: ockentap
 requires_iskra: ">=0.23.0"
 hooks:
@@ -15,8 +15,8 @@ provides_tools:
   - todo_update
 commands:
   - name: todo
-    description: "Global + per-topic todo list (add, ls, done, rm, scopes, due)"
-    args_hint: "[add <text> [--due <when>]|ls|all|due|done <id>|snooze <id> <when>|rm <id>|help]"
+    description: "Global + per-topic todo list (add, ls, lists, done, rm, move, snooze, config)"
+    args_hint: "[add <text> [--to <list>] [--due <when>]|ls [--to <list>]|all|lists|list <name>|done <id>|start <id>|undo <id>|rm <id>|mv <id> <list>|snooze <id> <when>|edit <id> <text>|note <id> <text>|due|help]"
 config_schema:
   inject:
     type: bool
@@ -24,8 +24,8 @@ config_schema:
     description: "Inject one compact line of open items into each turn. /todo config inject off disables it."
   autofile:
     type: bool
-    default: true
-    description: "File commitments automatically from the user message and the agent's own reply."
+    default: false
+    description: "File strict first-person commitments automatically from the user message and the agent's own reply. Off by default; re-read from todos/config.json on every hook."
   footer:
     type: bool
     default: false

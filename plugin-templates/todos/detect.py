@@ -4,11 +4,14 @@ Two directions:
   * ``detect_user``      — the user's message states work worth tracking.
   * ``detect_assistant`` — the agent's own reply defers work.
 
-The bar: a reminder verb always files. A necessity ("needs", "must", "moram")
-or a system-subject suggestion ("that should be fixed") files too — the user's rule
-is that a vague "that should be fixed" is him saying "track this". Weak
-first-person intent ("I'll try X", "let's do Y") only files when it carries a
-date or a deferral cue, otherwise it is chat about the current turn.
+The bar is deliberately narrow: only a first-person commitment counts.
+  * A reminder verb ("remind me to X") always files.
+  * A first-person obligation ("I need to", "I have to", "we should", "moram")
+    or future intent ("I'll", "I will", "let's") files only when it names a
+    concrete action; future intent also needs a date or a deferral cue.
+  * Questions, hypotheticals, quoted/argument text, third-person statements
+    and policy talk never file — the model sees the standing rule and calls
+    ``todo_add`` for anything subtle.
 """
 
 from __future__ import annotations
@@ -18,47 +21,62 @@ import re
 from .todo_store import parse_when
 
 REMINDER_RE = re.compile(
-    r"\b(remind me|reminder|set a reminder|podseti me|podsjeti me|podsjetnik|"
-    r"påminn mig|paminn mig|påminnelse|paminnelse)\b", re.IGNORECASE)
+    r"\b(remind me|set a reminder|podseti me|podsjeti me|"
+    r"påminn mig|paminn mig)\b", re.IGNORECASE)
 
-# Strong: necessity files even without a clock.
-NECESSITY_RE = re.compile(
-    r"\b(need to|needs?|have to|has to|must|ought to|"
-    r"moram|moramo|trebam|trebamo|treba|trebalo bi|måste|maste|borde)\b", re.IGNORECASE)
+# First-person obligations. Bare "needs"/"must"/"has to" are third-person or
+# argument prose and must not file on their own.
+FIRST_PERSON_OBLIGATION_RE = re.compile(
+    r"\b(i (?:need|have|got|ought) to|i must|i should|"
+    r"we (?:need|have|got|ought) to|we must|we should|"
+    r"moram|moramo|trebam|trebamo)\b", re.IGNORECASE)
 
-# Weak: first-person intent, needs a date or deferral cue to count.
-INTENT_RE = re.compile(
-    r"\b(i'll|i will|we'll|we will|let's|let us|i can|we can|let me|"
-    r"ska|skulle|ću|cu|ćemo|cemo)\b", re.IGNORECASE)
+# First-person future intent — needs a date or deferral cue to count.
+FIRST_PERSON_FUTURE_RE = re.compile(
+    r"\b(i'll|i will|i am going to|i'm going to|we'll|we will|we are going to|"
+    r"we're going to|let's|let us)\b", re.IGNORECASE)
 
-# System-subject suggestion: "that should be fixed", "it needs work".
-SUGGEST_RE = re.compile(
-    r"\b(that|this|it|there|we|you|the \w+)\b[^.!?]{0,40}\b(should|must|ought to|needs?)\b",
-    re.IGNORECASE)
-
-# A concrete act — distinguishes owed work from prose that merely says "needs".
+# A concrete act — distinguishes owed work from prose.
 REMEDY_RE = re.compile(
-    r"\b(fix|fixed|fixing|change|changed|add|added|remove|removed|check|checked|"
-    r"build|built|update|updated|test|tested|clean|cleaned|move|moved|implement|implemented|"
-    r"rewrite|rewritten|look|looked|handle|handled|investigate|migrate|deploy|deployed|"
-    r"replace|replaced|refactor|refactored|reconfigur\w*|settings?|screen|widget|feature|bug)\b",
+    r"\b(fix|fixing|change|changing|add|adding|remove|removing|check|checking|"
+    r"build|building|update|updating|test|testing|clean|cleaning|move|moving|"
+    r"implement|implementing|rewrite|rewriting|look into|handle|handling|"
+    r"investigate|migrate|migrating|deploy|deploying|replace|replacing|"
+    r"refactor|refactoring|reconfigur\w*|register|renew|cancel|sort|finish|"
+    r"finishing|prepare|preparing|create|creating|delete|deleting|backup|"
+    r"back up|restore|verify|confirm|contact|request|submit|file|print|scan|"
+    r"sync|download|upload|write|writing|send|sending|call|calling|email|book|"
+    r"booking|pay|paying|order|ordering|buy|copy|copying|install|installing|"
+    r"configure|configuring|set up|setup|research|review|reviewing|ask|reply|"
+    r"respond|read|plan|planning)\b", re.IGNORECASE)
+
+# Hypotheticals and options — never a commitment.
+HYPOTHETICAL_RE = re.compile(
+    r"\b(if i|if we|if you|what if|suppose|supposing|imagine|hypothetically|"
+    r"would|could|might|maybe|perhaps|in theory|for example|for instance|e\.g\.|"
+    r"say you|in case)\b", re.IGNORECASE)
+
+# Questions without a question mark still read as questions.
+QUESTION_START_RE = re.compile(
+    r"^\s*(?:should|shall|do|does|did|can|could|would|will|is|are|was|were|"
+    r"have|has|what|why|how|when|where|who|which|isn't|aren't|don't|doesn't)\b",
     re.IGNORECASE)
+
+# Reported speech / argument prose, not the speaker's own commitment.
+ARGUMENT_RE = re.compile(
+    r"\b(you said|he said|she said|they said|it says|says that|wrote|claims?|"
+    r"argues?|according to|the argument|debate|quoted|quote)\b", re.IGNORECASE)
 
 DEFERRAL_RE = re.compile(
-    r"\b(later|afterwards|after that|next time|soon|eventually|at some point|someday|"
-    r"poslije|kasnije|senare|senare i|imorgon)\b", re.IGNORECASE)
+    r"\b(later|afterwards|after that|next time|soon|eventually|at some point|"
+    r"someday|poslije|kasnije|senare|imorgon|tomorrow|sutra)\b", re.IGNORECASE)
 
 # Policy talk, not a task: "i need a reminder if i have a fixed date…" states a rule.
 POLICY_RE = re.compile(
     r"\bremind(?:er|ers)\b[^.!?]{0,25}\bif\b"
     r"|\b(?:these|those|your)\s+[\"']?reminders?\b"
     r"|\breminders?\s+(?:are|is|should|shouldn'?t|must)\b"
-    r"|\btodo (?:list|store|item|rule)\b", re.IGNORECASE)
-
-# Telegram reply context carried into the user message: the quoted text is not
-# something the user just said, so it must never be mined for commitments.
-_REPLY_CONTEXT_RE = re.compile(r'\[Replying to:.*?\]\s*', re.DOTALL)
-_CRON_HEADER_RE = re.compile(r'^\s*\[Cron delivery:[^\]]*\]\s*', re.MULTILINE)
+    r"|\b(?:todo|to-do) (?:list|store|item|rule)\b", re.IGNORECASE)
 
 IMMEDIATE_RE = re.compile(
     r"\b(now|right away|immediately|straight away|next|already|sada|odmah|nu)\b", re.IGNORECASE)
@@ -69,17 +87,43 @@ NOISE_RE = re.compile(
     r"|\bnothing needs\b|\bno need\b|\bnot need\b|\bdoesn'?t need\b|\bdon'?t need\b",
     re.IGNORECASE)
 
-# Sentences that are about work already finished, not owed.
+# Past-tense first-person statements about work already finished.
 DONE_RE = re.compile(
-    r"\b(done|finished|completed|fixed|shipped|deployed|završeno|zavrseno|gotovo|klart)\b",
-    re.IGNORECASE)
+    r"\b(?:i|we)\s+(?:already\s+)?(?:fixed|did|finished|completed|shipped|"
+    r"deployed|checked|added|updated|sent|wrote|made|got)\b"
+    r"|\b(?:i've|we've|i have|we have)\b", re.IGNORECASE)
+
+# Offers, not promises.
+OFFER_RE = re.compile(
+    r"\b(if you want|let me know|happy to|feel free|i can|i could|i'd be|"
+    r"i would|shall i|want me to)\b", re.IGNORECASE)
+
+# Telegram reply context carried into the user message: the quoted text is not
+# something the user just said, so it must never be mined for commitments.
+_REPLY_CONTEXT_RE = re.compile(r'\[Replying to:.*?\]\s*', re.DOTALL)
+_CRON_HEADER_RE = re.compile(r'^\s*\[Cron delivery:[^\]]*\]\s*', re.MULTILINE)
+
+# Quoted debate lines / quoted snippets — never the speaker's own commitment.
+_QUOTED_RES = (
+    re.compile(r'"[^"\n]*"'),
+    re.compile(r'“[^”\n]*”'),
+    re.compile(r'„[^“”\n]*[“”]'),
+    re.compile(r'«[^»\n]*»'),
+)
+_QUOTE_LINE_RE = re.compile(r"^\s*(?:>|»|„).*$")
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")
-_MAX_TEXT = 200
 
 
 def _sentences(text: str) -> list[str]:
     return [s.strip() for s in _SENTENCE_SPLIT.split(text or "") if s and s.strip()]
+
+
+def _strip_quoted(sentence: str) -> str:
+    out = sentence
+    for rx in _QUOTED_RES:
+        out = rx.sub(" ", out)
+    return out
 
 
 # Gateway-generated turns that are NOT a human speaking: delegation completions,
@@ -87,6 +131,7 @@ def _sentences(text: str) -> list[str]:
 _INTERNAL_MARKERS = (
     "[ASYNC DELEGATION COMPLETE",
     "INTERNAL NOTIFICATION — generated by the Iskra gateway",
+    "INTERNAL NOTIFICATION — generated by the Hermes gateway",
     "[OUT-OF-BAND USER MESSAGE",
     "[System note",
     "--- RESULT ---",
@@ -154,21 +199,22 @@ def _due_near_cue(sentence: str, cue_start: int, phrase: str, explicit: bool) ->
 
 
 def _clean(sentence: str) -> str:
+    """Normalized task text. The full sentence is kept — display clips it."""
     text = sentence.strip(" \t-•*_\"'")
     text = re.sub(r"^(?:and|also|btw|oh|ok|okay|so)\b[,\s]*", "", text, flags=re.IGNORECASE)
     text = re.sub(r"^(?:please\s+)?remind me (?:to|about|that)\s+", "", text, flags=re.IGNORECASE)
     text = re.sub(r"^(?:podseti me|podsjeti me|påminn mig|paminn mig)\s+(?:da\s+)?", "", text,
                   flags=re.IGNORECASE)
-    text = " ".join(text.split())
-    return text[:_MAX_TEXT]
+    return " ".join(text.split())
 
 
 def detect_user(message: str) -> list[tuple[str, str | None]]:
     """[(text, due_iso|None)] for work worth tracking, found in a user message.
 
-    A due time is set only for an explicit reminder ("remind me to X tomorrow")
-    and only when the clock phrase sits next to that verb. Everything else is
-    captured undated: a date mentioned in passing is not a deadline.
+    Only a first-person commitment counts. A due time is set only for an
+    explicit reminder ("remind me to X tomorrow") and only when the clock
+    phrase sits next to that verb. Everything else is captured undated: a date
+    mentioned in passing is not a deadline.
     """
     if not message or len(message.strip()) < 8:
         return []
@@ -178,26 +224,40 @@ def detect_user(message: str) -> list[tuple[str, str | None]]:
     message = _strip_meta(message)
     out: list[tuple[str, str | None]] = []
     for sentence in _sentences(message):
-        reminder = REMINDER_RE.search(sentence)
-        when, phrase = parse_when(sentence)
-        deferred = DEFERRAL_RE.search(sentence)
-        necessity = NECESSITY_RE.search(sentence)
-        suggest = SUGGEST_RE.search(sentence)
-        intent = INTENT_RE.search(sentence)
-        if not (reminder or necessity or suggest or (intent and (when or deferred))):
+        raw = sentence.strip()
+        if not raw or _QUOTE_LINE_RE.match(raw):
             continue
-        if POLICY_RE.search(sentence):
-            continue          # "i need a reminder if…" states a rule, not a task
-        if not reminder and sentence.rstrip().endswith("?"):
-            continue          # "should I…?" is a question, not a commitment
-        if NOISE_RE.search(sentence):
-            continue          # "it should be fine now" is an expectation, not work
-        text = _clean(sentence)
+        if raw.endswith("?") or POLICY_RE.search(raw):
+            continue
+        reminder = REMINDER_RE.search(raw)
+        # A quoted line is somebody else's words, never the speaker's promise.
+        body = raw if reminder else _strip_quoted(raw)
+        if len(body.strip()) < 8:
+            continue
+        obligation = future = None
+        if not reminder:
+            if QUESTION_START_RE.match(body):
+                continue      # "should I…" is a question, not a commitment
+            if ARGUMENT_RE.search(body) or HYPOTHETICAL_RE.search(body):
+                continue      # argument prose, reported speech, hypotheticals
+            if NOISE_RE.search(body) or DONE_RE.search(body):
+                continue
+            obligation = FIRST_PERSON_OBLIGATION_RE.search(body)
+            future = FIRST_PERSON_FUTURE_RE.search(body)
+            if not (obligation or future):
+                continue      # third-person "needs"/"must" is not the speaker's task
+            if not REMEDY_RE.search(body):
+                continue      # no concrete act named
+            when, _phrase = parse_when(body)
+            if future and not obligation and not (when or DEFERRAL_RE.search(body)):
+                continue      # "I'll try X" without a date is chat about this turn
+        text = _clean(body)
         if len(text) < 8:
             continue
-        cue = reminder or necessity or suggest or intent
+        cue = reminder or obligation or future
         due = None
-        if when and cue and _due_near_cue(sentence, cue.start(), phrase, bool(reminder)):
+        when, phrase = parse_when(raw)
+        if reminder and when and cue and _due_near_cue(raw, cue.start(), phrase, True):
             due = when.isoformat(timespec="seconds")
         out.append((text, due))
     return out
@@ -206,36 +266,39 @@ def detect_user(message: str) -> list[tuple[str, str | None]]:
 def detect_assistant(response: str) -> list[tuple[str, str | None]]:
     """[(text, due_iso|None)] for work the agent itself deferred.
 
-    Needs a deferral cue (a parsed date, "later", "at some point") and either
-    first-person intent or a system-subject obligation with a concrete act.
-    Explanatory prose ("after expiry nothing needs reconfiguring") is skipped.
-    The second tuple element is always None: my own aside never schedules a
-    reminder — that is a deliberate todo_add.
+    Needs a first-person future promise ("I'll …", "I will …") about a concrete
+    act, plus a deferral cue (a parsed date, "later", "at some point"). Offers
+    ("if you want, I can…"), questions, hypotheticals and explanatory prose are
+    skipped. The second tuple element is always None: my own aside never
+    schedules a reminder — that is a deliberate todo_add.
     """
     if not response or len(response.strip()) < 12:
         return []
     response = _strip_meta(response)
     out: list[tuple[str, str | None]] = []
     for sentence in _sentences(response):
-        intent = INTENT_RE.search(sentence)
-        obligation = NECESSITY_RE.search(sentence) or SUGGEST_RE.search(sentence)
-        if not (intent or (obligation and REMEDY_RE.search(sentence))):
+        raw = sentence.strip()
+        if not raw or raw.endswith("?") or POLICY_RE.search(raw):
             continue
-        if sentence.rstrip().endswith("?"):
+        body = _strip_quoted(raw)
+        if len(body.strip()) < 12:
             continue
-        if NOISE_RE.search(sentence):
-            continue          # "nothing needs reconfiguring" is prose, not owed work
-        # "should be fixed" is owed work; "I fixed it" is not.
-        if DONE_RE.search(sentence) and not obligation:
+        if QUESTION_START_RE.match(body) or ARGUMENT_RE.search(body):
             continue
-        when, _phrase = parse_when(sentence)
-        if not when and not DEFERRAL_RE.search(sentence):
+        if HYPOTHETICAL_RE.search(body) or NOISE_RE.search(body):
             continue
-        if not when and IMMEDIATE_RE.search(sentence):
+        if OFFER_RE.search(body) or DONE_RE.search(body):
             continue
-        if POLICY_RE.search(sentence):
-            continue          # talk about how reminders work, not a task
-        text = _clean(sentence)
+        if not FIRST_PERSON_FUTURE_RE.search(body):
+            continue
+        if not REMEDY_RE.search(body):
+            continue
+        when, _phrase = parse_when(body)
+        if not when and not DEFERRAL_RE.search(body):
+            continue
+        if not when and IMMEDIATE_RE.search(body):
+            continue
+        text = _clean(body)
         if len(text) < 12:
             continue
         # Auto-filing never sets a clock: a deferred aside is captured undated.

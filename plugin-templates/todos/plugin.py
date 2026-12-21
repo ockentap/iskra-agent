@@ -3,12 +3,15 @@
 `/todo` is a zero-model command: it reads and writes <profile>/todos/todos.json
 directly. Two things then happen without asking the model:
 
-  * `pre_llm_call` injects one compact line of open items so the agent sees the
-    list unprompted (toggle: /todo config inject off), and files any commitment
-    the user just stated (reminder verb, or a date plus an obligation verb).
-  * `transform_llm_output` files work the agent itself deferred in its reply
-    ("I'll check that tomorrow").
+  * `pre_llm_call` injects one compact line of open items for this topic
+    (all lists that belong to the topic, grouped by list) so the agent sees
+    the list unprompted (toggle: /todo config inject off), and — only when
+    `autofile` is on in todos/config.json — files a first-person commitment
+    the user just stated.
+  * `transform_llm_output` files work the agent itself explicitly promised
+    for later in its reply ("I'll check that tomorrow") when `autofile` is on.
 
+`autofile` defaults to OFF; the config is re-read on every hook call.
 `due_at` on an item is what makes a reminder: the `todo-reminder-dispatch`
 cron job (no_agent) prints due items and stamps `notified_at`.
 """
@@ -23,7 +26,8 @@ from . import detect, todo_store
 
 PLUGIN_ID = "todos"
 _log = logging.getLogger(PLUGIN_ID)
-INJECT_MAX_CHARS = 260
+INJECT_MAX_CHARS = 400
+INJECT_MAX_ITEMS = 6
 MAX_AUTOFILE_PER_TURN = 2
 
 TODO_RULE = (
@@ -45,35 +49,45 @@ def todo_command(raw_args: str = "") -> str:
 
 
 def inject_context(**kwargs):
-    """One line of open items for this topic's current list, or None."""
+    """One line of open items for this topic (every list in scope, grouped), or None."""
     try:
-        if not todo_store.load_config().get("inject", True):
+        cfg = todo_store.load_config()
+        if not cfg.get("inject", True):
             return None
         data = todo_store.read_store()
         scope_key, label = todo_store.current_scope()
         slug, title = todo_store.current_list(data, scope_key, label)
-        items = todo_store.open_items(slug, limit=4)
-        bits = []
-        for item in items:
-            marker = ">" if item.get("status") == "in_progress" else ""
-            tag = ""
-            if item.get("list") == todo_store.GLOBAL:
-                tag = " [global]"
-            due = ""
-            if item.get("due_at"):
-                due = f" ⏰{todo_store.fmt_due(item['due_at'])}"
-            bits.append(f"#{item['id']}{marker} {todo_store._clip(item.get('text', ''), 44)}{due}{tag}")
-        if bits:
-            line = f"[todo:{title}] open: " + " | ".join(bits)
-            open_total = len([i for i in todo_store.visible(data["items"], slug)
-                              if i.get("status") in todo_store.OPEN_STATUSES])
-            if open_total > len(items):
-                line += f" | +{open_total - len(items)} more (/todo)"
+        groups = todo_store.scope_open_items(data, scope_key, slug)
+        total = sum(len(items) for _group, items in groups)
+        if not groups:
+            line = f"[todo:{title}] no open items"
+        else:
+            shown = 0
+            multi = len(groups) > 1 or groups[0][0] != slug
+            parts = []
+            for group_slug, items in groups:
+                bits = []
+                for item in items:
+                    if shown >= INJECT_MAX_ITEMS:
+                        break
+                    marker = ">" if item.get("status") == "in_progress" else ""
+                    tag = " [global]" if item.get("list") == todo_store.GLOBAL else ""
+                    due = f" ⏰{todo_store.fmt_due(item['due_at'])}" if item.get("due_at") else ""
+                    bits.append(f"#{item['id']}{marker} "
+                                f"{todo_store._clip(item.get('text', ''), 44)}{due}{tag}")
+                    shown += 1
+                if not bits:
+                    continue
+                group_name = todo_store.list_title(data, group_slug)
+                parts.append((f"[{group_name}] " if multi else "") + " | ".join(bits))
+                if shown >= INJECT_MAX_ITEMS:
+                    break
+            line = f"[todo:{title}] open: " + " · ".join(parts)
+            if total > shown:
+                line += f" · +{total - shown} more (/todo all)"
             if len(line) > INJECT_MAX_CHARS:
                 line = line[: INJECT_MAX_CHARS - 1] + "…"
-        else:
-            line = f"[todo:{title}] no open items"
-        if todo_store.load_config().get("rules", True):
+        if cfg.get("rules", True):
             line += "\n" + TODO_RULE
         return {"context": line}
     except Exception as exc:
@@ -118,16 +132,23 @@ def _label(items) -> str:
     return " | ".join(bits)
 
 
+def _is_cron() -> bool:
+    return (todo_store._session_env("ISKRA_CRON_SESSION") == "1"
+            or todo_store._session_env("HERMES_CRON_SESSION") == "1"
+            or os.environ.get("HERMES_CRON_SESSION") == "1"
+            or os.environ.get("ISKRA_CRON_SESSION") == "1")
+
+
 def autofile_user(**kwargs):
     """File commitments from the user's message before the model runs."""
     try:
-        if not todo_store.load_config().get("autofile", True):
+        if not todo_store.load_config().get("autofile", False):
             return None
         # A cron run's "user message" is its own job prompt — already scheduled.
-        if todo_store._session_env("ISKRA_CRON_SESSION") == "1":
+        if _is_cron():
             return None
-        written = _file(detect.detect_user(kwargs.get("user_message") or ""), "auto:user",
-                        _target_list(kwargs.get("user_message") or ""))
+        message = kwargs.get("user_message") or ""
+        written = _file(detect.detect_user(message), "auto:user", _target_list(message))
         if not written:
             return None
         return {"context": f"[todo auto-filed] {_label(written)} — do not mention unless relevant"}
@@ -139,13 +160,14 @@ def autofile_user(**kwargs):
 def autofile_assistant(**kwargs):
     """File work the agent deferred in its own reply."""
     try:
-        if not todo_store.load_config().get("autofile", True):
+        cfg = todo_store.load_config()
+        if not cfg.get("autofile", False):
             return None
-        written = _file(detect.detect_assistant(kwargs.get("response_text") or ""), "auto:assistant",
-                        _target_list(kwargs.get("response_text") or ""))
-        if not written or not todo_store.load_config().get("footer", False):
+        response = kwargs.get("response_text") or ""
+        written = _file(detect.detect_assistant(response), "auto:assistant", _target_list(response))
+        if not written or not cfg.get("footer", False):
             return None
-        return kwargs.get("response_text", "") + f"\n\n_[auto-filed] {_label(written)}_"
+        return response + f"\n\n_[auto-filed] {_label(written)}_"
     except Exception as exc:
         _log.warning("autofile_assistant skipped: %s", exc, exc_info=True)
         return None
@@ -159,24 +181,32 @@ ADD_SCHEMA = {
     "description": ("File a persistent todo/reminder that survives this session. Use it the moment a "
                     "commitment appears — a suggestion ('that should be fixed'), a date, or unfinished "
                     "work — not at the end of the turn. Lists are named buckets: pick or create the "
-                    "one the work belongs to (e.g. 'work', 'home'), never dump everything in one."),
+                    "one the work belongs to (e.g. 'work', 'home'), never dump everything in one. "
+                    "The full text is stored; put the whole task in text."),
     "parameters": {"type": "object", "properties": {
         "text": {"type": "string", "description": "What must happen, phrased as an action"},
         "due": {"type": "string", "description": (
             "Only for a date fixed by someone else — a deadline, appointment, signing or "
-            "document return — and set a few days ahead of it. Omit for open-ended tasks.")},
-        "list": {"type": "string", "description": "Target list name (e.g. work, home). Omit for this topic's current list."},
+            "document return — and set a few days ahead of it. Natural language "
+            "('tomorrow 9am', 'in 2h', '2026-12-24'). Omit for open-ended tasks.")},
+        "list": {"type": "string", "description": (
+            "Target list name (e.g. work, home); creates the list if it does not exist. "
+            "Omit for this topic's current list.")},
     }, "required": ["text"]},
 }
 
 UPDATE_SCHEMA = {
     "name": "todo_update",
-    "description": ("Change a persistent todo: mark done/start/undo, remove, reschedule (snooze), or "
-                    "move it to another list. Mark done the same turn the work finishes."),
+    "description": ("Change a persistent todo by id: done, start (in progress), undo (reopen), "
+                    "rm (delete), snooze (set/move the reminder), move (to another list), "
+                    "note (append a note). Mark done the same turn the work finishes."),
     "parameters": {"type": "object", "properties": {
-        "id": {"type": "integer", "description": "Item id from the [todo] line"},
-        "action": {"type": "string", "enum": ["done", "start", "undo", "rm", "snooze", "move"]},
-        "when": {"type": "string", "description": "For snooze: a time. For move: the target list name."},
+        "id": {"type": "integer", "description": "Item id from the [todo] line or /todo"},
+        "action": {"type": "string",
+                   "enum": ["done", "start", "undo", "rm", "snooze", "move", "note"]},
+        "when": {"type": "string", "description": (
+            "snooze: natural-language time ('tomorrow 9am', 'in 2h', 'friday'). "
+            "move: target list name. note: note text. Not used by done/start/undo/rm.")},
     }, "required": ["id", "action"]},
 }
 
@@ -217,8 +247,10 @@ def _todo_update(args: dict | None = None, id: int = 0, action: str = "", when: 
 def register(ctx):
     ctx.register_command(
         "todo", todo_command,
-        description="Global + per-topic todo list (add, ls, done, rm, scopes, due)",
-        args_hint="[add <text> [--due <when>]|ls|all|due|done <id>|snooze <id> <when>|rm <id>|help]",
+        description="Global + per-topic todo list (add, ls, lists, done, rm, move, snooze, config)",
+        args_hint=("[add <text> [--to <list>] [--due <when>]|ls [--to <list>]|all|lists|"
+                   "list <name>|done <id>|start <id>|undo <id>|rm <id>|mv <id> <list>|"
+                   "snooze <id> <when>|edit <id> <text>|note <id> <text>|due|help]"),
     )
     ctx.register_hook("pre_llm_call", inject_context)
     ctx.register_hook("pre_llm_call", autofile_user)

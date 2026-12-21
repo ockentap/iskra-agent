@@ -23,7 +23,8 @@ from datetime import datetime, timedelta, timezone, UTC
 from pathlib import Path
 
 VERSION = 1
-MAX_TEXT = 400
+# Safety ceiling only — items are stored in full; display clips (see _clip).
+MAX_TEXT = 20000
 MAX_RENDER = 25
 OPEN_STATUSES = ("pending", "in_progress")
 MARKERS = {"pending": "[ ]", "in_progress": "[>]", "done": "[x]", "cancelled": "[-]"}
@@ -537,10 +538,11 @@ def render_list(items: list[dict], data: dict, view: str, title: str | None = No
     if show_scope is None:
         show_scope = False
     for item in items[:MAX_RENDER]:
-        bits = [f"#{item['id']}", MARKERS.get(item.get('status'), '[ ]'), _clip(item.get("text", ""))]
+        marker = MARKERS.get(item.get('status'), '[ ]')
+        status = item.get("status") or "pending"
+        owner = list_title(data, item.get("list") or GLOBAL)
+        line = f"#{item['id']} {marker} {status} · {owner} · {item.get('text', '')}"
         tail = []
-        if show_scope:
-            tail.append(list_title(data, item.get("list") or GLOBAL))
         if item.get("status") == "done" and item.get("done_at"):
             tail.append(f"done {age(item['done_at'])} ago")
         elif item.get("created"):
@@ -551,7 +553,6 @@ def render_list(items: list[dict], data: dict, view: str, title: str | None = No
             tail.append("note")
         if item.get("due_at") and item.get("status") in OPEN_STATUSES:
             tail.append(f"⏰ {fmt_due(item['due_at'])}")
-        line = " ".join(bits)
         if tail:
             line += " · " + " · ".join(tail)
         lines.append(line)
@@ -726,9 +727,22 @@ def run(args: str = "", scope: str | None = None, scope_label_override: str | No
             if not open_items:
                 if all_flag:
                     return "no open items anywhere"
-                return f"no open items in '{list_title(data, view)}'"
+                out = f"no open items in '{list_title(data, view)}'"
+                if not to_list and not global_flag:
+                    others = [(s, its) for s, its in scope_open_items(data, scope, cur_slug) if s != cur_slug]
+                    if others:
+                        out += "\n" + " · ".join(f"{list_title(data, s)} ({len(its)} open)"
+                                                  for s, its in others) + " — /todo all"
+                return out
             title = None if not all_flag else "📋 Todo — every list"
-            return render_list(open_items, data, view, title=title, show_scope=all_flag)
+            out = render_list(open_items, data, view, title=title, show_scope=all_flag)
+            if not all_flag and not to_list and not global_flag:
+                others = [(s, its) for s, its in scope_open_items(data, scope, cur_slug) if s != cur_slug]
+                if others:
+                    out += ("\n· this topic also has open items in: "
+                            + " · ".join(f"{list_title(data, s)} ({len(its)})" for s, its in others)
+                            + " — /todo all")
+            return out
 
         if verb in ("done", "d", "start", "s", "undo", "u", "rm", "del", "remove"):
             ids = [i for i in (_norm_id(t) for t in rest) if i]
@@ -877,21 +891,47 @@ def run(args: str = "", scope: str | None = None, scope_label_override: str | No
 # --- config --------------------------------------------------------------------
 
 
-DEFAULT_CONFIG = {"inject": True, "autofile": True, "footer": False, "rules": True}
+DEFAULT_CONFIG = {"inject": True, "autofile": False, "footer": False, "rules": True}
+
+_TRUE_WORDS = {"1", "true", "yes", "on", "enabled"}
+_FALSE_WORDS = {"0", "false", "no", "off", "disabled", ""}
+
+
+def _as_bool(value, default: bool = False) -> bool:
+    """Store booleans coherently: "false"/"off"/0 are false, not truthy strings."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return bool(value)
+    if isinstance(value, str):
+        word = value.strip().lower()
+        if word in _TRUE_WORDS:
+            return True
+        if word in _FALSE_WORDS:
+            return False
+    return default
 
 
 def load_config() -> dict:
+    """Read todos/config.json fresh on every call.
+
+    Missing or unreadable config falls back to safe defaults — autofile OFF, so
+    a broken config can never silently switch the auto-filer back on.
+    """
     path = config_path()
+    cfg = dict(DEFAULT_CONFIG)
     try:
         with path.open("r", encoding="utf-8") as fh:
-            cfg = json.load(fh)
-        if isinstance(cfg, dict):
-            merged = dict(DEFAULT_CONFIG)
-            merged.update({k: v for k, v in cfg.items() if k in DEFAULT_CONFIG})
-            return merged
-    except (FileNotFoundError, json.JSONDecodeError, OSError):
+            raw = json.load(fh)
+        if isinstance(raw, dict):
+            for key, default in DEFAULT_CONFIG.items():
+                if key in raw:
+                    cfg[key] = _as_bool(raw[key], default)
+    except FileNotFoundError:
         pass
-    return dict(DEFAULT_CONFIG)
+    except (json.JSONDecodeError, OSError, ValueError, TypeError):
+        pass
+    return cfg
 
 
 def save_config(cfg: dict) -> None:
@@ -911,6 +951,30 @@ def open_items(list_slug: str | None = None, limit: int | None = None) -> list[d
     items = [i for i in visible(data["items"], list_slug) if i.get("status") in OPEN_STATUSES]
     items = _sort(items)
     return items[:limit] if limit else items
+
+
+def scope_open_items(data: dict, scope: str, cur_slug: str) -> list[tuple[str, list[dict]]]:
+    """Open items that belong to this topic, grouped by list.
+
+    A topic owns its current list, every list whose scope is the same topic,
+    every item filed under this scope, and the global list. The current list
+    comes first, then the other lists alphabetically, global last.
+    """
+    lists = data.get("lists") or {}
+    owned = {slug for slug, entry in lists.items()
+             if entry.get("scope") == scope or slug == cur_slug}
+    buckets: dict[str, list[dict]] = {}
+    for item in data.get("items") or []:
+        if item.get("status") not in OPEN_STATUSES:
+            continue
+        slug = item.get("list") or GLOBAL
+        if slug in owned or slug == GLOBAL or item.get("scope") == scope:
+            buckets.setdefault(slug, []).append(item)
+    order = ([cur_slug] if cur_slug in buckets else [])
+    order += sorted(s for s in buckets if s != cur_slug and s != GLOBAL)
+    if GLOBAL in buckets and GLOBAL != cur_slug:
+        order.append(GLOBAL)
+    return [(slug, _sort(buckets[slug])) for slug in order]
 
 
 # --- programmatic API (hooks, tools, dispatcher) -------------------------------
@@ -1021,6 +1085,11 @@ def update_item(item_id: int, action: str, when: str | None = None) -> str:
             item["list"] = dest
             item["updated"] = now_iso()
             return f"moved #{item_id} → {list_title(data, dest)}"
+        elif action == "note":
+            note = (when or "").strip()
+            if not note:
+                return "note text is required"
+            item["note"] = (item.get("note", "") + " | " + note).strip(" |")[:MAX_TEXT]
         else:
             return f"unknown action {action!r}"
         item["updated"] = now_iso()
