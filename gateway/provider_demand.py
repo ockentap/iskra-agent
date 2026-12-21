@@ -18,13 +18,20 @@ Schedules (verified against the provider docs, 2026-12-19):
 * StepFun Step Plan — the same UTC+8 peak window for Step 5 (``step-5`` /
   ``step-5-preview``, 2x credits); other models are not peak-priced
   (https://platform.stepfun.ai/docs/en/step-plan/overview).
+* OpenCode Go — the three DeepSeek entries (``deepseek-v4.1-flash``,
+  ``deepseek-v4.1-flash-fast``, ``deepseek-v4-pro``) carry a 2x multiplier for weekday
+  UTC 01:00-04:00 and 06:00-10:00 (the models endpoint's own conditions, no holiday
+  carve-out): https://opencode.ai/zen/go/v1/models
 
-A lane with no published window renders nothing and the footer field disappears.
+A lane with no published window renders nothing and the footer field disappears.  The
+footer message itself ticks: ``gateway/footer_ticker.py`` re-renders it in place until the
+window boundary passes.
 """
 
 from __future__ import annotations
 
 import logging
+import math
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from typing import Optional
@@ -89,6 +96,14 @@ _CN_PEAK = _Schedule(
     holidays=_CN_HOLIDAYS,
 )
 
+# OpenCode Go: the models endpoint (https://opencode.ai/zen/go/v1/models, checked 2026-12-21)
+# carries a 2x multiplier during the same weekday UTC 01:00-04:00 and 06:00-10:00 windows on
+# DeepSeek entries only; the conditions have no holiday carve-out, so none is applied here.
+_OPENCODE_GO_PEAK = _Schedule(
+    0,
+    (_Window(_MON_FRI, 1 * 60, 4 * 60), _Window(_MON_FRI, 6 * 60, 10 * 60)),
+)
+
 # provider slug -> {model (lowercase, vendor prefix dropped): schedule}; "*" is the lane's
 # default, absent when only one model on the lane carries the published window.
 _SCHEDULES: dict[str, dict[str, _Schedule]] = {
@@ -99,6 +114,12 @@ _SCHEDULES: dict[str, dict[str, _Schedule]] = {
     "qwen": {"*": _CN_PEAK},
     # Step Plan peak-hour deduction: Step 5 (Preview included) only.
     "stepfun-step-plan": {"step-5": _CN_PEAK, "step-5-preview": _CN_PEAK},
+    # OpenCode Go 2x peak multiplier: the three DeepSeek entries only.
+    "opencode-go": {
+        "deepseek-v4.1-flash": _OPENCODE_GO_PEAK,
+        "deepseek-v4.1-flash-fast": _OPENCODE_GO_PEAK,
+        "deepseek-v4-pro": _OPENCODE_GO_PEAK,
+    },
 }
 
 
@@ -150,10 +171,16 @@ def _peak_intervals(schedule: _Schedule, now: datetime) -> list[tuple[datetime, 
     return out
 
 
-def _hours_left(now: datetime, when: datetime) -> int:
-    """Whole hours to the boundary, rounded to nearest, never below 1 while time remains."""
-    minutes = (when - now).total_seconds() / 60.0
-    return max(1, int(minutes / 60.0 + 0.5))
+def _time_left_text(now: datetime, when: datetime) -> str:
+    """Remaining time to the boundary at minute resolution (minutes round up, never 0 while time
+    remains): ``39H``, ``39H 08M``, ``45M``."""
+    minutes = max(1, math.ceil((when - now).total_seconds() / 60.0))
+    hours, mins = divmod(minutes, 60)
+    if hours and mins:
+        return f"{hours}H {mins:02d}M"
+    if hours:
+        return f"{hours}H"
+    return f"{mins}M"
 
 
 def demand_state(provider: Optional[str], model: Optional[str] = None,
@@ -177,7 +204,7 @@ def demand_state(provider: Optional[str], model: Optional[str] = None,
 def demand_text(provider: Optional[str], model: Optional[str] = None,
                 base_url: Optional[str] = None,
                 now: Optional[datetime] = None) -> str:
-    """``LD(39H)`` / ``HD(2H)`` — low/high demand and hours left in the window, or ``\"\"``."""
+    """``LD(39H)`` / ``HD(2H 15M)`` — low/high demand and time left in the window, or ``\"\"``."""
     if now is None:
         now = datetime.now(UTC)
     elif now.tzinfo is None:
@@ -190,4 +217,4 @@ def demand_text(provider: Optional[str], model: Optional[str] = None,
     label = "HD" if is_peak else "LD"
     if boundary is None:
         return label
-    return f"{label}({_hours_left(now, boundary)}H)"
+    return f"{label}({_time_left_text(now, boundary)})"

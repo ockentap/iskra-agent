@@ -282,10 +282,12 @@ class GatewayTurnPersistenceMixin:
         if finite_turn_required() is True or not automatic_notices_allowed(source):
             return ""
         try:
-            from gateway.runtime_footer import build_footer_line as _bfl
-            return _bfl(
-                user_config=_load_gateway_config(),
-                platform_key=_platform_config_key(source.platform), model=agent_result.get("model"),
+            from gateway.runtime_footer import build_footer_line as _bfl, resolve_footer_config
+            _footer_cfg = _load_gateway_config()
+            _footer_platform = _platform_config_key(source.platform)
+            _footer_kwargs: dict[str, Any] = dict(
+                user_config=_footer_cfg,
+                platform_key=_footer_platform, model=agent_result.get("model"),
                 context_tokens=agent_result.get("last_prompt_tokens", 0) or 0,
                 context_length=agent_result.get("context_length") or None,
                 cwd=_terminal_scope_cwd(""), turn_seconds=_turn_seconds,
@@ -294,6 +296,16 @@ class GatewayTurnPersistenceMixin:
                 provider=agent_result.get("provider"),
                 base_url=agent_result.get("base_url"),
             )
+            _footer_line = _bfl(**_footer_kwargs)
+            if _footer_line:
+                # Render inputs for gateway.footer_ticker: the footer message re-renders from
+                # these so its demand clock (LD/HD + time left) ticks in place.
+                _footer_kwargs.pop("user_config", None)
+                _footer_kwargs.pop("platform_key", None)
+                _footer_kwargs["fields"] = list(
+                    resolve_footer_config(_footer_cfg, _footer_platform).get("fields") or ())
+                agent_result["_footer_render"] = _footer_kwargs
+            return _footer_line
         except Exception as _footer_err:
             logger.debug("runtime_footer build failed: %s", _footer_err)
             return ""
@@ -835,7 +847,14 @@ class GatewayTurnPersistenceMixin:
             # Streaming delivered the body, but the footer was held back (`not already_sent` gate).
             if _footer_line and adapter and not _intentional_silence and not _footer_captioned:
                 try:
-                    await adapter.send(source.chat_id, _footer_line, metadata=self._event_thread_metadata(event, source))
+                    _footer_metadata = self._event_thread_metadata(event, source)
+                    _footer_sent = await adapter.send(source.chat_id, _footer_line, metadata=_footer_metadata)
+                    if callable(getattr(adapter, "edit_message", None)):
+                        from gateway import footer_ticker
+                        footer_ticker.start(
+                            adapter, source.chat_id, getattr(_footer_sent, "message_id", None),
+                            agent_result.get("_footer_render"), metadata=_footer_metadata,
+                        )
                 except Exception as _e:
                     logger.debug("trailing footer send failed: %s", _e)
             # Return None so the body isn't sent twice; stash the delivered text on the event for the
