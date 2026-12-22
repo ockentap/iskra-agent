@@ -32,7 +32,7 @@ On a gateway platform (Telegram, ...) the answer is its own turn: the reply must
 be the answer text only. ``post_llm_call`` then injects a short follow-up turn
 into the same session (``PluginContext.inject_message``) that calls ``clarify``
 with the question "Should I just plan it, or plan then execute?" and choices
-["Plan it", "Plan then execute"], so the answer arrives first and the button card
+["Plan it", "Plan then execute", "Nothing"], so the answer arrives first and the button card
 after it. That follow-up turn is not a question turn, so "Plan then execute" can
 write. On a non-gateway platform (CLI/TUI) the context keeps the inline flow: the
 model calls ``clarify`` at the end of the answer, and a ``post_tool_call`` hook on
@@ -161,17 +161,18 @@ DEFAULTS: dict = {
         "send/state-changing tools are refused). When the answer is done, end by asking "
         "whether to plan the feature or plan then execute: call clarify with question "
         "\"Should I just plan it, or plan then execute?\" and choices "
-        "[\"Plan it\", \"Plan then execute\"]. If they pick 'Plan it', give a concise plan "
-        "and stop; if 'Plan then execute', plan and carry it out — the guard lifts once the "
-        "clarify answer arrives."
+        "[\"Plan it\", \"Plan then execute\", \"Nothing\"]. If they pick 'Plan it', give a "
+        "concise plan and stop; if 'Plan then execute', plan and carry it out — the guard "
+        "lifts once the clarify answer arrives; if 'Nothing', do nothing and stop."
     ),
     "followup_text": (
         "[question-gate] Your answer to the user's '?' message has been delivered. Now ask "
         "the follow-up with the clarify tool — ONE call, nothing else: question "
         "\"Should I just plan it, or plan then execute?\" with choices "
-        "[\"Plan it\", \"Plan then execute\"]. Do not repeat the answer and call no other "
-        "tool. If the user picks 'Plan it', give a concise plan and stop; if 'Plan then "
-        "execute', plan and carry it out."
+        "[\"Plan it\", \"Plan then execute\", \"Nothing\"]. Do not repeat the answer and "
+        "call no other tool. If the user picks 'Plan it', give a concise plan and stop; if "
+        "'Plan then execute', plan and carry it out; if 'Nothing', do nothing — no plan, no "
+        "execution, just acknowledge in one line."
     ),
 }
 

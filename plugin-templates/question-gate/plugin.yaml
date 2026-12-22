@@ -1,6 +1,6 @@
 name: question-gate
-version: 1.4.0
-description: "Answer-only turns: a feature/change question ending with '?' answers fast with a tool budget, blocks writes, then sends a follow-up clarify with plan / plan+execute buttons; genuine questions pass through."
+version: 1.4.1
+description: "Answer-only turns: a feature/change question ending with '?' answers fast with a tool budget, blocks writes, then sends a follow-up clarify with plan / plan+execute / nothing buttons; genuine questions pass through."
 author: ockentap
 requires_iskra: ">=0.23.0"
 provides_hooks:
