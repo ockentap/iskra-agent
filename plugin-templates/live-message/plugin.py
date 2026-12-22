@@ -52,8 +52,9 @@ SCHEMA = {
         "foreground yourself. Pass `on_finish` (what to do when it ends, e.g. 'check which torrents are dead "
         "and ask the user whether to move the completed ones or remove the dead ones') and this conversation "
         "WAKES ITSELF with a new turn when the live message ends (stop_when matched, countdown over, tick cap, "
-        "error). `check_every` ('20m') wakes you periodically while it is still running for a progress "
-        "check-in. For a wait/sleep use `countdown` ('90s', '5m') instead of sleep — the plugin draws the "
+        "error). For downloads/torrents wake ONCE on completion (`stop_when`) — do NOT add a `check_every` "
+        "polling loop; if a stall guard is needed, count out ETA+buffer with `max_ticks` for a single "
+        "deadline check. For a wait/sleep use `countdown` ('90s', '5m') instead of sleep — the plugin draws the "
         "progress bar + time left itself and wakes you when it ends. `stop_when` is a shell test (exit 0 = "
         "done) that ends it and edits `final_text` (or the last text); `max_ticks` caps refreshes. "
         "action=update edits now (id + text; no command needed); finish stops without a wake (optional final "
@@ -100,13 +101,14 @@ SCHEMA = {
             "check_every": {
                 "type": "string",
                 "description": (
-                    "Optional progress check-in interval ('20m'): while the live message is still running, "
-                    "the conversation wakes itself with a new turn every this long to look at progress."
+                    "Optional progress check-in interval ('20m') that wakes the conversation while running. "
+                    "Do NOT set it on downloads/torrents — arm stop_when on completion (plus a max_ticks "
+                    "deadline) instead; periodic check-in wakes burn tokens."
                 ),
             },
             "max_ticks": {
                 "type": "integer",
-                "description": "Stop after this many refreshes (default 300, 0 = no cap)",
+                "description": "Stop after this many refreshes (default 300; 0 also uses 300)",
             },
             "timeout": {
                 "type": "integer",
@@ -800,8 +802,9 @@ RULE_TEXT = (
     "encodes, polls, retry waits, sleeps/countdowns (≥10s), queues — gets ONE live_message: never a "
     "blocking foreground wait, never progress snapshots as text. action=create returns at once: call it, "
     "END YOUR TURN, and the message keeps itself updated in the background. Always pass on_finish (what "
-    "to do when it ends) so this conversation wakes itself with a new turn; add check_every ('20m') when "
-    "you want a progress check-in while other work continues. For a wait: "
+    "to do when it ends) so this conversation wakes itself with a new turn. Wake ONCE on completion "
+    "(stop_when); never add check_every polling to downloads/torrents — if a stall guard is needed, "
+    "size max_ticks to ETA+buffer for one deadline check. For a wait: "
     "live_message(action='create', text='Waiting …', countdown='90s', on_finish='…') — not sleep 90."
 )
 
