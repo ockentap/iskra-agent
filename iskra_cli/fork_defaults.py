@@ -54,6 +54,7 @@ ENTRY_SETTINGS: dict[str, tuple[tuple[str, str], ...]] = {
 BUNDLED_DEFAULTS: tuple[str, ...] = (
     "cron-hardening",
     "watch-for",
+    "work-loop",
 )
 
 

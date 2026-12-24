@@ -63,6 +63,7 @@ The repo ships these bundled plugins under `plugins/`. All are opt-in — enable
 | `iskra-achievements` | dashboard tab | Steam-style collectible badges generated from your real Iskra session history |
 | `kanban/dashboard` | dashboard tab | Kanban board UI for the multi-agent dispatcher — tasks, comments, fan-out, board switching. See [Kanban Multi-Agent](./kanban.md). |
 | `watch-for` | tool + hook + slash command | Wake the conversation itself when a hand-off to the user is done — the agent arms a shell check and a ticker wakes the same session when it passes |
+| `work-loop` | hooks + slash command | Keep open work moving: a work contract every turn plus a turn-end guard that arms one hidden self-wake when a reply leaves work open with no armed wake |
 
 Memory providers (`plugins/memory/*`) and context engines (`plugins/context_engine/*`) are listed separately on [Memory Providers](./memory-providers.md) — they're managed through `iskra memory` and `iskra plugins` respectively. The full per-plugin detail for the two long-running hooks-based plugins follows.
 
@@ -79,6 +80,19 @@ Wakes the conversation itself when the user's side of a hand-off is done — the
 - Bundled plugins are trusted for gateway injection; a third-party plugin needs `plugins.entries.<id>.allow_gateway_injection: true`.
 
 **Enabling:** `iskra plugins enable watch-for` (a fork default — enabled on fresh homes).
+
+### work-loop
+
+Keeps an agent from starting a task, hitting a snag, then sitting on it — the turn-end guard acts like a person who notices work is still open.
+
+**How it works:**
+
+- A `pre_llm_call` hook injects the work contract: every turn ends DONE, ARMED (`live_message` / `watch_for` / cron will wake you), HANDOFF (one concrete question for the user, with what you tried), or WORKING. On a snag, try 2–3 different routes before handing off (`plugins.entries.work-loop.settings.rule`).
+- A zero-token `post_llm_call` hook checks each final reply. When it leaves work open — a promise/next step, an in-progress todo in this conversation, or a reply that stopped on a snag — and no `live_message`, `watch_for`, or soon cron wake is armed here, it arms **one** hidden self-wake ~45 s later. The wake carries a person-like self-check: continue with the next concrete step, close the task, or hand off with one clear ask.
+- Wakes are capped (`max_auto`, default 2) and back off: a wake turn that used tools and still has open work re-arms fast; a stalled one waits 15 min. A user message cancels the pending record.
+- `/workloop [list | close <id>]` shows or closes this conversation's records. State lives at `$ISKRA_HOME/work-loop/loops.json` (ticker lease `ticker.lock`). Gateway failures stay on their own retry path — this guard never keys on user phrases or polls on a timer.
+
+**Enabling:** `iskra plugins enable work-loop` (a fork default — enabled on fresh homes).
 
 ### disk-cleanup
 

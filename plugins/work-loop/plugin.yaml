@@ -1,0 +1,32 @@
+name: work-loop
+version: 0.1.0
+description: "Keeps open work moving across turns: an always-on work contract plus a turn-end guard that arms one hidden self-wake when a reply leaves a task open with no live_message/watch_for/cron wake. The check is zero-token Python; the single wake carries a person-like self-check (continue, close, or hand off) and backs off instead of polling. /workloop lists or closes records."
+author: ockentap
+requires_iskra: ">=0.23.0"
+hooks:
+  - pre_llm_call
+  - post_llm_call
+provides_hooks:
+  - pre_llm_call
+  - post_llm_call
+commands:
+  - name: workloop
+    description: "Show or close this conversation's open work-loop records"
+    args_hint: "[list | close <id>]"
+config_schema:
+  rule:
+    type: bool
+    default: true
+    description: "Inject the standing work contract each turn."
+  auto:
+    type: bool
+    default: true
+    description: "Turn-end guard: arm one hidden self-wake when a reply leaves work open with no armed wake."
+  snag:
+    type: bool
+    default: true
+    description: "Treat a reply that stops on a blocked/failed tool result as an open loop."
+  max_auto:
+    type: integer
+    default: 2
+    description: "Maximum auto-continue wakes per open loop before stopping."
