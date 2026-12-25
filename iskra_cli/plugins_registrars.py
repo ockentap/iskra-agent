@@ -90,6 +90,12 @@ _SCOPED_PROVIDER_REGISTRARS: tuple[tuple[str, str, str, str, str, str, dict[str,
      "``delegation.backend``. It decides each ``delegate_task`` task's route (model/provider or a Iskra "
      "profile) and may add per-task schema parameters; core keeps the subagent lifecycle.",
      {"normalize": "lower"}),
+    ("register_credential_pool_policy", "credential_pool_policy", "agent.credential_pool_policy",
+     "agent.credential_pool_policy:CredentialPoolPolicy", "credential pool policy",
+     "Register a :class:`agent.credential_pool_policy.CredentialPoolPolicy`; when several credentials of a"
+     " provider are available it may pick one (and warm its data before the pool lock is taken), or return"
+     " None to defer to the pool's configured strategy. Profile-scoped, removed on plugin unload.",
+     {"normalize": "lower"}),
 )
 
 _NAME_NORMALIZERS: dict[Optional[str], Optional[Callable[[str], str]]] = {

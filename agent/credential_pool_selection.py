@@ -322,21 +322,15 @@ class CredentialPoolSelectionMixin:
             if pair != (entry.access_token, entry.refresh_token):
                 self._replace_entry(entry, PooledCredential.from_dict(self.provider, row))
 
-    def _prewarm_usage(self) -> None:
-        """Refresh the usage snapshots a ``round_robin`` pick reads. Never raises; bounded wait on first sight."""
-        from agent.credential_pool import STRATEGY_ROUND_ROBIN
-        if self._strategy != STRATEGY_ROUND_ROBIN:
-            return
-        try:
-            from agent.credential_pool_usage import FIRST_FETCH_WAIT_S, prewarm
-            with self._lock:
-                keys = [str(entry.runtime_api_key or "") for entry in self._entries]
-            prewarm(self.provider, keys, wait_missing_s=FIRST_FETCH_WAIT_S)
-        except Exception:  # health: allow BLE001 -- usage data is an optimization, never a gate
-            logger.debug("%s pool: prewarming usage failed", self.provider, exc_info=True)
+    def _prepare_pool_policies(self) -> None:
+        """Let plugin-contributed selection policies warm their data outside the pool lock."""
+        from agent.credential_pool_policy import prepare_pool_policies
+        with self._lock:
+            entries = list(self._entries)
+        prepare_pool_policies(self.provider, self._strategy, entries)
 
     def select(self, *, model: Optional[str] = None, endpoint_url: Optional[str] = None) -> Optional[PooledCredential]:
-        self._prewarm_usage()
+        self._prepare_pool_policies()
         entry, pending_refresh = self._select_under_lock(model=model, endpoint_url=endpoint_url)
         if pending_refresh:
             self._refresh_pending_entries(pending_refresh)
@@ -456,19 +450,18 @@ class CredentialPoolSelectionMixin:
         return frozenset(), None
 
     def _strategy_pick(self, available: list[PooledCredential]) -> PooledCredential:
-        from agent.credential_pool import STRATEGY_LEAST_USED, STRATEGY_RANDOM, STRATEGY_ROUND_ROBIN
+        from agent.credential_pool import STRATEGY_LEAST_USED, STRATEGY_RANDOM
+        if len(available) > 1:
+            # A plugin policy (e.g. a daily lease driven by measured subscription usage) answers
+            # before the configured strategy; None defers to it.
+            from agent.credential_pool_policy import pick_with_pool_policies
+            picked = pick_with_pool_policies(self.provider, self._strategy, available)
+            if picked is not None:
+                return picked
         if self._strategy == STRATEGY_RANDOM:
             return random.choice(available)
         if self._strategy == STRATEGY_LEAST_USED and len(available) > 1:
             return min(available, key=lambda e: e.request_count)
-        if self._strategy == STRATEGY_ROUND_ROBIN and len(available) > 1:
-            # A subscription provider that meters each key reports its usage: rotate by measured
-            # allowance left, not request count, so pooled keys stay level and cap together. No
-            # data for every key (unsupported provider, failed fetch, stale) keeps the plain order.
-            from agent.credential_pool_usage import pick_best
-            best = pick_best(self.provider, available)
-            if best is not None:
-                return best
         return available[0]
 
     def _record_pick(self, entry: PooledCredential, available: list[PooledCredential], *, count: bool = True) -> PooledCredential:

@@ -978,6 +978,10 @@ class PluginContext(PluginCapabilityCtxMixin, PluginIdleTaskCtxMixin):
     def register_delegation_provider(self, provider):
         return register_scoped_provider(self, "register_delegation_provider", provider)
 
+    @scoped_provider_registrar
+    def register_credential_pool_policy(self, provider):
+        return register_scoped_provider(self, "register_credential_pool_policy", provider)
+
 
 # Every mutating entry point plugins reach through ``ctx`` during register(), mixins included.
 ignore_registrars_after_abandoned_load(PluginContext)
