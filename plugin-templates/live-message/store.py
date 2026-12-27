@@ -261,24 +261,301 @@ def fmt_remaining(seconds: float) -> str:
     return f"{secs}s"
 
 
-def render_bar(remaining: float, total: float, width: int = 16) -> str:
-    """A progress bar for a countdown: filled = elapsed, with percent and time left."""
-    total = max(float(total or 0), 0.001)
-    frac = max(0.0, min(1.0, 1.0 - float(remaining or 0) / total))
+# --- sizes, rates, progress bars --------------------------------------------------
+
+_BYTE_UNITS = {"b": 1.0, "k": 1024.0, "m": 1024.0 ** 2, "g": 1024.0 ** 3, "t": 1024.0 ** 4}
+_SIZE_TOKEN_RE = re.compile(r"^\s*(\d[\d,]*(?:\.\d+)?)\s*([a-z]*)\s*$", re.IGNORECASE)
+
+
+def _unit_bytes(unit: str) -> float:
+    """Bytes per unit: ''/B = 1, K/KB/KiB = 1024, M = 1024², G, T (binary units)."""
+    u = (unit or "").strip().lower()
+    return _BYTE_UNITS.get(u[:1], 1.0)
+
+
+def _to_bytes(number: str, unit: str) -> Optional[float]:
+    try:
+        value = float(str(number).replace(",", ""))
+    except (TypeError, ValueError):
+        return None
+    u = (unit or "").strip().lower()
+    if u and u[0] not in _BYTE_UNITS:
+        return None
+    return value * _unit_bytes(u)
+
+
+def parse_size(value: Any) -> Optional[float]:
+    """Bytes from 734003200, '690M', '690 MB', '1.4GiB'. None when it is not a size."""
+    if value in (None, "") or isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value) if value > 0 else None
+    match = _SIZE_TOKEN_RE.match(str(value))
+    if not match:
+        return None
+    bytes_ = _to_bytes(match.group(1), match.group(2))
+    return bytes_ if bytes_ and bytes_ > 0 else None
+
+
+def fmt_size(nbytes: Optional[float]) -> str:
+    """Human size: 537M, 690M, 1.4G, 512B (binary units)."""
+    n = float(nbytes or 0.0)
+    if n < 1024:
+        return f"{round(n)}B"
+    for unit in ("K", "M", "G", "T"):
+        n /= 1024.0
+        if n < 1024 or unit == "T":
+            if n >= 100:
+                return f"{n:.0f}{unit}"
+            return f"{n:.1f}".rstrip("0").rstrip(".") + unit
+    return f"{n:.1f}T"
+
+
+def fmt_rate(bytes_per_s: Optional[float]) -> str:
+    """Human transfer speed: 12.3MB/s, 512B/s ('' when unknown)."""
+    if not bytes_per_s or bytes_per_s <= 0:
+        return ""
+    text = fmt_size(bytes_per_s)
+    return f"{text}/s" if text.endswith("B") else f"{text}B/s"
+
+
+def _bar(frac: float, width: int = 16) -> str:
+    frac = max(0.0, min(1.0, float(frac or 0.0)))
     filled = round(frac * width)
     if frac > 0 and filled == 0:
         filled = 1
-    bar = "\u2588" * filled + "\u2591" * (width - filled)
-    pct = round(frac * 100)
-    return f"{bar} {pct}% \u00b7 {fmt_remaining(remaining)} left"
+    return "\u2588" * filled + "\u2591" * (width - filled)
+
+
+def progress_line(
+    *,
+    percent: Optional[float] = None,
+    done: Optional[float] = None,
+    total: Optional[float] = None,
+    rate: Optional[float] = None,
+    eta: Optional[float] = None,
+    width: int = 16,
+) -> str:
+    """The bottom progress line: '████████░░░░░░░░ 76% · 537M/690M · 12.3MB/s · 14s left'.
+
+    Only what is known shows (percent/bar, done/total, speed, time left); empty when nothing is.
+    """
+    parts: list[str] = []
+    if percent is not None:
+        pct = max(0.0, min(100.0, float(percent)))
+        parts.append(f"{_bar(pct / 100.0, width)} {pct:.0f}%")
+    if done is not None and total:
+        parts.append(f"{fmt_size(done)}/{fmt_size(total)}")
+    elif done is not None:
+        parts.append(fmt_size(done))
+    elif total is not None:
+        parts.append(fmt_size(total))
+    speed = fmt_rate(rate)
+    if speed:
+        parts.append(speed)
+    if eta is not None and eta >= 0:
+        parts.append(f"{fmt_remaining(eta)} left")
+    return " \u00b7 ".join(parts)
+
+
+def render_bar(remaining: float, total: float, width: int = 16) -> str:
+    """A countdown bar: filled = elapsed, with percent and time left."""
+    total = max(float(total or 0), 0.001)
+    frac = max(0.0, min(1.0, 1.0 - float(remaining or 0) / total))
+    return progress_line(percent=frac * 100.0, eta=max(0.0, float(remaining or 0)), width=width)
+
+
+def with_bar(body: str, bar: str) -> str:
+    """*body* with the progress line pinned to the BOTTOM (so the bar is always in view)."""
+    body = (body or "").strip()
+    if not bar:
+        return body
+    return f"{body}\n{bar}" if body else bar
 
 
 def countdown_view(template: str, bar: str) -> str:
-    """Message text for a countdown tick: {output} takes the bar, else the bar goes on a new line."""
-    template = template or ""
-    if PLACEHOLDER in template:
-        return template.replace(PLACEHOLDER, bar).strip()
-    return (template + "\n" + bar).strip() if template else bar
+    """Message text for a countdown tick: the template, then the bar at the bottom."""
+    body = (template or "").replace(PLACEHOLDER, "").strip()
+    return with_bar(body, bar)
+
+
+# --- progress tokens in a command's output -----------------------------------------
+
+_M_UNIT = r"(?:bytes|[kmgt]i?b|[kmgt]b?)"
+_NUM = r"\d[\d,]*(?:\.\d+)?"
+_PCT_ANY_RE = re.compile(r"(\d{1,3}(?:\.\d+)?)\s?%")
+_PAIR_RE = re.compile(rf"({_NUM})\s*({_M_UNIT})?\s*(?:/|\bof\b)\s*({_NUM})\s*({_M_UNIT})\b", re.IGNORECASE)
+_RATE_RE = re.compile(rf"({_NUM})\s*({_M_UNIT})\s*/\s*s\b", re.IGNORECASE)
+_DL_RE = re.compile(rf"\b(?:DL|UL|speed)\s*[:=]\s*({_NUM})\s*({_M_UNIT})\b", re.IGNORECASE)
+_SIZE_ANY_RE = re.compile(rf"(?<![\w.])({_NUM})\s*({_M_UNIT})\b", re.IGNORECASE)
+_ETA_RE = re.compile(
+    r"\beta\b\s*:?\s*(\d+:\d{2}(?::\d{2})?|\d+(?:\.\d+)?\s*[a-z]+(?:\s*\d+\s*[a-z]+)?)", re.IGNORECASE
+)
+_LEFT_RE = re.compile(
+    r"(\d+:\d{2}(?::\d{2})?|\d+(?:\.\d+)?\s*[a-z]+(?:\s*\d+\s*[a-z]+)?)\s*(?:left|remaining)\b", re.IGNORECASE
+)
+_CLOCK_RE = re.compile(r"(\d+):([0-5]\d)(?::([0-5]\d))?")
+_BARE_CLOCK_RE = re.compile(r"(?<![\d:])(\d{1,3}:[0-5]\d(?::[0-5]\d)?)(?![\d:])")
+
+
+def _to_seconds(token: str) -> Optional[float]:
+    """Seconds from '0:00:56', '12:30', '2m45s', '45s', '1.5 h'."""
+    text = (token or "").strip().strip("[]()")
+    if not text:
+        return None
+    match = _CLOCK_RE.fullmatch(text)
+    if match:
+        head, mid, tail = match.group(1), match.group(2), match.group(3)
+        if tail is not None:
+            return float(head) * 3600 + float(mid) * 60 + float(tail)
+        return float(head) * 60 + float(mid)
+    try:
+        return parse_duration(re.sub(r"\s+", "", text))
+    except ValueError:
+        return None
+
+
+def _standalone_size(text: str, skip: list[tuple[int, int]]) -> Optional[float]:
+    """The last bare size token ('690M', '512 MB') outside *skip* spans — the 'done' size."""
+    found: Optional[float] = None
+    for match in _SIZE_ANY_RE.finditer(text):
+        if any(a <= match.start() < b for a, b in skip):
+            continue
+        unit = match.group(2)
+        if len(unit) == 1 and not match.group(0).startswith(match.group(1) + unit):
+            continue  # "5 m" / "690 M": a bare letter after a space is not a byte size
+        value = _to_bytes(match.group(1), unit)
+        if value is not None:
+            found = value
+    return found
+
+
+def parse_metrics(text: str) -> dict:
+    """Progress numbers found anywhere in a monitor command's output.
+
+    Recognises the shapes download/build tools print: '45%', '537M/690M', '1.2/2.4 MB',
+    '12.3MB/s', 'DL:4.1MiB', 'ETA 2m45s', 'ETA: 0:01:23', '17s left', a bare '690M'.
+    Returns only the keys found: percent (0-100), done, total (bytes), rate (bytes/s), eta (s).
+    """
+    text = str(text or "")
+    metrics: dict[str, float] = {}
+    if not text.strip():
+        return metrics
+    spans: list[tuple[int, int]] = []
+
+    pairs = list(_PAIR_RE.finditer(text))
+    if pairs:
+        match = pairs[-1]
+        total = _to_bytes(match.group(3), match.group(4))
+        done = _to_bytes(match.group(1), match.group(2) or match.group(4))
+        if total:
+            metrics["total"] = total
+        if done is not None:
+            metrics["done"] = done
+        spans.extend((p.start(), p.end()) for p in pairs)
+
+    percents = _PCT_ANY_RE.findall(text)
+    if percents:
+        metrics["percent"] = max(0.0, min(100.0, float(percents[-1])))
+
+    rate_matches = list(_RATE_RE.finditer(text)) + list(_DL_RE.finditer(text))
+    if rate_matches:
+        last = max(rate_matches, key=lambda m: m.end())
+        rate = _to_bytes(last.group(1), last.group(2))
+        if rate:
+            metrics["rate"] = rate
+        spans.extend((m.start(), m.end()) for m in rate_matches)
+
+    if "done" not in metrics:
+        done = _standalone_size(text, spans)
+        if done is not None:
+            metrics["done"] = done
+
+    eta_matches = list(_ETA_RE.finditer(text)) or list(_LEFT_RE.finditer(text))
+    if eta_matches:
+        seconds = _to_seconds(eta_matches[-1].group(1))
+        if seconds is not None:
+            metrics["eta"] = max(0.0, seconds)
+    elif "rate" in metrics:
+        # wget / rsync style: the rate is followed by a bare clock ('… 12.3MB/s 0:00:56')
+        from_rate = max(m.end() for m in rate_matches)
+        clock = _BARE_CLOCK_RE.search(text, from_rate, from_rate + 40)
+        if clock:
+            seconds = _to_seconds(clock.group(1))
+            if seconds is not None:
+                metrics["eta"] = seconds
+    return metrics
+
+
+# --- watched-file progress -------------------------------------------------------
+
+
+def path_bytes(path: str) -> Optional[int]:
+    """Bytes of a file, or the summed size of a directory tree; None if missing."""
+    if not path:
+        return None
+    try:
+        p = Path(os.path.expanduser(path))
+        if p.is_file():
+            return p.stat().st_size
+        if p.is_dir():
+            total = 0
+            for root, _dirs, files in os.walk(p):
+                for name in files:
+                    try:
+                        total += os.lstat(os.path.join(root, name)).st_size
+                    except OSError:
+                        continue
+            return total
+    except OSError:
+        return None
+    return None
+
+
+def _measure_file(rec: dict, now: float, fields: dict) -> tuple[Optional[int], Optional[float]]:
+    """(bytes done, smoothed bytes/s) of rec['file']; the rate is measured across ticks."""
+    done = path_bytes(str(rec.get("file") or ""))
+    if done is None:
+        return None, None
+    rate = rec.get("sample_rate")
+    prev_bytes, prev_at = rec.get("sample_bytes"), rec.get("sample_at")
+    if isinstance(prev_bytes, (int, float)) and isinstance(prev_at, (int, float)) and prev_at:
+        elapsed = now - float(prev_at)
+        delta = done - float(prev_bytes)
+        if elapsed >= 0.2 and delta > 0:
+            instant = delta / elapsed
+            rate = instant if not rate else 0.6 * instant + 0.4 * float(rate)
+    fields["sample_bytes"] = done
+    fields["sample_at"] = now
+    if rate:
+        fields["sample_rate"] = round(float(rate), 1)
+        return done, float(rate)
+    return done, None
+
+
+def progress_summary(rec: dict, output: str, now: float, fields: dict) -> str:
+    """The bottom progress line for one tick: parsed output metrics + the watched file."""
+    parsed = parse_metrics(output) if output else {}
+    total = parsed.get("total") or parse_size(rec.get("total"))
+    done = parsed.get("done")
+    rate = parsed.get("rate")
+    percent = parsed.get("percent")
+    if rec.get("file"):
+        measured, measured_rate = _measure_file(rec, now, fields)
+        if measured is not None:
+            done = float(measured)
+        if measured_rate:
+            rate = measured_rate
+    if percent is None and done is not None and total:
+        percent = min(100.0, 100.0 * float(done) / float(total))
+    if done is None and percent is not None and total:
+        done = float(total) * float(percent) / 100.0
+    if percent is None:
+        return ""  # no percent or done/total pair: a bar would not show progress — leave the text alone
+    eta = parsed.get("eta")
+    if eta is None and rate and total and done is not None:
+        eta = max(0.0, (float(total) - float(done)) / float(rate))
+    return progress_line(percent=percent, done=done, total=total, rate=rate, eta=eta)
 
 
 def initial_text(template: str) -> str:
@@ -524,8 +801,11 @@ def tick(rec: dict, edit: Callable[[dict, str], dict], wake=None) -> str:
         text = countdown_view(str(rec.get("text") or ""), render_bar(remaining, total))
         if text and text != rec.get("last_text"):
             changed = _apply_edit(rec, edit, text, fields)
-    elif out:
-        text = render(str(rec.get("text") or ""), out)
+    elif out or rec.get("file"):
+        template = str(rec.get("text") or "")
+        body = render(template, out) if out else initial_text(template)
+        bar = progress_summary(rec, out, now, fields)
+        text = with_bar(body, bar)
         if text and text != rec.get("last_text"):
             changed = _apply_edit(rec, edit, text, fields)
             if not changed and fields.get("error_streak", 0) >= MAX_ERROR_STREAK:

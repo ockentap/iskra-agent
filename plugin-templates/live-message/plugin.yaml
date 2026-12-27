@@ -1,7 +1,7 @@
 ---
 name: live-message
-version: 0.3.0
-description: "Live-updating messages: post one message and keep editing it in place from a shell command on a tick (downloads, installs, builds, waits/countdowns, polls, counters). Tool live_message (create/update/finish/cancel/list) with countdown bars, on_finish auto-wake turns (end your turn; the conversation wakes itself when the work ends) and check_every progress check-ins. A watchdog blocks recognisably long-running terminal commands (incl. sleep >= 8s) once and nudges on progress-shaped output; a per-turn rule keeps it default-on."
+version: 0.4.0
+description: "Live-updating messages: post one message and keep editing it in place from a shell command on a tick (downloads, installs, builds, waits/countdowns, polls, counters). Tool live_message (create/update/finish/cancel/list) with a progress bar pinned at the bottom of the message (bar + % + done/total size + speed + ETA, from the command output or a watched file+total) and countdown bars, on_finish auto-wake turns (end your turn; the conversation wakes itself when the work ends) and check_every progress check-ins. A watchdog blocks recognisably long-running terminal commands (incl. sleep >= 8s) once and nudges on progress-shaped output; a per-turn rule keeps it default-on."
 author: ockentap
 requires_iskra: ">=0.23.0"
 hooks:

@@ -31,6 +31,12 @@ if TYPE_CHECKING:  # string annotations only; never imported at runtime (cycle)
 logger = logging.getLogger("gateway.run")
 
 
+# Tools whose own bubble IS the user-facing rendering: a tool-progress line for them would duplicate
+# the message (clarify's prompt; live_message's self-updating message) — and in verbose mode it would
+# dump raw args like `live_message: "Downloading … {output}"` into the chat.
+_SELF_POSTING_TOOLS = frozenset({"clarify", "live_message"})
+
+
 def _append_progress_repeat_count(message: str, occurrences: int) -> str:
     """Put a repeat counter after a closing code fence on its own line: ```` ``` (×N) ```` is not a
     valid closing fence, so Telegram/Markdown renderers would leave the block open."""
@@ -235,19 +241,16 @@ class GatewayTurnProgressMixin:
         # name-correlated text events would duplicate cards and mispair concurrent same-tool calls.
         if ctx._native_slack_task_cards and event_type in {"tool.started", "tool.completed"}:
             return
-        # tool_progress off → only _thinking passes (above). Only tool.started renders. clarify:
-        # send_clarify IS the user-facing rendering (a bubble would duplicate it, and verbose mode
-        # would dump the raw args JSON right under the prompt). Post-`stop`: N parallel tool calls
-        # fire N tool.started events before the interrupt check, so a late stop must not render them.
+        # tool_progress off → only _thinking passes (above). Only tool.started renders.
+        # clarify (send_clarify IS the user-facing rendering; verbose mode would dump the raw args JSON
+        # right under the prompt, #52374) and live_message (it posts and edits its own bubble; a
+        # progress line would read `live_message: "Downloading … {output}"`) never get a progress line.
+        # Post-`stop`: N parallel tool calls fire N tool.started events before the interrupt check, so a
+        # late stop must not render them either.
         if (
             not ctx.tool_progress_enabled
             or event_type != "tool.started"
-            # The adapter's send_clarify IS the user-facing rendering (interactive buttons or the
-            # numbered-text fallback), so a progress bubble is pure duplication — and in verbose mode it
-            # dumps the raw tool-call args JSON into the chat. Because
-            # the progress queue drains on a background task, that raw JSON typically lands right underneath
-            # the rendered prompt (#52374).
-            or tool_name == "clarify"
+            or str(tool_name or "").rsplit(".", 1)[-1] in _SELF_POSTING_TOOLS
             or self._agent_interrupted()
         ):
             return

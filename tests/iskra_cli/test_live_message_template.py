@@ -125,19 +125,20 @@ def test_tick_runs_command_edits_only_on_change_and_stops(env):
     fake_edit = lambda r, text: (edits.append(text) or {"ok": True, "message_id": "500"})
 
     assert store.tick(rec, fake_edit) == "edited"
-    assert edits == ["Installing… 13%"]
+    # the parsed % draws a bar pinned to the bottom of the message
+    assert edits == ["Installing… 13%\n██░░░░░░░░░░░░░░ 13%"]
     rec = store.get(rid)
-    assert rec["last_text"] == "Installing… 13%" and rec["ticks"] == 1
+    assert rec["last_text"] == "Installing… 13%\n██░░░░░░░░░░░░░░ 13%" and rec["ticks"] == 1
 
     # Same output: no edit, still ticks.
     assert store.tick(rec, fake_edit) == "idle"
-    assert edits == ["Installing… 13%"]
+    assert edits == ["Installing… 13%\n██░░░░░░░░░░░░░░ 13%"]
 
     # New output: edited.
     cfg.write_text("57%", encoding="utf-8")
     rec = store.get(rid)
     assert store.tick(rec, fake_edit) == "edited"
-    assert edits[-1] == "Installing… 57%"
+    assert edits[-1] == "Installing… 57%\n█████████░░░░░░░ 57%"
 
     # stop_when fires: final edit, state done, no more ticks.
     flag.write_text("", encoding="utf-8")
@@ -445,3 +446,114 @@ def test_gate_skips_background_and_rules_hook(env):
     json.loads(rules.handle_tool(ctx, {"action": "create", "text": "ticking", "command": "echo 1"}))
     out2 = hook()
     assert "active here" in out2["context"]
+
+
+def test_parse_metrics_shapes(env):
+    store = env.store
+    m = store.parse_metrics("dl [#1a2b3c 5.2MiB/690MiB(0%) CN:1 DL:4.1MiB ETA:2m45s]")
+    assert m["done"] == pytest.approx(5.2 * 1024 ** 2)
+    assert m["total"] == pytest.approx(690 * 1024 ** 2)
+    assert m["percent"] == 0.0
+    assert m["rate"] == pytest.approx(4.1 * 1024 ** 2)
+    assert m["eta"] == 165.0
+
+    m = store.parse_metrics("━━━━ 45% 1.2/2.4 MB 12.3 kB/s eta 0:00:56")
+    assert m["percent"] == 45.0
+    assert m["done"] == pytest.approx(1.2 * 1024 ** 2) and m["total"] == pytest.approx(2.4 * 1024 ** 2)
+    assert m["rate"] == pytest.approx(12.3 * 1024)
+    assert m["eta"] == 56.0
+
+    m = store.parse_metrics(" 690M 100% 12.3MB/s 0:00:56")
+    assert m["percent"] == 100.0 and m["done"] == pytest.approx(690 * 1024 ** 2)
+    assert m["rate"] == pytest.approx(12.3 * 1024 ** 2) and m["eta"] == 56.0
+
+    m = store.parse_metrics("  1,234,567 45% 12.34MB/s 0:00:56 (xfr#1, to-chk=12/30)")
+    assert m["percent"] == 45.0 and "done" not in m and "total" not in m
+    assert m["rate"] == pytest.approx(12.34 * 1024 ** 2) and m["eta"] == 56.0
+
+    assert store.parse_metrics("690M") == {"done": pytest.approx(690 * 1024 ** 2)}
+    assert store.parse_metrics("all done, nothing to see") == {}
+    assert store.parse_metrics("") == {}
+    # "5 m" is a distance, not 5 megabytes
+    assert store.parse_metrics("took 5 m") == {}
+
+
+def test_size_and_rate_formatting(env):
+    store = env.store
+    assert store.parse_size("690M") == pytest.approx(690 * 1024 ** 2)
+    assert store.parse_size("1.4G") == pytest.approx(1.4 * 1024 ** 3)
+    assert store.parse_size("512 MB") == pytest.approx(512 * 1024 ** 2)
+    assert store.parse_size("734003200") == 734003200.0
+    assert store.parse_size("soon") is None
+    assert store.fmt_size(690 * 1024 ** 2) == "690M"
+    assert store.fmt_size(537 * 1024 ** 2) == "537M"
+    assert store.fmt_size(1.4 * 1024 ** 3) == "1.4G"
+    assert store.fmt_size(4 * 1024) == "4K"
+    assert store.fmt_rate(12.3 * 1024 ** 2) == "12.3MB/s"
+    line = store.progress_line(percent=76, done=537 * 1024 ** 2, total=690 * 1024 ** 2,
+                               rate=12.3 * 1024 ** 2, eta=14)
+    assert line == "█" * 12 + "░" * 4 + " 76% · 537M/690M · 12.3MB/s · 14s left"
+    assert store.progress_line() == ""
+
+
+def test_tick_parses_metrics_into_bottom_bar(env):
+    plugin, store = env.plugin, env.store
+    ctx = FakeCtx()
+    out = json.loads(plugin.handle_tool(ctx, {
+        "action": "create", "text": "Downloading {output}",
+        "command": "printf 'rom.zip 76%% 537M/690M 12.3MB/s ETA 14s'", "every": "2s",
+    }))
+    edits = []
+    edit = lambda r, text: (edits.append(text) or {"ok": True, "message_id": "500"})
+    assert store.tick(store.get(out["id"]), edit) == "edited"
+    lines = edits[-1].splitlines()
+    assert lines[0] == "Downloading rom.zip 76% 537M/690M 12.3MB/s ETA 14s"
+    assert lines[-1] == "█" * 12 + "░" * 4 + " 76% · 537M/690M · 12.3MB/s · 14s left"
+
+
+def test_size_only_output_adds_no_bar(env):
+    plugin, store = env.plugin, env.store
+    ctx = FakeCtx()
+    out = json.loads(plugin.handle_tool(ctx, {
+        "action": "create", "text": "Downloading …\n{output}", "command": "echo 690M", "every": "2s",
+    }))
+    edits = []
+    edit = lambda r, text: (edits.append(text) or {"ok": True, "message_id": "500"})
+    assert store.tick(store.get(out["id"]), edit) == "edited"
+    assert edits[-1] == "Downloading …\n690M"
+
+
+def test_file_progress_tracks_size_speed_and_eta(env):
+    plugin, store = env.plugin, env.store
+    target = env.tmp / "rom.zip"
+    target.write_bytes(b"0" * 1024)
+    ctx = FakeCtx()
+    out = json.loads(plugin.handle_tool(ctx, {
+        "action": "create", "text": "Downloading big rom…", "file": str(target), "total": "4K",
+        "every": "2s",
+    }))
+    assert out["ok"] is True
+    rid = out["id"]
+    rec = store.get(rid)
+    assert rec["file"] == str(target) and rec["total"] == 4096.0 and rec["sample_bytes"] == 1024
+    edits = []
+    edit = lambda r, text: (edits.append(text) or {"ok": True, "message_id": "500"})
+
+    assert store.tick(store.get(rid), edit) == "edited"
+    lines = edits[-1].splitlines()
+    assert lines[0] == "Downloading big rom…" and lines[-1].endswith(" 25% · 1K/4K")
+
+    target.write_bytes(b"0" * (3 * 1024))
+    store.update(rid, sample_at=time.time() - 2.0)
+    assert store.tick(store.get(rid), edit) == "edited"
+    bar = edits[-1].splitlines()[-1]
+    assert "75% · 3K/4K · " in bar and "/s" in bar and bar.endswith("left")
+
+
+def test_update_without_command_keeps_plain_text(env, monkeypatch):
+    plugin, store = env.plugin, env.store
+    ctx = FakeCtx()
+    created = json.loads(plugin.handle_tool(ctx, {"action": "create", "text": "starting"}))
+    monkeypatch.setattr(plugin, "_edit_message", lambda home, rec, text: {"ok": True, "message_id": "500"})
+    json.loads(plugin.handle_tool(ctx, {"action": "update", "id": created["id"], "text": "half way"}))
+    assert store.get(created["id"])["last_text"] == "half way"

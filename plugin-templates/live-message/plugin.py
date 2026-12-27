@@ -58,7 +58,10 @@ SCHEMA = {
         "progress bar + time left itself and wakes you when it ends. `stop_when` is a shell test (exit 0 = "
         "done) that ends it and edits `final_text` (or the last text); `max_ticks` caps refreshes. "
         "action=update edits now (id + text; no command needed); finish stops without a wake (optional final "
-        "text); cancel stops silently; list shows live messages."
+        "text); cancel stops silently; list shows live messages. The message carries a progress bar pinned "
+        "at the BOTTOM — e.g. '████████░░░░░░░░ 76% · 537M/690M · 12.3MB/s · 14s left' — built from what is "
+        "known: percent, done/total size, speed and ETA parsed out of the command output ('45%', "
+        "'537M/690M', '12.3MB/s', 'ETA 14s', '17s left', '690M') and from a watched `file` (+ `total`)."
     ),
     "parameters": {
         "type": "object",
@@ -71,6 +74,21 @@ SCHEMA = {
             "command": {
                 "type": "string",
                 "description": "Shell command run each tick; its stdout (trimmed) is the new message text",
+            },
+            "file": {
+                "type": "string",
+                "description": (
+                    "Path of the file (or directory) whose growth IS the progress: the plugin stats it every "
+                    "tick for size done, %, speed and ETA. Use it for a download/transfer (the file being "
+                    "written) together with `total`."
+                ),
+            },
+            "total": {
+                "type": "string",
+                "description": (
+                    "Total size for percent/ETA: bytes or a human size ('690M', '1.4G'). With `file` it "
+                    "makes the bar show done/total; with a % in the output it fills done/total in."
+                ),
             },
             "every": {
                 "type": "string",
@@ -435,6 +453,8 @@ def _row(rec: dict, *, full: bool = False) -> dict:
         "last_text": str(rec.get("last_text") or "")[: (400 if full else 120)],
         "command": str(rec.get("command") or "")[: (200 if full else 80)] or None,
         "stop_when": str(rec.get("stop_when") or "")[:120] or None,
+        "file": rec.get("file"),
+        "total": rec.get("total"),
         "last_error": rec.get("last_error"),
         "finish_reason": rec.get("finish_reason"),
     }
@@ -474,6 +494,12 @@ def _create(ctx: Any, args: dict) -> str:
         if countdown_total:
             every = 3.0 if countdown_total >= 15 else 2.0
     timeout = store.parse_timeout(args.get("timeout"))
+    file_path = os.path.expanduser(str(args.get("file") or "").strip()) if args.get("file") else ""
+    total_size = None
+    if args.get("total") not in (None, ""):
+        total_size = store.parse_size(args.get("total"))
+        if total_size is None:
+            return _err(f"invalid total={args.get('total')!r}: use bytes or a size like '690M', '1.4G'")
 
     initial = store.initial_text(template)
     handle = ctx.post_message(initial)
@@ -511,6 +537,11 @@ def _create(ctx: Any, args: dict) -> str:
         "message_id": str(handle.message_id or ""),
         "text": template,
         "command": command or None,
+        "file": file_path or None,
+        "total": total_size,
+        "sample_bytes": (store.path_bytes(file_path) if file_path else None),
+        "sample_at": now if file_path else None,
+        "sample_rate": None,
         "every": every,
         "timeout": timeout,
         "stop_when": stop_when or None,
@@ -805,7 +836,9 @@ RULE_TEXT = (
     "to do when it ends) so this conversation wakes itself with a new turn. Wake ONCE on completion "
     "(stop_when); never add check_every polling to downloads/torrents — if a stall guard is needed, "
     "size max_ticks to ETA+buffer for one deadline check. For a wait: "
-    "live_message(action='create', text='Waiting …', countdown='90s', on_finish='…') — not sleep 90."
+    "live_message(action='create', text='Waiting …', countdown='90s', on_finish='…') — not sleep 90. "
+    "Feed the bottom progress bar: for a file/transfer pass file='<path being written>' and "
+    "total='690M'; or have the monitor command print '45% 537M/690M 12.3MB/s ETA 14s'."
 )
 
 
