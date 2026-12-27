@@ -6,6 +6,7 @@ import dataclasses
 import logging
 import queue
 import re
+import sys
 import threading
 import time
 from contextlib import suppress
@@ -35,6 +36,29 @@ logger = logging.getLogger("gateway.run")
 # the message (clarify's prompt; live_message's self-updating message) — and in verbose mode it would
 # dump raw args like `live_message: "Downloading … {output}"` into the chat.
 _SELF_POSTING_TOOLS = frozenset({"clarify", "live_message"})
+
+
+def heartbeat_progress_bar(activity: Any, width: int = 16) -> str:
+    """Progress line pinned under the "⏳ Working — N min" heartbeat: iteration N/M as a bar + %.
+
+    ``'████░░░░░░░░░░░░ 6% · iteration 28/500'``; empty when the run has no bounded iteration
+    counter (``max_iterations`` is the unlimited sentinel, or no counts yet).
+    """
+    if not isinstance(activity, dict):
+        return ""
+    try:
+        done = int(activity.get("api_call_count") or 0)
+        cap = int(activity.get("max_iterations") or 0)
+    except (TypeError, ValueError):
+        return ""
+    if done <= 0 or cap <= 0 or cap >= sys.maxsize:
+        return ""
+    frac = max(0.0, min(1.0, done / cap))
+    filled = round(frac * width)
+    if frac > 0 and filled == 0:
+        filled = 1
+    bar = "\u2588" * filled + "\u2591" * (width - filled)
+    return f"{bar} {frac * 100:.0f}% \u00b7 iteration {done}/{cap}"
 
 
 def _append_progress_repeat_count(message: str, occurrences: int) -> str:
