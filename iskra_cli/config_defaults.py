@@ -2016,9 +2016,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
     # models.dev registry (context windows, capabilities, pricing, modalities): fetched on startup,
     # served from cache, refreshed by a background daemon with ETag conditional GET. Override `url`
     # to point at a mirror (e.g. behind a corporate proxy).
-    "models_dev": {
-        "url": "",  # empty = default https://models.dev/api.json
-    },
+    "models_dev": {"url": ""},  # empty = default https://models.dev/api.json
+    # Per-provider picker visibility allowlist: {provider: [ids]} keeps only named + free models.
+    "model_picker_visible_models": {},
 
     "network": {
         # Force IPv4. With broken/unreachable IPv6, Python tries AAAA first and hangs for the full

@@ -1317,6 +1317,64 @@ def list_authenticated_providers(
     return _finalize_picker_rows(b.results, user_providers, current_model)
 
 
+def _apply_picker_visible_models(rows: list) -> None:
+    """Hide every paid model a provider is not allowlisted to show (in-place).
+
+    Config ``model_picker_visible_models``: ``{provider_slug: [model_id, ...]}``. For each
+    listed provider the picker row keeps the named ids plus free models (the row's
+    ``free_models``, a ``-free`` id suffix, or models.dev pricing with no positive cost);
+    every other id is dropped from ``row["models"]``. Visibility only — validation, usage and
+    pricing still read the provider's full live catalog, and a hidden id stays callable by
+    explicit name.
+    """
+    try:
+        from iskra_cli.config import load_config_readonly
+        from agent.models_dev import get_model_info
+        cfg = load_config_readonly() or {}
+    except Exception:
+        logger.debug("picker visibility: config/models.dev unavailable", exc_info=True)
+        return
+    allow_cfg = cfg.get("model_picker_visible_models")
+    if not isinstance(allow_cfg, dict) or not allow_cfg:
+        return
+    allow: dict[str, set[str]] = {}
+    for provider, ids in allow_cfg.items():
+        if isinstance(ids, str):
+            ids = [ids]
+        if isinstance(ids, (list, tuple, set)):
+            allow[str(provider).strip().lower()] = {str(m).strip().lower() for m in ids if str(m).strip()}
+    if not allow:
+        return
+
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        slug = str(row.get("slug") or "").strip().lower()
+        keep_ids = allow.get(slug)
+        if keep_ids is None:
+            continue
+        free = {str(m).strip().lower() for m in (row.get("free_models") or []) if str(m).strip()}
+        kept: list = []
+        for model in row.get("models") or []:
+            mid = str(model).strip().lower()
+            if mid in keep_ids or mid in free or mid.endswith("-free"):
+                kept.append(model)
+                continue
+            try:
+                info = get_model_info(slug, str(model))
+            except Exception:
+                logger.debug("picker visibility: models.dev lookup failed for %s/%s", slug, model, exc_info=True)
+                info = None
+            if info is not None and not info.has_cost_data():
+                kept.append(model)
+        row["models"] = kept
+        row["total_models"] = len(kept)
+        for list_field in ("featured_models", "free_models"):
+            current = row.get(list_field)
+            if isinstance(current, list):
+                row[list_field] = [m for m in current if m in kept]
+
+
 def _finalize_picker_rows(results: list, user_providers, current_model: str) -> list:
     """Post-passes: drop ``providers.<name>.enabled: false`` rows, inject the current model, sort."""
     # The enabled post-filter covers built-in rows (sections 1-2) that bypass the per-section
@@ -1334,6 +1392,14 @@ def _finalize_picker_rows(results: list, user_providers, current_model: str) -> 
                     and str(r.get("slug", "")).strip().lower() not in disabled]
     except Exception:
         pass
+
+    # Per-provider visibility allowlist (``model_picker_visible_models``): keep the allowlisted
+    # ids plus free ones, hide every other paid model from the pickers. Before the current-model
+    # injection below so the active model stays visible even when it is not allowlisted.
+    try:
+        _apply_picker_visible_models(results)
+    except Exception:
+        logger.debug("picker visibility filter failed", exc_info=True)
 
     # A custom/uncurated model set via `/model <provider>/<name>` would be invisible in every
     # picker (main and MoA slot pickers read these rows); inject it at the front of the current
@@ -1423,11 +1489,15 @@ def list_picker_providers(
     for p in providers:
         if str(p.get("slug", "")).lower() == "openrouter":
             try:
-                live_ids = [mid for mid, _ in fetch_openrouter_models(cache_only=non_blocking_catalogs)]
+                rows = fetch_openrouter_models(cache_only=non_blocking_catalogs, include_all_live=True)
             except Exception:
-                live_ids = list(p.get("models", []))
+                rows = [(mid, "") for mid in p.get("models", [])]
+            live_ids = [mid for mid, _ in rows]
             p = dict(p)
             p["models"] = _cap_models(live_ids, max_models, "openrouter")
+            # $0/$0 pricing is authoritative here (names lie, the `:free` suffix is irrelevant): the
+            # messaging pickers split this provider into Paid / Free from `free_models` alone.
+            p["free_models"] = [mid for mid, badge in rows if badge == "free"]
             p["total_models"] = len(live_ids)
 
         is_custom_endpoint = bool(p.get("is_user_defined")) and bool(p.get("api_url"))
