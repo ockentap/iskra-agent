@@ -748,7 +748,7 @@ def build_wake_text(rec: dict, reason: str, detail: str) -> str:
     return "\n".join(lines)
 
 
-def tick(rec: dict, edit: Callable[[dict, str], dict], wake=None) -> str:
+def tick(rec: dict, edit: Callable[[dict, str], dict], wake=None, needs_move=None) -> str:
     """Advance one active record a single tick.
 
     Returns "edited" (message text changed), "idle" (no change), "error" (this tick
@@ -801,6 +801,8 @@ def tick(rec: dict, edit: Callable[[dict, str], dict], wake=None) -> str:
         text = countdown_view(str(rec.get("text") or ""), render_bar(remaining, total))
         if text and text != rec.get("last_text"):
             changed = _apply_edit(rec, edit, text, fields)
+        elif text and needs_move is not None and needs_move(rec):
+            changed = _apply_edit(rec, edit, text, fields)  # same text: re-post below a newer message
     elif out or rec.get("file"):
         template = str(rec.get("text") or "")
         body = render(template, out) if out else initial_text(template)
@@ -810,6 +812,8 @@ def tick(rec: dict, edit: Callable[[dict, str], dict], wake=None) -> str:
             changed = _apply_edit(rec, edit, text, fields)
             if not changed and fields.get("error_streak", 0) >= MAX_ERROR_STREAK:
                 return _finish(rid, rec, fields, edit, text=None, reason="error", wake=wake)
+        elif text and needs_move is not None and needs_move(rec):
+            changed = _apply_edit(rec, edit, text, fields)  # same text: re-post below a newer message
 
     if rec.get("stop_when"):
         rc, _, _ = run_command(str(rec["stop_when"]), timeout=timeout, cwd=rec.get("cwd"))

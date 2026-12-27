@@ -61,7 +61,10 @@ SCHEMA = {
         "text); cancel stops silently; list shows live messages. The message carries a progress bar pinned "
         "at the BOTTOM — e.g. '████████░░░░░░░░ 76% · 537M/690M · 12.3MB/s · 14s left' — built from what is "
         "known: percent, done/total size, speed and ETA parsed out of the command output ('45%', "
-        "'537M/690M', '12.3MB/s', 'ETA 14s', '17s left', '690M') and from a watched `file` (+ `total`)."
+        "'537M/690M', '12.3MB/s', 'ETA 14s', '17s left', '690M') and from a watched `file` (+ `total`). "
+        "The bubble stays the bottom-most message of the chat: when a newer message lands below it "
+        "(streamed reply, working heartbeat, user message) the next tick re-posts it underneath and "
+        "deletes the old one."
     ),
     "parameters": {
         "type": "object",
@@ -219,8 +222,47 @@ def _resolve_target(runner: Any, home: Path, rec: dict):
     return plugin_messages.PostTarget(platform=platform, chat_id=chat_id, adapter=adapter)
 
 
+def _newer_message_below(target: Any, rec: dict) -> bool:
+    """True when another message sits below the record's bubble.
+
+    Adapters that track the newest message id per (chat, thread) answer this (Telegram does);
+    an adapter without the probe keeps the plain edit-in-place behaviour.
+    """
+    probe = getattr(getattr(target, "adapter", None), "newer_message_below", None)
+    if not callable(probe):
+        return False
+    try:
+        return bool(probe(str(rec.get("chat_id") or ""), rec.get("thread_id"), rec.get("message_id")))
+    except Exception:
+        _log.debug("live_message: newer_message_below failed for %s", rec.get("id"), exc_info=True)
+        return False
+
+
+async def _move_message(target: Any, rec: dict, text: str) -> dict:
+    """Re-post the bubble below the newest message of the thread, then delete the old one.
+
+    The live message has to stay the bottom-most message of the conversation: once a reply, a
+    working heartbeat or a user message landed below it, editing the old bubble would leave the
+    progress up in the scrollback where nobody looks.
+    """
+    from gateway import plugin_messages
+
+    result = await plugin_messages.post(target, text, plugin_id=PLUGIN_ID)
+    if not (result.get("ok") and result.get("message_id")):
+        return result
+    old = str(rec.get("message_id") or "")
+    delete = getattr(getattr(target, "adapter", None), "delete_message", None)
+    if old and old != str(result["message_id"]) and callable(delete):
+        try:
+            await delete(str(rec.get("chat_id") or ""), old)
+        except Exception:  # best-effort: a refused delete leaves an old bubble, the new one still works
+            _log.debug("live_message: could not delete old bubble %s", old, exc_info=True)
+    return {**result, "edited": True, "moved": True}
+
+
 def _edit_message(home: Path, rec: dict, text: str) -> dict:
-    """Edit the record's message in place on the gateway loop. Never raises."""
+    """Edit the record's message in place on the gateway loop (re-posting it at the bottom when a
+    newer message landed below it). Never raises."""
     runner, loop = _gateway()
     if loop is None or runner is None:
         return {"ok": False, "error": "gateway_unavailable"}
@@ -230,9 +272,12 @@ def _edit_message(home: Path, rec: dict, text: str) -> dict:
     from gateway import plugin_messages
 
     try:
-        coro = plugin_messages.edit(
-            target, str(rec.get("message_id") or ""), text, plugin_id=PLUGIN_ID
-        )
+        if _newer_message_below(target, rec):
+            coro = _move_message(target, rec, text)
+        else:
+            coro = plugin_messages.edit(
+                target, str(rec.get("message_id") or ""), text, plugin_id=PLUGIN_ID
+            )
         future = asyncio.run_coroutine_threadsafe(coro, loop)
         return future.result(timeout=40)
     except Exception as exc:  # the ticker gets a result, never a raise
@@ -244,6 +289,22 @@ def _edit_fn(home: Path):
         return _edit_message(home, rec, text)
 
     return edit
+
+
+def _move_fn(home: Path):
+    """Probe for the ticker: does this record's bubble need re-posting at the bottom of the chat?"""
+
+    def check(rec: dict) -> bool:
+        runner, _loop = _gateway()
+        if runner is None:
+            return False
+        try:
+            target = _resolve_target(runner, home, rec)
+            return bool(target is not None and _newer_message_below(target, rec))
+        except Exception:
+            return False
+
+    return check
 
 
 # --- ticker ----------------------------------------------------------------------
@@ -350,7 +411,7 @@ _inflight: set[str] = set()
 _inflight_lock = threading.Lock()
 
 
-def _spawn_tick(rec: dict, edit, wake, *, wake_retry: bool = False) -> None:
+def _spawn_tick(rec: dict, edit, wake, *, wake_retry: bool = False, move=None) -> None:
     """Run one record's tick in its own thread so a slow monitor command never stalls the
     other live messages (a 20s command used to freeze every countdown on the profile)."""
     rid = str(rec.get("id") or "")
@@ -364,7 +425,7 @@ def _spawn_tick(rec: dict, edit, wake, *, wake_retry: bool = False) -> None:
             if wake_retry:
                 store.retry_wake(rec, wake)
             else:
-                store.tick(rec, edit, wake)
+                store.tick(rec, edit, wake, needs_move=move)
         except Exception:  # health: allow BLE001 -- per-record tick boundary: one bad record must not kill the ticker
             _log.exception("live_message: tick failed for %s", rid)
         finally:
@@ -381,6 +442,7 @@ def _ticker_loop(home: Path, stop_event: threading.Event) -> None:
     With an active live message that has `on_finish`, a finish (or `check_every` tick) injects
     an auto-wake turn into the conversation: the agent ended its turn and resumes on its own."""
     edit = _edit_fn(home)
+    move = _move_fn(home)
     wake = _wake_fn(_state.get("ctx"))
     while not stop_event.is_set():
         if _gateway()[1] is None:  # no live gateway in this process: never hold the lease idly
@@ -399,7 +461,7 @@ def _ticker_loop(home: Path, stop_event: threading.Event) -> None:
                     for rec in due[:20]:
                         if stop_event.is_set():
                             break
-                        _spawn_tick(rec, edit, wake)
+                        _spawn_tick(rec, edit, wake, move=move)
                     for rec in store.pending_wakes():
                         if stop_event.is_set():
                             break

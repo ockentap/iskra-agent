@@ -3370,6 +3370,47 @@ class TelegramAdapter(TelegramContactMixin, TelegramHeldInboundMixin, TelegramRe
             tracked.add(task)
             task.add_done_callback(tracked.discard)
 
+    # ── newest-message watermark per (chat, thread) ──────────────────────────────────────────
+    # Telegram message ids grow by one per chat, so the highest id the bot has seen in a thread is
+    # that thread's bottom message. A plugin bubble (live-message) whose id is below it is no longer
+    # the bottom-most message and its plugin re-posts below the newest message instead of editing.
+
+    def _note_thread_message(self, chat_id: Any, thread_id: Any, message_id: Any) -> None:
+        try:
+            mid = int(str(message_id))
+        except (TypeError, ValueError):
+            return
+        store = getattr(self, "_thread_message_high", None)
+        if not isinstance(store, dict):
+            store = {}
+            self._thread_message_high = store
+        key = (str(chat_id), str(thread_id or ""))
+        if mid > store.get(key, 0):
+            store[key] = mid
+
+    def _note_sent_messages(self, chat_id: Any, metadata: Optional[dict[str, Any]], result: Any) -> None:
+        """Record the message id(s) of a successful send as this thread's newest message."""
+        if not getattr(result, "success", False):
+            return
+        thread_id = self._metadata_thread_id(metadata)
+        raw = getattr(result, "raw_response", None)
+        ids: list[Any] = list(raw.get("message_ids") or []) if isinstance(raw, dict) else []
+        if getattr(result, "message_id", None) is not None:
+            ids.append(result.message_id)
+        for mid in ids:
+            self._note_thread_message(chat_id, thread_id, mid)
+
+    def newer_message_below(self, chat_id: Any, thread_id: Any, message_id: Any) -> bool:
+        """True when this (chat, thread) has a message newer than *message_id*."""
+        try:
+            mid = int(str(message_id))
+        except (TypeError, ValueError):
+            return False
+        store = getattr(self, "_thread_message_high", None)
+        if not isinstance(store, dict):
+            return False
+        return int(store.get((str(chat_id), str(thread_id or "")), 0)) > mid
+
     async def send(
         self, chat_id: str, content: str, reply_to: Optional[str] = None, metadata: Optional[dict[str, Any]] = None) -> SendResult:
         """Send a message to a Telegram chat."""
@@ -3394,7 +3435,9 @@ class TelegramAdapter(TelegramContactMixin, TelegramHeldInboundMixin, TelegramRe
         # two concurrent split replies to one chat cannot interleave their chunks (#114396).
         async with self._chat_send_lock(chat_id):
             result = await self._send_text_locked(chat_id, content, reply_to, metadata)
-        return explain_username_chat_not_found(result, chat_id)  # live sends bypass standalone_send
+        result = explain_username_chat_not_found(result, chat_id)  # live sends bypass standalone_send
+        self._note_sent_messages(chat_id, metadata, result)
+        return result
 
     async def _send_text_locked(
         self, chat_id: str, content: str, reply_to: Optional[str], metadata: Optional[dict[str, Any]]) -> SendResult:
@@ -4007,6 +4050,8 @@ class TelegramAdapter(TelegramContactMixin, TelegramHeldInboundMixin, TelegramRe
         self._choice_picker_state.pop(chat_id, None)
 
     _MODEL_PAGE_SIZE = 8
+    # Paid tier taps stop here (curated order leads); the rest stays reachable by `/model <name>`.
+    _TIER_MODEL_LIMIT = 48
 
     @staticmethod
     def _provider_button(p: dict) -> InlineKeyboardButton:
@@ -4084,24 +4129,78 @@ class TelegramAdapter(TelegramContactMixin, TelegramHeldInboundMixin, TelegramRe
             logger.warning("[%s] model picker re-render failed: %s", self.name, _redact_telegram_error_text(exc))
 
     async def _picker_show_models(self, query, state: dict, page: int) -> None:
-        """Render the model page for the provider currently selected in ``state``."""
-        models = state.get("model_list", [])
+        """Render the model page for the provider currently selected in ``state``.
+
+        A provider that carries both $0 and paid models is split into tiers: ``state["tier"]``
+        (``free`` / ``paid``) narrows the list, and every selection resolves against that view."""
+        all_models = [str(m) for m in state.get("model_list", [])]
+        tier = str(state.get("tier") or "")
+        free_ids = {str(m) for m in state.get("free_models", []) or []}
+        if tier == "free":
+            models = [m for m in all_models if m in free_ids]
+        elif tier == "paid":
+            models = [m for m in all_models if m not in free_ids]
+        else:
+            models = all_models
+        tier_total = len(models)
+        if tier and tier_total > self._TIER_MODEL_LIMIT:
+            # Live catalogs run to hundreds of rows; curated order leads, so the tap list stays
+            # usable and the remainder is reachable by `/model <name>` (noted under the keyboard).
+            models = models[:self._TIER_MODEL_LIMIT]
+        state["view_models"] = models
         state["model_page"] = page
         pname = state.get("selected_provider_name", "")
         provider_slug = state.get("selected_provider", "")
         provider = next((p for p in state["providers"] if p["slug"] == provider_slug), None)
         keyboard, page_info = self._build_model_keyboard(models, page, provider)
-        total = provider.get("total_models", len(models)) if provider else len(models)
+        # A tier view is already the whole story for that tier; only an unsplit list can be capped by
+        # the row's total_models (and so needs the "N more available" note).
+        total = tier_total if tier else (provider.get("total_models", len(models)) if provider else len(models))
         shown = len(models)
         extra = f"\n*{t('platform.telegram.picker.more_available', count=str(total - shown))}*" if total > shown else ""
         # Window plans: the limit line under the provider (absent for every other account).
         plan_line = f"\n⚠️ {provider['plan_line']}" if provider and provider.get("plan_line") else ""
+        tier_line = f"\n{t('platform.telegram.picker.tier_label', tier=t('platform.telegram.picker.tier_free_name') if tier == 'free' else t('platform.telegram.picker.tier_paid_name'))}" if tier else ""
         await self._picker_edit(
             query,
             f"⚙ *{t('platform.telegram.picker.title')}*\n\n"
-            f"{t('platform.telegram.picker.provider_label', provider=f'*{pname}*')}{page_info}{plan_line}\n"
+            f"{t('platform.telegram.picker.provider_label', provider=f'*{pname}*')}{page_info}{tier_line}{plan_line}\n"
             f"{t('platform.telegram.picker.select_model')}{extra}",
             keyboard)
+
+    @staticmethod
+    def _provider_tiers(provider: Optional[dict]) -> tuple[list, list]:
+        """``(paid_ids, free_ids)`` for a provider row.
+
+        ``free_models`` is the authoritative $0/$0 set (OpenRouter fills it from live pricing); a
+        window-plan row's ``model_labels`` chip ("Free") is the fallback for providers that only carry
+        per-row pricing. Order follows the provider's own list so the picker stays stable."""
+        row = provider or {}
+        models = [str(m) for m in row.get("models", []) or []]
+        labels = row.get("model_labels") or {}
+        free = {str(m) for m in (row.get("free_models") or [])}
+        free |= {str(m) for m, chip in labels.items() if str(chip).strip().lower() == "free"}
+        free &= set(models)
+        if not free:
+            return models, []
+        return [m for m in models if m not in free], [m for m in models if m in free]
+
+    async def _picker_show_tiers(self, query, state: dict) -> None:
+        """Render the Paid / Free step between the provider list and the model list."""
+        paid = list(state.get("paid_models", []))
+        free = list(state.get("free_models", []))
+        pname = state.get("selected_provider_name", "")
+        rows = [
+            [InlineKeyboardButton(t("platform.telegram.picker.tier_paid", count=str(len(paid))), callback_data="mt:paid")],
+            [InlineKeyboardButton(t("platform.telegram.picker.tier_free", count=str(len(free))), callback_data="mt:free")],
+            self._picker_back_cancel_row(),
+        ]
+        await self._picker_edit(
+            query,
+            f"⚙ *{t('platform.telegram.picker.title')}*\n\n"
+            f"{t('platform.telegram.picker.provider_label', provider=f'*{pname}*')}\n\n"
+            f"{t('platform.telegram.picker.select_tier')}",
+            InlineKeyboardMarkup(rows))
 
     @staticmethod
     def _provider_list_text(current_model: str, provider_label: str, page_info: str) -> str:
@@ -4126,7 +4225,7 @@ class TelegramAdapter(TelegramContactMixin, TelegramHeldInboundMixin, TelegramRe
         except ValueError:
             await answer_callback(query, _toast("platform.telegram.picker.invalid_selection"))
             return None
-        model_list = state.get("model_list", [])
+        model_list = state.get("view_models") or state.get("model_list", [])
         if idx < 0 or idx >= len(model_list):
             await answer_callback(query, _toast("platform.telegram.picker.invalid_model_index"))
             return None
@@ -4173,6 +4272,18 @@ class TelegramAdapter(TelegramContactMixin, TelegramHeldInboundMixin, TelegramRe
             state["selected_provider"] = provider_slug
             state["selected_provider_name"] = provider.get("name", provider_slug)
             state["model_list"] = provider.get("models", [])
+            paid, free = self._provider_tiers(provider)
+            state["paid_models"], state["free_models"] = paid, free
+            state["tier"] = ""
+            if paid and free:
+                # Both tiers live: pick the tier first, then the model (one extra tap, no mixed list).
+                await self._picker_show_tiers(query, state)
+            else:
+                state["tier"] = "free" if free else ""
+                await self._picker_show_models(query, state, 0)
+        elif data.startswith("mt:"):  # tier selected: show that tier's models
+            tier = data[3:]
+            state["tier"] = "free" if tier == "free" else "paid"
             await self._picker_show_models(query, state, 0)
         elif data.startswith("mg:"):  # model page navigation
             page = await self._parse_page(query, data[3:])
@@ -4226,8 +4337,12 @@ class TelegramAdapter(TelegramContactMixin, TelegramHeldInboundMixin, TelegramRe
                 f"{t('platform.telegram.picker.provider_family', family=f'*{_label or group_id}*')}\n\n"
                 f"{t('platform.telegram.picker.select_provider')}",
                 InlineKeyboardMarkup(rows))
-        elif data == "mb":  # back to provider list (folds groups)
-            await self._picker_show_providers(query, state, int(state.get("provider_page", 0) or 0), get_label)
+        elif data == "mb":  # back: the tier step when the provider has one, else the provider list
+            if state.get("paid_models") and state.get("free_models"):
+                state["tier"] = ""
+                await self._picker_show_tiers(query, state)
+            else:
+                await self._picker_show_providers(query, state, int(state.get("provider_page", 0) or 0), get_label)
         elif data == "mx":
             self._model_picker_state.pop(chat_id, None)
             await answer_callback(query)
@@ -6463,6 +6578,7 @@ class TelegramAdapter(TelegramContactMixin, TelegramHeldInboundMixin, TelegramRe
             user_id=(str(user.id) if user else (str(chat.id) if chat_type in {"dm", "channel"} else None)),
             user_name=user_name, thread_id=thread_id_str, chat_topic=chat_topic, message_id=str(message.message_id),
             is_bot=bool(getattr(user, "is_bot", False)) if user else False)
+        self._note_thread_message(chat.id, thread_id_str, message.message_id)
         reply_to_id, reply_to_text = self._reply_context(message)
         from gateway.platforms.base import resolve_channel_prompt  # per-channel/topic ephemeral prompt
         from plugins.platforms.telegram.telegram_context import group_identity_prompt, group_reply_expected

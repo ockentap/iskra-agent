@@ -550,6 +550,80 @@ def test_file_progress_tracks_size_speed_and_eta(env):
     assert "75% · 3K/4K · " in bar and "/s" in bar and bar.endswith("left")
 
 
+def test_bubble_reposts_when_a_newer_message_landed_below(env):
+    plugin, store = env.plugin, env.store
+    cfg = env.tmp / "progress.txt"
+    cfg.write_text("45%", encoding="utf-8")
+    ctx = FakeCtx()
+    out = json.loads(plugin.handle_tool(ctx, {
+        "action": "create", "text": "Downloading… {output}", "command": f"cat {cfg}", "every": "2s",
+    }))
+    rid = out["id"]
+    edits = []
+    edit = lambda r, text: (edits.append(text) or {"ok": True, "message_id": "500"})
+    assert store.tick(store.get(rid), edit) == "edited"
+    assert store.tick(store.get(rid), edit) == "idle"  # same text, no newer message
+    # a newer message landed below the bubble: the same text is re-posted (the edit callback re-anchors)
+    assert store.tick(store.get(rid), edit, needs_move=lambda rec: True) == "edited"
+    assert edits[-1] == edits[0]
+
+
+def test_newer_message_below_probe(env):
+    plugin = env.plugin
+
+    class Adapter:
+        def newer_message_below(self, chat_id, thread_id, message_id):
+            return True
+
+    rec = {"chat_id": "-100", "thread_id": "77", "message_id": "500"}
+    assert plugin._newer_message_below(types.SimpleNamespace(adapter=Adapter()), rec) is True
+    assert plugin._newer_message_below(types.SimpleNamespace(adapter=None), rec) is False
+    assert plugin._newer_message_below(types.SimpleNamespace(adapter=object()), rec) is False
+
+
+def test_edit_reposts_instead_of_editing_when_not_bottom_most(env, monkeypatch):
+    plugin = env.plugin
+    posted = {}
+
+    class Adapter:
+        def newer_message_below(self, chat_id, thread_id, message_id):
+            return message_id == "500"
+
+        async def delete_message(self, chat_id, message_id):
+            posted["deleted"] = message_id
+            return True
+
+    target = types.SimpleNamespace(adapter=Adapter(), metadata=None)
+    monkeypatch.setattr(plugin, "_gateway", lambda: (object(), object()))
+    monkeypatch.setattr(plugin, "_resolve_target", lambda runner, home, rec: target)
+
+    from gateway import plugin_messages
+
+    async def fake_post(t, text, *, plugin_id):
+        return {"ok": True, "message_id": "777"}
+
+    monkeypatch.setattr(plugin_messages, "post", fake_post)
+
+    class FakeFuture:
+        def result(self, timeout=None):
+            # run the coroutine the plugin scheduled on the fake loop
+            coro = scheduled["coro"]
+            import asyncio
+            return asyncio.run(coro)
+
+    scheduled = {}
+
+    def fake_run_threadsafe(coro, loop):
+        scheduled["coro"] = coro
+        return FakeFuture()
+
+    monkeypatch.setattr(plugin.asyncio, "run_coroutine_threadsafe", fake_run_threadsafe)
+    rec = {"chat_id": "-100", "thread_id": "77", "message_id": "500", "id": "lv_t"}
+    res = plugin._edit_message(env.tmp, rec, "Downloading… 45%")
+    assert res["ok"] is True and res["message_id"] == "777" and res.get("moved") is True
+    assert posted["deleted"] == "500"
+
+
 def test_update_without_command_keeps_plain_text(env, monkeypatch):
     plugin, store = env.plugin, env.store
     ctx = FakeCtx()
