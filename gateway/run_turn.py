@@ -1928,7 +1928,6 @@ class GatewayTurnMixin(GatewayBackgroundMixin, GatewayTurnPrepareMixin, GatewayT
         Interval: agent.gateway_notify_interval / ISKRA_AGENT_NOTIFY_INTERVAL (default 180s; 0 or
         long_running_notifications=off disables)."""
         from gateway.run import _float_env, _interim_metadata, _non_conversational_metadata
-        from gateway.run_turn_progress import heartbeat_progress_bar
         _notify_start = time.time()
         _NOTIFY_INTERVAL = _float_env("ISKRA_AGENT_NOTIFY_INTERVAL", 180)
         _long_running_mode = disp._display_surface_mode("long_running_notifications", default=True, allow_generic=True)
@@ -1953,16 +1952,10 @@ class GatewayTurnMixin(GatewayBackgroundMixin, GatewayTurnPrepareMixin, GatewayT
                 disp.resolve_display_setting(disp.user_config, disp.platform_key, "busy_ack_detail", True)
             )
             _a = self._agent_activity_summary(agent_holder[0])
-            # Bottom progress line (iteration N/M as a bar + %) — the bar sits at the END of the
-            # heartbeat bubble; the iteration text moves out of the detail line when the bar carries it.
-            _bar_line = (
-                heartbeat_progress_bar(_a)
-                if _long_running_mode != "generic" and _want_iteration_detail else ""
-            )
             with suppress(Exception):
                 if _a:
                     _parts = []
-                    if _want_iteration_detail and not _bar_line:
+                    if _want_iteration_detail:
                         _parts.append(format_iteration_progress(_a["api_call_count"], _a["max_iterations"]))
                     _action = _a.get("current_tool") or _a.get("last_activity_desc")
                     if _action:
@@ -1974,8 +1967,6 @@ class GatewayTurnMixin(GatewayBackgroundMixin, GatewayTurnPrepareMixin, GatewayT
                 if _long_running_mode == "generic"
                 else t("gateway.progress.working_heartbeat", minutes=_elapsed_mins, detail=_status_detail)
             )
-            if _bar_line:
-                _heartbeat_text = f"{_heartbeat_text}\n{_bar_line}"
             try:
                 _notify_res = None
                 if _heartbeat_msg_id:
