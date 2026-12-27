@@ -352,6 +352,85 @@ def test_cron_session_never_arms(env, monkeypatch):
     assert env.store.active() == []
 
 
+def _write_live_message(base, *, state, finished_at=None, wake_ok=True, wake_attempts=1):
+    (base / "live-messages").mkdir(parents=True, exist_ok=True)
+    (base / "live-messages" / "messages.json").write_text(
+        json.dumps(
+            {
+                "messages": {
+                    "lv_test": {
+                        "id": "lv_test",
+                        "state": state,
+                        "session_key": "agent:main:telegram:group:-100:111",
+                        "platform": "telegram",
+                        "chat_id": "-100",
+                        "thread_id": "111",
+                        "finished_at": finished_at,
+                        "wake_ok": wake_ok,
+                        "wake_attempts": wake_attempts,
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+def test_recent_live_message_wake_covers_a_promise(env, monkeypatch):
+    """A live message that just woke the session (its wake turn may still be queued behind a
+    busy turn) must not be doubled by a work-loop wake armed from the same state."""
+    _session(monkeypatch)
+    ctx = FakeCtx()
+    now = time.time()
+    _write_live_message(env.tmp, state="done", finished_at=now - 5)
+    _post(env.plugin, ctx, "The extraction live message will wake me the moment it lands. Next in the queue: Mirantis.")
+    assert env.store.active() == []
+
+    # the same reply long after that wake is a real open loop again
+    _write_live_message(env.tmp, state="done", finished_at=now - (env.plugin.RECENT_WAKE_WINDOW + 60))
+    _post(env.plugin, ctx, "Next in the queue: Mirantis.")
+    assert len(env.store.active()) == 1
+
+
+def test_fired_watch_for_wake_also_covers(env, monkeypatch):
+    _session(monkeypatch)
+    ctx = FakeCtx()
+    base = env.tmp
+    (base / "watch-for").mkdir(parents=True, exist_ok=True)
+    (base / "watch-for" / "waiters.json").write_text(
+        json.dumps(
+            {
+                "waiters": {
+                    "wf_test": {
+                        "id": "wf_test",
+                        "state": "fired",
+                        "session_key": "agent:main:telegram:group:-100:111",
+                        "platform": "telegram",
+                        "chat_id": "-100",
+                        "thread_id": "111",
+                        "fired_at": time.time() - 10,
+                        "wake_ok": True,
+                        "wake_attempts": 1,
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    _post(env.plugin, ctx, "Next in the queue: Mirantis.")
+    assert env.store.active() == []
+
+
+def test_firing_a_work_loop_record_ignores_a_recent_other_wake(env, monkeypatch):
+    """An explicit wake-turn re-arm still fires even if a live message woke recently."""
+    _session(monkeypatch)
+    ctx = FakeCtx()
+    _post(env.plugin, ctx, "Next in the queue: Mirantis.")
+    rec = env.store.active()[0]
+    _write_live_message(env.tmp, state="done", finished_at=time.time() - 5)
+    assert env.plugin._fire_record(ctx, rec) == "woke"
+
+
 def test_wake_prefers_session_key_then_origin(env, monkeypatch):
     _session(monkeypatch)
     ctx = FakeCtx()

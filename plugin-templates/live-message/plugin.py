@@ -838,7 +838,10 @@ RULE_TEXT = (
     "size max_ticks to ETA+buffer for one deadline check. For a wait: "
     "live_message(action='create', text='Waiting …', countdown='90s', on_finish='…') — not sleep 90. "
     "Feed the bottom progress bar: for a file/transfer pass file='<path being written>' and "
-    "total='690M'; or have the monitor command print '45% 537M/690M 12.3MB/s ETA 14s'."
+    "total='690M'; or have the monitor command print '45% 537M/690M 12.3MB/s ETA 14s'. "
+    "ONE completion channel: start the job background WITHOUT notify_on_complete/watch_patterns "
+    "when this live_message already watches it — stop_when is the single wake (both firing wakes "
+    "you twice for the same event)."
 )
 
 

@@ -22,7 +22,8 @@ _SILENT_BACKGROUND_HINT = (
     'so the system pings you on exit. Re-launch with notify_on_complete=true, or call '
     "process_manage(action='poll') / process_manage(action='wait') yourself to learn the outcome. Only "
     'ignore this hint for genuine long-lived processes that never exit (servers, watchers, '
-    'daemons).'
+    'daemons) — and when a live_message already watches this job (its stop_when reads the log or the '
+    'exit code), leave notify_on_complete off: its stop_when wake is the single completion notice.'
 )
 
 # Homebrewed CI pollers built on `gh pr view --json statusCheckRollup` or

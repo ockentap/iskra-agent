@@ -41,6 +41,7 @@ FALLBACK_DELAY = 1200.0  # 20 min: no post_llm_call arrived after a delivered wa
 DELIVERY_RETRY = 60.0
 MAX_WAKE_ATTEMPTS = 5
 CRON_SOON = 900.0
+RECENT_WAKE_WINDOW = 120.0  # a live_message/watch_for wake this fresh may still be queued for delivery
 TASK_CHARS = 320
 MAX_TASK_CHARS = 500
 WORK_LOOP_TAG = "[work-loop]"
@@ -337,30 +338,51 @@ def _cron_soon(facts: dict) -> bool:
     return False
 
 
-def _other_wake_armed(facts: dict) -> bool:
-    """True when this conversation already has a live_message, watch_for, or soon cron wake."""
+def _wake_just_went_out(rec: dict, now: float) -> bool:
+    """A live_message/watch_for record that woke this conversation within the window.
+
+    Its AUTO-WAKE turn can still be queued behind a busy session: the record is already
+    "done"/"fired", so only the wake time tells it apart from an old one.
+    """
+    if rec.get("wake_ok") is not True and not int(rec.get("wake_attempts") or 0):
+        return False
+    fired = rec.get("finished_at") or rec.get("fired_at") or rec.get("updated_at") or 0.0
+    try:
+        return 0.0 <= now - float(fired) <= RECENT_WAKE_WINDOW
+    except (TypeError, ValueError):
+        return False
+
+
+def _other_wake_armed(facts: dict, *, include_recent: bool = False) -> bool:
+    """True when this conversation already has a live_message, watch_for, or soon cron wake.
+
+    ``include_recent`` (turn-end hook) also counts a wake that went out in the last
+    RECENT_WAKE_WINDOW seconds: its wake turn may still be queued, and arming a work-loop
+    wake on top of it wakes the conversation twice for the same event.
+    """
+    now = time.time()
     base = _profile_home()
     live = _read_json(base / "live-messages" / "messages.json")
     lmsgs = live.get("messages") if isinstance(live, dict) else None
     if isinstance(lmsgs, dict):
         lmsgs = list(lmsgs.values())
     for rec in lmsgs if isinstance(lmsgs, list) else []:
-        if (
-            isinstance(rec, dict)
-            and rec.get("state") == "active"
-            and _record_matches(rec, facts)
-        ):
+        if not isinstance(rec, dict) or not _record_matches(rec, facts):
+            continue
+        if rec.get("state") == "active":
+            return True
+        if include_recent and _wake_just_went_out(rec, now):
             return True
     waiters = _read_json(base / "watch-for" / "waiters.json")
     wlist = waiters.get("waiters") if isinstance(waiters, dict) else None
     if isinstance(wlist, dict):
         wlist = list(wlist.values())
     for rec in wlist if isinstance(wlist, list) else []:
-        if (
-            isinstance(rec, dict)
-            and rec.get("state") == "armed"
-            and _record_matches(rec, facts)
-        ):
+        if not isinstance(rec, dict) or not _record_matches(rec, facts):
+            continue
+        if rec.get("state") == "armed":
+            return True
+        if include_recent and _wake_just_went_out(rec, now):
             return True
     return _cron_soon(facts)
 
@@ -750,9 +772,9 @@ def handle_post_llm_call(ctx: Any, kwargs: Optional[dict] = None) -> None:
         candidate = _detect_open_loop(ctx, response, history, facts)
         if not candidate:
             return
-        if _other_wake_armed(facts):
+        if _other_wake_armed(facts, include_recent=True):
             _log.info(
-                "work_loop skip source=%s (another wake is armed) session=%s",
+                "work_loop skip source=%s (another wake is armed or just went out) session=%s",
                 candidate.get("source"),
                 facts["session_key"][:60],
             )
