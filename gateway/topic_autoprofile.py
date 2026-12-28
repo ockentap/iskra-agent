@@ -42,7 +42,7 @@ def rules(root: Optional[Path] = None) -> dict[str, Any]:
     root = Path(root) if root is not None else _default_root()
     path = root / RULES_FILENAME
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return {}
     return data if isinstance(data, dict) else {}
@@ -133,12 +133,15 @@ def provision_topic_profile(
     bot_profile = str(policy.get("bot_profile") or clone_from)
     name = _unique_name(_slug(topic_name), str(thread_id or ""))
 
-    from iskra_cli.profiles import create_profile, get_profile_dir
+    from iskra_cli.profile_provision import ProfileCreateRequest, provision_profile
+    from iskra_cli.profiles import get_profile_dir
 
-    profile_dir = create_profile(
-        name, clone_from=clone_from, clone_config=True, no_alias=True,
+    made = provision_profile(ProfileCreateRequest(
+        name=name, clone_from=clone_from, clone_config=True, alias=False,
+        mirror_credentials=False,
         description=f"Telegram topic {topic_name!r} (thread {thread_id}), auto-created by topic_auto_profiles.",
-    )
+    ))
+    profile_dir = made.path
     source_dir = get_profile_dir(clone_from)
     for gate in _GATE_FILES:
         src = source_dir / gate
