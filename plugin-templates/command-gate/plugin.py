@@ -119,8 +119,8 @@ def load_config() -> dict:
             pass
     rules = [str(r).strip() for r in (cfg.get("rules") or []) if str(r).strip()]
     cfg["rules"] = rules
-    words = [str(w).strip().lower() for w in (cfg.get("approval_words") or []) if str(w).strip()]
-    cfg["approval_words"] = words or DEFAULTS["approval_words"]
+    words = [str(w).strip().casefold() for w in (cfg.get("approval_words") or []) if str(w).strip()]
+    cfg["approval_words"] = words or [w.casefold() for w in DEFAULTS["approval_words"]]
     return cfg
 
 
@@ -610,17 +610,19 @@ def _is_approval(message: str, words: list[str]) -> bool:
     prefix and trailing plugin-status footers are ignored (see
     _strip_reply_decorations); they are not the user's words.
     """
-    text = _strip_reply_decorations(message).strip().lower()
+    text = _strip_reply_decorations(message).strip().casefold()
     if not text:
         return False
     text = re.sub(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", " ", text)
     text = re.sub(r"[^\w\s'-]", " ", text)
-    parts = [p.strip("'-") for p in text.split() if p.strip("'-")]
+    parts = [p.strip("'-").casefold() for p in text.split() if p.strip("'-")]
     if not parts or len(parts) > 5:
         return False
+    words = [str(w).strip().casefold() for w in words]
+    filler = {w.casefold() for w in _FILLER}
     if not any(p in words for p in parts):
         return False
-    return all(p in words or p in _FILLER for p in parts)
+    return all(p in words or p in filler for p in parts)
 
 
 def handle_pre_llm_call(**kwargs):
