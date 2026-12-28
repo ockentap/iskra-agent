@@ -28,19 +28,20 @@ A question turn is a quick-answer turn: the context tells the model to answer
 now with only the minimum read-only tool calls needed, and a call budget
 (``max_question_tool_calls``, 0 = off) blocks further calls once it is spent.
 
-On a gateway platform (Telegram, ...) the answer is its own turn: the reply must
-be the answer text only. ``post_llm_call`` then injects a short follow-up turn
-into the same session (``PluginContext.inject_message``) that calls ``clarify``
-with the question "Should I just plan it, or plan then execute?" and choices
-["Plan it", "Plan then execute", "Nothing"], so the answer arrives first and the button card
-after it. That follow-up turn is not a question turn, so "Plan then execute" can
-write. On a non-gateway platform (CLI/TUI) the context keeps the inline flow: the
-model calls ``clarify`` at the end of the answer, and a ``post_tool_call`` hook on
-``clarify`` lifts the answer-only guard for the rest of that turn when the tool
-result carries a real answer (outcome=submitted).
+The follow-up "plan it / plan then execute" clarify ask is off by default
+(``followup_enabled`` false): a gateway answer turn just answers, and on a
+non-gateway platform (CLI/TUI) the context asks for a plain answer too. With
+``followup_enabled`` true, ``post_llm_call`` injects a short follow-up turn into
+the same session (``PluginContext.inject_message``) that calls ``clarify`` with
+the question "Should I just plan it, or plan then execute?" and choices
+["Plan it", "Plan then execute", "Nothing"], so the answer arrives first and
+the button card after it; that follow-up turn is not a question turn, so "Plan
+then execute" can write. A ``post_tool_call`` hook on ``clarify`` lifts the
+answer-only guard for the rest of that turn when the tool result carries a real
+answer (outcome=submitted).
 
 Config: ``<profile>/question-gate.json`` (created on first save).
-Hooks:  pre_llm_call, pre_tool_call, post_tool_call, post_llm_call. Command: ``/qgate``.
+Hooks:  pre_llm_call, pre_tool_call, post_tool_call, post_llm_call (the last only with ``followup_enabled``). Command: ``/qgate``.
 """
 
 from __future__ import annotations
@@ -134,6 +135,8 @@ DEFAULTS: dict = {
     "only_feature_questions": True,
     # A turn should never outlive this; stale flags are ignored, not honoured.
     "turn_ttl": 3600,
+    # Inject the "plan it / plan then execute" clarify follow-up after a '?' answer.
+    "followup_enabled": False,
     "block_message": (
         "Blocked by question-gate: your message ends with '?', so this is an "
         "answer-only turn. Running, writing, sending and state-changing tools are "
@@ -143,27 +146,19 @@ DEFAULTS: dict = {
     ),
     "budget_message": (
         "Blocked by question-gate: this '?' turn has spent its tool-call budget. "
-        "Stop inspecting and answer now from what you already have, then offer the "
-        "plan choices with clarify (clarify is always allowed)."
+        "Stop inspecting and answer now from what you already have."
     ),
     "context": (
         "[question-gate] This message ends with '?': an answer-only, answer-same-turn "
         "question. Answer NOW as your final reply — concise and direct — and make only the "
         "minimum read-only tool calls needed for a correct answer (usually none — do not "
-        "explore; write/send/state-changing tools are refused). Do NOT call clarify and do "
-        "NOT ask what to do next in this reply: the follow-up asking whether to plan it or "
-        "plan then execute is sent automatically as buttons after your answer is delivered."
+        "explore; write/send/state-changing tools are refused)."
     ),
     "context_inline": (
         "[question-gate] This message ends with '?': an answer-only, answer-same-turn "
-        "question. Answer NOW, concise and direct, and make only the minimum read-only "
-        "tool calls needed for a correct answer (usually none — do not explore; write/"
-        "send/state-changing tools are refused). When the answer is done, end by asking "
-        "whether to plan the feature or plan then execute: call clarify with question "
-        "\"Should I just plan it, or plan then execute?\" and choices "
-        "[\"Plan it\", \"Plan then execute\", \"Nothing\"]. If they pick 'Plan it', give a "
-        "concise plan and stop; if 'Plan then execute', plan and carry it out — the guard "
-        "lifts once the clarify answer arrives; if 'Nothing', do nothing and stop."
+        "question. Answer NOW as your final reply — concise and direct — and make only the "
+        "minimum read-only tool calls needed for a correct answer (usually none — do not "
+        "explore; write/send/state-changing tools are refused)."
     ),
     "followup_text": (
         "[question-gate] Your answer to the user's '?' message has been delivered. Now ask "
@@ -190,6 +185,7 @@ def _sanitize(raw: dict | None) -> dict:
     cfg["enabled"] = bool(cfg.get("enabled", True))
     cfg["allow_read_only_shell"] = bool(cfg.get("allow_read_only_shell", True))
     cfg["only_feature_questions"] = bool(cfg.get("only_feature_questions", True))
+    cfg["followup_enabled"] = bool(cfg.get("followup_enabled", False))
     try:
         cfg["max_question_tool_calls"] = max(0, min(50, int(cfg.get("max_question_tool_calls", 6))))
     except (TypeError, ValueError):
@@ -242,6 +238,7 @@ def save_config(cfg: dict) -> None:
         "context": cfg["context"],
         "context_inline": cfg["context_inline"],
         "followup_text": cfg["followup_text"],
+        "followup_enabled": cfg["followup_enabled"],
     }
     CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
     tmp = CONFIG_PATH.with_name(CONFIG_PATH.name + ".tmp")
@@ -891,7 +888,7 @@ def handle_post_llm_call(**kwargs):
     """After a gateway question turn's answer: inject the clarify follow-up turn."""
     try:
         cfg = load_config()
-        if not cfg["enabled"]:
+        if not cfg["enabled"] or not cfg["followup_enabled"]:
             return
         platform = str(kwargs.get("platform") or "").lower()
         if platform in _NON_GATEWAY_PLATFORMS:
