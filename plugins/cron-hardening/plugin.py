@@ -50,37 +50,33 @@ _log = logging.getLogger(PLUGIN_ID)
 
 def _profile_home() -> Path:
     """The profile that owns the job — the process home when it is a profile, else
-    `profiles/main` (or the newest profile with a jobs.json) under it. Only public
-    surfaces: a bundled plugin cannot use `__file__` for this and must not reach into CLI
-    internals that may move."""
-    try:
-        from iskra_constants import get_iskra_home
+    `profiles/main` (or the newest profile with a jobs.json) under it."""
+    from iskra_constants import get_iskra_home
 
-        home = Path(get_iskra_home())
-    except Exception:
-        home = Path(os.environ.get("ISKRA_HOME") or Path.home() / ".iskra")
+    home = Path(get_iskra_home())
     if (home / "cron" / "jobs.json").is_file():
         return home
     main = home / "profiles" / "main"
     if (main / "cron" / "jobs.json").is_file():
         return main
     try:
-        cands = [p for p in (home / "profiles").glob("*/cron/jobs.json") if p.is_file()]
-        if cands:
-            return max(cands, key=lambda p: p.stat().st_mtime).parent.parent
-    except Exception:
-        pass
-    return home
+        newest = max(
+            (p for p in (home / "profiles").glob("*/cron/jobs.json") if p.is_file()),
+            key=lambda p: p.stat().st_mtime,
+        )
+    except (OSError, ValueError):
+        return home
+    return newest.parent.parent
 
 
 def _config(profile: Path) -> dict:
     cfg = {"enabled": True, "block": list(HARD_FLAGS)}
     try:
-        data = json.loads((profile / "cron-hardening.json").read_text(encoding="utf-8"))
-        if isinstance(data, dict):
-            cfg.update({k: v for k, v in data.items() if k in cfg})
-    except Exception:
-        pass
+        data = json.loads((profile / "cron-hardening.json").read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return cfg
+    if isinstance(data, dict):
+        cfg.update({k: v for k, v in data.items() if k in cfg})
     return cfg
 
 
@@ -110,21 +106,24 @@ def _audit(linter: Path, script: Path) -> list[str]:
             [sys.executable, str(linter), "--file", str(script)],
             capture_output=True, text=True, timeout=8, check=False,
         )
-        data = json.loads((out.stdout or "").strip() or "{}")
-        return [str(f) for f in (data.get("flags") or [])]
-    except Exception:
+    except (OSError, subprocess.SubprocessError):
         return []
+    try:
+        data = json.loads((out.stdout or "").strip() or "{}")
+    except ValueError:
+        return []
+    return [str(f) for f in (data.get("flags") or [])]
 
 
 def _log_line(profile: Path, line: str) -> None:
     _log.warning("[%s] %s", PLUGIN_ID, line)
+    path = profile / "logs" / "cron-hardening.log"
     try:
-        path = profile / "logs" / "cron-hardening.log"
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("a", encoding="utf-8") as fh:
             fh.write(line + "\n")
-    except Exception:
-        pass
+    except OSError as exc:
+        _log.warning("[%s] could not write %s: %s", PLUGIN_ID, path, exc)
 
 
 def _message(script: Path, flags: list[str]) -> str:
