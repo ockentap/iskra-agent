@@ -270,7 +270,7 @@ def check_env() -> dict:
     extra = [
         os.path.join(home, "bin"),
         os.path.join(os.path.expanduser("~"), ".local", "bin"),
-        "/media/media/ssd/iskra/native/android-sdk/platform-tools",
+        os.path.join(os.environ.get("ANDROID_HOME") or os.path.expanduser("~/Android/Sdk"), "platform-tools"),
         "/usr/local/bin",
     ]
     seen = env.get("PATH", "").split(":")
