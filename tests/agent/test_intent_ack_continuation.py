@@ -75,6 +75,19 @@ def test_missing_attr_defaults_to_auto():
     bare_codex = SimpleNamespace(api_mode="codex_responses", model="x", _strip_think_blocks=lambda c: c)
     assert intent_ack_continuation_mode(bare_codex) == "codex_only"
 
+
+def test_model_list_enables_only_matching_model():
+    assert intent_ack_continuation_mode(_agent(["muse-ember"], model="muse-ember-1.1-free")) == "all"
+    assert intent_ack_continuation_mode(_agent(["muse-ember"], model="glm-5.3-flash-free")) == "off"
+    assert intent_ack_continuation_mode(_agent(["MUSE-EMBER"], model="muse-ember-1.1-free")) == "all"
+
+
+def test_json_list_string_from_config_set_parses():
+    # `iskra config set` stores this string-default key verbatim, so the CLI
+    # form '["muse-ember"]' arrives as a string, not a list.
+    assert intent_ack_continuation_mode(_agent('["muse-ember"]', model="muse-ember-1.1-free")) == "all"
+    assert intent_ack_continuation_mode(_agent('["muse-ember"]', model="glm-5.3-flash-free")) == "off"
+
 # ── detector: workspace requirement ─────────────────────────────────────────
 
 

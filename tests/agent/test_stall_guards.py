@@ -487,3 +487,42 @@ def test_promoted_reasoning_detector_ignores_thai_stated_answers():
         "พรุ่งนี้จะฝนตกทั่วประเทศ",  # "tomorrow it will rain" — not a first-person action verb
     ):
         assert not promoted_reasoning_announces_action(text), text
+
+
+# ── Ember narration-only detector (opt-in via intent_ack_continuation model list) ──
+
+
+def test_ember_narration_only_catches_stall_phrases():
+    from agent.agent_runtime_helpers import ember_narration_only
+
+    for text in (
+        "Checking quickly for external reports before I answer.",
+        "Locating the text-only exit in the live loop now.",
+        "Not that I've seen in this workspace — checking quickly for external reports before I answer.",
+        "I'll go look up those files and report back",
+        "On it, I'll go lookup those files and report back",
+        "Pulling the two threads to confirm the exact failure mode.",
+        "Implementing now: widening Iskra's existing stall guard.",
+        "Adding the narration-guard for Ember and a Dec 15 kill-switch cron — first locating Iskra's agent loop to hook the retry in clean.",
+    ):
+        assert ember_narration_only(text), text
+
+
+def test_ember_narration_only_ignores_final_answers():
+    from agent.agent_runtime_helpers import ember_narration_only
+
+    for text in (
+        "Yes — reported Dec 9, same symptom you're seeing.",
+        "The answer is 42.",
+        "Done. The deployment succeeded.",
+        "Checking finished with no issues.",
+        "Testing complete.",
+        "All tests pass and the branch is pushed.",
+        "Should I check it now?",
+        "Checking done. The logs are clean.",
+        "Running the suite now. 42 passed, 0 failed.",
+        "I will now explain the tradeoffs. First, caching: the design keeps the prefix stable.",
+        "",
+        None,
+    ):
+        assert not ember_narration_only(text), text
