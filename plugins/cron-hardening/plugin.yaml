@@ -1,0 +1,7 @@
+name: cron-hardening
+version: 1.0.0
+description: "Refuse to create or arm a scheduled job whose script fails the hardened-cron checks (literal host as the only address, unbounded network call, secret on a command line). Points the agent at the hardened-cron-jobs skill."
+author: ockentap
+requires_iskra: ">=0.23.0"
+provides_hooks:
+  - pre_tool_call
