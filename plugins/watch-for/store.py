@@ -21,7 +21,6 @@ A record is one armed watcher:
 from __future__ import annotations
 
 import contextlib
-import fcntl
 import json
 import os
 import re
@@ -79,6 +78,8 @@ def store_path() -> Path:
 
 @contextmanager
 def locked():
+    import fcntl  # POSIX-only file lock; imported here so the module still imports on Windows
+
     path = store_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     lock_path = path.with_name(path.name + ".lock")
@@ -99,7 +100,7 @@ def _empty() -> dict:
 
 def _load_unlocked() -> dict:
     try:
-        data = json.loads(store_path().read_text(encoding="utf-8"))
+        data = json.loads(store_path().read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return _empty()
     if not isinstance(data, dict) or not isinstance(data.get("waiters"), dict):

@@ -1,6 +1,5 @@
 {
   "root_from_file": {
-    "bots/dm_delivery.py": 1,
     "cron/scheduler.py": 1,
     "gateway/platforms/base.py": 1,
     "iskra_bootstrap.py": 2,
@@ -18,12 +17,13 @@
     "iskra_cli/update_pause_record.py": 1,
     "iskra_cli/venv_sync.py": 1,
     "iskra_constants.py": 2,
+    "plugins/watch-for/store.py": 1,
+    "plugins/work-loop/store.py": 1,
     "pm/environments.py": 1,
     "pm/launch.py": 1,
     "pm/nix_admission.py": 1,
     "pm/paths.py": 1,
-    "pm/worker.py": 1,
-    "tools/environments/local.py": 1
+    "pm/worker.py": 1
   },
   "module_sys_path": {
     "cron/scheduler.py": 1,
@@ -36,7 +36,6 @@
     "pm/launch.py": 1
   },
   "reasons": {
-    "bots/dm_delivery.py": "__main__ block run by path: needs the root on sys.path before it can import Iskra",
     "cron/scheduler.py": "sys.path bootstrap before the first Iskra import (group C, part 2b)",
     "gateway/platforms/base.py": "sys.path bootstrap before the first Iskra import (group C, part 2b)",
     "iskra_bootstrap.py": "runs before any Iskra package imports",
@@ -61,7 +60,6 @@
     "pm/environments.py": "pm must not import iskra_cli",
     "pm/launch.py": "pm must not import iskra_cli",
     "pm/paths.py": "pm must not import iskra_cli; the Docker tool stage ships without it",
-    "pm/worker.py": "pm must not import iskra_cli",
-    "tools/environments/local.py": "keeps the unresolved spelling for Windows path aliases"
+    "pm/worker.py": "pm must not import iskra_cli"
   }
 }
