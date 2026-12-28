@@ -51,6 +51,48 @@ class TelegramTopicRoutingMixin:
         message = getattr(update, "effective_message", None)
         if message is not None and getattr(message, "forum_topic_created", None) is not None:
             self._admit_topic_follow(message)
+            await self._auto_profile_for_created_topic(message)
+
+    async def _auto_profile_for_created_topic(self, message: Any) -> None:
+        """Give a brand-new forum topic its own profile when the root policy enables it.
+
+        Runs inside the loop handler but the provisioning itself is awaited off-loop by
+        ``gateway.topic_autoprofile`` (profile clone + route write are blocking I/O). Fail-open:
+        a failure here never blocks the topic-creation update or later messages.
+        """
+        try:
+            from gateway import topic_autoprofile
+            chat = getattr(message, "chat", None)
+            chat_id = str(getattr(chat, "id", "") or "")
+            if not topic_autoprofile.chat_enabled(chat_id):
+                return
+            created = getattr(message, "forum_topic_created", None)
+            thread_id = str(getattr(message, "message_thread_id", None) or getattr(message, "message_id", "") or "")
+            if not thread_id:
+                return
+            runner = getattr(self, "gateway_runner", None) or getattr(
+                getattr(self, "_message_handler", None), "__self__", None)
+            if runner is None:
+                return
+            try:
+                source = self._source_from_message_for_auth(message)
+                if not runner._is_user_authorized_for_source(source):
+                    logger.info("[%s] not auto-creating a profile for topic %s in chat %s: creator unauthorized",
+                                self.name, thread_id, chat_id)
+                    return
+            except Exception:
+                logger.warning("[%s] topic auto-profile auth check failed for chat %s thread %s",
+                               self.name, chat_id, thread_id, exc_info=True)
+                return
+            result = await topic_autoprofile.auto_provision_from_topic(
+                runner, chat_id=chat_id, thread_id=thread_id,
+                topic_name=str(getattr(created, "name", "") or ""),
+            )
+            logger.info("[%s] topic auto-profile for chat %s thread %s (%r): %s",
+                        self.name, chat_id, thread_id, str(getattr(created, "name", "") or ""),
+                        (result or {}).get("status"))
+        except Exception:
+            logger.warning("[%s] topic auto-profile failed", getattr(self, "name", "telegram"), exc_info=True)
 
     def _adopt_created_topic_thread(self, message: Any, chat_type: str, thread_id: Optional[str]) -> Optional[str]:
         """Thread id of the topic this sender just created, for its thread-less follow-up messages."""
