@@ -646,29 +646,38 @@ def _fetch_live_catalog_index(url: str, timeout: float, opener) -> Optional[tupl
 
 
 def fetch_openrouter_models(
-    timeout: float = 8.0, *, force_refresh: bool = False, cache_only: bool = False) -> list[tuple[str, str]]:
+    timeout: float = 8.0, *, force_refresh: bool = False, cache_only: bool = False,
+    include_all_live: bool = False) -> list[tuple[str, str]]:
     """Return the curated OpenRouter picker list, refreshed from the live catalog when possible.
 
-    ``cache_only`` never opens a socket: memory, then disk (stale accepted), then the in-repo snapshot."""
+    ``cache_only`` never opens a socket: memory, then disk (stale accepted), then the in-repo snapshot.
+    ``include_all_live`` also appends every live tool-capable model the curated manifest does not name,
+    so models published since the last manifest build still reach the picker (tagged ``"free"`` at
+    $0/$0). That list is what the messaging pickers split into Paid / Free tiers."""
     # The curated list is filtered from this profile's manifest (``model_catalog.*`` config, its
     # ``<home>/cache`` copy), so a routed profile keeps its own slot instead of the module one.
     from iskra_cli.models_profile_cache import profile_slot_get, profile_slot_set
     _me = sys.modules[__name__]
     cached = profile_slot_get(_me, "_openrouter_catalog_cache")
 
-    if cached is not None and not force_refresh:
+    if cached is not None and not force_refresh and not include_all_live:
         return list(cached)
 
     # Cold process: serve from the persisted disk cache when fresh so the
     # picker doesn't re-download the full ~686KB catalog on every open.
+    disk: list[tuple[str, str]] | None = None
     if not force_refresh:
         disk = _read_openrouter_catalog_disk(allow_stale=cache_only)
         if disk:
             if not cache_only:  # a stale copy is served, never memoized as fresh
                 profile_slot_set(_me, "_openrouter_catalog_cache", disk)
-            return list(disk)
+            if not include_all_live:
+                return list(disk)
     if cache_only:
-        return list(OPENROUTER_MODELS)
+        # include_all_live callers want the superset, and only the disk copy carries it: the in-memory
+        # memo holds the curated list the CLI picker uses.
+        base = disk if (include_all_live and disk) else (cached or disk)
+        return list(base or OPENROUTER_MODELS)
 
     # Remote catalog manifest first, in-repo snapshot when unreachable; the live /v1/models filter
     # (tool support, free pricing) is applied on top either way.
@@ -710,9 +719,22 @@ def fetch_openrouter_models(
         return list(cached or fallback)
     if not curated[0][1]:
         curated[0] = (curated[0][0], "recommended")
+
+    # Every live tool-capable model Iskra can actually call, curated order first then alphabetical,
+    # tagged "free" on $0/$0 so the tier split needs no second pricing read.
+    full = list(curated)
+    known = {mid for mid, _ in curated}
+    for mid in sorted(live_by_id):
+        if mid in known or not _openrouter_model_supports_tools(live_by_id[mid]):
+            continue
+        full.append((mid, "free" if _openrouter_model_is_free(live_by_id[mid].get("pricing")) else ""))
+
     profile_slot_set(_me, "_openrouter_catalog_cache", curated)
-    _write_openrouter_catalog_disk(curated)
-    return list(curated)
+    # The disk copy is what every cache-only reader sees — including the picker's own SWR refresh,
+    # which rewrites it — so it must carry the superset: a curated-only copy silently hides the
+    # live $0 pool until the next blocking fetch.
+    _write_openrouter_catalog_disk(full)
+    return list(full if include_all_live else curated)
 
 
 def model_ids(*, force_refresh: bool = False) -> list[str]:

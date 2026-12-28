@@ -250,6 +250,9 @@ def drop_unofferable_model_ids(rows: list) -> None:
             removed = len(models) - len(filtered)
             if removed:
                 row["models"] = filtered
+                free = row.get("free_models")
+                if isinstance(free, list):  # the tier split must not list ids this row no longer carries
+                    row["free_models"] = [m for m in free if m in filtered]
                 total = row.get("total_models")
                 if isinstance(total, int):
                     row["total_models"] = max(0, total - removed)

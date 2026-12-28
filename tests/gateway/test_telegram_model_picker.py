@@ -292,3 +292,75 @@ async def test_long_look_alike_ids_never_share_a_label(plain_keyboards):
     ids = [f"{x}{v}{x}-{t}" for t in ("one", "two") for v in (1, 2)]
     labels = await _model_labels_for({"slug": "custom", "name": "C", "models": ids, "total_models": 4})
     assert len(set(labels)) == len(ids), labels
+
+
+def _tier_state(provider: dict) -> dict:
+    """Picker state as ``mp:`` leaves it, with a connector to the openrouter row."""
+    return {
+        "providers": [provider], "current_model": "m", "current_provider": "openrouter",
+        "session_key": "s", "on_model_selected": AsyncMock(), "msg_id": 42,
+    }
+
+
+def _tap_query() -> AsyncMock:
+    query = AsyncMock()
+    query.message = MagicMock()
+    query.message.chat_id = 12345
+    query.from_user = MagicMock()
+    return query
+
+
+def _callback_data(query) -> list[str]:
+    keyboard = query.edit_message_text.call_args[1]["reply_markup"]
+    return [b.callback_data for row in keyboard.inline_keyboard for b in row]
+
+
+@pytest.mark.asyncio
+async def test_provider_with_both_tiers_offers_paid_and_free_before_models(plain_keyboards):
+    """A provider priced both ways gets the tier step: Paid / Free / Back / Cancel, no model rows."""
+    adapter = _make_adapter()
+    provider = {"slug": "openrouter", "name": "OpenRouter", "models": ["paid/a", "free/b", "paid/c"],
+                "free_models": ["free/b"], "total_models": 3}
+    adapter._model_picker_state["12345"] = _tier_state(provider)
+    query = _tap_query()
+
+    await adapter._handle_model_picker_callback(query, "mp:openrouter", "12345")
+
+    data = _callback_data(query)
+    assert "mt:paid" in data and "mt:free" in data
+    assert not any(d.startswith("mm:") for d in data)
+
+
+@pytest.mark.asyncio
+async def test_free_tier_lists_only_zero_priced_models_and_selects_the_right_id(plain_keyboards):
+    """The free view narrows the list, and ``mm:<n>`` resolves inside that view, not the full catalog."""
+    adapter = _make_adapter()
+    provider = {"slug": "openrouter", "name": "OpenRouter",
+                "models": ["paid/a", "free/b", "paid/c", "free/d"],
+                "free_models": ["free/b", "free/d"], "total_models": 4}
+    adapter._model_picker_state["12345"] = _tier_state(provider)
+    query = _tap_query()
+
+    await adapter._handle_model_picker_callback(query, "mp:openrouter", "12345")
+    await adapter._handle_model_picker_callback(query, "mt:free", "12345")
+
+    assert adapter._model_picker_state["12345"]["view_models"] == ["free/b", "free/d"]
+    assert [d for d in _callback_data(query) if d.startswith("mm:")] == ["mm:0", "mm:1"]
+
+    on_selected = adapter._model_picker_state["12345"]["on_model_selected"]
+    on_selected.return_value = "switched"
+    await adapter._handle_model_picker_callback(query, "mm:0", "12345")
+    on_selected.assert_awaited_once_with("12345", "free/b", "openrouter")
+
+
+@pytest.mark.asyncio
+async def test_provider_without_free_models_skips_the_tier_step(plain_keyboards):
+    """No $0 rows: the provider tap still lands straight on the model page."""
+    adapter = _make_adapter()
+    provider = {"slug": "bedrock", "name": "AWS Bedrock", "models": ["a", "b"], "total_models": 2}
+    adapter._model_picker_state["12345"] = _tier_state(provider)
+    query = _tap_query()
+
+    await adapter._handle_model_picker_callback(query, "mp:bedrock", "12345")
+
+    assert [d for d in _callback_data(query) if d.startswith("mm:")] == ["mm:0", "mm:1"]
