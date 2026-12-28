@@ -15,10 +15,8 @@ from types import SimpleNamespace
 from typing import Union
 from unittest.mock import patch
 
-from agent.agent_runtime_helpers import (
-    intent_ack_continuation_mode,
-    looks_like_codex_intermediate_ack,
-)
+from agent.agent_runtime_helpers import looks_like_codex_intermediate_ack
+from agent.agent_runtime_helpers_intent_ack import intent_ack_continuation_mode
 from providers.base import ProviderProfile
 
 # An ACP agent whose binary is ``copilot``: the "on <X> via acpx" cue names only external_process profiles.

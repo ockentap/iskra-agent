@@ -493,7 +493,7 @@ def test_promoted_reasoning_detector_ignores_thai_stated_answers():
 
 
 def test_ember_narration_only_catches_stall_phrases():
-    from agent.agent_runtime_helpers import ember_narration_only
+    from agent.agent_runtime_helpers_intent_ack import ember_narration_only
 
     for text in (
         "Checking quickly for external reports before I answer.",
@@ -509,7 +509,7 @@ def test_ember_narration_only_catches_stall_phrases():
 
 
 def test_ember_narration_only_ignores_final_answers():
-    from agent.agent_runtime_helpers import ember_narration_only
+    from agent.agent_runtime_helpers_intent_ack import ember_narration_only
 
     for text in (
         "Yes — reported Dec 9, same symptom you're seeing.",
