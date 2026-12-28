@@ -378,3 +378,5 @@ credentials*.json
 *.orig
 *.tar.gz
 *.tar.zst
+# Local operating manifest — compiled from memories/sessions, never committed.
+MANIFEST.local.md
