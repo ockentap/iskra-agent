@@ -66,6 +66,10 @@ _PROMISE_RE = re.compile(
     r"""(?ix)
     \bnext\s+in\s+the\s+queue\b
   | \bnext(?:\s+up|\s+step)?\s*[:\-\u2014]\s*\S
+  | \bnext\s+(?:i['\u2019]ll|i\s+will|we['\u2019]ll)\b
+  | \bnext\s+on\s+the\s+list\b
+  | (?:^|[\n.!?])\s*(?:looking|checking|investigating|digging|working|testing
+      |profiling|measuring|patching|rebuilding|trying)\b[^\n]{0,200}\bnow\b
   | \b(?:i['\u2019]ll|i\s+will|we['\u2019]ll)\s+(?:now\s+)?
       (?:continue|proceed|keep\s+going|go\s+on|carry\s+on|work\s+on|look\s+into
       |keep\s+\w+ing|keep\s+working|dig\b|locate\b|investigate\b|profile\b
@@ -439,8 +443,11 @@ def _asks_user(text: str) -> bool:
 
 
 def _is_wake_message(text: Any) -> bool:
+    """An auto-wake notice (work-loop, live-message, watch_for) — not a human message."""
     head = str(text or "")[:400]
-    return WORK_LOOP_TAG in head and WAKE_MARK in head
+    return WAKE_MARK in head and (
+        "not a message from the user" in head or WORK_LOOP_TAG in head
+    )
 
 
 def _last_user_text(history: Any) -> str:
@@ -790,21 +797,22 @@ def handle_post_llm_call(ctx: Any, kwargs: Optional[dict] = None) -> None:
         rec = _active_record(facts)
         now = time.time()
         if is_wake:
-            if rec is None:
-                _log.info(
-                    "work_loop wake turn arrived with no record session=%s",
-                    facts["session_key"][:60],
-                )
+            if rec is not None:
+                _after_wake(ctx, rec, response, history, facts, now)
                 return
-            _after_wake(ctx, rec, response, history, facts, now)
-            return
-        if rec is not None:
+            _log.info(
+                "work_loop wake turn arrived with no record session=%s",
+                facts["session_key"][:60],
+            )
+        elif rec is not None:
             store.close(rec["id"], "cancelled")
             _log.info("work_loop cancelled id=%s (user turn)", rec["id"])
         candidate = _detect_open_loop(ctx, response, history, facts)
         if not candidate:
             return
-        if _other_wake_armed(facts, include_recent=True):
+        # On a wake turn the wake that just fired is THIS turn; it must not count as
+        # "another wake went out" or the agent could promise more and go silent.
+        if _other_wake_armed(facts, include_recent=not is_wake):
             _log.info(
                 "work_loop skip source=%s (another wake is armed or just went out) session=%s",
                 candidate.get("source"),

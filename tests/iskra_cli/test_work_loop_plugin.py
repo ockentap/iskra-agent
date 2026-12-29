@@ -604,3 +604,55 @@ def test_delivery_retry_then_give_up(env, monkeypatch):
         result = env.plugin._fire_record(ctx, rec)
     assert result == "closed"
     assert env.store.get(rec["id"])["finish_reason"] == "max_delivery"
+
+
+def test_any_auto_wake_counts_as_wake_turn(env):
+    assert env.plugin._is_wake_message(
+        "[Ockentap] [live-message] AUTO-WAKE — your own live message finished; this is not a message from the user."
+    )
+    assert env.plugin._is_wake_message(
+        "[Ockentap] [watch_for] AUTO-WAKE — your own watcher fired; this is not a message from the user."
+    )
+    assert env.plugin._is_wake_message(
+        "[work-loop] AUTO-WAKE — your previous turn ended with work still open; this is not a message from the user."
+    )
+    assert not env.plugin._is_wake_message("[Ockentap] What does AUTO-WAKE mean in the config?")
+
+
+def test_live_message_wake_turn_without_a_record_still_arms_a_promise(env, monkeypatch):
+    """A live-message wake turn with no work-loop record must arm when its reply promises more.
+
+    The live message that woke this turn is NOT another queued wake — it just ran.
+    """
+    _session(monkeypatch)
+    ctx = FakeCtx()
+    _write_live_message(env.tmp, state="done", finished_at=time.time() - 5)
+    plugin = env.plugin
+    plugin.handle_post_llm_call(
+        ctx,
+        {
+            "user_message": "[Ockentap] [live-message] AUTO-WAKE — your own live message finished; this is not a message from the user.",
+            "assistant_response": "The build finished. Next I'll check whether GSK has reusable-object pools.",
+            "conversation_history": _history(True, user="[Ockentap] [live-message] AUTO-WAKE — your own live message finished; this is not a message from the user."),
+            "platform": "telegram",
+        },
+    )
+    recs = env.store.active()
+    assert len(recs) == 1 and recs[0]["source"] == "promise"
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "Next I'll check whether GSK has reusable-object/pool behaviour.",
+        "Next on the list is the cfree 21.5 % finding — GSK's per-frame allocation churn.",
+        "Looking at libhybris wayland_window.cpp now to see exactly what queueBuffer waits on.",
+        "Checking the fence path now to see which sync fd arrives first.",
+    ],
+)
+def test_next_step_report_endings_arm_the_guard(env, monkeypatch, reply):
+    _session(monkeypatch)
+    ctx = FakeCtx()
+    _post(env.plugin, ctx, reply)
+    recs = env.store.active()
+    assert len(recs) == 1 and recs[0]["source"] == "promise"
