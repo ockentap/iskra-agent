@@ -674,6 +674,7 @@ def _update(args: dict) -> str:
         "last_error": None,
         "error_streak": 0,
         "updated_at": time.time(),
+        "last_change_at": time.time(),
     }
     if res.get("message_id"):
         fields["message_id"] = str(res["message_id"])

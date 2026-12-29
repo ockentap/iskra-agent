@@ -50,6 +50,8 @@ PLACEHOLDER = "{output}"
 WAKE_REASONS = ("stop_when", "countdown", "max_ticks", "error")
 MAX_WAKE_ATTEMPTS = 5
 WAKE_RETRY_BASE = 15.0  # seconds; retry n is BASE*n after the first failure
+HEARTBEAT_AFTER = 90.0  # unchanged output: append an age line after this long so the bubble visibly lives
+HEARTBEAT_SEP = "\n\u23f3 still running"
 
 
 # --- paths ---------------------------------------------------------------------
@@ -371,6 +373,18 @@ def with_bar(body: str, bar: str) -> str:
     if not bar:
         return body
     return f"{body}\n{bar}" if body else bar
+
+
+def strip_heartbeat(text: str) -> str:
+    """Drop an appended heartbeat line so changed output (or a final text) replaces it cleanly."""
+    text = text or ""
+    idx = text.find(HEARTBEAT_SEP)
+    return text[:idx].rstrip() if idx != -1 else text
+
+
+def heartbeat_line(stale: float) -> str:
+    """The age suffix an idle live message shows instead of looking dead."""
+    return f"{HEARTBEAT_SEP} \u00b7 no new output for {fmt_remaining(stale)}"
 
 
 def countdown_view(template: str, bar: str) -> str:
@@ -748,6 +762,28 @@ def build_wake_text(rec: dict, reason: str, detail: str) -> str:
     return "\n".join(lines)
 
 
+def _edit_idle_or_heartbeat(rec: dict, edit, fields: dict, text: str, now: float, needs_move=None) -> tuple[bool, bool]:
+    """Edit a live message: new text, else heartbeat age, else a re-post when it needs moving.
+
+    Returns (changed, capped) where capped means the edit-error streak hit the error cap.
+    """
+    base_prev = strip_heartbeat(str(rec.get("last_text") or ""))
+    if text and text != base_prev:
+        fields["last_change_at"] = now
+        changed = _apply_edit(rec, edit, text, fields)
+        return changed, (not changed and fields.get("error_streak", 0) >= MAX_ERROR_STREAK)
+    if not text:
+        return False, False
+    stale = max(0.0, now - float(rec.get("last_change_at") or rec.get("created_at") or now))
+    hb_text = f"{text}{heartbeat_line(stale)}" if stale >= HEARTBEAT_AFTER else text
+    if hb_text != rec.get("last_text"):
+        changed = _apply_edit(rec, edit, hb_text, fields)
+        return changed, (not changed and fields.get("error_streak", 0) >= MAX_ERROR_STREAK)
+    if needs_move is not None and needs_move(rec):
+        return _apply_edit(rec, edit, hb_text, fields), False
+    return False, False
+
+
 def tick(rec: dict, edit: Callable[[dict, str], dict], wake=None, needs_move=None) -> str:
     """Advance one active record a single tick.
 
@@ -808,12 +844,9 @@ def tick(rec: dict, edit: Callable[[dict, str], dict], wake=None, needs_move=Non
         body = render(template, out) if out else initial_text(template)
         bar = progress_summary(rec, out, now, fields)
         text = with_bar(body, bar)
-        if text and text != rec.get("last_text"):
-            changed = _apply_edit(rec, edit, text, fields)
-            if not changed and fields.get("error_streak", 0) >= MAX_ERROR_STREAK:
-                return _finish(rid, rec, fields, edit, text=None, reason="error", wake=wake)
-        elif text and needs_move is not None and needs_move(rec):
-            changed = _apply_edit(rec, edit, text, fields)  # same text: re-post below a newer message
+        changed, capped = _edit_idle_or_heartbeat(rec, edit, fields, text, now, needs_move)
+        if capped:
+            return _finish(rid, rec, fields, edit, text=None, reason="error", wake=wake)
 
     if rec.get("stop_when"):
         rc, _, _ = run_command(str(rec["stop_when"]), timeout=timeout, cwd=rec.get("cwd"))
@@ -822,7 +855,7 @@ def tick(rec: dict, edit: Callable[[dict, str], dict], wake=None, needs_move=Non
             if final_template:
                 final = render_final(str(final_template), out)
             else:
-                final = fields.get("last_text") or rec.get("last_text") or ""
+                final = strip_heartbeat(fields.get("last_text") or rec.get("last_text") or "")
             return _finish(
                 rid, rec, fields, edit,
                 text=(final if final and final != rec.get("last_text") else None),

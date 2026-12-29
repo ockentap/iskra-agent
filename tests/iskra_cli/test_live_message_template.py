@@ -150,6 +150,40 @@ def test_tick_runs_command_edits_only_on_change_and_stops(env):
     assert store.active() == []
 
 
+def test_idle_live_message_gets_a_heartbeat_after_silence(env, monkeypatch):
+    plugin, store = env.plugin, env.store
+    ctx = FakeCtx()
+    cfg = env.tmp / "progress.txt"
+    cfg.write_text("13%", encoding="utf-8")
+    out = json.loads(plugin.handle_tool(ctx, {
+        "action": "create", "text": "Building… {output}", "command": f"cat {cfg}",
+        "every": "5s", "max_ticks": 50,
+    }))
+    rid = out["id"]
+    edits = []
+    fake_edit = lambda r, text: (edits.append(text) or {"ok": True, "message_id": "500"})
+    rec = store.get(rid)
+    assert store.tick(rec, fake_edit) == "edited"
+    assert "13%" in edits[-1] and "still running" not in edits[-1]
+
+    # Same output inside the window: idle, no edit.
+    rec = store.get(rid)
+    assert store.tick(rec, fake_edit) == "idle"
+
+    # After >90 s with no new output the bubble gets a visible age line.
+    clock = time.time() + 200
+    monkeypatch.setattr(store.time, "time", lambda: clock)
+    rec = store.get(rid)
+    assert store.tick(rec, fake_edit) == "edited"
+    assert "still running" in edits[-1] and "no new output for" in edits[-1]
+
+    # New output replaces the heartbeat line.
+    cfg.write_text("57%", encoding="utf-8")
+    rec = store.get(rid)
+    assert store.tick(rec, fake_edit) == "edited"
+    assert "57%" in edits[-1] and "still running" not in edits[-1]
+
+
 def test_tick_counts_errors_and_gives_up(env):
     plugin, store = env.plugin, env.store
     ctx = FakeCtx()
