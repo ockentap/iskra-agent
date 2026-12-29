@@ -18,7 +18,6 @@ gateway restart in <profile>/work-loop/loops.json.
 
 from __future__ import annotations
 
-import fcntl
 import json
 import logging
 import os
@@ -42,6 +41,8 @@ DELIVERY_RETRY = 60.0
 MAX_WAKE_ATTEMPTS = 5
 CRON_SOON = 900.0
 RECENT_WAKE_WINDOW = 120.0  # a live_message/watch_for wake this fresh may still be queued for delivery
+OTHER_WAKE_FRESH = 900.0  # an active live_message / armed watch_for counts as covering the turn only this long
+EMPTY_TURN_TASK = "Turn ended with no reply after tool calls (interrupted or tool timeout)"
 TASK_CHARS = 320
 MAX_TASK_CHARS = 500
 WORK_LOOP_TAG = "[work-loop]"
@@ -58,22 +59,27 @@ WORK_RULE = (
     "the turn you finish."
 )
 
-# Future-step commitments a final reply can leave behind. Deliberately narrow:
-# a promise in a finished reply is the "user says continue tomorrow" bug.
+# Future-step commitments a final reply can leave behind. Deliberately narrow but
+# covers the phrasings an in-progress reply actually ends on (a "Next: <verb>…" line,
+# "I'll keep digging/locate…", "the live message will update…", "still running").
 _PROMISE_RE = re.compile(
     r"""(?ix)
     \bnext\s+in\s+the\s+queue\b
-  | \bnext\s+up\s*[:\-\u2014]
-  | \bnext\s*:\s*i(?:['\u2019]ll|\s+will)\b
+  | \bnext(?:\s+up|\s+step)?\s*[:\-\u2014]\s*\S
   | \b(?:i['\u2019]ll|i\s+will|we['\u2019]ll)\s+(?:now\s+)?
-      (?:continue|proceed|keep\s+going|go\s+on|keep\s+working|carry\s+on)\b
+      (?:continue|proceed|keep\s+going|go\s+on|carry\s+on|work\s+on|look\s+into
+      |keep\s+\w+ing|keep\s+working|dig\b|locate\b|investigate\b|profile\b
+      |measure\b|re-?measure\b|patch\b|rebuild\b|test\b|try\b|verify\b
+      |apply|build|run|check|start|finish|prepare|send|set\s+up|write|update|fix|create)\b
   | \b(?:will|i['\u2019]ll|we['\u2019]ll|it['\u2019]ll)\s+
-      (?:wake\s+(?:me|you|us|this)|report\s+(?:back|here|when)
+      (?:update\b|wake\s+(?:me|you|us|this)|report\s+(?:back|here|when)
       |post\s+(?:its\s+report|when)|notify\s+(?:me|you|here)
       |message\s+(?:you|me|here)|come\s+back)\b
-  | \bwhen\s+it\s+(?:lands|finishes|completes|arrives|is\s+done)\b
-  | \b(?:i['\u2019]ll|i\s+will)\s+
-      (?:apply|build|run|check|start|finish|prepare|send|set\s+up|write|update|fix|create)\b
+  | \b(?:when|until)\s+(?:it|that)\s+(?:lands|finishes|completes|arrives|is\s+done)\b
+  | \bstill\s+(?:running|working|going|building|downloading|in\s+progress|pending)\b
+  | \bstill\s+not\s+fixed\b
+  | \b(?:live\s+message|ticker|watcher)\b[^\n]{0,120}\b
+      (?:tracks?|is\s+(?:still\s+)?running|will\s+(?:wake|report|update))\b
     """
 )
 
@@ -193,6 +199,8 @@ def _stop_ticker() -> None:
 
 
 def _acquire_tick_lease():
+    import fcntl  # POSIX-only file lock; imported here so the module still imports on Windows
+
     try:
         lock_path = store.store_path().with_name("ticker.lock")
         lock_path.parent.mkdir(parents=True, exist_ok=True)
@@ -211,6 +219,8 @@ def _acquire_tick_lease():
 
 
 def _release_tick_lease(handle) -> None:
+    import fcntl  # POSIX-only file lock; imported here so the module still imports on Windows
+
     try:
         fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
     except Exception:
@@ -295,7 +305,7 @@ def _find(rid: str) -> Optional[dict]:
 
 def _read_json(path: Path) -> Any:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return None
 
@@ -353,8 +363,24 @@ def _wake_just_went_out(rec: dict, now: float) -> bool:
         return False
 
 
+def _wake_fresh(rec: dict, now: float) -> bool:
+    """True when an active live_message / armed watch_for was created recently.
+
+    A long-lived waiter (a battery-discharge watch armed days ago) or an ancient live
+    message is NOT a wake for the work the agent just left open — it must not silence
+    the turn-end guard. Missing timestamps count as fresh (legacy records, tests).
+    """
+    raw = rec.get("created_at")
+    if raw is None:
+        return True
+    try:
+        return now - float(raw) <= OTHER_WAKE_FRESH
+    except (TypeError, ValueError):
+        return True
+
+
 def _other_wake_armed(facts: dict, *, include_recent: bool = False) -> bool:
-    """True when this conversation already has a live_message, watch_for, or soon cron wake.
+    """True when this conversation already has a fresh live_message, watch_for, or soon cron wake.
 
     ``include_recent`` (turn-end hook) also counts a wake that went out in the last
     RECENT_WAKE_WINDOW seconds: its wake turn may still be queued, and arming a work-loop
@@ -369,7 +395,7 @@ def _other_wake_armed(facts: dict, *, include_recent: bool = False) -> bool:
     for rec in lmsgs if isinstance(lmsgs, list) else []:
         if not isinstance(rec, dict) or not _record_matches(rec, facts):
             continue
-        if rec.get("state") == "active":
+        if rec.get("state") == "active" and _wake_fresh(rec, now):
             return True
         if include_recent and _wake_just_went_out(rec, now):
             return True
@@ -380,7 +406,7 @@ def _other_wake_armed(facts: dict, *, include_recent: bool = False) -> bool:
     for rec in wlist if isinstance(wlist, list) else []:
         if not isinstance(rec, dict) or not _record_matches(rec, facts):
             continue
-        if rec.get("state") == "armed":
+        if rec.get("state") == "armed" and _wake_fresh(rec, now):
             return True
         if include_recent and _wake_just_went_out(rec, now):
             return True
@@ -476,11 +502,17 @@ def _snippet(text: str, match: re.Match) -> str:
 
 def _detect_open_loop(ctx: Any, response: str, history: Any, facts: dict) -> Optional[dict]:
     text = (response or "").strip()
-    if not text or _asks_user(text):
+    if text and _asks_user(text):
         return None
     todo = _in_progress_todo(facts)
     if todo:
         return {"source": "todo", "task": _clip(todo)}
+    if not text:
+        # An interrupted turn (tool timeout, aborted loop) persists a hidden assistant row
+        # with no content: the guard must still notice the work was left open.
+        if _turn_used_tools(history):
+            return {"source": "snag", "task": _clip(EMPTY_TURN_TASK)}
+        return None
     work = _strip_quotes(text[-1600:] if len(text) > 1600 else text)
     match = _PROMISE_RE.search(work)
     if match:

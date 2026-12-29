@@ -147,6 +147,7 @@ def test_live_message_or_watch_for_armed_skips(env, monkeypatch):
                     "lv_test": {
                         "id": "lv_test",
                         "state": "active",
+                        "created_at": time.time(),
                         "session_key": "agent:main:telegram:group:-100:111",
                         "platform": "telegram",
                         "chat_id": "-100",
@@ -170,6 +171,7 @@ def test_live_message_or_watch_for_armed_skips(env, monkeypatch):
                     "wf_test": {
                         "id": "wf_test",
                         "state": "armed",
+                        "created_at": time.time(),
                         "session_key": "agent:main:telegram:group:-100:111",
                     }
                 }
@@ -178,6 +180,96 @@ def test_live_message_or_watch_for_armed_skips(env, monkeypatch):
         encoding="utf-8",
     )
     _post(env.plugin, ctx, "Next in the queue: Mirantis.")
+    assert env.store.active() == []
+
+
+def test_stale_armed_watch_for_does_not_silence_the_guard(env, monkeypatch):
+    """A battery-discharge waiter armed days ago must not suppress a new promise."""
+    _session(monkeypatch)
+    ctx = FakeCtx()
+    base = env.tmp
+    (base / "watch-for").mkdir(parents=True, exist_ok=True)
+    (base / "watch-for" / "waiters.json").write_text(
+        json.dumps(
+            {
+                "waiters": {
+                    "wf_old": {
+                        "id": "wf_old",
+                        "state": "armed",
+                        "created_at": time.time() - 25 * 3600,
+                        "session_key": "agent:main:telegram:group:-100:111",
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    _post(env.plugin, ctx, "Next in the queue: Mirantis.")
+    recs = env.store.active()
+    assert len(recs) == 1 and recs[0]["source"] == "promise"
+
+
+def test_stale_active_live_message_does_not_silence_the_guard(env, monkeypatch):
+    _session(monkeypatch)
+    ctx = FakeCtx()
+    base = env.tmp
+    (base / "live-messages").mkdir(parents=True, exist_ok=True)
+    (base / "live-messages" / "messages.json").write_text(
+        json.dumps(
+            {
+                "messages": {
+                    "lv_old": {
+                        "id": "lv_old",
+                        "state": "active",
+                        "created_at": time.time() - 2 * 3600,
+                        "session_key": "agent:main:telegram:group:-100:111",
+                        "platform": "telegram",
+                        "chat_id": "-100",
+                        "thread_id": "111",
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    _post(env.plugin, ctx, "I'll keep working these two.")
+    recs = env.store.active()
+    assert len(recs) == 1 and recs[0]["source"] == "promise"
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "Next: find why the GPU renderer rejects those nodes.",
+        "Next: profile only the paint phase on the render thread.",
+        "I'll keep digging with those two measurements.",
+        "I'll locate the macros used in the hot paths, patch, rebuild, re-measure.",
+        "The live progress message will update as files land.",
+        "The 7050 benchmark (http live message) is still running.",
+        "The live message (lv_682236) tracks the build + bench from ~/job.log.",
+        "GNOME Software stays on the cairo fallback until that lands.",
+        "Still not fixed — I'll keep digging with those two measurements.",
+    ],
+)
+def test_progress_report_endings_arm_the_guard(env, monkeypatch, reply):
+    _session(monkeypatch)
+    ctx = FakeCtx()
+    _post(env.plugin, ctx, reply)
+    recs = env.store.active()
+    assert len(recs) == 1 and recs[0]["source"] == "promise"
+
+
+def test_empty_response_after_tools_arms_a_snag_loop(env, monkeypatch):
+    """An interrupted turn (hidden assistant row, tool timeout) must still wake."""
+    _session(monkeypatch)
+    ctx = FakeCtx()
+    _post(env.plugin, ctx, "")
+    recs = env.store.active()
+    assert len(recs) == 1 and recs[0]["source"] == "snag"
+    assert "interrupted" in recs[0]["task"] or "tool timeout" in recs[0]["task"]
+    # a plain empty reply that used no tools is not work
+    env.store.close(recs[0]["id"], "done")
+    _post(env.plugin, ctx, "", with_tools=False)
     assert env.store.active() == []
 
 
