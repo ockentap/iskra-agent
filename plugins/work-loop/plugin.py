@@ -65,39 +65,51 @@ WORK_RULE = (
 _PROMISE_RE = re.compile(
     r"""(?ix)
     \bnext\s+in\s+the\s+queue\b
-  | \bnext(?:\s+[\w-]+){0,2}\s*[:\-\u2014]\s*\S
-  | \bnext(?:\s+[\w-]+){0,2}\s+(?:step|lead|move|item|task|thing)\b
-  | \bnext\s+(?:i['\u2019]ll|i\s+will|we['\u2019]ll)\b
-  | \bnext\s+on\s+the\s+list\b
-  | (?:^|[\n.!?])\s*(?:looking|checking|investigating|digging|working|testing
-      |profiling|measuring|patching|rebuilding|trying)\b[^\n]{0,200}\bnow\b
-  | \b(?:i['\u2019]ll|i\s+will|we['\u2019]ll)\s+(?:now\s+)?
-      (?:continue|proceed|keep\s+going|go\s+on|carry\s+on|work\s+on|look\s+into
-      |keep\s+\w+ing|keep\s+working|dig\b|locate\b|investigate\b|profile\b
-      |measure\b|re-?measure\b|patch\b|rebuild\b|test\b|try\b|verify\b|use\b
-      |grab\b|inspect\b|dump\b|capture\b|trace\b|reproduce\b|compare\b|study\b
-      |probe\b|instrument\b|switch\b
-      |apply|build|run|check|start|finish|prepare|send|set\s+up|write|update|fix|create)\b
-  | \b(?:will|i['\u2019]ll|we['\u2019]ll|it['\u2019]ll)\s+
-      (?:update\b|wake\s+(?:me|you|us|this)|report\s+(?:back|here|when)
-      |post\s+(?:its\s+report|when)|notify\s+(?:me|you|here)
-      |message\s+(?:you|me|here)|come\s+back)\b
-  | \b(?:when|until)\s+(?:it|that)\s+(?:lands|finishes|completes|arrives|is\s+done)\b
-  | \bstill\s+(?:running|working|going|building|downloading|in\s+progress|pending)\b
-  | \bstill\s+not\s+fixed\b
-  | \b(?:live\s+message|ticker|watcher)\b[^\n]{0,120}\b
-      (?:tracks?|is\s+(?:still\s+)?running|will\s+(?:wake|report|update))\b
-    """
-)
+    | \bnext\b[^.\n]{0,40}[:\-\u2014]\s*\S
+    | \bnext(?:\s+[\w-]+){0,2}\s+(?:step|lead|move|item|task|thing)\b
+    | \bnext\s+(?:i['\u2019]ll|i['\u2019]d|i\s+will|we['\u2019]ll)\b
+    | \bnext\s+on\s+the\s+list\b
+    | (?:^|[\n.!?])\s*(?:looking|checking|investigating|digging|working|testing
+        |profiling|measuring|patching|rebuilding|trying)\b[^\n]{0,200}\bnow\b
+    | \b(?:i['\u2019]ll|i\s+will|we['\u2019]ll)\s+(?:now\s+)?
+        (?:continue|proceed|keep\s+going|go\s+on|carry\s+on|work\s+on|look\s+into
+        |keep\s+\w+ing|keep\s+working|dig\b|locate\b|investigate\b|profile\b
+        |measure\b|re-?measure\b|patch\b|rebuild\b|test\b|try\b|verify\b|use\b
+        |grab\b|inspect\b|dump\b|capture\b|trace\b|reproduce\b|compare\b|study\b
+        |probe\b|instrument\b|switch\b|unlock\b|compile\b|launch\b|relaunch\b
+        |retry\b|revert\b|reboot\b
+        |apply|build|run|check|start|finish|prepare|send|set\s+up|write|update|fix|create)\b
+    | \b(?:will|i['\u2019]ll|we['\u2019]ll|it['\u2019]ll)\s+
+        (?:update\b|do\b|wake\s+(?:me|you|us|this)|report\s+(?:back|here|when)
+        |post\s+(?:its\s+report|when)|notify\s+(?:me|you|here)
+        |message\s+(?:you|me|here)|come\s+back)\b
+    | \b(?:when|once|until|as\s+soon\s+as)\b[^\n]{0,60}\b
+        (?:lands?|finishes?|completes?|arrives?|wakes?|compiles?|unlocks?|succeeds?
+        |is\s+(?:done|active|ready|back))\b
+    | \bwhen\s+(?:it'?s\s+|it\s+is\s+)?done\b
+    | \bthen\s+i(?:\s+will|['\u2019]ll)?\s+
+        (?:check|unlock|compile|launch|relaunch|run|try|test|verify|measure|re-?measure
+        |rebuild|patch|fix|revert|write|update|install|flash|reboot|restart|boot
+        |kill|pull|profile|dump|grab|inspect|trace|compare|study|probe|use)\b
+    | \blet\s+me\s+(?:see|check|look|test|try)\b
+    | \bstill\s+(?:running|working|going|building|downloading|in\s+progress|pending)\b
+    | \bstill\s+not\s+fixed\b
+    | \b(?:live\s+message|ticker|watcher)\b[^\n]{0,120}\b
+        (?:tracks?|is\s+(?:still\s+)?running|will\s+(?:wake|report|update))\b
+      """
+    )
 
 _ASK_RE = re.compile(
     r"""(?ix)\b(
-      say\s+go|say\s+the\s+word|on\s+your\s+go|your\s+go|if\s+you\s+say|when\s+you\s+say
+      say\s+["'\u201c\u2018]?(?:go|the\s+word)|on\s+your\s+go|your\s+go|if\s+you\s+say|when\s+you\s+say
       |say\s+so|tell\s+me|let\s+me\s+know|should\s+i|want\s+me\s+to|would\s+you\s+like
       |shall\s+i|reply|confirm|ok\?|if\s+you\s+want|give\s+me\s+the|need\s+you
       |go\s+ahead|up\s+to\s+you|your\s+call|awaiting|waiting\s+for\s+you
     )\b"""
 )
+
+# The closing sentence ends with a question: `... ready to test?` (+ optional trailing emoji/punct).
+_CLOSING_QUESTION_RE = re.compile(r"(?:^|[\n.!?]\s*)[^.!?\n]*\?\s*[\W_]*$")
 
 _SNAG_RE = re.compile(
     r"""(?ix)
@@ -439,10 +451,15 @@ def _strip_quotes(text: str) -> str:
 
 
 def _asks_user(text: str) -> bool:
+    """Does the reply ASK the user something (handoff), not just mention a question mark?"""
     tail = (text or "").strip()[-300:]
-    if "?" in tail:
+    if not tail:
+        return False
+    # Only a question that closes the reply counts: a rhetorical `?` mid-sentence
+    # (parentheticals like "(which plugin? — check lsof)") is not a handoff.
+    if _ASK_RE.search(tail):
         return True
-    return bool(_ASK_RE.search(tail))
+    return bool(_CLOSING_QUESTION_RE.search(tail))
 
 
 def _is_wake_message(text: Any) -> bool:

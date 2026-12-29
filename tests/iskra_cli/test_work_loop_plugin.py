@@ -659,3 +659,47 @@ def test_next_step_report_endings_arm_the_guard(env, monkeypatch, reply):
     _post(env.plugin, ctx, reply)
     recs = env.store.active()
     assert len(recs) == 1 and recs[0]["source"] == "promise"
+
+
+def test_rhetorical_question_mark_mid_reply_is_not_a_handoff(env, monkeypatch):
+    """A `?` inside a parenthetical must not turn a 'Next step' reply into a handoff."""
+    _session(monkeypatch)
+    ctx = FakeCtx()
+    reply = (
+        "Next step: find out why Mesa/LLVM is loaded in the process "
+        "(who dlopen`s it — GNOME Software's gs-plugin-* or webkit? GTK's GL probe? "
+        "— check lsof at runtime) — if there's a software-GL fallback in the path, "
+        "that's a real bug to fix."
+    )
+    _post(env.plugin, ctx, reply)
+    recs = env.store.active()
+    assert len(recs) == 1 and recs[0]["source"] == "promise"
+
+
+def test_closing_question_is_still_a_handoff(env, monkeypatch):
+    _session(monkeypatch)
+    ctx = FakeCtx()
+    _post(env.plugin, ctx, "I checked the logs. Is the phone connected?")
+    assert env.store.active() == []
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "Next after it succeeds: install the fresh flatpak debs and measure.",
+        "When the build finishes: relaunch Software and swipe.",
+        "when it wakes I'll unlock, compile the harness into ~/bin, launch and measure.",
+        "lv_f621fb waits for phosh to be active, then I check Wi-Fi, unlock, relaunch, measure.",
+        "Everything else is in place for the test as soon as it unlocks.",
+        "the chain will do Wi-Fi fix then launch then swipe.",
+        "next I'd instrument that growth to see whether it costs frames.",
+        "Let me see what's left in the profile with the patch in.",
+        "when done: relaunch with shim + release lib, measure intervals.",
+    ],
+)
+def test_more_next_step_endings_arm_the_guard(env, monkeypatch, reply):
+    _session(monkeypatch)
+    ctx = FakeCtx()
+    _post(env.plugin, ctx, reply)
+    recs = env.store.active()
+    assert len(recs) == 1 and recs[0]["source"] == "promise"
