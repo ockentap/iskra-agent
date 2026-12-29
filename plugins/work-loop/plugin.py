@@ -65,7 +65,8 @@ WORK_RULE = (
 _PROMISE_RE = re.compile(
     r"""(?ix)
     \bnext\s+in\s+the\s+queue\b
-  | \bnext(?:\s+up|\s+step)?\s*[:\-\u2014]\s*\S
+  | \bnext(?:\s+[\w-]+){0,2}\s*[:\-\u2014]\s*\S
+  | \bnext(?:\s+[\w-]+){0,2}\s+(?:step|lead|move|item|task|thing)\b
   | \bnext\s+(?:i['\u2019]ll|i\s+will|we['\u2019]ll)\b
   | \bnext\s+on\s+the\s+list\b
   | (?:^|[\n.!?])\s*(?:looking|checking|investigating|digging|working|testing
@@ -73,7 +74,9 @@ _PROMISE_RE = re.compile(
   | \b(?:i['\u2019]ll|i\s+will|we['\u2019]ll)\s+(?:now\s+)?
       (?:continue|proceed|keep\s+going|go\s+on|carry\s+on|work\s+on|look\s+into
       |keep\s+\w+ing|keep\s+working|dig\b|locate\b|investigate\b|profile\b
-      |measure\b|re-?measure\b|patch\b|rebuild\b|test\b|try\b|verify\b
+      |measure\b|re-?measure\b|patch\b|rebuild\b|test\b|try\b|verify\b|use\b
+      |grab\b|inspect\b|dump\b|capture\b|trace\b|reproduce\b|compare\b|study\b
+      |probe\b|instrument\b|switch\b
       |apply|build|run|check|start|finish|prepare|send|set\s+up|write|update|fix|create)\b
   | \b(?:will|i['\u2019]ll|we['\u2019]ll|it['\u2019]ll)\s+
       (?:update\b|wake\s+(?:me|you|us|this)|report\s+(?:back|here|when)

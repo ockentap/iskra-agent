@@ -648,6 +648,9 @@ def test_live_message_wake_turn_without_a_record_still_arms_a_promise(env, monke
         "Next on the list is the cfree 21.5 % finding — GSK's per-frame allocation churn.",
         "Looking at libhybris wayland_window.cpp now to see exactly what queueBuffer waits on.",
         "Checking the fence path now to see which sync fd arrives first.",
+        "Next concrete step: attack the work-per-frame itself.",
+        "The state is restored; with the next open lead being the GPU/fence picture.",
+        "I'll use a gdb breakpoint on malloc during a scroll to capture the backtrace.",
     ],
 )
 def test_next_step_report_endings_arm_the_guard(env, monkeypatch, reply):
