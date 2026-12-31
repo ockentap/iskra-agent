@@ -435,6 +435,60 @@ def test_plan_usage_never_raises_on_cache_error(monkeypatch):
     assert pu.plan_usage_text("opencode-go") == ""
 
 
+def _snapshot_with_month_reset(reset_in_s, *, provider_slug="opencode-go", monthly=54):
+    """Snapshot whose Monthly window resets *reset_in_s* seconds from now (None = no reset)."""
+    from datetime import UTC, datetime, timedelta
+    from types import SimpleNamespace
+
+    reset_at = None if reset_in_s is None else datetime.now(UTC) + timedelta(seconds=reset_in_s)
+    return SimpleNamespace(
+        fetched_at=datetime.now(UTC),
+        windows=(
+            SimpleNamespace(label="Weekly", used_percent=12.0, reset_at=datetime.now(UTC)),
+            SimpleNamespace(label="Monthly", used_percent=monthly, reset_at=reset_at),
+        ),
+    )
+
+
+def test_plan_usage_opencode_go_appends_days_until_monthly_reset(monkeypatch):
+    from gateway import provider_usage as pu
+
+    snap = _snapshot_with_month_reset(21.5 * 86400, monthly=18)
+    monkeypatch.setattr("agent.account_usage_cache.has_account_usage", lambda p: True)
+    monkeypatch.setattr("agent.account_usage_cache.cached_account_usage", lambda p, **kw: snap)
+    assert pu.plan_usage_text("opencode-go") == "18% 21D"
+
+
+def test_plan_usage_opencode_go_single_digit_day_in_last_day(monkeypatch):
+    from gateway import provider_usage as pu
+
+    monkeypatch.setattr("agent.account_usage_cache.has_account_usage", lambda p: True)
+    monkeypatch.setattr("agent.account_usage_cache.cached_account_usage",
+                        lambda p, **kw: _snapshot_with_month_reset(5 * 3600, monthly=61))
+    assert pu.plan_usage_text("opencode-go") == "61% 1D"
+
+
+def test_plan_usage_opencode_go_drops_days_when_reset_past_or_unknown(monkeypatch):
+    from gateway import provider_usage as pu
+
+    monkeypatch.setattr("agent.account_usage_cache.has_account_usage", lambda p: True)
+    monkeypatch.setattr("agent.account_usage_cache.cached_account_usage",
+                        lambda p, **kw: _snapshot_with_month_reset(-60, monthly=71))
+    assert pu.plan_usage_text("opencode-go") == "71%"
+    monkeypatch.setattr("agent.account_usage_cache.cached_account_usage",
+                        lambda p, **kw: _snapshot_with_month_reset(None, monthly=71))
+    assert pu.plan_usage_text("opencode-go") == "71%"
+
+
+def test_plan_usage_other_providers_keep_bare_percent(monkeypatch):
+    from gateway import provider_usage as pu
+
+    snap = _snapshot_with_month_reset(21.5 * 86400, monthly=12)
+    monkeypatch.setattr("agent.account_usage_cache.has_account_usage", lambda p: True)
+    monkeypatch.setattr("agent.account_usage_cache.cached_account_usage", lambda p, **kw: snap)
+    assert pu.plan_usage_text("custom:amd-tokenlab") == "12%"
+
+
 # ---------------------------------------------------------------------------
 # demand — opt-in fixed peak/off-peak clock for the serving lane
 # ---------------------------------------------------------------------------

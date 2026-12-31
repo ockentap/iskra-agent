@@ -70,6 +70,48 @@ def _fmt(value) -> str:
         return ""
 
 
+def _monthly_window(snapshot):
+    """The snapshot's ``Monthly`` window, or ``None`` when it reports none."""
+    for window in getattr(snapshot, "windows", ()) or ():
+        label = str(getattr(window, "label", "") or "").strip().lower()
+        if label == "monthly":
+            return window
+    return None
+
+
+def _days_until_reset(window) -> str:
+    """Whole days left until *window* resets as ``21D`` / ``2D`` / ``1D``; ``""`` when unknown/past.
+
+    Full 24 h periods (floor), never below ``1D`` while time remains, so the last day still reads
+    ``1D`` and a past/absent reset drops the suffix silently.
+    """
+    reset_at = getattr(window, "reset_at", None)
+    if reset_at is None:
+        return ""
+    try:
+        remaining = reset_at.timestamp() - time.time()
+    except (AttributeError, TypeError, ValueError, OSError):
+        return ""
+    if remaining <= 0:
+        return ""
+    days = max(1, int(remaining // 86400))
+    return f"{days}D"
+
+
+def _plan_usage_label(slug: str, snapshot, text: str) -> str:
+    """OpenCode Go shows the days left until the monthly window resets: ``18% 21D``.
+
+    Other lanes (and a snapshot without a monthly window/reset) keep the bare percent *text*.
+    """
+    if str(slug).strip().lower() != "opencode-go" or not text:
+        return text
+    monthly = _monthly_window(snapshot)
+    if monthly is None or getattr(monthly, "used_percent", None) is None:
+        return text
+    days = _days_until_reset(monthly)
+    return f"{_fmt(monthly.used_percent)} {days}" if days else text
+
+
 def _refresh(slug: str) -> None:
     from iskra_constants import iskra_home_key
     from agent.account_usage_cache import refresh_account_usage_async
@@ -110,7 +152,8 @@ def plan_usage_text(provider: Optional[str], model: Optional[str] = None,
 
     Only the provider that served the turn answers (MiniMax M Plan its weekly window, OpenCode Go
     its monthly one): a turn on a provider with no usage API leaves the field empty rather than
-    showing another subscription's gauge under this provider's model name.
+    showing another subscription's gauge under this provider's model name. OpenCode Go also gets
+    the days left until its monthly window resets as a bare suffix: ``18% 21D``.
     """
     try:
         from agent.account_usage_cache import cached_account_usage, has_account_usage
@@ -130,7 +173,7 @@ def plan_usage_text(provider: Optional[str], model: Optional[str] = None,
             if snapshot is not None:
                 text = _pick_percent(snapshot)
                 if text:
-                    return text
+                    return _plan_usage_label(slug, snapshot, text)
         except Exception:
             logger.debug("plan_usage unavailable for %s", slug, exc_info=True)
     return ""
